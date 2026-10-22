@@ -13,12 +13,13 @@
 
 local q = require("./Quad")
 local Common = require("./Common")
-local Material = require("../src")
+local MaterialM = require("../src")
+local Material = MaterialM(q)
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
 
 type Ctx = Common.Ctx
-type Role = Material.Role
+type Role = MaterialM.Role
 
 local PAIRS: { { Role } } = {
 	{ "Primary", "OnPrimary" },

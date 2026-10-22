@@ -42,15 +42,63 @@
 	`Children`. Built once from the array (static, like Menu items).
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Text = require("../Text")
-local Interactive = require("../Interactive")
-local IconView = require("../IconView")
-local Style = require("../Button/Style")
-local Destination = require("../Navigation/Destination")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local TextM = require("../Text")
+local InteractiveM = require("../Interactive")
+local IconViewM = require("../IconView")
+local StyleM = require("../Button/Style")
+local DestinationM = require("../Navigation/Destination")
+
+export type ItemProps = {
+	read Label: string | Quad.State<string>,
+	read Icon: (string | Quad.State<string>)?,
+	read Badge: (string | Quad.State<string>)?,
+	read Selected: (boolean | Quad.State<boolean>)?,
+	read OnClick: (() -> ())?,
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<TextButton>?,
+	read Hooks: UtilM.Hooks?,
+}
+export type HeadlineProps = {
+	read Text: string | Quad.State<string>,
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<TextLabel>?,
+	read Hooks: UtilM.Hooks?,
+}
+export type DividerProps = {
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+export type Entry<K> = DestinationM.Destination<K> | { read Headline: string | Quad.State<string> } | "divider"
+export type ItemsProps<K> = {
+	read Items: { Entry<K> },
+	read Selected: Quad.Source<K>,
+	read OnChange: ((key: K) -> ())?,
+	read OnClick: ((key: K) -> ())?,
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Text = TextM(q)
+local Interactive = InteractiveM(q)
+local IconView = IconViewM(q)
+local Style = StyleM(q)
+local Destination = DestinationM(q)
+
 local Frame = q.Elem "Frame"
 local TextButton = q.Elem "TextButton"
 local TextLabel = q.Elem "TextLabel"
@@ -65,45 +113,10 @@ local dividerName = FrameModifier():Name("NavigationDrawerDivider")
 local headlineName = TextLabelModifier():Name("NavigationDrawerHeadline")
 local itemName = TextButtonModifier():Name("NavigationDrawerItem")
 
-export type ItemProps = {
-	read Label: string | q.State<string>,
-	read Icon: (string | q.State<string>)?,
-	read Badge: (string | q.State<string>)?,
-	read Selected: (boolean | q.State<boolean>)?,
-	read OnClick: (() -> ())?,
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<TextButton>?,
-	read Hooks: Util.Hooks?,
-}
 
-export type HeadlineProps = {
-	read Text: string | q.State<string>,
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<TextLabel>?,
-	read Hooks: Util.Hooks?,
-}
 
-export type DividerProps = {
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
-export type Entry<K> = Destination.Destination<K> | { read Headline: string | q.State<string> } | "divider"
 
-export type ItemsProps<K> = {
-	read Items: { Entry<K> },
-	read Selected: q.Source<K>,
-	read OnChange: ((key: K) -> ())?,
-	read OnClick: ((key: K) -> ())?,
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
 local HEIGHT = 56 -- NavigationDrawerTokens.ActiveIndicatorHeight
 local ITEM_PADDING = 12 -- NavigationDrawerItemDefaults.ItemPadding (horizontal)
@@ -132,7 +145,7 @@ local function NavigationDrawerItem(props: ItemProps): TextButton
 	local layerColor = Style.animated(Style.choose(selected, R.OnSecondaryContainer, R.OnSurface))
 	local corner = Tokens.Shape.corner("Full")
 	local fx = Interactive.new({ Theme = theme, OnColor = layerColor, Corner = corner })
-	local containerTransparency: q.State<number> = Style.select(selected, 0, 1)
+	local containerTransparency: Quad.State<number> = Style.select(selected, 0, 1)
 
 	local icon: Instance? = nil
 	if props.Icon ~= nil then
@@ -255,7 +268,7 @@ local function NavigationDrawerItems<K>(props: ItemsProps<K>): Frame
 		elseif type(entry) == "table" and (entry :: any).Headline ~= nil then
 			table.insert(rows, NavigationDrawerHeadline({ Text = (entry :: any).Headline, LayoutOrder = i, Theme = theme }))
 		else
-			local d = entry :: Destination.Destination<K>
+			local d = entry :: DestinationM.Destination<K>
 			local key = d.Key
 			table.insert(
 				rows,
@@ -296,3 +309,10 @@ return {
 	NavigationDrawerDivider = NavigationDrawerDivider,
 	NavigationDrawerItems = NavigationDrawerItems,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

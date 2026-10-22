@@ -8,6 +8,6 @@
 local q = require("./Quad")
 
 -- A PostRef filled with the element it is placed on (array part). Interaction's hooks are this type.
-export type GuiHook = typeof(q.PostRef(nil :: GuiObject?))
+export type GuiHook = typeof((((nil :: any) :: q.Q)).PostRef(nil :: GuiObject?))
 
 return {}

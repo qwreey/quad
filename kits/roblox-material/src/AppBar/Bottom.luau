@@ -30,13 +30,48 @@
 	FlexibleBottomAppBar = Frame + Row (+ UIPadding + UIListLayout) + the actions.
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Util = require("../Util")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
 local Icons = require("../Icons")
-local FAB = require("../Button/FAB")
-local Overlay = require("../Overlay")
-local Actions = require("./Actions")
+local FABM = require("../Button/FAB")
+local OverlayM = require("../Overlay")
+local ActionsM = require("./Actions")
+
+export type Fab = {
+	read Icon: string,
+	read OnClick: (() -> ())?,
+}
+export type BottomProps = {
+	read Actions: { ActionsM.Entry }?,
+	read FloatingActionButton: Fab?,
+	read Overlay: OverlayM.Overlay?,
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+export type Arrangement = "SpaceBetween" | "Fixed"
+export type FlexibleProps = {
+	read Actions: { ActionsM.Entry },
+	read HorizontalArrangement: Arrangement?,
+	read ExpandedHeight: number?,
+	read Overlay: OverlayM.Overlay?,
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local FAB = FABM(q)
+local Overlay = OverlayM(q)
+local Actions = ActionsM(q)
+
 local Frame = q.Elem "Frame"
 local UIListLayout = q.Elem "UIListLayout"
 local UIPadding = q.Elem "UIPadding"
@@ -45,33 +80,9 @@ local TextButtonModifier = q.Modifier "TextButton"
 local flexibleName = FrameModifier():Name("FlexibleBottomAppBar")
 local bottomName = FrameModifier():Name("BottomAppBar")
 
-export type Fab = {
-	read Icon: string,
-	read OnClick: (() -> ())?,
-}
 
-export type BottomProps = {
-	read Actions: { Actions.Entry }?,
-	read FloatingActionButton: Fab?,
-	read Overlay: Overlay.Overlay?,
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
-export type Arrangement = "SpaceBetween" | "Fixed"
 
-export type FlexibleProps = {
-	read Actions: { Actions.Entry },
-	read HorizontalArrangement: Arrangement?,
-	read ExpandedHeight: number?,
-	read Overlay: Overlay.Overlay?,
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
 local HEIGHT = 80 -- BottomAppBarTokens.ContainerHeight
 local PAD = 4 -- BottomAppBarHorizontalPadding / VerticalPadding (16 - 12)
@@ -166,3 +177,10 @@ return {
 	BottomAppBar = BottomAppBar,
 	FlexibleBottomAppBar = FlexibleBottomAppBar,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

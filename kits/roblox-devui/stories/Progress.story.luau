@@ -1,7 +1,8 @@
 --!strict
 -- ProgressBar: the Value slider is the bar's Value State; Text overrides the default percentage label.
-local Devui = require("../src")
-local q = require("../src/Quad")
+local DevuiM = require("../src")
+local q = require("./Quad")
+local Devui = DevuiM(q)
 local StoryKit = require("./StoryKit")
 local Kids = Devui.Kids
 

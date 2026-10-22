@@ -80,15 +80,11 @@ local Pointer = require("./Pointer")
 local PopupHits = require("./PopupHits")
 local Quad = require("./Quad")
 local Visibility = require("./Visibility")
-local Util = require("./Util")
-local q = Quad
-local Frame = q.Elem "Frame"
-local TextButton = q.Elem "TextButton"
+local UtilM = require("./Util")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
 type Slot<T> = Quad.Slot<T>
-
 export type PopupOptions = {
 	Content: Instance,
 	Position: Vector2,
@@ -97,13 +93,11 @@ export type PopupOptions = {
 	CloseOnClickOutside: boolean?,
 	OnClose: (() -> ())?,
 }
-
 export type Popup = {
 	IsOpen: State<boolean>,
 	Close: (self: Popup) -> (),
 	Holder: Frame,
 }
-
 export type Overlay = {
 	Layer: Frame,
 	Count: State<number>,
@@ -112,6 +106,18 @@ export type Overlay = {
 	Open: (self: Overlay, options: PopupOptions) -> Popup,
 	CloseAll: (self: Overlay) -> (),
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
+
+local Frame = q.Elem "Frame"
+local TextButton = q.Elem "TextButton"
+
+
+
+
 
 local Overlay = {}
 
@@ -488,3 +494,10 @@ function Overlay.getDefault(): Overlay
 end
 
 return Overlay
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

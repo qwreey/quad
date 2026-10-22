@@ -1,12 +1,13 @@
 --!strict
 -- Small helpers shared by the stories (not a story itself: UI Labs only lists modules named `*.story`).
-local Devui = require("../src")
-local q = require("../src/Quad")
+local DevuiM = require("../src")
+local q = require("./Quad")
+local Devui = DevuiM(q)
 
 local Shared = {}
 
 -- "label: value" row whose value text follows `value` live (tostring of whatever the Source holds)
-function Shared.show(label: string, value: q.State<any>, style: Devui.Style?): Frame
+function Shared.show(label: string, value: q.State<any>, style: DevuiM.Style?): Frame
 	local text: q.State<string> = value:Compute(function(self)
 		local v = self:Get()
 		if typeof(v) == "Color3" then

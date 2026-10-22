@@ -1,15 +1,18 @@
 --!strict
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Frame = q.Elem "Frame"
 local TextButton = q.Elem "TextButton"
 local TextButtonModifier = q.Modifier "TextButton"
 local Tokens = require("../src/Tokens")
-local Overlay = require("../src/Overlay")
-local Tooltip = require("../src/Tooltip")
-local Button = require("../src/Button")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
+local TooltipM = require("../src/Tooltip")
+local Tooltip = TooltipM(q)
+local ButtonM = require("../src/Button")
+local Button = ButtonM(q)
 
 local L = Tokens.Color.Light
 
@@ -19,7 +22,7 @@ local function setup()
 	return overlay, screen
 end
 
-local function layerClean(overlay: Overlay.Overlay)
+local function layerClean(overlay: OverlayM.Overlay)
 	assert(overlay.Count:Get() == 0 and #overlay.Layer:GetChildren() == 0, "overlay layer back to baseline")
 end
 

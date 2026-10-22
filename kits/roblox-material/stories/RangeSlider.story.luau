@@ -1,6 +1,7 @@
 --!strict
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local FrameModifier = q.Modifier "Frame"
 local StoryKit = require("./StoryKit")
 local StoryParts = require("./StoryParts")
@@ -14,7 +15,7 @@ local themed = StoryParts.themed
 -- rebuild so the handles keep their place, and `Disabled` / `ShowLabel` are live.
 -- The M3 variants Size / Vertical / TopToBottom are construction-time too (TopToBottom only when Vertical).
 type Look = { Min: number, Max: number, Step: number?, Ticks: boolean, Label: boolean }
-type Variant = { Size: Material.SliderSize, Vertical: boolean, TopToBottom: boolean }
+type Variant = { Size: MaterialM.SliderSize, Vertical: boolean, TopToBottom: boolean }
 type Both = { Look: Look, Variant: Variant }
 
 return StoryKit.story({

@@ -11,15 +11,17 @@
 -- parts a NoTitleBar / NoResize window has, the layout of splits (and README's example), validation, eligibility on
 -- import, ImportWindow out of a split.
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local Devui = require("../src")
-local Compositor = require("../src/Window/Compositor")
+local DevuiM = require("../src")
+local Devui = DevuiM(q)
+local CompositorM = require("../src/Window/Compositor")
+local Compositor = CompositorM(q)
 
 local lune = require :: any
 local serde = lune("@lune/serde")
 
-type WindowState = Devui.WindowState
+type WindowState = DevuiM.WindowState
 
 local UIS = H.UserInputService
 local M1 = Enum.UserInputType.MouseButton1
@@ -1098,7 +1100,7 @@ H.section("a forgotten key of a split or a tab group destroyed: no stale state i
 end)
 
 H.section("a splitter drag rebuilds the layout once per move", function()
-	local LayoutModule = require("../src/Window/Layout") :: any
+	local LayoutModule = require("../src/Window/Layout")(q) :: any
 	local container = newContainer(1000, 700)
 	local m = Devui.WindowManager.new()
 	local a = window(m, container, "a", 100, 100, 300, 200)

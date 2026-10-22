@@ -2,8 +2,9 @@
 -- Navigation bar (ShortNavigationBar) and navigation rail (WideNavigationRail) in mock screens. Count / Arrangement /
 -- IconPosition / Badges are construction-time, so the bar and the rail are rebuilt when they change; the selected
 -- destination is ONE Source shared by both; Expanded drives the rail's WideNavigationRailState.
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local StoryParts = require("./StoryParts")
 local Frame = q.Elem "Frame"
@@ -11,7 +12,7 @@ local FrameModifier = q.Modifier "Frame"
 local TextButtonModifier = q.Modifier "TextButton"
 local themed = StoryParts.themed
 
-type Config = { Count: number, Arrangement: Material.ShortNavigationBarArrangement, IconPosition: Material.NavigationItemIconPosition, Badges: boolean }
+type Config = { Count: number, Arrangement: MaterialM.ShortNavigationBarArrangement, IconPosition: MaterialM.NavigationItemIconPosition, Badges: boolean }
 
 return StoryKit.story({
 	controls = {
@@ -44,8 +45,8 @@ return StoryKit.story({
 			}
 		end, c.Arrangement, c.IconPosition, c.Badges)
 
-		local function destinations(cfg: Config): { Material.NavigationDestination<string> }
-			local list: { Material.NavigationDestination<string> } = {}
+		local function destinations(cfg: Config): { MaterialM.NavigationDestination<string> }
+			local list: { MaterialM.NavigationDestination<string> } = {}
 			for i = 1, cfg.Count do
 				local badge: string? = nil
 				if cfg.Badges and i == 2 then

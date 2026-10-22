@@ -32,36 +32,49 @@
 	time. Escape / B and the gamepad selection trap are the Overlay's.
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Overlay = require("../Overlay")
-local StateModule = require("../Sheet/State")
-local Anchored = require("../Sheet/Anchored")
-local Parts = require("../Sheet/Parts")
-local Surface = require("./Surface")
-local Frame = q.Elem "Frame"
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local OverlayM = require("../Overlay")
+local StateModuleM = require("../Sheet/State")
+local AnchoredM = require("../Sheet/Anchored")
+local PartsM = require("../Sheet/Parts")
+local SurfaceM = require("./Surface")
 
 export type OpenOptions = {
-	read Children: q.Slot<Instance>?,
-	read Headline: (string | q.State<string>)?,
-	read SheetEdge: Surface.Edge?,
+	read Children: Quad.Slot<Instance>?,
+	read Headline: (string | Quad.State<string>)?,
+	read SheetEdge: SurfaceM.Edge?,
 	read Detached: boolean?,
 	read Width: number?,
 	read Draggable: boolean?,
 	read DismissOnScrim: boolean?,
 	read DismissOnEscape: boolean?,
 	read OnClose: ((result: unknown?) -> ())?,
-	read Overlay: Overlay.Overlay?,
-	read Theme: Theme.Theme?,
+	read Overlay: OverlayM.Overlay?,
+	read Theme: ThemeM.Theme?,
 }
-
 export type Handle = {
 	Close: (result: unknown?) -> (),
-	read IsOpen: q.State<boolean>,
-	read Closing: q.State<boolean>,
-	read SheetState: StateModule.SheetState,
+	read IsOpen: Quad.State<boolean>,
+	read Closing: Quad.State<boolean>,
+	read SheetState: StateModuleM.SheetState,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Overlay = OverlayM(q)
+local StateModule = StateModuleM(q)
+local Anchored = AnchoredM(q)
+local Parts = PartsM(q)
+local Surface = SurfaceM(q)
+
+local Frame = q.Elem "Frame"
+
+
 
 local WIDTH = 256 -- m3_side_sheet_width
 
@@ -71,8 +84,8 @@ local function open(o: OpenOptions?): Handle
 	local theme = Theme.resolve(opts.Theme)
 	local state = StateModule.SheetState({ InitialValue = "Hidden", EnabledValues = { "Hidden", "Expanded" } })
 	local rec = Anchored.recOf(state, "ModalSideSheet.open")
-	local ov: Overlay.Handle? = nil
-	local built: Surface.Built? = nil
+	local ov: OverlayM.Handle? = nil
+	local built: SurfaceM.Built? = nil
 
 	local function dismiss()
 		local h = ov
@@ -81,7 +94,7 @@ local function open(o: OpenOptions?): Handle
 		end
 	end
 
-	local function build(h: Overlay.Handle): Instance
+	local function build(h: OverlayM.Handle): Instance
 		ov = h
 		local b = Surface.build({
 			Theme = theme,
@@ -125,7 +138,7 @@ local function open(o: OpenOptions?): Handle
 		DismissOnEscape = opts.DismissOnEscape ~= false,
 		TrapSelection = true,
 		ExitTime = Parts.Motion.Side.Time,
-		OnClose = function(_reason: Overlay.CloseReason, result: unknown?)
+		OnClose = function(_reason: OverlayM.CloseReason, result: unknown?)
 			if rec.Target:Get() ~= "Hidden" then
 				Anchored.go(rec, "Hidden", "Hide")
 			end
@@ -150,3 +163,10 @@ local function open(o: OpenOptions?): Handle
 end
 
 return { open = open }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

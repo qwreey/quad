@@ -50,20 +50,17 @@
 local Input = require("./Input")
 local Pointer = require("./Pointer")
 local Quad = require("./Quad")
-local q = Quad
 local Types = require("./Types")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
 export type GuiHook = Types.GuiHook
-
 export type HoverHandle = {
 	Hovered: State<boolean>,
 	Pressed: State<boolean>,
 	Hook: GuiHook,
 	Reset: () -> (), -- drop Hovered/Pressed now (for an owner that hides an ANCESTOR, which sends no MouseLeave)
 }
-
 export type DragOptions = {
 	OnBegin: ((x: number, y: number) -> ())?,
 	OnMove: (x: number, y: number, dx: number, dy: number) -> (),
@@ -71,13 +68,15 @@ export type DragOptions = {
 	OnFrame: ((dt: number, x: number, y: number) -> ())?,
 	Enabled: State<boolean>?,
 }
-
 export type DragHandle = {
 	Dragging: State<boolean>,
 	Hook: GuiHook,
 	Cancel: (self: DragHandle) -> (),
 }
 
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
 local Interaction = {}
 
 local function isPrimaryDown(input: InputObject): boolean
@@ -290,3 +289,10 @@ function Interaction.drag(options: DragOptions): DragHandle
 end
 
 return Interaction
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

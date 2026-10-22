@@ -1,12 +1,15 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local ScreenGui = q.Elem "ScreenGui"
 local Demo = require("../gallery")
-local Style = require("../src/Style")
-local Plot = require("../src/Plot")
-local Compositor = require("../src/Window/Compositor")
+local StyleM = require("../src/Style")
+local Style = StyleM(q)
+local PlotM = require("../src/Plot")
+local Plot = PlotM(q)
+local CompositorM = require("../src/Window/Compositor")
+local Compositor = CompositorM(q)
 
 local UIS = H.UserInputService
 local Heartbeat = H.RunService.Heartbeat :: any

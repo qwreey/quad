@@ -58,41 +58,68 @@
 	Not here: ModalWideNavigationRail, a disabled item, the badge rulers.
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
 local Typography = require("./Tokens/Typography")
-local Interactive = require("./Interactive")
-local Style = require("./Button/Style")
-local Destination = require("./Navigation/Destination")
-local Item = require("./Navigation/Item")
-local Motion = require("./Navigation/Motion")
-local StateModule = require("@self/State")
+local InteractiveM = require("./Interactive")
+local StyleM = require("./Button/Style")
+local DestinationM = require("./Navigation/Destination")
+local ItemM = require("./Navigation/Item")
+local MotionM = require("./Navigation/Motion")
+local StateModuleM = require("@self/State")
+
+export type Arrangement = "Top" | "Center" | "Bottom"
+export type Value = StateModuleM.Value
+export type WideNavigationRailState = StateModuleM.WideNavigationRailState
+export type StateOptions = StateModuleM.Options
+export type Props<K> = {
+	read Items: { DestinationM.Destination<K> },
+	read Selected: Quad.Source<K>,
+	read OnChange: ((key: K) -> ())?,
+	read OnClick: ((key: K) -> ())?,
+	read State: WideNavigationRailState?,
+	read Header: Instance?,
+	read Arrangement: Arrangement?,
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+-- per-progress geometry of one item (placeAnimatedLabelAndIcon), from p and the label's measured width
+type Geo = {
+	ItemW: number,
+	ItemH: number,
+	OffY: number,
+	PillW: number,
+	PillH: number,
+	IconY: number,
+	LabelX: number,
+	LabelY: number,
+	LabelStart: boolean,
+	LabelAlpha: number,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interactive = InteractiveM(q)
+local Style = StyleM(q)
+local Destination = DestinationM(q)
+local Item = ItemM(q)
+local Motion = MotionM(q)
+local StateModule = StateModuleM(q)
+
 local Frame = q.Elem "Frame"
 local TextButton = q.Elem "TextButton"
 local TextLabel = q.Elem "TextLabel"
 local FrameModifier = q.Modifier "Frame"
 local railName = FrameModifier():Name("WideNavigationRail")
 
-export type Arrangement = "Top" | "Center" | "Bottom"
-export type Value = StateModule.Value
-export type WideNavigationRailState = StateModule.WideNavigationRailState
-export type StateOptions = StateModule.Options
 
-export type Props<K> = {
-	read Items: { Destination.Destination<K> },
-	read Selected: q.Source<K>,
-	read OnChange: ((key: K) -> ())?,
-	read OnClick: ((key: K) -> ())?,
-	read State: WideNavigationRailState?,
-	read Header: Instance?,
-	read Arrangement: Arrangement?,
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
 local ICON = Item.ICON
 local COLLAPSED_W = 96 -- NavigationRailCollapsedTokens.ContainerWidth
@@ -129,19 +156,6 @@ local function heightOf(inst: Instance): number
 	return A11Y_MIN
 end
 
--- per-progress geometry of one item (placeAnimatedLabelAndIcon), from p and the label's measured width
-type Geo = {
-	ItemW: number,
-	ItemH: number,
-	OffY: number,
-	PillW: number,
-	PillH: number,
-	IconY: number,
-	LabelX: number,
-	LabelY: number,
-	LabelStart: boolean,
-	LabelAlpha: number,
-}
 
 local function geometry(p: number, labelW: number, toStart: boolean): Geo
 	local contentTop = TOP_V + ICON + TOP_V + LABEL_GAP + TOP_LABEL_H -- 52
@@ -191,7 +205,7 @@ local function WideNavigationRail<K>(props: Props<K>): Frame
 	local corner = Tokens.Shape.corner("Full")
 	local duration = Tokens.Motion.Duration.Short4
 
-	local expanded: q.State<boolean> = rec.Target:Compute(function(self)
+	local expanded: Quad.State<boolean> = rec.Target:Compute(function(self)
 		return self:Get() == "Expanded"
 	end)
 	local p, railMotion = Motion.progress(expanded, duration, {
@@ -204,7 +218,7 @@ local function WideNavigationRail<K>(props: Props<K>): Frame
 	-- measured label widths (the expanded rail is as wide as its widest item); `widths` bumps when one changes
 	local labelWidths: { number } = table.create(n, 0)
 	local widths = q.Source(0)
-	local railWidth: q.State<number> = p:Compute(function(self, _prev, _ver)
+	local railWidth: Quad.State<number> = p:Compute(function(self, _prev, _ver)
 		local widest = 0
 		for _, w in labelWidths do
 			widest = math.max(widest, ITEM_PAD + ICON + START_GAP + w + 2 * SIDE)
@@ -217,7 +231,7 @@ local function WideNavigationRail<K>(props: Props<K>): Frame
 	local headerOffset = if header ~= nil then heightOf(header) + HEADER_GAP else 0
 	local itemsTop = TOP + headerOffset
 
-	local function item(dest: Destination.Destination<K>, index: number): Instance
+	local function item(dest: DestinationM.Destination<K>, index: number): Instance
 		local key = dest.Key
 		local isSel = Destination.isSelected(selected, key)
 		local sel, selMotion = Motion.progress(isSel, duration)
@@ -229,11 +243,11 @@ local function WideNavigationRail<K>(props: Props<K>): Frame
 				widths:Set(widths:Get() + 1)
 			end
 		end)
-		local geo: q.State<Geo> = p:Compute(function(self, _prev, w, target)
+		local geo: Quad.State<Geo> = p:Compute(function(self, _prev, w, target)
 			return geometry(self:Get(), w:Get(), target:Get())
 		end, labelWidth, expanded)
 
-		local position: q.State<UDim2> = geo:Compute(function(self, _prev, pr)
+		local position: Quad.State<UDim2> = geo:Compute(function(self, _prev, pr)
 			local g = self:Get()
 			local step = (index - 1) * (g.ItemH + lerp(SPACING, 0, pr:Get()))
 			if arrangement == "Center" then
@@ -245,48 +259,48 @@ local function WideNavigationRail<K>(props: Props<K>): Frame
 			end
 			return UDim2.fromOffset(0, math.round(itemsTop + step))
 		end, p)
-		local size: q.State<UDim2> = geo:Compute(function(self)
+		local size: Quad.State<UDim2> = geo:Compute(function(self)
 			local g = self:Get()
 			return UDim2.fromOffset(math.round(g.ItemW), math.round(g.ItemH))
 		end)
-		local indicatorSize: q.State<UDim2> = geo:Compute(function(self, _prev, s)
+		local indicatorSize: Quad.State<UDim2> = geo:Compute(function(self, _prev, s)
 			local g = self:Get()
 			return UDim2.fromOffset(math.round(g.PillW * s:Get()), math.round(g.PillH))
 		end, sel)
-		local pillPosition: q.State<UDim2> = geo:Compute(function(self)
+		local pillPosition: Quad.State<UDim2> = geo:Compute(function(self)
 			return UDim2.fromOffset(ITEM_PAD, math.round(self:Get().OffY))
 		end)
-		local pillSize: q.State<UDim2> = geo:Compute(function(self)
+		local pillSize: Quad.State<UDim2> = geo:Compute(function(self)
 			local g = self:Get()
 			return UDim2.fromOffset(math.round(g.PillW), math.round(g.PillH))
 		end)
-		local indicatorTransparency: q.State<number> = sel:Compute(function(self)
+		local indicatorTransparency: Quad.State<number> = sel:Compute(function(self)
 			return 1 - self:Get()
 		end)
-		local iconPosition: q.State<UDim2> = geo:Compute(function(self)
+		local iconPosition: Quad.State<UDim2> = geo:Compute(function(self)
 			local g = self:Get()
 			return UDim2.fromOffset(ITEM_PAD + SIDE, math.round(g.OffY + g.IconY))
 		end)
-		local labelPosition: q.State<UDim2> = geo:Compute(function(self)
+		local labelPosition: Quad.State<UDim2> = geo:Compute(function(self)
 			local g = self:Get()
 			return UDim2.fromOffset(math.round(g.LabelX), math.round(g.OffY + g.LabelY))
 		end)
-		local labelTransparency: q.State<number> = geo:Compute(function(self)
+		local labelTransparency: Quad.State<number> = geo:Compute(function(self)
 			return 1 - math.min(self:Get().LabelAlpha, 1)
 		end)
-		local labelStart: q.State<boolean> = geo:Compute(function(self)
+		local labelStart: Quad.State<boolean> = geo:Compute(function(self)
 			return self:Get().LabelStart
 		end)
-		local labelFont: q.State<Font> = labelStart:Compute(function(self)
+		local labelFont: Quad.State<Font> = labelStart:Compute(function(self)
 			return Typography.font(if self:Get() then "LabelLarge" else "LabelMedium")
 		end)
-		local labelSize: q.State<number> = labelStart:Compute(function(self)
+		local labelSize: Quad.State<number> = labelStart:Compute(function(self)
 			return if self:Get() then Typography.Scale.LabelLarge.Size else Typography.Scale.LabelMedium.Size
 		end)
-		local labelLine: q.State<number> = labelStart:Compute(function(self)
+		local labelLine: Quad.State<number> = labelStart:Compute(function(self)
 			return Typography.lineHeightScale(if self:Get() then "LabelLarge" else "LabelMedium")
 		end)
-		local labelHeight: q.State<UDim2> = labelStart:Compute(function(self)
+		local labelHeight: Quad.State<UDim2> = labelStart:Compute(function(self)
 			return UDim2.fromOffset(0, if self:Get() then START_LABEL_H else TOP_LABEL_H)
 		end)
 
@@ -361,7 +375,7 @@ local function WideNavigationRail<K>(props: Props<K>): Frame
 		}
 	end
 
-	local width: q.State<UDim2> = railWidth:Compute(function(self)
+	local width: Quad.State<UDim2> = railWidth:Compute(function(self)
 		return UDim2.new(0, math.round(self:Get()), 1, 0)
 	end)
 
@@ -391,3 +405,10 @@ return {
 	WideNavigationRail = WideNavigationRail,
 	WideNavigationRailState = StateModule.WideNavigationRailState,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

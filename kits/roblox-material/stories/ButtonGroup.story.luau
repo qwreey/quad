@@ -1,6 +1,7 @@
 --!strict
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local StoryParts = require("./StoryParts")
 local row = StoryParts.row
@@ -14,7 +15,7 @@ local themed = StoryParts.themed
 -- inner corners 8 (4 while pressed), a selected cell a pill in the selected colors. `Multiple` switches the story
 -- between the two forms (`Value: Source<string?>` / `Values: Source<{ [string]: boolean }>`); `Variant`, the icons, the
 -- fill width and `Required` are construction-time (rebuild).
-type Look = { Variant: Material.ButtonGroupVariant, Multiple: boolean, Icons: boolean, Fill: boolean, Required: boolean }
+type Look = { Variant: MaterialM.ButtonGroupVariant, Multiple: boolean, Icons: boolean, Fill: boolean, Required: boolean }
 
 local function setText(set: { [string]: boolean }): string
 	local keys: { string } = {}
@@ -51,7 +52,7 @@ return StoryKit.story({
 		local single = q.Source("week" :: string?)
 		local many = q.Source({ week = true } :: { [string]: boolean })
 		local changes = q.Source(0)
-		local function items(icons: boolean): { Material.ButtonGroupItem }
+		local function items(icons: boolean): { MaterialM.ButtonGroupItem }
 			return {
 				{ Key = "day", Label = "Day", Icon = if icons then "check" else nil },
 				{ Key = "week", Label = "Week", Icon = if icons then "edit" else nil },
@@ -59,7 +60,7 @@ return StoryKit.story({
 				{ Key = "year", Label = "Year", Icon = if icons then "schedule" else nil },
 			}
 		end
-		local two: { Material.ButtonGroupItem } = { { Key = "on", Label = "On" }, { Key = "off", Label = "Off" } }
+		local two: { MaterialM.ButtonGroupItem } = { { Key = "on", Label = "On" }, { Key = "off", Label = "Off" } }
 		local staticValue = q.Source("on" :: string?)
 		return page(theme, follow, {
 			holder(

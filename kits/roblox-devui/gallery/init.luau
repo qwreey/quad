@@ -21,13 +21,13 @@
 
 	Why it lives in `<kit>/gallery`, outside `src`: the demo is a consumer of the kit, not part of it. Kept in `src` it
 	would be published with the kit and sit on every consumer's install while no normal usage path loads it. Out here it
-	uses the kit the way a game does — ONE root export table (`require("./src")`, `Devui.*` values and re-exported
+	uses the kit the way a game does — ONE root export table (`require("./src")(q)`, `Devui.*` values and re-exported
 	types) plus its own setup module for quad (`Quad.luau`) — so it also checks that the root table is enough to build a
 	real screen. The Studio entry `DevuiDemo.client.luau` sits next to it (consumer-kits.project.json maps it into
 	StarterPlayerScripts and keeps it out of the ReplicatedStorage copy).
 ]]
 
-local Devui = require("./src")
+local DevuiM = require("./src")
 local Context = require("@self/Context")
 local Basic = require("@self/Basic")
 local Inputs = require("@self/Inputs")
@@ -38,20 +38,21 @@ local Plots = require("@self/Plots")
 local StyleEditorWindow = require("@self/StyleEditor")
 local RuntimeInfoWindow = require("@self/RuntimeInfo")
 local q = require("@self/Quad")
+local Devui = DevuiM(q)
 
 local ScreenGui = q.Elem "ScreenGui"
 local Kids = Devui.Kids
 
 export type DemoProps = {
-	read Style: Devui.Style?,
-	read Overlay: Devui.Overlay?,
+	read Style: DevuiM.Style?,
+	read Overlay: DevuiM.Overlay?,
 	read Context: Context.Context?,
 	read Open: q.Source<boolean>?,
 	read StyleEditorOpen: q.Source<boolean>?,
 	read RuntimeInfoOpen: q.Source<boolean>?,
 	read Position: q.Source<UDim2>?,
 	read Size: q.Source<Vector2>?,
-	read Manager: Devui.Manager?,
+	read Manager: DevuiM.Manager?,
 }
 
 local Demo = {}

@@ -22,7 +22,8 @@
 
 	Usage in a spec:
 		local H = require("./support/harness")      -- FIRST (installs globals)
-		local q = H.attach(require("../src/Quad"))    -- the kit's own setup module
+		local q = H.attach(require("./support/Quad"))  -- the specs' setup module (installs the Roblox provider)
+		local Kit = require("../src")(q)              -- the kit is a factory of that q
 		q.debug = true
 		...
 		H.assertNoDebugOutput("section name")

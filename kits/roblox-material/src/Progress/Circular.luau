@@ -118,25 +118,45 @@
 	later).
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Loop = require("./Loop")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local LoopM = require("./Loop")
+
+export type Props = {
+	read Value: (number | Quad.State<number>)?,
+	read Size: number?,
+	read Thickness: number?,
+	read Visible: (boolean | Quad.State<boolean>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+type Arc = {
+	pieces: { [number]: ImageLabel }, -- by bit
+	rotation: { [number]: number }, -- last written
+	shown: { [number]: boolean },
+	tail: Frame,
+	head: Frame,
+	tailAt: number,
+	headAt: number,
+	capsOn: boolean,
+	rho: number,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Loop = LoopM(q)
+
 local Frame = q.Elem "Frame"
 local ImageLabel = q.Elem "ImageLabel"
 local FrameModifier = q.Modifier "Frame"
 local circularName = FrameModifier():Name("CircularProgress")
 
-export type Props = {
-	read Value: (number | q.State<number>)?,
-	read Size: number?,
-	read Thickness: number?,
-	read Visible: (boolean | q.State<boolean>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
 -- assets/circular-arc-sheet-1024.png, uploaded by the kit author (2026-10-07): the IMAGE id, not the Decal id
 local SHEET_IMAGE = "rbxassetid://97823357785454"
@@ -222,19 +242,8 @@ local function indeterminatePose(t: number): (number, number)
 	return (SPIN * c + jumps) % 360, p
 end
 
-type Arc = {
-	pieces: { [number]: ImageLabel }, -- by bit
-	rotation: { [number]: number }, -- last written
-	shown: { [number]: boolean },
-	tail: Frame,
-	head: Frame,
-	tailAt: number,
-	headAt: number,
-	capsOn: boolean,
-	rho: number,
-}
 
-local function newArc(prefix: string, color: Theme.Animated, z: number, thick: number, step: number): (Arc, { Instance })
+local function newArc(prefix: string, color: ThemeM.Animated, z: number, thick: number, step: number): (Arc, { Instance })
 	local ratio = THICK[thick]
 	local list: { Instance } = {}
 	local pieces: { [number]: ImageLabel } = {}
@@ -383,7 +392,7 @@ local function CircularProgress(props: Props): Frame
 	end
 
 	local track, trackParts = newArc("Track", theme.Color.SecondaryContainer, 1, thick, step)
-	local value: q.State<number> = Util.asNumberState(props.Value, 0):Compute(function(self)
+	local value: Quad.State<number> = Util.asNumberState(props.Value, 0):Compute(function(self)
 		return math.clamp(self:Get(), 0, 1)
 	end)
 	local g = gapAngle(size, ratio, step)
@@ -403,7 +412,7 @@ local function CircularProgress(props: Props): Frame
 	local goal, from, elapsed = shown, shown, 0
 	-- the loop sleeps once the drawn fraction has landed on `idleAt` (a Value); see "DETERMINATE"
 	local idleAt = q.Source(shown)
-	local moving: q.State<boolean> = visible:Compute(function(self)
+	local moving: Quad.State<boolean> = visible:Compute(function(self)
 		return self:Get() and idleAt:Get() ~= value:Get()
 	end, idleAt, value)
 	local hook, effect = Loop.new(moving, function(_t: number, dt: number)
@@ -445,3 +454,10 @@ return {
 	OVERLAP = OVERLAP,
 	SHEET_IMAGE = SHEET_IMAGE,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

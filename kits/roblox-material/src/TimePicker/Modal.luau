@@ -48,44 +48,66 @@
 	field being edited (Compose focuses it when TimeInput appears), also when the dialog opens in input mode.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Button = require("../Button")
-local Overlay = require("../Overlay")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local ButtonM = require("../Button")
+local OverlayM = require("../Overlay")
 local Icons = require("../Icons")
-local Text = require("../Text")
-local GlyphButton = require("../GlyphButton")
+local TextM = require("../Text")
+local GlyphButtonM = require("../GlyphButton")
 local Clock = require("./Clock")
-local Model = require("./Model")
-local Strings = require("./Strings")
-local Dial = require("./Dial")
-local Input = require("./Input")
+local ModelM = require("./Model")
+local StringsM = require("./Strings")
+local DialM = require("./Dial")
+local InputM = require("./Input")
+
+type Time = Clock.Time
+type State<T> = Quad.State<T>
+export type DisplayMode = "Picker" | "Input"
+export type OpenOptions = {
+	Value: Quad.Source<Time>?,
+	Initial: Time?,
+	UtcOffset: number?,
+	Is24Hour: boolean?,
+	Locale: DialM.Locale?,
+	DisplayMode: DisplayMode?,
+	LayoutType: DialM.LayoutType?,
+	OnConfirm: ((time: Time) -> ())?,
+	OnCancel: (() -> ())?,
+	Theme: ThemeM.Theme?,
+	Overlay: OverlayM.Overlay?,
+}
+type Geometry = {
+	Card: Vector2,
+	Content: Vector2, -- top-left of the content
+	Actions: Vector2, -- top-left of the actions row
+	ActionsWidth: number,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Button = ButtonM(q)
+local Overlay = OverlayM(q)
+local Text = TextM(q)
+local GlyphButton = GlyphButtonM(q)
+local Model = ModelM(q)
+local Strings = StringsM(q)
+local Dial = DialM(q)
+local Input = InputM(q)
+
 local CanvasGroup = q.Elem "CanvasGroup"
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
 local UIListLayout = q.Elem "UIListLayout"
 local TextButtonModifier = q.Modifier "TextButton"
 
-type Time = Clock.Time
-type State<T> = q.State<T>
 
-export type DisplayMode = "Picker" | "Input"
 
-export type OpenOptions = {
-	Value: q.Source<Time>?,
-	Initial: Time?,
-	UtcOffset: number?,
-	Is24Hour: boolean?,
-	Locale: Dial.Locale?,
-	DisplayMode: DisplayMode?,
-	LayoutType: Dial.LayoutType?,
-	OnConfirm: ((time: Time) -> ())?,
-	OnCancel: (() -> ())?,
-	Theme: Theme.Theme?,
-	Overlay: Overlay.Overlay?,
-}
 
 local PAD = 24
 local TITLE_H = 16 + 20 -- LabelMedium line + Title's bottom padding
@@ -94,12 +116,6 @@ local MIN_HEIGHT_FOR_PICKER = 300 -- TimePickerDialogDefaults.MinHeightForTimePi
 
 local titleStyle = Text.Label("LabelMedium")
 
-type Geometry = {
-	Card: Vector2,
-	Content: Vector2, -- top-left of the content
-	Actions: Vector2, -- top-left of the actions row
-	ActionsWidth: number,
-}
 
 local function geometry(content: Vector2, landscape: boolean): Geometry
 	if landscape then
@@ -119,14 +135,14 @@ local function geometry(content: Vector2, landscape: boolean): Geometry
 	}
 end
 
-local function card(o: OpenOptions, handle: Overlay.Handle, layerSize: Vector2, onConfirm: (Time) -> (), onCancelButton: (GuiObject) -> ()): CanvasGroup
+local function card(o: OpenOptions, handle: OverlayM.Handle, layerSize: Vector2, onConfirm: (Time) -> (), onCancelButton: (GuiObject) -> ()): CanvasGroup
 	local theme = Theme.resolve(o.Theme)
 	local locale = o.Locale or "en"
 	local strings = Strings.get(locale)
 	local is24 = o.Is24Hour == true
 	local measured = layerSize.X > 0 and layerSize.Y > 0
 	local pickerAllowed = not (measured and layerSize.Y <= MIN_HEIGHT_FOR_PICKER)
-	local layout: Dial.LayoutType = o.LayoutType or (if measured and layerSize.Y < layerSize.X then "Horizontal" else "Vertical")
+	local layout: DialM.LayoutType = o.LayoutType or (if measured and layerSize.Y < layerSize.X then "Horizontal" else "Vertical")
 
 	local valueSource = o.Value
 	local start: Time = if valueSource ~= nil then valueSource:Get() else (o.Initial or Clock.now(nil, o.UtcOffset))
@@ -315,7 +331,7 @@ local function card(o: OpenOptions, handle: Overlay.Handle, layerSize: Vector2, 
 	}
 end
 
-local function open(o: OpenOptions): Overlay.Handle
+local function open(o: OpenOptions): OverlayM.Handle
 	local overlay = o.Overlay or Overlay.default()
 	local committed = false
 	local cancelButton: GuiObject? = nil
@@ -326,7 +342,7 @@ local function open(o: OpenOptions): Overlay.Handle
 		InitialSelection = function(): GuiObject?
 			return cancelButton
 		end,
-		Content = function(h: Overlay.Handle): Instance
+		Content = function(h: OverlayM.Handle): Instance
 			return card(o, h, overlay.Layer.AbsoluteSize, function(t: Time)
 				-- the card stays mounted (and clickable) while it animates out: a second OK, or an OK after Cancel,
 				-- within the exit time must not commit (again)
@@ -355,3 +371,10 @@ local function open(o: OpenOptions): Overlay.Handle
 end
 
 return { open = open }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -52,18 +52,11 @@
 
 local Quad = require("./Quad")
 local RowWindow = require("./RowWindow")
-local Style = require("./Style")
-
-local q = Quad
-local Frame = q.Elem "Frame"
-local ScrollingFrame = q.Elem "ScrollingFrame"
-local ScrollingFrameModifier = q.Modifier "ScrollingFrame"
-local rootName = ScrollingFrameModifier():Name("VirtualRows")
+local StyleM = require("./Style")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type VirtualRowsProps = {
 	read Count: State<number>,
 	read Row: (index: State<number?>) -> Instance,
@@ -74,8 +67,20 @@ export type VirtualRowsProps = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<ScrollingFrame>?,
 }
-
 type PoolSlot = { Index: Source<number?> }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Style = StyleM(q)
+
+local Frame = q.Elem "Frame"
+local ScrollingFrame = q.Elem "ScrollingFrame"
+local ScrollingFrameModifier = q.Modifier "ScrollingFrame"
+local rootName = ScrollingFrameModifier():Name("VirtualRows")
+
+
+
 
 local DEFAULT_OVERSCAN = 2
 
@@ -282,3 +287,10 @@ return {
 	VirtualRows = VirtualRows,
 	RowIndexAt = RowIndexAt,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

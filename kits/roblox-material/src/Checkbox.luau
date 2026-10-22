@@ -44,14 +44,38 @@
 	M3 deviations: none in size/shape; the mark animation is the bars motion above (M3 draws the check as a path).
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Interactive = require("./Interactive")
-local Style = require("./Button/Style")
-local ControlLabel = require("./ControlLabel")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local InteractiveM = require("./Interactive")
+local StyleM = require("./Button/Style")
+local ControlLabelM = require("./ControlLabel")
 local FrameDriver = require("./FrameDriver")
+
+export type Props = {
+	read Value: Quad.Source<boolean>?,
+	read Checked: Quad.State<boolean>?,
+	read Indeterminate: (boolean | Quad.State<boolean>)?,
+	read Error: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read OnChange: ((value: boolean) -> ())?,
+	read Label: (string | Quad.State<string>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<TextButton>?,
+	read Hooks: UtilM.Hooks?,
+}
+type Look = "none" | "check" | "dash"
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interactive = InteractiveM(q)
+local Style = StyleM(q)
+local ControlLabel = ControlLabelM(q)
+
 local Frame = q.Elem "Frame"
 local TextButton = q.Elem "TextButton"
 local UIStroke = q.Elem "UIStroke"
@@ -59,18 +83,6 @@ local TextButtonModifier = q.Modifier "TextButton"
 local checkboxName = TextButtonModifier():Name("Checkbox")
 
 
-export type Props = {
-	read Value: q.Source<boolean>?,
-	read Checked: q.State<boolean>?,
-	read Indeterminate: (boolean | q.State<boolean>)?,
-	read Error: (boolean | q.State<boolean>)?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read OnChange: ((value: boolean) -> ())?,
-	read Label: (string | q.State<string>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<TextButton>?,
-	read Hooks: Util.Hooks?,
-}
 
 local DisabledTransparency = Style.DisabledContentTransparency
 local BOX = 18
@@ -80,7 +92,6 @@ local SWELL = 4 -- extra box size at the closed point (2 px per side) — only t
 local STROKE = 2 -- outline thickness (Inner): the bars frame starts at its inner edge
 local OVERLAP = 1 -- the bars frame reaches this far (per side) OVER the outline, so the swollen outline never leaves a gap
 
-type Look = "none" | "check" | "dash"
 
 local baseModifier = TextButtonModifier()
 	:Size(UDim2.fromOffset(48, 48))
@@ -96,18 +107,18 @@ local function Checkbox(props: Props)
 		Util.fail("Checkbox", "pass `Value` (two-way Source) or `Checked` (controlled State), not both")
 	end
 	-- `own` is written by a click; the controlled form (`Checked`) has none: the owner writes in OnChange
-	local own: q.Source<boolean>? = props.Value or (if props.Checked == nil then q.Source(false) else nil)
-	local value: q.State<boolean> = props.Checked or own :: q.Source<boolean>
+	local own: Quad.Source<boolean>? = props.Value or (if props.Checked == nil then q.Source(false) else nil)
+	local value: Quad.State<boolean> = props.Checked or own :: Quad.Source<boolean>
 	local disabled = Util.asState(props.Disabled)
 	local isError = Util.asState(props.Error)
 	local indeterminate = Util.asState(props.Indeterminate)
 	local corner = Tokens.Shape.corner("Full")
 
 	-- filled look: checked OR indeterminate (the REAL value — the state layer follows it at once)
-	local marked: q.State<boolean> = value:Compute(function(self, _prev, ind)
+	local marked: Quad.State<boolean> = value:Compute(function(self, _prev, ind)
 		return self:Get() or ind:Get()
 	end, indeterminate)
-	local look: q.State<Look> = value:Compute(function(self, _prev, ind): Look
+	local look: Quad.State<Look> = value:Compute(function(self, _prev, ind): Look
 		return if ind:Get() then "dash" elseif self:Get() then "check" else "none"
 	end, indeterminate)
 
@@ -134,27 +145,27 @@ local function Checkbox(props: Props)
 			end
 		end)
 	end, look)
-	local shownMarked: q.State<boolean> = displayed:Compute(function(self)
+	local shownMarked: Quad.State<boolean> = displayed:Compute(function(self)
 		return self:Get() ~= "none"
 	end)
 
-	local accent: q.State<Color3> = isError:Compute(function(self, _prev, pri, err)
+	local accent: Quad.State<Color3> = isError:Compute(function(self, _prev, pri, err)
 		return if self:Get() then err:Get() else pri:Get()
 	end, R.Primary, R.Error)
-	local onAccent: q.State<Color3> = isError:Compute(function(self, _prev, onPri, onErr)
+	local onAccent: Quad.State<Color3> = isError:Compute(function(self, _prev, onPri, onErr)
 		return if self:Get() then onErr:Get() else onPri:Get()
 	end, R.OnPrimary, R.OnError)
 
-	local fillRaw: q.State<Color3> = disabled:Compute(function(self, _prev, acc, onSurface)
+	local fillRaw: Quad.State<Color3> = disabled:Compute(function(self, _prev, acc, onSurface)
 		return if self:Get() then onSurface:Get() else acc:Get()
 	end, accent, R.OnSurface)
-	local fillTransparency: q.State<number> = shownMarked:Compute(function(self, _prev, dis)
+	local fillTransparency: Quad.State<number> = shownMarked:Compute(function(self, _prev, dis)
 		if not self:Get() then
 			return 1
 		end
 		return if dis:Get() then DisabledTransparency else 0
 	end, disabled)
-	local strokeRaw: q.State<Color3> = shownMarked:Compute(function(self, _prev, dis, err, acc, onSurface, onSurfaceVariant, errColor)
+	local strokeRaw: Quad.State<Color3> = shownMarked:Compute(function(self, _prev, dis, err, acc, onSurface, onSurfaceVariant, errColor)
 		if dis:Get() then
 			return onSurface:Get()
 		elseif self:Get() then
@@ -166,45 +177,45 @@ local function Checkbox(props: Props)
 	end, disabled, isError, accent, R.OnSurface, R.OnSurfaceVariant, R.Error)
 	-- disabled + marked: the 38 % fill already draws the box, so the 38 % outline on top of it would double up
 	-- (M3 draws no outline on a selected box) — hide it
-	local strokeTransparency: q.State<number> = disabled:Compute(function(self, _prev, marked)
+	local strokeTransparency: Quad.State<number> = disabled:Compute(function(self, _prev, marked)
 		if not self:Get() then
 			return 0
 		end
 		return if marked:Get() then 1 else DisabledTransparency
 	end, shownMarked)
-	local markRaw: q.State<Color3> = disabled:Compute(function(self, _prev, onAcc, surface)
+	local markRaw: Quad.State<Color3> = disabled:Compute(function(self, _prev, onAcc, surface)
 		return if self:Get() then surface:Get() else onAcc:Get()
 	end, onAccent, R.Surface)
-	local checkTransparency: q.State<number> = displayed:Compute(function(self)
+	local checkTransparency: Quad.State<number> = displayed:Compute(function(self)
 		return if self:Get() == "check" then 0 else 1
 	end)
-	local dashTransparency: q.State<number> = displayed:Compute(function(self)
+	local dashTransparency: Quad.State<number> = displayed:Compute(function(self)
 		return if self:Get() == "dash" then 0 else 1
 	end)
-	local boxSize: q.State<UDim2> = closing:Compute(function(self)
+	local boxSize: Quad.State<UDim2> = closing:Compute(function(self)
 		local n = BOX + SWELL * self:Get()
 		return UDim2.fromOffset(n, n)
 	end)
 	-- bars frame = the box's inner edge grown by OVERLAP, tracking the swell (a fixed frame left a square gap ring)
-	local barsSize: q.State<UDim2> = closing:Compute(function(self)
+	local barsSize: Quad.State<UDim2> = closing:Compute(function(self)
 		local n = BOX + SWELL * self:Get() - 2 * STROKE + 2 * OVERLAP
 		return UDim2.fromOffset(n, n)
 	end)
-	local barWidth: q.State<UDim2> = closing:Compute(function(self)
+	local barWidth: Quad.State<UDim2> = closing:Compute(function(self)
 		return UDim2.fromScale(CLOSE * self:Get(), 1)
 	end)
-	local barHeight: q.State<UDim2> = closing:Compute(function(self)
+	local barHeight: Quad.State<UDim2> = closing:Compute(function(self)
 		return UDim2.fromScale(1, CLOSE * self:Get())
 	end)
 	-- state layer: error > checked (primary) > onSurface
-	local layerRaw: q.State<Color3> = marked:Compute(function(self, _prev, err, errColor, pri, onSurface)
+	local layerRaw: Quad.State<Color3> = marked:Compute(function(self, _prev, err, errColor, pri, onSurface)
 		if err:Get() then
 			return errColor:Get()
 		end
 		return if self:Get() then pri:Get() else onSurface:Get()
 	end, isError, R.Error, R.Primary, R.OnSurface)
 
-	local interactable: q.State<boolean> = Util.interactable(disabled)
+	local interactable: Quad.State<boolean> = Util.interactable(disabled)
 
 	local fx = Interactive.new({
 		Theme = theme,
@@ -230,7 +241,7 @@ local function Checkbox(props: Props)
 
 	-- one closing bar (inside the `Bars` frame, which is ZIndex 2 over the marks); color = the displayed look's outline color, not animated (the
 	-- bars are zero-sized at rest, so a scheme change needs no cross-fade)
-	local function bar(name: string, anchor: Vector2, size: q.State<UDim2>)
+	local function bar(name: string, anchor: Vector2, size: Quad.State<UDim2>)
 		return Frame {
 			Name = name,
 			AnchorPoint = anchor,
@@ -332,3 +343,10 @@ local function Checkbox(props: Props)
 end
 
 return Checkbox
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

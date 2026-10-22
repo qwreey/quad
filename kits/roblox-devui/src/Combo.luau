@@ -41,7 +41,100 @@
 ]]
 
 local Quad = require("./Quad")
-local q = Quad
+local CommonM = require("./Common")
+local InteractionM = require("./Interaction")
+local KeyedSlotM = require("./KeyedSlot")
+local OverlayM = require("./Overlay")
+local Visibility = require("./Visibility")
+local SearchListM = require("./SearchList")
+local PopupPartsM = require("./PopupParts")
+local StyleM = require("./Style")
+local TextM = require("./Text")
+local UtilM = require("./Util")
+
+type State<T> = Quad.State<T>
+type Source<T> = Quad.Source<T>
+type Style = StyleM.Style
+export type ComboProps<T> = {
+	read Text: string | State<string>,
+	read Value: Source<T>,
+	read Options: { T } | State<{ T }>,
+	read Format: ((T) -> string)?,
+	read OnChange: ((value: T) -> ())?,
+	read Disabled: (boolean | State<boolean>)?,
+	read Overlay: OverlayM.Overlay?,
+	read MaxHeight: number?,
+	read Style: Style?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+}
+export type SearchComboProps<T> = {
+	read Text: string | State<string>,
+	read Value: Source<T>,
+	read Options: { T } | State<{ T }>,
+	read Format: ((T) -> string)?,
+	read OnChange: ((value: T) -> ())?,
+	read Disabled: (boolean | State<boolean>)?,
+	read Placeholder: string?,
+	read Overlay: OverlayM.Overlay?,
+	read MaxHeight: number?,
+	read Style: Style?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+}
+export type ComboArrayProps<T> = {
+	read Text: string | State<string>,
+	read Index: Source<number>,
+	read Options: { T } | State<{ T }>,
+	read Format: ((T) -> string)?,
+	read OnChange: ((index: number, item: T) -> ())?,
+	read Disabled: (boolean | State<boolean>)?,
+	read Overlay: OverlayM.Overlay?,
+	read MaxHeight: number?,
+	read Style: Style?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+}
+export type ComboEnumProps = {
+	read Text: string | State<string>,
+	read Value: Source<EnumItem>,
+	read Enum: Enum,
+	read Format: ((EnumItem) -> string)?,
+	read OnChange: ((item: EnumItem) -> ())?,
+	read Disabled: (boolean | State<boolean>)?,
+	read Overlay: OverlayM.Overlay?,
+	read MaxHeight: number?,
+	read Style: Style?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+}
+-- one list row: `Key` identifies it (a value for Combo, an index for ComboArray), `Label` is its text
+type Entry = { Key: any, Label: string }
+type CoreSpec = {
+	Text: string | State<string>,
+	Preview: State<string>,
+	Entries: State<{ Entry }>,
+	-- the key of the current choice
+	SelectedKey: State<any>,
+	OnPick: (key: any) -> (),
+	Disabled: (boolean | State<boolean>)?,
+	Overlay: OverlayM.Overlay?,
+	MaxHeight: number?,
+	Style: Style?,
+	Modifier: Quad.ModifierInto<Frame>?,
+	-- SearchCombo: open a search list (SearchListM.luau) instead of the row list
+	Search: { Placeholder: string? }?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Common = CommonM(q)
+local Interaction = InteractionM(q)
+local KeyedSlot = KeyedSlotM(q)
+local Overlay = OverlayM(q)
+local SearchList = SearchListM(q)
+local PopupParts = PopupPartsM(q)
+local Style = StyleM(q)
+local Text = TextM(q)
+local Util = UtilM(q)
+
 local Frame = q.Elem "Frame"
 local ImageLabel = q.Elem "ImageLabel"
 local ScrollingFrame = q.Elem "ScrollingFrame"
@@ -51,92 +144,13 @@ local UIPadding = q.Elem "UIPadding"
 local FrameModifier = q.Modifier "Frame"
 local TextLabelModifier = q.Modifier "TextLabel"
 local comboName = FrameModifier():Name("Combo")
-local Common = require("./Common")
-local Interaction = require("./Interaction")
-local KeyedSlot = require("./KeyedSlot")
-local Overlay = require("./Overlay")
-local Visibility = require("./Visibility")
-local SearchList = require("./SearchList")
-local PopupParts = require("./PopupParts")
-local Style = require("./Style")
-local Text = require("./Text")
-local Util = require("./Util")
 
-type State<T> = Quad.State<T>
-type Source<T> = Quad.Source<T>
-type Style = Style.Style
 
-export type ComboProps<T> = {
-	read Text: string | State<string>,
-	read Value: Source<T>,
-	read Options: { T } | State<{ T }>,
-	read Format: ((T) -> string)?,
-	read OnChange: ((value: T) -> ())?,
-	read Disabled: (boolean | State<boolean>)?,
-	read Overlay: Overlay.Overlay?,
-	read MaxHeight: number?,
-	read Style: Style?,
-	read Modifier: Quad.ModifierInto<Frame>?,
-}
 
-export type SearchComboProps<T> = {
-	read Text: string | State<string>,
-	read Value: Source<T>,
-	read Options: { T } | State<{ T }>,
-	read Format: ((T) -> string)?,
-	read OnChange: ((value: T) -> ())?,
-	read Disabled: (boolean | State<boolean>)?,
-	read Placeholder: string?,
-	read Overlay: Overlay.Overlay?,
-	read MaxHeight: number?,
-	read Style: Style?,
-	read Modifier: Quad.ModifierInto<Frame>?,
-}
 
-export type ComboArrayProps<T> = {
-	read Text: string | State<string>,
-	read Index: Source<number>,
-	read Options: { T } | State<{ T }>,
-	read Format: ((T) -> string)?,
-	read OnChange: ((index: number, item: T) -> ())?,
-	read Disabled: (boolean | State<boolean>)?,
-	read Overlay: Overlay.Overlay?,
-	read MaxHeight: number?,
-	read Style: Style?,
-	read Modifier: Quad.ModifierInto<Frame>?,
-}
 
-export type ComboEnumProps = {
-	read Text: string | State<string>,
-	read Value: Source<EnumItem>,
-	read Enum: Enum,
-	read Format: ((EnumItem) -> string)?,
-	read OnChange: ((item: EnumItem) -> ())?,
-	read Disabled: (boolean | State<boolean>)?,
-	read Overlay: Overlay.Overlay?,
-	read MaxHeight: number?,
-	read Style: Style?,
-	read Modifier: Quad.ModifierInto<Frame>?,
-}
 
--- one list row: `Key` identifies it (a value for Combo, an index for ComboArray), `Label` is its text
-type Entry = { Key: any, Label: string }
 
-type CoreSpec = {
-	Text: string | State<string>,
-	Preview: State<string>,
-	Entries: State<{ Entry }>,
-	-- the key of the current choice
-	SelectedKey: State<any>,
-	OnPick: (key: any) -> (),
-	Disabled: (boolean | State<boolean>)?,
-	Overlay: Overlay.Overlay?,
-	MaxHeight: number?,
-	Style: Style?,
-	Modifier: Quad.ModifierInto<Frame>?,
-	-- SearchCombo: open a search list (SearchList.luau) instead of the row list
-	Search: { Placeholder: string? }?,
-}
 
 
 local Combo = {}
@@ -150,7 +164,7 @@ local function core(spec: CoreSpec): Frame
 	local textLook = Common.textLook(style, enabled)
 
 	-- the open popup (nil while closed)
-	local popup: Overlay.Popup? = nil
+	local popup: OverlayM.Popup? = nil
 	-- assigned right after the element is built; read only from event handlers
 	local box: TextButton? = nil
 
@@ -474,3 +488,10 @@ function Combo.ComboEnum(props: ComboEnumProps): Frame
 end
 
 return Combo
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -26,7 +26,42 @@
 ]]
 
 local Quad = require("./Quad")
-local q = Quad
+local CommonM = require("./Common")
+local InteractionM = require("./Interaction")
+local StyleM = require("./Style")
+local UtilM = require("./Util")
+
+type State<T> = Quad.State<T>
+type Source<T> = Quad.Source<T>
+type Slot<T> = Quad.Slot<T>
+type Style = StyleM.Style
+export type TreeProps = {
+	read Text: string | State<string>,
+	read Open: Source<boolean>?,
+	read OnChange: ((open: boolean) -> ())?,
+	read Children: Slot<Instance>?,
+	read SpanAvailWidth: boolean?,
+	read NoIndent: boolean?,
+	read Style: Style?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+}
+export type CollapsingHeaderProps = {
+	read Text: string | State<string>,
+	read Open: Source<boolean>?,
+	read OnChange: ((open: boolean) -> ())?,
+	read Children: Slot<Instance>?,
+	read Style: Style?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Common = CommonM(q)
+local Interaction = InteractionM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+
 local Frame = q.Elem "Frame"
 local ImageLabel = q.Elem "ImageLabel"
 local TextButton = q.Elem "TextButton"
@@ -43,35 +78,9 @@ local function hostName(name: string): Quad.Modifier<Frame>
 	end
 	return m
 end
-local Common = require("./Common")
-local Interaction = require("./Interaction")
-local Style = require("./Style")
-local Util = require("./Util")
 
-type State<T> = Quad.State<T>
-type Source<T> = Quad.Source<T>
-type Slot<T> = Quad.Slot<T>
-type Style = Style.Style
 
-export type TreeProps = {
-	read Text: string | State<string>,
-	read Open: Source<boolean>?,
-	read OnChange: ((open: boolean) -> ())?,
-	read Children: Slot<Instance>?,
-	read SpanAvailWidth: boolean?,
-	read NoIndent: boolean?,
-	read Style: Style?,
-	read Modifier: Quad.ModifierInto<Frame>?,
-}
 
-export type CollapsingHeaderProps = {
-	read Text: string | State<string>,
-	read Open: Source<boolean>?,
-	read OnChange: ((open: boolean) -> ())?,
-	read Children: Slot<Instance>?,
-	read Style: Style?,
-	read Modifier: Quad.ModifierInto<Frame>?,
-}
 
 local function build(
 	name: string,
@@ -214,3 +223,10 @@ function Tree.CollapsingHeader(props: CollapsingHeaderProps): Frame
 end
 
 return Tree
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

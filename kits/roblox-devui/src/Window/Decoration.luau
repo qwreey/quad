@@ -144,29 +144,19 @@
 ]]
 
 local Quad = require("../Quad")
-local q = Quad
-local Frame = q.Elem "Frame"
-local ImageButton = q.Elem "ImageButton"
-local TextButton = q.Elem "TextButton"
-local UIStroke = q.Elem "UIStroke"
-local ImageLabel = q.Elem "ImageLabel"
-local UICorner = q.Elem "UICorner"
-local TextLabel = q.Elem "TextLabel"
-local UIPadding = q.Elem "UIPadding"
 local Input = require("../Input")
-local Interaction = require("../Interaction")
-local Style = require("../Style")
-local Util = require("../Util")
+local InteractionM = require("../Interaction")
+local StyleM = require("../Style")
+local UtilM = require("../Util")
 local Visibility = require("../Visibility")
-local Layout = require("./Layout")
-local PressOrDrag = require("./PressOrDrag")
-local TitleBar = require("./TitleBar")
+local LayoutM = require("./Layout")
+local PressOrDragM = require("./PressOrDrag")
+local TitleBarM = require("./TitleBar")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-type Side = Layout.Side
-
+type Style = StyleM.Style
+type Side = LayoutM.Side
 -- what a surface tells its compositor (Window's props of the same names)
 export type Hints = {
 	Style: Style,
@@ -187,7 +177,6 @@ export type Hints = {
 	Key: string?, -- the window's identity in its manager (saved in the layout); nil = left out of the layout
 	Kind: string?, -- the window's type (factory lookup on load); defaults to Key
 }
-
 -- where the compositor puts the surface root
 export type Placement = {
 	Position: State<UDim2>,
@@ -196,19 +185,16 @@ export type Placement = {
 	Dimmed: State<boolean>, -- the surface is the drawn one of a small side's leaf (Manager header SPLITS "SMALL SIDE")
 	DimStrength: State<number>, -- its veil's strength 0..1 (less than 1 while a seam drag previews — same header)
 }
-
 -- where a folded leaf sits in its split (header SPLITS): the side of the split's rectangle it keeps
 export type FoldSide = "Left" | "Right" | "Top" | "Bottom"
 -- the side of a target a drop splits off (header SPLITS)
 export type DropSide = "Left" | "Right" | "Top" | "Bottom"
-
 -- the splitter a window draws (header SPLITS): its box in the unit's rectangle (the same encoding as GroupView.Box)
 export type SplitterView = {
 	Axis: "LeftRight" | "TopBottom",
 	Box: { number },
 	Enabled: boolean, -- false while a side is folded (or a window of the unit has NoResize)
 }
-
 -- what the manager tells a window of a unit (headers TABS, SPLITS); nil = a plain window
 export type GroupView = {
 	Position: UDim2, -- the unit's floating outer rectangle
@@ -234,7 +220,6 @@ export type GroupView = {
 	PanelCollapsed: boolean, -- (a split unit) its docked panel is collapsed
 	Splitter: SplitterView?,
 }
-
 -- what a drag would do to a window or unit (Control.DropAt / EdgeJoin): `Index` = join as a tab before that shown tab
 -- (nil = the last); `Split` = split off that side instead (`Outer`: of the whole unit, else of the target's leaf);
 -- `Position` / `Size` = the preview's rectangle in the container
@@ -246,10 +231,8 @@ export type Drop = {
 	Position: UDim2,
 	Size: UDim2,
 }
-
 -- what a drag would do on release (an edge to dock on, or a group to join)
 type Candidate = { Side: Side?, Drop: Drop? }
-
 -- what the manager hands the decoration
 export type Control = {
 	BackZ: State<number>, -- the frame (below the surface)
@@ -281,7 +264,6 @@ export type Control = {
 	Splitter: (phase: "Begin" | "Move" | "End", delta: number) -> (), -- this window's splitter dragged (window units)
 	Resized: () -> (), -- this docked window's container changed size (a split panel lays its seams out again)
 }
-
 export type Decoration = {
 	Parts: { Instance },
 	Frame: Frame, -- the outer frame (WindowDecoration; a leaf's in a split unit)
@@ -296,6 +278,35 @@ export type Decoration = {
 	FitDockWidth: (width: number) -> number, -- the dock width range for this window in its container now
 	Destroy: () -> (),
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Interaction = InteractionM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+local Layout = LayoutM(q)
+local PressOrDrag = PressOrDragM(q)
+local TitleBar = TitleBarM(q)
+
+local Frame = q.Elem "Frame"
+local ImageButton = q.Elem "ImageButton"
+local TextButton = q.Elem "TextButton"
+local UIStroke = q.Elem "UIStroke"
+local ImageLabel = q.Elem "ImageLabel"
+local UICorner = q.Elem "UICorner"
+local TextLabel = q.Elem "TextLabel"
+local UIPadding = q.Elem "UIPadding"
+
+
+
+
+
+
+
+
+
+
 
 local Decoration = {}
 
@@ -866,7 +877,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 
 	-- title-bar drag (also the tab strip's empty area): moves a floating window (pixel deltas added to the Position
 	-- offsets), docks it at an edge or joins it to a group, and takes a docked one off its edge (headers DOCKED, TABS)
-	local titleDrag: Interaction.DragHandle? = nil
+	local titleDrag: InteractionM.DragHandle? = nil
 	if not hints.NoMove then
 		local pressX, pressY = 0, 0
 		titleDrag = Interaction.drag({
@@ -926,7 +937,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 	})
 	-- pressed > hovered > focused > idle (the title bar's colours at rest, the button's under the pointer). For the
 	-- unit's own parts (dock strip, icon): the lead window draws them, but in a split another leaf may hold the focus
-	local function restLook(hover: Interaction.HoverHandle, pick: (token: string) -> State<any>): State<any>
+	local function restLook(hover: InteractionM.HoverHandle, pick: (token: string) -> State<any>): State<any>
 		return hover.Hovered:Compute(function(self, _prev, isPressed, isFocused, idle, active, hovered, pressed)
 			if isPressed:Get() then
 				return pressed:Get()
@@ -1013,11 +1024,11 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 
 	-- resize grip (floating)
 	local startSize = Vector2.new()
-	local grip: Interaction.DragHandle? = nil
+	local grip: InteractionM.DragHandle? = nil
 	local gripHover = Interaction.hover()
 	local gripLook = Style.interactive(style, "ResizeGrip", gripHover.Hovered, gripHover.Pressed)
 	-- the dock width handle (docked)
-	local dockResize: Interaction.DragHandle? = nil
+	local dockResize: InteractionM.DragHandle? = nil
 	local dockHover = Interaction.hover()
 	local dockLook = Style.interactive(style, "ResizeGrip", dockHover.Hovered, dockHover.Pressed)
 	if not hints.NoResize then
@@ -1655,3 +1666,10 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 end
 
 return Decoration
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

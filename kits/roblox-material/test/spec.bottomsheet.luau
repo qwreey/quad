@@ -3,14 +3,18 @@
 -- drag thresholds (positional 56 / velocity 125), handle clicks, back key, scrim, dispose.
 local H = require("./support/harness")
 local ClickSink = require("./support/clicksink")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local Tokens = require("../src/Tokens")
-local Overlay = require("../src/Overlay")
-local Anchored = require("../src/Sheet/Anchored")
-local SheetStateModule = require("../src/Sheet/State")
-local BottomSheet = require("../src/BottomSheet")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
+local AnchoredM = require("../src/Sheet/Anchored")
+local Anchored = AnchoredM(q)
+local SheetStateModuleM = require("../src/Sheet/State")
+local SheetStateModule = SheetStateModuleM(q)
+local BottomSheetM = require("../src/BottomSheet")
+local BottomSheet = BottomSheetM(q)
 local Bounded = require("./support/bounded")
 
 local SheetState = SheetStateModule.SheetState
@@ -345,7 +349,7 @@ end)
 
 -- ── modal ───────────────────────────────────────────────────────────────────
 
-local function setup(): (Overlay.Overlay, any)
+local function setup(): (OverlayM.Overlay, any)
 	local overlay = Overlay.new()
 	local screen = Frame { overlay.Layer }
 	return overlay, screen

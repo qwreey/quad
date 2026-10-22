@@ -1,12 +1,14 @@
 --!strict
 local H = require("./support/harness")
 local ClickSink = require("./support/clicksink")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local TextButton = q.Elem "TextButton"
-local Menu = require("../src/Menu")
-local Overlay = require("../src/Overlay")
+local MenuM = require("../src/Menu")
+local Menu = MenuM(q)
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
 local Tokens = require("../src/Tokens")
 local Bounded = require("./support/bounded")
 
@@ -21,7 +23,7 @@ local function setup()
 	return overlay, screen, anchor
 end
 
-local function items(log: { string }): { Menu.Entry }
+local function items(log: { string }): { MenuM.Entry }
 	return {
 		{
 			Label = "Rename",
@@ -225,7 +227,7 @@ H.section("flip up when it does not fit below; clamp horizontally; scroll when t
 	H.advance(0.3)
 	-- tall list near the top: scrolls within the room below
 	H.setAbs(anchor, 100, 100, 200, 56)
-	local many: { Menu.Entry } = {}
+	local many: { MenuM.Entry } = {}
 	for i = 1, 20 do
 		table.insert(many, { Label = "Option " .. i })
 	end
@@ -243,7 +245,7 @@ end)
 
 H.section("items ripple over the whole row; a scrolling list has a themed thumb and full-width rows (9th)", function()
 	local overlay, screen, anchor = setup()
-	local many: { Menu.Entry } = {}
+	local many: { MenuM.Entry } = {}
 	for i = 1, 20 do
 		table.insert(many, { Label = "Option " .. i, OnClick = function() end })
 	end

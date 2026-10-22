@@ -1,6 +1,7 @@
 --!strict
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local StoryParts = require("./StoryParts")
 local ICON = StoryParts.ICON
@@ -13,7 +14,7 @@ local themed = StoryParts.themed
 
 -- Tabs: the tab list is a State (`TabsState`) so the count / icon controls edit it in place; `Selected` is a
 -- Source<string>. Variant is construction-time, so the story rebuilds on it (the selection Source survives).
-type Tab = Material.Tab<string>
+type Tab = MaterialM.Tab<string>
 
 return StoryKit.story({
 	controls = {
@@ -32,14 +33,14 @@ return StoryKit.story({
 			end
 			return list
 		end, c.Icons)
-		local variant: q.State<Material.TabsVariant> = c.Variant:Compute(function(self)
+		local variant: q.State<MaterialM.TabsVariant> = c.Variant:Compute(function(self)
 			return if self:Get() == "Secondary" then "Secondary" else "Primary"
 		end)
 		local changes = q.Source(0)
 		return page(theme, follow, {
 			holder(
 				72,
-				StoryKit.rebuild<<Material.TabsVariant>>(variant, function(v: Material.TabsVariant)
+				StoryKit.rebuild<<MaterialM.TabsVariant>>(variant, function(v: MaterialM.TabsVariant)
 					return Material.Tabs<<string>>({
 						Variant = v,
 						TabsState = tabs,

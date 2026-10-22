@@ -9,7 +9,8 @@
 
 local q = require("./Quad")
 local Common = require("./Common")
-local Material = require("../src")
+local MaterialM = require("../src")
+local Material = MaterialM(q)
 
 type Ctx = Common.Ctx
 type Tag = { Id: number, Name: string }
@@ -91,12 +92,12 @@ return function(ctx: Ctx): Instance
 	local secondary = ctx.Memo("tabs.secondary", function()
 		return q.Source("a")
 	end)
-	local primaryTabs: { Material.Tab<string> } = {
+	local primaryTabs: { MaterialM.Tab<string> } = {
 		{ Key = "flights", Label = "Flights" },
 		{ Key = "trips", Label = "Trips" },
 		{ Key = "explore", Label = "Explore" },
 	}
-	local secondaryTabs: { Material.Tab<string> } = {
+	local secondaryTabs: { MaterialM.Tab<string> } = {
 		{ Key = "a", Label = "First" },
 		{ Key = "b", Label = "Second" },
 		{ Key = "c", Label = "Third" },

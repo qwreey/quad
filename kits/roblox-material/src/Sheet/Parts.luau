@@ -46,23 +46,48 @@
 	Parts.scrim(opts) -> TextButton   a full-size Scrim (Scrim.kt 50-79: the scrim color, a tap dismisses), not Selectable.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
 local MotionTokens = require("../Tokens/Motion")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Interactive = require("../Interactive")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local InteractiveM = require("../Interactive")
+
+export type Motion = { Time: number, Style: Enum.EasingStyle, Direction: Enum.EasingDirection }
+export type MotionSet = { Show: Motion, Hide: Motion, Settle: Motion }
+export type Side = "Bottom" | "Left" | "Right"
+export type HandleOptions = {
+	Theme: ThemeM.Theme,
+	OnClick: () -> (),
+	-- the slide's Dragging State: the handle's press is cancelled when a drag takes over
+	Dragging: Quad.State<boolean>?,
+	Hooks: { any }?,
+}
+export type ScrimOptions = {
+	Theme: ThemeM.Theme,
+	Transparency: any,
+	Visible: (boolean | Quad.State<boolean>)?,
+	ZIndex: number?,
+	OnClick: () -> (),
+	Hooks: { any }?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interactive = InteractiveM(q)
+
 local Frame = q.Elem "Frame"
 local TextButton = q.Elem "TextButton"
 
-export type Motion = { Time: number, Style: Enum.EasingStyle, Direction: Enum.EasingDirection }
 
 local function motion(duration: MotionTokens.DurationName?, easing: MotionTokens.EasingName, time: number?): Motion
 	local o = Tokens.Motion.options(duration or "Short4", easing)
 	return { Time = time or o.Time, Style = o.Style, Direction = o.Direction }
 end
 
-export type MotionSet = { Show: Motion, Hide: Motion, Settle: Motion }
 
 local Motion = {
 	Sheet = { Show = motion("Short4", "Standard"), Hide = motion("Short2", "Standard"), Settle = motion("Short4", "Standard") } :: MotionSet,
@@ -82,7 +107,6 @@ local function pick(set: MotionSet, kind: string): Motion
 	return set.Settle
 end
 
-export type Side = "Bottom" | "Left" | "Right"
 
 local function patch(side: Side, radius: number, color: any): Frame
 	local size: UDim2
@@ -105,13 +129,6 @@ local function patch(side: Side, radius: number, color: any): Frame
 	}
 end
 
-export type HandleOptions = {
-	Theme: Theme.Theme,
-	OnClick: () -> (),
-	-- the slide's Dragging State: the handle's press is cancelled when a drag takes over
-	Dragging: q.State<boolean>?,
-	Hooks: { any }?,
-}
 
 local HANDLE_WIDTH = 32 -- SheetBottomTokens.DockedDragHandleWidth
 local HANDLE_HEIGHT = 4 -- SheetBottomTokens.DockedDragHandleHeight
@@ -186,14 +203,6 @@ local function dragHandle(o: HandleOptions): TextButton
 	}
 end
 
-export type ScrimOptions = {
-	Theme: Theme.Theme,
-	Transparency: any,
-	Visible: (boolean | q.State<boolean>)?,
-	ZIndex: number?,
-	OnClick: () -> (),
-	Hooks: { any }?,
-}
 
 local function scrim(o: ScrimOptions): TextButton
 	return TextButton {
@@ -223,3 +232,10 @@ return {
 	HandleBox = HANDLE_BOX,
 	ScrimOpacity = 0.32, -- ScrimTokens.ContainerOpacity
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

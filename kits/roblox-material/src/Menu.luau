@@ -79,15 +79,62 @@
 	`ScrollBar` — M3 has no scrollbar token; the engine default thumb is white).
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Text = require("./Text")
-local Interactive = require("./Interactive")
-local Elevation = require("./Elevation")
-local Overlay = require("./Overlay")
-local Button = require("./Button")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local TextM = require("./Text")
+local InteractiveM = require("./Interactive")
+local ElevationM = require("./Elevation")
+local OverlayM = require("./Overlay")
+local ButtonM = require("./Button")
+local Input = require("./Input")
+
+export type Item = {
+	read Label: string,
+	read OnClick: (() -> ())?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Leading: string?,
+	read Trailing: string?,
+	read Selected: boolean?,
+}
+export type Entry = Item | "divider"
+export type OpenOptions = {
+	read Anchor: GuiObject,
+	read Items: { Entry },
+	read Overlay: OverlayM.Overlay?,
+	read Theme: ThemeM.Theme?,
+	read Width: number?,
+	read MaxHeight: number?,
+	read OnClose: OverlayM.OnCloseFn?,
+}
+type NavItem = { Inst: GuiObject, Activate: () -> (), Enabled: () -> boolean }
+-- (fit) shared by one open menu: the panel's UIScale once built, and the trailing-text measures to run at full scale
+type FitCtx = { Scale: UIScale?, Measures: { () -> () } }
+export type ButtonProps = {
+	read Label: string | Quad.State<string>,
+	read Items: { Entry },
+	read Variant: ButtonM.Variant?,
+	read Icon: (string | Quad.State<string>)?,
+	read Width: number?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Overlay: OverlayM.Overlay?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<TextButton>?,
+	read Hooks: UtilM.Hooks?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Text = TextM(q)
+local Interactive = InteractiveM(q)
+local Elevation = ElevationM(q)
+local Overlay = OverlayM(q)
+local Button = ButtonM(q)
+
 local Frame = q.Elem "Frame"
 local ImageLabel = q.Elem "ImageLabel"
 local ScrollingFrame = q.Elem "ScrollingFrame"
@@ -98,25 +145,7 @@ local UIListLayout = q.Elem "UIListLayout"
 local UIPadding = q.Elem "UIPadding"
 local UIScale = q.Elem "UIScale"
 
-export type Item = {
-	read Label: string,
-	read OnClick: (() -> ())?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read Leading: string?,
-	read Trailing: string?,
-	read Selected: boolean?,
-}
-export type Entry = Item | "divider"
 
-export type OpenOptions = {
-	read Anchor: GuiObject,
-	read Items: { Entry },
-	read Overlay: Overlay.Overlay?,
-	read Theme: Theme.Theme?,
-	read Width: number?,
-	read MaxHeight: number?,
-	read OnClose: Overlay.OnCloseFn?,
-}
 
 local ItemHeight = 48
 local DividerHeight = 17
@@ -131,17 +160,13 @@ local function isImage(s: string): boolean
 	return string.sub(s, 1, 4) == "rbxa" or string.sub(s, 1, 4) == "http"
 end
 
-local Input = require("./Input")
 local GuiService = game:GetService("GuiService")
 
-type NavItem = { Inst: GuiObject, Activate: () -> (), Enabled: () -> boolean }
 
--- (fit) shared by one open menu: the panel's UIScale once built, and the trailing-text measures to run at full scale
-type FitCtx = { Scale: UIScale?, Measures: { () -> () } }
 
 local function itemRow(
 	item: Item,
-	theme: Theme.Theme,
+	theme: ThemeM.Theme,
 	close: () -> boolean, -- closes the menu; false when it was closed already (the item then does nothing)
 	register: (inst: GuiObject, activate: () -> (), enabled: () -> boolean) -> (),
 	fit: FitCtx? -- the panel fits its items (no `Width`): the row and label size to their content (header WIDTH)
@@ -160,7 +185,7 @@ local function itemRow(
 	})
 	local textColor = if selected then theme.Color.OnSecondaryContainer else theme.Color.OnSurface
 	local iconColor = if selected then theme.Color.OnSecondaryContainer else theme.Color.OnSurfaceVariant
-	local transparency: q.State<number> = disabled:Compute(function(self)
+	local transparency: Quad.State<number> = disabled:Compute(function(self)
 		return if self:Get() then 1 - Tokens.State.Opacity.DisabledContent else 0
 	end)
 	local function activate()
@@ -184,7 +209,7 @@ local function itemRow(
 	-- (fit) the label's right padding = the room the trailing part takes. A trailing TEXT is measured once laid out
 	-- (FontFace text has no synchronous measure): 16 + its width + 12 (Compose: the text's end padding next to a
 	-- trailing slot, DropdownMenuItemHorizontalPadding — Menu.kt 2183-2196, 2376-2377); until then the fixed 64 px guess
-	local labelPadRight: q.Source<UDim> = q.Source(UDim.new(0, right))
+	local labelPadRight: Quad.Source<UDim> = q.Source(UDim.new(0, right))
 	local fitting = fit ~= nil
 
 	local leadingIcon: Instance? = nil
@@ -297,7 +322,7 @@ local function itemRow(
 	}
 end
 
-local function dividerRow(theme: Theme.Theme, fit: boolean)
+local function dividerRow(theme: ThemeM.Theme, fit: boolean)
 	return Frame {
 		Name = "Divider",
 		-- (fit) a scale width inside the automatic-width list feeds back into it (Studio 2026-10-15: the panel grew to
@@ -316,7 +341,7 @@ local function dividerRow(theme: Theme.Theme, fit: boolean)
 	}
 end
 
-local function open(o: OpenOptions): Overlay.Handle
+local function open(o: OpenOptions): OverlayM.Handle
 	local theme = Theme.resolve(o.Theme)
 	local overlay = o.Overlay or Overlay.default()
 	local anchor = o.Anchor
@@ -350,7 +375,7 @@ local function open(o: OpenOptions): Overlay.Handle
 		return x + w / 2
 	end
 	local y = if flipUp then aTop else aBottom
-	local position: q.Source<UDim2> = q.Source(UDim2.fromOffset(centerX(width), y))
+	local position: Quad.Source<UDim2> = q.Source(UDim2.fromOffset(centerX(width), y))
 	local scrolls = panelH < contentH
 
 	local navItems: { NavItem } = {}
@@ -384,7 +409,7 @@ local function open(o: OpenOptions): Overlay.Handle
 			return nil
 		end,
 		ExitTime = Tokens.Motion.Duration.Short2,
-		OnClose = function(reason: Overlay.CloseReason, result: unknown?)
+		OnClose = function(reason: OverlayM.CloseReason, result: unknown?)
 			local conn = anchorGone
 			if conn ~= nil then
 				anchorGone = nil
@@ -394,7 +419,7 @@ local function open(o: OpenOptions): Overlay.Handle
 				o.OnClose(reason, result)
 			end
 		end,
-		Content = function(handle: Overlay.Handle)
+		Content = function(handle: OverlayM.Handle)
 			local rows = {} :: { Instance }
 			for _, e in o.Items do
 				if type(e) == "string" then
@@ -419,7 +444,7 @@ local function open(o: OpenOptions): Overlay.Handle
 			local slot = q.Slot(rows)
 
 			local shown = q.Source(false)
-			local scale: q.State<number> = shown:Compute(function(self, _prev, closing)
+			local scale: Quad.State<number> = shown:Compute(function(self, _prev, closing)
 				return if self:Get() and not closing:Get() then 1 else ClosedScale
 			end, handle.Closing)
 
@@ -564,18 +589,6 @@ local function open(o: OpenOptions): Overlay.Handle
 	return handle
 end
 
-export type ButtonProps = {
-	read Label: string | q.State<string>,
-	read Items: { Entry },
-	read Variant: Button.Variant?,
-	read Icon: (string | q.State<string>)?,
-	read Width: number?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read Overlay: Overlay.Overlay?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<TextButton>?,
-	read Hooks: Util.Hooks?,
-}
 
 -- A `Button` that opens `Items` under itself (the menu is rebuilt per open; the Button is the anchor).
 local function MenuButton(props: ButtonProps)
@@ -603,3 +616,10 @@ return {
 	open = open,
 	Button = MenuButton,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

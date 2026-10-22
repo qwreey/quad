@@ -103,30 +103,21 @@
 	child; the list-laid content lives in an inner "Content" frame so the sink stays a full-cover sibling.
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Text = require("./Text")
-local Overlay = require("./Overlay")
-local Button = require("./Button")
-local CanvasGroup = q.Elem "CanvasGroup"
-local Frame = q.Elem "Frame"
-local ImageLabel = q.Elem "ImageLabel"
-local ScrollingFrame = q.Elem "ScrollingFrame"
-local TextLabel = q.Elem "TextLabel"
-local UIListLayout = q.Elem "UIListLayout"
-local UIPadding = q.Elem "UIPadding"
-local TextButtonModifier = q.Modifier "TextButton"
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local TextM = require("./Text")
+local OverlayM = require("./Overlay")
+local ButtonM = require("./Button")
 
 export type Action = {
 	read Label: string,
 	read Result: unknown?,
 	read OnClick: (() -> ())?,
-	read Variant: Button.Variant?,
-	read Disabled: (boolean | q.State<boolean>)?,
+	read Variant: ButtonM.Variant?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
 }
-
 export type OpenOptions = {
 	read Headline: string?,
 	read Icon: string?,
@@ -138,17 +129,15 @@ export type OpenOptions = {
 	read DismissResult: unknown?,
 	read Fit: boolean?,
 	read OnClose: ((result: unknown?) -> ())?,
-	read Overlay: Overlay.Overlay?,
-	read Theme: Theme.Theme?,
+	read Overlay: OverlayM.Overlay?,
+	read Theme: ThemeM.Theme?,
 }
-
 export type Handle = {
 	Close: (result: unknown?) -> (),
-	read Result: q.Source<unknown?>,
-	read IsOpen: q.State<boolean>,
-	read Closing: q.State<boolean>,
+	read Result: Quad.Source<unknown?>,
+	read IsOpen: Quad.State<boolean>,
+	read Closing: Quad.State<boolean>,
 }
-
 export type ConfirmOptions = {
 	read Headline: string?,
 	read Icon: string?,
@@ -157,9 +146,31 @@ export type ConfirmOptions = {
 	read CancelLabel: string?,
 	read Width: number?,
 	read OnClose: ((confirmed: boolean) -> ())?,
-	read Overlay: Overlay.Overlay?,
-	read Theme: Theme.Theme?,
+	read Overlay: OverlayM.Overlay?,
+	read Theme: ThemeM.Theme?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Text = TextM(q)
+local Overlay = OverlayM(q)
+local Button = ButtonM(q)
+
+local CanvasGroup = q.Elem "CanvasGroup"
+local Frame = q.Elem "Frame"
+local ImageLabel = q.Elem "ImageLabel"
+local ScrollingFrame = q.Elem "ScrollingFrame"
+local TextLabel = q.Elem "TextLabel"
+local UIListLayout = q.Elem "UIListLayout"
+local UIPadding = q.Elem "UIPadding"
+local TextButtonModifier = q.Modifier "TextButton"
+
+
+
+
 
 local LayerMargin = 24 -- min distance between the card and the layer edge when the layer is measured
 local ScrollBodyMin = 72
@@ -186,7 +197,7 @@ local function open(o: OpenOptions): Handle
 	end
 	local result = q.Source(nil :: unknown?)
 
-	local ovHandle: Overlay.Handle? = nil
+	local ovHandle: OverlayM.Handle? = nil
 	local firstAction: GuiObject? = nil
 
 	local function close(r: unknown?)
@@ -197,7 +208,7 @@ local function open(o: OpenOptions): Handle
 	end
 
 	-- `reason` is "Close" for an action / `handle.Close(r)` (r is the result); scrim / Escape / layer death report DismissResult
-	local function onClosing(reason: Overlay.CloseReason, r: unknown?)
+	local function onClosing(reason: OverlayM.CloseReason, r: unknown?)
 		local final = if reason == "Close" then r else o.DismissResult
 		result:Set(final)
 		if o.OnClose then
@@ -205,16 +216,16 @@ local function open(o: OpenOptions): Handle
 		end
 	end
 
-	local function build(h: Overlay.Handle): Instance
+	local function build(h: OverlayM.Handle): Instance
 		ovHandle = h
 		local entered = q.Source(false)
-		local fadeTarget: q.State<number> = entered:Compute(function(self, _prev, closing)
+		local fadeTarget: Quad.State<number> = entered:Compute(function(self, _prev, closing)
 			return if self:Get() and not closing:Get() then 0 else 1
 		end, h.Closing)
 		-- exit: also shrinks a little (to .92 — Quint Out reaches almost all of it within the 0.2 s exit), like the
 		-- DatePicker modal's card, instead of a fade alone (Studio QA 2026-10-07, 2nd: "vanishes ambiguously, unlike the
 		-- date picker")
-		local scaleTarget: q.State<number> = entered:Compute(function(self, _prev, closing, fitFactor)
+		local scaleTarget: Quad.State<number> = entered:Compute(function(self, _prev, closing, fitFactor)
 			local f = fitFactor:Get()
 			if not self:Get() then
 				return 0.8 * f
@@ -313,7 +324,7 @@ local function open(o: OpenOptions): Handle
 				-- layout, the headline's is the one-line estimate until then
 				local bodyHeight = q.Source(0)
 				local headlineHeight = q.Source(if headline ~= nil then HeadlineEstimate else 0)
-				local maxBody: q.State<number> = headlineHeight:Compute(function(self)
+				local maxBody: Quad.State<number> = headlineHeight:Compute(function(self)
 					return math.max(ScrollBodyMin, room - self:Get())
 				end)
 				local inner: GuiObject = bodyInner
@@ -351,11 +362,11 @@ local function open(o: OpenOptions): Handle
 					end
 				end
 				-- never 0 tall (header, "BODY HEIGHT" 4): a body under a zero-height window is not measured again
-				local scrollSize: q.State<UDim2> = bodyHeight:Compute(function(self, _prev, cap)
+				local scrollSize: Quad.State<UDim2> = bodyHeight:Compute(function(self, _prev, cap)
 					return UDim2.new(1, 0, 0, math.min(math.max(self:Get(), ScrollBodyFloor), cap:Get()))
 				end, maxBody)
 				-- canvas 0 = the window: a body within the cap cannot scroll (and shows no scrollbar) whatever the rounding
-				local canvasSize: q.State<UDim2> = bodyHeight:Compute(function(self, _prev, cap)
+				local canvasSize: Quad.State<UDim2> = bodyHeight:Compute(function(self, _prev, cap)
 					local height = self:Get()
 					return UDim2.fromOffset(0, if height > cap:Get() then height else 0)
 				end, maxBody)
@@ -548,3 +559,10 @@ return {
 	confirm = confirm,
 	alert = alert,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

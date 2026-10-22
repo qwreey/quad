@@ -97,46 +97,38 @@
 	instance, as the kit Button); the outline fades instead of shrinking to zero width.
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Ripple = require("../Ripple")
-local Text = require("../Text")
-local IconView = require("../IconView")
-local Style = require("./Style")
-local Segment = require("./Segment")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local RippleM = require("../Ripple")
+local TextM = require("../Text")
+local IconViewM = require("../IconView")
+local StyleM = require("./Style")
+local SegmentM = require("./Segment")
 local ColorTokens = require("../Tokens/Color")
-local Frame = q.Elem "Frame"
-local TextLabel = q.Elem "TextLabel"
-local UIListLayout = q.Elem "UIListLayout"
-local FrameModifier = q.Modifier "Frame"
-local groupName = FrameModifier():Name("ButtonGroup")
 
 export type Variant = "Filled" | "Tonal" | "Elevated" | "Outlined"
-
 export type Item = {
 	read Key: string,
-	read Label: string | q.State<string>,
-	read Icon: (string | q.State<string>)?,
-	read Disabled: (boolean | q.State<boolean>)?,
+	read Label: string | Quad.State<string>,
+	read Icon: (string | Quad.State<string>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
 }
-
 export type Props = {
 	read Items: { Item },
-	read Value: q.Source<string?>?,
-	read Values: q.Source<{ [string]: boolean }>?,
+	read Value: Quad.Source<string?>?,
+	read Values: Quad.Source<{ [string]: boolean }>?,
 	read Required: boolean?,
 	read Variant: Variant?,
 	read Width: (number | UDim)?,
-	read Disabled: (boolean | q.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
 	read OnChange: ((value: string?) -> ())?,
 	read OnValuesChange: ((values: { [string]: boolean }) -> ())?,
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 }
-
 type Spec = {
 	Container: ColorTokens.Role?, -- unselected; nil = transparent
 	Content: ColorTokens.Role,
@@ -146,6 +138,27 @@ type Spec = {
 	Stroke: boolean,
 	Shadow: number?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Ripple = RippleM(q)
+local Text = TextM(q)
+local IconView = IconViewM(q)
+local Style = StyleM(q)
+local Segment = SegmentM(q)
+
+local Frame = q.Elem "Frame"
+local TextLabel = q.Elem "TextLabel"
+local UIListLayout = q.Elem "UIListLayout"
+local FrameModifier = q.Modifier "Frame"
+local groupName = FrameModifier():Name("ButtonGroup")
+
+
+
+
 
 -- ToggleButtonDefaults / ElevatedToggleButtonDefaults / FilledTonalToggleButtonDefaults / OutlinedToggleButtonDefaults
 -- (see the header)
@@ -252,7 +265,7 @@ local function ButtonGroup(props: Props)
 	-- a fixed `Width`: the host's measured width (local px) is shared equally; 0 until measured (cells = content width)
 	local fixed = props.Width
 	local hostWidth = q.Source(0)
-	local sizing: q.Modifier<Frame>? = nil
+	local sizing: Quad.Modifier<Frame>? = nil
 	local measureHost: unknown = q.None
 	if fixed ~= nil then
 		local x = if type(fixed) == "number" then UDim.new(0, fixed) else fixed
@@ -301,17 +314,17 @@ local function ButtonGroup(props: Props)
 	local cells: { Instance } = {}
 	for index, item in items do
 		local key = item.Key
-		local selected: q.State<boolean>
+		local selected: Quad.State<boolean>
 		if single ~= nil then
 			selected = single:Compute(function(self)
 				return self:Get() == key
 			end)
 		else
-			selected = (multiple :: q.Source<{ [string]: boolean }>):Compute(function(self)
+			selected = (multiple :: Quad.Source<{ [string]: boolean }>):Compute(function(self)
 				return self:Get()[key] == true
 			end)
 		end
-		local disabled: q.State<boolean> = groupDisabled
+		local disabled: Quad.State<boolean> = groupDisabled
 		if item.Disabled ~= nil then
 			disabled = groupDisabled:Compute(function(self, _prev, own)
 				return self:Get() or own:Get()
@@ -319,7 +332,7 @@ local function ButtonGroup(props: Props)
 		end
 
 		-- colors: disabled > selected > unselected, cross-faded once (Button/Style.luau)
-		local contentRaw: q.State<Color3> = selected:Compute(function(self, _prev, dis, on, off, gone)
+		local contentRaw: Quad.State<Color3> = selected:Compute(function(self, _prev, dis, on, off, gone)
 			if dis:Get() then
 				return gone:Get()
 			end
@@ -329,7 +342,7 @@ local function ButtonGroup(props: Props)
 		local contentT = Style.disabledNumber(disabled, 0, DISABLED_CONTENT_T)
 		-- a transparent (Outlined, unselected) container keeps the SELECTED color: selecting it is a pure fade-in
 		local unselectedContainer: ColorTokens.Role = spec.Container or spec.SelectedContainer
-		local containerRaw: q.State<Color3> = selected:Compute(
+		local containerRaw: Quad.State<Color3> = selected:Compute(
 			function(self, _prev, dis, on, off, gone)
 				if dis:Get() then
 					return gone:Get()
@@ -342,16 +355,16 @@ local function ButtonGroup(props: Props)
 			theme.Raw[spec.DisabledContainer]
 		)
 		local hasContainer = spec.Container ~= nil
-		local containerTRaw: q.State<number> = selected:Compute(function(self, _prev, dis)
+		local containerTRaw: Quad.State<number> = selected:Compute(function(self, _prev, dis)
 			if dis:Get() then
 				return DISABLED_CONTAINER_T
 			end
 			return if self:Get() or hasContainer then 0 else 1
 		end, disabled)
-		local stroke: Segment.Stroke? = nil
+		local stroke: SegmentM.Stroke? = nil
 		if spec.Stroke then
 			-- OutlinedToggleButtonDefaults.border: none while checked; OutlineVariant, @ 10 % while disabled
-			local strokeTRaw: q.State<number> = selected:Compute(function(self, _prev, dis)
+			local strokeTRaw: Quad.State<number> = selected:Compute(function(self, _prev, dis)
 				if self:Get() then
 					return 1
 				end
@@ -403,7 +416,7 @@ local function ButtonGroup(props: Props)
 		)
 
 		-- an equal share of a fixed width: the remainder pixels go to the first cells
-		local cellWidth: q.State<number>? = nil
+		local cellWidth: Quad.State<number>? = nil
 		if fixed ~= nil then
 			cellWidth = hostWidth:Compute(function(self)
 				local total = math.floor(self:Get() + 1e-3) - BETWEEN * (count - 1)
@@ -415,7 +428,7 @@ local function ButtonGroup(props: Props)
 			end)
 		end
 
-		local side: Segment.Side = if index == 1 then "Leading" elseif index == count then "Trailing" else "Middle"
+		local side: SegmentM.Side = if index == 1 then "Leading" elseif index == count then "Trailing" else "Middle"
 		table.insert(
 			cells,
 			Segment.new({
@@ -472,3 +485,10 @@ local function ButtonGroup(props: Props)
 end
 
 return ButtonGroup
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

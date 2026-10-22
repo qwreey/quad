@@ -44,20 +44,42 @@
 	and is ignored).
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
 local Tokens = require("../Tokens")
 local MotionTokens = require("../Tokens/Motion")
-local Util = require("../Util")
-local Interaction = require("../Interaction")
-local Interactive = require("../Interactive")
-local Style = require("../Button/Style")
-local Text = require("../Text")
+local UtilM = require("../Util")
+local InteractionM = require("../Interaction")
+local InteractiveM = require("../Interactive")
+local StyleM = require("../Button/Style")
+local TextM = require("../Text")
 local Ctx = require("./Ctx")
-local Palette = require("./Palette")
-local Slots = require("./Slots")
-local Container = require("./Container")
-local Support = require("./Support")
+local PaletteM = require("./Palette")
+local SlotsM = require("./Slots")
+local ContainerM = require("./Container")
+local SupportM = require("./Support")
+
+export type Variant = Ctx.Variant
+export type Props = Ctx.Props
+export type Parts = Ctx.Parts
+-- Compose's InputPhase
+type Phase = "Focused" | "UnfocusedEmpty" | "UnfocusedNotEmpty"
+type PlaceholderLook = { Phase: Phase, Transparency: number, Motion: MotionTokens.AnimateOptions }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interaction = InteractionM(q)
+local Interactive = InteractiveM(q)
+local Style = StyleM(q)
+local Text = TextM(q)
+local Palette = PaletteM(q)
+local Slots = SlotsM(q)
+local Container = ContainerM(q)
+local Support = SupportM(q)
+
 local Frame = q.Elem "Frame"
 local TextBox = q.Elem "TextBox"
 local TextLabel = q.Elem "TextLabel"
@@ -69,9 +91,6 @@ local TextBoxModifier = q.Modifier "TextBox"
 local TextLabelModifier = q.Modifier "TextLabel"
 local fieldName = FrameModifier():Name("TextField")
 
-export type Variant = Ctx.Variant
-export type Props = Ctx.Props
-export type Parts = Ctx.Parts
 
 local FieldHeight = 56
 local MultiLineHeight = 120
@@ -90,9 +109,6 @@ local PlaceholderFast = Tokens.Motion.options("Short2", "Standard") -- FastEffec
 local PlaceholderSlow = Tokens.Motion.options("Medium1", "Standard") -- SlowEffects
 local PlaceholderContent = Tokens.Motion.options("Short4", "Standard") -- a disabled flip (Style.animation)
 
--- Compose's InputPhase
-type Phase = "Focused" | "UnfocusedEmpty" | "UnfocusedNotEmpty"
-type PlaceholderLook = { Phase: Phase, Transparency: number, Motion: MotionTokens.AnimateOptions }
 
 -- the motion of a phase change (TextFieldImpl.kt `placeholderOpacity` transitionSpec)
 local function placeholderMotion(from: Phase?, to: Phase): MotionTokens.AnimateOptions
@@ -124,13 +140,13 @@ local function build(props: Props): Parts
 	local disabled = Util.asState(props.Disabled)
 	local errorS = Util.asState(props.Error)
 	local readOnly = props.Text ~= nil
-	local value: q.Source<string> = props.Value or q.Source("")
-	local shown: q.State<string> = props.Text or value
+	local value: Quad.Source<string> = props.Value or q.Source("")
+	local shown: Quad.State<string> = props.Text or value
 	local hasLabel = props.Label ~= nil
 	local maxLength = props.MaxLength
 	local onChange = props.OnChange
 
-	local interactable: q.State<boolean> = Util.interactable(disabled)
+	local interactable: Quad.State<boolean> = Util.interactable(disabled)
 
 	-- the editable TextBox, once mounted: a click anywhere on the container (label, padding, icons, the strip under the
 	-- text) focuses it, like M3's whole-container tap target. The TextBox only covers the row's padded box (24 px high in
@@ -161,14 +177,14 @@ local function build(props: Props): Parts
 	-- the TextBox (editable), plus an optional forced look
 	local typedFocus = q.Source(false)
 	local boxSelected = q.Source(false)
-	local force: q.State<boolean> = props.ForceFocused or q.Source(false)
-	local focused: q.State<boolean> = typedFocus:Compute(function(self, _prev, f, sel, cont)
+	local force: Quad.State<boolean> = props.ForceFocused or q.Source(false)
+	local focused: Quad.State<boolean> = typedFocus:Compute(function(self, _prev, f, sel, cont)
 		return self:Get() or f:Get() or sel:Get() or cont:Get()
 	end, force, boxSelected, ix.Focused)
-	local nonEmpty: q.State<boolean> = shown:Compute(function(self)
+	local nonEmpty: Quad.State<boolean> = shown:Compute(function(self)
 		return #self:Get() > 0
 	end)
-	local floated: q.State<boolean> = focused:Compute(function(self, _prev, ne)
+	local floated: Quad.State<boolean> = focused:Compute(function(self, _prev, ne)
 		return self:Get() or ne:Get()
 	end, nonEmpty)
 
@@ -198,7 +214,7 @@ local function build(props: Props): Parts
 	local trailing, errorMark = Slots.trailing(c)
 	local hasTrailing = props.TrailingIcon ~= nil or props.TrailingGlyph ~= nil
 	local inset = if props.LeadingIcon ~= nil then 52 else 16
-	local rightPad: UDim | q.State<UDim> = UDim.new(0, if hasTrailing then 52 else 16)
+	local rightPad: UDim | Quad.State<UDim> = UDim.new(0, if hasTrailing then 52 else 16)
 	if not hasTrailing and props.Error ~= nil then
 		-- the row makes room for the error mark only while it shows
 		rightPad = errorS:Compute(function(self)
@@ -211,7 +227,7 @@ local function build(props: Props): Parts
 	-- the placeholder (see PLACEHOLDER in the header): its opacity follows the input phase, it shows only while empty
 	local placeholder: Instance? = nil
 	if props.Placeholder ~= nil then
-		local look: q.State<PlaceholderLook> = focused:Compute(function(self, prev: PlaceholderLook?, ne, dis): PlaceholderLook
+		local look: Quad.State<PlaceholderLook> = focused:Compute(function(self, prev: PlaceholderLook?, ne, dis): PlaceholderLook
 			local phase: Phase = if self:Get() then "Focused" elseif ne:Get() then "UnfocusedNotEmpty" else "UnfocusedEmpty"
 			local alpha = if phase == "Focused" or (phase == "UnfocusedEmpty" and not hasLabel) then 1 else 0
 			local content = if dis:Get() then Style.DisabledContentTransparency else 0
@@ -221,11 +237,11 @@ local function build(props: Props): Parts
 				Motion = placeholderMotion(if prev ~= nil then prev.Phase else nil, phase),
 			}
 		end, nonEmpty, disabled)
-		local transparency: q.State<q.Tween<number>> = look:Compute(function(self)
+		local transparency: Quad.State<Quad.Tween<number>> = look:Compute(function(self)
 			local l = self:Get()
 			return q.Tween({ Value = l.Transparency, Time = l.Motion.Time, Style = l.Motion.Style, Direction = l.Motion.Direction })
 		end)
-		local empty: q.State<boolean> = nonEmpty:Compute(function(self)
+		local empty: Quad.State<boolean> = nonEmpty:Compute(function(self)
 			return not self:Get()
 		end)
 		local phMod = TextLabelModifier():TextXAlignment(Enum.TextXAlignment.Left)
@@ -256,7 +272,7 @@ local function build(props: Props): Parts
 		inputMod = inputMod:TextWrapped(false):TextYAlignment(Enum.TextYAlignment.Center)
 	end
 
-	local editable: q.State<boolean> = if readOnly then q.Source(false) else interactable
+	local editable: Quad.State<boolean> = if readOnly then q.Source(false) else interactable
 
 	-- engine -> Source: user edits only (see the header); the plain `q.Out` form when nothing needs the callback / clip
 	local function writeBack(v: string)
@@ -342,9 +358,9 @@ local function build(props: Props): Parts
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			Padding = UDim.new(0, 2),
 		},
-		if props.Prefix ~= nil then Slots.affix(c, "Prefix", props.Prefix, affixFade :: Theme.Animated) else q.None,
+		if props.Prefix ~= nil then Slots.affix(c, "Prefix", props.Prefix, affixFade :: ThemeM.Animated) else q.None,
 		input,
-		if props.Suffix ~= nil then Slots.affix(c, "Suffix", props.Suffix, affixFade :: Theme.Animated) else q.None,
+		if props.Suffix ~= nil then Slots.affix(c, "Suffix", props.Suffix, affixFade :: ThemeM.Animated) else q.None,
 	}
 
 	local labelInst, notch = Container.label(c, inset)
@@ -386,3 +402,10 @@ return {
 	build = build,
 	clip = clip,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

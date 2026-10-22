@@ -24,14 +24,13 @@
 ]]
 
 local Quad = require("./Quad")
-local Choice = require("./Inputs/Choice")
-local Common = require("./Common")
-local Style = require("./Style")
+local ChoiceM = require("./Inputs/Choice")
+local CommonM = require("./Common")
+local StyleM = require("./Style")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type RadioButtonProps<T> = {
 	read Text: string | State<string>,
 	read Value: Source<T>,
@@ -42,6 +41,13 @@ export type RadioButtonProps<T> = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<TextButton>?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Choice = ChoiceM(q)
+local Common = CommonM(q)
+local Style = StyleM(q)
 
 local function RadioButton<T>(props: RadioButtonProps<T>): TextButton
 	local value = props.Value
@@ -71,3 +77,10 @@ local function RadioButton<T>(props: RadioButtonProps<T>): TextButton
 end
 
 return RadioButton
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

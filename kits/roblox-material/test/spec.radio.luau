@@ -1,10 +1,11 @@
 --!strict
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Tokens = require("../src/Tokens")
-local RadioModule = require("../src/Radio")
+local RadioModuleM = require("../src/Radio")
+local RadioModule = RadioModuleM(q)
 local Radio = RadioModule.Radio
 local RadioGroup = RadioModule.RadioGroup
 

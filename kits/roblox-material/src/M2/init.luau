@@ -14,16 +14,31 @@
 	carry no M2 branch.
 ]]
 
-local Slider = require("@self/Slider")
-local RangeSlider = require("@self/RangeSlider")
-local Switch = require("@self/Switch")
+local SliderM = require("@self/Slider")
+local RangeSliderM = require("@self/RangeSlider")
+local SwitchM = require("@self/Switch")
+local Quad = require("./Quad")
 
-export type SliderProps = Slider.Props
-export type RangeSliderProps = RangeSlider.Props
-export type SwitchProps = Switch.Props
+export type SliderProps = SliderM.Props
+export type RangeSliderProps = RangeSliderM.Props
+export type SwitchProps = SwitchM.Props
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Slider = SliderM(q)
+local RangeSlider = RangeSliderM(q)
+local Switch = SwitchM(q)
 
 return {
 	Slider = Slider,
 	RangeSlider = RangeSlider,
 	Switch = Switch,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

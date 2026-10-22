@@ -74,23 +74,15 @@
 	its own. No connection for a kit top app bar; one Size signal per other bar; nothing per frame.
 ]]
 
-local q = require("./Quad")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Top = require("./AppBar/Top")
-local Frame = q.Elem "Frame"
-local UIFlexItem = q.Elem "UIFlexItem"
-local UIListLayout = q.Elem "UIListLayout"
-local UIPadding = q.Elem "UIPadding"
-local FrameModifier = q.Modifier "Frame"
-local scaffoldName = FrameModifier():Name("Scaffold")
+local Quad = require("./Quad")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local TopM = require("./AppBar/Top")
 
 export type FabPosition = "Start" | "Center" | "End" | "EndOverlay"
-
 export type PaddingValues = {
-	read Top: q.State<UDim>,
+	read Top: Quad.State<UDim>,
 }
-
 export type Props = {
 	read Content: GuiObject | (innerPadding: PaddingValues) -> GuiObject,
 	read TopBar: GuiObject?,
@@ -98,11 +90,28 @@ export type Props = {
 	read SnackbarHost: GuiObject?,
 	read FloatingActionButton: GuiObject?,
 	read FloatingActionButtonPosition: FabPosition?,
-	read ContainerColor: (Color3 | q.State<Color3>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read ContainerColor: (Color3 | Quad.State<Color3>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Top = TopM(q)
+
+local Frame = q.Elem "Frame"
+local UIFlexItem = q.Elem "UIFlexItem"
+local UIListLayout = q.Elem "UIListLayout"
+local UIPadding = q.Elem "UIPadding"
+local FrameModifier = q.Modifier "Frame"
+local scaffoldName = FrameModifier():Name("Scaffold")
+
+
+
 
 local FAB_SPACING = 16 -- FabSpacing (Scaffold.kt 369-370)
 
@@ -116,7 +125,7 @@ local ALIGN: { [FabPosition]: Enum.HorizontalAlignment } = {
 local baseModifier = FrameModifier():Size(UDim2.fromScale(1, 1)):BorderSizePixel(0)
 
 -- a bar's current height (+ its expanded height when it is a kit top app bar)
-local function heightOf(bar: GuiObject): (q.State<number>, number?)
+local function heightOf(bar: GuiObject): (Quad.State<number>, number?)
 	local m = Top.measureOf(bar)
 	if m ~= nil then
 		return m.Height or q.Source(m.Expanded), m.Expanded
@@ -138,8 +147,8 @@ local function Scaffold(props: Props): Frame
 	local topBar, bottomBar = props.TopBar, props.BottomBar
 	local fab, snackbar = props.FloatingActionButton, props.SnackbarHost
 
-	local top: q.State<number> = q.Source(0)
-	local padTop: q.State<UDim> = q.Source(UDim.new(0, 0))
+	local top: Quad.State<number> = q.Source(0)
+	local padTop: Quad.State<UDim> = q.Source(UDim.new(0, 0))
 	if topBar ~= nil then
 		topBar.AnchorPoint = Vector2.new(0, 0)
 		topBar.Position = UDim2.new()
@@ -152,17 +161,17 @@ local function Scaffold(props: Props): Frame
 			end)
 		end
 	end
-	local bottom: q.State<number> = q.Source(0)
+	local bottom: Quad.State<number> = q.Source(0)
 	if bottomBar ~= nil then
 		bottomBar.AnchorPoint = Vector2.new(0, 1)
 		bottomBar.Position = UDim2.fromScale(0, 1)
 		bottom = (heightOf(bottomBar))
 	end
 
-	local bodyPosition: q.State<UDim2> = top:Compute(function(self)
+	local bodyPosition: Quad.State<UDim2> = top:Compute(function(self)
 		return UDim2.fromOffset(0, self:Get())
 	end)
-	local bodySize: q.State<UDim2> = top:Compute(function(self, _prev, b)
+	local bodySize: Quad.State<UDim2> = top:Compute(function(self, _prev, b)
 		return UDim2.new(1, 0, 1, -(self:Get() + b:Get()))
 	end, bottom)
 
@@ -174,9 +183,9 @@ local function Scaffold(props: Props): Frame
 	local floating: Instance? = nil
 	if fab ~= nil or snackbar ~= nil then
 		local overBar = fab ~= nil and fabPosition == "EndOverlay"
-		local size: UDim2 | q.State<UDim2> = UDim2.fromScale(1, 1)
+		local size: UDim2 | Quad.State<UDim2> = UDim2.fromScale(1, 1)
 		if bottomBar ~= nil and not overBar then
-			local s: q.State<UDim2> = bottom:Compute(function(self)
+			local s: Quad.State<UDim2> = bottom:Compute(function(self)
 				return UDim2.new(1, 0, 1, -self:Get())
 			end)
 			size = s
@@ -243,3 +252,10 @@ end
 return {
 	Scaffold = Scaffold,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

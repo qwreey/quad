@@ -1,12 +1,13 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local ScreenGui = q.Elem "ScreenGui"
 local TextButton = q.Elem "TextButton"
 local TextLabel = q.Elem "TextLabel"
-local Overlay = require("../src/Overlay")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
 Overlay.warnUnmounted = false -- these specs open popups on a bare layer (no ScreenGui); the debug line has its own spec in spec.overlay
 
 H.section("layer: full-screen, transparent, not Active, high ZIndex", function()

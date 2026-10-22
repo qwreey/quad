@@ -2,8 +2,9 @@
 -- ColorPicker: the Material Panel bound to ONE Source<Color3> (shown live as a swatch + hex text, and writable from the
 -- "Randomize" button to show the outside-write path), Disabled as a State, and a button that opens ColorPicker.Modal.
 -- ShowChannels / AreaHeight are plain props, so one combined State rebuilds the panel (the Source survives).
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"

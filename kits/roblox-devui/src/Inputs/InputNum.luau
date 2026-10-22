@@ -18,21 +18,15 @@
 ]]
 
 local Quad = require("../Quad")
-local q = Quad
-local Frame = q.Elem "Frame"
-local FrameModifier = q.Modifier "Frame"
-local TextButtonModifier = q.Modifier "TextButton"
-local inputNumName = FrameModifier():Name("InputNum")
-local Button = require("../Button")
-local Common = require("../Common")
-local NumberField = require("./NumberField")
+local ButtonM = require("../Button")
+local CommonM = require("../Common")
+local NumberFieldM = require("./NumberField")
 local NumberFormat = require("./NumberFormat")
-local Style = require("../Style")
+local StyleM = require("../Style")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type InputNumProps = {
 	read Text: (string | State<string>)?,
 	read Value: Source<number>?,
@@ -47,6 +41,21 @@ export type InputNumProps = {
 	read FieldModifier: Quad.ModifierInto<TextBox>?,
 	read FieldSpread: Quad.SpreadInto<TextBox>?, -- [3.4.0] spread into the inner box (refs, hooks, descriptors)
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Button = ButtonM(q)
+local Common = CommonM(q)
+local NumberField = NumberFieldM(q)
+local Style = StyleM(q)
+
+local Frame = q.Elem "Frame"
+local FrameModifier = q.Modifier "Frame"
+local TextButtonModifier = q.Modifier "TextButton"
+local inputNumName = FrameModifier():Name("InputNum")
+
+
 
 local function InputNum(props: InputNumProps): Frame
 	local style = props.Style or Style.default
@@ -104,3 +113,10 @@ local function InputNum(props: InputNumProps): Frame
 end
 
 return InputNum
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

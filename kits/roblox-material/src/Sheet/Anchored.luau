@@ -32,31 +32,33 @@
 	Anchors are `{ Value: string, Pos: number }` in the DRAG AXIS' pointer space (a pointer delta adds to an offset directly).
 ]]
 
-local q = require("../Quad")
-local Util = require("../Util")
+local Quad = require("../Quad")
+local UtilM = require("../Util")
 
 export type Kind = "Show" | "Hide" | "Settle"
 export type Anchor = { Value: string, Pos: number }
-
 export type Driver = {
 	HasAnchor: (value: string) -> boolean,
 	Go: (value: string, kind: Kind) -> (),
 	Snap: (value: string) -> (),
 }
-
 export type Rec = {
-	Target: q.Source<string>,
-	Current: q.Source<string>,
+	Target: Quad.Source<string>,
+	Current: Quad.Source<string>,
 	Enabled: { [string]: boolean },
 	Confirm: ((value: string) -> boolean)?,
 	Driver: Driver?,
 }
-
 export type Tracker = {
 	Reset: () -> (),
 	Add: (x: number, y: number) -> (),
 	Velocity: () -> (number, number),
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
 
 local Anchored = {}
 
@@ -217,3 +219,10 @@ function Anchored.tracker(): Tracker
 end
 
 return Anchored
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

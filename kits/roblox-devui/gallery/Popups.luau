@@ -4,9 +4,10 @@
 	from a button-like bar inside the section. Tooltips are in "Basic widgets".
 ]]
 
-local Devui = require("../src")
+local DevuiM = require("../src")
 local Context = require("./Context")
 local q = require("./Quad")
+local Devui = DevuiM(q)
 
 type Context = Context.Context
 

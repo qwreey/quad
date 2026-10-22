@@ -24,27 +24,17 @@
 	The first row that can be picked is highlighted whenever the results change. A click outside closes it (a popup).
 ]]
 
-local Overlay = require("./Overlay")
-local PopupParts = require("./PopupParts")
+local OverlayM = require("./Overlay")
+local PopupPartsM = require("./PopupParts")
 local Quad = require("./Quad")
-local Style = require("./Style")
-local Util = require("./Util")
-local VirtualRowsModule = require("./VirtualRows")
-local InputText = require("./Inputs/InputText")
-
-local q = Quad
-local Frame = q.Elem "Frame"
-local ImageLabel = q.Elem "ImageLabel"
-local TextButton = q.Elem "TextButton"
-local TextLabel = q.Elem "TextLabel"
-local UIListLayout = q.Elem "UIListLayout"
-local UIPadding = q.Elem "UIPadding"
-local FrameModifier = q.Modifier "Frame"
+local StyleM = require("./Style")
+local UtilM = require("./Util")
+local VirtualRowsModuleM = require("./VirtualRows")
+local InputTextM = require("./Inputs/InputText")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type OpenSearchListProps<T> = {
 	read At: Vector2 | Rect,
 	read Items: { T } | State<{ T }>,
@@ -55,17 +45,37 @@ export type OpenSearchListProps<T> = {
 	read Placeholder: string?,
 	read Width: number?,
 	read MaxHeight: number?,
-	read Overlay: Overlay.Overlay?,
+	read Overlay: OverlayM.Overlay?,
 	read Style: Style?,
 }
-
 export type SearchListHandle = {
 	IsOpen: State<boolean>,
 	Close: (self: SearchListHandle) -> (),
 }
-
 -- one shown result
 type Result = { Item: any, Text: string, Reason: string? }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Overlay = OverlayM(q)
+local PopupParts = PopupPartsM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+local VirtualRowsModule = VirtualRowsModuleM(q)
+local InputText = InputTextM(q)
+
+local Frame = q.Elem "Frame"
+local ImageLabel = q.Elem "ImageLabel"
+local TextButton = q.Elem "TextButton"
+local TextLabel = q.Elem "TextLabel"
+local UIListLayout = q.Elem "UIListLayout"
+local UIPadding = q.Elem "UIPadding"
+local FrameModifier = q.Modifier "Frame"
+
+
+
+
 
 local SearchList = {}
 
@@ -104,7 +114,7 @@ function SearchList.open(props: OpenSearchListProps<any>, onClosed: (() -> ())?)
 	local format: (any) -> string = props.Format or tostring
 	local itemIcon = props.ItemIcon
 	local isOpen: Source<boolean> = q.Source(false)
-	local popup: Overlay.Popup? = nil
+	local popup: OverlayM.Popup? = nil
 	local handle: SearchListHandle = {
 		IsOpen = isOpen,
 		Close = function(_self: SearchListHandle)
@@ -338,3 +348,10 @@ function SearchList.OpenSearchList<T>(props: OpenSearchListProps<T>): SearchList
 end
 
 return SearchList
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

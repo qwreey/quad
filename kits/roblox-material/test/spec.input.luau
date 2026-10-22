@@ -1,11 +1,12 @@
 --!strict
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local mock = require("../../../quad-base/test/mock")
 local Input = require("../src/Input")
-local Slider = require("../src/Slider")
+local SliderM = require("../src/Slider")
+local Slider = SliderM(q)
 
 local UIS = H.UserInputService :: any
 local function conns(s: any): number

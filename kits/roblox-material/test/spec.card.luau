@@ -1,16 +1,19 @@
 --!strict
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
 local FrameModifier = q.Modifier "Frame"
 local GuiObjectModifier = q.Modifier "GuiObject"
-local Theme = require("../src/Theme")
+local ThemeM = require("../src/Theme")
+local Theme = ThemeM(q)
 local Tokens = require("../src/Tokens")
-local Card = require("../src/Card")
-local Divider = require("../src/Divider")
+local CardM = require("../src/Card")
+local Card = CardM(q)
+local DividerM = require("../src/Divider")
+local Divider = DividerM(q)
 
 local L = Tokens.Color.Light
 

@@ -61,48 +61,36 @@
 ]]
 
 local Quad = require("./Quad")
-local q = Quad
-local Frame = q.Elem "Frame"
-local ImageLabel = q.Elem "ImageLabel"
-local ScrollingFrame = q.Elem "ScrollingFrame"
-local UIListLayout = q.Elem "UIListLayout"
-local UIPadding = q.Elem "UIPadding"
-local FrameModifier = q.Modifier "Frame"
-local menuBarName = FrameModifier():Name("MenuBar")
-local Button = require("./Button")
-local Common = require("./Common")
-local Overlay = require("./Overlay")
-local PopupParts = require("./PopupParts")
-local Style = require("./Style")
-local Util = require("./Util")
+local ButtonM = require("./Button")
+local CommonM = require("./Common")
+local OverlayM = require("./Overlay")
+local PopupPartsM = require("./PopupParts")
+local StyleM = require("./Style")
+local UtilM = require("./Util")
 local Visibility = require("./Visibility")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
 type Slot<T> = Quad.Slot<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 -- The handle of one open menu level (see the header). Read-only to callers: the level's open submenu popup is tracked
 -- in the module-private `openChild` table below, not in a field a caller could overwrite.
 export type MenuScope = {
-	read Overlay: Overlay.Overlay,
+	read Overlay: OverlayM.Overlay,
 	read Style: Style,
 	read CloseAll: () -> (),
 	read CloseSubmenu: (self: MenuScope) -> (),
 }
-
 export type MenuHandle = {
 	IsOpen: State<boolean>,
 	Close: (self: MenuHandle) -> (),
 }
-
 export type OpenMenuProps = {
 	read At: Vector2 | Rect,
 	read Children: (scope: MenuScope) -> Slot<Instance>,
-	read Overlay: Overlay.Overlay?,
+	read Overlay: OverlayM.Overlay?,
 	read Style: Style?,
 }
-
 export type MenuButtonProps = {
 	read Text: (string | State<string>)?,
 	read Icon: (string | State<string>)?,
@@ -110,32 +98,28 @@ export type MenuButtonProps = {
 	read Children: (scope: MenuScope) -> Slot<Instance>,
 	read Disabled: (boolean | State<boolean>)?,
 	read Hooks: { any }?,
-	read Overlay: Overlay.Overlay?,
+	read Overlay: OverlayM.Overlay?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
-
 export type PopupPanelProps = {
 	read Children: Slot<Instance>?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
-
 export type MenuBarProps = {
 	read Children: Slot<Instance>?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
-
 export type MenuProps = {
 	read Text: string | State<string>,
 	read Children: (scope: MenuScope) -> Slot<Instance>,
 	read Scope: MenuScope?,
 	read Disabled: (boolean | State<boolean>)?,
-	read Overlay: Overlay.Overlay?,
+	read Overlay: OverlayM.Overlay?,
 	read Style: Style?,
 }
-
 export type MenuItemProps = {
 	read Text: string | State<string>,
 	read OnClick: () -> (),
@@ -146,7 +130,6 @@ export type MenuItemProps = {
 	read Hooks: { any }?,
 	read Style: Style?,
 }
-
 export type MenuToggleProps = {
 	read Text: string | State<string>,
 	read Value: Source<boolean>?,
@@ -159,13 +142,41 @@ export type MenuToggleProps = {
 	read Hooks: { any }?,
 	read Style: Style?,
 }
+-- a bar (the bar items' parent) -> its open root menu: the title and how to close it (hover to switch — header)
+type OpenRoot = { Item: Instance, Close: () -> () }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Button = ButtonM(q)
+local Common = CommonM(q)
+local Overlay = OverlayM(q)
+local PopupParts = PopupPartsM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+
+local Frame = q.Elem "Frame"
+local ImageLabel = q.Elem "ImageLabel"
+local ScrollingFrame = q.Elem "ScrollingFrame"
+local UIListLayout = q.Elem "UIListLayout"
+local UIPadding = q.Elem "UIPadding"
+local FrameModifier = q.Modifier "Frame"
+local menuBarName = FrameModifier():Name("MenuBar")
+
+
+
+
+
+
+
+
+
+
 
 local Menu = {}
 
 -- scope -> its open submenu popup (weak keys: a dropped scope takes its entry along)
-local openChild: { [MenuScope]: Overlay.Popup? } = setmetatable({}, { __mode = "k" }) :: any
--- a bar (the bar items' parent) -> its open root menu: the title and how to close it (hover to switch — header)
-type OpenRoot = { Item: Instance, Close: () -> () }
+local openChild: { [MenuScope]: OverlayM.Popup? } = setmetatable({}, { __mode = "k" }) :: any
 local openRootIn: { [Instance]: OpenRoot? } = setmetatable({}, { __mode = "k" }) :: any
 -- a bar title -> how to open its menu (a press on another title of the bar while one is open switches — header)
 local openTitle: { [Instance]: () -> () } = setmetatable({}, { __mode = "k" }) :: any
@@ -280,7 +291,7 @@ local function panel(style: Style, children: Slot<Instance> | typeof(q.None), mo
 end
 
 -- the layer's height for a menu opening now (nil while the layer is not laid out: no cap)
-local function roomOf(overlay: Overlay.Overlay): number?
+local function roomOf(overlay: OverlayM.Overlay): number?
 	local h = overlay.Layer.AbsoluteSize.Y
 	return if h > 0 then h else nil
 end
@@ -290,7 +301,7 @@ function Menu.PopupPanel(props: PopupPanelProps): Frame
 end
 
 -- the handle of one open level: its own submenu is closed through CloseSubmenu (openChild — see the top)
-local function newScope(overlay: Overlay.Overlay, style: Style, closeAll: () -> ()): MenuScope
+local function newScope(overlay: OverlayM.Overlay, style: Style, closeAll: () -> ()): MenuScope
 	return {
 		Overlay = overlay,
 		Style = style,
@@ -316,7 +327,7 @@ function Menu.OpenMenu(props: OpenMenuProps): MenuHandle
 	local style = props.Style or Style.default
 	local overlay = props.Overlay or Overlay.getDefault()
 	local isOpen: Source<boolean> = q.Source(false)
-	local popup: Overlay.Popup? = nil
+	local popup: OverlayM.Popup? = nil
 	local function closeAll()
 		local p = popup
 		if p then
@@ -470,7 +481,7 @@ function Menu.Menu(props: MenuProps): TextButton
 
 	local isOpen: Source<boolean> = q.Source(false)
 	-- the open popup of THIS menu (nil while closed)
-	local popup: Overlay.Popup? = nil
+	local popup: OverlayM.Popup? = nil
 	-- assigned right after the element is built; read only from event handlers
 	local item: TextButton? = nil
 
@@ -503,7 +514,7 @@ function Menu.Menu(props: MenuProps): TextButton
 		local pos, size = anchor.AbsolutePosition, anchor.AbsoluteSize
 		local at = if parent then Vector2.new(pos.X + size.X, pos.Y) else Vector2.new(pos.X, pos.Y + size.Y)
 		local disconnectEscape: (() -> ())? = nil
-		local opened: Overlay.Popup? = nil
+		local opened: OverlayM.Popup? = nil
 		local newPopup = overlay:Open({
 			Content = panel(style, factory(scope), nil, roomOf(overlay)),
 			Position = at,
@@ -655,3 +666,10 @@ function Menu.MenuToggle(props: MenuToggleProps): TextButton
 end
 
 return Menu
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

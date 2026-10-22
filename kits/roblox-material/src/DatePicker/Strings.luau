@@ -5,7 +5,8 @@
 	(`Calendar.parseLocalized` accepts more: `2026/10/5`, `2026.10.5`, `2026년 10월 5일`, English month names).
 ]]
 
-local Util = require("../Util")
+local UtilM = require("../Util")
+local Quad = require("../Quad")
 
 export type Pack = {
 	SelectDate: string,
@@ -26,6 +27,11 @@ export type Pack = {
 	SwitchToInput: string,
 	SwitchToCalendar: string,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
 
 local en: Pack = {
 	SelectDate = "Select date",
@@ -79,3 +85,10 @@ local function get(locale: string?): Pack
 end
 
 return { get = get, packs = packs }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -15,14 +15,21 @@
 	A slot that never calls `decorate` is an undecorated window (a hand-made root with `slot.Hook`, Manager header).
 ]]
 
-local Decoration = require("./Decoration")
-local Util = require("../Util")
+local DecorationM = require("./Decoration")
+local UtilM = require("../Util")
+local Quad = require("../Quad")
 
 export type Port = {
-	decorate: (hints: Decoration.Hints) -> Decoration.Placement,
+	decorate: (hints: DecorationM.Hints) -> DecorationM.Placement,
 	setOpen: (open: boolean) -> (),
 	parts: () -> { Instance },
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Decoration = DecorationM(q)
+local Util = UtilM(q)
 
 local Compositor = {}
 
@@ -51,7 +58,7 @@ function Compositor.unbind(slot: any, root: Instance?)
 	end
 end
 
-function Compositor.decorate(slot: any, hints: Decoration.Hints): Decoration.Placement
+function Compositor.decorate(slot: any, hints: DecorationM.Hints): DecorationM.Placement
 	local port = ports[slot]
 	if port == nil then
 		-- a hand-made `Manager` table: its slots have no compositor to draw the title bar and the frame
@@ -73,3 +80,10 @@ function Compositor.partsOf(root: Instance): { Instance }
 end
 
 return Compositor
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

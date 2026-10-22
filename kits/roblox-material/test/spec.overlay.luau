@@ -1,13 +1,14 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local ScreenGui = q.Elem "ScreenGui"
 local TextBox = q.Elem "TextBox"
 local TextButton = q.Elem "TextButton"
 local TextLabel = q.Elem "TextLabel"
-local Overlay = require("../src/Overlay")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
 local Tokens = require("../src/Tokens")
 
 local function near(a: number, b: number): boolean
@@ -157,7 +158,7 @@ H.section("default overlay exists and works", function()
 end)
 
 H.section("dark scheme scrim color follows the theme", function()
-	local Theme = require("../src/Theme")
+	local Theme = require("../src/Theme")(q)
 	local theme = Theme.new({ Scheme = "dark", Overrides = { Dark = { Scrim = Color3.fromRGB(10, 0, 0) } } })
 	local overlay = Overlay.new({ Theme = theme })
 	local screen = Frame { overlay.Layer }

@@ -62,18 +62,52 @@
 	test/spec.sidesheet.luau.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Text = require("../Text")
-local Elevation = require("../Elevation")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local TextM = require("../Text")
+local ElevationM = require("../Elevation")
 local Icons = require("../Icons")
-local GlyphButton = require("../GlyphButton")
-local Anchored = require("../Sheet/Anchored")
-local Slide = require("../Sheet/Slide")
-local Parts = require("../Sheet/Parts")
-local StateModule = require("../Sheet/State")
+local GlyphButtonM = require("../GlyphButton")
+local AnchoredM = require("../Sheet/Anchored")
+local SlideM = require("../Sheet/Slide")
+local PartsM = require("../Sheet/Parts")
+local StateModuleM = require("../Sheet/State")
+
+export type Edge = "End" | "Start"
+export type Config = {
+	Theme: ThemeM.Theme,
+	State: StateModuleM.SheetState,
+	Who: string,
+	Modal: boolean,
+	Edge: Edge,
+	Detached: boolean,
+	Width: number,
+	Draggable: boolean,
+	Headline: (string | Quad.State<string>)?,
+	ShowClose: boolean,
+	OnCloseClick: () -> (),
+	Children: Quad.Slot<Instance>?,
+	OnGo: ((value: string, kind: AnchoredM.Kind) -> ())?,
+	Modifier: Quad.ModifierInto<Frame>?,
+	Hooks: { any }?,
+}
+export type Built = { Sheet: Frame, Slide: SlideM.Slide }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Text = TextM(q)
+local Elevation = ElevationM(q)
+local GlyphButton = GlyphButtonM(q)
+local Anchored = AnchoredM(q)
+local Slide = SlideM(q)
+local Parts = PartsM(q)
+local StateModule = StateModuleM(q)
+
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
 local UICorner = q.Elem "UICorner"
@@ -81,27 +115,8 @@ local UIListLayout = q.Elem "UIListLayout"
 local FrameModifier = q.Modifier "Frame"
 local surfaceName = FrameModifier():Name("SideSheet")
 
-export type Edge = "End" | "Start"
 
-export type Config = {
-	Theme: Theme.Theme,
-	State: StateModule.SheetState,
-	Who: string,
-	Modal: boolean,
-	Edge: Edge,
-	Detached: boolean,
-	Width: number,
-	Draggable: boolean,
-	Headline: (string | q.State<string>)?,
-	ShowClose: boolean,
-	OnCloseClick: () -> (),
-	Children: q.Slot<Instance>?,
-	OnGo: ((value: string, kind: Anchored.Kind) -> ())?,
-	Modifier: q.ModifierInto<Frame>?,
-	Hooks: { any }?,
-}
 
-export type Built = { Sheet: Frame, Slide: Slide.Slide }
 
 local SIGNIFICANT_VELOCITY = 500 -- SideSheetBehavior.SIGNIFICANT_VEL_THRESHOLD
 local PADDING = 16 -- cat_sidesheet_content.xml android:padding
@@ -130,7 +145,7 @@ local function build(cfg: Config): Built
 	local hiddenPos = if atEnd then travel else -travel
 	-- isReleasedCloseToInnerEdge with a margin: the end sheet's halfway point counts the margin, the start sheet's does not
 	local half = if atEnd then travel / 2 else width / 2
-	local anchors: { Anchored.Anchor } = {}
+	local anchors: { AnchoredM.Anchor } = {}
 	if rec.Enabled.Hidden then
 		table.insert(anchors, { Value = "Hidden", Pos = hiddenPos })
 	end
@@ -141,13 +156,13 @@ local function build(cfg: Config): Built
 		Rec = rec,
 		Axis = "X",
 		Who = cfg.Who,
-		Anchors = function(): { Anchored.Anchor }?
+		Anchors = function(): { AnchoredM.Anchor }?
 			return anchors
 		end,
-		Motion = function(): Slide.Motion
+		Motion = function(): SlideM.Motion
 			return Parts.Motion.Side
 		end,
-		Release = function(_list: { Anchored.Anchor }, offset: number, velocity: number, cross: number): string?
+		Release = function(_list: { AnchoredM.Anchor }, offset: number, velocity: number, cross: number): string?
 			local outwards = if atEnd then velocity < 0 else velocity > 0
 			if outwards or not rec.Enabled.Hidden then
 				return "Expanded"
@@ -167,7 +182,7 @@ local function build(cfg: Config): Built
 
 	-- the docked spot: at the edge, or `margin` in from it (and from the top) when detached
 	local inset = if atEnd then -margin else margin
-	local position: q.State<any> = slide.Pos:Compute(function(self)
+	local position: Quad.State<any> = slide.Pos:Compute(function(self)
 		local p = self:Get()
 		return q.Tween({
 			Value = UDim2.new(if atEnd then 1 else 0, p.Offset + inset, 0, margin),
@@ -256,3 +271,10 @@ local function build(cfg: Config): Built
 end
 
 return { build = build }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

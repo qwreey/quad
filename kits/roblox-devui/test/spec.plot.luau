@@ -1,9 +1,11 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local Plot = require("../src/Plot")
-local Style = require("../src/Style")
+local PlotM = require("../src/Plot")
+local Plot = PlotM(q)
+local StyleM = require("../src/Style")
+local Style = StyleM(q)
 local style = Style.default
 
 local function find(root: Instance, name: string): { any }

@@ -15,20 +15,22 @@
 	array part (it mounts its elements directly under that parent, no container Frame).
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 
-export type Render<T> = (item: q.State<T>, order: q.State<number>) -> Instance
-
-type UD<T> = { item: q.Source<T>, order: q.Source<number> }
+export type Render<T> = (item: Quad.State<T>, order: Quad.State<number>) -> Instance
+type UD<T> = { item: Quad.Source<T>, order: Quad.Source<number> }
 type Ctx<T> = {
-	Item: T | q.KeyGone,
+	Item: T | Quad.KeyGone,
 	Index: number,
-	Offset: q.State<number>,
-	Prev: q.SlotItem<Instance>?,
+	Offset: Quad.State<number>,
+	Prev: Quad.SlotItem<Instance>?,
 	UserData: UD<T>?,
 }
 
-local function new<T>(items: q.State<{ T }>, key: (item: T) -> string | number, render: Render<T>): q.Slot<Instance>
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local function new<T>(items: Quad.State<{ T }>, key: (item: T) -> string | number, render: Render<T>): Quad.Slot<Instance>
 	local slot = q.Slot<<Instance>>()
 	slot:List(items, function(ctx: Ctx<T>): (any, UD<T>?)
 		if ctx.Item == q.KeyGone then
@@ -53,3 +55,10 @@ end
 return {
 	new = new,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

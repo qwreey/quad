@@ -33,35 +33,44 @@
 	when unfocused.
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Ripple = require("./Ripple")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Frame = q.Elem "Frame"
-local UIStroke = q.Elem "UIStroke"
+local RippleM = require("./Ripple")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
 
-export type ColorInput = Color3 | Theme.Animated | q.State<Color3>
-
+export type ColorInput = Color3 | ThemeM.Animated | Quad.State<Color3>
 export type Options = {
 	Color: ColorInput,
-	Corner: Ripple.CornerInput?,
-	Hovered: q.State<boolean>,
-	Pressed: q.State<boolean>,
-	Focused: q.State<boolean>,
-	Dragged: q.State<boolean>?,
-	Disabled: (boolean | q.State<boolean>)?,
-	Ripple: Ripple.Ripple?,
+	Corner: RippleM.CornerInput?,
+	Hovered: Quad.State<boolean>,
+	Pressed: Quad.State<boolean>,
+	Focused: Quad.State<boolean>,
+	Dragged: Quad.State<boolean>?,
+	Disabled: (boolean | Quad.State<boolean>)?,
+	Ripple: RippleM.Ripple?,
 	FocusRing: ColorInput?,
 }
 
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Ripple = RippleM(q)
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+
+local Frame = q.Elem "Frame"
+local UIStroke = q.Elem "UIStroke"
+
+
+
 -- The layer's opacity as a State (0..0.16), before the 1 - x flip and the tween. Exposed for specs and for
 -- components that draw their own layer.
-local function opacityState(o: Options): q.State<number>
+local function opacityState(o: Options): Quad.State<number>
 	local disabled = Util.asState(o.Disabled)
 	local dragged = o.Dragged or q.Source(false)
 	local hasRipple = o.Ripple ~= nil
-	local result: q.State<number> = o.Hovered:Compute(function(self, _prev, pressed, focused, dis, drg)
+	local result: Quad.State<number> = o.Hovered:Compute(function(self, _prev, pressed, focused, dis, drg)
 		return Tokens.State.layerOpacity({
 			Hovered = self:Get(),
 			Pressed = (not hasRipple) and pressed:Get(),
@@ -75,7 +84,7 @@ end
 
 local function new(o: Options): Frame
 	local opacity = opacityState(o)
-	local transparency: q.State<number> = opacity:Compute(function(self)
+	local transparency: Quad.State<number> = opacity:Compute(function(self)
 		return 1 - self:Get()
 	end)
 	local anim = transparency:Apply(q.Animate(Tokens.Motion.options("Short2", "Standard")))
@@ -110,3 +119,10 @@ return {
 	new = new,
 	opacityState = opacityState,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

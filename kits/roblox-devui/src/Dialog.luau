@@ -30,54 +30,41 @@
 	stays live — the window can still be moved (the dialog follows) or closed (the dialog closes), as a macOS sheet. The veils use the NavWindowingDimBg tokens (Dear ImGui's dim colour), as the small-side veil does.
 ]]
 
-local Menu = require("./Menu")
-local Overlay = require("./Overlay")
-local PopupParts = require("./PopupParts")
+local MenuM = require("./Menu")
+local OverlayM = require("./Overlay")
+local PopupPartsM = require("./PopupParts")
 local Quad = require("./Quad")
-local q = Quad
-local Frame = q.Elem "Frame"
-local TextButton = q.Elem "TextButton"
-local TextBox = q.Elem "TextBox"
-local TextLabel = q.Elem "TextLabel"
-local ScrollingFrame = q.Elem "ScrollingFrame"
-local UIListLayout = q.Elem "UIListLayout"
-local UIPadding = q.Elem "UIPadding"
-local Button = require("./Button")
-local Style = require("./Style")
-local Util = require("./Util")
+local ButtonM = require("./Button")
+local StyleM = require("./Style")
+local UtilM = require("./Util")
 local Visibility = require("./Visibility")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
 type Slot<T> = Quad.Slot<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type DialogModal = "None" | "Window" | "Global"
-
 export type DialogHandle = {
 	IsOpen: State<boolean>,
 	Close: (self: DialogHandle) -> (),
 }
-
 export type OpenDialogProps = {
 	read Title: string | State<string>,
 	read Children: Slot<Instance>?,
 	read Window: Instance?,
 	read Modal: DialogModal?,
 	read OnClose: (() -> ())?,
-	read Overlay: Overlay.Overlay?,
+	read Overlay: OverlayM.Overlay?,
 	read Style: Style?,
 }
-
 export type OpenCopyDialogProps = {
 	read Title: (string | State<string>)?,
 	read Text: string,
 	read Window: Instance?,
 	read Modal: DialogModal?,
-	read Overlay: Overlay.Overlay?,
+	read Overlay: OverlayM.Overlay?,
 	read Style: Style?,
 }
-
 export type OpenConfirmProps = {
 	read Title: string | State<string>,
 	read Text: string | State<string>,
@@ -86,9 +73,33 @@ export type OpenConfirmProps = {
 	read Window: Instance?,
 	read Modal: DialogModal?,
 	read OnResult: (ok: boolean) -> (),
-	read Overlay: Overlay.Overlay?,
+	read Overlay: OverlayM.Overlay?,
 	read Style: Style?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Menu = MenuM(q)
+local Overlay = OverlayM(q)
+local PopupParts = PopupPartsM(q)
+local Button = ButtonM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+
+local Frame = q.Elem "Frame"
+local TextButton = q.Elem "TextButton"
+local TextBox = q.Elem "TextBox"
+local TextLabel = q.Elem "TextLabel"
+local ScrollingFrame = q.Elem "ScrollingFrame"
+local UIListLayout = q.Elem "UIListLayout"
+local UIPadding = q.Elem "UIPadding"
+
+
+
+
+
+
 
 local Dialog = {}
 
@@ -128,7 +139,7 @@ function Dialog.OpenDialog(props: OpenDialogProps): DialogHandle
 	end
 	local isOpen: Source<boolean> = q.Source(false)
 	local cleanups: { () -> () } = {}
-	local popup: Overlay.Popup? = nil
+	local popup: OverlayM.Popup? = nil
 	local closed = false
 	local function close()
 		if closed then
@@ -475,3 +486,10 @@ function Dialog.OpenCopyDialog(props: OpenCopyDialogProps): DialogHandle
 end
 
 return Dialog
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

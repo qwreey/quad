@@ -35,29 +35,40 @@
 	`Content`, or a `Material.Scaffold` (Scaffold.luau) as the content; the kit Snackbar has its own host).
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local StateModule = require("../Sheet/State")
-local Anchored = require("../Sheet/Anchored")
-local Sheet = require("./Sheet")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local StateModuleM = require("../Sheet/State")
+local AnchoredM = require("../Sheet/Anchored")
+local SheetM = require("./Sheet")
+
+export type Props = {
+	read SheetContent: Quad.Slot<Instance>?,
+	read Content: Quad.Slot<Instance>?,
+	read SheetState: StateModuleM.SheetState?,
+	read SheetPeekHeight: number?,
+	read SheetMaxWidth: number?,
+	read SheetSwipeEnabled: boolean?,
+	read SheetDragHandle: boolean?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local StateModule = StateModuleM(q)
+local Anchored = AnchoredM(q)
+local Sheet = SheetM(q)
+
 local Frame = q.Elem "Frame"
 local UIPadding = q.Elem "UIPadding"
 local FrameModifier = q.Modifier "Frame"
 local scaffoldName = FrameModifier():Name("BottomSheetScaffold")
 
-export type Props = {
-	read SheetContent: q.Slot<Instance>?,
-	read Content: q.Slot<Instance>?,
-	read SheetState: StateModule.SheetState?,
-	read SheetPeekHeight: number?,
-	read SheetMaxWidth: number?,
-	read SheetSwipeEnabled: boolean?,
-	read SheetDragHandle: boolean?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
 local PEEK = 56 -- BottomSheetDefaults.SheetPeekHeight
 local MAX_WIDTH = 640 -- BottomSheetDefaults.SheetMaxWidth
@@ -83,7 +94,7 @@ local function BottomSheetScaffold(props: Props?): Frame
 		DragHandle = p.SheetDragHandle ~= false,
 		Shadow = 1,
 		Children = p.SheetContent,
-		OnHandleClick = function(current: StateModule.SheetValue)
+		OnHandleClick = function(current: StateModuleM.SheetValue)
 			if current == "Expanded" then
 				if rec.Enabled.Hidden then
 					state.Hide()
@@ -118,3 +129,10 @@ local function BottomSheetScaffold(props: Props?): Frame
 end
 
 return BottomSheetScaffold
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

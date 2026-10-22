@@ -14,15 +14,26 @@
 	in UnfocusedEmpty under a label, where the input is empty and the placeholder is at 0 too, so the row draws nothing.
 ]]
 
-local q = require("../Quad")
-local Util = require("../Util")
-local Theme = require("../Theme")
+local Quad = require("../Quad")
+local UtilM = require("../Util")
+local ThemeM = require("../Theme")
 local Tokens = require("../Tokens")
 local MotionTokens = require("../Tokens/Motion")
 local Icons = require("../Icons")
-local Style = require("../Button/Style")
-local Text = require("../Text")
+local StyleM = require("../Button/Style")
+local TextM = require("../Text")
 local Ctx = require("./Ctx")
+
+type AffixLook = { Shown: boolean, Transparency: number, Motion: MotionTokens.AnimateOptions }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
+local Theme = ThemeM(q)
+local Style = StyleM(q)
+local Text = TextM(q)
+
 local ImageLabel = q.Elem "ImageLabel"
 local TextLabel = q.Elem "TextLabel"
 
@@ -56,7 +67,7 @@ local function trailing(c: Ctx.Ctx): (Instance?, Instance?)
 	local props = c.Props
 	local el: Instance? = nil
 	-- the trailing slot yields to the error mark while Error is on (M3: the error icon replaces the trailing icon)
-	local notError: q.State<boolean> = Util.negate(c.Error)
+	local notError: Quad.State<boolean> = Util.negate(c.Error)
 	if props.TrailingIcon ~= nil then
 		el = ImageLabel {
 			Name = "TrailingIcon",
@@ -112,15 +123,14 @@ end
 local AffixFast = Tokens.Motion.options("Short2", "Standard") -- FastEffects
 local AffixContent = Tokens.Motion.options("Short4", "Standard") -- a disabled flip (Style.animation)
 
-type AffixLook = { Shown: boolean, Transparency: number, Motion: MotionTokens.AnimateOptions }
 
 -- the text transparency both affixes share: without a label the affixes always show (opacity 1 in every phase), so the
 -- plain content transparency; with one, Compose's `affixOpacity` — out only while the label rests in the field
-local function affixTransparency(c: Ctx.Ctx): Theme.Animated
+local function affixTransparency(c: Ctx.Ctx): ThemeM.Animated
 	if not c.HasLabel then
 		return c.ContentTransparency
 	end
-	local look: q.State<AffixLook> = c.Floated:Compute(function(self, prev: AffixLook?, dis): AffixLook
+	local look: Quad.State<AffixLook> = c.Floated:Compute(function(self, prev: AffixLook?, dis): AffixLook
 		local shown = self:Get()
 		local content = if dis:Get() then Style.DisabledContentTransparency else 0
 		return {
@@ -136,7 +146,7 @@ local function affixTransparency(c: Ctx.Ctx): Theme.Animated
 end
 
 -- `transparency`: `affixTransparency(c)`, built once and shared by the prefix and the suffix
-local function affix(c: Ctx.Ctx, name: string, text: string, transparency: Theme.Animated): Instance
+local function affix(c: Ctx.Ctx, name: string, text: string, transparency: ThemeM.Animated): Instance
 	local R = c.Theme.Raw
 	return TextLabel {
 		Name = name,
@@ -154,3 +164,10 @@ local function affix(c: Ctx.Ctx, name: string, text: string, transparency: Theme
 end
 
 return { leading = leading, trailing = trailing, affix = affix, affixTransparency = affixTransparency }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

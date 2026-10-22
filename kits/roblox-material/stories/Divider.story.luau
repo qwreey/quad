@@ -1,8 +1,9 @@
 --!strict
 -- Divider: Orientation and Inset are construction-time props, so one combined State rebuilds the demo. The three
 -- static samples underneath show every Inset at once.
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
@@ -12,7 +13,7 @@ local themed = StoryParts.themed
 
 type Config = { Orientation: "Horizontal" | "Vertical", Inset: "None" | "Start" | "Both" }
 
-local function caption(theme: Material.Theme, text: string, order: number): TextLabel
+local function caption(theme: MaterialM.Theme, text: string, order: number): TextLabel
 	return TextLabel {
 		Material.Text.Label("BodyMedium"),
 		LayoutOrder = order,

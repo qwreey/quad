@@ -1,17 +1,24 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local Icons = require("../src/Icons")
-local Chip = require("../src/Chip")
-local Select = require("../src/Select")
-local Overlay = require("../src/Overlay")
-local DatePicker = require("../src/DatePicker")
+local ChipM = require("../src/Chip")
+local Chip = ChipM(q)
+local SelectM = require("../src/Select")
+local Select = SelectM(q)
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
+local DatePickerM = require("../src/DatePicker")
+local DatePicker = DatePickerM(q)
 local Calendar = require("../src/DatePicker/Calendar")
-local ColorPicker = require("../src/ColorPicker")
-local SplitButton = require("../src/Button/Split")
-local Slider = require("../src/Slider")
+local ColorPickerM = require("../src/ColorPicker")
+local ColorPicker = ColorPickerM(q)
+local SplitButtonM = require("../src/Button/Split")
+local SplitButton = SplitButtonM(q)
+local SliderM = require("../src/Slider")
+local Slider = SliderM(q)
 
 -- Studio QA 2026-10-08 (9th): the edit glyph (U+270E) drew as a "?" box; the icons are images by default now (Material
 -- Design Icons, baseline, IMAGE ids from the old IconPack dump — Icons.luau header), each name keeping a glyph fallback

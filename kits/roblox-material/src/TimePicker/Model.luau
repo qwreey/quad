@@ -20,37 +20,37 @@
 	Validity follows `isValidHour` (1563-1571): in 12 h the PERIOD of the current valid hour decides which 12 values count.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Clock = require("./Clock")
 
 type Time = Clock.Time
-type State<T> = q.State<T>
-
+type State<T> = Quad.State<T>
 export type Selection = Clock.Selection
-
 export type Options = {
-	Value: q.Source<Time>,
+	Value: Quad.Source<Time>,
 	Is24Hour: boolean,
 	OnChange: ((time: Time) -> ())?,
 	Selection: Selection?,
 }
-
 export type Model = {
-	read Value: q.Source<Time>,
+	read Value: Quad.Source<Time>,
 	read Is24Hour: boolean,
-	read Selection: q.Source<Selection>,
-	read HourInput: q.Source<number>,
-	read MinuteInput: q.Source<number>,
+	read Selection: Quad.Source<Selection>,
+	read HourInput: Quad.Source<number>,
+	read MinuteInput: Quad.Source<number>,
 	read HourValid: State<boolean>,
 	read MinuteValid: State<boolean>,
 	read Valid: State<boolean>,
-	read Sync: q.Effect,
+	read Sync: Quad.Effect,
 	SetTime: (self: Model, t: Time) -> (),
 	SetHourInput: (self: Model, n: number) -> (),
 	SetMinuteInput: (self: Model, n: number) -> (),
 	SetPeriod: (self: Model, pm: boolean) -> (),
 }
 
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
 local function new(o: Options): Model
 	local value = o.Value
 	local is24 = o.Is24Hour
@@ -126,3 +126,10 @@ local function new(o: Options): Model
 end
 
 return { new = new }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

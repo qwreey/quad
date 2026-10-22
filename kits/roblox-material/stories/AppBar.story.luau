@@ -3,8 +3,9 @@
 -- current bottom edge, and takes innerPadding.Top — what the bar has collapsed — as its top padding: the rows move as in
 -- Compose's Scaffold, the scrollbar stays visible), and the bottom app bars. Kind / Behavior / Subtitle / Center are
 -- construction-time (rebuilt).
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local StoryParts = require("./StoryParts")
 local Frame = q.Elem "Frame"
@@ -36,7 +37,7 @@ return StoryKit.story({
 		end, c.Behavior, c.Subtitle, c.Center)
 
 		local screen = StoryKit.rebuild<<Config>>(config, function(cfg: Config)
-			local behavior: Material.TopAppBarScrollBehavior? = nil
+			local behavior: MaterialM.TopAppBarScrollBehavior? = nil
 			if cfg.Behavior == "pinned" then
 				behavior = Material.TopAppBarDefaults.pinnedScrollBehavior()
 			elseif cfg.Behavior == "enterAlways" then
@@ -44,7 +45,7 @@ return StoryKit.story({
 			elseif cfg.Behavior == "exitUntilCollapsed" then
 				behavior = Material.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 			end
-			local props: Material.TopAppBarProps = {
+			local props: MaterialM.TopAppBarProps = {
 				Theme = theme,
 				Title = cfg.Kind .. " title",
 				Subtitle = if cfg.Subtitle then "Subtitle" else nil,
@@ -85,7 +86,7 @@ return StoryKit.story({
 					Theme = theme,
 					ContainerColor = theme.Color.Surface,
 					TopBar = bar,
-					Content = function(innerPadding: Material.PaddingValues): GuiObject
+					Content = function(innerPadding: MaterialM.PaddingValues): GuiObject
 						return ScrollingFrame {
 							Name = "Content",
 							Size = UDim2.fromScale(1, 1),

@@ -25,27 +25,39 @@
 	Visible) writing Size / Rotation / CornerRadius of the three frames (9 property writes per frame).
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Loop = require("./Loop")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local LoopM = require("./Loop")
+
+export type Props = {
+	read Size: number?,
+	read Contained: boolean?,
+	read Visible: (boolean | Quad.State<boolean>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+-- one keyframe: rotation offsets of the 2nd and 3rd rectangle against the 1st (degrees), corner radius (UICorner
+-- scale, 0..0.5), width and height (fraction of the shape box)
+type Key = { o2: number, o3: number, c: number, w: number, h: number }
+-- the pose at time t, written into `out` (no allocation per frame; exposed for the spec): rotations of the three
+-- frames, their size (fraction of the shape box), corner scale
+export type Pose = { r1: number, r2: number, r3: number, w: number, h: number, c: number }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Loop = LoopM(q)
+
 local Frame = q.Elem "Frame"
 local UICorner = q.Elem "UICorner"
 local FrameModifier = q.Modifier "Frame"
 local indicatorName = FrameModifier():Name("LoadingIndicator")
 
-export type Props = {
-	read Size: number?,
-	read Contained: boolean?,
-	read Visible: (boolean | q.State<boolean>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
--- one keyframe: rotation offsets of the 2nd and 3rd rectangle against the 1st (degrees), corner radius (UICorner
--- scale, 0..0.5), width and height (fraction of the shape box)
-type Key = { o2: number, o3: number, c: number, w: number, h: number }
 
 local KEYS: { Key } = {
 	{ o2 = 30, o3 = 60, c = 0.22, w = 0.8, h = 0.8 }, -- soft burst (12 lobes)
@@ -72,9 +84,6 @@ local function lerp(a: number, b: number, k: number): number
 	return a + (b - a) * k
 end
 
--- the pose at time t, written into `out` (no allocation per frame; exposed for the spec): rotations of the three
--- frames, their size (fraction of the shape box), corner scale
-export type Pose = { r1: number, r2: number, r3: number, w: number, h: number, c: number }
 local function pose(t: number, out: Pose): Pose
 	local n = #KEYS
 	local step = math.floor(t / MORPH)
@@ -164,3 +173,10 @@ return {
 	pose = pose,
 	Keys = KEYS,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

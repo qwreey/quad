@@ -9,9 +9,14 @@
 	M3 disabled look: container onSurface @ 12 % (transparency .88), content onSurface @ 38 % (.62).
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
+local ThemeM = require("../Theme")
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
 
 local DisabledContainerTransparency = 1 - Tokens.State.Opacity.DisabledContainer
 -- The BUTTON family's disabled container (token audit 2026-10-13, androidx-main): Filled / Elevated buttons, the
@@ -31,34 +36,34 @@ local function animation()
 	return q.Animate(Tokens.Motion.options("Short4", "Standard"))
 end
 
-local function disabledPick(disabled: q.State<boolean>, normal: q.State<Color3>, off: q.State<Color3>): Theme.Animated
-	local picked: q.State<Color3> = disabled:Compute(function(self, _prev, n, o)
+local function disabledPick(disabled: Quad.State<boolean>, normal: Quad.State<Color3>, off: Quad.State<Color3>): ThemeM.Animated
+	local picked: Quad.State<Color3> = disabled:Compute(function(self, _prev, n, o)
 		return if self:Get() then o:Get() else n:Get()
 	end, normal, off)
 	return picked:Apply(animation())
 end
 
-local function disabledNumber(disabled: q.State<boolean>, normal: number, off: number): Theme.Animated
-	local picked: q.State<number> = disabled:Compute(function(self)
+local function disabledNumber(disabled: Quad.State<boolean>, normal: number, off: number): ThemeM.Animated
+	local picked: Quad.State<number> = disabled:Compute(function(self)
 		return if self:Get() then off else normal
 	end)
 	return picked:Apply(animation())
 end
 
 -- raw State<Color3> chosen by a boolean State (no animation) — compose with `animated` / `disabledPick`.
-local function choose(cond: q.State<boolean>, whenTrue: q.State<Color3>, whenFalse: q.State<Color3>): q.State<Color3>
+local function choose(cond: Quad.State<boolean>, whenTrue: Quad.State<Color3>, whenFalse: Quad.State<Color3>): Quad.State<Color3>
 	return cond:Compute(function(self, _prev, a, b)
 		return if self:Get() then a:Get() else b:Get()
 	end, whenTrue, whenFalse)
 end
 
 -- the standard button animation (Short4 / Standard) applied to a State
-local function animated(state: q.State<Color3>): Theme.Animated
+local function animated(state: Quad.State<Color3>): ThemeM.Animated
 	return state:Apply(animation())
 end
 
 -- boolean State -> number State (for LayoutOrder-like / transparency selects)
-local function select(cond: q.State<boolean>, whenTrue: number, whenFalse: number): q.State<number>
+local function select(cond: Quad.State<boolean>, whenTrue: number, whenFalse: number): Quad.State<number>
 	return cond:Compute(function(self)
 		return if self:Get() then whenTrue else whenFalse
 	end)
@@ -76,3 +81,10 @@ return {
 	animated = animated,
 	animation = animation,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

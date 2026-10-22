@@ -36,13 +36,25 @@
 	handle of an OFF switch grows to 24 px (26 with icons), not 28 — 28 would fill the outline's inside exactly.
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Interactive = require("./Interactive")
-local Style = require("./Button/Style")
-local Behavior = require("@self/Behavior")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local InteractiveM = require("./Interactive")
+local StyleM = require("./Button/Style")
+local BehaviorM = require("@self/Behavior")
+
+export type Props = BehaviorM.Props
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interactive = InteractiveM(q)
+local Style = StyleM(q)
+local Behavior = BehaviorM(q)
+
 local Frame = q.Elem "Frame"
 local ImageLabel = q.Elem "ImageLabel"
 local TextButton = q.Elem "TextButton"
@@ -50,7 +62,6 @@ local UIStroke = q.Elem "UIStroke"
 local TextButtonModifier = q.Modifier "TextButton"
 local switchName = TextButtonModifier():Name("Switch")
 
-export type Props = Behavior.Props
 
 local TRACK_W, TRACK_H = 52, 32
 local OFF_X, ON_X = 16, 36 -- handle centers
@@ -72,7 +83,7 @@ local function Switch(props: Props)
 	local hasIcon = props.IconOn ~= nil or props.IconOff ~= nil
 
 	-- state layer follows the handle: onSurface off, primary on
-	local layerRaw: q.State<Color3> = on:Compute(function(self, _prev, pri, onSurface)
+	local layerRaw: Quad.State<Color3> = on:Compute(function(self, _prev, pri, onSurface)
 		return if self:Get() then pri:Get() else onSurface:Get()
 	end, R.Primary, R.OnSurface)
 	local fx = Interactive.new({
@@ -83,22 +94,22 @@ local function Switch(props: Props)
 	})
 
 	-- track
-	local trackRaw: q.State<Color3> = on:Compute(function(self, _prev, dis, pri, highest, onSurface)
+	local trackRaw: Quad.State<Color3> = on:Compute(function(self, _prev, dis, pri, highest, onSurface)
 		if dis:Get() then
 			return if self:Get() then onSurface:Get() else highest:Get()
 		end
 		return if self:Get() then pri:Get() else highest:Get()
 	end, disabled, R.Primary, R.SurfaceContainerHighest, R.OnSurface)
-	local trackTransparency: q.State<number> = disabled:Compute(function(self)
+	local trackTransparency: Quad.State<number> = disabled:Compute(function(self)
 		return if self:Get() then DisabledContainer else 0
 	end)
-	local outlineRaw: q.State<Color3> = on:Compute(function(self, _prev, dis, pri, outline, onSurface)
+	local outlineRaw: Quad.State<Color3> = on:Compute(function(self, _prev, dis, pri, outline, onSurface)
 		if dis:Get() then
 			return onSurface:Get()
 		end
 		return if self:Get() then pri:Get() else outline:Get()
 	end, disabled, R.Primary, R.Outline, R.OnSurface)
-	local outlineTransparency: q.State<number> = on:Compute(function(self, _prev, dis)
+	local outlineTransparency: Quad.State<number> = on:Compute(function(self, _prev, dis)
 		if dis:Get() then
 			return if self:Get() then 1 else DisabledContainer
 		end
@@ -106,10 +117,10 @@ local function Switch(props: Props)
 	end, disabled)
 
 	-- handle: a moved drag counts as pressed (the pointer may leave the track, which ends the engine press)
-	local held: q.State<boolean> = fx.Pressed:Compute(function(self, _prev, dragging)
+	local held: Quad.State<boolean> = fx.Pressed:Compute(function(self, _prev, dragging)
 		return self:Get() or dragging:Get()
 	end, s.Dragging)
-	local handleRaw: q.State<Color3> = on:Compute(
+	local handleRaw: Quad.State<Color3> = on:Compute(
 		function(self, _prev, dis, hovered, pressed, outline, onSurfaceVariant, onPrimary, primaryContainer, onSurface, surface)
 			local sel = self:Get()
 			if dis:Get() then
@@ -131,13 +142,13 @@ local function Switch(props: Props)
 		R.OnSurface,
 		R.Surface
 	)
-	local handleTransparency: q.State<number> = on:Compute(function(self, _prev, dis)
+	local handleTransparency: Quad.State<number> = on:Compute(function(self, _prev, dis)
 		return if dis:Get() and not self:Get() then DisabledContent else 0
 	end, disabled)
 	-- pressed: 28 when ON (inside the filled track); when OFF only to 24 (26 with icons): the off track has a 2 px INNER
 	-- outline, so its inside is exactly 28 px and a 28 px handle would touch the outline in a near-identical color
 	-- (Outline vs OnSurfaceVariant) — kit deviation from M3's 28 dp pressed handle in both states
-	local handleSize: q.State<UDim2> = on:Compute(function(self, _prev, pressed)
+	local handleSize: Quad.State<UDim2> = on:Compute(function(self, _prev, pressed)
 		local sel = self:Get()
 		local px
 		if pressed:Get() then
@@ -148,7 +159,7 @@ local function Switch(props: Props)
 		return UDim2.fromOffset(px, px)
 	end, held)
 	-- the end of the current state, or the pointer while dragged (no tween then — `CanAnimate`)
-	local haloPosition: q.State<UDim2> = on:Compute(function(self, _prev, drag)
+	local haloPosition: Quad.State<UDim2> = on:Compute(function(self, _prev, drag)
 		local f = drag:Get()
 		local x = if f ~= nil then OFF_X + (ON_X - OFF_X) * f elseif self:Get() then ON_X else OFF_X
 		return UDim2.fromOffset(x, TRACK_H / 2)
@@ -163,16 +174,16 @@ local function Switch(props: Props)
 
 	local icon: Instance? = nil
 	if hasIcon then
-		local iconImage: q.State<string> = on:Compute(function(self)
+		local iconImage: Quad.State<string> = on:Compute(function(self)
 			return (if self:Get() then props.IconOn else props.IconOff) or ""
 		end)
-		local iconRaw: q.State<Color3> = on:Compute(function(self, _prev, dis, onContainer, highest, onSurface)
+		local iconRaw: Quad.State<Color3> = on:Compute(function(self, _prev, dis, onContainer, highest, onSurface)
 			if dis:Get() then
 				return if self:Get() then onSurface:Get() else highest:Get()
 			end
 			return if self:Get() then onContainer:Get() else highest:Get()
 		end, disabled, R.OnPrimaryContainer, R.SurfaceContainerHighest, R.OnSurface)
-		local iconTransparency: q.State<number> = disabled:Compute(function(self)
+		local iconTransparency: Quad.State<number> = disabled:Compute(function(self)
 			return if self:Get() then DisabledContent else 0
 		end)
 		icon = ImageLabel {
@@ -233,3 +244,10 @@ local function Switch(props: Props)
 end
 
 return Switch
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -19,7 +19,49 @@
 ]]
 
 local Quad = require("./Quad")
-local q = Quad
+local StyleM = require("./Style")
+local TextM = require("./Text")
+local UtilM = require("./Util")
+local Visibility = require("./Visibility")
+
+type State<T> = Quad.State<T>
+type Source<T> = Quad.Source<T>
+type Slot<T> = Quad.Slot<T>
+type Style = StyleM.Style
+export type ContainerProps = {
+	read Children: Slot<Instance>?,
+	read Style: Style?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+}
+export type SameLineProps = {
+	read Children: Slot<Instance>?,
+	read Spacing: number?,
+	read Style: Style?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+}
+export type IndentProps = {
+	read Children: Slot<Instance>?,
+	read Width: number?,
+	read Style: Style?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+}
+export type SeparatorProps = {
+	read Style: Style?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+}
+export type SeparatorTextProps = {
+	read Text: string | State<string>,
+	read Style: Style?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Style = StyleM(q)
+local Text = TextM(q)
+local Util = UtilM(q)
+
 local Frame = q.Elem "Frame"
 local UIFlexItem = q.Elem "UIFlexItem"
 local UIListLayout = q.Elem "UIListLayout"
@@ -31,46 +73,12 @@ local groupName = FrameModifier():Name("Group")
 local indentName = FrameModifier():Name("Indent")
 local separatorName = FrameModifier():Name("Separator")
 local separatorTextName = FrameModifier():Name("SeparatorText")
-local Style = require("./Style")
-local Text = require("./Text")
-local Util = require("./Util")
-local Visibility = require("./Visibility")
 
-type State<T> = Quad.State<T>
-type Source<T> = Quad.Source<T>
-type Slot<T> = Quad.Slot<T>
-type Style = Style.Style
 
-export type ContainerProps = {
-	read Children: Slot<Instance>?,
-	read Style: Style?,
-	read Modifier: Quad.ModifierInto<Frame>?,
-}
 
-export type SameLineProps = {
-	read Children: Slot<Instance>?,
-	read Spacing: number?,
-	read Style: Style?,
-	read Modifier: Quad.ModifierInto<Frame>?,
-}
 
-export type IndentProps = {
-	read Children: Slot<Instance>?,
-	read Width: number?,
-	read Style: Style?,
-	read Modifier: Quad.ModifierInto<Frame>?,
-}
 
-export type SeparatorProps = {
-	read Style: Style?,
-	read Modifier: Quad.ModifierInto<Frame>?,
-}
 
-export type SeparatorTextProps = {
-	read Text: string | State<string>,
-	read Style: Style?,
-	read Modifier: Quad.ModifierInto<Frame>?,
-}
 
 local Layout = {}
 
@@ -228,3 +236,10 @@ function Layout.SeparatorText(props: SeparatorTextProps): Frame
 end
 
 return Layout
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

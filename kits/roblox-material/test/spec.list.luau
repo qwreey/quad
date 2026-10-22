@@ -1,6 +1,6 @@
 --!strict
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Frame = q.Elem "Frame"
@@ -8,7 +8,8 @@ local ScrollingFrame = q.Elem "ScrollingFrame"
 local UIScale = q.Elem "UIScale"
 local FrameModifier = q.Modifier "Frame"
 local Tokens = require("../src/Tokens")
-local ListModule = require("../src/List")
+local ListModuleM = require("../src/List")
+local ListModule = ListModuleM(q)
 local List, ListItem, ListData = ListModule.List, ListModule.ListItem, ListModule.ListData
 
 local L = Tokens.Color.Light
@@ -205,9 +206,11 @@ end)
 -- the spec says its row is), and a tween only lands when `H.finishTweens()` runs — until then the property still holds
 -- the value it had when the tween started, which is what "where the row is on screen right now" means below.
 local UIS: any = H.UserInputService
-local ListReorder = require("../src/ListReorder")
+local ListReorderM = require("../src/ListReorder")
+local ListReorder = ListReorderM(q)
 local Icons = require("../src/Icons")
-local Overlay = require("../src/Overlay")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
 
 local function dragConns(): number
 	return #UIS.InputChanged.connections + #UIS.InputEnded.connections + #UIS.WindowFocusReleased.connections

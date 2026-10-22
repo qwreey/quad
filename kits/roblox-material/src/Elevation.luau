@@ -33,23 +33,31 @@
 	  Config.BackdropSlice  its SliceCenter (default Rect.new(10, 10, 118, 118) for that image)
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local ElevationTokens = require("./Tokens/Elevation")
+
+export type Options = { Level: (number | Quad.State<number>)?, Theme: ThemeM.Theme? }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+
 local ImageLabel = q.Elem "ImageLabel"
 local UIShadow = q.Elem "UIShadow"
 
-local ElevationTokens = require("./Tokens/Elevation")
 
-export type Options = { Level: (number | q.State<number>)?, Theme: Theme.Theme? }
 
 local Config = {
 	BackdropImage = "rbxassetid://1316045217",
 	BackdropSlice = Rect.new(10, 10, 118, 118),
 }
 
-local function levelState(level: (number | q.State<number>)?): q.State<ElevationTokens.Level>
+local function levelState(level: (number | Quad.State<number>)?): Quad.State<ElevationTokens.Level>
 	local lv = Util.asNumberState(level, 0)
 	return lv:Compute(function(self)
 		return ElevationTokens.levelOf(self:Get())
@@ -62,20 +70,20 @@ local function Shadow(o: Options?)
 	local tok = levelState(opts.Level)
 	local animate = Tokens.Motion.options("Short4", "Standard")
 
-	local blur: q.State<UDim> = tok:Compute(function(self)
+	local blur: Quad.State<UDim> = tok:Compute(function(self)
 		return UDim.new(0, self:Get().BlurRadius)
 	end)
-	local offset: q.State<UDim2> = tok:Compute(function(self)
+	local offset: Quad.State<UDim2> = tok:Compute(function(self)
 		return UDim2.fromOffset(0, self:Get().OffsetY)
 	end)
-	local spread: q.State<UDim2> = tok:Compute(function(self)
+	local spread: Quad.State<UDim2> = tok:Compute(function(self)
 		local s = self:Get().Spread
 		return UDim2.fromOffset(s, s)
 	end)
-	local transparency: q.State<number> = tok:Compute(function(self)
+	local transparency: Quad.State<number> = tok:Compute(function(self)
 		return self:Get().Transparency
 	end)
-	local enabled: q.State<boolean> = tok:Compute(function(self)
+	local enabled: Quad.State<boolean> = tok:Compute(function(self)
 		return self:Get().Dp > 0
 	end)
 
@@ -98,14 +106,14 @@ local function Backdrop(o: Options?)
 	local opts: Options = o or {}
 	local tok = levelState(opts.Level)
 	local animate = Tokens.Motion.options("Short4", "Standard")
-	local size: q.State<UDim2> = tok:Compute(function(self)
+	local size: Quad.State<UDim2> = tok:Compute(function(self)
 		local grow = 2 * (self:Get().BlurRadius + self:Get().Spread)
 		return UDim2.new(1, grow, 1, grow)
 	end)
-	local position: q.State<UDim2> = tok:Compute(function(self)
+	local position: Quad.State<UDim2> = tok:Compute(function(self)
 		return UDim2.new(0.5, 0, 0.5, self:Get().OffsetY)
 	end)
-	local transparency: q.State<number> = tok:Compute(function(self)
+	local transparency: Quad.State<number> = tok:Compute(function(self)
 		return self:Get().Transparency
 	end)
 	return ImageLabel {
@@ -128,3 +136,10 @@ return {
 	Backdrop = Backdrop,
 	Config = Config,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

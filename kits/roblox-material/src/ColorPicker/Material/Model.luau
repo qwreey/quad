@@ -35,36 +35,34 @@
 	  `Effect` (it re-runs once after `fn` returns, finds both sides equal and stops). Outside writes never reach `OnChange`.
 ]]
 
-local q = require("../../Quad")
+local Quad = require("../../Quad")
 local ColorModel = require("../ColorModel")
-local Util = require("../../Util")
+local UtilM = require("../../Util")
 
 export type HSV = ColorModel.HSV
 export type Mode = "RGB" | "HSV"
-
 export type Options = {
-	HSV: q.Source<HSV>?,
-	Value: q.Source<Color3>?,
-	Initial: (Color3 | q.State<Color3>)?,
-	Recent: q.Source<{ Color3 }>?,
+	HSV: Quad.Source<HSV>?,
+	Value: Quad.Source<Color3>?,
+	Initial: (Color3 | Quad.State<Color3>)?,
+	Recent: Quad.Source<{ Color3 }>?,
 	MaxRecent: number?,
 	Mode: Mode?,
 	OnChange: ((color: Color3) -> ())?,
 }
-
 export type Model = {
-	read hsv: q.Source<HSV>,
-	read color: q.State<Color3>,
-	read initial: q.State<Color3>,
-	read hue: q.State<number>,
-	read hueColor: q.State<Color3>,
-	read ringGray: q.State<Color3>,
-	read hex: q.State<string>,
-	read recent: q.Source<{ Color3 }>,
-	read mode: q.Source<Mode>,
-	read Sync: q.Effect?,
-	fieldLabel: (i: number) -> q.State<string>,
-	fieldText: (i: number) -> q.State<string>,
+	read hsv: Quad.Source<HSV>,
+	read color: Quad.State<Color3>,
+	read initial: Quad.State<Color3>,
+	read hue: Quad.State<number>,
+	read hueColor: Quad.State<Color3>,
+	read ringGray: Quad.State<Color3>,
+	read hex: Quad.State<string>,
+	read recent: Quad.Source<{ Color3 }>,
+	read mode: Quad.Source<Mode>,
+	read Sync: Quad.Effect?,
+	fieldLabel: (i: number) -> Quad.State<string>,
+	fieldText: (i: number) -> Quad.State<string>,
 	setHue: (h: number) -> (),
 	setSV: (s: number, v: number) -> (),
 	nudgeSV: (ds: number, dv: number) -> (),
@@ -75,6 +73,11 @@ export type Model = {
 	setColor: (c: Color3) -> (),
 	remember: () -> (),
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
 
 local DEG = ColorModel.Scale.Degrees
 local RGB_LABELS = { "R", "G", "B" }
@@ -92,7 +95,7 @@ local function sameBytes(a: Color3, b: Color3): boolean
 end
 
 -- Newest first, no duplicates (same 8-bit color), at most `max` entries. Shared with the modal's OK button.
-local function pushRecent(recent: q.Source<{ Color3 }>, c: Color3, max: number)
+local function pushRecent(recent: Quad.Source<{ Color3 }>, c: Color3, max: number)
 	local list = recent:Get()
 	if list[1] ~= nil and sameBytes(list[1], c) then
 		return
@@ -114,37 +117,37 @@ local function new(o: Options): Model
 		Util.fail("ColorPicker", "pass either HSV or Value, not both")
 	end
 	local valueIn = o.Value
-	local hsv: q.Source<HSV> = o.HSV
+	local hsv: Quad.Source<HSV> = o.HSV
 		or q.Source(if valueIn ~= nil then ColorModel.fromColor3(valueIn:Get(), nil) else { H = 0, S = 0, V = 1 })
 	local mode = q.Source((o.Mode or "RGB") :: Mode)
-	local recent: q.Source<{ Color3 }> = o.Recent or q.Source({} :: { Color3 })
+	local recent: Quad.Source<{ Color3 }> = o.Recent or q.Source({} :: { Color3 })
 	local maxRecent = o.MaxRecent or 6
 
-	local color: q.State<Color3> = hsv:Compute(function(self)
+	local color: Quad.State<Color3> = hsv:Compute(function(self)
 		return ColorModel.toColor3(self:Get())
 	end)
-	local initial: q.State<Color3>
+	local initial: Quad.State<Color3>
 	local initialInput = o.Initial
 	if initialInput == nil then
 		initial = q.Source(ColorModel.toColor3(hsv:Get()))
 	elseif typeof(initialInput) == "Color3" then
 		initial = q.Source(initialInput :: Color3)
 	else
-		initial = initialInput :: q.State<Color3>
+		initial = initialInput :: Quad.State<Color3>
 	end
 	-- H alone is a number State: it dedups by value, so S/V drags do not recompute anything built on it
-	local hue: q.State<number> = hsv:Compute(function(self)
+	local hue: Quad.State<number> = hsv:Compute(function(self)
 		return self:Get().H
 	end)
-	local hueColor: q.State<Color3> = hue:Compute(function(self)
+	local hueColor: Quad.State<Color3> = hue:Compute(function(self)
 		return Color3.new(ColorModel.hueToRgb(self:Get()))
 	end)
-	local ringGray: q.State<Color3> = hsv:Compute(function(self)
+	local ringGray: Quad.State<Color3> = hsv:Compute(function(self)
 		local c = self:Get()
 		local g = ColorModel.cursorRingGray(c.S, c.V)
 		return Color3.new(g, g, g)
 	end)
-	local hex: q.State<string> = color:Compute(function(self)
+	local hex: Quad.State<string> = color:Compute(function(self)
 		local c = self:Get()
 		return ColorModel.rgbToHex(c.R, c.G, c.B, true)
 	end)
@@ -227,8 +230,8 @@ local function new(o: Options): Model
 		commit(apply(cur, ch, ColorModel.clamp(currentNumber(cur, ch, max) + delta, 0, max), max))
 	end
 
-	local labels: { q.State<string> } = {}
-	local texts: { q.State<string> } = {}
+	local labels: { Quad.State<string> } = {}
+	local texts: { Quad.State<string> } = {}
 	for i = 1, 3 do
 		labels[i] = mode:Compute(function(self)
 			return if self:Get() == "RGB" then RGB_LABELS[i] else HSV_LABELS[i]
@@ -252,9 +255,9 @@ local function new(o: Options): Model
 		pushRecent(recent, color:Get(), maxRecent)
 	end
 
-	local sync: q.Effect? = nil
+	local sync: Quad.Effect? = nil
 	if valueIn ~= nil then
-		local value: q.Source<Color3> = valueIn
+		local value: Quad.Source<Color3> = valueIn
 		local lastSeen = value:Get()
 		sync = q.Effect(function()
 			local outside = value:Get()
@@ -312,3 +315,10 @@ return {
 	sameBytes = sameBytes,
 	pushRecent = pushRecent,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -8,8 +8,8 @@
 API 모양은 Iris를 따르지 않고 quad의 방식 — **retained(유지형)이고 반응형** — 으로 짰습니다.
 
 ```luau
-local Devui = require("<이 폴더>/src")
-local q = require("<이 폴더>/src/Quad")
+local q = require(<게임의 설정 모듈>) -- Quad:UseProvider(QuadRoblox)를 마친 q
+local Devui = require("<이 폴더>/src")(q)
 local Kids = Devui.Kids
 
 local count = q.Source(0)
@@ -87,24 +87,27 @@ Sibling입니다.
 
 ## 설치와 설정
 
-이 레포 안에서는 그대로 `require("kits/roblox-devui/src")`로 쓰면 됩니다. 키트가 quad가 어디 있는지 아는 곳은
-**`src/Quad.luau` 하나**입니다 — quad 문서가 권하는 "설정 모듈"과 같은 모양입니다(quad_base 싱글턴에 Roblox 프로바이더를
-한 번 설치하고, 키트가 쓰는 타입을 다시 내보냄). 세 줄이 전부입니다.
+**키트는 quad를 스스로 찾지 않습니다 — 게임이 넘긴 q로 만들어지는 팩토리입니다.** 게임의 설정 모듈(quad 문서 시작하기 01)이
+`Quad:UseProvider(QuadRoblox)`로 백엔드를 설치하고, 그 q를 키트에 넘깁니다.
 
 ```luau
-local Quad = require("../../quad-roblox/luau_packages/quad_base")
-local RobloxModule = require("../../quad-roblox/src")
-local QuadTypes = require("../../quad-roblox/luau_packages/quad_types")
+local q = require(<게임의 설정 모듈>)
+local Devui = require("<이 폴더>/src")(q)
 ```
 
-다른 프로젝트에서 쓸 때는 **이 세 줄만** 그 프로젝트의 패키지 경로로 바꿉니다(예:
-`@game/ReplicatedStorage/Packages/quad_base`). 나머지 키트 코드는 전부 `require("./Quad")` 꼴로 이 모듈만 봅니다.
-`UseProvider`는 같은 프로바이더에 대해 멱등이므로, 게임이 같은 설치 사본에서 자기 설정 모듈을 이미 돌렸다면 같은
-quad 인스턴스를 공유합니다(게임의 `State`와 키트의 `State`가 그대로 섞입니다).
+- **같은 q면 같은 키트입니다.** 어디서 몇 번 불러도 그 q에서는 한 번만 만들어집니다(`q:GetOrCreate` — 키트 안의 모듈마다
+  그렇고, 키트 사본이 둘 깔려도 같은 API 세대면 하나를 나눠 씁니다). 그래서 게임의 `State`와 키트의 `State`는 늘 같은 quad 것이고,
+  quad 사본이 둘 깔린 프로젝트에서도 키트가 게임과 갈라지지 않습니다.
+- **백엔드는 게임이 설치합니다.** 키트는 처음 만들어질 때 `q:AssertProvider("quad-roblox", "3.5^.0^")`로 확인만 하고, 없으면
+  "설정 모듈에서 `UseProvider`를 먼저"라고 알리며 던집니다. 키트는 q에 아무것도 설치하지 않습니다.
+- **안쪽 모듈도 같은 꼴입니다.** `require("<이 폴더>/src/Overlay")(q)`처럼 하나만 골라 써도 됩니다.
 
-**타입은 두 문에서 옵니다.** quad의 타입(`State`·`Source`·`Ref`·`Slot` 등)은 키트의 `Quad` 모듈에서(`local Quad = require(<키트>/src/Quad)`
-→ `Quad.State<T>` — 값을 만들 `q.Source`도 어차피 여기서 옵니다), devui 자기 타입은 `Devui`에서(`Devui.Style`, `Devui.HoverHandle`,
-`Devui.InputTextProps` …) 얻습니다. devui는 quad 타입을 다시 내보내지 않습니다 — quad 타입의 문을 하나로 두려는 것입니다(2026-10-20 결정).
+**타입은 두 문에서 옵니다.** quad의 타입(`State`·`Source`·`Ref`·`Slot` 등)은 게임의 설정 모듈이 다시 내보내는 것을 쓰고, devui 자기
+타입은 `require("<이 폴더>/src")`의 결과에서 얻습니다(`local DevuiM = require(…)` → `DevuiM.Style`, `DevuiM.InputTextProps` …;
+값은 `DevuiM(q)`). devui는 quad 타입을 다시 내보내지 않습니다 — quad 타입의 문을 하나로 두려는 것입니다(2026-10-20 결정).
+
+키트 안의 `src/Quad.luau`는 quad 인스턴스를 갖지 않는 **타입 모듈**입니다 — 키트가 quad의 타입을 어디서 가져오는지 아는 유일한
+곳이고(두 줄), 레포 밖에서 쓸 때는 이 두 줄만 그 프로젝트의 패키지 경로로 바꿉니다.
 
 ## 데모
 

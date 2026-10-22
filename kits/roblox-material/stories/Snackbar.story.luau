@@ -2,8 +2,9 @@
 -- Snackbar: two hosts bound to the story overlay — the default one at the bottom and one placed at the top (`Position`
 -- picks which one "Show" uses). Text / Duration / Close / Action are read from the controls when "Show" is pressed; the
 -- hosts' `Pending` States (queue lengths, summed) and the last dismiss reason are shown live.
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
@@ -42,7 +43,7 @@ return StoryKit.story({
 					else nil,
 				Close = c.Close:Get() == true,
 				Duration = duration,
-				OnDismiss = function(reason: Material.SnackbarDismissReason)
+				OnDismiss = function(reason: MaterialM.SnackbarDismissReason)
 					last:Set(`dismissed: {reason}`)
 				end,
 			})

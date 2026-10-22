@@ -1,6 +1,7 @@
 --!strict
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local StoryParts = require("./StoryParts")
 local ICON = StoryParts.ICON
@@ -13,7 +14,7 @@ local themed = StoryParts.themed
 -- TextField: Label / SupportingText / Error / ErrorText / Disabled are live; Variant, adornments, MultiLine and
 -- MaxLength are construction-time (the story rebuilds). `Value` is a Source the story reads back below the field.
 type Look = {
-	Variant: Material.TextFieldVariant,
+	Variant: MaterialM.TextFieldVariant,
 	Icons: boolean,
 	Affix: boolean,
 	Multi: boolean,

@@ -26,20 +26,32 @@
 	9 descendants.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Interactive = require("../Interactive")
-local Elevation = require("../Elevation")
-local Style = require("../Button/Style")
-local Behavior = require("../Switch/Behavior")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local InteractiveM = require("../Interactive")
+local ElevationM = require("../Elevation")
+local StyleM = require("../Button/Style")
+local BehaviorM = require("../Switch/Behavior")
+
+export type Props = BehaviorM.Props
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interactive = InteractiveM(q)
+local Elevation = ElevationM(q)
+local Style = StyleM(q)
+local Behavior = BehaviorM(q)
+
 local Frame = q.Elem "Frame"
 local TextButton = q.Elem "TextButton"
 local TextButtonModifier = q.Modifier "TextButton"
 local switchName = TextButtonModifier():Name("M2Switch")
 
-export type Props = Behavior.Props
 
 local W, H = 56, 40
 local OFF_X, ON_X = 20, 36 -- thumb centers
@@ -60,7 +72,7 @@ local function Switch(props: Props)
 	local on, disabled = s.On, s.Disabled
 	local corner = Tokens.Shape.corner("Full")
 
-	local layerRaw: q.State<Color3> = on:Compute(function(self, _prev, pri, onSurface)
+	local layerRaw: Quad.State<Color3> = on:Compute(function(self, _prev, pri, onSurface)
 		return if self:Get() then pri:Get() else onSurface:Get()
 	end, R.Primary, R.OnSurface)
 	local fx = Interactive.new({
@@ -70,17 +82,17 @@ local function Switch(props: Props)
 		Corner = corner,
 	})
 
-	local trackRaw: q.State<Color3> = on:Compute(function(self, _prev, dis, pri, onSurface)
+	local trackRaw: Quad.State<Color3> = on:Compute(function(self, _prev, dis, pri, onSurface)
 		return if self:Get() and not dis:Get() then pri:Get() else onSurface:Get()
 	end, disabled, R.Primary, R.OnSurface)
-	local trackTransparency: q.State<number> = on:Compute(function(self, _prev, dis)
+	local trackTransparency: Quad.State<number> = on:Compute(function(self, _prev, dis)
 		if dis:Get() then
 			return Style.DisabledContainerTransparency
 		end
 		return if self:Get() then 0.5 else Style.DisabledContentTransparency
 	end, disabled)
 
-	local thumbRaw: q.State<Color3> = on:Compute(function(self, _prev, dis, scheme, pri, surface, onSurface)
+	local thumbRaw: Quad.State<Color3> = on:Compute(function(self, _prev, dis, scheme, pri, surface, onSurface)
 		local dark = scheme:Get() == "dark"
 		if dis:Get() then
 			local toward = if self:Get() then pri:Get() else onSurface:Get()
@@ -93,7 +105,7 @@ local function Switch(props: Props)
 	end, disabled, theme.Scheme, R.Primary, R.Surface, R.OnSurface)
 
 	-- the end of the current state, or the pointer while dragged (no tween then)
-	local haloPosition: q.State<UDim2> = on:Compute(function(self, _prev, drag)
+	local haloPosition: Quad.State<UDim2> = on:Compute(function(self, _prev, drag)
 		local f = drag:Get()
 		local x = if f ~= nil then OFF_X + (ON_X - OFF_X) * f elseif self:Get() then ON_X else OFF_X
 		return UDim2.fromOffset(x, H / 2)
@@ -147,3 +159,10 @@ local function Switch(props: Props)
 end
 
 return Switch
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -71,45 +71,39 @@
 	geometry (pointer mapping on a real AbsolutePosition, the GUI inset) and the look are not checked on a device.
 ]]
 
-local q = require("./Quad")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Dialog = require("./Dialog")
-local Overlay = require("./Overlay")
+local Quad = require("./Quad")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local DialogM = require("./Dialog")
+local OverlayM = require("./Overlay")
 local ColorModel = require("@self/ColorModel")
-local Model = require("@self/Material/Model")
-local SVArea = require("@self/Material/SVArea")
-local HueSlider = require("@self/Material/HueSlider")
-local Preview = require("@self/Material/Preview")
-local HexField = require("@self/Material/HexField")
-local Fields = require("@self/Material/Fields")
-local SwatchesModule = require("@self/Material/Swatches")
-local Frame = q.Elem "Frame"
-local UIListLayout = q.Elem "UIListLayout"
-local FrameModifier = q.Modifier "Frame"
-local pickerName = FrameModifier():Name("ColorPicker")
+local ModelM = require("@self/Material/Model")
+local SVAreaM = require("@self/Material/SVArea")
+local HueSliderM = require("@self/Material/HueSlider")
+local PreviewM = require("@self/Material/Preview")
+local HexFieldM = require("@self/Material/HexField")
+local FieldsM = require("@self/Material/Fields")
+local SwatchesModuleM = require("@self/Material/Swatches")
 
 export type HSV = ColorModel.HSV
-export type Mode = Model.Mode
-
+export type Mode = ModelM.Mode
 export type PanelProps = {
-	read Value: q.Source<Color3>?,
-	read HSV: q.Source<HSV>?,
-	read Initial: (Color3 | q.State<Color3>)?,
+	read Value: Quad.Source<Color3>?,
+	read HSV: Quad.Source<HSV>?,
+	read Initial: (Color3 | Quad.State<Color3>)?,
 	read OnChange: ((color: Color3) -> ())?,
 	read Swatches: { Color3 }?,
-	read Recent: q.Source<{ Color3 }>?,
+	read Recent: Quad.Source<{ Color3 }>?,
 	read MaxRecent: number?,
 	read ShowChannels: boolean?,
 	read Mode: Mode?,
 	read AreaHeight: number?,
-	read Surface: (Color3 | q.State<Color3>)?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read Surface: (Color3 | Quad.State<Color3>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 }
-
 export type ModalOptions = {
 	read Value: Color3?,
 	read Title: string?,
@@ -118,15 +112,38 @@ export type ModalOptions = {
 	read OnConfirm: ((color: Color3) -> ())?,
 	read OnCancel: (() -> ())?,
 	read Swatches: { Color3 }?,
-	read Recent: q.Source<{ Color3 }>?,
+	read Recent: Quad.Source<{ Color3 }>?,
 	read MaxRecent: number?,
 	read ShowChannels: boolean?,
 	read Mode: Mode?,
 	read AreaHeight: number?,
 	read Width: number?,
-	read Overlay: Overlay.Overlay?,
-	read Theme: Theme.Theme?,
+	read Overlay: OverlayM.Overlay?,
+	read Theme: ThemeM.Theme?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Dialog = DialogM(q)
+local Overlay = OverlayM(q)
+local Model = ModelM(q)
+local SVArea = SVAreaM(q)
+local HueSlider = HueSliderM(q)
+local Preview = PreviewM(q)
+local HexField = HexFieldM(q)
+local Fields = FieldsM(q)
+local SwatchesModule = SwatchesModuleM(q)
+
+local Frame = q.Elem "Frame"
+local UIListLayout = q.Elem "UIListLayout"
+local FrameModifier = q.Modifier "Frame"
+local pickerName = FrameModifier():Name("ColorPicker")
+
+
+
 
 local baseModifier = FrameModifier()
 	:Size(UDim2.fromScale(1, 0))
@@ -134,7 +151,7 @@ local baseModifier = FrameModifier()
 	:BackgroundTransparency(1)
 	:BorderSizePixel(0)
 
-local Recent: q.Source<{ Color3 }> = q.Source({} :: { Color3 })
+local Recent: Quad.Source<{ Color3 }> = q.Source({} :: { Color3 })
 
 local function Panel(props: PanelProps)
 	local theme = Theme.resolve(props.Theme)
@@ -155,7 +172,7 @@ local function Panel(props: PanelProps)
 		Disabled = props.Disabled,
 		Modifier = FrameModifier():Size(UDim2.new(1, -68, 0, 0)),
 	})
-	local veil: q.State<number> = disabled:Compute(function(self)
+	local veil: Quad.State<number> = disabled:Compute(function(self)
 		return if self:Get() then 0.38 else 1
 	end)
 
@@ -208,7 +225,7 @@ local function Panel(props: PanelProps)
 	}
 end
 
-local function open(o: ModalOptions): Dialog.Handle
+local function open(o: ModalOptions): DialogM.Handle
 	local theme = Theme.resolve(o.Theme)
 	local start = o.Value or Color3.new(1, 1, 1)
 	local draft = q.Source(ColorModel.fromColor3(start, nil))
@@ -261,3 +278,10 @@ return {
 	ColorModel = ColorModel,
 	Defaults = SwatchesModule.Defaults,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

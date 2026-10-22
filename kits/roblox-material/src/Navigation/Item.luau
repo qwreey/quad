@@ -16,23 +16,33 @@
 	icon its color directly (NavigationItem.kt 356-373) — the indicator pill is what animates.
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local IconView = require("../IconView")
-local Badge = require("../Badge")
-local Destination = require("./Destination")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local IconViewM = require("../IconView")
+local BadgeM = require("../Badge")
+local DestinationM = require("./Destination")
+
+export type Placement = {
+	Name: string?,
+	AnchorPoint: Vector2?,
+	Position: (UDim2 | Quad.State<UDim2>)?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local IconView = IconViewM(q)
+local Badge = BadgeM(q)
+local Destination = DestinationM(q)
+
 local Frame = q.Elem "Frame"
 local FrameModifier = q.Modifier "Frame"
 
 local ICON = 24
 
-export type Placement = {
-	Name: string?,
-	AnchorPoint: Vector2?,
-	Position: (UDim2 | q.State<UDim2>)?,
-}
 
-local function icon<K>(dest: Destination.Destination<K>, color: q.State<Color3>, theme: Theme.Theme, at: Placement): Instance
+local function icon<K>(dest: DestinationM.Destination<K>, color: Quad.State<Color3>, theme: ThemeM.Theme, at: Placement): Instance
 	local value = dest.Icon or ""
 	local badge = dest.Badge
 	if badge == nil then
@@ -67,3 +77,10 @@ return {
 	icon = icon,
 	ICON = ICON,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

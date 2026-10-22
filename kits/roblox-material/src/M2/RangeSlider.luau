@@ -15,20 +15,33 @@
 	discrete adds one 2 px Frame per tick (Step + 1), active between the handles.
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
 local Tokens = require("../Tokens")
-local Util = require("../Util")
-local StateLayer = require("../StateLayer")
-local Style = require("../Button/Style")
-local Behavior = require("../Slider/Behavior")
-local Bubble = require("../Slider/Bubble")
-local Ticks = require("./SliderTicks")
+local UtilM = require("../Util")
+local StateLayerM = require("../StateLayer")
+local StyleM = require("../Button/Style")
+local BehaviorM = require("../Slider/Behavior")
+local BubbleM = require("../Slider/Bubble")
+local TicksM = require("./SliderTicks")
+
+export type Props = BehaviorM.RangeSliderProps
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local StateLayer = StateLayerM(q)
+local Style = StyleM(q)
+local Behavior = BehaviorM(q)
+local Bubble = BubbleM(q)
+local Ticks = TicksM(q)
+
 local Frame = q.Elem "Frame"
 local FrameModifier = q.Modifier "Frame"
 local rangeName = FrameModifier():Name("M2RangeSlider")
 
-export type Props = Behavior.RangeSliderProps
 
 local INSET = 10 -- handle radius: rail margin on both sides (as M2 Slider)
 local BAR = 4
@@ -56,14 +69,14 @@ local function RangeSlider(props: Props)
 		Theme = theme,
 	})
 
-	local activePosition: q.State<UDim2> = fs:Compute(function(self)
+	local activePosition: Quad.State<UDim2> = fs:Compute(function(self)
 		return UDim2.fromScale(self:Get(), 0.5)
 	end)
-	local activeSize: q.State<UDim2> = fs:Compute(function(self, _prev, e)
+	local activeSize: Quad.State<UDim2> = fs:Compute(function(self, _prev, e)
 		return UDim2.new(math.max(0, e:Get() - self:Get()), 0, 0, BAR)
 	end, fe)
 
-	local function halo(h: Behavior.Which, frac: q.State<number>, value: q.State<number>): Instance
+	local function halo(h: BehaviorM.Which, frac: Quad.State<number>, value: Quad.State<number>): Instance
 		local s = r.handle(h)
 		local layer = StateLayer.new({
 			Color = theme.Color.Primary,
@@ -88,10 +101,10 @@ local function RangeSlider(props: Props)
 				Position = UDim2.new(0.5, 0, 0, INSET - 4),
 			})
 		end
-		local position: q.State<UDim2> = frac:Compute(function(self)
+		local position: Quad.State<UDim2> = frac:Compute(function(self)
 			return UDim2.fromScale(self:Get(), 0.5)
 		end)
-		local zIndex: q.State<number> = s.IsKey:Compute(function(self)
+		local zIndex: Quad.State<number> = s.IsKey:Compute(function(self)
 			return if self:Get() then 2 else 1
 		end)
 		return Frame {
@@ -162,3 +175,10 @@ local function RangeSlider(props: Props)
 end
 
 return RangeSlider
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

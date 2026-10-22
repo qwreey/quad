@@ -20,7 +20,8 @@
 
 local q = require("./Quad")
 local Common = require("./Common")
-local Material = require("../src")
+local MaterialM = require("../src")
+local Material = MaterialM(q)
 local Frame = q.Elem "Frame"
 local ScrollingFrame = q.Elem "ScrollingFrame"
 local TextLabel = q.Elem "TextLabel"
@@ -58,8 +59,8 @@ local PALETTE = "rbxassetid://6034316009" -- baseline/image/palette
 
 local titleStyle = Material.Text.Label("TitleLarge")
 
-local function destinations(): { Material.NavigationDrawerEntry<string> }
-	local items: { Material.NavigationDrawerEntry<string> } = {
+local function destinations(): { MaterialM.NavigationDrawerEntry<string> }
+	local items: { MaterialM.NavigationDrawerEntry<string> } = {
 		{ Headline = "Mail" },
 		{ Key = "inbox", Label = "Inbox", Icon = INBOX, Badge = "24" },
 		{ Key = "outbox", Label = "Outbox", Icon = SEND },
@@ -137,7 +138,7 @@ local function screenContent(ctx: Ctx, page: q.State<string>, onMenu: (() -> ())
 end
 
 
-local function barDestinations(): { Material.NavigationDestination<string> }
+local function barDestinations(): { MaterialM.NavigationDestination<string> }
 	return {
 		{ Key = "home", Label = "Home", Icon = HOME },
 		{ Key = "explore", Label = "Explore", Icon = EXPLORE, Badge = "" },
@@ -177,7 +178,7 @@ end
 -- a screen whose list scrolls under an app bar, laid out by the Scaffold: the list's ScrollingFrame fills the content
 -- region (from the bar's current bottom edge, so the native scrollbar is never under the bar) and takes the Scaffold's
 -- innerPadding.Top (what the bar has collapsed) as its top padding, so the rows move as in Compose's Scaffold
-local function scrollScreen(ctx: Ctx, name: string, behavior: Material.TopAppBarScrollBehavior, bar: Frame): Frame
+local function scrollScreen(ctx: Ctx, name: string, behavior: MaterialM.TopAppBarScrollBehavior, bar: Frame): Frame
 	local rows: { Instance } = {}
 	for i = 1, 24 do
 		table.insert(
@@ -199,7 +200,7 @@ local function scrollScreen(ctx: Ctx, name: string, behavior: Material.TopAppBar
 		Material.Scaffold({
 			Theme = ctx.Theme,
 			TopBar = bar,
-			Content = function(innerPadding: Material.PaddingValues): GuiObject
+			Content = function(innerPadding: MaterialM.PaddingValues): GuiObject
 				return ScrollingFrame {
 					Name = "Content",
 					Size = UDim2.fromScale(1, 1),
@@ -411,7 +412,7 @@ return function(ctx: Ctx): Instance
 			barAction:Set(label)
 		end
 	end
-	local function actions(): { Material.AppBarEntry }
+	local function actions(): { MaterialM.AppBarEntry }
 		return {
 			{ Icon = SEARCH, Label = "Search", OnClick = did("Search") },
 			{ Icon = FAVORITE, Label = "Favorite", Checked = favorite, OnCheckedChange = function(v: boolean)
@@ -421,7 +422,7 @@ return function(ctx: Ctx): Instance
 			{ Icon = SETTINGS, Label = "Settings", OnClick = did("Settings") },
 		}
 	end
-	local back: Material.AppBarAction = { Icon = ARROW_BACK, Label = "Back", OnClick = did("Back") }
+	local back: MaterialM.AppBarAction = { Icon = ARROW_BACK, Label = "Back", OnClick = did("Back") }
 
 	local pinned = Material.TopAppBarDefaults.pinnedScrollBehavior()
 	local pinnedScreen = scrollScreen(ctx, "PinnedAppBarScreen", pinned, Material.TopAppBar({

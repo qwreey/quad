@@ -18,18 +18,26 @@
 ]]
 
 local Quad = require("./Quad")
-local q = Quad
+local InteractionM = require("./Interaction")
+local StyleM = require("./Style")
+local UtilM = require("./Util")
+
+type State<T> = Quad.State<T>
+type Style = StyleM.Style
+export type Look = { Color: State<Color3>, Transparency: State<number> }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Interaction = InteractionM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+
 local TextLabel = q.Elem "TextLabel"
 local UIListLayout = q.Elem "UIListLayout"
 local UIStroke = q.Elem "UIStroke"
-local Interaction = require("./Interaction")
-local Style = require("./Style")
-local Util = require("./Util")
 
-type State<T> = Quad.State<T>
-type Style = Style.Style
 
-export type Look = { Color: State<Color3>, Transparency: State<number> }
 
 local Common = {}
 
@@ -55,7 +63,7 @@ function Common.textLook(style: Style, enabled: State<boolean>): Look
 	return { Color = color, Transparency = alpha }
 end
 
-function Common.look(style: Style, base: string, hover: Interaction.HoverHandle, enabled: State<boolean>): Look
+function Common.look(style: Style, base: string, hover: InteractionM.HoverHandle, enabled: State<boolean>): Look
 	local live = Style.interactive(style, base, hover.Hovered, hover.Pressed)
 	-- a disabled widget shows the resting token whatever the pointer does
 	local color: State<Color3> = enabled:Compute(function(self, _prev, hot, rest)
@@ -67,12 +75,12 @@ function Common.look(style: Style, base: string, hover: Interaction.HoverHandle,
 	return { Color = color, Transparency = alpha }
 end
 
-function Common.fieldLook(style: Style, hover: Interaction.HoverHandle, enabled: State<boolean>): Look
+function Common.fieldLook(style: Style, hover: InteractionM.HoverHandle, enabled: State<boolean>): Look
 	return Common.look(style, "FrameBg", hover, enabled)
 end
 
 -- Header look: transparent at rest, shown while hovered / pressed / `selected`; `always` = the full Header look
-function Common.headerLook(style: Style, hover: Interaction.HoverHandle, selected: State<boolean>?, always: boolean?): Look
+function Common.headerLook(style: Style, hover: InteractionM.HoverHandle, selected: State<boolean>?, always: boolean?): Look
 	local live = Style.interactive(style, "Header", hover.Hovered, hover.Pressed)
 	if always == true then
 		return live
@@ -153,3 +161,10 @@ function Common.frameHeight(style: Style): State<UDim2>
 end
 
 return Common
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

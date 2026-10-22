@@ -13,13 +13,18 @@
 	Roblox `LineHeight` is a multiplier, so the spec line height (e.g. 20 px at 14 px) becomes 20/14.
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Typography = require("./Tokens/Typography")
+
+export type Role = Typography.Role
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
 local TextBoxModifier = q.Modifier "TextBox"
 local TextButtonModifier = q.Modifier "TextButton"
 local TextLabelModifier = q.Modifier "TextLabel"
 
-export type Role = Typography.Role
 
 local function Label(role: Role, family: string?)
 	local e = Typography.Scale[role]
@@ -41,3 +46,10 @@ return {
 	Button = Button,
 	Box = Box,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

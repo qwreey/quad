@@ -2,8 +2,9 @@
 -- TimePicker: the Dial and the Input side by side on ONE Source<Time>, plus a button that opens TimePicker.Modal in the story
 -- overlay. Is24Hour / LayoutType / Locale are plain construction-time props, so one combined State rebuilds the two
 -- pickers; the time lives in a Source OUTSIDE the rebuild, so it survives it.
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
@@ -16,14 +17,14 @@ local themed = StoryParts.themed
 local TimePicker = Material.TimePicker
 local Clock = TimePicker.Clock
 
-type Time = Material.Time
+type Time = MaterialM.Time
 type Config = {
 	Is24Hour: boolean,
-	LayoutType: Material.TimePickerLayoutType,
-	Locale: Material.TimePickerLocale,
+	LayoutType: MaterialM.TimePickerLayoutType,
+	Locale: MaterialM.TimePickerLocale,
 }
 
-local function text(theme: Material.Theme, value: string | q.State<string>, order: number): TextLabel
+local function text(theme: MaterialM.Theme, value: string | q.State<string>, order: number): TextLabel
 	return TextLabel {
 		Material.Text.Label("BodyMedium"),
 		LayoutOrder = order,
@@ -111,7 +112,7 @@ return StoryKit.story({
 					TimePicker.Modal.open({
 						Value = modalTime,
 						Is24Hour = c.Is24Hour:Get() == true,
-						Locale = c.Locale:Get() :: Material.TimePickerLocale,
+						Locale = c.Locale:Get() :: MaterialM.TimePickerLocale,
 						DisplayMode = if c.StartInInput:Get() == true then "Input" else "Picker",
 						Overlay = ctx.Overlay,
 						Theme = theme,

@@ -41,29 +41,27 @@
 	delivers on release is ignored by the caller — the engine's Activated and the input-ended signal come in either order).
 ]]
 
-local q = require("../Quad")
-local Interaction = require("../Interaction")
-local Anchored = require("./Anchored")
+local Quad = require("../Quad")
+local InteractionM = require("../Interaction")
+local AnchoredM = require("./Anchored")
 
 export type Motion = { Time: number, Style: Enum.EasingStyle, Direction: Enum.EasingDirection }
 export type Pos = { Offset: number, Time: number, Style: Enum.EasingStyle, Direction: Enum.EasingDirection }
-
 export type Config = {
-	Rec: Anchored.Rec,
+	Rec: AnchoredM.Rec,
 	Axis: "X" | "Y",
 	Who: string,
-	Anchors: () -> { Anchored.Anchor }?,
-	Motion: (kind: Anchored.Kind) -> Motion,
-	Release: (anchors: { Anchored.Anchor }, offset: number, velocity: number, cross: number) -> string?,
+	Anchors: () -> { AnchoredM.Anchor }?,
+	Motion: (kind: AnchoredM.Kind) -> Motion,
+	Release: (anchors: { AnchoredM.Anchor }, offset: number, velocity: number, cross: number) -> string?,
 	CanDrag: () -> boolean,
-	OnGo: ((value: string, kind: Anchored.Kind) -> ())?,
+	OnGo: ((value: string, kind: AnchoredM.Kind) -> ())?,
 	Initial: number,
 }
-
 export type Slide = {
-	read Pos: q.State<Pos>,
-	read Dragging: q.State<boolean>,
-	Hook: () -> Interaction.Hook,
+	read Pos: Quad.State<Pos>,
+	read Dragging: Quad.State<boolean>,
+	Hook: () -> InteractionM.Hook,
 	Relayout: () -> (),
 	Moved: () -> boolean,
 	Offset: () -> number,
@@ -71,10 +69,16 @@ export type Slide = {
 	Destroy: () -> (),
 }
 
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Interaction = InteractionM(q)
+local Anchored = AnchoredM(q)
+
 local TOUCH_SLOP = 8
 local CLICK_SUPPRESS = 0.25 -- seconds after a real drag during which a click is the drag's own release
 
-local function anchorOf(anchors: { Anchored.Anchor }?, value: string): number?
+local function anchorOf(anchors: { AnchoredM.Anchor }?, value: string): number?
 	if anchors == nil then
 		return nil
 	end
@@ -94,8 +98,8 @@ local function new(cfg: Config): Slide
 	local dragging = q.Source(false)
 	local offset = cfg.Initial
 	local settleThread: thread? = nil
-	local lastKind: Anchored.Kind = "Settle"
-	local driver: Anchored.Driver
+	local lastKind: AnchoredM.Kind = "Settle"
+	local driver: AnchoredM.Driver
 	local destroyed = false
 
 	local function set(o: number, motion: Motion?)
@@ -136,7 +140,7 @@ local function new(cfg: Config): Slide
 		settleThread = th
 	end
 
-	local function go(value: string, kind: Anchored.Kind)
+	local function go(value: string, kind: AnchoredM.Kind)
 		if destroyed then
 			return
 		end
@@ -301,9 +305,9 @@ local function new(cfg: Config): Slide
 		go(target, "Settle")
 	end
 
-	local trackers: { Interaction.Drag } = {}
+	local trackers: { InteractionM.Drag } = {}
 	local owner: any = nil -- the hook whose press holds the gesture (a second finger on another hook is ignored)
-	local function hook(): Interaction.Hook
+	local function hook(): InteractionM.Hook
 		local token = {}
 		local d = Interaction.drag({
 			OnBegan = function(x: number, y: number)
@@ -363,3 +367,10 @@ local function new(cfg: Config): Slide
 end
 
 return { new = new }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

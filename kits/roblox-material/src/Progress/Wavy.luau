@@ -107,26 +107,35 @@
 	default `indicatorAmplitude` is flat at <= 10 % and >= 95 %); amplitude and stroke are tied to the height (above).
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Loop = require("./Loop")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local LoopM = require("./Loop")
+
+export type Props = {
+	read Value: number | Quad.State<number>,
+	read Thickness: number?,
+	read Wavelength: number?,
+	read Wavy: (boolean | Quad.State<boolean>)?,
+	read Visible: (boolean | Quad.State<boolean>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Loop = LoopM(q)
+
 local Frame = q.Elem "Frame"
 local ImageLabel = q.Elem "ImageLabel"
 local FrameModifier = q.Modifier "Frame"
 local wavyName = FrameModifier():Name("WavyProgress")
 
-export type Props = {
-	read Value: number | q.State<number>,
-	read Thickness: number?,
-	read Wavelength: number?,
-	read Wavy: (boolean | q.State<boolean>)?,
-	read Visible: (boolean | q.State<boolean>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
 -- The amplitude sprite sheet: assets/wavy-progress-sheet-1024.png, uploaded by the kit author (2026-10-07). The
 -- IMAGE id (what the uploaded Decal resolves to — a Decal / classic T-shirt id is the parent asset, not usable here).
@@ -165,11 +174,11 @@ local function WavyProgress(props: Props): Frame
 	local inset = math.round(thick / 2)
 	local mid = height / 2
 
-	local value: q.State<number> = Util.asNumberState(props.Value, 0):Compute(function(self)
+	local value: Quad.State<number> = Util.asNumberState(props.Value, 0):Compute(function(self)
 		return math.clamp(self:Get(), 0, 1)
 	end)
 	-- the amplitude target: full while Wavy and not complete (M3 flattens the finished bar)
-	local wavyGoal: q.State<boolean> = wavy:Compute(function(self)
+	local wavyGoal: Quad.State<boolean> = wavy:Compute(function(self)
 		return self:Get() and value:Get() < 1
 	end, value)
 
@@ -186,7 +195,7 @@ local function WavyProgress(props: Props): Frame
 	local level = if wavyGoal:Get() then 1 else 0
 	local goal, from, elapsed, span = level, level, 0, 0
 	local frame = q.Source(math.round((1 - level) * LAST))
-	local rectOffset: q.State<Vector2> = frame:Compute(function(self)
+	local rectOffset: Quad.State<Vector2> = frame:Compute(function(self)
 		return frameRect(self:Get())
 	end)
 
@@ -209,7 +218,7 @@ local function WavyProgress(props: Props): Frame
 
 	-- the loop sleeps once flat with the fill landed at `idleAt` (a Value); see "Cost"
 	local idleAt = q.Source(-1)
-	local active: q.State<boolean> = visible:Compute(function(self)
+	local active: Quad.State<boolean> = visible:Compute(function(self)
 		return self:Get() and not (idleAt:Get() == value:Get() and not wavyGoal:Get())
 	end, idleAt, value, wavyGoal)
 
@@ -299,18 +308,18 @@ local function WavyProgress(props: Props): Frame
 
 	local motion = q.Animate(Tokens.Motion.options("Medium1", "Standard"))
 	-- a FIXED height (the periods' and the caps' frame of reference), whatever height a Modifier gives the host
-	local waveSize: q.State<UDim2> = value:Compute(function(self)
+	local waveSize: Quad.State<UDim2> = value:Compute(function(self)
 		return UDim2.new(self:Get(), 0, 0, height)
 	end)
-	local trackPosition: q.State<UDim2> = value:Compute(function(self)
+	local trackPosition: Quad.State<UDim2> = value:Compute(function(self)
 		local x = self:Get()
 		return UDim2.new(x, if x > 0 then GAP else 0, 0.5, 0)
 	end)
-	local trackSize: q.State<UDim2> = value:Compute(function(self)
+	local trackSize: Quad.State<UDim2> = value:Compute(function(self)
 		local x = self:Get()
 		return UDim2.new(1 - x, if x > 0 then -GAP else 0, 0, thick)
 	end)
-	local notFull: q.State<boolean> = value:Compute(function(self)
+	local notFull: Quad.State<boolean> = value:Compute(function(self)
 		return self:Get() < 1
 	end)
 
@@ -396,3 +405,10 @@ return {
 	frameRect = frameRect,
 	LAST = LAST,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

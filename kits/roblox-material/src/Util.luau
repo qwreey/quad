@@ -24,11 +24,14 @@
 	                so `fail` and quad's own errors see them as library frames (below)
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 
 export type Hooks = { any }
 
-local function asState(v: (boolean | q.State<boolean>)?, default: boolean?): q.State<boolean>
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local function asState(v: (boolean | Quad.State<boolean>)?, default: boolean?): Quad.State<boolean>
 	if v == nil then
 		return q.Source(default == true)
 	elseif type(v) == "boolean" then
@@ -37,7 +40,7 @@ local function asState(v: (boolean | q.State<boolean>)?, default: boolean?): q.S
 	return v
 end
 
-local function asNumberState(v: (number | q.State<number>)?, default: number): q.State<number>
+local function asNumberState(v: (number | Quad.State<number>)?, default: number): Quad.State<number>
 	if v == nil then
 		return q.Source(default)
 	elseif type(v) == "number" then
@@ -46,7 +49,7 @@ local function asNumberState(v: (number | q.State<number>)?, default: number): q
 	return v
 end
 
-local function asStringState(v: (string | q.State<string>)?): q.State<string>
+local function asStringState(v: (string | Quad.State<string>)?): Quad.State<string>
 	if v == nil then
 		return q.Source("")
 	elseif type(v) == "string" then
@@ -77,7 +80,7 @@ local function postHook(fn: (inst: GuiObject) -> ())
 	end)
 end
 
-local function peekBool(v: (boolean | q.State<boolean>)?): boolean
+local function peekBool(v: (boolean | Quad.State<boolean>)?): boolean
 	if v == nil then
 		return false
 	elseif type(v) == "boolean" then
@@ -86,19 +89,19 @@ local function peekBool(v: (boolean | q.State<boolean>)?): boolean
 	return v:Get()
 end
 
-local function negate(state: q.State<boolean>): q.State<boolean>
+local function negate(state: Quad.State<boolean>): Quad.State<boolean>
 	return state:Compute(function(self)
 		return not self:Get()
 	end)
 end
 
 -- the `Interactable` State of a host whose `Disabled` State is given
-local function interactable(disabled: q.State<boolean>): q.State<boolean>
+local function interactable(disabled: Quad.State<boolean>): Quad.State<boolean>
 	return negate(disabled)
 end
 
 -- `Visible` defaults to true when the prop is absent
-local function visible(v: (boolean | q.State<boolean>)?): boolean | q.State<boolean>
+local function visible(v: (boolean | Quad.State<boolean>)?): boolean | Quad.State<boolean>
 	if v == nil then
 		return true
 	end
@@ -143,8 +146,8 @@ local function hooks(h: Hooks?): Hooks
 	return h or EMPTY_HOOKS
 end
 
-local frameNames: { [string]: q.Modifier<Frame> } = {}
-local function frameName(name: string): q.Modifier<Frame>
+local frameNames: { [string]: Quad.Modifier<Frame> } = {}
+local function frameName(name: string): Quad.Modifier<Frame>
 	local m = frameNames[name]
 	if m == nil then
 		m = q.Modifier "Frame"():Name(name)
@@ -219,3 +222,10 @@ return {
 	clickSink = clickSink,
 	frameName = frameName,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

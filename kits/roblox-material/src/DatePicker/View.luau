@@ -7,14 +7,16 @@
 	destroyed when the month changes — see Body.luau).
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Calendar = require("./Calendar")
 
 type Date = Calendar.Date
-
 export type ViewMonth = { read Year: number, read Month: number }
 export type Grid = { { Calendar.Cell } }
 
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
 local function make(year: number, month: number): ViewMonth
 	return table.freeze({ Year = year, Month = month })
 end
@@ -42,8 +44,8 @@ local function clampMonth(year: number, month: number, min: Date?, max: Date?): 
 	return containing(Calendar.clamp(Calendar.date(year, month, 1), min, max))
 end
 
-local function gridState(view: q.State<ViewMonth>, firstDayOfWeek: number): q.State<Grid>
-	local grid: q.State<Grid> = view:Compute(function(self)
+local function gridState(view: Quad.State<ViewMonth>, firstDayOfWeek: number): Quad.State<Grid>
+	local grid: Quad.State<Grid> = view:Compute(function(self)
 		local v = self:Get()
 		return Calendar.monthGrid(v.Year, v.Month, { FirstDayOfWeek = firstDayOfWeek, FixedWeeks = true })
 	end)
@@ -59,3 +61,10 @@ return {
 	clampMonth = clampMonth,
 	gridState = gridState,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

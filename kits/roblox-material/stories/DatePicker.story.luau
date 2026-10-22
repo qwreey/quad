@@ -2,8 +2,9 @@
 -- DatePicker: Docked and RangeDocked side by side, plus a button that opens DatePicker.Modal in the story overlay.
 -- Locale / FirstDayOfWeek / Min / Max / UtcOffset are plain construction-time props, so one combined State rebuilds the
 -- two calendars; the picked dates live in Sources OUTSIDE the rebuild, so they survive it.
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
@@ -15,9 +16,9 @@ local themed = StoryParts.themed
 local DatePicker = Material.DatePicker
 local Calendar = DatePicker.Calendar
 
-type Date = Material.Date
+type Date = MaterialM.Date
 type Config = {
-	Locale: Material.DatePickerLocale,
+	Locale: MaterialM.DatePickerLocale,
 	FirstDayOfWeek: number,
 	Min: Date?,
 	Max: Date?,
@@ -27,7 +28,7 @@ type Config = {
 local MIN = Calendar.date(2026, 9, 15)
 local MAX = Calendar.date(2026, 11, 20)
 
-local function text(theme: Material.Theme, value: string | q.State<string>, order: number): TextLabel
+local function text(theme: MaterialM.Theme, value: string | q.State<string>, order: number): TextLabel
 	return TextLabel {
 		Material.Text.Label("BodyMedium"),
 		LayoutOrder = order,
@@ -131,7 +132,7 @@ return StoryKit.story({
 				OnClick = function()
 					DatePicker.Modal.open({
 						Value = modalValue,
-						Locale = c.Locale:Get() :: Material.DatePickerLocale,
+						Locale = c.Locale:Get() :: MaterialM.DatePickerLocale,
 						FirstDayOfWeek = c.FirstDayOfWeek:Get(),
 						Min = if c.MinOn:Get() == true then MIN else nil,
 						Max = if c.MaxOn:Get() == true then MAX else nil,

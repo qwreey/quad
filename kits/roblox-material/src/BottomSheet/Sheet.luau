@@ -37,24 +37,20 @@
 	(AutomaticSize Y + UIListLayout + the Children slot). 14 instances with the handle (+1 shadow), 8 without.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Elevation = require("../Elevation")
-local Anchored = require("../Sheet/Anchored")
-local Slide = require("../Sheet/Slide")
-local Parts = require("../Sheet/Parts")
-local StateModule = require("../Sheet/State")
-local Frame = q.Elem "Frame"
-local UIListLayout = q.Elem "UIListLayout"
-local UISizeConstraint = q.Elem "UISizeConstraint"
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local ElevationM = require("../Elevation")
+local AnchoredM = require("../Sheet/Anchored")
+local SlideM = require("../Sheet/Slide")
+local PartsM = require("../Sheet/Parts")
+local StateModuleM = require("../Sheet/State")
 
-type SheetValue = StateModule.SheetValue
-
+type SheetValue = StateModuleM.SheetValue
 export type Config = {
-	Theme: Theme.Theme,
-	State: StateModule.SheetState,
+	Theme: ThemeM.Theme,
+	State: StateModuleM.SheetState,
 	Who: string,
 	Modal: boolean,
 	PeekHeight: number,
@@ -62,20 +58,37 @@ export type Config = {
 	Gestures: boolean,
 	DragHandle: boolean,
 	Shadow: number?,
-	Children: q.Slot<Instance>?,
+	Children: Quad.Slot<Instance>?,
 	OnHandleClick: (current: SheetValue) -> (),
-	OnGo: ((value: string, kind: Anchored.Kind) -> ())?,
+	OnGo: ((value: string, kind: AnchoredM.Kind) -> ())?,
 	OnLaidOut: (() -> ())?,
 }
-
 export type Built = {
 	Sheet: Frame,
-	Slide: Slide.Slide,
+	Slide: SlideM.Slide,
 	-- the host's AbsoluteSize hook: put it in the host's array part
 	HostHook: any,
 	LaidOut: () -> boolean,
 	Destroy: () -> (),
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Elevation = ElevationM(q)
+local Anchored = AnchoredM(q)
+local Slide = SlideM(q)
+local Parts = PartsM(q)
+local StateModule = StateModuleM(q)
+
+local Frame = q.Elem "Frame"
+local UIListLayout = q.Elem "UIListLayout"
+local UISizeConstraint = q.Elem "UISizeConstraint"
+
+
+
 
 local POSITIONAL_THRESHOLD = 56 -- BottomSheetDefaults.PositionalThreshold
 local VELOCITY_THRESHOLD = 125 -- BottomSheetDefaults.VelocityThreshold
@@ -103,12 +116,12 @@ local function build(cfg: Config): Built
 		return h
 	end
 
-	local function anchors(): { Anchored.Anchor }?
+	local function anchors(): { AnchoredM.Anchor }?
 		if not laidOut() then
 			return nil
 		end
 		local h = height()
-		local list: { Anchored.Anchor } = {}
+		local list: { AnchoredM.Anchor } = {}
 		if cfg.Modal then
 			table.insert(list, { Value = "Hidden", Pos = 0 })
 			if rec.Enabled.PartiallyExpanded then
@@ -134,10 +147,10 @@ local function build(cfg: Config): Built
 		Axis = "Y",
 		Who = cfg.Who,
 		Anchors = anchors,
-		Motion = function(kind: Anchored.Kind): Slide.Motion
+		Motion = function(kind: AnchoredM.Kind): SlideM.Motion
 			return Parts.pick(Parts.Motion.Sheet, kind)
 		end,
-		Release = function(list: { Anchored.Anchor }, offset: number, velocity: number): string?
+		Release = function(list: { AnchoredM.Anchor }, offset: number, velocity: number): string?
 			return Anchored.computeTarget(list, offset, velocity, function()
 				return POSITIONAL_THRESHOLD
 			end, VELOCITY_THRESHOLD)
@@ -163,7 +176,7 @@ local function build(cfg: Config): Built
 		end
 	end
 
-	local position: q.State<any> = slide.Pos:Compute(function(self)
+	local position: Quad.State<any> = slide.Pos:Compute(function(self)
 		local p = self:Get()
 		return q.Tween({
 			Value = UDim2.new(0.5, 0, 1, p.Offset),
@@ -172,7 +185,7 @@ local function build(cfg: Config): Built
 			Direction = p.Direction,
 		})
 	end)
-	local size: q.State<UDim2> = sheetH:Compute(function(self)
+	local size: Quad.State<UDim2> = sheetH:Compute(function(self)
 		return UDim2.new(1, 0, 0, self:Get())
 	end)
 
@@ -250,3 +263,10 @@ local function build(cfg: Config): Built
 end
 
 return { build = build }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

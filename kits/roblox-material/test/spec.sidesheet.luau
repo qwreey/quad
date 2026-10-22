@@ -3,14 +3,18 @@
 -- rule (outwards -> Expanded; significant 500 px/s swipe or past half -> Hidden), header, Escape / scrim, dispose.
 local H = require("./support/harness")
 local ClickSink = require("./support/clicksink")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local Tokens = require("../src/Tokens")
-local Overlay = require("../src/Overlay")
-local Anchored = require("../src/Sheet/Anchored")
-local SheetStateModule = require("../src/Sheet/State")
-local SideSheetModule = require("../src/SideSheet")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
+local AnchoredM = require("../src/Sheet/Anchored")
+local Anchored = AnchoredM(q)
+local SheetStateModuleM = require("../src/Sheet/State")
+local SheetStateModule = SheetStateModuleM(q)
+local SideSheetModuleM = require("../src/SideSheet")
+local SideSheetModule = SideSheetModuleM(q)
 
 local SheetState = SheetStateModule.SheetState
 local SideSheet = SideSheetModule.SideSheet
@@ -47,7 +51,7 @@ local function drag(inst: any, x0: number, xs: { number }, dt: number, y: number
 	UIS.InputEnded:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(xs[#xs], 300 + (y or 0) * #xs, 0) }))
 end
 
-local function sideState(initial: SheetStateModule.SheetValue): SheetStateModule.SheetState
+local function sideState(initial: SheetStateModuleM.SheetValue): SheetStateModuleM.SheetState
 	return SheetState({ InitialValue = initial, EnabledValues = { "Hidden", "Expanded" } })
 end
 

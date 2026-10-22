@@ -56,63 +56,64 @@
 	animation ends is possible but not done (it would also lose the exit fade).
 ]]
 
-local q = require("./Quad")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Overlay = require("./Overlay")
-local View = require("@self/View")
+local Quad = require("./Quad")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local OverlayM = require("./Overlay")
+local ViewM = require("@self/View")
 
 export type DismissReason = "Timeout" | "Action" | "Close" | "Manual" | "Destroyed"
-
-export type Action = View.Action
-
+export type Action = ViewM.Action
 export type ShowOptions = {
 	read Text: string,
 	read Action: Action?,
 	read Close: boolean?,
-	read Duration: (number | q.State<number>)?,
+	read Duration: (number | Quad.State<number>)?,
 	read OnDismiss: ((reason: DismissReason) -> ())?,
 	read Width: number?,
 }
-
 export type Item = {
 	Close: (result: unknown?) -> (),
 	Dismiss: () -> (),
-	read IsOpen: q.State<boolean>,
-	read Visible: q.State<boolean>,
-	read Done: q.State<boolean>,
+	read IsOpen: Quad.State<boolean>,
+	read Visible: Quad.State<boolean>,
+	read Done: Quad.State<boolean>,
 }
-
-export type Position = View.Position
-
+export type Position = ViewM.Position
 export type Options = {
-	Overlay: Overlay.Overlay?,
-	Theme: Theme.Theme?,
+	Overlay: OverlayM.Overlay?,
+	Theme: ThemeM.Theme?,
 	Position: Position?,
 	Offset: number?,
 	Clock: (() -> number)?,
 }
-
 export type Host = {
-	read Pending: q.State<number>,
+	read Pending: Quad.State<number>,
 	Show: (self: Host, opts: ShowOptions) -> Item,
 	Destroy: (self: Host) -> (),
 }
-
 type Entry = {
 	Opts: ShowOptions,
 	Phase: "Queued" | "Shown" | "Done",
-	Handle: Overlay.Handle?,
+	Handle: OverlayM.Handle?,
 	Timer: thread?,
-	Watch: q.Observer?,
-	Visible: q.Source<boolean>,
-	Done: q.Source<boolean>,
+	Watch: Quad.Observer?,
+	Visible: Quad.Source<boolean>,
+	Done: Quad.Source<boolean>,
 	Reason: DismissReason?,
 	Hover: boolean,
 	Focus: number,
 	Remaining: number?,
 	StartedAt: number,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Overlay = OverlayM(q)
+local View = ViewM(q)
 
 local function new(o: Options?): Host
 	local opts: Options = o or {}
@@ -226,7 +227,7 @@ local function new(o: Options?): Host
 		end
 	end
 
-	local function build(e: Entry, h: Overlay.Handle): Instance
+	local function build(e: Entry, h: OverlayM.Handle): Instance
 		return View.build({
 			Text = e.Opts.Text,
 			Action = e.Opts.Action,
@@ -274,11 +275,11 @@ local function new(o: Options?): Host
 		e.Phase = "Shown"
 		local seenClosing = false
 		local handle = overlay:Open({
-			Content = function(h: Overlay.Handle): Instance
+			Content = function(h: OverlayM.Handle): Instance
 				e.Handle = h
 				return build(e, h)
 			end,
-			OnClose = function(closeReason: Overlay.CloseReason)
+			OnClose = function(closeReason: OverlayM.CloseReason)
 				-- the item starts leaving: report why (a Timeout/Manual dismiss recorded it already)
 				local reason: DismissReason = e.Reason or (if closeReason == "Destroyed" then "Destroyed" else "Manual")
 				finish(e, reason)
@@ -402,7 +403,7 @@ local function new(o: Options?): Host
 end
 
 local defaultHost: Host? = nil
-local defaultHostOverlay: Overlay.Overlay? = nil
+local defaultHostOverlay: OverlayM.Overlay? = nil
 
 -- The shared host follows `Overlay.default()`: when that overlay was rebuilt (its layer died) the old host is destroyed
 -- and a fresh one bound to the new overlay takes its place.
@@ -429,3 +430,10 @@ return {
 	default = default,
 	show = show,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

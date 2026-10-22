@@ -1,10 +1,11 @@
 --!strict
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Tokens = require("../src/Tokens")
-local Checkbox = require("../src/Checkbox")
+local CheckboxM = require("../src/Checkbox")
+local Checkbox = CheckboxM(q)
 
 local UIS = H.UserInputService
 local function uisConns(): number

@@ -36,39 +36,52 @@
 	Motion (Sheet/Parts.luau): open 0.2 s, close 0.1 s, a released drag settles in 0.2 s (modal) / 0.256 s (dismissible).
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Overlay = require("../Overlay")
-local Anchored = require("../Sheet/Anchored")
-local Slide = require("../Sheet/Slide")
-local Parts = require("../Sheet/Parts")
-local StateModule = require("./State")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local OverlayM = require("../Overlay")
+local AnchoredM = require("../Sheet/Anchored")
+local SlideM = require("../Sheet/Slide")
+local PartsM = require("../Sheet/Parts")
+local StateModuleM = require("./State")
+
+export type ModalProps = {
+	read DrawerContent: Instance,
+	read Content: Quad.Slot<Instance>?,
+	read DrawerState: StateModuleM.DrawerState?,
+	read GesturesEnabled: boolean?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+export type DismissibleProps = ModalProps
+export type PermanentProps = {
+	read DrawerContent: Instance,
+	read Content: Quad.Slot<Instance>?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Overlay = OverlayM(q)
+local Anchored = AnchoredM(q)
+local Slide = SlideM(q)
+local Parts = PartsM(q)
+local StateModule = StateModuleM(q)
+
 local Frame = q.Elem "Frame"
 local UIFlexItem = q.Elem "UIFlexItem"
 local UIListLayout = q.Elem "UIListLayout"
 local FrameModifier = q.Modifier "Frame"
 local permanentName = FrameModifier():Name("PermanentNavigationDrawer")
 
-export type ModalProps = {
-	read DrawerContent: Instance,
-	read Content: q.Slot<Instance>?,
-	read DrawerState: StateModule.DrawerState?,
-	read GesturesEnabled: boolean?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
-export type DismissibleProps = ModalProps
 
-export type PermanentProps = {
-	read DrawerContent: Instance,
-	read Content: q.Slot<Instance>?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
 local POSITIONAL = 0.5 -- DrawerPositionalThreshold
 local VELOCITY = 400 -- DrawerVelocityThreshold
@@ -96,22 +109,22 @@ local function slidingDrawer(props: ModalProps, modal: boolean): Frame
 	local rec = Anchored.recOf(state, who)
 	local gestures = props.GesturesEnabled ~= false
 	local width = contentWidth(props.DrawerContent)
-	local anchors: { Anchored.Anchor } = { { Value = "Closed", Pos = -width }, { Value = "Open", Pos = 0 } }
+	local anchors: { AnchoredM.Anchor } = { { Value = "Closed", Pos = -width }, { Value = "Open", Pos = 0 } }
 
 	local slide = Slide.new({
 		Rec = rec,
 		Axis = "X",
 		Who = who,
-		Anchors = function(): { Anchored.Anchor }?
+		Anchors = function(): { AnchoredM.Anchor }?
 			return anchors
 		end,
-		Motion = function(kind: Anchored.Kind): Slide.Motion
+		Motion = function(kind: AnchoredM.Kind): SlideM.Motion
 			if not modal and kind == "Settle" then
 				return Parts.Motion.DismissibleSettle
 			end
 			return Parts.pick(Parts.Motion.Drawer, kind)
 		end,
-		Release = function(list: { Anchored.Anchor }, offset: number, velocity: number): string?
+		Release = function(list: { AnchoredM.Anchor }, offset: number, velocity: number): string?
 			return Anchored.computeTarget(list, offset, velocity, function(distance: number): number
 				return distance * POSITIONAL
 			end, VELOCITY)
@@ -122,14 +135,14 @@ local function slidingDrawer(props: ModalProps, modal: boolean): Frame
 		Initial = if rec.Target:Get() == "Open" then 0 else -width,
 	})
 
-	local function tween<T>(value: T, p: Slide.Pos): any
+	local function tween<T>(value: T, p: SlideM.Pos): any
 		return q.Tween({ Value = value, Time = p.Time, Style = p.Style, Direction = p.Direction })
 	end
 
-	local shown: q.State<boolean> = rec.Current:Compute(function(self, _prev, target, dragging)
+	local shown: Quad.State<boolean> = rec.Current:Compute(function(self, _prev, target, dragging)
 		return not (self:Get() == "Closed" and target:Get() == "Closed" and not dragging:Get())
 	end, rec.Target, slide.Dragging)
-	local drawerPosition: q.State<any> = slide.Pos:Compute(function(self)
+	local drawerPosition: Quad.State<any> = slide.Pos:Compute(function(self)
 		local p = self:Get()
 		return tween(UDim2.fromOffset(p.Offset, 0), p)
 	end)
@@ -174,7 +187,7 @@ local function slidingDrawer(props: ModalProps, modal: boolean): Frame
 			BorderSizePixel = 0,
 			props.Content or q.None,
 		}
-		local transparency: q.State<any> = slide.Pos:Compute(function(self)
+		local transparency: Quad.State<any> = slide.Pos:Compute(function(self)
 			local p = self:Get()
 			local fraction = math.clamp((p.Offset + width) / width, 0, 1)
 			return tween(1 - Parts.ScrimOpacity * fraction, p)
@@ -195,7 +208,7 @@ local function slidingDrawer(props: ModalProps, modal: boolean): Frame
 			Hooks = { slide.Hook() },
 		})
 	else
-		local contentPosition: q.State<any> = slide.Pos:Compute(function(self)
+		local contentPosition: Quad.State<any> = slide.Pos:Compute(function(self)
 			local p = self:Get()
 			return tween(UDim2.fromOffset(width + p.Offset, 0), p)
 		end)
@@ -261,3 +274,10 @@ return {
 	DismissibleNavigationDrawer = DismissibleNavigationDrawer,
 	PermanentNavigationDrawer = PermanentNavigationDrawer,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

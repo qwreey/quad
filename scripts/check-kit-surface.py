@@ -5,6 +5,7 @@ Checks every `.luau` under a kit's `src/`, `gallery/` and `stories/` (not `test/
   - a relative `require("...")` resolves inside the kit itself, or to one of quad's package entry points
     (ALLOWED below) — never into a package's own files (`quad-roblox/src/Surface`, `quad-base/src/...`);
   - an `@game/...` require names the kit's own place in the DataModel (`@game/ReplicatedStorage/kits/<name>/`);
+  - `src/` never requires quad-base: the kit is a factory of the game's q (gallery/stories may — they are consumers);
   - no access to an underscore member (`x._name`, `x:_name()`) — quad's `_`-prefixed members are private.
 
 usage: python3 scripts/check-kit-surface.py <kit folder>   (e.g. kits/roblox-devui; run from the repo root)
@@ -21,6 +22,9 @@ ALLOWED = {
     'quad-roblox/luau_packages/quad_types',
     'quad-roblox/src',
 }
+# the kit itself (`src/`) is a factory of the game's q (`Kit(q)`, 2026-10-22): it never reaches quad-base — only the
+# consumer folders (gallery, stories: a game's setup module) install the provider on it
+NOT_IN_SRC = {'quad-roblox/luau_packages/quad_base'}
 REQUIRE = re.compile(r'require\(\s*"([^"]+)"\s*\)')
 PRIVATE = re.compile(r'[A-Za-z0-9_\)\]]\s*[.:]_[A-Za-z]')
 
@@ -92,7 +96,9 @@ def main():
                         r = os.path.relpath(resolved, ROOT).replace(os.sep, '/')
                         if resolved == kit_abs or resolved.startswith(kit_abs + os.sep):
                             continue
-                        if r not in ALLOWED:
+                        if part == 'src' and r in NOT_IN_SRC:
+                            errors.append(f'{rel_file}:{no}: require "{target}" — the kit takes q from the game (Kit(q)); it never requires quad-base')
+                        elif r not in ALLOWED:
                             errors.append(f'{rel_file}:{no}: require "{target}" — reaches {r}, not a quad package entry point')
                     if PRIVATE.search(code):
                         errors.append(f'{rel_file}:{no}: an underscore member — quad\'s `_` members are private: {line.strip()}')

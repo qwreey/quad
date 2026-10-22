@@ -31,19 +31,11 @@
 ]]
 
 local Quad = require("./Quad")
-local q = Quad
-local Frame = q.Elem "Frame"
-local TextLabel = q.Elem "TextLabel"
-local UIListLayout = q.Elem "UIListLayout"
-local FrameModifier = q.Modifier "Frame"
-local plotHistogramName = FrameModifier():Name("PlotHistogram")
-local plotLinesName = FrameModifier():Name("PlotLines")
-local Style = require("./Style")
+local StyleM = require("./Style")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type PlotProps = {
 	read Values: State<{ number }>,
 	read Min: number?,
@@ -53,12 +45,7 @@ export type PlotProps = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
-
-local MAX_POINTS = 200
-
 type Geo = { Position: UDim2, Length: UDim2, Rotation: number }
-local ZERO_GEO: Geo = { Position = UDim2.fromOffset(0, 0), Length = UDim2.fromOffset(0, 1), Rotation = 0 }
-
 type SegmentCtx = {
 	Item: number | Quad.KeyGone,
 	Index: number,
@@ -66,6 +53,25 @@ type SegmentCtx = {
 	Prev: Quad.SlotItem<Instance>?,
 	UserData: nil,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Style = StyleM(q)
+
+local Frame = q.Elem "Frame"
+local TextLabel = q.Elem "TextLabel"
+local UIListLayout = q.Elem "UIListLayout"
+local FrameModifier = q.Modifier "Frame"
+local plotHistogramName = FrameModifier():Name("PlotHistogram")
+local plotLinesName = FrameModifier():Name("PlotLines")
+
+
+
+local MAX_POINTS = 200
+
+local ZERO_GEO: Geo = { Position = UDim2.fromOffset(0, 0), Length = UDim2.fromOffset(0, 1), Rotation = 0 }
+
 
 -- the drawn tail of the series (a fresh array only when it has to be cut)
 local function tail(values: State<{ number }>): State<{ number }>
@@ -263,3 +269,10 @@ function Plot.PlotLines(props: PlotProps): Frame
 end
 
 return Plot
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

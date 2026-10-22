@@ -2,8 +2,9 @@
 -- Card: Elevated / Filled / Outlined surfaces. Title / Body are Sources bound straight into the body labels;
 -- Variant / Padding / Gap are construction-time props, so one combined State rebuilds the cards (StoryKit.rebuild).
 -- An interactive card (OnClick), a disabled interactive one, and the click count shown live.
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
@@ -11,7 +12,7 @@ local UIListLayout = q.Elem "UIListLayout"
 local StoryParts = require("./StoryParts")
 local themed = StoryParts.themed
 
-type Config = { Variant: Material.CardVariant, Padding: number, Gap: number }
+type Config = { Variant: MaterialM.CardVariant, Padding: number, Gap: number }
 
 return StoryKit.story({
 	controls = {

@@ -44,53 +44,65 @@
 	gamepad focus). All gamepad behaviour is device-unverified.
 ]]
 
-local q = require("../Quad")
-local Util = require("../Util")
-local Theme = require("../Theme")
-local Text = require("../Text")
-local Chip = require("./Chip")
-local View = require("./View")
+local Quad = require("../Quad")
+local UtilM = require("../Util")
+local ThemeM = require("../Theme")
+local TextM = require("../Text")
+local ChipM = require("./Chip")
+local ViewM = require("./View")
 local Calendar = require("./Calendar")
-local KeyNav = require("../KeyNav")
+local KeyNavM = require("../KeyNav")
+
+type State<T> = Quad.State<T>
+type Date = Calendar.Date
+export type Options = {
+	Grid: State<ViewM.Grid>,
+	View: Quad.Source<ViewM.ViewMonth>,
+	Theme: ThemeM.Theme?,
+	Locale: string,
+	FirstDayOfWeek: number,
+	Min: Date?,
+	Max: Date?,
+	StatusFor: (grid: State<ViewM.Grid>, row: number, col: number) -> State<ChipM.Status>,
+	Selectable: (date: Date) -> boolean,
+	OnPick: (date: Date) -> (),
+	FocusDate: Date,
+	Band: boolean?,
+	BandEnds: ((grid: State<ViewM.Grid>) -> State<BandEnds>)?,
+	Visible: (boolean | State<boolean>)?,
+	Position: UDim2?,
+}
+export type BandEnds = { Start: { Row: number, Col: number }?, End: { Row: number, Col: number }? }
+export type MonthView = {
+	read Frame: Frame,
+	read Cells: { TextButton }, -- row-major, 42
+	read FocusDate: Quad.Source<Date>,
+}
+export type Metrics = { Width: number, WeekdayHeight: number, GridHeight: number, Pad: number }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
+local Theme = ThemeM(q)
+local Text = TextM(q)
+local Chip = ChipM(q)
+local View = ViewM(q)
+local KeyNav = KeyNavM(q)
+
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
 
 local GuiService = game:GetService("GuiService")
 
-type State<T> = q.State<T>
-type Date = Calendar.Date
 
-export type Options = {
-	Grid: State<View.Grid>,
-	View: q.Source<View.ViewMonth>,
-	Theme: Theme.Theme?,
-	Locale: string,
-	FirstDayOfWeek: number,
-	Min: Date?,
-	Max: Date?,
-	StatusFor: (grid: State<View.Grid>, row: number, col: number) -> State<Chip.Status>,
-	Selectable: (date: Date) -> boolean,
-	OnPick: (date: Date) -> (),
-	FocusDate: Date,
-	Band: boolean?,
-	BandEnds: ((grid: State<View.Grid>) -> State<BandEnds>)?,
-	Visible: (boolean | State<boolean>)?,
-	Position: UDim2?,
-}
 
-export type BandEnds = { Start: { Row: number, Col: number }?, End: { Row: number, Col: number }? }
 
-export type MonthView = {
-	read Frame: Frame,
-	read Cells: { TextButton }, -- row-major, 42
-	read FocusDate: q.Source<Date>,
-}
 
 local COL_W, ROW_H = 48, 48
 local CHIP = 40
 local WEEKDAY_H = 40
 local PAD = 12
-export type Metrics = { Width: number, WeekdayHeight: number, GridHeight: number, Pad: number }
 local Metrics: Metrics = { Width = PAD * 2 + 7 * COL_W, WeekdayHeight = WEEKDAY_H, GridHeight = 6 * ROW_H, Pad = PAD }
 
 local DAY_TEXT: { string } = {}
@@ -307,3 +319,10 @@ local function new(o: Options): MonthView
 end
 
 return { new = new, Metrics = Metrics, firstChar = firstChar }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

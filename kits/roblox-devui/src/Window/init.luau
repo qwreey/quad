@@ -111,30 +111,20 @@
 ]]
 
 local Quad = require("./Quad")
-local q = Quad
-local Frame = q.Elem "Frame"
-local ScrollingFrame = q.Elem "ScrollingFrame"
-local TextButton = q.Elem "TextButton"
-local UIListLayout = q.Elem "UIListLayout"
-local UIPadding = q.Elem "UIPadding"
-local FrameModifier = q.Modifier "Frame"
-local windowName = FrameModifier():Name("Window")
-local Style = require("./Style")
-local Util = require("./Util")
+local StyleM = require("./Style")
+local UtilM = require("./Util")
 local Visibility = require("./Visibility")
-local Manager = require("@self/Manager")
-local Compositor = require("@self/Compositor")
+local ManagerM = require("@self/Manager")
+local CompositorM = require("@self/Compositor")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
 type Slot<T> = Quad.Slot<T>
-type Style = Style.Style
-
-export type Manager = Manager.Manager
-export type ManagerSlot = Manager.Slot
-export type WindowLayout = Manager.WindowLayout
-export type WindowState = Manager.WindowState
-
+type Style = StyleM.Style
+export type Manager = ManagerM.Manager
+export type ManagerSlot = ManagerM.Slot
+export type WindowLayout = ManagerM.WindowLayout
+export type WindowState = ManagerM.WindowState
 export type WindowProps = {
 	read Title: string | State<string>,
 	read Children: Slot<Instance>?,
@@ -156,10 +146,29 @@ export type WindowProps = {
 	read Icon: string?,
 	read Key: string?,
 	read Kind: string?,
-	read Manager: Manager.Manager?,
+	read Manager: ManagerM.Manager?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Style = StyleM(q)
+local Util = UtilM(q)
+local Manager = ManagerM(q)
+local Compositor = CompositorM(q)
+
+local Frame = q.Elem "Frame"
+local ScrollingFrame = q.Elem "ScrollingFrame"
+local TextButton = q.Elem "TextButton"
+local UIListLayout = q.Elem "UIListLayout"
+local UIPadding = q.Elem "UIPadding"
+local FrameModifier = q.Modifier "Frame"
+local windowName = FrameModifier():Name("Window")
+
+
+
 
 local function Window(props: WindowProps): Frame
 	local key, kind = props.Key, props.Kind
@@ -354,3 +363,10 @@ return {
 	Window = Window,
 	Manager = Manager,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

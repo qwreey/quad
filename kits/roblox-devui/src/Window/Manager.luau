@@ -262,18 +262,16 @@ local Input = require("../Input")
 local Pointer = require("../Pointer")
 local PopupHits = require("../PopupHits")
 local Quad = require("../Quad")
-local q = Quad
 local Types = require("../Types")
 local Visibility = require("../Visibility")
-local Util = require("../Util")
-local Compositor = require("./Compositor")
-local Decoration = require("./Decoration")
-local Layout = require("./Layout")
+local UtilM = require("../Util")
+local CompositorM = require("./Compositor")
+local DecorationM = require("./Decoration")
+local LayoutM = require("./Layout")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type GroupView = Decoration.GroupView
-
+type GroupView = DecorationM.GroupView
 export type Slot = {
 	Id: number,
 	ZIndex: State<number>,
@@ -283,11 +281,9 @@ export type Slot = {
 	Blur: (self: Slot) -> (),
 	Release: (self: Slot) -> (),
 }
-
-export type WindowLayout = Layout.WindowLayout
-export type WindowState = Layout.WindowState
-type Side = Layout.Side
-
+export type WindowLayout = LayoutM.WindowLayout
+export type WindowState = LayoutM.WindowState
+type Side = LayoutM.Side
 export type Manager = {
 	Focused: State<number>,
 	Layout: State<WindowLayout>,
@@ -298,14 +294,13 @@ export type Manager = {
 	ImportWindow: (self: Manager, key: string, state: WindowState) -> (),
 	ForgetWindow: (self: Manager, key: string) -> (),
 }
-
 type Entry = {
 	Id: number,
 	Rank: Source<number>, -- 1..n, bottom first
 	Root: GuiObject?,
 	Open: State<boolean>?, -- the surface's open state (decorated windows only; nil = the root's Visible decides)
-	Deco: Decoration.Decoration?,
-	Hints: Decoration.Hints?, -- decorated windows: the Sources a layout is read from and written into
+	Deco: DecorationM.Decoration?,
+	Hints: DecorationM.Hints?, -- decorated windows: the Sources a layout is read from and written into
 	Key: string?, -- decorated windows with a Key: their identity in the layout
 	Kind: string,
 	-- the edge dock (header DOCK): the side it is docked on (nil = floating; kept while closed) and its panel width
@@ -319,12 +314,9 @@ type Entry = {
 	-- leaves its group at the group's Size)
 	KeptRect: boolean,
 }
-
-type SplitAxis = Layout.SplitAxis
-
+type SplitAxis = LayoutM.SplitAxis
 -- one tab of a leaf: a live window, or a key whose window is not registered (pending)
 type Member = { Key: string?, Entry: Entry? }
-
 -- a LEAF of a unit's tree (header SPLITS): one tab set — its members in tab order and the selected one
 type Leaf = {
 	Tag: "Leaf",
@@ -334,7 +326,6 @@ type Leaf = {
 	Unit: Unit,
 	Parent: Split?,
 }
-
 -- a two-way split of a unit's tree: `Ratio` = the first child's share (left / top)
 type Split = {
 	Tag: "Split",
@@ -347,9 +338,7 @@ type Split = {
 	Pending: { Side: number, Strength: number }?,
 	Parent: Split?,
 }
-
 type Node = Leaf | Split
-
 -- a UNIT (headers TABS, SPLITS): windows sharing one rectangle and one edge — a tab group when its tree is one leaf, a
 -- split unit otherwise. `Collapsed` is the whole group's while unsplit (icon / panel), the docked panel's while split
 type Unit = {
@@ -362,7 +351,6 @@ type Unit = {
 	-- the leaf its focus was last in (a held edge joins it — header SPLITS); nil = none yet
 	FocusLeaf: Leaf?,
 }
-
 -- where every visible leaf of a split unit goes (header SPLITS), computed when its views are written
 type SplitInfo = {
 	Interval: { number }, -- the split's extent along its axis: { f0, p0, f1, p1 } of the unit's length
@@ -374,13 +362,12 @@ type SplitInfo = {
 type SplitterInfo = { Split: Split, Box: { number }, Enabled: boolean }
 type Arrangement = {
 	Boxes: { [Leaf]: { number } }, -- { x0f, x0p, x1f, x1p, y0f, y0p, y1f, y1p } of the unit's rectangle
-	Folds: { [Leaf]: Decoration.FoldSide },
+	Folds: { [Leaf]: DecorationM.FoldSide },
 	Dims: { [Leaf]: number }, -- the leaves inside a small side: veil strength (1 = small; less = a drag's preview)
 	Splitters: { [Leaf]: SplitterInfo }, -- by the leaf whose drawn window draws it
 	Infos: { [Split]: SplitInfo },
 	Lead: Leaf?, -- the leaf at the unit's bottom-right corner: its drawn window draws the unit's own parts
 }
-
 -- a splitter drag in progress (header SPLITS): the split, its unit and the seam's range in window units (its start
 -- and the floors of both sides)
 type SplitDrag = {
@@ -401,10 +388,17 @@ type SplitDrag = {
 	-- the side a release now makes small (the pointer within SNAP_SLACK of its floor or past it)
 	Commit: number?,
 }
-
 -- the press the strip rule asks about (header DOCK): the window the last global press went to and whether its unit
 -- had the focus before that press focused it
 type PressRecord = { Entry: Entry, WasFocused: boolean }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
+local Compositor = CompositorM(q)
+local Decoration = DecorationM(q)
+local Layout = LayoutM(q)
 
 -- ZIndex values per window (decoration frame, surface, resize grip): see the header
 local SPAN = 3
@@ -507,16 +501,16 @@ local function liveSides(node: Node): (Node?, Node?)
 	end
 	return nil, nil
 end
-local function savedSides(node: Layout.Node): (Layout.Node?, Layout.Node?)
+local function savedSides(node: LayoutM.Node): (LayoutM.Node?, LayoutM.Node?)
 	if node.Split ~= nil then
 		return node.Children[1], node.Children[2]
 	end
 	return nil, nil
 end
 -- a saved split keeping both its (pruned) sides
-local function savedSplit(node: Layout.Node, first: Layout.Node, second: Layout.Node): Layout.Node
-	local saved = node :: Layout.SplitNode
-	local out: Layout.SplitNode = { Split = saved.Split, Ratio = saved.Ratio, Children = { first, second }, Small = saved.Small }
+local function savedSplit(node: LayoutM.Node, first: LayoutM.Node, second: LayoutM.Node): LayoutM.Node
+	local saved = node :: LayoutM.SplitNode
+	local out: LayoutM.SplitNode = { Split = saved.Split, Ratio = saved.Ratio, Children = { first, second }, Small = saved.Small }
 	return out
 end
 
@@ -537,7 +531,7 @@ local function adoptTree(node: Node, u: Unit)
 end
 
 -- the axis and order a drop side makes: Left / Top put the dropped node first
-local function axisOf(at: Decoration.DropSide): (SplitAxis, boolean)
+local function axisOf(at: DecorationM.DropSide): (SplitAxis, boolean)
 	if at == "Left" or at == "Right" then
 		return "LeftRight", at == "Left"
 	end
@@ -671,7 +665,7 @@ function Manager.new(): Manager
 
 	-- the resize floor of one window (header TABS: a leaf's is the largest of its windows' per axis)
 	local function floorOf(e: Entry): Vector2
-		local h = e.Hints :: Decoration.Hints
+		local h = e.Hints :: DecorationM.Hints
 		local min = h.MinSize
 		if min ~= nil then
 			return min
@@ -926,7 +920,7 @@ function Manager.new(): Manager
 			local owner = edgeLeaf(c2, false)
 			local ownerDrawn = drawnOf(owner)
 			local t = if ownerDrawn ~= nil and ownerDrawn.Hints ~= nil
-				then (ownerDrawn.Hints :: Decoration.Hints).Style.Metrics.WindowResizePadding:Get().X
+				then (ownerDrawn.Hints :: DecorationM.Hints).Style.Metrics.WindowResizePadding:Get().X
 				else 6
 			local box = if alongX
 				then { mf, mp, mf, mp + t, y[1], y[2], y[3], y[4] }
@@ -961,7 +955,7 @@ function Manager.new(): Manager
 			for _, m in leaf.Members do
 				local e = m.Entry
 				if e ~= nil then
-					(e.Hints :: Decoration.Hints).Collapsed:SetIfChanged(c)
+					(e.Hints :: DecorationM.Hints).Collapsed:SetIfChanged(c)
 				end
 			end
 		end
@@ -1003,7 +997,7 @@ function Manager.new(): Manager
 		for _, m in membersOf(u) do
 			local e = m.Entry
 			if e ~= nil then
-				local h = e.Hints :: Decoration.Hints
+				local h = e.Hints :: DecorationM.Hints
 				top = math.max(top, e.Rank:Get())
 				noMove = noMove or h.NoMove
 				noDock = noDock or h.NoDock
@@ -1021,11 +1015,11 @@ function Manager.new(): Manager
 				local e = m.Entry
 				if e ~= nil and isOpenWindow(e) then
 					table.insert(shown, e)
-					noCollapse = noCollapse or (e.Hints :: Decoration.Hints).NoCollapse
+					noCollapse = noCollapse or (e.Hints :: DecorationM.Hints).NoCollapse
 				end
 			end
 			local box: { number }? = nil
-			local fold: Decoration.FoldSide? = nil
+			local fold: DecorationM.FoldSide? = nil
 			local dimmed = 0
 			local splitter: SplitterInfo? = nil
 			local lead = not split
@@ -1090,7 +1084,7 @@ function Manager.new(): Manager
 	-- unit leaves each window the dock width it keeps) and joins `leaf` (no echo through Sync)
 	local function adopt(e: Entry, leaf: Leaf)
 		local u = leaf.Unit
-		local h = e.Hints :: Decoration.Hints
+		local h = e.Hints :: DecorationM.Hints
 		quiet += 1
 		e.Leaf = leaf
 		e.Side:SetIfChanged(u.Side)
@@ -1108,7 +1102,7 @@ function Manager.new(): Manager
 	-- a new unit of one window (a drag is about to join or split it): its rectangle, edge and Collapsed become the
 	-- unit's
 	local function newUnit(target: Entry): Leaf
-		local h = target.Hints :: Decoration.Hints
+		local h = target.Hints :: DecorationM.Hints
 		local m: Member = { Key = liveKey(target), Entry = target }
 		local u: Unit = {
 			Root = nil :: any,
@@ -1142,7 +1136,7 @@ function Manager.new(): Manager
 		end
 		local e = m.Entry
 		if e ~= nil then
-			local h = e.Hints :: Decoration.Hints
+			local h = e.Hints :: DecorationM.Hints
 			quiet += 1
 			e.Leaf = nil
 			h.Position:SetIfChanged(u.Position)
@@ -1210,7 +1204,7 @@ function Manager.new(): Manager
 		local u = leaf.Unit
 		local m = memberOf(leaf, e) :: Member
 		local at = table.find(leaf.Members, m) :: number
-		local h = e.Hints :: Decoration.Hints
+		local h = e.Hints :: DecorationM.Hints
 		quiet += 1
 		e.Leaf = nil
 		if not e.KeptRect then
@@ -1345,7 +1339,7 @@ function Manager.new(): Manager
 	end
 
 	local function snapshot(entry: Entry): WindowState
-		local h = entry.Hints :: Decoration.Hints
+		local h = entry.Hints :: DecorationM.Hints
 		local side = entry.Side:Get()
 		return {
 			Kind = entry.Kind,
@@ -1383,7 +1377,7 @@ function Manager.new(): Manager
 	-- A docked state docks the window, except that an OPEN window cannot take an edge another open window holds — it
 	-- floats; a closed one keeps the edge remembered (header DOCK).
 	local function apply(entry: Entry, state: WindowState)
-		local h = entry.Hints :: Decoration.Hints
+		local h = entry.Hints :: DecorationM.Hints
 		h.Collapsed:SetIfChanged(state.Collapsed)
 		local size, position = state.Size, state.Position
 		if size ~= nil then
@@ -1412,7 +1406,7 @@ function Manager.new(): Manager
 	-- floats; a closed one keeps the edge remembered (header DOCK).
 	local function applyMember(entry: Entry, state: WindowState, leaf: Leaf)
 		local u = leaf.Unit
-		local h = entry.Hints :: Decoration.Hints
+		local h = entry.Hints :: DecorationM.Hints
 		quiet += 1
 		entry.Leaf = leaf
 		local size, position = state.Size, state.Position
@@ -1498,7 +1492,7 @@ function Manager.new(): Manager
 
 	-- a unit's tree as saved (header SPLITS): keyed members only (a leaf may come out empty — Layout.prune drops it); a
 	-- leaf's Collapsed when it is folded (the caller drops it on a root leaf)
-	local function savedTree(node: Node, openKey: { [string]: boolean }): Layout.Node
+	local function savedTree(node: Node, openKey: { [string]: boolean }): LayoutM.Node
 		if node.Tag == "Leaf" then
 			local tabs: { string } = {}
 			local firstOpen: string? = nil
@@ -1511,13 +1505,13 @@ function Manager.new(): Manager
 					end
 				end
 			end
-			local out: Layout.TabNode = { Tabs = tabs, Selected = node.Selected.Key or firstOpen or tabs[1] or "" }
+			local out: LayoutM.TabNode = { Tabs = tabs, Selected = node.Selected.Key or firstOpen or tabs[1] or "" }
 			if node.Fold then
 				out.Collapsed = true
 			end
 			return out
 		end
-		local out: Layout.SplitNode = {
+		local out: LayoutM.SplitNode = {
 			Split = node.Axis,
 			Ratio = node.Ratio,
 			Children = { savedTree(node.Children[1], openKey), savedTree(node.Children[2], openKey) },
@@ -1527,9 +1521,9 @@ function Manager.new(): Manager
 	end
 
 	-- a unit as a saved group: its keyed windows (nil when it has none)
-	local function savedUnit(u: Unit): Layout.Unit?
+	local function savedUnit(u: Unit): LayoutM.Unit?
 		local openKey: { [string]: boolean } = {}
-		local windows: { [string]: Layout.WindowEntry } = {}
+		local windows: { [string]: LayoutM.WindowEntry } = {}
 		local kept: { [string]: boolean } = {}
 		for _, m in membersOf(u) do
 			local key = m.Key
@@ -1541,8 +1535,8 @@ function Manager.new(): Manager
 				kept[key] = if e ~= nil then e.KeptRect else (st.Position ~= nil and st.Size ~= nil)
 			end
 		end
-		local node = Layout.prune(savedTree(u.Root, openKey), savedSides, function(leaf: Layout.Node): boolean
-			return #(leaf :: Layout.TabNode).Tabs > 0
+		local node = Layout.prune(savedTree(u.Root, openKey), savedSides, function(leaf: LayoutM.Node): boolean
+			return #(leaf :: LayoutM.TabNode).Tabs > 0
 		end, savedSplit)
 		if node == nil then
 			return nil
@@ -1577,7 +1571,7 @@ function Manager.new(): Manager
 		}
 	end
 
-	local function plainUnit(key: string): Layout.Unit
+	local function plainUnit(key: string): LayoutM.Unit
 		local s = stateOf(key)
 		return {
 			Node = { Tabs = { key }, Selected = key },
@@ -1592,8 +1586,8 @@ function Manager.new(): Manager
 
 	local function build(): WindowLayout
 		local tokens = holders()
-		local saved: { Layout.Unit } = {}
-		local byToken: { [any]: Layout.Unit } = {}
+		local saved: { LayoutM.Unit } = {}
+		local byToken: { [any]: LayoutM.Unit } = {}
 		local seen: { [Unit]: true } = {}
 		for _, key in known do
 			local u = unitOfKey(key)
@@ -1612,7 +1606,7 @@ function Manager.new(): Manager
 				byToken[key] = unit
 			end
 		end
-		local holderUnits: { [Side]: Layout.Unit } = {}
+		local holderUnits: { [Side]: LayoutM.Unit } = {}
 		for side, token in tokens do
 			local unit = byToken[token]
 			if unit ~= nil then
@@ -2075,7 +2069,7 @@ function Manager.new(): Manager
 			local otherRoot = if other ~= nil then other.Root else nil
 			local otherContainer = if otherRoot ~= nil then otherRoot.Parent else nil
 			if other ~= e and otherContainer ~= nil and otherContainer ~= container then
-				local h = e.Hints :: Decoration.Hints
+				local h = e.Hints :: DecorationM.Hints
 				if not e.KeptRect then
 					h.Position:SetIfChanged(u.Position)
 				end
@@ -2129,10 +2123,10 @@ function Manager.new(): Manager
 
 	-- the band of a target's rectangle the point is in (the side nearest it among those closer than `band`), nil =
 	-- none
-	local function bandAt(p: Vector2, s: Vector2, x: number, y: number, bandX: number, bandY: number): Decoration.DropSide?
-		local best: Decoration.DropSide? = nil
+	local function bandAt(p: Vector2, s: Vector2, x: number, y: number, bandX: number, bandY: number): DecorationM.DropSide?
+		local best: DecorationM.DropSide? = nil
 		local bestD = math.huge
-		local function try(at: Decoration.DropSide, d: number, limit: number, length: number)
+		local function try(at: DecorationM.DropSide, d: number, limit: number, length: number)
 			-- (compared as a share of the band, so a corner goes to the side it is deeper in)
 			if d >= 0 and d < limit and length > 0 and d / limit < bestD then
 				best = at
@@ -2147,7 +2141,7 @@ function Manager.new(): Manager
 	end
 
 	-- half of a rectangle (UDim2s in the container) on a side: the preview of a split
-	local function half(position: UDim2, size: UDim2, at: Decoration.DropSide): (UDim2, UDim2)
+	local function half(position: UDim2, size: UDim2, at: DecorationM.DropSide): (UDim2, UDim2)
 		local hx = UDim.new(size.X.Scale / 2, math.round(size.X.Offset / 2))
 		local hy = UDim.new(size.Y.Scale / 2, math.round(size.Y.Offset / 2))
 		if at == "Left" then
@@ -2166,8 +2160,8 @@ function Manager.new(): Manager
 	-- strip row joins as a tab where the pointer is; in a split unit, the band 2 x FrameHeight inside the unit's outer
 	-- edges splits the whole unit on that side; else, inside its leaf, the centre joins as the last tab and the 20%
 	-- bands split that leaf in half on that side (an unsplit unit: root = leaf)
-	local function judgeOver(e: Entry, x: number, y: number): Decoration.Drop?
-		local deco = e.Deco :: Decoration.Decoration
+	local function judgeOver(e: Entry, x: number, y: number): DecorationM.Drop?
+		local deco = e.Deco :: DecorationM.Decoration
 		local f = deco.Frame
 		local leafPos, leafSize = deco.LeafRect()
 		local p, s = f.AbsolutePosition, f.AbsoluteSize
@@ -2186,8 +2180,8 @@ function Manager.new(): Manager
 				local outer = if x >= lo.X and x < hi.X and y >= lo.Y and y < hi.Y then bandAt(lo, hi - lo, x, y, band, band) else nil
 				if outer ~= nil then
 					local unitPos, unitSize = deco.UnitRect()
-					local hp, hs = half(unitPos, unitSize, outer :: Decoration.DropSide)
-					return { Target = e, Index = nil, Split = outer :: Decoration.DropSide, Outer = true, Position = hp, Size = hs }
+					local hp, hs = half(unitPos, unitSize, outer :: DecorationM.DropSide)
+					return { Target = e, Index = nil, Split = outer :: DecorationM.DropSide, Outer = true, Position = hp, Size = hs }
 				end
 			end
 		end
@@ -2208,7 +2202,7 @@ function Manager.new(): Manager
 	end
 
 	-- the window / unit under the pointer a drag of `entry` would join or split, and how (headers TABS, SPLITS)
-	local function dropAt(entry: Entry, x: number, y: number): Decoration.Drop?
+	local function dropAt(entry: Entry, x: number, y: number): DecorationM.Drop?
 		local root = entry.Root
 		local container = if root ~= nil then root.Parent else nil
 		if container == nil then
@@ -2261,7 +2255,7 @@ function Manager.new(): Manager
 
 	-- the unit holding `side` (header TABS: a held edge joins), when a drag of `entry` may join it: the leaf of its
 	-- focused window, else its first visible leaf
-	local function edgeJoin(entry: Entry, side: Side): Decoration.Drop?
+	local function edgeJoin(entry: Entry, side: Side): DecorationM.Drop?
 		local root = entry.Root
 		local container = if root ~= nil then root.Parent else nil
 		local holder = occupant(side, entry)
@@ -2285,7 +2279,7 @@ function Manager.new(): Manager
 		if not joinable(target, container) then
 			return nil
 		end
-		local position, size = (target.Deco :: Decoration.Decoration).LeafRect()
+		local position, size = (target.Deco :: DecorationM.Decoration).LeafRect()
 		return { Target = target, Index = nil, Split = nil, Outer = false, Position = position, Size = size }
 	end
 
@@ -2318,7 +2312,7 @@ function Manager.new(): Manager
 
 	-- `entry` (a window, or the whole unit it is in) joins the target's leaf as tabs (made when the target is plain):
 	-- a split unit's windows all become tabs there, in tree and tab order
-	local function joinTabs(entry: Entry, drop: Decoration.Drop)
+	local function joinTabs(entry: Entry, drop: DecorationM.Drop)
 		local target: Entry = drop.Target
 		local from = takeUnit(entry)
 		local moving: { Member }
@@ -2366,9 +2360,9 @@ function Manager.new(): Manager
 
 	-- `entry` (a window, or the whole unit it is in — its tree as one side) splits the target's leaf, or the target's
 	-- whole unit for an outer band, in half on the drop's side (header SPLITS: the target keeps its rectangle, Ratio 0.5)
-	local function splitInto(entry: Entry, drop: Decoration.Drop)
+	local function splitInto(entry: Entry, drop: DecorationM.Drop)
 		local target: Entry = drop.Target
-		local at = drop.Split :: Decoration.DropSide
+		local at = drop.Split :: DecorationM.DropSide
 		local targetLeaf = target.Leaf or newUnit(target)
 		local u = targetLeaf.Unit
 		local from = takeUnit(entry)
@@ -2414,7 +2408,7 @@ function Manager.new(): Manager
 		refresh()
 	end
 
-	local function join(entry: Entry, drop: Decoration.Drop)
+	local function join(entry: Entry, drop: DecorationM.Drop)
 		local target: Entry = drop.Target
 		local own = unitOf(entry)
 		if target == entry or (own ~= nil and unitOf(target) == own) or table.find(order, target) == nil then
@@ -2468,7 +2462,7 @@ function Manager.new(): Manager
 				start = (seam[1] - iv[1]) * panel + (seam[2] - iv[2])
 			end
 			if length > 0 then
-				local h = entry.Hints :: Decoration.Hints
+				local h = entry.Hints :: DecorationM.Hints
 				splitDrag = {
 					Split = sp.Split,
 					Unit = u,
@@ -2635,11 +2629,11 @@ function Manager.new(): Manager
 						continue
 					end
 					-- the unit's container: its first leaf's selected window's when on screen, else the first one's
-					local first: Layout.Node = node.Node
+					local first: LayoutM.Node = node.Node
 					while first.Split ~= nil do
 						first = first.Children[1]
 					end
-					local order_ = { (first :: Layout.TabNode).Selected }
+					local order_ = { (first :: LayoutM.TabNode).Selected }
 					for _, key in node.Keys do
 						table.insert(order_, key)
 					end
@@ -2701,15 +2695,15 @@ function Manager.new(): Manager
 					}
 					-- the saved tree with only the windows that may be tabs (Layout.prune — the rule saving uses: a leaf left
 					-- without any is dropped, a split left with one side is that side)
-					local kept = Layout.prune(node.Node, savedSides, function(leaf: Layout.Node): boolean
-						for _, key in (leaf :: Layout.TabNode).Tabs do
+					local kept = Layout.prune(node.Node, savedSides, function(leaf: LayoutM.Node): boolean
+						for _, key in (leaf :: LayoutM.TabNode).Tabs do
 							if tabbable[key] then
 								return true
 							end
 						end
 						return false
-					end, savedSplit) :: Layout.Node
-					local function grow(saved: Layout.Node): Node
+					end, savedSplit) :: LayoutM.Node
+					local function grow(saved: LayoutM.Node): Node
 						if saved.Split ~= nil then
 							local x = grow(saved.Children[1])
 							local y = grow(saved.Children[2])
@@ -3019,7 +3013,7 @@ function Manager.new(): Manager
 			}
 
 			Compositor.bind(slot, {
-				decorate = function(hints: Decoration.Hints): Decoration.Placement
+				decorate = function(hints: DecorationM.Hints): DecorationM.Placement
 					local key = hints.Key
 					if key ~= nil then
 						if live[key] ~= nil then
@@ -3144,13 +3138,13 @@ function Manager.new(): Manager
 							end
 							return unitFloor(u)
 						end,
-						DropAt = function(x: number, y: number): Decoration.Drop?
+						DropAt = function(x: number, y: number): DecorationM.Drop?
 							return dropAt(entry, x, y)
 						end,
-						EdgeJoin = function(side: Side): Decoration.Drop?
+						EdgeJoin = function(side: Side): DecorationM.Drop?
 							return edgeJoin(entry, side)
 						end,
-						Join = function(drop: Decoration.Drop)
+						Join = function(drop: DecorationM.Drop)
 							join(entry, drop)
 						end,
 						SelectTab = function()
@@ -3350,3 +3344,10 @@ end
 Manager.default = Manager.new()
 
 return Manager
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

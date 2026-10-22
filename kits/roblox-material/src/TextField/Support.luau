@@ -4,10 +4,17 @@
 	the `n/max` counter as a child on the right. 20 px high, BodySmall.
 ]]
 
-local q = require("../Quad")
-local Util = require("../Util")
-local Text = require("../Text")
+local Quad = require("../Quad")
+local UtilM = require("../Util")
+local TextM = require("../Text")
 local Ctx = require("./Ctx")
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
+local Text = TextM(q)
+
 local TextLabel = q.Elem "TextLabel"
 local UIPadding = q.Elem "UIPadding"
 
@@ -27,7 +34,7 @@ local function build(c: Ctx.Ctx): Instance?
 	end
 	local errText = Util.asStringState(props.ErrorText)
 	local supText = Util.asStringState(props.SupportingText)
-	local supportText: q.State<string> = c.Error:Compute(function(self, _prev, e, s)
+	local supportText: Quad.State<string> = c.Error:Compute(function(self, _prev, e, s)
 		if self:Get() and #e:Get() > 0 then
 			return e:Get()
 		end
@@ -36,7 +43,7 @@ local function build(c: Ctx.Ctx): Instance?
 	local counter: Instance? = nil
 	if maxLength ~= nil then
 		local max = maxLength
-		local counterText: q.State<string> = c.Value:Compute(function(self)
+		local counterText: Quad.State<string> = c.Value:Compute(function(self)
 			return `{charCount(self:Get())}/{max}`
 		end)
 		counter = TextLabel {
@@ -73,3 +80,10 @@ local function build(c: Ctx.Ctx): Instance?
 end
 
 return { build = build }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

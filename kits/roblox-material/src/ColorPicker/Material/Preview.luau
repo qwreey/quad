@@ -9,25 +9,33 @@
 	Instances: preview + UICorner + UIGradient + UIStroke = 4.
 ]]
 
-local q = require("../../Quad")
+local Quad = require("../../Quad")
 local Tokens = require("../../Tokens")
-local Theme = require("../../Theme")
-local Model = require("./Model")
+local ThemeM = require("../../Theme")
+local ModelM = require("./Model")
+
+export type Props = {
+	read Model: ModelM.Model,
+	read Theme: ThemeM.Theme?,
+	read Size: number?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Model = ModelM(q)
+
 local Frame = q.Elem "Frame"
 local UIGradient = q.Elem "UIGradient"
 local UIStroke = q.Elem "UIStroke"
 
-export type Props = {
-	read Model: Model.Model,
-	read Theme: Theme.Theme?,
-	read Size: number?,
-}
 
 local function Preview(props: Props)
 	local model = props.Model
 	local theme = Theme.resolve(props.Theme)
 	local size = props.Size or 56
-	local split: q.State<ColorSequence> = model.initial:Compute(function(self, _prev, current)
+	local split: Quad.State<ColorSequence> = model.initial:Compute(function(self, _prev, current)
 		local l, c = self:Get(), current:Get()
 		return ColorSequence.new({
 			ColorSequenceKeypoint.new(0, l),
@@ -54,3 +62,10 @@ local function Preview(props: Props)
 end
 
 return Preview
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -91,26 +91,19 @@ Overlay.onEscape(fn) -> release    put an IN-TREE consumer of Escape / gamepad B
 	Not here: stacking rules beyond "every Open is a separate entry; later entries draw above earlier ones".
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Frame = q.Elem "Frame"
-local TextButton = q.Elem "TextButton"
-
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
 local Input = require("./Input")
-local GuiService = game:GetService("GuiService")
 
 export type CloseReason = "Close" | "Scrim" | "Escape" | "Destroyed"
-
 export type OnCloseFn = (reason: CloseReason, result: unknown?) -> ()
-
 export type Handle = {
-	read IsOpen: q.State<boolean>,
-	read Closing: q.State<boolean>,
+	read IsOpen: Quad.State<boolean>,
+	read Closing: Quad.State<boolean>,
 	Close: (result: unknown?) -> (),
 }
-
 export type OpenOptions = {
 	Content: Instance | (handle: Handle) -> Instance,
 	Scrim: boolean?,
@@ -123,19 +116,34 @@ export type OpenOptions = {
 	ExitTime: number?,
 	OnClose: OnCloseFn?,
 }
-
-export type Options = { Theme: Theme.Theme?, ZIndex: number? }
-
+export type Options = { Theme: ThemeM.Theme?, ZIndex: number? }
 export type Overlay = {
 	read Layer: Frame,
-	read Count: q.State<number>,
-	read Alive: q.State<boolean>,
+	read Count: Quad.State<number>,
+	read Alive: Quad.State<boolean>,
 	Open: (self: Overlay, opts: OpenOptions) -> Handle,
 }
-
 -- Escape / gamepad B: ONE shared connection for every overlay, alive only while the stack is not empty. Engine
 -- signals run their handlers in an unspecified order, so per-entry handlers could not agree on who is on top.
 type StackEntry = { Escape: boolean, Dismiss: () -> () }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+
+local Frame = q.Elem "Frame"
+local TextButton = q.Elem "TextButton"
+
+local GuiService = game:GetService("GuiService")
+
+
+
+
+
+
+
 local stack: { StackEntry } = {}
 local escConn: RBXScriptConnection? = nil
 local holds = 0
@@ -315,13 +323,13 @@ local function new(o: Options?): Overlay
 		local closing = q.Source(false)
 		local closed = false
 		local entry: Frame? = nil
-		local scrimTransparency: q.Source<number>? = nil
+		local scrimTransparency: Quad.Source<number>? = nil
 		local exitTime = if oo.ExitTime ~= nil then oo.ExitTime else Tokens.Motion.Duration.Short4
 		local stackEntry: StackEntry? = nil
 		-- selection trap: the entry is a SelectionGroup whose four directions Stop while `trapped` is true
 		local trapped = q.Source(oo.TrapSelection == true)
 		local trapping = oo.TrapSelection == true
-		local trapBehavior: q.State<Enum.SelectionBehavior> = trapped:Compute(function(self)
+		local trapBehavior: Quad.State<Enum.SelectionBehavior> = trapped:Compute(function(self)
 			return if self:Get() then Enum.SelectionBehavior.Stop else Enum.SelectionBehavior.Escape
 		end)
 		local previousSelection: GuiObject? = nil
@@ -544,3 +552,10 @@ return {
 	holdDismiss = holdDismiss,
 	onEscape = onEscape,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

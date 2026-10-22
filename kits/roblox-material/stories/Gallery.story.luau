@@ -2,8 +2,9 @@
 -- Gallery: the kit's whole showcase panel in one story. It gets the story overlay (so menus / dialogs / snackbars /
 -- tooltips open inside the story view, never in a layer of their own) and a per-story Theme driven by the Scheme control.
 -- Tab is a two-way Source: clicking a tab inside the gallery writes it, the control panel can write it too.
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local Gallery = require("../gallery")
 

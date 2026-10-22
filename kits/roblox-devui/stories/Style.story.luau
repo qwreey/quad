@@ -1,8 +1,9 @@
 --!strict
 -- Style: this story builds its OWN `Style.new()` (nothing touches the global `Style.default`) and passes it to every
 -- widget. The Scheme / Density controls write that style's Sources, so the whole window repaints live.
-local Devui = require("../src")
-local q = require("../src/Quad")
+local DevuiM = require("../src")
+local q = require("./Quad")
+local Devui = DevuiM(q)
 local StoryKit = require("./StoryKit")
 local Shared = require("./Shared")
 local Frame = q.Elem "Frame"

@@ -32,12 +32,45 @@
 	(subhead / actions) and touch long-press (no hover on touch devices — the press-hide rule keeps taps clean).
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Text = require("./Text")
-local Overlay = require("./Overlay")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local TextM = require("./Text")
+local OverlayM = require("./Overlay")
+
+export type Hook = typeof(UtilM(nil :: any).preHook(function() end))
+export type PlainProps = {
+	read Text: string | Quad.State<string>,
+	read Closing: Quad.State<boolean>?,
+	read MaxWidth: number?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<TextLabel>?,
+	read Hooks: UtilM.Hooks?,
+}
+export type Options = {
+	read Text: string | Quad.State<string>,
+	read Delay: number?,
+	read Gap: number?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Overlay: OverlayM.Overlay?,
+	read Theme: ThemeM.Theme?,
+}
+-- the kit-wide handle shape (closures without self): `Close()` hides it right now, `IsOpen` is whether it is up
+export type Handle = {
+	read Hook: Hook,
+	read IsOpen: Quad.State<boolean>,
+	Close: (result: unknown?) -> (),
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Text = TextM(q)
+local Overlay = OverlayM(q)
+
 local TextLabel = q.Elem "TextLabel"
 local UIPadding = q.Elem "UIPadding"
 local UISizeConstraint = q.Elem "UISizeConstraint"
@@ -45,32 +78,9 @@ local TextLabelModifier = q.Modifier "TextLabel"
 local tooltipName = TextLabelModifier():Name("Tooltip")
 
 local _hookProto = Util.preHook(function() end)
-export type Hook = typeof(_hookProto)
 
-export type PlainProps = {
-	read Text: string | q.State<string>,
-	read Closing: q.State<boolean>?,
-	read MaxWidth: number?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<TextLabel>?,
-	read Hooks: Util.Hooks?,
-}
 
-export type Options = {
-	read Text: string | q.State<string>,
-	read Delay: number?,
-	read Gap: number?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read Overlay: Overlay.Overlay?,
-	read Theme: Theme.Theme?,
-}
 
--- the kit-wide handle shape (closures without self): `Close()` hides it right now, `IsOpen` is whether it is up
-export type Handle = {
-	read Hook: Hook,
-	read IsOpen: q.State<boolean>,
-	Close: (result: unknown?) -> (),
-}
 
 local labelStyle = Text.Label("BodySmall")
 local baseModifier = TextLabelModifier():AutomaticSize(Enum.AutomaticSize.XY):BorderSizePixel(0):TextWrapped(true)
@@ -79,10 +89,10 @@ local function Plain(props: PlainProps): TextLabel
 	local theme = Theme.resolve(props.Theme)
 	local closing = props.Closing or q.Source(false)
 	local entered = q.Source(false)
-	local shown: q.State<boolean> = entered:Compute(function(self, _prev, c)
+	local shown: Quad.State<boolean> = entered:Compute(function(self, _prev, c)
 		return self:Get() and not c:Get()
 	end, closing)
-	local transparency: q.State<number> = shown:Compute(function(self)
+	local transparency: Quad.State<number> = shown:Compute(function(self)
 		return if self:Get() then 0 else 1
 	end)
 	local fade = transparency:Apply(q.Animate(Tokens.Motion.options("Short3", "Linear")))
@@ -123,14 +133,14 @@ end
 
 local function hook(o: Options): Handle
 	-- resolved at show time: a stale default overlay (its ScreenGui died) heals itself
-	local function overlayNow(): Overlay.Overlay
+	local function overlayNow(): OverlayM.Overlay
 		return o.Overlay or Overlay.default()
 	end
 	local delay = o.Delay or 0.5
 	local gap = o.Gap or 4
 	local visible = q.Source(false)
 	local pending: thread? = nil
-	local open: Overlay.Handle? = nil
+	local open: OverlayM.Handle? = nil
 	local target: GuiObject? = nil
 	local hide: () -> ()
 	local arm: () -> ()
@@ -143,7 +153,7 @@ local function hook(o: Options): Handle
 		end
 	end
 
-	local function placement(): q.Modifier<TextLabel>
+	local function placement(): Quad.Modifier<TextLabel>
 		local mod = TextLabelModifier()
 		local host = target
 		if host == nil then
@@ -176,7 +186,7 @@ local function hook(o: Options): Handle
 		end
 		local modifier = placement()
 		local h = overlayNow():Open({
-			Content = function(oh: Overlay.Handle): Instance
+			Content = function(oh: OverlayM.Handle): Instance
 				return Plain({ Text = o.Text, Closing = oh.Closing, Theme = o.Theme, Modifier = modifier })
 			end,
 			ExitTime = Tokens.Motion.Duration.Short2,
@@ -242,3 +252,10 @@ return {
 	Plain = Plain,
 	hook = hook,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -3,8 +3,9 @@
 -- control-panel Sources the window binds directly; dragging the grip, the title bar or the collapsed icon shows up in
 -- the readouts below (Size / Position are Sources the window writes). "save layout" keeps the manager's export in a
 -- local; move / collapse / close the window, then "restore layout" puts it back (ImportLayout writes the same Sources).
-local Devui = require("../src")
-local q = require("../src/Quad")
+local DevuiM = require("../src")
+local q = require("./Quad")
+local Devui = DevuiM(q)
 local StoryKit = require("./StoryKit")
 local Shared = require("./Shared")
 local Frame = q.Elem "Frame"
@@ -21,7 +22,7 @@ return StoryKit.story({
 		local position = q.Source(UDim2.fromOffset(20, 20))
 		-- a manager of its own: the story's layout does not mix with other stories' windows
 		local manager = Devui.WindowManager.new()
-		local saved: Devui.WindowLayout? = nil
+		local saved: DevuiM.WindowLayout? = nil
 		local savedText = q.Source("(nothing saved)")
 		local window = Devui.Window({
 			Title = c.Title,

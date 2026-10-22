@@ -41,14 +41,41 @@
 	A field WITHOUT a label has no notch: one UICorner + UIStroke on the container, as before.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Util = require("../Util")
-local Ripple = require("../Ripple")
-local StateLayer = require("../StateLayer")
-local Style = require("../Button/Style")
-local Text = require("../Text")
+local UtilM = require("../Util")
+local RippleM = require("../Ripple")
+local StateLayerM = require("../StateLayer")
+local StyleM = require("../Button/Style")
+local TextM = require("../Text")
 local Ctx = require("./Ctx")
+
+-- what the label measured for the notch (Outlined with a label)
+export type Notch = {
+	Width: Quad.Source<number>, -- the FLOATED label's width, local units (0 until measured / for an empty label)
+	Measured: Quad.Source<boolean>,
+}
+export type Seats = {
+	Hook: any, -- the Interaction hook (array part)
+	Selectable: (boolean | Quad.State<boolean>)?,
+	Row: Instance,
+	Label: Instance?,
+	Notch: Notch?, -- from `label` (Outlined with a label)
+	Leading: Instance?,
+	Trailing: Instance?,
+	ErrorMark: Instance?,
+}
+type StrokeLook = { Thickness: any, Color: any, Transparency: any }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
+local Ripple = RippleM(q)
+local StateLayer = StateLayerM(q)
+local Style = StyleM(q)
+local Text = TextM(q)
+
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
 local UISizeConstraint = q.Elem "UISizeConstraint"
@@ -73,11 +100,6 @@ local BoxSpan = 4096 -- OutlineEnd's box width
 local bodyLarge = Text.Label("BodyLarge")
 local motion = Tokens.Motion.options("Short4", "Standard")
 
--- what the label measured for the notch (Outlined with a label)
-export type Notch = {
-	Width: q.Source<number>, -- the FLOATED label's width, local units (0 until measured / for an empty label)
-	Measured: q.Source<boolean>,
-}
 
 -- label -> Notch: see "MEASURED" in the header
 local function measure(notch: Notch)
@@ -116,13 +138,13 @@ local function label(c: Ctx.Ctx, inset: number): (Instance?, Notch?)
 	-- version put the resting label at y = 16, assuming a 24 px line box; the auto-sized box was the 16 px text, so the
 	-- label sat 4 px above the container's center — Studio QA 2026-10-07.)
 	local restY = if c.Multi then 16 else c.Height // 2 - 8
-	local labelPos: q.State<UDim2> = floated:Compute(function(self)
+	local labelPos: Quad.State<UDim2> = floated:Compute(function(self)
 		if not self:Get() then
 			return UDim2.fromOffset(inset, restY)
 		end
 		return if filled then UDim2.fromOffset(inset, 7) else UDim2.fromOffset(FloatX, FloatY)
 	end)
-	local labelSize: q.State<number> = floated:Compute(function(self)
+	local labelSize: Quad.State<number> = floated:Compute(function(self)
 		return if self:Get() then FloatedSize else RestSize
 	end)
 	local text = Util.asStringState(props.Label)
@@ -151,18 +173,7 @@ local function label(c: Ctx.Ctx, inset: number): (Instance?, Notch?)
 		notch
 end
 
-export type Seats = {
-	Hook: any, -- the Interaction hook (array part)
-	Selectable: (boolean | q.State<boolean>)?,
-	Row: Instance,
-	Label: Instance?,
-	Notch: Notch?, -- from `label` (Outlined with a label)
-	Leading: Instance?,
-	Trailing: Instance?,
-	ErrorMark: Instance?,
-}
 
-type StrokeLook = { Thickness: any, Color: any, Transparency: any }
 
 local function outlineStroke(look: StrokeLook): Instance
 	return UIStroke {
@@ -195,13 +206,13 @@ local function notchedOutline(c: Ctx.Ctx, notch: Notch, look: StrokeLook): (Inst
 	local floated = c.Floated
 	local topLeft = Vector2.new(0, 0)
 	-- OutlineEnd starts at `start` (field x): the cut's right end while floated, the cut's left end (no cut) otherwise
-	local endSize: q.State<UDim2> = floated:Compute(function(self, _prev, w)
+	local endSize: Quad.State<UDim2> = floated:Compute(function(self, _prev, w)
 		local lw: number = w:Get()
 		local start = if self:Get() and lw > 0 then FloatX + lw + CutPad else CutStart
 		return UDim2.new(1, Margin - start, 0, Margin + Band)
 	end, notch.Width)
 	-- born floated and not measured yet: no line through the label for a frame
-	local endVisible: q.State<boolean> = floated:Compute(function(self, _prev, m)
+	local endVisible: Quad.State<boolean> = floated:Compute(function(self, _prev, m)
 		return m:Get() or not self:Get()
 	end, notch.Measured)
 	local bottom = Frame {
@@ -250,7 +261,7 @@ local function container(c: Ctx.Ctx, seats: Seats): Frame
 	local disabled = c.Disabled
 	local height = c.Height
 	local filled = c.Filled
-	local thickness: q.State<number> = c.Focused:Compute(function(self)
+	local thickness: Quad.State<number> = c.Focused:Compute(function(self)
 		return if self:Get() then 2 else 1
 	end)
 	local fillColor = Style.disabledPick(disabled, R.SurfaceContainerHighest, R.OnSurface)
@@ -270,7 +281,7 @@ local function container(c: Ctx.Ctx, seats: Seats): Frame
 			Focused = q.Source(false),
 			Disabled = disabled,
 		})
-		local indicatorHeight: q.State<UDim2> = thickness:Compute(function(self)
+		local indicatorHeight: Quad.State<UDim2> = thickness:Compute(function(self)
 			return UDim2.new(1, 0, 0, self:Get())
 		end)
 		indicator = Frame {
@@ -338,3 +349,10 @@ local function container(c: Ctx.Ctx, seats: Seats): Frame
 end
 
 return { label = label, container = container }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

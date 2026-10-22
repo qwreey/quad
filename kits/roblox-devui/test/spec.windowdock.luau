@@ -2,13 +2,15 @@
 -- Window edge docking (docking stage 2): drag to an edge with a preview, the strip and its press rule, the strip as a
 -- wall for floating windows, the width handle, undocking, the flags, close / reopen, the top bar inset.
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local Devui = require("../src")
-local Compositor = require("../src/Window/Compositor")
+local DevuiM = require("../src")
+local Devui = DevuiM(q)
+local CompositorM = require("../src/Window/Compositor")
+local Compositor = CompositorM(q)
 
-type WindowLayout = Devui.WindowLayout
-type WindowState = Devui.WindowState
+type WindowLayout = DevuiM.WindowLayout
+type WindowState = DevuiM.WindowState
 
 local UIS = H.UserInputService
 local M1 = Enum.UserInputType.MouseButton1

@@ -1,8 +1,9 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local Devui = require("../src")
+local DevuiM = require("../src")
+local Devui = DevuiM(q)
 local Style = Devui.Style
 local Kids = Devui.Kids
 

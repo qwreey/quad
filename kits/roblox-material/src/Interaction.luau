@@ -62,43 +62,47 @@
 	pointer may leave the element); touch drags follow the touch that began on the element.
 ]]
 
-local q = require("./Quad")
-
+local Quad = require("./Quad")
 local Input = require("./Input")
+local UtilM = require("./Util")
 
-local Util = require("./Util")
-
-local _hookProto = Util.preHook(function() end)
-export type Hook = typeof(_hookProto)
-
+export type Hook = typeof(UtilM(nil :: any).preHook(function() end))
 export type Options = {
-	Disabled: (boolean | q.State<boolean>)?,
+	Disabled: (boolean | Quad.State<boolean>)?,
 	OnPressBegan: ((position: Vector2?) -> ())?,
 	OnPressEnded: ((cancelled: boolean) -> ())?,
 	OnHost: ((inst: GuiObject) -> ())?,
 }
-
 export type Interaction = {
-	read Hovered: q.State<boolean>,
-	read Pressed: q.State<boolean>,
-	read Focused: q.State<boolean>,
+	read Hovered: Quad.State<boolean>,
+	read Pressed: Quad.State<boolean>,
+	read Focused: Quad.State<boolean>,
 	read Hook: Hook,
 	read CancelPress: () -> (),
 }
-
 export type DragOptions = {
-	Disabled: (boolean | q.State<boolean>)?,
+	Disabled: (boolean | Quad.State<boolean>)?,
 	OnBegan: ((x: number, y: number) -> ())?,
 	OnMoved: ((x: number, y: number, dx: number, dy: number) -> ())?,
 	OnEnded: ((x: number, y: number, cancelled: boolean) -> ())?,
 	LockScroll: boolean?,
 }
-
 export type Drag = {
-	read Dragging: q.State<boolean>,
+	read Dragging: Quad.State<boolean>,
 	read Hook: Hook,
 	Cancel: (self: Drag) -> (),
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
+
+local _hookProto = Util.preHook(function() end)
+
+
+
+
 
 -- Is this input a "press" of the element (primary pointer button, a touch, or the gamepad confirm button)?
 local function isPress(input: InputObject): boolean
@@ -298,3 +302,10 @@ return {
 	new = new,
 	drag = drag,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

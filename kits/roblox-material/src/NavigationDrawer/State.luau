@@ -17,25 +17,29 @@
 	(NavigationDrawer/Drawer.luau).
 ]]
 
-local q = require("../Quad")
-local Anchored = require("../Sheet/Anchored")
-local Util = require("../Util")
+local Quad = require("../Quad")
+local AnchoredM = require("../Sheet/Anchored")
+local UtilM = require("../Util")
 
 export type DrawerValue = "Closed" | "Open"
-
 export type Options = {
 	read InitialValue: DrawerValue?,
 	read ConfirmStateChange: ((value: DrawerValue) -> boolean)?,
 }
-
 export type DrawerState = {
-	read CurrentValue: q.State<DrawerValue>,
-	read TargetValue: q.State<DrawerValue>,
-	read IsOpen: q.State<boolean>,
+	read CurrentValue: Quad.State<DrawerValue>,
+	read TargetValue: Quad.State<DrawerValue>,
+	read IsOpen: Quad.State<boolean>,
 	read Open: () -> (),
 	read Close: () -> (),
 	read SnapTo: (value: DrawerValue) -> (),
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Anchored = AnchoredM(q)
+local Util = UtilM(q)
 
 local function DrawerState(o: Options?): DrawerState
 	local opts: Options = o or {}
@@ -47,7 +51,7 @@ local function DrawerState(o: Options?): DrawerState
 	local rec = Anchored.new(initial, { Closed = true, Open = true }, if confirm then function(v: string): boolean
 		return confirm(v :: DrawerValue)
 	end else nil)
-	local isOpen: q.State<boolean> = rec.Current:Compute(function(self)
+	local isOpen: Quad.State<boolean> = rec.Current:Compute(function(self)
 		return self:Get() == "Open"
 	end)
 	local state: DrawerState = {
@@ -73,3 +77,10 @@ local function DrawerState(o: Options?): DrawerState
 end
 
 return { DrawerState = DrawerState }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

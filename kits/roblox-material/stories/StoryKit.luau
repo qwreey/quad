@@ -39,7 +39,8 @@
 ]]
 
 local q = require("./Quad")
-local Material = require("../src")
+local MaterialM = require("../src")
+local Material = MaterialM(q)
 local Input = Material.Input
 local Overlay = Material.Overlay
 
@@ -47,7 +48,7 @@ export type Controls = { [string]: any }
 export type Sources = { [string]: q.Source<any> }
 export type Context = {
 	Target: Instance,
-	Overlay: Material.OverlayType,
+	Overlay: MaterialM.OverlayType,
 }
 export type Spec = {
 	controls: Controls?,

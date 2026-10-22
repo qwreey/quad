@@ -1,6 +1,6 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local TextBox = q.Elem "TextBox"
 local TextButton = q.Elem "TextButton"

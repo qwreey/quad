@@ -16,23 +16,32 @@
 	docked toolbar — Bottom.luau). The action model shared with the toolbars: AppBarAction (Actions.luau).
 ]]
 
-local Top = require("@self/Top")
-local Bottom = require("@self/Bottom")
-local Scroll = require("@self/Scroll")
-local Actions = require("@self/Actions")
+local TopM = require("@self/Top")
+local BottomM = require("@self/Bottom")
+local ScrollM = require("@self/Scroll")
+local ActionsM = require("@self/Actions")
+local Quad = require("./Quad")
 
-export type TopAppBarProps = Top.Props
-export type TopAppBarAlignment = Top.Alignment
-export type BottomAppBarProps = Bottom.BottomProps
-export type FlexibleBottomAppBarProps = Bottom.FlexibleProps
-export type FlexibleArrangement = Bottom.Arrangement
-export type Fab = Bottom.Fab
-export type TopAppBarState = Scroll.TopAppBarState
-export type TopAppBarStateOptions = Scroll.StateOptions
-export type TopAppBarScrollBehavior = Scroll.TopAppBarScrollBehavior
-export type ScrollBehaviorOptions = Scroll.BehaviorOptions
-export type Action = Actions.Action
-export type Entry = Actions.Entry
+export type TopAppBarProps = TopM.Props
+export type TopAppBarAlignment = TopM.Alignment
+export type BottomAppBarProps = BottomM.BottomProps
+export type FlexibleBottomAppBarProps = BottomM.FlexibleProps
+export type FlexibleArrangement = BottomM.Arrangement
+export type Fab = BottomM.Fab
+export type TopAppBarState = ScrollM.TopAppBarState
+export type TopAppBarStateOptions = ScrollM.StateOptions
+export type TopAppBarScrollBehavior = ScrollM.TopAppBarScrollBehavior
+export type ScrollBehaviorOptions = ScrollM.BehaviorOptions
+export type Action = ActionsM.Action
+export type Entry = ActionsM.Entry
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Top = TopM(q)
+local Bottom = BottomM(q)
+local Scroll = ScrollM(q)
+local Actions = ActionsM(q)
 
 return {
 	TopAppBar = Top.TopAppBar,
@@ -46,3 +55,10 @@ return {
 	TopAppBarState = Scroll.TopAppBarState,
 	TopAppBarDefaults = Scroll.TopAppBarDefaults,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

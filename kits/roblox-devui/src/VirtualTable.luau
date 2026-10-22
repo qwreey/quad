@@ -31,24 +31,13 @@
 ]]
 
 local Quad = require("./Quad")
-local Style = require("./Style")
-local Util = require("./Util")
-local VirtualRowsModule = require("./VirtualRows")
-
-local q = Quad
-local Frame = q.Elem "Frame"
-local TextButton = q.Elem "TextButton"
-local TextLabel = q.Elem "TextLabel"
-local UIFlexItem = q.Elem "UIFlexItem"
-local UIListLayout = q.Elem "UIListLayout"
-local UIPadding = q.Elem "UIPadding"
-local FrameModifier = q.Modifier "Frame"
-local rootName = FrameModifier():Name("VirtualTable")
+local StyleM = require("./Style")
+local UtilM = require("./Util")
+local VirtualRowsModuleM = require("./VirtualRows")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type VirtualColumn<T> = {
 	read Title: string,
 	read Width: number?,
@@ -56,7 +45,6 @@ export type VirtualColumn<T> = {
 	read Align: Enum.TextXAlignment?,
 	read Color: ((row: T) -> Color3?)?,
 }
-
 export type VirtualTableProps<T> = {
 	read Columns: { VirtualColumn<T> },
 	read Rows: { T } | State<{ T }>,
@@ -71,6 +59,25 @@ export type VirtualTableProps<T> = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Style = StyleM(q)
+local Util = UtilM(q)
+local VirtualRowsModule = VirtualRowsModuleM(q)
+
+local Frame = q.Elem "Frame"
+local TextButton = q.Elem "TextButton"
+local TextLabel = q.Elem "TextLabel"
+local UIFlexItem = q.Elem "UIFlexItem"
+local UIListLayout = q.Elem "UIListLayout"
+local UIPadding = q.Elem "UIPadding"
+local FrameModifier = q.Modifier "Frame"
+local rootName = FrameModifier():Name("VirtualTable")
+
+
+
 
 -- each column's Position / Size inside a row (header COLUMNS)
 local function placeColumns(columns: { VirtualColumn<any> }): { { Position: UDim2, Size: UDim2 } }
@@ -280,3 +287,10 @@ local function VirtualTable<T>(props: VirtualTableProps<T>): Frame
 end
 
 return VirtualTable
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

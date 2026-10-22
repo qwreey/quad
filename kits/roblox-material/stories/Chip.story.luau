@@ -1,6 +1,7 @@
 --!strict
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local TextButtonModifier = q.Modifier "TextButton"
 local StoryParts = require("./StoryParts")

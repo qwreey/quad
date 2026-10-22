@@ -34,14 +34,15 @@
 
 	Why it lives in `<kit>/gallery`, outside `src`: the gallery is a consumer of the kit, not part of it. Kept in `src` it
 	would be published with the kit and sit on every consumer's install while no normal usage path loads it. Out here it
-	uses the kit the way a game does — ONE root export table (`require("./src")`, the `Material.*` values and re-exported
+	uses the kit the way a game does — ONE root export table (`require("./src")(q)`, the `Material.*` values and re-exported
 	types) plus its own setup module for quad (`Quad.luau`) — so it also checks that the root table is enough to build a
 	real screen. The Studio entry `MaterialGallery.client.luau` sits next to it (consumer-kits.project.json maps it into
 	StarterPlayerScripts and keeps it out of the ReplicatedStorage copy).
 ]]
 
 local q = require("@self/Quad")
-local Material = require("./src")
+local MaterialM = require("./src")
+local Material = MaterialM(q)
 local Common = require("@self/Common")
 local Buttons = require("@self/Buttons")
 local Selection = require("@self/Selection")
@@ -58,8 +59,8 @@ local ScrollingFrame = q.Elem "ScrollingFrame"
 local FrameModifier = q.Modifier "Frame"
 
 export type Props = {
-	read Theme: Material.Theme?,
-	read Overlay: Material.OverlayType?,
+	read Theme: MaterialM.Theme?,
+	read Overlay: MaterialM.OverlayType?,
 	read Selected: q.Source<string>?,
 	read Icon: string?,
 	read Modifier: q.ModifierInto<Frame>?,
@@ -67,7 +68,7 @@ export type Props = {
 
 local PLACEHOLDER_ICON = "rbxassetid://6031094678"
 
-local TABS: { Material.Tab<string> } = {
+local TABS: { MaterialM.Tab<string> } = {
 	{ Key = "Buttons", Label = "Buttons" },
 	{ Key = "Selection", Label = "Selection" },
 	{ Key = "Text", Label = "Text" },
@@ -109,7 +110,7 @@ function Gallery.GalleryPanel(props: Props?): Frame
 	local bar = Material.Snackbar.new({ Overlay = overlay, Theme = theme })
 	local ctx: Common.Ctx = {
 		Theme = theme,
-		Overlay = overlay :: Material.OverlayType,
+		Overlay = overlay :: MaterialM.OverlayType,
 		Snackbar = bar,
 		Memo = Common.newMemo(),
 		Icon = p.Icon or PLACEHOLDER_ICON,

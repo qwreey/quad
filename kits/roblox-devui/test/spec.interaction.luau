@@ -1,10 +1,11 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local TextButton = q.Elem "TextButton"
-local Interaction = require("../src/Interaction")
+local InteractionM = require("../src/Interaction")
+local Interaction = InteractionM(q)
 
 local UIS = H.UserInputService
 local function conns(): number

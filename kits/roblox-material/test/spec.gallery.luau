@@ -1,10 +1,11 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local Gallery = require("../gallery")
-local Theme = require("../src/Theme")
+local ThemeM = require("../src/Theme")
+local Theme = ThemeM(q)
 local Tokens = require("../src/Tokens")
 
 local UIS = H.UserInputService

@@ -31,25 +31,34 @@
 	meant to sit BESIDE it leaves `Width` (detached: `Width + 16`, MDC's coplanar margin — SideSheet/Surface.luau) itself.
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local StateModule = require("../Sheet/State")
-local Anchored = require("../Sheet/Anchored")
-local Surface = require("./Surface")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local StateModuleM = require("../Sheet/State")
+local AnchoredM = require("../Sheet/Anchored")
+local SurfaceM = require("./Surface")
 
 export type Props = {
-	read SheetState: StateModule.SheetState?,
-	read SheetEdge: Surface.Edge?,
+	read SheetState: StateModuleM.SheetState?,
+	read SheetEdge: SurfaceM.Edge?,
 	read Detached: boolean?,
 	read Width: number?,
 	read Draggable: boolean?,
-	read Headline: (string | q.State<string>)?,
-	read Children: q.Slot<Instance>?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read Headline: (string | Quad.State<string>)?,
+	read Children: Quad.Slot<Instance>?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local StateModule = StateModuleM(q)
+local Anchored = AnchoredM(q)
+local Surface = SurfaceM(q)
 
 local WIDTH = 256 -- m3_comp_sheet_side_docked_container_width
 
@@ -82,3 +91,10 @@ local function SideSheet(props: Props?): Frame
 end
 
 return SideSheet
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

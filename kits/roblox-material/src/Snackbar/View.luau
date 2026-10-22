@@ -24,14 +24,42 @@
 	M3 deviations: no shadow (a UIShadow inside the CanvasGroup would be clipped).
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Text = require("../Text")
-local Interactive = require("../Interactive")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local TextM = require("../Text")
+local InteractiveM = require("../Interactive")
 local Icons = require("../Icons")
-local GlyphButton = require("../GlyphButton")
+local GlyphButtonM = require("../GlyphButton")
+
+export type Action = { read Label: string, read OnClick: () -> () }
+export type Position = "Bottom" | "Top"
+export type Options = {
+	Text: string,
+	Action: Action?,
+	Close: boolean?,
+	Width: number?,
+	Theme: ThemeM.Theme,
+	Position: Position,
+	Offset: number,
+	Closing: Quad.State<boolean>,
+	OnHover: (over: boolean) -> (),
+	OnFocus: (delta: number) -> (),
+	OnAction: () -> (),
+	OnClose: () -> (),
+	OnDestroyed: () -> (),
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Text = TextM(q)
+local Interactive = InteractiveM(q)
+local GlyphButton = GlyphButtonM(q)
+
 local CanvasGroup = q.Elem "CanvasGroup"
 local Frame = q.Elem "Frame"
 local TextButton = q.Elem "TextButton"
@@ -40,25 +68,8 @@ local UIFlexItem = q.Elem "UIFlexItem"
 local UIListLayout = q.Elem "UIListLayout"
 local UIPadding = q.Elem "UIPadding"
 
-export type Action = { read Label: string, read OnClick: () -> () }
 
-export type Position = "Bottom" | "Top"
 
-export type Options = {
-	Text: string,
-	Action: Action?,
-	Close: boolean?,
-	Width: number?,
-	Theme: Theme.Theme,
-	Position: Position,
-	Offset: number,
-	Closing: q.State<boolean>,
-	OnHover: (over: boolean) -> (),
-	OnFocus: (delta: number) -> (),
-	OnAction: () -> (),
-	OnClose: () -> (),
-	OnDestroyed: () -> (),
-}
 
 local bodyStyle = Text.Label("BodyMedium")
 local actionStyle = Text.Label("LabelLarge")
@@ -162,13 +173,13 @@ local function build(o: Options): GuiObject
 	local edge = o.Offset
 	local atTop = o.Position == "Top"
 	local entered = q.Source(false)
-	local shown: q.State<boolean> = entered:Compute(function(self, _prev, closing)
+	local shown: Quad.State<boolean> = entered:Compute(function(self, _prev, closing)
 		return self:Get() and not closing:Get()
 	end, o.Closing)
-	local fadeTarget: q.State<number> = shown:Compute(function(self)
+	local fadeTarget: Quad.State<number> = shown:Compute(function(self)
 		return if self:Get() then 0 else 1
 	end)
-	local yTarget: q.State<UDim2> = shown:Compute(function(self)
+	local yTarget: Quad.State<UDim2> = shown:Compute(function(self)
 		-- away from the screen while hidden: below its place at the bottom, above it at the top
 		local away = if self:Get() then 0 else SlideDistance
 		return if atTop then UDim2.new(0.5, 0, 0, edge - away) else UDim2.new(0.5, 0, 1, -edge + away)
@@ -236,3 +247,10 @@ local function build(o: Options): GuiObject
 end
 
 return { build = build }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

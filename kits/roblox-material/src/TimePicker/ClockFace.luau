@@ -43,31 +43,46 @@
 	change of mode only fades them).
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Text = require("../Text")
-local Util = require("../Util")
-local Interaction = require("../Interaction")
-local Interactive = require("../Interactive")
-local KeyNav = require("../KeyNav")
-local Ripple = require("../Ripple")
+local ThemeM = require("../Theme")
+local TextM = require("../Text")
+local UtilM = require("../Util")
+local InteractionM = require("../Interaction")
+local InteractiveM = require("../Interactive")
+local KeyNavM = require("../KeyNav")
+local RippleM = require("../Ripple")
 local Clock = require("./Clock")
-local Model = require("./Model")
+local ModelM = require("./Model")
+
+type State<T> = Quad.State<T>
+type Time = Clock.Time
+type Selection = Clock.Selection
+export type Options = {
+	Theme: ThemeM.Theme,
+	Model: ModelM.Model,
+	Position: UDim2?,
+}
+type Hand = { Rot: number, Len: number, Animate: boolean }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Text = TextM(q)
+local Util = UtilM(q)
+local Interaction = InteractionM(q)
+local Interactive = InteractiveM(q)
+local KeyNav = KeyNavM(q)
+local Ripple = RippleM(q)
+local Model = ModelM(q)
+
 local CanvasGroup = q.Elem "CanvasGroup"
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
 local UIStroke = q.Elem "UIStroke"
 
-type State<T> = q.State<T>
-type Time = Clock.Time
-type Selection = Clock.Selection
 
-export type Options = {
-	Theme: Theme.Theme,
-	Model: Model.Model,
-	Position: UDim2?,
-}
 
 local SIZE = 256 -- ClockDialContainerSize
 local CENTER = SIZE / 2
@@ -83,14 +98,13 @@ local AUTO_SWITCH_DELAY = 0.1 -- onTap: delay(100) before the hour -> minute swi
 local labelStyle = Text.Label("BodyLarge")
 local motion = Tokens.Motion.options("Short4", "Standard")
 
-type Hand = { Rot: number, Len: number, Animate: boolean }
 
-local function tween<T>(value: T, animate: boolean): q.Tween<T>
+local function tween<T>(value: T, animate: boolean): Quad.Tween<T>
 	return q.Tween({ Value = value, Time = if animate then motion.Time else 0, Style = motion.Style, Direction = motion.Direction })
 end
 
 -- one ring of numbers: 48 x 48 cells centered on the circle of `radius`
-local function ring(values: { number }, radius: number, color: Color3 | Theme.Animated, transparency: Theme.Animated): { Instance }
+local function ring(values: { number }, radius: number, color: Color3 | ThemeM.Animated, transparency: ThemeM.Animated): { Instance }
 	local out: { Instance } = {}
 	for i, v in values do
 		local x, y = Clock.labelOffset(i - 1, #values, radius, SIZE, CELL)
@@ -112,7 +126,7 @@ local function ring(values: { number }, radius: number, color: Color3 | Theme.An
 	return out
 end
 
-local function face(name: string, kind: Selection, is24: boolean, color: Color3 | Theme.Animated, transparency: Theme.Animated): Frame
+local function face(name: string, kind: Selection, is24: boolean, color: Color3 | ThemeM.Animated, transparency: ThemeM.Animated): Frame
 	local outer, inner = Clock.faceValues(kind, is24)
 	local cells = ring(outer, OUTER_R, color, transparency)
 	if inner ~= nil then
@@ -175,27 +189,27 @@ local function new(o: Options): Frame
 	local fade = q.Animate(motion)
 	local hourFade, minuteFade = hourT:Apply(fade), minuteT:Apply(fade)
 
-	local handRotation: State<q.Tween<number>> = hand:Compute(function(self)
+	local handRotation: State<Quad.Tween<number>> = hand:Compute(function(self)
 		local h = self:Get()
 		return tween(h.Rot, h.Animate)
 	end)
-	local mirrorRotation: State<q.Tween<number>> = hand:Compute(function(self)
+	local mirrorRotation: State<Quad.Tween<number>> = hand:Compute(function(self)
 		local h = self:Get()
 		return tween(-h.Rot, h.Animate)
 	end)
-	local handlePosition: State<q.Tween<UDim2>> = hand:Compute(function(self)
+	local handlePosition: State<Quad.Tween<UDim2>> = hand:Compute(function(self)
 		local h = self:Get()
 		return tween(UDim2.fromOffset(CENTER - HANDLE / 2, CENTER - h.Len - HANDLE / 2), h.Animate)
 	end)
-	local mirrorPosition: State<q.Tween<UDim2>> = hand:Compute(function(self)
+	local mirrorPosition: State<Quad.Tween<UDim2>> = hand:Compute(function(self)
 		local h = self:Get()
 		return tween(UDim2.fromOffset(HANDLE / 2 - CENTER, h.Len + HANDLE / 2 - CENTER), h.Animate)
 	end)
-	local linePosition: State<q.Tween<UDim2>> = hand:Compute(function(self)
+	local linePosition: State<Quad.Tween<UDim2>> = hand:Compute(function(self)
 		local h = self:Get()
 		return tween(UDim2.fromOffset(CENTER - TRACK / 2, CENTER - (h.Len - HANDLE / 2)), h.Animate)
 	end)
-	local lineSize: State<q.Tween<UDim2>> = hand:Compute(function(self)
+	local lineSize: State<Quad.Tween<UDim2>> = hand:Compute(function(self)
 		local h = self:Get()
 		return tween(UDim2.fromOffset(TRACK, h.Len - HANDLE / 2), h.Animate)
 	end)
@@ -388,3 +402,10 @@ local function new(o: Options): Frame
 end
 
 return { new = new, Size = SIZE }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

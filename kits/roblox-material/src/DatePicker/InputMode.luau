@@ -38,36 +38,46 @@ calendar body's height so the modal card never resizes.
 	mark, the supporting TextLabel + UIPadding — kept for `ErrorText`); asserted in spec.datepicker.
 ]]
 
-local q = require("../Quad")
-local Util = require("../Util")
-local Theme = require("../Theme")
-local TextField = require("../TextField")
+local Quad = require("../Quad")
+local UtilM = require("../Util")
+local ThemeM = require("../Theme")
+local TextFieldM = require("../TextField")
 local Calendar = require("./Calendar")
-local Strings = require("./Strings")
-local Frame = q.Elem "Frame"
-local FrameModifier = q.Modifier "Frame"
+local StringsM = require("./Strings")
 
 type Date = Calendar.Date
-type State<T> = q.State<T>
-
+type State<T> = Quad.State<T>
 export type Options = {
-	Draft: q.Source<Date?>,
-	Error: q.Source<string?>,
+	Draft: Quad.Source<Date?>,
+	Error: Quad.Source<string?>,
 	Locale: string,
 	Min: Date?,
 	Max: Date?,
 	IsDisabled: ((date: Date) -> boolean)?,
-	Theme: Theme.Theme?,
+	Theme: ThemeM.Theme?,
 	Width: number,
 	Height: number,
 	Visible: (boolean | State<boolean>)?,
 	Position: UDim2?,
 }
-
 export type InputMode = {
 	read Frame: Frame,
 	Sync: () -> (),
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
+local Theme = ThemeM(q)
+local TextField = TextFieldM(q)
+local Strings = StringsM(q)
+
+local Frame = q.Elem "Frame"
+local FrameModifier = q.Modifier "Frame"
+
+
+
 
 local function trim(s: string): string
 	return (s:gsub("^%s+", ""):gsub("%s+$", ""))
@@ -144,3 +154,10 @@ local function new(o: Options): InputMode
 end
 
 return { new = new }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

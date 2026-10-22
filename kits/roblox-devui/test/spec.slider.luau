@@ -1,9 +1,11 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local Input = require("../src/Inputs")
-local Style = require("../src/Style")
+local InputM = require("../src/Inputs")
+local Input = InputM(q)
+local StyleM = require("../src/Style")
+local Style = StyleM(q)
 
 local UIS = H.UserInputService
 local function conns(): number

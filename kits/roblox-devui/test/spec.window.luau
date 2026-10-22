@@ -1,9 +1,11 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local Devui = require("../src")
-local Compositor = require("../src/Window/Compositor")
+local DevuiM = require("../src")
+local Devui = DevuiM(q)
+local CompositorM = require("../src/Window/Compositor")
+local Compositor = CompositorM(q)
 local Style = Devui.Style
 local Kids = Devui.Kids
 
@@ -336,7 +338,7 @@ H.section("press-to-front: hidden windows and popups are not hit; one listener p
 
 	-- a press on an open popup that takes input (or on its click-outside catcher) does not change focus; a popup that
 	-- takes no input (a tooltip) does not shield the window under it (no PlayerGui here: the PopupHits fallback)
-	local OverlayModule = require("../src/Overlay")
+	local OverlayModule = require("../src/Overlay")(q)
 	OverlayModule.warnUnmounted = false
 	local overlay = OverlayModule.new()
 	H.setAbs(overlay.Layer, 0, 0, 1000, 1000)
@@ -539,7 +541,7 @@ end)
 
 H.section("z-order is a rank: 2000 focus switches never reach the overlay layer; a destroyed window leaves its rank", function()
 	local manager = Devui.WindowManager.new()
-	local layerZ = require("../src/Overlay").new().Layer.ZIndex
+	local layerZ = require("../src/Overlay")(q).new().Layer.ZIndex
 	local wins: { any } = {}
 	for i = 1, 3 do
 		wins[i] = Devui.Window({ Title = `w{i}`, Manager = manager })

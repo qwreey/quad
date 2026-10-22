@@ -1,7 +1,8 @@
 --!strict
 -- Text / TextWrapped / TextColored / TextDisabled / LabelText — every text and colour is a control Source.
-local Devui = require("../src")
-local q = require("../src/Quad")
+local DevuiM = require("../src")
+local q = require("./Quad")
+local Devui = DevuiM(q)
 local StoryKit = require("./StoryKit")
 local Kids = Devui.Kids
 

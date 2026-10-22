@@ -43,17 +43,22 @@
 	    also close the dialog). Losing selection or being destroyed disengages as well.
 ]]
 
-local q = require("./Quad")
-local Util = require("./Util")
-local Overlay = require("./Overlay")
-
+local Quad = require("./Quad")
+local UtilM = require("./Util")
+local OverlayM = require("./Overlay")
 local Input = require("./Input")
 
 export type Options = {
 	Pin: ("Horizontal" | "Vertical" | "All" | "Engage" | "None")?,
 	HonorProcessed: boolean?,
-	Engaged: q.Source<boolean>?,
+	Engaged: Quad.Source<boolean>?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
+local Overlay = OverlayM(q)
 
 local function hook(onKey: (input: InputObject) -> (), onEnd: (() -> ())?, opts: Options?)
 	local o: Options = opts or {}
@@ -171,3 +176,10 @@ end
 return {
 	hook = hook,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

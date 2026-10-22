@@ -1,8 +1,9 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local RadioButton = require("../src/RadioButton")
+local RadioButtonM = require("../src/RadioButton")
+local RadioButton = RadioButtonM(q)
 
 local function dot(r: any): any
 	return H.find(r, "Dot")

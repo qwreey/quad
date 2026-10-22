@@ -1,8 +1,9 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local Style = require("../src/Style")
+local StyleM = require("../src/Style")
+local Style = StyleM(q)
 
 H.section("default tokens (dark) and live scheme switch", function()
 	local s = Style.new()

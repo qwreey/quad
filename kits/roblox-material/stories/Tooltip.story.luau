@@ -1,8 +1,9 @@
 --!strict
 -- Tooltip: `Tooltip.hook` on a button (Text follows the control while the tooltip is up), a disabled-able hook, and the
 -- bare `Tooltip.Plain` visual. The hook is one-shot per target, so a changed Delay / Gap rebuilds the target.
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local Frame = q.Elem "Frame"
 local UIListLayout = q.Elem "UIListLayout"

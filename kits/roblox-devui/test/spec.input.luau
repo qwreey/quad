@@ -1,9 +1,10 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
-local Interaction = require("../src/Interaction")
+local InteractionM = require("../src/Interaction")
+local Interaction = InteractionM(q)
 local Input = require("../src/Input")
 
 local UIS: any = H.UserInputService

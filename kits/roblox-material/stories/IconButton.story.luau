@@ -1,6 +1,7 @@
 --!strict
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local StoryParts = require("./StoryParts")
 local ICON = StoryParts.ICON
@@ -13,7 +14,7 @@ local page = StoryParts.page
 local themed = StoryParts.themed
 
 -- IconButton (toggle via `Selected`) and the FAB are in the same family; FAB has its own story.
-type Look = { Variant: Material.IconButtonVariant, Touch: boolean }
+type Look = { Variant: MaterialM.IconButtonVariant, Touch: boolean }
 
 return StoryKit.story({
 	controls = {

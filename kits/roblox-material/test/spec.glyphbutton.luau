@@ -1,17 +1,19 @@
 --!strict
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Tokens = require("../src/Tokens")
-local Util = require("../src/Util")
-local GlyphButton = require("../src/GlyphButton")
+local UtilM = require("../src/Util")
+local Util = UtilM(q)
+local GlyphButtonM = require("../src/GlyphButton")
+local GlyphButton = GlyphButtonM(q)
 local Bounded = require("./support/bounded")
 
 local L = Tokens.Color.Light
 
 -- the built host seen through its concrete class (the mock is class-flat; `GuiButton` has no Text* keys)
-local function make(o: GlyphButton.Options): any
+local function make(o: GlyphButtonM.Options): any
 	return GlyphButton.new(o)
 end
 
@@ -122,7 +124,7 @@ end)
 H.section("ripple under ancestor UIScales: local-unit Offsets that cover the WHOLE host (the modal's mode toggle)", function()
 	local Frame = q.Elem "Frame"
 	local UIScale = q.Elem "UIScale"
-	local Ripple = require("../src/Ripple")
+	local Ripple = require("../src/Ripple")(q)
 	for _, scales in { { 0.8 }, { 0.92, 0.85 }, { 1.25 } } do
 		local b = make({ Name = "ModeToggle", Glyph = "\u{270E}", Position = UDim2.fromOffset(296, 56), OnClick = function() end })
 		local root: any = b

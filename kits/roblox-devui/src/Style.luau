@@ -26,15 +26,13 @@
 ]]
 
 local Quad = require("./Quad")
-local Util = require("./Util")
-local q = Quad
+local UtilM = require("./Util")
+
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-
 export type SchemeName = "Dark" | "Light"
 export type DensityName = "Default" | "Clear"
 export type MetricValue = UDim | Vector2 | number | Font | Enum.LeftRight
-
 export type ColorTokens = {
 	read Text: State<Color3>,
 	read TextDisabled: State<Color3>,
@@ -81,7 +79,6 @@ export type ColorTokens = {
 	read ResizeGripHovered: State<Color3>,
 	read ResizeGripActive: State<Color3>,
 }
-
 export type TransparencyTokens = {
 	read Text: State<number>,
 	read TextDisabled: State<number>,
@@ -128,7 +125,6 @@ export type TransparencyTokens = {
 	read ResizeGripHovered: State<number>,
 	read ResizeGripActive: State<number>,
 }
-
 export type MetricTokens = {
 	read ItemWidth: State<UDim>,
 	read ContentWidth: State<UDim>,
@@ -158,7 +154,6 @@ export type MetricTokens = {
 	read SeparatorTextBorderSize: State<number>,
 	read ImageBorderSize: State<number>,
 }
-
 export type Icons = {
 	RightTriangle: string,
 	DownTriangle: string,
@@ -167,9 +162,7 @@ export type Icons = {
 	CheckMark: string,
 	BlankSquare: string,
 }
-
 export type Interactive = { Color: State<Color3>, Transparency: State<number> }
-
 export type StyleOverrides = {
 	Scheme: SchemeName?,
 	Density: DensityName?,
@@ -180,7 +173,6 @@ export type StyleOverrides = {
 	Metrics: { [string]: MetricValue }?,
 	Icons: { [string]: string }?,
 }
-
 export type Style = {
 	Scheme: Source<SchemeName>,
 	Density: Source<DensityName>,
@@ -196,6 +188,11 @@ export type Style = {
 	MetricOf: (self: Style, token: string) -> State<MetricValue>,
 	HasToken: (self: Style, token: string) -> boolean,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
 
 -- ── data ───────────────────────────────────────────────────────────────────
 
@@ -655,3 +652,10 @@ end
 Style.default = Style.new()
 
 return Style
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

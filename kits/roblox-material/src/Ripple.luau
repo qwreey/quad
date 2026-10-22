@@ -106,10 +106,35 @@
 	(module-level Vector2, default (0, 0)) — not measurable without a device.
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
+local ThemeM = require("./Theme")
 local FrameDriver = require("./FrameDriver")
+local UtilM = require("./Util")
+
+export type ColorInput = Color3 | Quad.State<Color3>
+export type CornerInput = UDim | Quad.State<UDim> | ThemeM.Animated
+export type Options = {
+	Color: ColorInput,
+	Opacity: number?,
+	Corner: CornerInput?,
+	Max: number?,
+}
+export type Ripple = {
+	read Hook: typeof(UtilM(nil :: any).preHook(function() end)),
+	read Slot: Quad.Slot<Instance>,
+	Press: (self: Ripple, position: Vector2?) -> (),
+	Release: (self: Ripple) -> (),
+	Count: (self: Ripple) -> number,
+}
+type Live = { group: Instance, held: boolean, fade: () -> (), timer: thread?, stop: (() -> ())? }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+
 local CanvasGroup = q.Elem "CanvasGroup"
 local ImageLabel = q.Elem "ImageLabel"
 
@@ -119,29 +144,12 @@ local EXPAND_TIME = Motion.Duration.Long1
 local DISC_IMAGE = "rbxassetid://89858938964426"
 local DISC_SIZE = 1024
 
-export type ColorInput = Color3 | q.State<Color3>
-export type CornerInput = UDim | q.State<UDim> | Theme.Animated
 
-export type Options = {
-	Color: ColorInput,
-	Opacity: number?,
-	Corner: CornerInput?,
-	Max: number?,
-}
 
-local Util = require("./Util")
 
 local _hookProto = Util.preHook(function() end)
 
-export type Ripple = {
-	read Hook: typeof(_hookProto),
-	read Slot: q.Slot<Instance>,
-	Press: (self: Ripple, position: Vector2?) -> (),
-	Release: (self: Ripple) -> (),
-	Count: (self: Ripple) -> number,
-}
 
-type Live = { group: Instance, held: boolean, fade: () -> (), timer: thread?, stop: (() -> ())? }
 
 local Module = {
 	-- Subtracted from press positions before they are compared with AbsolutePosition (see header).
@@ -378,3 +386,10 @@ return {
 	Config = Module,
 	localScale = localScale,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

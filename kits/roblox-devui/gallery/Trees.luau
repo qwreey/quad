@@ -5,9 +5,10 @@
 	across a collapse.
 ]]
 
-local Devui = require("../src")
+local DevuiM = require("../src")
 local Context = require("./Context")
 local q = require("./Quad")
+local Devui = DevuiM(q)
 
 type Context = Context.Context
 

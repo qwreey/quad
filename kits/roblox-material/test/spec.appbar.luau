@@ -3,14 +3,17 @@
 -- the bar's color, toggles, the overflow menu past MaxItemCount), the scroll behaviors driven by a ScrollingFrame's
 -- CanvasPosition (pinned color, enterAlways, exitUntilCollapsed, settle), BottomAppBar and FlexibleBottomAppBar.
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local ScrollingFrame = q.Elem "ScrollingFrame"
 local Tokens = require("../src/Tokens")
-local Overlay = require("../src/Overlay")
-local AppBar = require("../src/AppBar")
-local Top = require("../src/AppBar/Top")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
+local AppBarM = require("../src/AppBar")
+local AppBar = AppBarM(q)
+local TopM = require("../src/AppBar/Top")
+local Top = TopM(q)
 local Bounded = require("./support/bounded")
 local Input = require("../src/Input")
 

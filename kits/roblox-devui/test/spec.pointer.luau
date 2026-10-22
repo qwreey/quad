@@ -3,15 +3,19 @@
 -- MouseEnter to covered elements too (Studio 2026-10-20), so these specs fire MouseEnter on a covered row and expect
 -- Hovered to stay false. `H.playerGui()` stands in for PlayerGui:GetGuiObjectsAtPosition.
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local TextButton = q.Elem "TextButton"
 local TextLabel = q.Elem "TextLabel"
-local Devui = require("../src")
-local Interaction = require("../src/Interaction")
-local Overlay = require("../src/Overlay")
-local Tooltip = require("../src/Tooltip")
+local DevuiM = require("../src")
+local Devui = DevuiM(q)
+local InteractionM = require("../src/Interaction")
+local Interaction = InteractionM(q)
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
+local TooltipM = require("../src/Tooltip")
+local Tooltip = TooltipM(q)
 local Input = require("../src/Input")
 
 local UIS = H.UserInputService
@@ -26,7 +30,7 @@ local function moveConns(): number
 	return #(UIS.InputChanged :: any).connections
 end
 
-type Win = { Root: Frame, Row: TextButton, Hover: Interaction.HoverHandle, Slot: any }
+type Win = { Root: Frame, Row: TextButton, Hover: InteractionM.HoverHandle, Slot: any }
 
 -- a window-shaped fixture: root > ClickSink (ZIndex 0, full cover) + Row (a hover-hooked button)
 local function fixture()

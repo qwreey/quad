@@ -62,3 +62,7 @@ CommandPalette(위쪽에 놓이고 입력 포커스 — `PopupPanel` + `AnchorRe
 
 quad 레포에서 두 킷이 `quad-roblox-devui/`·`quad-roblox-material/`에서 **`kits/roblox-devui/`·`kits/roblox-material/`**로 옮겨졌다(공식 킷 — `research/kit-packaging-plan.md`). vendor를 다시 가져올 때 원천 경로를 바꿀 것. 킷 안 상대 `require`가 한 단계 더 올라가므로(`../../../quad-roblox/…`) devplorer 쪽 DataModel 배치도 킷 폴더 위에 폴더 하나(`kits`)를 두어야 한다 — quad 레포의 `consumer-kits.project.json`이 그 모양(`ReplicatedStorage/kits/roblox-devui/src`). 다음 단계로 킷이 `Kit(q)` 팩토리가 되면(킷이 quad를 직접 찾지 않고 게임이 넘긴 q를 받음, quad 3.5.0의 `q:GetOrCreate`·`q:AssertProvider` 위) 이 상대 경로 의존 자체가 없어진다 — 그때 다시 적는다.
 
+## [2026-10-22] 킷이 `Kit(q)` 팩토리가 됐다 — devplorer가 바꿀 것
+
+vendor를 다시 가져오면 devui는 **게임의 q를 받는 팩토리**다: `local Devui = require(<devui>/src)(q)`(quad 3.5.0 이상 — `q:AssertProvider("quad-roblox", "3.5^.0^")`로 확인). 바꿀 자리 셋: (1) `require(<devui>/src/Quad)`를 q로 쓰던 곳은 devplorer 자신의 설정 모듈(`Quad:UseProvider(QuadRoblox)`)이 만든 q로 — 킷의 `src/Quad.luau`는 이제 인스턴스가 없는 타입 모듈이다; (2) 안쪽 모듈을 직접 require하던 곳(`require(<devui>/src/Overlay)` 등)은 `(q)`를 붙인다 — 같은 q면 루트의 것과 같은 표다; (3) devui 타입(`Devui.Style` 등)은 `require(<devui>/src)`의 **호출 전** 결과에서(`local DevuiM = require(…)` → `DevuiM.Style`). 위 절의 상대 경로(`../../../quad-roblox/…`) 의존은 이제 타입 둘(`quad-roblox/src`·`quad_types`)뿐이다.
+

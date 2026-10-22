@@ -20,23 +20,13 @@
 
 local Input = require("./Input")
 local Quad = require("./Quad")
-local q = Quad
-local Frame = q.Elem "Frame"
-local ImageLabel = q.Elem "ImageLabel"
-local TextButton = q.Elem "TextButton"
-local TextLabel = q.Elem "TextLabel"
-local UIFlexItem = q.Elem "UIFlexItem"
-local UIListLayout = q.Elem "UIListLayout"
-local UIPadding = q.Elem "UIPadding"
-local UIStroke = q.Elem "UIStroke"
-local Interaction = require("./Interaction")
-local Style = require("./Style")
-local Util = require("./Util")
+local InteractionM = require("./Interaction")
+local StyleM = require("./Style")
+local UtilM = require("./Util")
 local Visibility = require("./Visibility")
 
 type State<T> = Quad.State<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type RowSpec = {
 	Style: Style,
 	Name: string?,
@@ -61,6 +51,24 @@ export type RowSpec = {
 	-- hook values appended at the end of the row's array part (a menu item's tooltip — the `Hooks` prop)
 	Hooks: { any }?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Interaction = InteractionM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+
+local Frame = q.Elem "Frame"
+local ImageLabel = q.Elem "ImageLabel"
+local TextButton = q.Elem "TextButton"
+local TextLabel = q.Elem "TextLabel"
+local UIFlexItem = q.Elem "UIFlexItem"
+local UIListLayout = q.Elem "UIListLayout"
+local UIPadding = q.Elem "UIPadding"
+local UIStroke = q.Elem "UIStroke"
+
+
 
 local PopupParts = {}
 
@@ -275,3 +283,10 @@ function PopupParts.row(spec: RowSpec): TextButton
 end
 
 return PopupParts
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

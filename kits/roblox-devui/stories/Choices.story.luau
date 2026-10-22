@@ -1,7 +1,8 @@
 --!strict
 -- Checkbox / RadioButton / Selectable / SelectableOption — all write back to Sources shown live underneath.
-local Devui = require("../src")
-local q = require("../src/Quad")
+local DevuiM = require("../src")
+local q = require("./Quad")
+local Devui = DevuiM(q)
 local StoryKit = require("./StoryKit")
 local Shared = require("./Shared")
 local Kids = Devui.Kids

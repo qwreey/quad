@@ -1,8 +1,9 @@
 --!strict
 -- Layout: SameLine (Spacing), Group, Indent (Width), Separator, SeparatorText. Spacing / Width are plain construction
 -- values, so those rows are rebuilt (StoryKit.rebuild) when their control moves; the heading text is a live Source.
-local Devui = require("../src")
-local q = require("../src/Quad")
+local DevuiM = require("../src")
+local q = require("./Quad")
+local Devui = DevuiM(q)
 local StoryKit = require("./StoryKit")
 local Kids = Devui.Kids
 

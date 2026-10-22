@@ -37,15 +37,16 @@
 	update changes it, these two helpers are the only place to fix.
 ]]
 
-local q = require("../src/Quad")
+local q = require("./Quad")
 local Input = require("../src/Input")
-local Overlay = require("../src/Overlay")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
 
 export type Controls = { [string]: any }
 export type Sources = { [string]: q.Source<any> }
 export type Context = {
 	Target: Instance,
-	Overlay: Overlay.Overlay,
+	Overlay: OverlayM.Overlay,
 }
 export type Spec = {
 	controls: Controls?,

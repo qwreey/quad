@@ -28,27 +28,44 @@
 	  OnPick     (year: number) -> ()
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Chip = require("./Chip")
-local View = require("./View")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local ChipM = require("./Chip")
+local ViewM = require("./View")
 local Calendar = require("./Calendar")
-local ScrollingFrame = q.Elem "ScrollingFrame"
 
-type State<T> = q.State<T>
-
+type State<T> = Quad.State<T>
 export type Options = {
-	View: q.Source<View.ViewMonth>,
+	View: Quad.Source<ViewM.ViewMonth>,
 	Min: Calendar.Date?,
 	Max: Calendar.Date?,
 	Today: Calendar.Date,
 	Shown: State<boolean>,
-	Theme: Theme.Theme?,
+	Theme: ThemeM.Theme?,
 	Height: number?,
 	Position: UDim2?,
 	OnPick: (year: number) -> (),
 }
+type YearCtx = {
+	Item: number | Quad.KeyGone,
+	Index: number,
+	Offset: State<number>,
+	Prev: Quad.SlotItem<Instance>?,
+	UserData: nil,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Chip = ChipM(q)
+local View = ViewM(q)
+
+local ScrollingFrame = q.Elem "ScrollingFrame"
+
+
 
 local COLS = 3
 local ROW_H = 52
@@ -56,13 +73,6 @@ local COL_W = 112
 local CHIP_W, CHIP_H = 72, 36
 local OPEN_SPAN = 100
 
-type YearCtx = {
-	Item: number | q.KeyGone,
-	Index: number,
-	Offset: State<number>,
-	Prev: q.SlotItem<Instance>?,
-	UserData: nil,
-}
 
 local function new(o: Options): ScrollingFrame
 	local theme = Theme.resolve(o.Theme)
@@ -111,7 +121,7 @@ local function new(o: Options): ScrollingFrame
 		local year = ctx.Item :: number
 		local idx = year - firstYear
 		local col, row = idx % COLS, idx // COLS
-		local status: State<Chip.Status> = o.View:Compute(function(self)
+		local status: State<ChipM.Status> = o.View:Compute(function(self)
 			if self:Get().Year == year then
 				return "Selected"
 			elseif o.Today.Year == year then
@@ -170,3 +180,10 @@ local function new(o: Options): ScrollingFrame
 end
 
 return { new = new }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

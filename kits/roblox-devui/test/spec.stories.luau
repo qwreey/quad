@@ -16,7 +16,7 @@
 ]]
 
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 local Input = require("../src/Input")
 q.debug = true
 

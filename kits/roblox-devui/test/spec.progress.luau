@@ -1,9 +1,10 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local ProgressBar = require("../src/Progress").ProgressBar
-local Style = require("../src/Style")
+local ProgressBar = require("../src/Progress")(q).ProgressBar
+local StyleM = require("../src/Style")
+local Style = StyleM(q)
 local style = Style.default
 
 local function get(root: Instance, name: string): any

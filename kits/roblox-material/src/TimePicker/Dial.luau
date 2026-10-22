@@ -35,33 +35,54 @@
 	Instances (Vertical, 12 h): host + display (2 boxes x 6 + ":" + toggle 13) + dial 62 + the inner frame = 90; 24 h: host + inner frame + 13 + 86 = 101.
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Util = require("../Util")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
 local Clock = require("./Clock")
-local Model = require("./Model")
-local Parts = require("./Parts")
-local ClockFace = require("./ClockFace")
-local Frame = q.Elem "Frame"
-local FrameModifier = q.Modifier "Frame"
-local dialName = FrameModifier():Name("TimePickerDial")
+local ModelM = require("./Model")
+local PartsM = require("./Parts")
+local ClockFaceM = require("./ClockFace")
 
-type State<T> = q.State<T>
+type State<T> = Quad.State<T>
 type Time = Clock.Time
-
 export type LayoutType = "Vertical" | "Horizontal"
 export type Locale = "en" | "ko"
-
 export type Props = {
-	read Value: q.Source<Time>,
+	read Value: Quad.Source<Time>,
 	read Is24Hour: boolean?,
 	read LayoutType: LayoutType?,
 	read Locale: Locale?,
 	read OnChange: ((time: Time) -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 }
+export type BuildOptions = {
+	Model: ModelM.Model,
+	Theme: ThemeM.Theme,
+	Locale: string,
+	LayoutType: LayoutType,
+	Name: string?,
+	Position: UDim2?,
+	Visible: (boolean | State<boolean>)?,
+}
+export type Built = { read Frame: Frame, read Size: Vector2 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Model = ModelM(q)
+local Parts = PartsM(q)
+local ClockFace = ClockFaceM(q)
+
+local Frame = q.Elem "Frame"
+local FrameModifier = q.Modifier "Frame"
+local dialName = FrameModifier():Name("TimePickerDial")
+
+
+
 
 local BOX_W, BOX_H = 96, 80 -- TimeSelectorContainerWidth / Height
 local SEP_W = 24 -- DisplaySeparatorWidth
@@ -73,15 +94,6 @@ local DISPLAY_GAP = 36 -- ClockDisplayBottomMargin
 local FACE_BOTTOM = 24 -- ClockFaceBottomMargin
 local DIAL = ClockFace.Size
 
-export type BuildOptions = {
-	Model: Model.Model,
-	Theme: Theme.Theme,
-	Locale: string,
-	LayoutType: LayoutType,
-	Name: string?,
-	Position: UDim2?,
-	Visible: (boolean | State<boolean>)?,
-}
 
 -- the size a layout takes (Modal sizes its card from it)
 local function size(layout: LayoutType, is24: boolean): Vector2
@@ -140,7 +152,6 @@ local function display(o: BuildOptions, at: Vector2, extra: { Instance })
 	)
 end
 
-export type Built = { read Frame: Frame, read Size: Vector2 }
 
 local function build(o: BuildOptions): Built
 	local model = o.Model
@@ -214,3 +225,10 @@ local function Dial(props: Props): Frame
 end
 
 return { Dial = Dial, build = build, size = size }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

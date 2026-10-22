@@ -1,8 +1,9 @@
 --!strict
 -- PlotLines / PlotHistogram. The series is a Compute over three controls (Count / Amplitude / Frequency) — no
 -- Heartbeat loop: moving a slider republishes the array and the plots follow.
-local Devui = require("../src")
-local q = require("../src/Quad")
+local DevuiM = require("../src")
+local q = require("./Quad")
+local Devui = DevuiM(q)
 local StoryKit = require("./StoryKit")
 local Shared = require("./Shared")
 local Kids = Devui.Kids

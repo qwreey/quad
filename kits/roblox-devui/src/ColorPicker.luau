@@ -29,16 +29,47 @@
 ]]
 
 local ColorModel = require("./ColorModel")
-local Common = require("./Common")
-local Dialog = require("./Dialog")
-local Interaction = require("./Interaction")
-local InputColor3 = require("./Inputs/InputColor3")
+local CommonM = require("./Common")
+local DialogM = require("./Dialog")
+local InteractionM = require("./Interaction")
+local InputColor3M = require("./Inputs/InputColor3")
 local Quad = require("./Quad")
-local Button = require("./Button")
-local Style = require("./Style")
-local Util = require("./Util")
+local ButtonM = require("./Button")
+local StyleM = require("./Style")
+local UtilM = require("./Util")
 
-local q = Quad
+type State<T> = Quad.State<T>
+type Source<T> = Quad.Source<T>
+type Style = StyleM.Style
+type HSV = ColorModel.HSV
+export type ColorPicker3Props = {
+	read Value: Source<Color3>?,
+	read OnChange: ((c: Color3) -> ())?,
+	read Style: Style?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+}
+export type OpenColorPickerProps = {
+	read Title: (string | State<string>)?,
+	read Value: Source<Color3>,
+	read OnChange: ((c: Color3) -> ())?,
+	read OnResult: ((ok: boolean, c: Color3) -> ())?,
+	read Window: Instance?,
+	read Modal: DialogM.DialogModal?,
+	read Overlay: any?,
+	read Style: Style?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Common = CommonM(q)
+local Dialog = DialogM(q)
+local Interaction = InteractionM(q)
+local InputColor3 = InputColor3M(q)
+local Button = ButtonM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+
 local Frame = q.Elem "Frame"
 local TextButton = q.Elem "TextButton"
 local UIGradient = q.Elem "UIGradient"
@@ -47,28 +78,8 @@ local UIStroke = q.Elem "UIStroke"
 local FrameModifier = q.Modifier "Frame"
 local rootName = FrameModifier():Name("ColorPicker3")
 
-type State<T> = Quad.State<T>
-type Source<T> = Quad.Source<T>
-type Style = Style.Style
-type HSV = ColorModel.HSV
 
-export type ColorPicker3Props = {
-	read Value: Source<Color3>?,
-	read OnChange: ((c: Color3) -> ())?,
-	read Style: Style?,
-	read Modifier: Quad.ModifierInto<Frame>?,
-}
 
-export type OpenColorPickerProps = {
-	read Title: (string | State<string>)?,
-	read Value: Source<Color3>,
-	read OnChange: ((c: Color3) -> ())?,
-	read OnResult: ((ok: boolean, c: Color3) -> ())?,
-	read Window: Instance?,
-	read Modal: Dialog.DialogModal?,
-	read Overlay: any?,
-	read Style: Style?,
-}
 
 local ColorPicker = {}
 
@@ -319,13 +330,13 @@ function ColorPicker.ColorPicker3(props: ColorPicker3Props): Frame
 	})
 end
 
-function ColorPicker.OpenColorPicker(props: OpenColorPickerProps): Dialog.DialogHandle
+function ColorPicker.OpenColorPicker(props: OpenColorPickerProps): DialogM.DialogHandle
 	local style = props.Style or Style.default
 	local value = props.Value
 	local original = value:Get()
 	local answered = false
 	local onResult = props.OnResult
-	local handle: Dialog.DialogHandle
+	local handle: DialogM.DialogHandle
 	local function answer(ok: boolean)
 		if answered then
 			return
@@ -394,3 +405,10 @@ function ColorPicker.OpenColorPicker(props: OpenColorPickerProps): Dialog.Dialog
 end
 
 return ColorPicker
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

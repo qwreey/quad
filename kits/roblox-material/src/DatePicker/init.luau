@@ -20,16 +20,24 @@
 	InputMode / Modal.
 ]]
 
-local Docked = require("@self/Docked")
-local RangeDocked = require("@self/RangeDocked")
-local Modal = require("@self/Modal")
+local DockedM = require("@self/Docked")
+local RangeDockedM = require("@self/RangeDocked")
+local ModalM = require("@self/Modal")
 local Calendar = require("@self/Calendar")
+local Quad = require("./Quad")
 
 export type Date = Calendar.Date
-export type Locale = Docked.Locale
-export type DockedProps = Docked.Props
-export type RangeDockedProps = RangeDocked.Props
-export type ModalOptions = Modal.OpenOptions
+export type Locale = DockedM.Locale
+export type DockedProps = DockedM.Props
+export type RangeDockedProps = RangeDockedM.Props
+export type ModalOptions = ModalM.OpenOptions
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Docked = DockedM(q)
+local RangeDocked = RangeDockedM(q)
+local Modal = ModalM(q)
 
 return {
 	Docked = Docked,
@@ -37,3 +45,10 @@ return {
 	Modal = Modal,
 	Calendar = Calendar,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

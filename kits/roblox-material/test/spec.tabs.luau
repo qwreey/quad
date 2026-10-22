@@ -1,12 +1,13 @@
 --!strict
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Frame = q.Elem "Frame"
 local FrameModifier = q.Modifier "Frame"
 local Tokens = require("../src/Tokens")
-local Tabs = require("../src/Tabs")
+local TabsM = require("../src/Tabs")
+local Tabs = TabsM(q)
 
 local L = Tokens.Color.Light
 
@@ -21,7 +22,7 @@ local function tabButtons(root: any): { any }
 	end)
 end
 
-type Tab = Tabs.Tab<string>
+type Tab = TabsM.Tab<string>
 local three: { Tab } = {
 	{ Key = "a", Label = "Flights" },
 	{ Key = "b", Label = "Trips" },

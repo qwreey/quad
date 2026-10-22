@@ -1,6 +1,7 @@
 --!strict
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local StoryParts = require("./StoryParts")
 local ICON = StoryParts.ICON
@@ -30,14 +31,14 @@ return StoryKit.story({
 				last:Set(name)
 			end
 		end
-		local items: { Material.MenuEntry } = {
+		local items: { MaterialM.MenuEntry } = {
 			{ Label = "Rename", OnClick = act("Rename"), Leading = ICON },
 			{ Label = "Duplicate", Trailing = "Ctrl+D", OnClick = act("Duplicate") },
 			{ Label = "Pinned", Selected = true, OnClick = act("Pinned") },
 			"divider",
 			{ Label = "Delete", OnClick = act("Delete"), Disabled = c.DisableDelete },
 		}
-		local variant: q.State<Material.ButtonVariant> = c.Variant:Compute(function(self)
+		local variant: q.State<MaterialM.ButtonVariant> = c.Variant:Compute(function(self)
 			local v: any = self:Get()
 			return v
 		end)
@@ -70,7 +71,7 @@ return StoryKit.story({
 		return page(theme, follow, {
 			holder(
 				48,
-				StoryKit.rebuild<<Material.ButtonVariant>>(variant, function(v: Material.ButtonVariant)
+				StoryKit.rebuild<<MaterialM.ButtonVariant>>(variant, function(v: MaterialM.ButtonVariant)
 					return Material.Menu.Button({
 						Label = c.Label,
 						Variant = v,

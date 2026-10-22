@@ -1,13 +1,14 @@
 --!strict
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Frame = q.Elem "Frame"
 local ScreenGui = q.Elem "ScreenGui"
 local FrameModifier = q.Modifier "Frame"
 local Tokens = require("../src/Tokens")
-local Progress = require("../src/Progress")
+local ProgressM = require("../src/Progress")
+local Progress = ProgressM(q)
 
 local L = Tokens.Color.Light
 
@@ -125,7 +126,8 @@ H.section("Linear indeterminate: loop connects on mount, runs, hides, disconnect
 	H.assertNoDebugOutput("linear indeterminate")
 end)
 
-local Circular = require("../src/Progress/Circular")
+local CircularM = require("../src/Progress/Circular")
+local Circular = CircularM(q)
 local OVERLAP = Circular.OVERLAP
 
 -- inverse of Circular.cellRect: (thickness index 1..4, bit 0..8) of a piece
@@ -483,7 +485,7 @@ H.section("LoadingIndicator: 8 instances, morphs + turns from Heartbeat while mo
 	assert(beats() == baseBeats, "hidden: loop off")
 	q.dispose(gui)
 	-- the pose: a full cycle of six morphs returns to the first keyframe's shape
-	local Loading = require("../src/Progress/LoadingIndicator")
+	local Loading = require("../src/Progress/LoadingIndicator")(q)
 	local p: any = { r1 = 0, r2 = 0, r3 = 0, w = 0, h = 0, c = 0 }
 	Loading.pose(11 * 0.65 + 0.649, p) -- the end of the 12th morph (keyframe 6 -> 1): settled on keyframe 1
 	local k1 = Loading.Keys[1]
@@ -497,7 +499,8 @@ H.section("LoadingIndicator: 8 instances, morphs + turns from Heartbeat while mo
 	H.assertNoDebugOutput("loading indicator")
 end)
 
-local Wavy = require("../src/Progress/Wavy")
+local WavyM = require("../src/Progress/Wavy")
+local Wavy = WavyM(q)
 
 -- the drawn curve at host x (Wavy.luau "ROUND ENDS"): Thickness 4 -> r 2, height 10 -> centre 5, Wavelength 40
 local function curve(x: number, phase: number, amp: number): number

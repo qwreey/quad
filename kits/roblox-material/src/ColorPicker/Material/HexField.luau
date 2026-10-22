@@ -19,25 +19,31 @@
 	sit in the array part of an element that lives as long as the picker (the panel host does that).
 ]]
 
-local q = require("../../Quad")
-local Theme = require("../../Theme")
-local TextField = require("../../TextField")
+local Quad = require("../../Quad")
+local ThemeM = require("../../Theme")
+local TextFieldM = require("../../TextField")
 local ColorModel = require("../ColorModel")
-local Model = require("./Model")
+local ModelM = require("./Model")
 
 export type Props = {
-	read Model: Model.Model,
-	read Theme: Theme.Theme?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read Modifier: q.ModifierInto<Frame>?,
+	read Model: ModelM.Model,
+	read Theme: ThemeM.Theme?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Modifier: Quad.ModifierInto<Frame>?,
 }
+export type Hex = { read Field: Frame, read Sync: Quad.Effect }
 
-export type Hex = { read Field: Frame, read Sync: q.Effect }
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local TextField = TextFieldM(q)
+local Model = ModelM(q)
 
 local function HexField(props: Props): Hex
 	local model = props.Model
 	local hexText = q.Source(model.hex:Get())
-	local invalid: q.State<boolean> = hexText:Compute(function(self)
+	local invalid: Quad.State<boolean> = hexText:Compute(function(self)
 		return ColorModel.parseHex(self:Get()) == nil
 	end)
 	local sync = q.Effect(function()
@@ -66,3 +72,10 @@ local function HexField(props: Props): Hex
 end
 
 return HexField
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

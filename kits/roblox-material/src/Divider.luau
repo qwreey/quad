@@ -14,22 +14,30 @@
 	The inset lives in padding (not Position) so the divider still works inside a UIListLayout.
 ]]
 
-local q = require("./Quad")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Frame = q.Elem "Frame"
-local UIPadding = q.Elem "UIPadding"
-local FrameModifier = q.Modifier "Frame"
-local dividerName = FrameModifier():Name("Divider")
+local Quad = require("./Quad")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
 
 export type Props = {
 	read Orientation: ("Horizontal" | "Vertical")?,
 	read Inset: ("None" | "Start" | "Both")?,
 	read LayoutOrder: number?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+
+local Frame = q.Elem "Frame"
+local UIPadding = q.Elem "UIPadding"
+local FrameModifier = q.Modifier "Frame"
+local dividerName = FrameModifier():Name("Divider")
+
 
 local InsetPx = 16
 local horizontalBase = FrameModifier():Size(UDim2.new(1, 0, 0, 1)):BorderSizePixel(0)
@@ -78,3 +86,10 @@ local function Divider(props: Props?): Frame
 end
 
 return Divider
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

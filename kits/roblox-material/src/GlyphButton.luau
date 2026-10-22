@@ -44,41 +44,52 @@
 	centered box). The wrapped path's label is a child, which a parent's UICorner never clips.
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Interactive = require("./Interactive")
-local Text = require("./Text")
-local Style = require("./Button/Style")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local InteractiveM = require("./Interactive")
+local TextM = require("./Text")
+local StyleM = require("./Button/Style")
 local ColorTokens = require("./Tokens/Color")
+
+export type Options = {
+	Glyph: (string | Quad.State<string>)?,
+	Asset: (string | Quad.State<string>)?,
+	Size: number?,
+	Hit: number?,
+	Layer: boolean?,
+	ColorRole: ColorTokens.Role?,
+	Color: (Color3 | Quad.State<Color3>)?,
+	Transparency: (number | Quad.State<number>)?,
+	TextSize: number?,
+	Role: TextM.Role?,
+	Name: string?,
+	Position: UDim2?,
+	AnchorPoint: Vector2?,
+	LayoutOrder: number?,
+	Disabled: (boolean | Quad.State<boolean>)?,
+	Visible: (boolean | Quad.State<boolean>)?,
+	Theme: ThemeM.Theme?,
+	OnClick: () -> (),
+	Hooks: UtilM.Hooks?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interactive = InteractiveM(q)
+local Text = TextM(q)
+local Style = StyleM(q)
+
 local Frame = q.Elem "Frame"
 local ImageButton = q.Elem "ImageButton"
 local ImageLabel = q.Elem "ImageLabel"
 local TextButton = q.Elem "TextButton"
 local TextLabel = q.Elem "TextLabel"
 
-export type Options = {
-	Glyph: (string | q.State<string>)?,
-	Asset: (string | q.State<string>)?,
-	Size: number?,
-	Hit: number?,
-	Layer: boolean?,
-	ColorRole: ColorTokens.Role?,
-	Color: (Color3 | q.State<Color3>)?,
-	Transparency: (number | q.State<number>)?,
-	TextSize: number?,
-	Role: Text.Role?,
-	Name: string?,
-	Position: UDim2?,
-	AnchorPoint: Vector2?,
-	LayoutOrder: number?,
-	Disabled: (boolean | q.State<boolean>)?,
-	Visible: (boolean | q.State<boolean>)?,
-	Theme: Theme.Theme?,
-	OnClick: () -> (),
-	Hooks: Util.Hooks?,
-}
 
 local function new(o: Options): GuiButton
 	local theme = Theme.resolve(o.Theme)
@@ -89,8 +100,8 @@ local function new(o: Options): GuiButton
 	local wrapped = withLayer and hit > size
 	local corner = Tokens.Shape.corner("Full")
 	local role: ColorTokens.Role = o.ColorRole or "OnSurfaceVariant"
-	local color: Color3 | q.State<Color3> = o.Color or Style.disabledPick(disabled, theme.Raw[role], theme.Raw.OnSurface)
-	local transparency: number | q.State<number> = o.Transparency or Style.disabledNumber(disabled, 0, Style.DisabledContentTransparency)
+	local color: Color3 | Quad.State<Color3> = o.Color or Style.disabledPick(disabled, theme.Raw[role], theme.Raw.OnSurface)
+	local transparency: number | Quad.State<number> = o.Transparency or Style.disabledNumber(disabled, 0, Style.DisabledContentTransparency)
 	local style = Text.Button(o.Role or "TitleLarge")
 	local fx = if withLayer
 		then Interactive.new({ Theme = theme, Disabled = disabled, OnColor = o.Color or theme.Color[role], Corner = corner })
@@ -105,7 +116,7 @@ local function new(o: Options): GuiButton
 	local hooks = Util.hooks(o.Hooks)
 	local iconSize = o.TextSize or 24
 	-- an image asset is drawn as a centered `ImageLabel` of icon size (never stretched over the hit area)
-	local function iconImage(asset: string | q.State<string>): Instance
+	local function iconImage(asset: string | Quad.State<string>): Instance
 		return ImageLabel {
 			Name = "Icon",
 			AnchorPoint = Vector2.new(0.5, 0.5),
@@ -217,3 +228,10 @@ local function new(o: Options): GuiButton
 end
 
 return { new = new }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

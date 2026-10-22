@@ -1,11 +1,14 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local TableModule = require("../src/Table")
+local TableModuleM = require("../src/Table")
+local TableModule = TableModuleM(q)
 local Table = TableModule.Table
-local Text = require("../src/Text")
-local Style = require("../src/Style")
+local TextM = require("../src/Text")
+local Text = TextM(q)
+local StyleM = require("../src/Style")
+local Style = StyleM(q)
 local style = Style.default
 
 type Row = { Id: string, Name: string, Hp: number }
@@ -59,7 +62,7 @@ type Opts = { RowBg: boolean?, Borders: boolean?, Header: boolean? }
 local function newTable(rows: any, opts: Opts?): Frame
 	local o: Opts = opts or {}
 	return Table({
-		Columns = ({ { Title = "Name", Width = 80 }, { Title = q.Source("HP") :: any } } :: { TableModule.Column }),
+		Columns = ({ { Title = "Name", Width = 80 }, { Title = q.Source("HP") :: any } } :: { TableModuleM.Column }),
 		Rows = rows,
 		Key = function(r: Row)
 			return r.Id
@@ -238,7 +241,7 @@ H.section("Table: Borders rules are never children of a list-layout parent (a ho
 		assert(parent ~= nil and not hasLayout(parent), `a {(rule :: any).Name} sits under a list-layout parent ({parent.Name})`)
 	end
 	-- column rules sit on the cell's full edge: shifted out by the CellPadding tokens (the cell frame is padded)
-	local pad = (require("../src/Style") :: any).default.Metrics.CellPadding:Get()
+	local pad = (require("../src/Style")(q) :: any).default.Metrics.CellPadding:Get()
 	local cols = H.findAll(tbl, function(i: any)
 		return i.Name == "ColumnRule"
 	end)

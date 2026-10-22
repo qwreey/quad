@@ -23,19 +23,13 @@
 ]]
 
 local Quad = require("../Quad")
-local q = Quad
-local Frame = q.Elem "Frame"
-local FrameModifier = q.Modifier "Frame"
-local inputVector2Name = FrameModifier():Name("InputVector2")
-local inputUDim2Name = FrameModifier():Name("InputUDim2")
-local Common = require("../Common")
-local NumberField = require("./NumberField")
-local Style = require("../Style")
+local CommonM = require("../Common")
+local NumberFieldM = require("./NumberField")
+local StyleM = require("../Style")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type InputVector2Props = {
 	read Text: (string | State<string>)?,
 	read Value: Source<Vector2>?,
@@ -50,7 +44,6 @@ export type InputVector2Props = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
-
 export type InputUDim2Props = {
 	read Text: (string | State<string>)?,
 	read Value: Source<UDim2>?,
@@ -60,7 +53,6 @@ export type InputUDim2Props = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
-
 export type FieldOptions = {
 	Drag: boolean,
 	Min: number?,
@@ -71,6 +63,22 @@ export type FieldOptions = {
 	Enabled: State<boolean>,
 	Style: Style,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Common = CommonM(q)
+local NumberField = NumberFieldM(q)
+local Style = StyleM(q)
+
+local Frame = q.Elem "Frame"
+local FrameModifier = q.Modifier "Frame"
+local inputVector2Name = FrameModifier():Name("InputVector2")
+local inputUDim2Name = FrameModifier():Name("InputUDim2")
+
+
+
+
 
 -- one component field of a `Source<T>`: reads `get(value)`, writes `with(current, n)` back whole
 local function component<T>(
@@ -85,7 +93,7 @@ local function component<T>(
 	local shown: State<number> = value:Compute(function(self)
 		return get(self:Get())
 	end)
-	local fieldProps: NumberField.FieldProps = {
+	local fieldProps: NumberFieldM.FieldProps = {
 		Value = shown,
 		OnSet = function(n: number)
 			local current = value:Get()
@@ -191,3 +199,10 @@ function InputVector.InputUDim2(props: InputUDim2Props): Frame
 end
 
 return InputVector
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

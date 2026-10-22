@@ -21,15 +21,36 @@
 	(the pointer is the affordance).
 ]]
 
-local q = require("../../Quad")
+local Quad = require("../../Quad")
 local Tokens = require("../../Tokens")
-local Theme = require("../../Theme")
-local Interaction = require("../../Interaction")
-local Ripple = require("../../Ripple")
-local Style = require("../../Button/Style")
-local Util = require("../../Util")
-local KeyNav = require("../../KeyNav")
-local Model = require("./Model")
+local ThemeM = require("../../Theme")
+local InteractionM = require("../../Interaction")
+local RippleM = require("../../Ripple")
+local StyleM = require("../../Button/Style")
+local UtilM = require("../../Util")
+local KeyNavM = require("../../KeyNav")
+local ModelM = require("./Model")
+
+export type Props = {
+	read Model: ModelM.Model,
+	read Theme: ThemeM.Theme?,
+	read Height: number?,
+	read OnGestureEnd: (() -> ())?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read LayoutOrder: number?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Interaction = InteractionM(q)
+local Ripple = RippleM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+local KeyNav = KeyNavM(q)
+local Model = ModelM(q)
+
 local Frame = q.Elem "Frame"
 local UIGradient = q.Elem "UIGradient"
 local UIStroke = q.Elem "UIStroke"
@@ -37,14 +58,6 @@ local UIStroke = q.Elem "UIStroke"
 local KEY_STEP = 0.02
 local PAGE = 10
 
-export type Props = {
-	read Model: Model.Model,
-	read Theme: Theme.Theme?,
-	read Height: number?,
-	read OnGestureEnd: (() -> ())?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read LayoutOrder: number?,
-}
 
 local WHITE = Color3.new(1, 1, 1)
 local BLACK = Color3.new(0, 0, 0)
@@ -57,7 +70,7 @@ local function SVArea(props: Props)
 	local R = theme.Raw
 	local corner = Tokens.Shape.corner("Medium")
 	local disabled = Util.asState(props.Disabled)
-	local interactable: q.State<boolean> = Util.interactable(disabled)
+	local interactable: Quad.State<boolean> = Util.interactable(disabled)
 
 	local host: GuiObject? = nil
 	local function apply(x: number, y: number)
@@ -123,18 +136,18 @@ local function SVArea(props: Props)
 		host = inst
 	end)
 
-	local thumbPos: q.State<UDim2> = model.hsv:Compute(function(self)
+	local thumbPos: Quad.State<UDim2> = model.hsv:Compute(function(self)
 		local c = self:Get()
 		return UDim2.fromScale(c.S, 1 - c.V)
 	end)
-	local thumbSize: q.State<number> = drag.Dragging:Compute(function(self, _prev, focused)
+	local thumbSize: Quad.State<number> = drag.Dragging:Compute(function(self, _prev, focused)
 		return if self:Get() then 28 elseif focused:Get() then 24 else 20
 	end, ix.Focused)
-	local thumbPx: q.State<UDim2> = thumbSize:Compute(function(self)
+	local thumbPx: Quad.State<UDim2> = thumbSize:Compute(function(self)
 		local n = self:Get()
 		return UDim2.fromOffset(n, n)
 	end)
-	local ringColor: q.State<Color3> = model.ringGray
+	local ringColor: Quad.State<Color3> = model.ringGray
 	local outline = Style.choose(ix.Focused, R.Secondary, R.OutlineVariant):Apply(Style.animation())
 	local outlineThickness = ix.Focused
 		:Compute(function(self, _prev, eng)
@@ -196,3 +209,10 @@ local function SVArea(props: Props)
 end
 
 return SVArea
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -16,31 +16,33 @@
 	Not here: `ModalWideNavigationRail` (its own anchored-draggable state).
 ]]
 
-local q = require("../Quad")
-local Util = require("../Util")
+local Quad = require("../Quad")
+local UtilM = require("../Util")
 
 export type Value = "Collapsed" | "Expanded"
-
 export type Options = {
 	read InitialValue: Value?,
 }
-
 export type WideNavigationRailState = {
-	read TargetValue: q.State<Value>,
-	read CurrentValue: q.State<Value>,
+	read TargetValue: Quad.State<Value>,
+	read CurrentValue: Quad.State<Value>,
 	read Expand: () -> (),
 	read Collapse: () -> (),
 	read Toggle: () -> (),
 	read SnapTo: (value: Value) -> (),
 }
-
 -- internal: what the rail reads to drive itself
 export type Internal = {
-	Target: q.Source<Value>,
-	Current: q.Source<Value>,
-	Snap: q.Source<number>,
+	Target: Quad.Source<Value>,
+	Current: Quad.Source<Value>,
+	Snap: Quad.Source<number>,
 	Driven: number, -- how many live rails show this state (0: a request settles at once)
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
 
 local records: { [any]: Internal } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -102,3 +104,10 @@ return {
 	WideNavigationRailState = WideNavigationRailState,
 	recOf = recOf,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

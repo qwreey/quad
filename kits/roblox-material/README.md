@@ -8,8 +8,8 @@
 quad의 방식 — **한 번 만들고 값만 흘려 보내는 retained, 반응형** — 으로 짰습니다.
 
 ```luau
-local Material = require("<이 폴더>/src")
-local q = require("<이 폴더>/src/Quad")
+local q = require(<게임의 설정 모듈>) -- Quad:UseProvider(QuadRoblox)를 마친 q
+local Material = require("<이 폴더>/src")(q)
 
 local agreed = q.Source(false)
 local screen = q.Elem "ScreenGui" {
@@ -49,29 +49,33 @@ Slider 20(M2 14), RangeSlider 30(M2 23), 한 줄 ListItem 7, LoadingIndicator 8,
 
 ## 설치와 설정
 
-이 레포 안에서는 그대로 `require("kits/roblox-material/src")`로 쓰면 됩니다. 키트가 quad가 어디 있는지 아는 곳은
-**`src/Quad.luau` 하나**입니다 — quad 문서가 권하는 "설정 모듈"과 같은 모양(quad_base 싱글턴에 Roblox 프로바이더를
-한 번 설치하고, 키트가 쓰는 타입을 다시 내보냄)이고, 세 줄이 전부입니다.
+**키트는 quad를 스스로 찾지 않습니다 — 게임이 넘긴 q로 만들어지는 팩토리입니다.** 게임의 설정 모듈(quad 문서 시작하기 01)이
+`Quad:UseProvider(QuadRoblox)`로 백엔드를 설치하고, 그 q를 키트에 넘깁니다.
 
 ```luau
-local Quad = require("../../quad-roblox/luau_packages/quad_base")
-local RobloxModule = require("../../quad-roblox/src")
-local QuadTypes = require("../../quad-roblox/luau_packages/quad_types")
+local q = require(<게임의 설정 모듈>)
+local Material = require("<이 폴더>/src")(q)
 ```
 
-다른 프로젝트에서 쓸 때는 **이 세 줄만** 그 프로젝트의 패키지 경로로 바꿉니다(예:
-`@game/ReplicatedStorage/Packages/quad_base`). 나머지 키트 코드는 전부 `require("./Quad")` 꼴로 이 모듈만 봅니다.
-`UseProvider`는 같은 프로바이더에 대해 멱등이므로, 게임이 같은 설치 사본에서 자기 설정 모듈을 이미 돌렸다면 같은 quad
-인스턴스를 공유합니다(게임의 `State`와 키트의 `State`가 그대로 섞입니다).
+- **같은 q면 같은 키트입니다.** 어디서 몇 번 불러도 그 q에서는 한 번만 만들어집니다(`q:GetOrCreate` — 키트 안의 모듈마다
+  그렇고, 키트 사본이 둘 깔려도 같은 API 세대면 하나를 나눠 씁니다). 그래서 게임의 `State`와 키트의 `State`는 늘 같은 quad 것이고,
+  quad 사본이 둘 깔린 프로젝트에서도 키트가 게임과 갈라지지 않습니다.
+- **백엔드는 게임이 설치합니다.** 키트는 처음 만들어질 때 `q:AssertProvider("quad-roblox", "3.5^.0^")`로 확인만 하고, 없으면
+  "설정 모듈에서 `UseProvider`를 먼저"라고 알리며 던집니다. 키트는 q에 아무것도 설치하지 않습니다.
+- **안쪽 모듈도 같은 꼴입니다.** `require("<이 폴더>/src/Theme")(q)`처럼 하나만 골라 써도 됩니다.
+- **타입**은 `require("<이 폴더>/src")`의 결과(호출 전)에서 얻습니다 — `local MaterialM = require(…)` → `MaterialM.Theme`, 값은 `MaterialM(q)`.
+
+키트 안의 `src/Quad.luau`는 quad 인스턴스를 갖지 않는 **타입 모듈**입니다 — 키트가 quad의 타입을 어디서 가져오는지 아는 유일한
+곳이고(두 줄: `quad-roblox/src`와 `quad_types`), 레포 밖에서 쓸 때는 이 두 줄만 그 프로젝트의 패키지 경로로 바꾸거나, 아래 배치에 맞춥니다.
 
 ### 킷을 고치지 않고 쓰는 배치
 
-키트에는 패키지 매니페스트가 없어 설치할 수 없습니다. 대신 `src/Quad.luau`의 상대 경로 셋을 그대로 두고, **소비자의 DataModel 쪽을
-그 모양에 맞추면** 키트 소스를 한 줄도 고치지 않고 돕니다. 필요한 모양은 `<부모>` 폴더 아래 형제 둘입니다.
+키트에는 아직 패키지 매니페스트가 없습니다(게시 전 — 이름은 `qwreey/quad_kit_roblox_material`). 대신 `src/Quad.luau`의 상대 경로 둘을
+그대로 두고, **소비자의 DataModel 쪽을 그 모양에 맞추면** 키트 소스를 한 줄도 고치지 않고 돕니다.
 
 ```
-<부모>/quad-roblox/src                  -- Roblox 프로바이더
-<부모>/quad-roblox/luau_packages        -- quad_base · quad_types · type_version_check (pesde 산출물)
+<부모>/quad-roblox/src                  -- Roblox 프로바이더(키트는 타입만 가져옴)
+<부모>/quad-roblox/luau_packages        -- quad_types (pesde 산출물)
 <부모>/kits/roblox-material/src         -- 이 키트
 ```
 
@@ -96,19 +100,8 @@ rojo 프로젝트 조각 예(이 레포 루트의 `consumer-kits.project.json`�
 ```
 
 갤러리(`gallery/`)와 스토리(`stories/`)는 소비자에게 필요 없습니다 — `src`는 둘 다 `require`하지 않습니다(레포 루트의 프로젝트 파일이
-둘을 싣는 건 갤러리 실행용입니다). 상대 경로 덕에 같은 플레이스에 다른 quad 사본이 따로 있어도 서로 섞이지 않습니다.
-
-**게임 쪽 설정 모듈도 같은 경로를 물어야 합니다.** 키트가 쓰는 quad 싱글턴은 `quad-roblox/luau_packages/quad_base`입니다
-(그 파일은 같은 폴더의 `.pesde/…/quad_base/src`로 위임하는 링커이고, `quad-roblox/src`는 quad_base를 직접 `require`하지 않고
-`UseProvider`로 주입받습니다). 게임의 설정 모듈이 `quad-base/src`를 직접 물면 **다른 모듈 인스턴스**라 `State`가 키트와 섞이지 않습니다.
-그래서 게임의 설정 모듈은 키트의 `src/Quad.luau`와 같은 세 곳을 물어야 합니다.
-
-```luau
-local Quad = require("<…>/quad-roblox/luau_packages/quad_base")
-local RobloxModule = require("<…>/quad-roblox/src")
-local QuadTypes = require("<…>/quad-roblox/luau_packages/quad_types")
-local q = Quad:UseProvider(RobloxModule.QuadRoblox)
-```
+둘을 싣는 건 갤러리 실행용입니다). 게임의 설정 모듈은 어느 quad_base를 물어도 됩니다 — 키트는 넘겨받은 q를 쓰므로 설치 사본이 여럿이어도
+키트와 게임이 같은 quad 인스턴스를 씁니다.
 
 (첫 소비자가 `rawequal(게임의 q, 키트의 q) == true`를 Studio Play에서 확인했습니다.)
 

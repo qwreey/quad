@@ -1,10 +1,12 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
-local Select = require("../src/Select")
-local Overlay = require("../src/Overlay")
+local SelectM = require("../src/Select")
+local Select = SelectM(q)
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
 local Tokens = require("../src/Tokens")
 
 local L = Tokens.Color.Light

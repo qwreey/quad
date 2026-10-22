@@ -1,14 +1,17 @@
 --!strict
 local H = require("./support/harness")
 local ClickSink = require("./support/clicksink")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Frame = q.Elem "Frame"
 local Tokens = require("../src/Tokens")
-local Overlay = require("../src/Overlay")
-local Interactive = require("../src/Interactive")
-local DatePicker = require("../src/DatePicker")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
+local InteractiveM = require("../src/Interactive")
+local Interactive = InteractiveM(q)
+local DatePickerM = require("../src/DatePicker")
+local DatePicker = DatePickerM(q)
 local Calendar = require("../src/DatePicker/Calendar")
 local IconsModule = require("../src/Icons")
 local Bounded = require("./support/bounded")
@@ -989,7 +992,7 @@ H.section("dispose: nothing left behind (connections back to baseline, instances
 end)
 
 H.section("theme: dark scheme recolors the cells (selected stays primary of the scheme)", function()
-	local Theme = require("../src/Theme")
+	local Theme = require("../src/Theme")(q)
 	local theme = Theme.new({ Scheme = "dark" })
 	local value = q.Source<<Date?>>(date(2026, 2, 14))
 	local root = Docked({ Value = value, Today = TODAY, Theme = theme })

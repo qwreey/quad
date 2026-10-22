@@ -1,11 +1,13 @@
 --!strict
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Tokens = require("../src/Tokens")
-local RangeSlider = require("../src/Slider/Range")
-local M2 = require("../src/M2")
+local RangeSliderM = require("../src/Slider/Range")
+local RangeSlider = RangeSliderM(q)
+local M2M = require("../src/M2")
+local M2 = M2M(q)
 
 local UIS = H.UserInputService
 local function uisConns(): number

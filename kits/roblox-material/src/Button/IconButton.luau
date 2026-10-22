@@ -31,13 +31,38 @@
 	(+1 UIStroke for Outlined; +1 Container frame with TouchTarget).
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Interactive = require("../Interactive")
-local Style = require("./Style")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local InteractiveM = require("../Interactive")
+local StyleM = require("./Style")
 local ColorTokens = require("../Tokens/Color")
+
+export type Variant = "Standard" | "Filled" | "Tonal" | "Outlined"
+export type Props = {
+	read Variant: Variant?,
+	read Icon: string | Quad.State<string>,
+	read Selected: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read OnClick: (() -> ())?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<TextButton>?,
+	read Hooks: UtilM.Hooks?,
+	read TouchTarget: boolean?,
+	read ContentColor: (Color3 | Quad.State<Color3>)?,
+}
+type Look = { Container: ColorTokens.Role?, Content: ColorTokens.Role, Stroke: boolean }
+type Spec = { Default: Look, Unselected: Look, Selected: Look }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interactive = InteractiveM(q)
+local Style = StyleM(q)
+
 local Frame = q.Elem "Frame"
 local ImageLabel = q.Elem "ImageLabel"
 local TextButton = q.Elem "TextButton"
@@ -45,24 +70,9 @@ local UIStroke = q.Elem "UIStroke"
 local TextButtonModifier = q.Modifier "TextButton"
 local iconButtonName = TextButtonModifier():Name("IconButton")
 
-export type Variant = "Standard" | "Filled" | "Tonal" | "Outlined"
 
 
-export type Props = {
-	read Variant: Variant?,
-	read Icon: string | q.State<string>,
-	read Selected: (boolean | q.State<boolean>)?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read OnClick: (() -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<TextButton>?,
-	read Hooks: Util.Hooks?,
-	read TouchTarget: boolean?,
-	read ContentColor: (Color3 | q.State<Color3>)?,
-}
 
-type Look = { Container: ColorTokens.Role?, Content: ColorTokens.Role, Stroke: boolean }
-type Spec = { Default: Look, Unselected: Look, Selected: Look }
 
 local Specs: { [Variant]: Spec } = {
 	Standard = {
@@ -103,11 +113,11 @@ local function IconButton(props: Props)
 	local corner = Tokens.Shape.corner("Full")
 
 	local fallbackRole: ColorTokens.Role = "Surface"
-	local function raw(role: ColorTokens.Role?): q.State<Color3>
+	local function raw(role: ColorTokens.Role?): Quad.State<Color3>
 		return theme.Raw[if role ~= nil then role else fallbackRole]
 	end
 	-- the look that applies now: constant (no toggle) or chosen by `selected`
-	local function colorOf(pick: (Look) -> ColorTokens.Role?): q.State<Color3>
+	local function colorOf(pick: (Look) -> ColorTokens.Role?): Quad.State<Color3>
 		if not toggle then
 			return raw(pick(spec.Default))
 		end
@@ -119,7 +129,7 @@ local function IconButton(props: Props)
 	end)
 	local given = props.ContentColor
 	if given ~= nil then
-		local own: q.State<Color3> = if typeof(given) == "Color3" then q.Source(given) else given :: q.State<Color3>
+		local own: Quad.State<Color3> = if typeof(given) == "Color3" then q.Source(given) else given :: Quad.State<Color3>
 		content = if toggle then Style.choose(selected, raw(spec.Selected.Content), own) else own
 	end
 	local contentColor = Style.disabledPick(disabled, content, theme.Raw.OnSurface)
@@ -129,11 +139,11 @@ local function IconButton(props: Props)
 	local container = colorOf(function(l)
 		return l.Container
 	end)
-	local containerVisible: q.State<boolean> = selected:Compute(function(self)
+	local containerVisible: Quad.State<boolean> = selected:Compute(function(self)
 		local look = if not toggle then spec.Default elseif self:Get() then spec.Selected else spec.Unselected
 		return look.Container ~= nil
 	end)
-	local containerTransparency: q.State<number> = containerVisible:Compute(function(self, _prev, dis)
+	local containerTransparency: Quad.State<number> = containerVisible:Compute(function(self, _prev, dis)
 		if not self:Get() then
 			return 1
 		end
@@ -149,7 +159,7 @@ local function IconButton(props: Props)
 
 	local stroke: Instance? = nil
 	if spec.Default.Stroke or spec.Selected.Stroke or spec.Unselected.Stroke then
-		local strokeTransparency: q.State<number> = selected:Compute(function(self, _prev, dis)
+		local strokeTransparency: Quad.State<number> = selected:Compute(function(self, _prev, dis)
 			if toggle and self:Get() then
 				return 1
 			end
@@ -164,7 +174,7 @@ local function IconButton(props: Props)
 			Transparency = strokeTransparency:Apply(Style.animation()),
 		}
 	end
-	local interactable: q.State<boolean> = Util.interactable(disabled)
+	local interactable: Quad.State<boolean> = Util.interactable(disabled)
 	local hooks = Util.hooks(props.Hooks)
 
 	local icon = ImageLabel {
@@ -231,3 +241,10 @@ local function IconButton(props: Props)
 end
 
 return IconButton
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

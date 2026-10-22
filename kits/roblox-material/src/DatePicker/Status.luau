@@ -15,15 +15,36 @@
 	picked) > Disabled > InRange > Today > Normal. A range whose start == end draws as one Selected day.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Calendar = require("./Calendar")
-local Chip = require("./Chip")
-local View = require("./View")
+local ChipM = require("./Chip")
+local ViewM = require("./View")
 
-type State<T> = q.State<T>
+type State<T> = Quad.State<T>
 type Date = Calendar.Date
+export type StatusFor = (grid: State<ViewM.Grid>, row: number, col: number) -> State<ChipM.Status>
+export type SingleOptions = {
+	Value: State<Date?>,
+	Today: Date,
+	Selectable: (Date) -> boolean,
+}
+export type RangeOptions = {
+	Start: State<Date?>,
+	End: State<Date?>,
+	Today: Date,
+	Selectable: (Date) -> boolean,
+}
+-- the cell (row, col) of a visible range end, for the half band that joins its circle to the strip; nil when that end is
+-- not in the visible month, when the range is incomplete or one day long. Start = the earlier date (RangeDocked keeps
+-- Start <= End; a reversed pair is normalized here too).
+export type CellPos = { Row: number, Col: number }
+export type BandEnds = { Start: CellPos?, End: CellPos? }
 
-export type StatusFor = (grid: State<View.Grid>, row: number, col: number) -> State<Chip.Status>
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Chip = ChipM(q)
+local View = ViewM(q)
 
 local function selectable(min: Date?, max: Date?, isDisabled: ((Date) -> boolean)?): (Date) -> boolean
 	return function(d: Date): boolean
@@ -34,15 +55,10 @@ local function selectable(min: Date?, max: Date?, isDisabled: ((Date) -> boolean
 	end
 end
 
-export type SingleOptions = {
-	Value: State<Date?>,
-	Today: Date,
-	Selectable: (Date) -> boolean,
-}
 
 local function single(o: SingleOptions): StatusFor
-	return function(grid: State<View.Grid>, row: number, col: number): State<Chip.Status>
-		local status: State<Chip.Status> = grid:Compute(function(self, _prev, value)
+	return function(grid: State<ViewM.Grid>, row: number, col: number): State<ChipM.Status>
+		local status: State<ChipM.Status> = grid:Compute(function(self, _prev, value)
 			local cell = self:Get()[row][col]
 			if not cell.InMonth then
 				return "Hidden"
@@ -62,16 +78,10 @@ local function single(o: SingleOptions): StatusFor
 	end
 end
 
-export type RangeOptions = {
-	Start: State<Date?>,
-	End: State<Date?>,
-	Today: Date,
-	Selectable: (Date) -> boolean,
-}
 
 local function range(o: RangeOptions): StatusFor
-	return function(grid: State<View.Grid>, row: number, col: number): State<Chip.Status>
-		local status: State<Chip.Status> = grid:Compute(function(self, _prev, startH, endH)
+	return function(grid: State<ViewM.Grid>, row: number, col: number): State<ChipM.Status>
+		local status: State<ChipM.Status> = grid:Compute(function(self, _prev, startH, endH)
 			local cell = self:Get()[row][col]
 			if not cell.InMonth then
 				return "Hidden"
@@ -103,14 +113,9 @@ local function range(o: RangeOptions): StatusFor
 	end
 end
 
--- the cell (row, col) of a visible range end, for the half band that joins its circle to the strip; nil when that end is
--- not in the visible month, when the range is incomplete or one day long. Start = the earlier date (RangeDocked keeps
--- Start <= End; a reversed pair is normalized here too).
-export type CellPos = { Row: number, Col: number }
-export type BandEnds = { Start: CellPos?, End: CellPos? }
 
-local function rangeEnds(o: RangeOptions): (grid: State<View.Grid>) -> State<BandEnds>
-	return function(grid: State<View.Grid>): State<BandEnds>
+local function rangeEnds(o: RangeOptions): (grid: State<ViewM.Grid>) -> State<BandEnds>
+	return function(grid: State<ViewM.Grid>): State<BandEnds>
 		local ends: State<BandEnds> = grid:Compute(function(self, _prev, startH, endH): BandEnds
 			local s, e = startH:Get(), endH:Get()
 			if s == nil or e == nil or Calendar.equals(s, e) then
@@ -139,3 +144,10 @@ local function rangeEnds(o: RangeOptions): (grid: State<View.Grid>) -> State<Ban
 end
 
 return { selectable = selectable, single = single, range = range, rangeEnds = rangeEnds }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

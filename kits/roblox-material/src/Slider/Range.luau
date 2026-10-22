@@ -30,23 +30,19 @@
 	focuses each thumb separately — a second stop would need its own D-pad pin).
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
 local Tokens = require("../Tokens")
-local Util = require("../Util")
-local Style = require("../Button/Style")
-local Behavior = require("./Behavior")
+local UtilM = require("../Util")
+local StyleM = require("../Button/Style")
+local BehaviorM = require("./Behavior")
 local Unit = require("../Unit")
-local Track = require("./Track")
-local Bubble = require("./Bubble")
-local Frame = q.Elem "Frame"
-local UIStroke = q.Elem "UIStroke"
-local FrameModifier = q.Modifier "Frame"
-local rangeName = FrameModifier():Name("RangeSlider")
+local TrackM = require("./Track")
+local BubbleM = require("./Bubble")
 
 export type Props = {
-	read Start: q.Source<number>?,
-	read End: q.Source<number>?,
+	read Start: Quad.Source<number>?,
+	read End: Quad.Source<number>?,
 	read Min: number?,
 	read Max: number?,
 	read Step: number?,
@@ -55,17 +51,33 @@ export type Props = {
 	read Format: ((value: number) -> string)?,
 	read Unit: Unit.Unit?,
 	read ShowLabel: boolean?,
-	read Disabled: (boolean | q.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
 	read OnChange: ((startValue: number, endValue: number) -> ())?,
 	read OnChangeEnd: ((startValue: number, endValue: number) -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 	-- M3 variants (as Slider)
-	read Size: Track.SizeName?,
-	read Orientation: Track.Orientation?,
+	read Size: TrackM.SizeName?,
+	read Orientation: TrackM.Orientation?,
 	read TopToBottom: boolean?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Style = StyleM(q)
+local Behavior = BehaviorM(q)
+local Track = TrackM(q)
+local Bubble = BubbleM(q)
+
+local Frame = q.Elem "Frame"
+local UIStroke = q.Elem "UIStroke"
+local FrameModifier = q.Modifier "Frame"
+local rangeName = FrameModifier():Name("RangeSlider")
+
 
 local function RangeSlider(props: Props)
 	local theme = Theme.resolve(props.Theme)
@@ -82,7 +94,7 @@ local function RangeSlider(props: Props)
 	local inactiveColor = Style.disabledPick(disabled, R.SecondaryContainer, R.OnSurface)
 	local inactiveT = Style.disabledNumber(disabled, 0, Style.DisabledContainerTransparency)
 
-	local function edge(f: q.State<number>, offset: number): q.State<UDim>
+	local function edge(f: Quad.State<number>, offset: number): Quad.State<UDim>
 		return f:Compute(function(self)
 			local h = g.x(self:Get())
 			return UDim.new(h.Scale, h.Offset + offset)
@@ -92,31 +104,31 @@ local function RangeSlider(props: Props)
 	-- a piece no longer than its outer / inner radius is hidden); this kit shrinks a continuous range slider's pieces
 	-- like the single slider's instead (Track header "SHRINKING ENDS") — the same pop would show at its ends.
 	local shrinks = r.Step == nil
-	local startRun: q.State<number> = width:Compute(function(self, _prev, f)
+	local startRun: Quad.State<number> = width:Compute(function(self, _prev, f)
 		local w = self:Get()
 		return if w > 0 then centerPx(w, f:Get()) - GAP else 0
 	end, fs)
-	local endRun: q.State<number> = width:Compute(function(self, _prev, f)
+	local endRun: Quad.State<number> = width:Compute(function(self, _prev, f)
 		local w = self:Get()
 		return if w > 0 then w - centerPx(w, f:Get()) - GAP else 0
 	end, fe)
-	local startShown: q.State<boolean> = startRun:Compute(function(self)
+	local startShown: Quad.State<boolean> = startRun:Compute(function(self)
 		return self:Get() > (if shrinks then 0 else OUTER)
 	end)
-	local endShown: q.State<boolean> = endRun:Compute(function(self)
+	local endShown: Quad.State<boolean> = endRun:Compute(function(self)
 		return self:Get() > (if shrinks then 0 else OUTER)
 	end)
-	local startStop: q.State<boolean> = startRun:Compute(function(self)
+	local startStop: Quad.State<boolean> = startRun:Compute(function(self)
 		return self:Get() > (if shrinks then INSET else OUTER)
 	end)
-	local endStop: q.State<boolean> = endRun:Compute(function(self)
+	local endStop: Quad.State<boolean> = endRun:Compute(function(self)
 		return self:Get() > (if shrinks then INSET else OUTER)
 	end)
-	local middleRun: q.State<number> = width:Compute(function(self, _prev, a, b)
+	local middleRun: Quad.State<number> = width:Compute(function(self, _prev, a, b)
 		local w = self:Get()
 		return if w > 0 then centerPx(w, b:Get()) - centerPx(w, a:Get()) - 2 * GAP else 0
 	end, fs, fe)
-	local middleShown: q.State<boolean> = middleRun:Compute(function(self)
+	local middleShown: Quad.State<boolean> = middleRun:Compute(function(self)
 		return self:Get() > (if shrinks then 0 else INNER)
 	end)
 
@@ -145,22 +157,22 @@ local function RangeSlider(props: Props)
 		Theme = theme,
 	})
 
-	local function handle(h: Behavior.Which, f: q.State<number>, value: q.State<number>): Instance
+	local function handle(h: BehaviorM.Which, f: Quad.State<number>, value: Quad.State<number>): Instance
 		local s = r.handle(h)
-		local narrow: q.State<boolean> = s.Dragged:Compute(function(self, _prev, focused)
+		local narrow: Quad.State<boolean> = s.Dragged:Compute(function(self, _prev, focused)
 			return self:Get() or focused:Get()
 		end, s.Focused)
-		local ringOn: q.State<boolean> = s.Focused:Compute(function(self, _prev, dis)
+		local ringOn: Quad.State<boolean> = s.Focused:Compute(function(self, _prev, dis)
 			return self:Get() and not dis:Get()
 		end, disabled)
-		local position: q.State<UDim2> = f:Compute(function(self)
+		local position: Quad.State<UDim2> = f:Compute(function(self)
 			return g.point(g.x(self:Get()))
 		end)
-		local size: q.State<UDim2> = narrow:Compute(function(self)
+		local size: Quad.State<UDim2> = narrow:Compute(function(self)
 			return g.handleSize(self:Get())
 		end)
 		-- the key / dragged handle draws above the other where they overlap
-		local zIndex: q.State<number> = s.IsKey:Compute(function(self)
+		local zIndex: Quad.State<number> = s.IsKey:Compute(function(self)
 			return if self:Get() then 3 else 2
 		end)
 		local label: Instance? = nil
@@ -220,3 +232,10 @@ local function RangeSlider(props: Props)
 end
 
 return RangeSlider
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

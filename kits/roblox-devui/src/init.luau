@@ -9,8 +9,8 @@
 	(README "앱 코드를 짤 때 먼저 볼 것" lists them by need).
 
 	QUICK START
-		local Devui = require("<path to this folder>")
-		local q = require("<path>/Quad")                    -- the kit's setup module (installs the Roblox provider)
+		local q = require(<the game's setup module>)         -- quad-base with Quad:UseProvider(QuadRoblox) done
+		local Devui = require("<path to this folder>")(q)    -- the kit is a factory of the game's q (one build per q)
 		local Kids = Devui.Kids                              -- Kids(a, b) = q.Slot({ a, b })
 
 		local overlay = Devui.Overlay.new()                  -- one popup layer per ScreenGui (see "OVERLAY" below)
@@ -52,7 +52,7 @@
 	   object is tagged by its constructor (`Util.tagSurface(obj)`).
 	2. Standard props, in this order of appearance in the type: the widget's own data (`Text`, `Value`, ...), callbacks
 	   (`OnClick`, `OnChange` — plain functions, called from engine events), then `Style: Style?` and
-	   `Modifier: ModifierInto<Class>?` (`Quad.ModifierInto<Frame>` etc. — the generic re-exports in `src/Quad.luau`;
+	   `Modifier: ModifierInto<Class>?` (`Quad.ModifierInto<Frame>` etc. — the generic re-exports in `src/Quad.luau`, the kit's type module;
 	   an inner element's slot is `FieldModifier`/`TrackModifier` beside `FieldSpread`/`TrackSpread: SpreadInto<Class>?`).
 	   The host's `Name` lives in a module-level base Modifier (`local fooName = q.Modifier "Frame" ():Name("Foo")`), first in the
 	   array part and BEFORE `props.Modifier` (later wins) — never `Name = "Foo"` inline on the host: an inline key always beats
@@ -86,117 +86,153 @@
 	Lune 0.10.5 cannot parse them (test/support/mirror.py).
 
 	ADDING AN EXPORT: one line in the table below (`Name = Module.Name`).
+
+	MODULE SHAPE (2026-10-22, research kit-packaging-plan): every module that uses quad is a factory of q, cached per
+	q — its body sits in `local function build(q: Quad.Q) … end` (not indented: `-- stylua: ignore` around the head
+	and the tail) and the module returns `function(q) return q:GetOrCreate(build, build) end` annotated
+	`: typeof(build(nil :: any))` (without it the result types are lost). A sibling is required at the top as
+	`local StyleM = require("./Style")` (its TYPES: `StyleM.Style`) and bound in the body as `local Style = StyleM(q)`.
+	Modules with no quad use stay plain (Input, Pointer, Selection, ...).
 ]]
 
-local Style = require("@self/Style")
-local Interaction = require("@self/Interaction")
-local Overlay = require("@self/Overlay")
-local Layout = require("@self/Layout")
-local Text = require("@self/Text")
-local Button = require("@self/Button")
-local WindowModule = require("@self/Window")
-local Util = require("@self/Util")
+local StyleM = require("@self/Style")
+local InteractionM = require("@self/Interaction")
+local OverlayM = require("@self/Overlay")
+local LayoutM = require("@self/Layout")
+local TextM = require("@self/Text")
+local ButtonM = require("@self/Button")
+local WindowModuleM = require("@self/Window")
+local UtilM = require("@self/Util")
 local Types = require("@self/Types")
-local Checkbox = require("@self/Checkbox")
-local RadioButton = require("@self/RadioButton")
-local Inputs = require("@self/Inputs")
+local CheckboxM = require("@self/Checkbox")
+local RadioButtonM = require("@self/RadioButton")
+local InputsM = require("@self/Inputs")
 local InputService = require("@self/Input")
-local TreeModule = require("@self/Tree")
-local TabModule = require("@self/Tab")
-local TableModule = require("@self/Table")
-local SelectableModule = require("@self/Selectable")
-local ProgressModule = require("@self/Progress")
-local PlotModule = require("@self/Plot")
-local Combo = require("@self/Combo")
-local Menu = require("@self/Menu")
-local Dialog = require("@self/Dialog")
+local TreeModuleM = require("@self/Tree")
+local TabModuleM = require("@self/Tab")
+local TableModuleM = require("@self/Table")
+local SelectableModuleM = require("@self/Selectable")
+local ProgressModuleM = require("@self/Progress")
+local PlotModuleM = require("@self/Plot")
+local ComboM = require("@self/Combo")
+local MenuM = require("@self/Menu")
+local DialogM = require("@self/Dialog")
 local Selection = require("@self/Selection")
 local TreeRows = require("@self/TreeRows")
 local ColorModel = require("@self/ColorModel")
-local ColorPicker = require("@self/ColorPicker")
-local SearchList = require("@self/SearchList")
-local VirtualTable = require("@self/VirtualTable")
-local Tooltip = require("@self/Tooltip")
-local VirtualRowsModule = require("@self/VirtualRows")
+local ColorPickerM = require("@self/ColorPicker")
+local SearchListM = require("@self/SearchList")
+local VirtualTableM = require("@self/VirtualTable")
+local TooltipM = require("@self/Tooltip")
+local VirtualRowsModuleM = require("@self/VirtualRows")
+local Quad = require("@self/Quad")
 
-export type Style = Style.Style
-export type Overlay = Overlay.Overlay
-export type Popup = Overlay.Popup
-export type PopupOptions = Overlay.PopupOptions
-export type Manager = WindowModule.Manager
-export type ManagerSlot = WindowModule.ManagerSlot
-export type WindowLayout = WindowModule.WindowLayout
-export type WindowState = WindowModule.WindowState
-export type TableColumn = TableModule.Column
-export type TabDef<K> = TabModule.TabDef<K>
-export type MenuScope = Menu.MenuScope
+export type Style = StyleM.Style
+export type Overlay = OverlayM.Overlay
+export type Popup = OverlayM.Popup
+export type PopupOptions = OverlayM.PopupOptions
+export type Manager = WindowModuleM.Manager
+export type ManagerSlot = WindowModuleM.ManagerSlot
+export type WindowLayout = WindowModuleM.WindowLayout
+export type WindowState = WindowModuleM.WindowState
+export type TableColumn = TableModuleM.Column
+export type TabDef<K> = TabModuleM.TabDef<K>
+export type MenuScope = MenuM.MenuScope
 export type GuiHook = Types.GuiHook
-
 -- props types of every widget (so a wrapper can name them: `Devui.ButtonProps`)
-export type ContainerProps = Layout.ContainerProps
-export type SameLineProps = Layout.SameLineProps
-export type IndentProps = Layout.IndentProps
-export type SeparatorProps = Layout.SeparatorProps
-export type SeparatorTextProps = Layout.SeparatorTextProps
-export type TextProps = Text.TextProps
-export type TextColoredProps = Text.TextColoredProps
-export type LabelTextProps = Text.LabelTextProps
-export type ButtonProps = Button.ButtonProps
-export type WindowProps = WindowModule.WindowProps
-export type CheckboxProps = Checkbox.CheckboxProps
-export type RadioButtonProps<T> = RadioButton.RadioButtonProps<T>
-export type TreeProps = TreeModule.TreeProps
-export type CollapsingHeaderProps = TreeModule.CollapsingHeaderProps
-export type TabProps<K> = TabModule.TabProps<K>
-export type TabBarProps<K> = TabModule.TabBarProps<K>
-export type TableProps<T> = TableModule.TableProps<T>
-export type SelectableProps = SelectableModule.SelectableProps
-export type SelectableOptionProps<T> = SelectableModule.SelectableOptionProps<T>
-export type ProgressBarProps = ProgressModule.ProgressBarProps
-export type PlotProps = PlotModule.PlotProps
-export type ComboProps<T> = Combo.ComboProps<T>
-export type ComboArrayProps<T> = Combo.ComboArrayProps<T>
-export type ComboEnumProps = Combo.ComboEnumProps
-export type MenuBarProps = Menu.MenuBarProps
-export type MenuProps = Menu.MenuProps
-export type MenuItemProps = Menu.MenuItemProps
-export type MenuToggleProps = Menu.MenuToggleProps
-export type MenuHandle = Menu.MenuHandle
-export type OpenMenuProps = Menu.OpenMenuProps
-export type MenuButtonProps = Menu.MenuButtonProps
-export type PopupPanelProps = Menu.PopupPanelProps
-export type DialogModal = Dialog.DialogModal
-export type DialogHandle = Dialog.DialogHandle
-export type OpenDialogProps = Dialog.OpenDialogProps
-export type OpenConfirmProps = Dialog.OpenConfirmProps
-export type OpenCopyDialogProps = Dialog.OpenCopyDialogProps
+export type ContainerProps = LayoutM.ContainerProps
+export type SameLineProps = LayoutM.SameLineProps
+export type IndentProps = LayoutM.IndentProps
+export type SeparatorProps = LayoutM.SeparatorProps
+export type SeparatorTextProps = LayoutM.SeparatorTextProps
+export type TextProps = TextM.TextProps
+export type TextColoredProps = TextM.TextColoredProps
+export type LabelTextProps = TextM.LabelTextProps
+export type ButtonProps = ButtonM.ButtonProps
+export type WindowProps = WindowModuleM.WindowProps
+export type CheckboxProps = CheckboxM.CheckboxProps
+export type RadioButtonProps<T> = RadioButtonM.RadioButtonProps<T>
+export type TreeProps = TreeModuleM.TreeProps
+export type CollapsingHeaderProps = TreeModuleM.CollapsingHeaderProps
+export type TabProps<K> = TabModuleM.TabProps<K>
+export type TabBarProps<K> = TabModuleM.TabBarProps<K>
+export type TableProps<T> = TableModuleM.TableProps<T>
+export type SelectableProps = SelectableModuleM.SelectableProps
+export type SelectableOptionProps<T> = SelectableModuleM.SelectableOptionProps<T>
+export type ProgressBarProps = ProgressModuleM.ProgressBarProps
+export type PlotProps = PlotModuleM.PlotProps
+export type ComboProps<T> = ComboM.ComboProps<T>
+export type ComboArrayProps<T> = ComboM.ComboArrayProps<T>
+export type ComboEnumProps = ComboM.ComboEnumProps
+export type MenuBarProps = MenuM.MenuBarProps
+export type MenuProps = MenuM.MenuProps
+export type MenuItemProps = MenuM.MenuItemProps
+export type MenuToggleProps = MenuM.MenuToggleProps
+export type MenuHandle = MenuM.MenuHandle
+export type OpenMenuProps = MenuM.OpenMenuProps
+export type MenuButtonProps = MenuM.MenuButtonProps
+export type PopupPanelProps = MenuM.PopupPanelProps
+export type DialogModal = DialogM.DialogModal
+export type DialogHandle = DialogM.DialogHandle
+export type OpenDialogProps = DialogM.OpenDialogProps
+export type OpenConfirmProps = DialogM.OpenConfirmProps
+export type OpenCopyDialogProps = DialogM.OpenCopyDialogProps
 export type SelectionMode = Selection.Mode
 export type TreeAccessor<N> = TreeRows.Accessor<N>
 export type TreeRow<N> = TreeRows.Row<N>
 export type TreePaging = TreeRows.Paging
-export type ColorPicker3Props = ColorPicker.ColorPicker3Props
-export type OpenColorPickerProps = ColorPicker.OpenColorPickerProps
-export type OpenSearchListProps<T> = SearchList.OpenSearchListProps<T>
-export type SearchListHandle = SearchList.SearchListHandle
-export type SearchComboProps<T> = Combo.SearchComboProps<T>
-export type VirtualTableProps<T> = VirtualTable.VirtualTableProps<T>
-export type VirtualColumn<T> = VirtualTable.VirtualColumn<T>
-export type TooltipProps = Tooltip.TooltipProps
-export type TooltipHandle = Tooltip.TooltipHandle
-export type VirtualRowsProps = VirtualRowsModule.VirtualRowsProps
+export type ColorPicker3Props = ColorPickerM.ColorPicker3Props
+export type OpenColorPickerProps = ColorPickerM.OpenColorPickerProps
+export type OpenSearchListProps<T> = SearchListM.OpenSearchListProps<T>
+export type SearchListHandle = SearchListM.SearchListHandle
+export type SearchComboProps<T> = ComboM.SearchComboProps<T>
+export type VirtualTableProps<T> = VirtualTableM.VirtualTableProps<T>
+export type VirtualColumn<T> = VirtualTableM.VirtualColumn<T>
+export type TooltipProps = TooltipM.TooltipProps
+export type TooltipHandle = TooltipM.TooltipHandle
+export type VirtualRowsProps = VirtualRowsModuleM.VirtualRowsProps
 -- [2026-10-20 user decision] every devui type is reachable from this module; quad's own types (State, Source, Ref,
 -- Slot, ...) are NOT re-exported here — they come from the kit's Quad module (`src/Quad.luau`), the one door to quad
-export type HoverHandle = Interaction.HoverHandle
-export type DragOptions = Interaction.DragOptions
-export type DragHandle = Interaction.DragHandle
+export type HoverHandle = InteractionM.HoverHandle
+export type DragOptions = InteractionM.DragOptions
+export type DragHandle = InteractionM.DragHandle
 export type InputListener = InputService.Listener
-export type InputTextProps = Inputs.InputTextProps
-export type InputNumProps = Inputs.InputNumProps
-export type DragNumProps = Inputs.DragNumProps
-export type SliderNumProps = Inputs.SliderNumProps
-export type InputVector2Props = Inputs.InputVector2Props
-export type InputUDim2Props = Inputs.InputUDim2Props
-export type InputColor3Props = Inputs.InputColor3Props
+export type InputTextProps = InputsM.InputTextProps
+export type InputNumProps = InputsM.InputNumProps
+export type DragNumProps = InputsM.DragNumProps
+export type SliderNumProps = InputsM.SliderNumProps
+export type InputVector2Props = InputsM.InputVector2Props
+export type InputUDim2Props = InputsM.InputUDim2Props
+export type InputColor3Props = InputsM.InputColor3Props
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Style = StyleM(q)
+local Interaction = InteractionM(q)
+local Overlay = OverlayM(q)
+local Layout = LayoutM(q)
+local Text = TextM(q)
+local Button = ButtonM(q)
+local WindowModule = WindowModuleM(q)
+local Util = UtilM(q)
+local Checkbox = CheckboxM(q)
+local RadioButton = RadioButtonM(q)
+local Inputs = InputsM(q)
+local TreeModule = TreeModuleM(q)
+local TabModule = TabModuleM(q)
+local TableModule = TableModuleM(q)
+local SelectableModule = SelectableModuleM(q)
+local ProgressModule = ProgressModuleM(q)
+local PlotModule = PlotModuleM(q)
+local Combo = ComboM(q)
+local Menu = MenuM(q)
+local Dialog = DialogM(q)
+local ColorPicker = ColorPickerM(q)
+local SearchList = SearchListM(q)
+local VirtualTable = VirtualTableM(q)
+local Tooltip = TooltipM(q)
+local VirtualRowsModule = VirtualRowsModuleM(q)
 
 local Devui = {
 	-- infrastructure
@@ -278,3 +314,14 @@ local Devui = {
 Util.tagSurface(Devui)
 
 return Devui
+-- stylua: ignore start
+end
+
+-- The kit's entry: `local Devui = require(<this folder>)(q)` with the game's q (the Roblox provider installed).
+-- Every copy of this kit with the same API generation shares one build per q (the string key — research
+-- kit-packaging-plan 3.2: the key carries the generation B of the version A.B.C, 0 until the first release).
+return function(q: Quad.Q): typeof(build(nil :: any))
+	q:AssertProvider("quad-roblox", "3.5^.0^")
+	return q:GetOrCreate("quad_kit_roblox_devui_0", build)
+end
+-- stylua: ignore end

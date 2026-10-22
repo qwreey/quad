@@ -44,15 +44,41 @@
 	M3 state layers: active tab = primary-tinted, inactive = onSurface-tinted (OnColor follows the selection).
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Interactive = require("./Interactive")
-local Text = require("./Text")
-local Style = require("./Button/Style")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local InteractiveM = require("./Interactive")
+local TextM = require("./Text")
+local StyleM = require("./Button/Style")
 local ColorTokens = require("./Tokens/Color")
-local KeyedSlot = require("./KeyedSlot")
+local KeyedSlotM = require("./KeyedSlot")
+
+export type Variant = "Primary" | "Secondary"
+export type Tab<K> = { read Key: K, read Label: string, read Icon: string? }
+export type Props<K> = {
+	read Tabs: { Tab<K> }?,
+	read TabsState: Quad.State<{ Tab<K> }>?,
+	read Selected: Quad.Source<K>,
+	read Variant: Variant?,
+	read OnChange: ((key: K) -> ())?,
+	read OnClick: ((key: K) -> ())?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+type Geo = { Index: number, Count: number }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interactive = InteractiveM(q)
+local Text = TextM(q)
+local Style = StyleM(q)
+local KeyedSlot = KeyedSlotM(q)
+
 local Frame = q.Elem "Frame"
 local ImageLabel = q.Elem "ImageLabel"
 local TextButton = q.Elem "TextButton"
@@ -62,23 +88,9 @@ local UIListLayout = q.Elem "UIListLayout"
 local FrameModifier = q.Modifier "Frame"
 local tabsName = FrameModifier():Name("Tabs")
 
-export type Variant = "Primary" | "Secondary"
-export type Tab<K> = { read Key: K, read Label: string, read Icon: string? }
 
 
-export type Props<K> = {
-	read Tabs: { Tab<K> }?,
-	read TabsState: q.State<{ Tab<K> }>?,
-	read Selected: q.Source<K>,
-	read Variant: Variant?,
-	read OnChange: ((key: K) -> ())?,
-	read OnClick: ((key: K) -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
-type Geo = { Index: number, Count: number }
 
 local ICON = 24
 local MIN_INDICATOR = 24
@@ -91,7 +103,7 @@ local function Tabs<K>(props: Props<K>): Frame
 	local R = theme.Raw
 	local primary = props.Variant ~= "Secondary"
 	local selected = props.Selected
-	local tabsState: q.State<{ Tab<K> }>
+	local tabsState: Quad.State<{ Tab<K> }>
 	if props.TabsState ~= nil then
 		tabsState = props.TabsState
 	elseif props.Tabs ~= nil then
@@ -115,7 +127,7 @@ local function Tabs<K>(props: Props<K>): Frame
 	local labelWidths: { [any]: number } = {}
 	local widthsVersion = q.Source(0)
 
-	local geo: q.State<Geo> = selected:Compute(function(self, _prev, tabs)
+	local geo: Quad.State<Geo> = selected:Compute(function(self, _prev, tabs)
 		local key = self:Get()
 		local list = tabs:Get()
 		for i, t in list do
@@ -126,10 +138,10 @@ local function Tabs<K>(props: Props<K>): Frame
 		return { Index = 0, Count = #list }
 	end, tabsState)
 
-	local found: q.State<boolean> = geo:Compute(function(self)
+	local found: Quad.State<boolean> = geo:Compute(function(self)
 		return self:Get().Index > 0
 	end)
-	local position: q.State<UDim2> = geo:Compute(function(self)
+	local position: Quad.State<UDim2> = geo:Compute(function(self)
 		local g = self:Get()
 		local n = math.max(g.Count, 1)
 		if primary then
@@ -137,7 +149,7 @@ local function Tabs<K>(props: Props<K>): Frame
 		end
 		return UDim2.fromScale((math.max(g.Index, 1) - 1) / n, 0)
 	end)
-	local size: q.State<UDim2> = geo:Compute(function(self, _prev, sel, _ver)
+	local size: Quad.State<UDim2> = geo:Compute(function(self, _prev, sel, _ver)
 		local g = self:Get()
 		if primary then
 			local w = labelWidths[sel:Get()] or MIN_INDICATOR
@@ -146,13 +158,13 @@ local function Tabs<K>(props: Props<K>): Frame
 		return UDim2.new(1 / math.max(g.Count, 1), 0, 1, 0)
 	end, selected, widthsVersion)
 
-	local function tab(item: q.State<Tab<K>>, order: q.State<number>): Instance
+	local function tab(item: Quad.State<Tab<K>>, order: Quad.State<number>): Instance
 		local first = item:Get()
 		local key = first.Key
-		local isSel: q.State<boolean> = selected:Compute(function(self)
+		local isSel: Quad.State<boolean> = selected:Compute(function(self)
 			return self:Get() == key
 		end)
-		local textState: q.State<string> = item:Compute(function(self)
+		local textState: Quad.State<string> = item:Compute(function(self)
 			return self:Get().Label
 		end)
 		local contentRaw = Style.choose(isSel, R[activeRole], R.OnSurfaceVariant)
@@ -166,7 +178,7 @@ local function Tabs<K>(props: Props<K>): Frame
 		local hasIcon = first.Icon ~= nil
 		local icon: Instance? = nil
 		if hasIcon then
-			local s: q.State<string> = item:Compute(function(self)
+			local s: Quad.State<string> = item:Compute(function(self)
 				return self:Get().Icon or ""
 			end)
 			icon = ImageLabel {
@@ -295,3 +307,10 @@ local function Tabs<K>(props: Props<K>): Frame
 end
 
 return Tabs
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

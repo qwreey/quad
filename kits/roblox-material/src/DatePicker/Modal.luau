@@ -47,34 +47,27 @@
 	CanvasGroup clips its children; the scrim carries the separation).
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Button = require("../Button")
-local Overlay = require("../Overlay")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local ButtonM = require("../Button")
+local OverlayM = require("../Overlay")
 local Icons = require("../Icons")
-local Text = require("../Text")
-local Body = require("./Body")
+local TextM = require("../Text")
+local BodyM = require("./Body")
 local Calendar = require("./Calendar")
-local GlyphButton = require("../GlyphButton")
-local InputMode = require("./InputMode")
-local Status = require("./Status")
-local Strings = require("./Strings")
-local View = require("./View")
-local CanvasGroup = q.Elem "CanvasGroup"
-local Frame = q.Elem "Frame"
-local TextLabel = q.Elem "TextLabel"
-local UIListLayout = q.Elem "UIListLayout"
-local UIPadding = q.Elem "UIPadding"
-local TextButtonModifier = q.Modifier "TextButton"
+local GlyphButtonM = require("../GlyphButton")
+local InputModeM = require("./InputMode")
+local StatusM = require("./Status")
+local StringsM = require("./Strings")
+local ViewM = require("./View")
 
 type Date = Calendar.Date
-type State<T> = q.State<T>
+type State<T> = Quad.State<T>
 type Mode = "Calendar" | "Input"
-
 export type OpenOptions = {
-	Value: q.Source<Date?>?,
+	Value: Quad.Source<Date?>?,
 	Initial: Date?,
 	Min: Date?,
 	Max: Date?,
@@ -86,9 +79,33 @@ export type OpenOptions = {
 	StartInInput: boolean?,
 	OnConfirm: ((date: Date) -> ())?,
 	OnCancel: (() -> ())?,
-	Theme: Theme.Theme?,
-	Overlay: Overlay.Overlay?,
+	Theme: ThemeM.Theme?,
+	Overlay: OverlayM.Overlay?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Button = ButtonM(q)
+local Overlay = OverlayM(q)
+local Text = TextM(q)
+local Body = BodyM(q)
+local GlyphButton = GlyphButtonM(q)
+local InputMode = InputModeM(q)
+local Status = StatusM(q)
+local Strings = StringsM(q)
+local View = ViewM(q)
+
+local CanvasGroup = q.Elem "CanvasGroup"
+local Frame = q.Elem "Frame"
+local TextLabel = q.Elem "TextLabel"
+local UIListLayout = q.Elem "UIListLayout"
+local UIPadding = q.Elem "UIPadding"
+local TextButtonModifier = q.Modifier "TextButton"
+
+
 
 local WIDTH = Body.Width
 local HEAD_H = 120
@@ -99,7 +116,7 @@ local CARD_H = HEAD_H + 1 + BODY_H + ACTIONS_H
 local supportStyle = Text.Label("LabelMedium")
 local headlineStyle = Text.Label("HeadlineLarge")
 
-local function card(o: OpenOptions, handle: Overlay.Handle, layerSize: Vector2, onConfirm: (Date) -> (), onCancelButton: (GuiObject) -> ()): CanvasGroup
+local function card(o: OpenOptions, handle: OverlayM.Handle, layerSize: Vector2, onConfirm: (Date) -> (), onCancelButton: (GuiObject) -> ()): CanvasGroup
 	local theme = Theme.resolve(o.Theme)
 	local locale = o.Locale or "en"
 	local strings = Strings.get(locale)
@@ -306,7 +323,7 @@ local function card(o: OpenOptions, handle: Overlay.Handle, layerSize: Vector2, 
 	}
 end
 
-local function open(o: OpenOptions): Overlay.Handle
+local function open(o: OpenOptions): OverlayM.Handle
 	local overlay = o.Overlay or Overlay.default()
 	local committed = false
 	local cancelButton: GuiObject? = nil
@@ -317,7 +334,7 @@ local function open(o: OpenOptions): Overlay.Handle
 		InitialSelection = function(): GuiObject?
 			return cancelButton
 		end,
-		Content = function(h: Overlay.Handle): Instance
+		Content = function(h: OverlayM.Handle): Instance
 			return card(o, h, overlay.Layer.AbsoluteSize, function(date: Date)
 				-- the card stays mounted (and clickable) while it animates out: a second OK, or an OK after Cancel,
 				-- within the exit time must not commit (again)
@@ -346,3 +363,10 @@ local function open(o: OpenOptions): Overlay.Handle
 end
 
 return { open = open }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

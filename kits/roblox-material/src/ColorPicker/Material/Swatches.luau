@@ -22,15 +22,39 @@
 	them reachable, but this is denser than spec); the engine's default selection box is replaced by the stroke.
 ]]
 
-local q = require("../../Quad")
+local Quad = require("../../Quad")
 local Tokens = require("../../Tokens")
-local Theme = require("../../Theme")
-local Interaction = require("../../Interaction")
-local Style = require("../../Button/Style")
-local Text = require("../../Text")
+local ThemeM = require("../../Theme")
+local InteractionM = require("../../Interaction")
+local StyleM = require("../../Button/Style")
+local TextM = require("../../Text")
 local Icons = require("../../Icons")
 local ColorModel = require("../ColorModel")
-local Model = require("./Model")
+local ModelM = require("./Model")
+
+export type Props = {
+	read Model: ModelM.Model,
+	read Theme: ThemeM.Theme?,
+	read Swatches: { Color3 }?,
+	read LayoutOrder: number?,
+}
+type RecentCtx = {
+	Item: Color3 | Quad.KeyGone,
+	Index: number,
+	Offset: Quad.State<number>,
+	Prev: Quad.SlotItem<Instance>?,
+	UserData: Quad.Source<number>?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Interaction = InteractionM(q)
+local Style = StyleM(q)
+local Text = TextM(q)
+local Model = ModelM(q)
+
 local Frame = q.Elem "Frame"
 local ImageButton = q.Elem "ImageButton"
 local TextButton = q.Elem "TextButton"
@@ -38,12 +62,6 @@ local TextLabel = q.Elem "TextLabel"
 local UIListLayout = q.Elem "UIListLayout"
 local UIStroke = q.Elem "UIStroke"
 
-export type Props = {
-	read Model: Model.Model,
-	read Theme: Theme.Theme?,
-	read Swatches: { Color3 }?,
-	read LayoutOrder: number?,
-}
 
 local labelStyle = Text.Label("LabelMedium")
 
@@ -67,20 +85,20 @@ local function hexKey(c: Color3): string
 	return ColorModel.rgbToHex(c.R, c.G, c.B, true)
 end
 
-local function swatch(model: Model.Model, theme: Theme.Theme, color: Color3, order: q.State<number>?): GuiButton
+local function swatch(model: ModelM.Model, theme: ThemeM.Theme, color: Color3, order: Quad.State<number>?): GuiButton
 	local R = theme.Raw
 	local bytes = Color3.fromRGB(ColorModel.toByte(color.R), ColorModel.toByte(color.G), ColorModel.toByte(color.B))
-	local selected: q.State<boolean> = model.color:Compute(function(self)
+	local selected: Quad.State<boolean> = model.color:Compute(function(self)
 		return Model.sameBytes(self:Get(), bytes)
 	end)
 	local ix = Interaction.new()
-	local thickness: q.State<number> = selected:Compute(function(self, _prev, hovered, focused)
+	local thickness: Quad.State<number> = selected:Compute(function(self, _prev, hovered, focused)
 		if self:Get() or focused:Get() then
 			return 3
 		end
 		return if hovered:Get() then 2 else 1
 	end, ix.Hovered, ix.Focused)
-	local picked: q.State<Color3> = selected:Compute(function(self, _prev, hovered, focused, primary, secondary, outline, variant)
+	local picked: Quad.State<Color3> = selected:Compute(function(self, _prev, hovered, focused, primary, secondary, outline, variant)
 		if self:Get() then
 			return primary:Get()
 		elseif focused:Get() then
@@ -107,7 +125,7 @@ local function swatch(model: Model.Model, theme: Theme.Theme, color: Color3, ord
 	if checkAsset ~= nil then
 		-- the Material check image (Icons default) fitted to the 32 px circle: its 24 dp grid keeps the ink in the middle
 		-- ~3/4 (about 23 px), inside the round corner
-		local checkTransparency: q.State<number> = selected:Compute(function(self)
+		local checkTransparency: Quad.State<number> = selected:Compute(function(self)
 			return if self:Get() then 0 else 1
 		end)
 		return ImageButton {
@@ -128,7 +146,7 @@ local function swatch(model: Model.Model, theme: Theme.Theme, color: Color3, ord
 		}
 	end
 	-- glyph fallback (the check image overridden away — Icons.luau)
-	local selectedText: q.State<string> = selected:Compute(function(self)
+	local selectedText: Quad.State<string> = selected:Compute(function(self)
 		return if self:Get() then Icons.glyph("check") else ""
 	end)
 	return TextButton {
@@ -148,13 +166,6 @@ local function swatch(model: Model.Model, theme: Theme.Theme, color: Color3, ord
 	}
 end
 
-type RecentCtx = {
-	Item: Color3 | q.KeyGone,
-	Index: number,
-	Offset: q.State<number>,
-	Prev: q.SlotItem<Instance>?,
-	UserData: q.Source<number>?,
-}
 
 local function Swatches(props: Props)
 	local model = props.Model
@@ -167,7 +178,7 @@ local function Swatches(props: Props)
 	end
 
 	local recentSlot = q.Slot<<Instance>>()
-	recentSlot:List(model.recent, function(ctx: RecentCtx): (any, q.Source<number>?)
+	recentSlot:List(model.recent, function(ctx: RecentCtx): (any, Quad.Source<number>?)
 		if ctx.Item == q.KeyGone then
 			return nil, nil
 		end
@@ -181,11 +192,11 @@ local function Swatches(props: Props)
 	end, function(c: Color3): string
 		return hexKey(c)
 	end)
-	local hasRecent: q.State<boolean> = model.recent:Compute(function(self)
+	local hasRecent: Quad.State<boolean> = model.recent:Compute(function(self)
 		return #self:Get() > 0
 	end)
 
-	local function label(text: string, order: number, visible: (q.State<boolean>)?)
+	local function label(text: string, order: number, visible: (Quad.State<boolean>)?)
 		return TextLabel {
 			Name = `{text}Label`,
 			labelStyle,
@@ -199,7 +210,7 @@ local function Swatches(props: Props)
 			Visible = visible or true,
 		}
 	end
-	local function wrap(name: string, order: number, visible: (q.State<boolean>)?, content: q.Slot<Instance>)
+	local function wrap(name: string, order: number, visible: (Quad.State<boolean>)?, content: Quad.Slot<Instance>)
 		return Frame {
 			Name = name,
 			Size = UDim2.fromScale(1, 0),
@@ -240,3 +251,10 @@ return {
 	Swatches = Swatches,
 	Defaults = Defaults,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

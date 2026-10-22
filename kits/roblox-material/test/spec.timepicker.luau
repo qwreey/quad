@@ -4,20 +4,23 @@
 -- mode toggle, dispose, ripples bounded (no partial Scale, no AutomaticSize anywhere).
 local H = require("./support/harness")
 local ClickSink = require("./support/clicksink")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Frame = q.Elem "Frame"
 local FrameModifier = q.Modifier "Frame"
 local Tokens = require("../src/Tokens")
-local Overlay = require("../src/Overlay")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
 local Icons = require("../src/Icons")
-local Util = require("../src/Util")
-local TimePicker = require("../src/TimePicker")
+local UtilM = require("../src/Util")
+local Util = UtilM(q)
+local TimePickerM = require("../src/TimePicker")
+local TimePicker = TimePickerM(q)
 local Bounded = require("./support/bounded")
 local Clock = TimePicker.Clock
 
-type Time = TimePicker.Time
+type Time = TimePickerM.Time
 local UIS = H.UserInputService
 local L = Tokens.Color.Light
 
@@ -519,7 +522,7 @@ end)
 
 H.section("Hooks / Modifier on the hosts; ripples bounded; dispose leaves nothing", function()
 	local seen: { any } = {}
-	local function hooks(): Util.Hooks
+	local function hooks(): UtilM.Hooks
 		return { Util.preHook(function(inst: GuiObject)
 			table.insert(seen, inst)
 		end) }

@@ -1,8 +1,9 @@
 --!strict
 -- Table: Rows is a State derived from the RowCount slider (rows are recycled by Id); Borders / RowBg are construction
 -- flags, so the table is rebuilt when either control flips (StoryKit.rebuild over a Compute of both).
-local Devui = require("../src")
-local q = require("../src/Quad")
+local DevuiM = require("../src")
+local q = require("./Quad")
+local Devui = DevuiM(q)
 local StoryKit = require("./StoryKit")
 local Shared = require("./Shared")
 local Kids = Devui.Kids

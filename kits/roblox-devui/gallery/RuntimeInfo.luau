@@ -11,10 +11,11 @@
 	Both tickers are gated on the window's `Open` Source and `Collapsed` (no Heartbeat connection while it is closed or collapsed) and die with the window.
 ]]
 
-local Devui = require("../src")
+local DevuiM = require("../src")
 local Context = require("./Context")
 local Clock = require("./Clock")
 local q = require("./Quad")
+local Devui = DevuiM(q)
 
 type Context = Context.Context
 
@@ -26,7 +27,7 @@ export type RuntimeInfoProps = {
 	read Open: q.Source<boolean>?,
 	read Position: q.Source<UDim2>?,
 	read Size: q.Source<Vector2>?,
-	read Manager: Devui.Manager?,
+	read Manager: DevuiM.Manager?,
 }
 
 local function countDescendants(root: Instance): number

@@ -67,11 +67,11 @@
 	is not saved; neither is the content.
 ]]
 
-local Util = require("../Util")
+local UtilM = require("../Util")
+local Quad = require("../Quad")
 
 -- the screen edge a window is docked on
 export type Side = "Left" | "Right"
-
 export type WindowState = {
 	Kind: string,
 	Open: boolean,
@@ -83,7 +83,6 @@ export type WindowState = {
 	Dock: Side?, -- nil = floating
 	DockWidth: number?, -- the dock width (nil when floating)
 }
-
 -- one window of `WindowLayout.Windows`: Position / Size only for a grouped window's kept rectangle (header)
 export type WindowEntry = {
 	Kind: string,
@@ -91,15 +90,12 @@ export type WindowEntry = {
 	Position: { number }?,
 	Size: { number }?,
 }
-
 export type SplitAxis = "LeftRight" | "TopBottom"
-
 -- a leaf: a tab set (`Collapsed` = folded inside its split; header SPLITS)
 export type TabNode = { Tabs: { string }, Selected: string, Collapsed: boolean?, Split: nil }
 -- a two-way split: `Ratio` = the first child's share
 export type SplitNode = { Split: SplitAxis, Ratio: number, Children: { Node }, Small: number?, Tabs: nil }
 export type Node = TabNode | SplitNode
-
 export type DockGroup = {
 	Width: number,
 	Collapsed: boolean,
@@ -107,7 +103,6 @@ export type DockGroup = {
 	Position: { number }?, -- the floating rectangle it goes back to when undocked (exported for a live window; a pending key may lack it)
 	Size: { number }?,
 }
-
 export type WindowLayout = {
 	Version: number,
 	Windows: { [string]: WindowEntry },
@@ -120,7 +115,6 @@ export type WindowLayout = {
 	Left: DockGroup?,
 	Right: DockGroup?,
 }
-
 -- what the manager hands `build` per saved group (a plain window is a unit of one tab), in stacking order
 export type Unit = {
 	Node: Node,
@@ -131,7 +125,6 @@ export type Unit = {
 	Dock: Side?,
 	Width: number?,
 }
-
 -- what `read` hands the manager per group (docked ones first, then `Floating` in order): its node tree (checked, a
 -- private copy) and its keys in tree order
 export type ReadNode = {
@@ -143,6 +136,11 @@ export type ReadNode = {
 	Dock: Side?,
 	Width: number?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
 
 local Layout = {}
 
@@ -555,3 +553,10 @@ function Layout.read(component: string, layout: any): ({ string }, { [string]: W
 end
 
 return Layout
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

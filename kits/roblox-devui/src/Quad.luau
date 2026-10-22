@@ -1,20 +1,18 @@
 --!strict
 --[[
-	The kit's setup module — the same shape the quad docs recommend for a game (getting-started/01-setup):
-	install the Roblox provider once on the shared quad-base singleton and re-export the types the kit uses.
-	`UseProvider` is idempotent for the same provider, so a game that already ran its own setup module on the
-	SAME install copy shares this instance (States mix freely between the game and the kit).
+	The kit's type module — it holds no quad instance. The kit is a factory of the game's q (`Devui(q)`, research
+	kit-packaging-plan 2026-10-22): every module is `build(q)` cached per q (`q:GetOrCreate`), so the kit never finds
+	or installs quad itself and two installed copies of quad cannot split the kit from the game. `Q` is the q a module
+	receives — quad-base with the Roblox provider installed (`UseProvider(QuadRoblox)` in the game's setup module).
 
-	These three requires are the ONLY place that knows where quad lives. In-repo they point at the
-	workspace copies the quad-roblox specs use; a consumer project replaces them with its package paths
-	(e.g. `@game/ReplicatedStorage/Packages/quad_base`).
+	These two requires are the ONLY place that knows where quad's types live (in-repo: the workspace copies the
+	quad-roblox specs use; a consumer project points them at its packages). quad-base itself is not required.
 ]]
 
-local Quad = require("../../../quad-roblox/luau_packages/quad_base")
 local RobloxModule = require("../../../quad-roblox/src")
 local QuadTypes = require("../../../quad-roblox/luau_packages/quad_types")
 
-local q = Quad:UseProvider(RobloxModule.QuadRoblox)
+export type Q = QuadTypes.Quad & RobloxModule.RobloxExtension
 
 -- core value types (quad-types)
 export type State<T> = QuadTypes.State<T>
@@ -48,4 +46,4 @@ export type Tween<T> = RobloxModule.Tween<T>
 export type TweenOptions<T> = RobloxModule.TweenOptions<T>
 export type AnimateInfo = RobloxModule.AnimateInfo
 
-return q
+return table.freeze({})

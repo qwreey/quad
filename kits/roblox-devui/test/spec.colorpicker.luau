@@ -1,10 +1,12 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
-local Devui = require("../src")
-local Overlay = require("../src/Overlay")
+local DevuiM = require("../src")
+local Devui = DevuiM(q)
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
 Overlay.warnUnmounted = false -- (popups on a bare layer)
 
 local UIS = H.UserInputService

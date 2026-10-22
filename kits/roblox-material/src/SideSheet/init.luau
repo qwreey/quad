@@ -12,16 +12,31 @@
 	16). Files: Surface (the shared sheet: geometry, shape, drag, header) / Standard / Modal.
 ]]
 
-local Standard = require("@self/Standard")
-local Modal = require("@self/Modal")
-local Surface = require("@self/Surface")
+local StandardM = require("@self/Standard")
+local ModalM = require("@self/Modal")
+local SurfaceM = require("@self/Surface")
+local Quad = require("./Quad")
 
-export type Edge = Surface.Edge
-export type Props = Standard.Props
-export type ModalOptions = Modal.OpenOptions
-export type ModalHandle = Modal.Handle
+export type Edge = SurfaceM.Edge
+export type Props = StandardM.Props
+export type ModalOptions = ModalM.OpenOptions
+export type ModalHandle = ModalM.Handle
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Standard = StandardM(q)
+local Modal = ModalM(q)
+local Surface = SurfaceM(q)
 
 return {
 	SideSheet = Standard,
 	ModalSideSheet = Modal,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

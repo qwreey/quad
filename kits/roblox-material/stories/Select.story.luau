@@ -1,6 +1,7 @@
 --!strict
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local StoryParts = require("./StoryParts")
 local ICON = StoryParts.ICON
@@ -13,7 +14,7 @@ local themed = StoryParts.themed
 
 -- Select: the option list is a State (the "Options" count control rebuilds it in place), `Value` is a Source<string?>.
 -- Its dropdown opens in the story's overlay (`Overlay = ctx.Overlay`).
-type Look = { Variant: Material.TextFieldVariant, Icon: boolean }
+type Look = { Variant: MaterialM.TextFieldVariant, Icon: boolean }
 
 return StoryKit.story({
 	controls = {

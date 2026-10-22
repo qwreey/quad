@@ -34,35 +34,49 @@
 	State per frame would run the whole propagation machinery for nothing).
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Loop = require("@self/Loop")
-local LoadingModule = require("@self/LoadingIndicator")
-local WavyModule = require("@self/Wavy")
-local CircularModule = require("@self/Circular")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local LoopM = require("@self/Loop")
+local LoadingModuleM = require("@self/LoadingIndicator")
+local WavyModuleM = require("@self/Wavy")
+local CircularModuleM = require("@self/Circular")
+
+export type LinearProps = {
+	read Value: (number | Quad.State<number>)?,
+	read Visible: (boolean | Quad.State<boolean>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+export type CircularProps = CircularModuleM.Props
+export type LoadingIndicatorProps = LoadingModuleM.Props
+export type WavyProps = WavyModuleM.Props
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Loop = LoopM(q)
+local LoadingModule = LoadingModuleM(q)
+local WavyModule = WavyModuleM(q)
+local CircularModule = CircularModuleM(q)
+
 local Frame = q.Elem "Frame"
 local FrameModifier = q.Modifier "Frame"
 local linearName = FrameModifier():Name("LinearProgress")
 
 
-export type LinearProps = {
-	read Value: (number | q.State<number>)?,
-	read Visible: (boolean | q.State<boolean>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
-export type CircularProps = CircularModule.Props
 
 local LINEAR_HEIGHT = 4
 local GAP = 4
 local STOP = 4
 local LINEAR_PERIOD = 2 -- seconds per indeterminate cycle
 
-local function clamped(value: number | q.State<number>): q.State<number>
+local function clamped(value: number | Quad.State<number>): Quad.State<number>
 	local s = Util.asNumberState(value, 0)
 	return s:Compute(function(self)
 		return math.clamp(self:Get(), 0, 1)
@@ -83,7 +97,7 @@ end
 local linearBase = FrameModifier():Size(UDim2.new(1, 0, 0, LINEAR_HEIGHT)):BackgroundTransparency(1):BorderSizePixel(0)
 local full = UDim.new(0.5, 0)
 
-local function bar(name: string, color: Theme.Animated, onHost: (inst: GuiObject) -> ()): Frame
+local function bar(name: string, color: ThemeM.Animated, onHost: (inst: GuiObject) -> ()): Frame
 	return Frame {
 		Name = name,
 		Size = UDim2.fromScale(0, 1),
@@ -147,18 +161,18 @@ local function LinearProgress(props: LinearProps): Frame
 	-- determinate (M3 2024: indicator, gap, track, stop dot)
 	local v = clamped(props.Value)
 	local motion = q.Animate(Tokens.Motion.options("Medium1", "Standard"))
-	local indicatorSize: q.State<UDim2> = v:Compute(function(self)
+	local indicatorSize: Quad.State<UDim2> = v:Compute(function(self)
 		return UDim2.new(self:Get(), 0, 1, 0)
 	end)
-	local trackPosition: q.State<UDim2> = v:Compute(function(self)
+	local trackPosition: Quad.State<UDim2> = v:Compute(function(self)
 		local x = self:Get()
 		return UDim2.new(x, if x > 0 then GAP else 0, 0, 0)
 	end)
-	local trackSize: q.State<UDim2> = v:Compute(function(self)
+	local trackSize: Quad.State<UDim2> = v:Compute(function(self)
 		local x = self:Get()
 		return UDim2.new(1 - x, if x > 0 then -GAP else 0, 1, 0)
 	end)
-	local notFull: q.State<boolean> = v:Compute(function(self)
+	local notFull: Quad.State<boolean> = v:Compute(function(self)
 		return self:Get() < 1
 	end)
 
@@ -196,8 +210,6 @@ local function LinearProgress(props: LinearProps): Frame
 	}
 end
 
-export type LoadingIndicatorProps = LoadingModule.Props
-export type WavyProps = WavyModule.Props
 
 return {
 	LinearProgress = LinearProgress,
@@ -206,3 +218,10 @@ return {
 	LoadingIndicator = LoadingModule.LoadingIndicator,
 	WavyProgress = WavyModule.WavyProgress,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

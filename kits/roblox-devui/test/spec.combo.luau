@@ -1,12 +1,14 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local ScreenGui = q.Elem "ScreenGui"
-local Overlay = require("../src/Overlay")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
 Overlay.warnUnmounted = false -- these specs open popups on a bare layer (no ScreenGui); the debug line has its own spec in spec.overlay
-local Combo = require("../src/Combo")
+local ComboM = require("../src/Combo")
+local Combo = ComboM(q)
 
 local UIS = H.UserInputService
 local function nBegan(): number

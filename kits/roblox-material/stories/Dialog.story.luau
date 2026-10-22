@@ -1,8 +1,9 @@
 --!strict
 -- Dialog: buttons open Dialog.open / confirm / alert in the story overlay. The options are read from the controls at
 -- click time (Dialog options are plain values), the result of the last dialog is a Source shown live.
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"

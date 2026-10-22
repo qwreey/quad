@@ -54,16 +54,44 @@
 	= 3. The label's measured width (q.OnChange on its AbsoluteSize, as Tabs) sizes the Start pill and the Centered minimum.
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Text = require("./Text")
-local Interactive = require("./Interactive")
-local Style = require("./Button/Style")
-local Destination = require("./Navigation/Destination")
-local Item = require("./Navigation/Item")
-local Motion = require("./Navigation/Motion")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local TextM = require("./Text")
+local InteractiveM = require("./Interactive")
+local StyleM = require("./Button/Style")
+local DestinationM = require("./Navigation/Destination")
+local ItemM = require("./Navigation/Item")
+local MotionM = require("./Navigation/Motion")
+
+export type Arrangement = "EqualWeight" | "Centered"
+export type IconPosition = "Top" | "Start"
+export type Props<K> = {
+	read Items: { DestinationM.Destination<K> },
+	read Selected: Quad.Source<K>,
+	read OnChange: ((key: K) -> ())?,
+	read OnClick: ((key: K) -> ())?,
+	read Arrangement: Arrangement?,
+	read IconPosition: IconPosition?,
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Text = TextM(q)
+local Interactive = InteractiveM(q)
+local Style = StyleM(q)
+local Destination = DestinationM(q)
+local Item = ItemM(q)
+local Motion = MotionM(q)
+
 local Frame = q.Elem "Frame"
 local TextButton = q.Elem "TextButton"
 local TextLabel = q.Elem "TextLabel"
@@ -72,21 +100,7 @@ local UISizeConstraint = q.Elem "UISizeConstraint"
 local FrameModifier = q.Modifier "Frame"
 local barName = FrameModifier():Name("ShortNavigationBar")
 
-export type Arrangement = "EqualWeight" | "Centered"
-export type IconPosition = "Top" | "Start"
 
-export type Props<K> = {
-	read Items: { Destination.Destination<K> },
-	read Selected: q.Source<K>,
-	read OnChange: ((key: K) -> ())?,
-	read OnClick: ((key: K) -> ())?,
-	read Arrangement: Arrangement?,
-	read IconPosition: IconPosition?,
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
 local HEIGHT = 64 -- NavigationBarTokens.ContainerHeight
 local ICON = Item.ICON
@@ -123,7 +137,7 @@ local function ShortNavigationBar<K>(props: Props<K>): Frame
 	local corner = Tokens.Shape.corner("Full")
 	local duration = Tokens.Motion.Duration.Short4
 
-	local function cell(dest: Destination.Destination<K>, index: number): Instance
+	local function cell(dest: DestinationM.Destination<K>, index: number): Instance
 		local key = dest.Key
 		local isSel = Destination.isSelected(selected, key)
 		local progress, motion = Motion.progress(isSel, duration)
@@ -136,20 +150,20 @@ local function ShortNavigationBar<K>(props: Props<K>): Frame
 		end)
 
 		-- the full pill (the ripple area) and the animated indicator
-		local pill: q.State<Vector2> = labelWidth:Compute(function(self)
+		local pill: Quad.State<Vector2> = labelWidth:Compute(function(self)
 			if start then
 				return Vector2.new(START_SIDE + ICON + START_GAP + self:Get() + START_SIDE, START_PILL_H)
 			end
 			return Vector2.new(PILL_W, PILL_H)
 		end)
-		local indicatorSize: q.State<UDim2> = pill:Compute(function(self, _prev, p)
+		local indicatorSize: Quad.State<UDim2> = pill:Compute(function(self, _prev, p)
 			local full = self:Get()
 			return UDim2.fromOffset(math.round(full.X * p:Get()), full.Y)
 		end, progress)
-		local indicatorTransparency: q.State<number> = progress:Compute(function(self)
+		local indicatorTransparency: Quad.State<number> = progress:Compute(function(self)
 			return 1 - self:Get()
 		end)
-		local pillSize: q.State<UDim2> = pill:Compute(function(self)
+		local pillSize: Quad.State<UDim2> = pill:Compute(function(self)
 			local full = self:Get()
 			return UDim2.fromOffset(full.X, full.Y)
 		end)
@@ -174,7 +188,7 @@ local function ShortNavigationBar<K>(props: Props<K>): Frame
 		-- the Centered minimum width: the item's content (Compose measures the item's max intrinsic width)
 		local minWidth: Instance? = nil
 		if centered then
-			local min: q.State<Vector2> = pill:Compute(function(self, _prev, w)
+			local min: Quad.State<Vector2> = pill:Compute(function(self, _prev, w)
 				local content = if start then self:Get().X else math.max(PILL_W, w:Get())
 				return Vector2.new(content, 0)
 			end, labelWidth)
@@ -264,3 +278,10 @@ local function ShortNavigationBar<K>(props: Props<K>): Frame
 end
 
 return ShortNavigationBar
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

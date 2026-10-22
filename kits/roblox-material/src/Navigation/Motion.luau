@@ -20,22 +20,26 @@
 	Short3. No overshoot.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local FrameDriver = require("../FrameDriver")
 
+export type Options = {
+	-- a counter: when it changes the value jumps to the target's end (a state's SnapTo)
+	Snap: Quad.State<number>?,
+	-- called when the value reaches an end by animation or by a snap (the state's settled value)
+	OnSettle: ((atOne: boolean) -> ())?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
 local function ease(x: number): number
 	local u = 1 - x
 	return 1 - u * u * u * u
 end
 
-export type Options = {
-	-- a counter: when it changes the value jumps to the target's end (a state's SnapTo)
-	Snap: q.State<number>?,
-	-- called when the value reaches an end by animation or by a snap (the state's settled value)
-	OnSettle: ((atOne: boolean) -> ())?,
-}
 
-local function progress(target: q.State<boolean>, duration: number, opts: Options?): (q.Source<number>, any)
+local function progress(target: Quad.State<boolean>, duration: number, opts: Options?): (Quad.Source<number>, any)
 	local o: Options = opts or {}
 	local value = q.Source(if target:Get() then 1 else 0)
 	local snap = o.Snap or q.Source(0)
@@ -75,3 +79,10 @@ local function progress(target: q.State<boolean>, duration: number, opts: Option
 end
 
 return { progress = progress }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

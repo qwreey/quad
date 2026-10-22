@@ -32,25 +32,15 @@
 ]]
 
 local Quad = require("../Quad")
-local q = Quad
-local Frame = q.Elem "Frame"
-local TextBox = q.Elem "TextBox"
-local UIFlexItem = q.Elem "UIFlexItem"
-local UIPadding = q.Elem "UIPadding"
-local FrameModifier = q.Modifier "Frame"
-local TextBoxModifier = q.Modifier "TextBox"
-local inputTextName = FrameModifier():Name("InputText")
-local fieldName = TextBoxModifier():Name("Field")
-local Common = require("../Common")
-local Interaction = require("../Interaction")
-local Style = require("../Style")
-local Util = require("../Util")
+local CommonM = require("../Common")
+local InteractionM = require("../Interaction")
+local StyleM = require("../Style")
+local UtilM = require("../Util")
 local Visibility = require("../Visibility")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type InputTextProps = {
 	read Text: (string | State<string>)?,
 	read Value: Source<string>?,
@@ -65,6 +55,25 @@ export type InputTextProps = {
 	read FieldModifier: Quad.ModifierInto<TextBox>?,
 	read FieldSpread: Quad.SpreadInto<TextBox>?, -- [3.4.0] spread into the inner box (refs, hooks, descriptors)
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Common = CommonM(q)
+local Interaction = InteractionM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+
+local Frame = q.Elem "Frame"
+local TextBox = q.Elem "TextBox"
+local UIFlexItem = q.Elem "UIFlexItem"
+local UIPadding = q.Elem "UIPadding"
+local FrameModifier = q.Modifier "Frame"
+local TextBoxModifier = q.Modifier "TextBox"
+local inputTextName = FrameModifier():Name("InputText")
+local fieldName = TextBoxModifier():Name("Field")
+
+
 
 local function InputText(props: InputTextProps): Frame
 	local style = props.Style or Style.default
@@ -196,3 +205,10 @@ local function InputText(props: InputTextProps): Frame
 end
 
 return InputText
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

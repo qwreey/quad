@@ -8,6 +8,7 @@
 
 ### Changed
 
+- **BREAKING** 킷이 게임의 q를 받는 팩토리가 됐습니다 — `local Material = require(<킷>/src)(q)`. 킷은 quad를 스스로 찾지도 설치하지도 않고(전엔 `src/Quad.luau`가 quad_base를 직접 잡아 `UseProvider`를 불렀습니다), 처음 만들어질 때 `q:AssertProvider("quad-roblox", "3.5^.0^")`로 확인만 합니다(quad 3.5.0 이상). 같은 q면 몇 번을 불러도 한 벌입니다. 옮기는 법: 게임의 설정 모듈이 `UseProvider`를 마친 q를 `require(<킷>/src)(q)`에 넘기고, `require(<킷>/src/Quad)`를 q로 쓰던 자리는 게임의 q로, 안쪽 모듈을 직접 쓰던 자리는 `require(<킷>/src/Theme)(q)`처럼 바꾸세요. 킷 타입은 `require(<킷>/src)`의 결과(호출 전)에서 얻습니다.
 - 레포 안 폴더가 `quad-roblox-material/`에서 `kits/roblox-material/`로 옮겨졌습니다(패키지 이름은 `qwreey/quad_kit_roblox_material` — 게시 전). 폴더째 가져다 쓰는(vendor) 프로젝트는 경로를 바꾸고, DataModel 배치도 `ReplicatedStorage/kits/roblox-material/src`처럼 한 단계 깊게 두세요 — 킷의 상대 `require`가 `quad-roblox`까지 세 단계를 올라갑니다(`../../../quad-roblox/…`).
 - **BREAKING** quad 3.4.0 표면으로 옮겼습니다 — 킷은 `q.Elem`·`q.Modifier "Class"`를 쓰고 quad 3.3의 `q.Declaration`에서는 돌지 않습니다.
 - **BREAKING** 컴포넌트의 `Modifier` 자리 타입이 `ModifierInto<Class>`(메소드 없는 마커)입니다 — 직접 만든 커스텀 클래스 Modifier는 넘기는 쪽에서 `:AsTextButton()`처럼 내려서 넘기세요.

@@ -76,26 +76,21 @@
 	stop dot) — see the 10th-QA notes. No right-to-left layout.
 ]]
 
-local q = require("./Quad")
-local Theme = require("./Theme")
+local Quad = require("./Quad")
+local ThemeM = require("./Theme")
 local Tokens = require("./Tokens")
-local Util = require("./Util")
-local Style = require("./Button/Style")
-local IconView = require("./IconView")
-local Behavior = require("@self/Behavior")
+local UtilM = require("./Util")
+local StyleM = require("./Button/Style")
+local IconViewM = require("./IconView")
+local BehaviorM = require("@self/Behavior")
 local Unit = require("./Unit")
-local Track = require("@self/Track")
-local Bubble = require("@self/Bubble")
-local Frame = q.Elem "Frame"
-local UIStroke = q.Elem "UIStroke"
-local FrameModifier = q.Modifier "Frame"
-local sliderName = FrameModifier():Name("Slider")
+local TrackM = require("@self/Track")
+local BubbleM = require("@self/Bubble")
 
-export type Size = Track.SizeName
-export type Orientation = Track.Orientation
-
+export type Size = TrackM.SizeName
+export type Orientation = TrackM.Orientation
 export type Props = {
-	read Value: q.Source<number>?,
+	read Value: Quad.Source<number>?,
 	read Min: number?,
 	read Max: number?,
 	read Step: number?,
@@ -104,12 +99,12 @@ export type Props = {
 	read Format: ((value: number) -> string)?,
 	read Unit: Unit.Unit?,
 	read ShowLabel: boolean?,
-	read Disabled: (boolean | q.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
 	read OnChange: ((value: number) -> ())?,
 	read OnChangeEnd: ((value: number) -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 	-- M3 variants
 	read Size: Size?,
 	read Orientation: Orientation?,
@@ -120,6 +115,24 @@ export type Props = {
 	read TrackIconInactiveStart: string?,
 	read TrackIconInactiveEnd: string?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Style = StyleM(q)
+local IconView = IconViewM(q)
+local Behavior = BehaviorM(q)
+local Track = TrackM(q)
+local Bubble = BubbleM(q)
+
+local Frame = q.Elem "Frame"
+local UIStroke = q.Elem "UIStroke"
+local FrameModifier = q.Modifier "Frame"
+local sliderName = FrameModifier():Name("Slider")
+
+
 
 local ICON_PADDING = 10 -- MDC m3_slider_track_icon_padding
 
@@ -165,21 +178,21 @@ local function Slider(props: Props)
 	end
 
 	local ticks: { Instance }
-	local inactiveEndIconShown: q.State<boolean>? = nil
+	local inactiveEndIconShown: Quad.State<boolean>? = nil
 	if not centered then
 		-- STANDARD: active piece from the Min end to 8 px before the handle, inactive from 8 px after it to the Max end
-		local activeEdge: q.State<UDim> = frac:Compute(function(self)
+		local activeEdge: Quad.State<UDim> = frac:Compute(function(self)
 			return plus(g.x(self:Get()), -GAP)
 		end)
-		local inactiveEdge: q.State<UDim> = frac:Compute(function(self)
+		local inactiveEdge: Quad.State<UDim> = frac:Compute(function(self)
 			return plus(g.x(self:Get()), GAP)
 		end)
 		-- piece lengths in px (0 before layout)
-		local activeRun: q.State<number> = length:Compute(function(self, _prev, f)
+		local activeRun: Quad.State<number> = length:Compute(function(self, _prev, f)
 			local l = self:Get()
 			return if l > 0 then g.centerPx(l, f:Get()) - GAP else 0
 		end, frac)
-		local inactiveRun: q.State<number> = length:Compute(function(self, _prev, f)
+		local inactiveRun: Quad.State<number> = length:Compute(function(self, _prev, f)
 			local l = self:Get()
 			return if l > 0 then l - g.centerPx(l, f:Get()) - GAP else 0
 		end, frac)
@@ -187,13 +200,13 @@ local function Slider(props: Props)
 		-- the rounded rect shrinks its corners with it; a stepped one hides it once it is no longer than the outer
 		-- radius (threshold += cornerSize). The stop dot is drawn with its piece: here only while the piece covers its center (INSET).
 		local shrinks = b.Step == nil
-		local activeShown: q.State<boolean> = activeRun:Compute(function(self)
+		local activeShown: Quad.State<boolean> = activeRun:Compute(function(self)
 			return self:Get() > (if shrinks then 0 else OUTER)
 		end)
-		local inactiveShown: q.State<boolean> = inactiveRun:Compute(function(self)
+		local inactiveShown: Quad.State<boolean> = inactiveRun:Compute(function(self)
 			return self:Get() > (if shrinks then 0 else OUTER)
 		end)
-		local inactiveCoversStop: q.State<boolean> = inactiveRun:Compute(function(self)
+		local inactiveCoversStop: Quad.State<boolean> = inactiveRun:Compute(function(self)
 			return self:Get() > (if shrinks then INSET else OUTER)
 		end)
 		add(g.outerPiece({ Name = "Active", End = "Min", Edge = activeEdge, Visible = activeShown, Run = activeRun, Color = activeColor, Transparency = activeT }))
@@ -209,14 +222,14 @@ local function Slider(props: Props)
 					return
 				end
 				-- the piece in px from the Min end: active [0, c - GAP], inactive [c + GAP, L]
-				local center: q.State<UDim> = frac:Compute(function(self)
+				local center: Quad.State<UDim> = frac:Compute(function(self)
 					local x = g.x(self:Get())
 					if piece == "Active" then
 						return if side == "Start" then UDim.new(0, ICON_PADDING + half) else plus(x, -GAP - ICON_PADDING - half)
 					end
 					return if side == "Start" then plus(x, GAP + ICON_PADDING + half) else UDim.new(1, -ICON_PADDING - half)
 				end)
-				local shown: q.State<boolean> = length:Compute(function(self, _prev, f)
+				local shown: Quad.State<boolean> = length:Compute(function(self, _prev, f)
 					local l = self:Get()
 					if l <= 0 then
 						return false
@@ -234,7 +247,7 @@ local function Slider(props: Props)
 				else
 					color, transparency = g.onInactive(disabled, theme)
 				end
-				local position: q.State<UDim2> = center:Compute(function(self)
+				local position: Quad.State<UDim2> = center:Compute(function(self)
 					return g.point(self:Get())
 				end)
 				local view = IconView.new({
@@ -301,44 +314,44 @@ local function Slider(props: Props)
 		-- piece lengths in px (0 before layout); continuous: any length > 0 (corners shrink with it, Compose
 		-- enableCornerShrinking), stepped: hidden at or below the outer / inner radius
 		local shrinks = b.Step == nil
-		local startRun: q.State<number> = length:Compute(function(self, _prev, f)
+		local startRun: Quad.State<number> = length:Compute(function(self, _prev, f)
 			local l = self:Get()
 			return if l > 0 then px(minEdge(f:Get()), l) else 0
 		end, frac)
-		local endRun: q.State<number> = length:Compute(function(self, _prev, f)
+		local endRun: Quad.State<number> = length:Compute(function(self, _prev, f)
 			local l = self:Get()
 			return if l > 0 then l - px(maxEdge(f:Get()), l) else 0
 		end, frac)
-		local startShown: q.State<boolean> = startRun:Compute(function(self)
+		local startShown: Quad.State<boolean> = startRun:Compute(function(self)
 			return self:Get() > (if shrinks then 0 else OUTER)
 		end)
-		local endShown: q.State<boolean> = endRun:Compute(function(self)
+		local endShown: Quad.State<boolean> = endRun:Compute(function(self)
 			return self:Get() > (if shrinks then 0 else OUTER)
 		end)
-		local startCoversStop: q.State<boolean> = startRun:Compute(function(self)
+		local startCoversStop: Quad.State<boolean> = startRun:Compute(function(self)
 			return self:Get() > (if shrinks then INSET else OUTER)
 		end)
-		local endCoversStop: q.State<boolean> = endRun:Compute(function(self)
+		local endCoversStop: Quad.State<boolean> = endRun:Compute(function(self)
 			return self:Get() > (if shrinks then INSET else OUTER)
 		end)
-		local middleRun: q.State<number> = length:Compute(function(self, _prev, f)
+		local middleRun: Quad.State<number> = length:Compute(function(self, _prev, f)
 			local l = self:Get()
 			local v = f:Get()
 			return if l > 0 then px(activeTo(v), l) - px(activeFrom(v), l) else 0
 		end, frac)
-		local middleShown: q.State<boolean> = middleRun:Compute(function(self)
+		local middleShown: Quad.State<boolean> = middleRun:Compute(function(self)
 			return self:Get() > (if shrinks then 0 else INNER)
 		end)
-		local minEdgeS: q.State<UDim> = frac:Compute(function(self)
+		local minEdgeS: Quad.State<UDim> = frac:Compute(function(self)
 			return minEdge(self:Get())
 		end)
-		local maxEdgeS: q.State<UDim> = frac:Compute(function(self)
+		local maxEdgeS: Quad.State<UDim> = frac:Compute(function(self)
 			return maxEdge(self:Get())
 		end)
-		local fromS: q.State<UDim> = frac:Compute(function(self)
+		local fromS: Quad.State<UDim> = frac:Compute(function(self)
 			return activeFrom(self:Get())
 		end)
-		local toS: q.State<UDim> = frac:Compute(function(self)
+		local toS: Quad.State<UDim> = frac:Compute(function(self)
 			return activeTo(self:Get())
 		end)
 		add(g.outerPiece({ Name = "Start", End = "Min", Edge = minEdgeS, Visible = startShown, Run = startRun, Color = inactiveColor, Transparency = inactiveT }))
@@ -346,10 +359,10 @@ local function Slider(props: Props)
 		table.insert(pieces, g.middlePiece({ Name = "Active", From = fromS, To = toS, Visible = middleShown, Run = middleRun, Color = activeColor, Transparency = activeT }))
 		table.insert(pieces, g.stop({ Name = "StopStart", End = "Min", Visible = startCoversStop, Color = activeColor, Transparency = activeT }))
 		table.insert(pieces, g.stop({ Name = "StopEnd", End = "Max", Visible = endCoversStop, Color = activeColor, Transparency = activeT }))
-		local tickFrom: q.State<number> = frac:Compute(function(self)
+		local tickFrom: Quad.State<number> = frac:Compute(function(self)
 			return math.min(self:Get(), 0.5)
 		end)
-		local tickTo: q.State<number> = frac:Compute(function(self)
+		local tickTo: Quad.State<number> = frac:Compute(function(self)
 			return math.max(self:Get(), 0.5)
 		end)
 		ticks = g.ticks({
@@ -368,16 +381,16 @@ local function Slider(props: Props)
 		})
 	end
 
-	local narrow: q.State<boolean> = b.Dragging:Compute(function(self, _prev, pressed, focused)
+	local narrow: Quad.State<boolean> = b.Dragging:Compute(function(self, _prev, pressed, focused)
 		return self:Get() or pressed:Get() or focused:Get()
 	end, b.Pressed, b.Focused)
-	local ringOn: q.State<boolean> = b.Focused:Compute(function(self, _prev, dis)
+	local ringOn: Quad.State<boolean> = b.Focused:Compute(function(self, _prev, dis)
 		return self:Get() and not dis:Get()
 	end, disabled)
-	local handlePosition: q.State<UDim2> = frac:Compute(function(self)
+	local handlePosition: Quad.State<UDim2> = frac:Compute(function(self)
 		return g.point(g.x(self:Get()))
 	end)
-	local handleSize: q.State<UDim2> = narrow:Compute(function(self)
+	local handleSize: Quad.State<UDim2> = narrow:Compute(function(self)
 		return g.handleSize(self:Get())
 	end)
 
@@ -434,3 +447,10 @@ local function Slider(props: Props)
 end
 
 return Slider
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

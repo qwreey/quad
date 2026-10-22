@@ -91,90 +91,61 @@
 	HANDLE_W_ACTIVE 2, HANDLE_H, DOT 4, ICON (nil below M), Vertical, Flip.
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
 local Tokens = require("../Tokens")
-local Style = require("../Button/Style")
-local Util = require("../Util")
-local Frame = q.Elem "Frame"
+local StyleM = require("../Button/Style")
+local UtilM = require("../Util")
 
 export type SizeName = "XS" | "S" | "M" | "L" | "XL"
-
 type SizeRow = { Track: number, Outer: number, Handle: number, Icon: number? }
-
--- material-components-android@60ff094 slider/res/values/tokens.xml 55~94 (md.comp.slider.<size>)
-local SIZES: { [SizeName]: SizeRow } = table.freeze({
-	XS = table.freeze({ Track = 16, Outer = 8, Handle = 44, Icon = nil }),
-	S = table.freeze({ Track = 24, Outer = 8, Handle = 44, Icon = nil }),
-	M = table.freeze({ Track = 40, Outer = 12, Handle = 44, Icon = 24 }),
-	L = table.freeze({ Track = 56, Outer = 16, Handle = 68, Icon = 24 }),
-	XL = table.freeze({ Track = 96, Outer = 28, Handle = 108, Icon = 32 }),
-}) :: any
-
-local INNER = 2 -- Slider.kt TrackInsideCornerSize / MDC trackInsideCornerSize
-local HANDLE_W = 4 -- SliderTokens.HandleWidth
-local HANDLE_W_ACTIVE = 2 -- SliderTokens.PressedHandleWidth / FocusHandleWidth
-local SPACE = 6 -- SliderTokens.ActiveHandleLeadingSpace / TrailingSpace
-local GAP = HANDLE_W / 2 + SPACE -- handle center -> piece end
-local DOT = 4 -- SliderTokens.StopIndicatorSize
-local MAX_TICKS = 100
-local STOP_INSET = 6 -- stop dot center (and handle center at Min / Max) from the track end, whatever the size: m3.material.io specs
-
-local CORNER_FULL = Tokens.Shape.corner("Full")
-
-export type Animated = Theme.Animated
+export type Animated = ThemeM.Animated
 export type End = "Min" | "Max"
-
 export type GeometryOptions = {
 	Size: SizeName?,
 	Vertical: boolean?,
 	Flip: boolean?,
 }
-
 export type OuterOptions = {
 	Name: string,
 	End: End,
-	Edge: q.State<UDim>,
-	Visible: q.State<boolean>,
+	Edge: Quad.State<UDim>,
+	Visible: Quad.State<boolean>,
 	-- the piece's current length in px (0 before layout); a piece shorter than OUTER narrows by its clip windows only
-	Run: q.State<number>,
+	Run: Quad.State<number>,
 	Color: Animated,
 	Transparency: Animated,
 }
-
 export type MiddleOptions = {
 	Name: string,
-	From: q.State<UDim>,
-	To: q.State<UDim>,
-	Visible: q.State<boolean>,
-	Run: q.State<number>, -- the piece's current length in px (0 before layout)
+	From: Quad.State<UDim>,
+	To: Quad.State<UDim>,
+	Visible: Quad.State<boolean>,
+	Run: Quad.State<number>, -- the piece's current length in px (0 before layout)
 	Color: Animated,
 	Transparency: Animated,
 }
-
 export type StopOptions = {
 	Name: string,
 	End: End,
-	Visible: q.State<boolean>,
+	Visible: Quad.State<boolean>,
 	Color: Animated,
 	Transparency: Animated,
 }
-
 export type TickOptions = {
 	Step: number?,
 	Range: number,
-	Fracs: { q.State<number> }, -- handle fractions (their gaps hide ticks)
-	ActiveFrom: q.State<number>?, -- nil = 0 (single slider)
-	ActiveTo: q.State<number>,
-	Length: q.State<number>,
+	Fracs: { Quad.State<number> }, -- handle fractions (their gaps hide ticks)
+	ActiveFrom: Quad.State<number>?, -- nil = 0 (single slider)
+	ActiveTo: Quad.State<number>,
+	Length: Quad.State<number>,
 	SkipFirst: boolean,
 	SkipLast: boolean,
 	CenterGap: number?, -- px around the track center where no tick is drawn (centered slider)
 	ShowTicks: boolean?,
-	Disabled: q.State<boolean>,
-	Theme: Theme.Theme,
+	Disabled: Quad.State<boolean>,
+	Theme: ThemeM.Theme,
 }
-
 export type Geometry = {
 	read THICK: number,
 	read OUTER: number,
@@ -199,19 +170,57 @@ export type Geometry = {
 	read middlePiece: (o: MiddleOptions) -> Frame,
 	read stop: (o: StopOptions) -> Frame,
 	read ticks: (o: TickOptions) -> { Instance },
-	read onActive: (disabled: q.State<boolean>, theme: Theme.Theme) -> (q.State<Color3>, q.State<number>),
-	read onInactive: (disabled: q.State<boolean>, theme: Theme.Theme) -> (q.State<Color3>, q.State<number>),
+	read onActive: (disabled: Quad.State<boolean>, theme: ThemeM.Theme) -> (Quad.State<Color3>, Quad.State<number>),
+	read onInactive: (disabled: Quad.State<boolean>, theme: ThemeM.Theme) -> (Quad.State<Color3>, Quad.State<number>),
 }
-
 export type Orientation = "Horizontal" | "Vertical"
 
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+
+local Frame = q.Elem "Frame"
+
+
+
+-- material-components-android@60ff094 slider/res/values/tokens.xml 55~94 (md.comp.slider.<size>)
+local SIZES: { [SizeName]: SizeRow } = table.freeze({
+	XS = table.freeze({ Track = 16, Outer = 8, Handle = 44, Icon = nil }),
+	S = table.freeze({ Track = 24, Outer = 8, Handle = 44, Icon = nil }),
+	M = table.freeze({ Track = 40, Outer = 12, Handle = 44, Icon = 24 }),
+	L = table.freeze({ Track = 56, Outer = 16, Handle = 68, Icon = 24 }),
+	XL = table.freeze({ Track = 96, Outer = 28, Handle = 108, Icon = 32 }),
+}) :: any
+
+local INNER = 2 -- Slider.kt TrackInsideCornerSize / MDC trackInsideCornerSize
+local HANDLE_W = 4 -- SliderTokens.HandleWidth
+local HANDLE_W_ACTIVE = 2 -- SliderTokens.PressedHandleWidth / FocusHandleWidth
+local SPACE = 6 -- SliderTokens.ActiveHandleLeadingSpace / TrailingSpace
+local GAP = HANDLE_W / 2 + SPACE -- handle center -> piece end
+local DOT = 4 -- SliderTokens.StopIndicatorSize
+local MAX_TICKS = 100
+local STOP_INSET = 6 -- stop dot center (and handle center at Min / Max) from the track end, whatever the size: m3.material.io specs
+
+local CORNER_FULL = Tokens.Shape.corner("Full")
+
+
+
+
+
+
+
+
+
 -- raw (not animated) picks like the M2 ticks: a dot switches color the moment a handle passes it
-local function pick(disabled: q.State<boolean>, normal: q.State<Color3>, off: q.State<Color3>): q.State<Color3>
+local function pick(disabled: Quad.State<boolean>, normal: Quad.State<Color3>, off: Quad.State<Color3>): Quad.State<Color3>
 	return disabled:Compute(function(self, _prev, n, f)
 		return if self:Get() then f:Get() else n:Get()
 	end, normal, off)
 end
-local function pickNumber(disabled: q.State<boolean>, off: number): q.State<number>
+local function pickNumber(disabled: Quad.State<boolean>, off: number): Quad.State<number>
 	return disabled:Compute(function(self)
 		return if self:Get() then off else 0
 	end)
@@ -248,7 +257,7 @@ local function new(o: GeometryOptions?): Geometry
 		return pair(len, UDim.new(0, THICK))
 	end
 
-	local function clip(name: string, position: UDim2 | q.State<UDim2>, size: UDim2 | q.State<UDim2>, visible: q.State<boolean>, fill: Frame): Frame
+	local function clip(name: string, position: UDim2 | Quad.State<UDim2>, size: UDim2 | Quad.State<UDim2>, visible: Quad.State<boolean>, fill: Frame): Frame
 		return Frame {
 			Name = name,
 			AnchorPoint = SEGMENT_ANCHOR,
@@ -262,7 +271,7 @@ local function new(o: GeometryOptions?): Geometry
 		}
 	end
 
-	local function fill(position: UDim2 | q.State<UDim2>, size: UDim2 | q.State<UDim2>, radius: UDim, color: Animated, transparency: Animated): Frame
+	local function fill(position: UDim2 | Quad.State<UDim2>, size: UDim2 | Quad.State<UDim2>, radius: UDim, color: Animated, transparency: Animated): Frame
 		return Frame {
 			Name = "Fill",
 			Position = position,
@@ -278,7 +287,7 @@ local function new(o: GeometryOptions?): Geometry
 		-- the piece's outer end is the host's physical start (left / top) or its physical end
 		local atStart = (p.End == "Min") ~= flip
 		local run = p.Run
-		local edge: q.State<UDim> = p.Edge:Compute(function(self)
+		local edge: Quad.State<UDim> = p.Edge:Compute(function(self)
 			return phys(self:Get())
 		end)
 		-- SHORT PIECES: only the clip windows change, the rounded fills keep their size (so their corner radii never
@@ -287,11 +296,11 @@ local function new(o: GeometryOptions?): Geometry
 		-- least 2 x INNER long and kept on the handle side. Past SHORT the host-fraction formulas take over (the layout
 		-- owns the length of a long piece, not a px state).
 		local SHORT = OUTER + 2 * INNER
-		local capLen: q.State<number> = run:Compute(function(self)
+		local capLen: Quad.State<number> = run:Compute(function(self)
 			return math.clamp(self:Get(), 0, OUTER)
 		end)
-		local capPosition: UDim2 | q.State<UDim2>
-		local fillPosition: UDim2 | q.State<UDim2>
+		local capPosition: UDim2 | Quad.State<UDim2>
+		local fillPosition: UDim2 | Quad.State<UDim2>
 		if atStart then
 			capPosition = pair(UDim.new(0, 0), CENTER)
 			fillPosition = offsets(0, 0)
@@ -303,37 +312,37 @@ local function new(o: GeometryOptions?): Geometry
 				return offsets(self:Get() - 2 * OUTER, 0)
 			end)
 		end
-		local capSize: q.State<UDim2> = capLen:Compute(function(self)
+		local capSize: Quad.State<UDim2> = capLen:Compute(function(self)
 			return offsets(self:Get(), THICK)
 		end)
-		local edgeBodySize: q.State<UDim2> = edge:Compute(function(self)
+		local edgeBodySize: Quad.State<UDim2> = edge:Compute(function(self)
 			local e = self:Get()
 			return if atStart then lengthSize(UDim.new(e.Scale, e.Offset - OUTER)) else lengthSize(UDim.new(1 - e.Scale, -OUTER - e.Offset))
 		end)
 		local bodyLength = function(r: number): number
 			return math.max(r - OUTER, 0)
 		end
-		local bodyPosition: q.State<UDim2> = edge:Compute(function(self, _prev, r: q.State<number>)
+		local bodyPosition: Quad.State<UDim2> = edge:Compute(function(self, _prev, r: Quad.State<number>)
 			if r:Get() >= SHORT then
 				return if atStart then pair(UDim.new(0, OUTER), CENTER) else pair(self:Get(), CENTER)
 			end
 			return if atStart then pair(UDim.new(0, OUTER), CENTER) else pair(UDim.new(1, -r:Get()), CENTER)
 		end, run)
-		local bodySize: q.State<UDim2> = edgeBodySize:Compute(function(self, _prev, r: q.State<number>)
+		local bodySize: Quad.State<UDim2> = edgeBodySize:Compute(function(self, _prev, r: Quad.State<number>)
 			if r:Get() >= SHORT then
 				return self:Get()
 			end
 			return lengthSize(UDim.new(0, bodyLength(r:Get())))
 		end, run)
 		-- body fill: bodyLength + INNER long (its handle-side end rounded, the cap-side overhang cut off), never below 2 x INNER
-		local bodyFillSize: q.State<UDim2> = run:Compute(function(self)
+		local bodyFillSize: Quad.State<UDim2> = run:Compute(function(self)
 			local r = self:Get()
 			if r >= SHORT then
 				return pair(UDim.new(1, INNER), UDim.new(1, 0))
 			end
 			return pair(UDim.new(0, math.max(bodyLength(r) + INNER, 2 * INNER)), UDim.new(1, 0))
 		end)
-		local bodyFillPosition: UDim2 | q.State<UDim2>
+		local bodyFillPosition: UDim2 | Quad.State<UDim2>
 		if atStart then
 			bodyFillPosition = run:Compute(function(self)
 				local r = self:Get()
@@ -360,16 +369,16 @@ local function new(o: GeometryOptions?): Geometry
 	end
 
 	local function middlePiece(p: MiddleOptions): Frame
-		local position: q.State<UDim2> = p.From:Compute(function(self, _prev, to)
+		local position: Quad.State<UDim2> = p.From:Compute(function(self, _prev, to)
 			return pair(phys(if flip then to:Get() else self:Get()), CENTER)
 		end, p.To)
-		local size: q.State<UDim2> = p.From:Compute(function(self, _prev, to)
+		local size: Quad.State<UDim2> = p.From:Compute(function(self, _prev, to)
 			local a, b = self:Get(), to:Get()
 			return lengthSize(UDim.new(b.Scale - a.Scale, b.Offset - a.Offset))
 		end, p.To)
 		-- a clip window over a fill that is never shorter than 2 x INNER (UICorner would shrink its radius otherwise),
 		-- kept on the window's physical start; a short piece just narrows the window
-		local fillSize: q.State<UDim2> = p.Run:Compute(function(self)
+		local fillSize: Quad.State<UDim2> = p.Run:Compute(function(self)
 			local r = self:Get()
 			return if r >= 2 * INNER then pair(UDim.new(1, 0), UDim.new(1, 0)) else pair(UDim.new(0, 2 * INNER), UDim.new(1, 0))
 		end)
@@ -392,11 +401,11 @@ local function new(o: GeometryOptions?): Geometry
 
 	-- tick (and inset icon) colors: on the active track SecondaryContainer, on the inactive Primary; disabled (Compose):
 	-- onSurface @ 12 % on the 38 % active track, onSurface @ 38 % on the 12 % inactive track
-	local function onActive(disabled: q.State<boolean>, theme: Theme.Theme): (q.State<Color3>, q.State<number>)
+	local function onActive(disabled: Quad.State<boolean>, theme: ThemeM.Theme): (Quad.State<Color3>, Quad.State<number>)
 		local R = theme.Raw
 		return pick(disabled, R.SecondaryContainer, R.OnSurface), pickNumber(disabled, Style.DisabledContainerTransparency)
 	end
-	local function onInactive(disabled: q.State<boolean>, theme: Theme.Theme): (q.State<Color3>, q.State<number>)
+	local function onInactive(disabled: Quad.State<boolean>, theme: ThemeM.Theme): (Quad.State<Color3>, Quad.State<number>)
 		local R = theme.Raw
 		return pick(disabled, R.Primary, R.OnSurface), pickNumber(disabled, Style.DisabledContentTransparency)
 	end
@@ -414,10 +423,10 @@ local function new(o: GeometryOptions?): Geometry
 		end
 		local onA, onAT = onActive(t.Disabled, t.Theme)
 		local onI, onIT = onInactive(t.Disabled, t.Theme)
-		local from: q.State<number> = t.ActiveFrom or q.Source(0)
+		local from: Quad.State<number> = t.ActiveFrom or q.Source(0)
 		local fracs = t.Fracs
 		local f1 = fracs[1]
-		local f2: q.State<number> = fracs[2] or f1
+		local f2: Quad.State<number> = fracs[2] or f1
 		local centerGap = t.CenterGap
 		for i = 0, count do
 			if (i == 0 and t.SkipFirst) or (i == count and t.SkipLast) then
@@ -426,7 +435,7 @@ local function new(o: GeometryOptions?): Geometry
 			local tf = i * step / range
 			-- hidden while inside a handle gap: |t - f| * (L - 2 INSET) <= GAP (and before layout, L = 0); and inside
 			-- the center gap of a centered slider: |t - 1/2| * (L - 2 INSET) <= CenterGap
-			local visible: q.State<boolean> = t.Length:Compute(function(self, _prev, a, b)
+			local visible: Quad.State<boolean> = t.Length:Compute(function(self, _prev, a, b)
 				local span = self:Get() - 2 * INSET
 				if span <= 0 then
 					return false
@@ -436,13 +445,13 @@ local function new(o: GeometryOptions?): Geometry
 				end
 				return math.abs(tf - a:Get()) * span > GAP and math.abs(tf - b:Get()) * span > GAP
 			end, f1, f2)
-			local active: q.State<boolean> = from:Compute(function(self, _prev, to)
+			local active: Quad.State<boolean> = from:Compute(function(self, _prev, to)
 				return tf >= self:Get() and tf <= to:Get()
 			end, t.ActiveTo)
-			local color: q.State<Color3> = active:Compute(function(self, _prev, a, b)
+			local color: Quad.State<Color3> = active:Compute(function(self, _prev, a, b)
 				return if self:Get() then a:Get() else b:Get()
 			end, onA, onI)
-			local transparency: q.State<number> = active:Compute(function(self, _prev, a, b)
+			local transparency: Quad.State<number> = active:Compute(function(self, _prev, a, b)
 				return if self:Get() then a:Get() else b:Get()
 			end, onAT, onIT)
 			table.insert(
@@ -528,3 +537,10 @@ return {
 	labelPlacement = labelPlacement,
 	SIZES = SIZES,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

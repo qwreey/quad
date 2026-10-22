@@ -27,33 +27,45 @@
 	MenuContent). Compose also overflows by measured width; the kit counts only (it does not measure the bar).
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Util = require("../Util")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
 local Icons = require("../Icons")
-local IconButton = require("../Button/IconButton")
-local Tooltip = require("../Tooltip")
-local Menu = require("../Menu")
-local Overlay = require("../Overlay")
-local TextButtonModifier = q.Modifier "TextButton"
+local IconButtonM = require("../Button/IconButton")
+local TooltipM = require("../Tooltip")
+local MenuM = require("../Menu")
+local OverlayM = require("../Overlay")
 
 export type Action = {
 	read Icon: string,
 	read Label: string,
 	read OnClick: (() -> ())?,
-	read Checked: (boolean | q.State<boolean>)?,
+	read Checked: (boolean | Quad.State<boolean>)?,
 	read OnCheckedChange: ((checked: boolean) -> ())?,
-	read Disabled: (boolean | q.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
 }
-
 export type Entry = Action | Instance
-
 export type Options = {
-	Theme: Theme.Theme,
-	Color: q.State<Color3>,
-	Overlay: Overlay.Overlay?,
+	Theme: ThemeM.Theme,
+	Color: Quad.State<Color3>,
+	Overlay: OverlayM.Overlay?,
 	MaxItemCount: number?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local IconButton = IconButtonM(q)
+local Tooltip = TooltipM(q)
+local Menu = MenuM(q)
+local Overlay = OverlayM(q)
+
+local TextButtonModifier = q.Modifier "TextButton"
+
+
+
 
 local SIZE = 48
 local MORE_OPTIONS = "More options" -- Strings.FloatingToolbarMoreOptions (AppBarOverflowIndicator's description)
@@ -146,7 +158,7 @@ local function build(entries: { Entry }, o: Options, axis: ("X" | "Y")?): ({ Ins
 					if target == nil then
 						return
 					end
-					local items: { Menu.Entry } = {}
+					local items: { MenuM.Entry } = {}
 					for _, a in overflow do
 						table.insert(items, {
 							Label = a.Label,
@@ -172,3 +184,10 @@ return {
 	isInstance = isInstance,
 	SIZE = SIZE,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

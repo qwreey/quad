@@ -1,7 +1,8 @@
 --!strict
 -- Button / SmallButton. Text and Disabled are control Sources the widgets bind directly; the click count is a Source too.
-local Devui = require("../src")
-local q = require("../src/Quad")
+local DevuiM = require("../src")
+local q = require("./Quad")
+local Devui = DevuiM(q)
 local StoryKit = require("./StoryKit")
 local Shared = require("./Shared")
 local Kids = Devui.Kids

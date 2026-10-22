@@ -18,6 +18,9 @@ local Quad = require("./Quad")
 
 type State<T> = Quad.State<T>
 
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
 local Util = {}
 
 function Util.px(s: State<number>): State<UDim>
@@ -50,12 +53,12 @@ function Util.offset2(s: State<Vector2>): State<UDim2>
 end
 
 -- ── usage errors ────────────────────────────────────────────────────────────────────────────────────────────────────
--- Errors go through quad's shared error namespace (`Quad.errorNamespace`, the one quad tags its own public functions
+-- Errors go through quad's shared error namespace (`q.errorNamespace`, the one quad tags its own public functions
 -- in) instead of `error(msg, n)`: a hand-counted level is right only for one call depth, and a helper frame between the
 -- check and the widget silently moves the blame onto a kit line. Here every public kit function is TAGGED once, and
 -- `fail` blames whoever called the nearest tagged frame — however deep the check sits.
 --
--- The layer number is quad-types' `ERROR_LEVEL_SURFACE`. The setup module (`Quad.luau`) hands out only `q`, and a
+-- The layer number is quad-types' `ERROR_LEVEL_SURFACE`. The setup module (`q.luau`) hands out only `q`, and a
 -- require of quad_types here would add a second place that knows where quad lives, so the value is mirrored and
 -- spec.basic pins it to quad-types.
 local SURFACE = 1
@@ -63,7 +66,7 @@ local SURFACE = 1
 -- Raise "Devui.<component>: <msg>" at the line that called the nearest tagged (public) kit function. With no tagged
 -- frame on the stack (a check reached only from an engine event) the error points at this helper instead.
 function Util.fail(component: string, msg: string): never
-	return Quad.errorNamespace.errorBeforeNearest(`Devui.{component}: {msg}`, SURFACE)
+	return q.errorNamespace.errorBeforeNearest(`Devui.{component}: {msg}`, SURFACE)
 end
 
 -- Tag functions as public kit surface. A table argument is walked: every function reachable through tables WITHOUT a
@@ -76,7 +79,7 @@ function Util.tagSurface(...: any)
 	local function visit(v: any)
 		if type(v) == "function" then
 			if v ~= Util.fail then
-				Quad.errorNamespace.setFuncLevel(SURFACE, v)
+				q.errorNamespace.setFuncLevel(SURFACE, v)
 			end
 		elseif type(v) == "table" and getmetatable(v) == nil and not seen[v] then
 			seen[v] = true
@@ -91,3 +94,10 @@ function Util.tagSurface(...: any)
 end
 
 return Util
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

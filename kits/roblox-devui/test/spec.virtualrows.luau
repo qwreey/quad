@@ -1,10 +1,11 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
-local VirtualRowsModule = require("../src/VirtualRows")
+local VirtualRowsModuleM = require("../src/VirtualRows")
+local VirtualRowsModule = VirtualRowsModuleM(q)
 local VirtualRows = VirtualRowsModule.VirtualRows
 
 local function rows(list: any): { any }

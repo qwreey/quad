@@ -66,42 +66,31 @@
 	the state layer is the feedback. Elevated does (1 -> 2).
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Interactive = require("./Interactive")
-local Elevation = require("./Elevation")
-local Text = require("./Text")
-local Style = require("@self/Style")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local InteractiveM = require("./Interactive")
+local ElevationM = require("./Elevation")
+local TextM = require("./Text")
+local StyleM = require("@self/Style")
 local ColorTokens = require("./Tokens/Color")
-local IconView = require("./IconView")
-local Frame = q.Elem "Frame"
-local TextButton = q.Elem "TextButton"
-local TextLabel = q.Elem "TextLabel"
-local UIListLayout = q.Elem "UIListLayout"
-local UIPadding = q.Elem "UIPadding"
-local UIStroke = q.Elem "UIStroke"
-local TextButtonModifier = q.Modifier "TextButton"
-local buttonName = TextButtonModifier():Name("Button")
+local IconViewM = require("./IconView")
 
 export type Variant = "Filled" | "Tonal" | "Elevated" | "Outlined" | "Text"
 export type IconPosition = "Leading" | "Trailing"
-
-
 export type Props = {
 	read Variant: Variant?,
-	read Label: string | q.State<string>,
-	read Icon: (string | q.State<string>)?,
+	read Label: string | Quad.State<string>,
+	read Icon: (string | Quad.State<string>)?,
 	read IconPosition: IconPosition?,
-	read Disabled: (boolean | q.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
 	read OnClick: (() -> ())?,
 	read Width: (number | UDim)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<TextButton>?,
-	read Hooks: Util.Hooks?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<TextButton>?,
+	read Hooks: UtilM.Hooks?,
 }
-
 type Spec = {
 	Container: ColorTokens.Role?,
 	Content: ColorTokens.Role,
@@ -112,6 +101,30 @@ type Spec = {
 	PadLeading: { number },
 	PadTrailing: { number },
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interactive = InteractiveM(q)
+local Elevation = ElevationM(q)
+local Text = TextM(q)
+local Style = StyleM(q)
+local IconView = IconViewM(q)
+
+local Frame = q.Elem "Frame"
+local TextButton = q.Elem "TextButton"
+local TextLabel = q.Elem "TextLabel"
+local UIListLayout = q.Elem "UIListLayout"
+local UIPadding = q.Elem "UIPadding"
+local UIStroke = q.Elem "UIStroke"
+local TextButtonModifier = q.Modifier "TextButton"
+local buttonName = TextButtonModifier():Name("Button")
+
+
+
+
 
 -- variant -> color roles. Container nil = transparent.
 local Specs: { [Variant]: Spec } = {
@@ -164,7 +177,7 @@ local function Button(props: Props)
 	local hooks = Util.hooks(props.Hooks)
 	local width = props.Width
 	local fixed = width ~= nil
-	local sizing: q.Modifier<TextButton>? = nil
+	local sizing: Quad.Modifier<TextButton>? = nil
 	if width ~= nil then
 		local x = if type(width) == "number" then UDim.new(0, width) else width
 		sizing = TextButtonModifier():Size(UDim2.new(x, UDim.new(0, 40))):AutomaticSize(Enum.AutomaticSize.None)
@@ -172,7 +185,7 @@ local function Button(props: Props)
 
 	local contentColor = Style.disabledPick(disabled, theme.Raw[spec.Content], theme.Raw.OnSurface)
 	local contentTransparency = Style.disabledNumber(disabled, 0, Style.DisabledContentTransparency)
-	local interactable: q.State<boolean> = Util.interactable(disabled)
+	local interactable: Quad.State<boolean> = Util.interactable(disabled)
 
 	local fx = Interactive.new({
 		Theme = theme,
@@ -185,7 +198,7 @@ local function Button(props: Props)
 	local shadow: Instance? = nil
 	if spec.Shadow ~= nil then
 		local rest = spec.Shadow
-		local level: q.State<number> = fx.Hovered:Compute(function(self, _prev, dis)
+		local level: Quad.State<number> = fx.Hovered:Compute(function(self, _prev, dis)
 			if dis:Get() then
 				return 0
 			end
@@ -281,3 +294,10 @@ local function Button(props: Props)
 end
 
 return Button
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

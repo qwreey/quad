@@ -26,34 +26,43 @@
 	  M2  28 px tall, 12 px side padding, `Primary` / `OnPrimary`, `LabelMedium` (the 2022 classic form)
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Text = require("../Text")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local TextM = require("../Text")
 local Tokens = require("../Tokens")
 local Typography = require("../Tokens/Typography")
-local Style = require("../Button/Style")
-local TextLabel = q.Elem "TextLabel"
-local UIPadding = q.Elem "UIPadding"
+local StyleM = require("../Button/Style")
 
 export type BubbleStyle = {
 	Height: number,
 	Padding: number,
-	Container: Theme.Role,
-	Content: Theme.Role,
-	Text: (typeof(Text.Label("LabelLarge"))),
+	Container: ThemeM.Role,
+	Content: ThemeM.Role,
+	Text: (typeof(TextM(nil :: any).Label("LabelLarge"))),
 }
-
 export type Options = {
-	Dragging: q.State<boolean>,
-	Focused: q.State<boolean>,
-	Disabled: q.State<boolean>,
-	Value: q.State<number>,
+	Dragging: Quad.State<boolean>,
+	Focused: Quad.State<boolean>,
+	Disabled: Quad.State<boolean>,
+	Value: Quad.State<number>,
 	Format: (value: number) -> string,
-	Theme: Theme.Theme,
+	Theme: ThemeM.Theme,
 	Style: BubbleStyle,
 	Position: UDim2, -- bottom center (or `AnchorPoint`), in the parent
 	AnchorPoint: Vector2?, -- default (0.5, 1)
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Text = TextM(q)
+local Style = StyleM(q)
+
+local TextLabel = q.Elem "TextLabel"
+local UIPadding = q.Elem "UIPadding"
+
+
 
 local M3: BubbleStyle = {
 	Height = 32,
@@ -69,13 +78,13 @@ local function build(o: Options): TextLabel
 	local theme = o.Theme
 	local format = o.Format
 	local style = o.Style
-	local shown: q.State<boolean> = o.Dragging:Compute(function(self, _prev, focused, dis)
+	local shown: Quad.State<boolean> = o.Dragging:Compute(function(self, _prev, focused, dis)
 		return (self:Get() or focused:Get()) and not dis:Get()
 	end, o.Focused, o.Disabled)
-	local bubbleTransparency: q.State<number> = shown:Compute(function(self)
+	local bubbleTransparency: Quad.State<number> = shown:Compute(function(self)
 		return if self:Get() then 0 else 1
 	end)
-	local text: q.State<string> = o.Value:Compute(function(self)
+	local text: Quad.State<string> = o.Value:Compute(function(self)
 		return format(self:Get())
 	end)
 	return TextLabel {
@@ -97,3 +106,10 @@ local function build(o: Options): TextLabel
 end
 
 return { build = build, M3 = M3, M2 = M2 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

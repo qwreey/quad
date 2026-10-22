@@ -138,42 +138,79 @@
 	through the tooling), a UIScale other than 1, Deferred signals.
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Interaction = require("./Interaction")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local InteractionM = require("./Interaction")
 local Input = require("./Input")
-local KeyNav = require("./KeyNav")
-local Overlay = require("./Overlay")
-local Ripple = require("./Ripple")
-local Elevation = require("./Elevation")
-local GlyphButton = require("./GlyphButton")
+local KeyNavM = require("./KeyNav")
+local OverlayM = require("./Overlay")
+local RippleM = require("./Ripple")
+local ElevationM = require("./Elevation")
+local GlyphButtonM = require("./GlyphButton")
 local Icons = require("./Icons")
-local Style = require("./Button/Style")
+local StyleM = require("./Button/Style")
 local FrameDriver = require("./FrameDriver")
 local Geometry = require("@self/Geometry")
+
+export type Config = {
+	Items: Quad.State<{ any }>,
+	Key: (item: any) -> string | number,
+	Render: (item: Quad.State<any>, index: Quad.State<number>, dragged: Quad.State<boolean>) -> Instance,
+	OnReorder: (from: number, to: number) -> (),
+	Reordering: Quad.State<boolean>?,
+	Gap: number?,
+	Theme: ThemeM.Theme?,
+}
+export type Reorder = {
+	-- the keyed row slot (the List host's content) and the array-part values the List host needs
+	Slot: Quad.Slot<Instance>,
+	Hooks: UtilM.Hooks,
+}
+type Pos = { Offset: number, Time: number }
+type Phase = "Idle" | "Dragging" | "Pending" | "Settling"
+type Row = {
+	key: any,
+	index: Quad.Source<number>,
+	pos: Quad.Source<Pos>,
+	frozen: Quad.Source<number>, -- the host's fixed height during a session, -1 = automatic
+	held: Quad.Source<boolean>, -- lifted by a pointer
+	engaged: Quad.Source<boolean>, -- lifted by ButtonA / Return (KeyNav "Engage")
+	raised: Quad.Source<boolean>, -- drawn above the other rows
+	lifted: Quad.State<boolean>, -- held or engaged: the lifted look, and what `Render` gets as `dragged`
+	host: GuiObject?,
+	lift: GuiObject?,
+	tracker: InteractionM.Drag?,
+	-- the session's geometry, local units relative to the list host
+	top: number,
+	height: number,
+	shift: number, -- the offset the Lift is at / heading to
+	moved: boolean, -- its offset was written this session
+}
+type RowUD = { item: Quad.Source<any>, index: Quad.Source<number>, row: Row }
+type RowCtx = Quad.SlotCtx<any, RowUD, Instance>
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interaction = InteractionM(q)
+local KeyNav = KeyNavM(q)
+local Overlay = OverlayM(q)
+local Ripple = RippleM(q)
+local Elevation = ElevationM(q)
+local GlyphButton = GlyphButtonM(q)
+local Style = StyleM(q)
+
 local Frame = q.Elem "Frame"
 local UICorner = q.Elem "UICorner"
 local UIFlexItem = q.Elem "UIFlexItem"
 local UIListLayout = q.Elem "UIListLayout"
 local UIPadding = q.Elem "UIPadding"
 
-export type Config = {
-	Items: q.State<{ any }>,
-	Key: (item: any) -> string | number,
-	Render: (item: q.State<any>, index: q.State<number>, dragged: q.State<boolean>) -> Instance,
-	OnReorder: (from: number, to: number) -> (),
-	Reordering: q.State<boolean>?,
-	Gap: number?,
-	Theme: Theme.Theme?,
-}
 
-export type Reorder = {
-	-- the keyed row slot (the List host's content) and the array-part values the List host needs
-	Slot: q.Slot<Instance>,
-	Hooks: Util.Hooks,
-}
 
 -- seconds the dropped arrangement waits for `Items` before the rows go back (header "After release")
 local HOLD = 1
@@ -182,30 +219,8 @@ local LIFT = Tokens.Motion.options("Short4", "Standard")
 local LIFT_LEVEL = 4
 local HANDLE = 40
 local END_PADDING = 8 -- + the 8 px around the 24 px glyph in the 40 px handle = M3's 16 px trailing space
-type Pos = { Offset: number, Time: number }
-type Phase = "Idle" | "Dragging" | "Pending" | "Settling"
 
-type Row = {
-	key: any,
-	index: q.Source<number>,
-	pos: q.Source<Pos>,
-	frozen: q.Source<number>, -- the host's fixed height during a session, -1 = automatic
-	held: q.Source<boolean>, -- lifted by a pointer
-	engaged: q.Source<boolean>, -- lifted by ButtonA / Return (KeyNav "Engage")
-	raised: q.Source<boolean>, -- drawn above the other rows
-	lifted: q.State<boolean>, -- held or engaged: the lifted look, and what `Render` gets as `dragged`
-	host: GuiObject?,
-	lift: GuiObject?,
-	tracker: Interaction.Drag?,
-	-- the session's geometry, local units relative to the list host
-	top: number,
-	height: number,
-	shift: number, -- the offset the Lift is at / heading to
-	moved: boolean, -- its offset was written this session
-}
 
-type RowUD = { item: q.Source<any>, index: q.Source<number>, row: Row }
-type RowCtx = q.SlotCtx<any, RowUD, Instance>
 
 local function findScroller(inst: Instance): ScrollingFrame?
 	local p: Instance? = inst.Parent
@@ -663,10 +678,10 @@ local function new(cfg: Config): Reorder
 		owner = nil
 	end
 
-	local function newRow(key: any, index: q.Source<number>): Row
+	local function newRow(key: any, index: Quad.Source<number>): Row
 		local held = q.Source(false)
 		local engaged = q.Source(false)
-		local lifted: q.State<boolean> = held:Compute(function(self, _prev, e)
+		local lifted: Quad.State<boolean> = held:Compute(function(self, _prev, e)
 			return self:Get() or e:Get()
 		end, engaged)
 		return {
@@ -722,16 +737,16 @@ local function new(cfg: Config): Reorder
 		end, nil, { Pin = "Engage", Engaged = row.engaged })
 
 		local lifted = row.lifted
-		local level: q.State<number> = lifted:Compute(function(self)
+		local level: Quad.State<number> = lifted:Compute(function(self)
 			return if self:Get() then LIFT_LEVEL else 0
 		end)
-		local fill: q.State<number> = lifted:Compute(function(self)
+		local fill: Quad.State<number> = lifted:Compute(function(self)
 			return if self:Get() then 0 else 1
 		end)
-		local corner: q.State<UDim> = lifted:Compute(function(self)
+		local corner: Quad.State<UDim> = lifted:Compute(function(self)
 			return if self:Get() then Tokens.Shape.corner("Large") else UDim.new(0, 0)
 		end)
-		local position: q.State<any> = row.pos:Compute(function(self)
+		local position: Quad.State<any> = row.pos:Compute(function(self)
 			local p = self:Get()
 			return q.Tween({
 				Value = UDim2.fromOffset(0, p.Offset),
@@ -742,14 +757,14 @@ local function new(cfg: Config): Reorder
 				Dedup = p.Time > 0,
 			})
 		end)
-		local size: q.State<UDim2> = row.frozen:Compute(function(self)
+		local size: Quad.State<UDim2> = row.frozen:Compute(function(self)
 			return UDim2.new(1, 0, 0, math.max(self:Get(), 0))
 		end)
-		local automatic: q.State<Enum.AutomaticSize> = row.frozen:Compute(function(self)
+		local automatic: Quad.State<Enum.AutomaticSize> = row.frozen:Compute(function(self)
 			return if self:Get() < 0 then Enum.AutomaticSize.Y else Enum.AutomaticSize.None
 		end)
 		-- above the other rows while it moves (a session) and while it is lifted (engaged by a key: its shadow)
-		local zIndex: q.State<number> = row.raised:Compute(function(self, _prev, l)
+		local zIndex: Quad.State<number> = row.raised:Compute(function(self, _prev, l)
 			return if self:Get() or l:Get() then 2 else 1
 		end, lifted)
 
@@ -842,7 +857,7 @@ local function new(cfg: Config): Reorder
 		return cfg.Key(item)
 	end)
 
-	local hooks: Util.Hooks = {
+	local hooks: UtilM.Hooks = {
 		Util.preHook(function(inst: GuiObject)
 			listHost = inst
 			inst.Destroying:Connect(destroy)
@@ -864,3 +879,10 @@ local function new(cfg: Config): Reorder
 end
 
 return { new = new, HOLD = HOLD }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

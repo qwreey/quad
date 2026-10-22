@@ -4,14 +4,18 @@
 -- Overlay stack, selection (Tabs rule), ripple BOUNDED, dispose.
 local H = require("./support/harness")
 local ClickSink = require("./support/clicksink")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local Tokens = require("../src/Tokens")
-local Overlay = require("../src/Overlay")
-local Dialog = require("../src/Dialog")
-local Anchored = require("../src/Sheet/Anchored")
-local Nav = require("../src/NavigationDrawer")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
+local DialogM = require("../src/Dialog")
+local Dialog = DialogM(q)
+local AnchoredM = require("../src/Sheet/Anchored")
+local Anchored = AnchoredM(q)
+local NavM = require("../src/NavigationDrawer")
+local Nav = NavM(q)
 local Bounded = require("./support/bounded")
 
 local L = Tokens.Color.Light
@@ -59,7 +63,7 @@ local function drag(inst: any, x0: number, xs: { number }, dt: number)
 	UIS.InputEnded:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(xs[#xs], 300, 0) }))
 end
 
-local ITEMS: { Nav.Entry<string> } = {
+local ITEMS: { NavM.Entry<string> } = {
 	{ Headline = "Mail" },
 	{ Key = "inbox", Label = "Inbox", Icon = "rbxassetid://6035067831", Badge = "24" },
 	{ Key = "sent", Label = "Sent" },
@@ -202,7 +206,7 @@ end)
 
 -- ── drawers ─────────────────────────────────────────────────────────────────
 
-local function modalDrawer(state: Nav.DrawerState, props: any?): (any, any, any)
+local function modalDrawer(state: NavM.DrawerState, props: any?): (any, any, any)
 	local p: any = props or {}
 	local host: any = Nav.ModalNavigationDrawer({
 		DrawerState = state,

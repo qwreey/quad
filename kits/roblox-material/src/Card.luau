@@ -55,14 +55,48 @@
 	non-interactive cards do not exist; the disabled content color is the caller's.
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Interactive = require("./Interactive")
-local Elevation = require("./Elevation")
-local Style = require("./Button/Style")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local InteractiveM = require("./Interactive")
+local ElevationM = require("./Elevation")
+local StyleM = require("./Button/Style")
 local ColorTokens = require("./Tokens/Color")
+
+export type Variant = "Elevated" | "Filled" | "Outlined"
+export type Props = {
+	read Variant: Variant?,
+	read Children: Quad.Slot<Instance>?,
+	read OnClick: (() -> ())?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Padding: number?,
+	read Gap: number?,
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<GuiObject>?,
+	read Hooks: UtilM.Hooks?,
+}
+-- `Tint` at `DisabledContainerOpacity` composited over `Over` (see DISABLED in the header)
+type Composite = { Tint: ColorTokens.Role, Over: ColorTokens.Role }
+type Spec = {
+	Container: ColorTokens.Role,
+	OnContainer: ColorTokens.Role,
+	Shadow: number?,
+	Stroke: boolean,
+	-- the disabled container; nil = the container does not change
+	Disabled: Composite?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interactive = InteractiveM(q)
+local Elevation = ElevationM(q)
+local Style = StyleM(q)
+
 local Frame = q.Elem "Frame"
 local TextButton = q.Elem "TextButton"
 local UIListLayout = q.Elem "UIListLayout"
@@ -72,32 +106,9 @@ local TextButtonModifier = q.Modifier "TextButton"
 local cardFrameName = FrameModifier():Name("Card")
 local cardButtonName = TextButtonModifier():Name("Card")
 
-export type Variant = "Elevated" | "Filled" | "Outlined"
 
-export type Props = {
-	read Variant: Variant?,
-	read Children: q.Slot<Instance>?,
-	read OnClick: (() -> ())?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read Padding: number?,
-	read Gap: number?,
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<GuiObject>?,
-	read Hooks: Util.Hooks?,
-}
 
--- `Tint` at `DisabledContainerOpacity` composited over `Over` (see DISABLED in the header)
-type Composite = { Tint: ColorTokens.Role, Over: ColorTokens.Role }
 
-type Spec = {
-	Container: ColorTokens.Role,
-	OnContainer: ColorTokens.Role,
-	Shadow: number?,
-	Stroke: boolean,
-	-- the disabled container; nil = the container does not change
-	Disabled: Composite?,
-}
 
 local Specs: { [Variant]: Spec } = {
 	Elevated = {
@@ -122,7 +133,7 @@ local DisabledOutlineOpacity = 0.12 -- OutlinedCardTokens.DisabledOutlineOpacity
 local DisabledOutline: Composite = { Tint = "Outline", Over = "SurfaceContainerLow" }
 
 -- Compose `tint.copy(alpha).compositeOver(over)`: the opaque color of `tint` at `alpha` painted on `over`
-local function composite(theme: Theme.Theme, c: Composite, alpha: number): q.State<Color3>
+local function composite(theme: ThemeM.Theme, c: Composite, alpha: number): Quad.State<Color3>
 	return theme.Raw[c.Tint]:Compute(function(self, _prev, over)
 		return over:Get():Lerp(self:Get(), alpha)
 	end, theme.Raw[c.Over])
@@ -144,7 +155,7 @@ local function Card(props: Props): GuiObject
 	local interactive = props.OnClick ~= nil
 	local disabled = Util.asState(props.Disabled)
 
-	local fx: Interactive.Interactive? = nil
+	local fx: InteractiveM.Interactive? = nil
 	local shadow: Instance? = nil
 	if interactive then
 		local f = Interactive.new({
@@ -157,7 +168,7 @@ local function Card(props: Props): GuiObject
 		if spec.Shadow ~= nil then
 			local rest = spec.Shadow
 			-- disabled: DisabledContainerElevation — Level1 for the Elevated card, the same as its resting level
-			local level: q.State<number> = f.Hovered:Compute(function(self, _prev, dis)
+			local level: Quad.State<number> = f.Hovered:Compute(function(self, _prev, dis)
 				return if self:Get() and not dis:Get() then rest + 1 else rest
 			end, disabled)
 			shadow = Elevation.Shadow({ Level = level, Theme = theme })
@@ -166,7 +177,7 @@ local function Card(props: Props): GuiObject
 		shadow = Elevation.Shadow({ Level = spec.Shadow, Theme = theme })
 	end
 
-	local container: Theme.Animated | q.State<Color3>
+	local container: ThemeM.Animated | Quad.State<Color3>
 	local off = spec.Disabled
 	if interactive and off ~= nil then
 		container = Style.disabledPick(disabled, theme.Raw[spec.Container], composite(theme, off, DisabledContainerOpacity))
@@ -211,8 +222,8 @@ local function Card(props: Props): GuiObject
 	end
 
 	if interactive then
-		local f = fx :: Interactive.Interactive
-		local interactable: q.State<boolean> = Util.interactable(disabled)
+		local f = fx :: InteractiveM.Interactive
+		local interactable: Quad.State<boolean> = Util.interactable(disabled)
 		return TextButton {
 			cardButtonName,
 			baseButton,
@@ -252,3 +263,10 @@ local function Card(props: Props): GuiObject
 end
 
 return Card
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -53,38 +53,83 @@
 	(Frame + UIListLayout) + the actions; two rows = Frame + TopRow + BottomRow + both titles + the same holders.
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Text = require("../Text")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local TextM = require("../Text")
 local Typography = require("../Tokens/Typography")
-local Style = require("../Button/Style")
-local Overlay = require("../Overlay")
-local Actions = require("./Actions")
-local Scroll = require("./Scroll")
+local StyleM = require("../Button/Style")
+local OverlayM = require("../Overlay")
+local ActionsM = require("./Actions")
+local ScrollM = require("./Scroll")
+
+export type Alignment = "Start" | "Center"
+export type Props = {
+	read Title: string | Quad.State<string>,
+	read Subtitle: (string | Quad.State<string>)?,
+	read TitleHorizontalAlignment: Alignment?,
+	read NavigationIcon: ActionsM.Entry?,
+	read Actions: { ActionsM.Entry }?,
+	read MaxItemCount: number?,
+	read ScrollBehavior: ScrollM.TopAppBarScrollBehavior?,
+	read ExpandedHeight: number?,
+	read CollapsedHeight: number?,
+	read Overlay: OverlayM.Overlay?,
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+-- What a bar reports to the Scaffold (Scaffold.luau): its expanded height and, when it collapses, its current height
+-- (the same State its Size follows, so the Scaffold's content region moves in the same frame). Keyed by the bar Frame.
+export type Measure = {
+	read Expanded: number,
+	read Height: Quad.State<number>?, -- nil: the bar never changes height (no scroll behavior, or pinned)
+}
+type Built = {
+	Nav: Instance?,
+	NavWidth: number,
+	Actions: Instance?,
+	ActionsWidth: number,
+}
+type TitleSpec = {
+	Title: string | Quad.State<string>,
+	TitleRole: Typography.Role,
+	Subtitle: (string | Quad.State<string>)?,
+	SubtitleRole: Typography.Role,
+	Center: boolean,
+	Start: number, -- the title box's start edge (before its own PAD)
+	End: number, -- the room taken at the end (actions + PAD)
+	AnchorY: number, -- 0.5 centered, 1 bottom
+	OffsetY: number,
+	Transparency: Quad.State<number>?,
+	Theme: ThemeM.Theme,
+}
+type TwoRowSpec = {
+	TitleRole: Typography.Role,
+	SubtitleRole: Typography.Role?, -- nil: the bar has no subtitle (Medium / Large)
+	BottomPadding: number,
+	Expanded: number,
+	ExpandedWithSubtitle: number,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Text = TextM(q)
+local Style = StyleM(q)
+local Overlay = OverlayM(q)
+local Actions = ActionsM(q)
+local Scroll = ScrollM(q)
+
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
 local UIListLayout = q.Elem "UIListLayout"
 local FrameModifier = q.Modifier "Frame"
 
-export type Alignment = "Start" | "Center"
 
-export type Props = {
-	read Title: string | q.State<string>,
-	read Subtitle: (string | q.State<string>)?,
-	read TitleHorizontalAlignment: Alignment?,
-	read NavigationIcon: Actions.Entry?,
-	read Actions: { Actions.Entry }?,
-	read MaxItemCount: number?,
-	read ScrollBehavior: Scroll.TopAppBarScrollBehavior?,
-	read ExpandedHeight: number?,
-	read CollapsedHeight: number?,
-	read Overlay: Overlay.Overlay?,
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
 local PAD = 4 -- TopAppBarHorizontalPadding
 local TITLE_INSET = 12 -- TopAppBarTitleInset (16 - 4)
@@ -135,12 +180,6 @@ local function lerpColor(a: Color3, b: Color3, t: number): Color3
 	return a:Lerp(b, t)
 end
 
--- What a bar reports to the Scaffold (Scaffold.luau): its expanded height and, when it collapses, its current height
--- (the same State its Size follows, so the Scaffold's content region moves in the same frame). Keyed by the bar Frame.
-export type Measure = {
-	read Expanded: number,
-	read Height: q.State<number>?, -- nil: the bar never changes height (no scroll behavior, or pinned)
-}
 
 local measures: { [Instance]: Measure } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -148,15 +187,9 @@ local function measureOf(bar: Instance): Measure?
 	return measures[bar]
 end
 
-type Built = {
-	Nav: Instance?,
-	NavWidth: number,
-	Actions: Instance?,
-	ActionsWidth: number,
-}
 
 -- the navigation icon holder (at PAD from the start) and the actions holder (at PAD from the end), centered vertically
-local function slots(props: Props, theme: Theme.Theme): Built
+local function slots(props: Props, theme: ThemeM.Theme): Built
 	local R = theme.Raw
 	local nav: Instance? = nil
 	local navWidth = 0
@@ -203,19 +236,6 @@ local function slots(props: Props, theme: Theme.Theme): Built
 	return { Nav = nav, NavWidth = navWidth, Actions = actions, ActionsWidth = actionsWidth }
 end
 
-type TitleSpec = {
-	Title: string | q.State<string>,
-	TitleRole: Typography.Role,
-	Subtitle: (string | q.State<string>)?,
-	SubtitleRole: Typography.Role,
-	Center: boolean,
-	Start: number, -- the title box's start edge (before its own PAD)
-	End: number, -- the room taken at the end (actions + PAD)
-	AnchorY: number, -- 0.5 centered, 1 bottom
-	OffsetY: number,
-	Transparency: q.State<number>?,
-	Theme: Theme.Theme,
-}
 
 -- the title (and subtitle) as one node
 local function titleNode(s: TitleSpec): Instance
@@ -232,7 +252,7 @@ local function titleNode(s: TitleSpec): Instance
 	local position = UDim2.new(if s.Center then 0.5 else 0, if s.Center then 0 else s.Start + PAD, s.AnchorY, s.OffsetY)
 	local function label(
 		name: string,
-		text: string | q.State<string>,
+		text: string | Quad.State<string>,
 		role: Typography.Role,
 		color: any,
 		at: { Anchor: Vector2?, Position: UDim2, Size: UDim2 }
@@ -280,13 +300,13 @@ local function singleRow(name: string, props: Props, center: boolean): Frame
 	local built = slots(props, theme)
 	local behavior = props.ScrollBehavior
 
-	local height: UDim2 | q.State<UDim2> = UDim2.new(1, 0, 0, expanded)
-	local px: q.State<number>? = nil
+	local height: UDim2 | Quad.State<UDim2> = UDim2.new(1, 0, 0, expanded)
+	local px: Quad.State<number>? = nil
 	local color: any = theme.Color.Surface
 	if behavior ~= nil then
 		Scroll.setLimit(behavior.State, -expanded)
 		if not behavior.IsPinned then
-			local current: q.State<number> = behavior.State.HeightOffset:Compute(function(self)
+			local current: Quad.State<number> = behavior.State.HeightOffset:Compute(function(self)
 				return math.max(0, math.round(expanded + self:Get()))
 			end)
 			px = current
@@ -294,7 +314,7 @@ local function singleRow(name: string, props: Props, center: boolean): Frame
 				return UDim2.new(1, 0, 0, self:Get())
 			end)
 		end
-		local scrolled: q.State<boolean> = behavior.State.OverlappedFraction:Compute(function(self)
+		local scrolled: Quad.State<boolean> = behavior.State.OverlappedFraction:Compute(function(self)
 			return self:Get() > 0.01
 		end)
 		color = Style.animated(Style.choose(scrolled, R.SurfaceContainer, R.Surface))
@@ -329,13 +349,6 @@ local function singleRow(name: string, props: Props, center: boolean): Frame
 	return bar
 end
 
-type TwoRowSpec = {
-	TitleRole: Typography.Role,
-	SubtitleRole: Typography.Role?, -- nil: the bar has no subtitle (Medium / Large)
-	BottomPadding: number,
-	Expanded: number,
-	ExpandedWithSubtitle: number,
-}
 
 local function twoRows(name: string, props: Props, spec: TwoRowSpec): Frame
 	local theme = Theme.resolve(props.Theme)
@@ -357,22 +370,22 @@ local function twoRows(name: string, props: Props, spec: TwoRowSpec): Frame
 	local offset = state.HeightOffset
 	local fraction = state.CollapsedFraction
 
-	local px: q.State<number> = offset:Compute(function(self)
+	local px: Quad.State<number> = offset:Compute(function(self)
 		return math.round(collapsed + math.max(0, bottom + self:Get()))
 	end)
-	local hostSize: q.State<UDim2> = px:Compute(function(self)
+	local hostSize: Quad.State<UDim2> = px:Compute(function(self)
 		return UDim2.new(1, 0, 0, self:Get())
 	end)
-	local bottomSize: q.State<UDim2> = offset:Compute(function(self)
+	local bottomSize: Quad.State<UDim2> = offset:Compute(function(self)
 		return UDim2.new(1, 0, 0, math.round(math.max(0, bottom + self:Get())))
 	end)
-	local color: q.State<Color3> = fraction:Compute(function(self, _prev, a, b)
+	local color: Quad.State<Color3> = fraction:Compute(function(self, _prev, a, b)
 		return lerpColor(a:Get(), b:Get(), fastOutLinearIn(self:Get()))
 	end, R.Surface, R.SurfaceContainer)
-	local smallTransparency: q.State<number> = fraction:Compute(function(self)
+	local smallTransparency: Quad.State<number> = fraction:Compute(function(self)
 		return 1 - topTitleAlpha(self:Get())
 	end)
-	local largeTransparency: q.State<number> = fraction:Compute(function(self)
+	local largeTransparency: Quad.State<number> = fraction:Compute(function(self)
 		return self:Get()
 	end)
 
@@ -500,3 +513,10 @@ return {
 	descentOf = descentOf,
 	measureOf = measureOf,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

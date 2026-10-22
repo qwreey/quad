@@ -3,21 +3,26 @@
 -- tokens and layout, the shared destination model and the Tabs selection rule, the indicator progress, the rail's
 -- collapse / expand geometry, ripple BOUNDED to the pill, dispose.
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Tokens = require("../src/Tokens")
-local ShortNavigationBar = require("../src/NavigationBar")
-local Rail = require("../src/NavigationRail")
-local BadgeModule = require("../src/Badge")
-local IconButton = require("../src/Button/IconButton")
+local ShortNavigationBarM = require("../src/NavigationBar")
+local ShortNavigationBar = ShortNavigationBarM(q)
+local RailM = require("../src/NavigationRail")
+local Rail = RailM(q)
+local BadgeModuleM = require("../src/Badge")
+local BadgeModule = BadgeModuleM(q)
+local IconButtonM = require("../src/Button/IconButton")
+local IconButton = IconButtonM(q)
 local Bounded = require("./support/bounded")
-local Destination = require("../src/Navigation/Destination")
+local DestinationM = require("../src/Navigation/Destination")
+local Destination = DestinationM(q)
 
 local L = Tokens.Color.Light
 local Heartbeat = H.RunService.Heartbeat :: any
 local baseBeats = #Heartbeat.connections
 
-local ITEMS: { Destination.Destination<string> } = {
+local ITEMS: { DestinationM.Destination<string> } = {
 	{ Key = "home", Label = "Home", Icon = "rbxassetid://1" },
 	{ Key = "inbox", Label = "Inbox", Icon = "rbxassetid://2", Badge = "8" },
 	{ Key = "alerts", Label = "Alerts", Icon = "rbxassetid://3", Badge = "" },

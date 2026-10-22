@@ -24,9 +24,14 @@
 	One Heartbeat connection per live loop; `step` is the caller's own closure, so the loop allocates nothing per frame.
 ]]
 
-local q = require("../Quad")
-local Util = require("../Util")
+local Quad = require("../Quad")
+local UtilM = require("../Util")
 local FrameDriver = require("../FrameDriver")
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
 
 local LiveRoots = { ScreenGui = true, BillboardGui = true, SurfaceGui = true, DockWidgetPluginGui = true, QWidgetPluginGui = true }
 
@@ -42,7 +47,7 @@ local function isLive(inst: GuiObject): boolean
 	return false
 end
 
-local function new(active: q.State<boolean>, step: (t: number, dt: number) -> ())
+local function new(active: Quad.State<boolean>, step: (t: number, dt: number) -> ())
 	local mounted = q.Source(false)
 	local hook = Util.postHook(function(inst: GuiObject)
 		mounted:SetIfChanged(isLive(inst))
@@ -66,3 +71,10 @@ end
 return {
 	new = new,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

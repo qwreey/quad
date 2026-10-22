@@ -2,8 +2,9 @@
 -- Navigation drawer: a ModalNavigationDrawer in a clipped mock screen with a NavigationDrawerItems list (headline,
 -- destinations with icons and a badge, a divider). Count / Kind are construction-time, so the drawer is rebuilt when they
 -- change; the selected destination is one Source shown live, Open / Close drive the DrawerState.
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local Frame = q.Elem "Frame"
 local StoryParts = require("./StoryParts")
@@ -21,18 +22,18 @@ return StoryKit.story({
 	render = function(c)
 		local theme, follow = themed(c.Scheme)
 		local page = q.Source<<string>>("dest1")
-		local state: Material.DrawerState? = nil
+		local state: MaterialM.DrawerState? = nil
 
 		local config: q.State<Config> = c.Destinations:Compute(function(self: q.StateData<any>, _prev: Config?, kind: q.State<any>, gestures: q.State<any>): Config
 			return { Count = self:Get(), Kind = kind:Get(), Gestures = gestures:Get() == true }
 		end, c.Kind, c.GesturesEnabled)
 
 		local drawer = StoryKit.rebuild<<Config>>(config, function(cfg: Config)
-			local items: { Material.NavigationDrawerEntry<string> } = { { Headline = "Destinations" } }
+			local items: { MaterialM.NavigationDrawerEntry<string> } = { { Headline = "Destinations" } }
 			for i = 1, cfg.Count do
 				table.insert(items, { Key = `dest{i}`, Label = `Destination {i}`, Icon = "check", Badge = if i == 1 then "3" else nil })
 			end
-			local divider: Material.NavigationDrawerEntry<string> = "divider"
+			local divider: MaterialM.NavigationDrawerEntry<string> = "divider"
 			table.insert(items, divider)
 			table.insert(items, { Key = "settings", Label = "Settings" })
 			local list = Material.NavigationDrawerItems<<string>>({ Theme = theme, Items = items, Selected = page })

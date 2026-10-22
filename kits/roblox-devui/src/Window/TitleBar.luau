@@ -17,23 +17,16 @@
 ]]
 
 local Quad = require("../Quad")
-local q = Quad
-local Frame = q.Elem "Frame"
-local ImageButton = q.Elem "ImageButton"
-local ImageLabel = q.Elem "ImageLabel"
-local TextLabel = q.Elem "TextLabel"
-local UIPadding = q.Elem "UIPadding"
-local Common = require("../Common")
-local Interaction = require("../Interaction")
-local Overlay = require("../Overlay")
-local Style = require("../Style")
-local Tooltip = require("../Tooltip")
-local Util = require("../Util")
+local CommonM = require("../Common")
+local InteractionM = require("../Interaction")
+local OverlayM = require("../Overlay")
+local StyleM = require("../Style")
+local TooltipM = require("../Tooltip")
+local UtilM = require("../Util")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type TitleBarSpec = {
 	Style: Style,
 	Title: string | State<string>,
@@ -43,12 +36,30 @@ export type TitleBarSpec = {
 	NoCollapse: boolean,
 	NoClose: boolean,
 	OnCloseRequest: (() -> ())?,
-	Drag: Interaction.DragHandle?,
+	Drag: InteractionM.DragHandle?,
 	Tabbed: State<boolean>, -- the tab strip replaces the title and the close button (header TAB STRIP)
 	CanCollapse: State<boolean>, -- the group allows collapsing (the arrow's Visible)
 	Shown: State<boolean>, -- the bar's Visible (a leaf folded to a bar hides it — header FOLDED)
 	Folded: State<boolean>, -- the leaf is folded to this row: the arrow points right (header FOLDED)
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Common = CommonM(q)
+local Interaction = InteractionM(q)
+local Overlay = OverlayM(q)
+local Style = StyleM(q)
+local Tooltip = TooltipM(q)
+local Util = UtilM(q)
+
+local Frame = q.Elem "Frame"
+local ImageButton = q.Elem "ImageButton"
+local ImageLabel = q.Elem "ImageLabel"
+local TextLabel = q.Elem "TextLabel"
+local UIPadding = q.Elem "UIPadding"
+
+
 
 local TitleBar = {}
 
@@ -249,3 +260,10 @@ function TitleBar.new(spec: TitleBarSpec): Frame
 end
 
 return TitleBar
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

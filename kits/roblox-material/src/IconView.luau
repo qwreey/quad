@@ -17,35 +17,43 @@
 	Returns the instance and its kind ("Image" | "Glyph").
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Icons = require("./Icons")
-local Text = require("./Text")
-local Theme = require("./Theme")
-local ImageLabel = q.Elem "ImageLabel"
-local TextLabel = q.Elem "TextLabel"
+local TextM = require("./Text")
+local ThemeM = require("./Theme")
 
-export type ColorIn = Color3 | q.State<Color3> | Theme.Animated
-export type NumberIn = number | q.State<number> | Theme.Animated
-
+export type ColorIn = Color3 | Quad.State<Color3> | ThemeM.Animated
+export type NumberIn = number | Quad.State<number> | ThemeM.Animated
 export type Options = {
-	Icon: string | q.State<string>,
+	Icon: string | Quad.State<string>,
 	Size: number,
 	Color: ColorIn,
 	Transparency: NumberIn?,
 	Name: string?,
-	Position: (UDim2 | q.State<UDim2>)?,
+	Position: (UDim2 | Quad.State<UDim2>)?,
 	AnchorPoint: Vector2?,
 	LayoutOrder: number?,
-	Visible: (boolean | q.State<boolean>)?,
+	Visible: (boolean | Quad.State<boolean>)?,
 	Rotation: NumberIn?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Text = TextM(q)
+local Theme = ThemeM(q)
+
+local ImageLabel = q.Elem "ImageLabel"
+local TextLabel = q.Elem "TextLabel"
+
+
 
 local glyphStyle = Text.Label("TitleLarge")
 
 local function new(o: Options): (Instance, Icons.Kind)
 	local icon = o.Icon
 	local kind: Icons.Kind = "Image"
-	local image: string | q.State<string>
+	local image: string | Quad.State<string>
 	local glyph = ""
 	if type(icon) == "string" then
 		local k, v = Icons.resolve(icon)
@@ -53,7 +61,7 @@ local function new(o: Options): (Instance, Icons.Kind)
 		image = v
 		glyph = v
 	else
-		image = (icon :: q.State<string>):Compute(function(self)
+		image = (icon :: Quad.State<string>):Compute(function(self)
 			return Icons.imageOf(self:Get())
 		end)
 	end
@@ -98,3 +106,10 @@ local function new(o: Options): (Instance, Icons.Kind)
 end
 
 return { new = new }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -1,6 +1,7 @@
 --!strict
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local StoryParts = require("./StoryParts")
 local ICON = StoryParts.ICON
@@ -15,7 +16,7 @@ local themed = StoryParts.themed
 -- Button: the five M3 variants. `Label`/`Disabled` are Sources the component binds directly; `Variant`, the icon and
 -- its position are decided at construction, so the story rebuilds the button when any changes (StoryKit.rebuild).
 -- `Icon` takes an `Icons` name ("check"), an image id, or text drawn as a glyph; `IconPosition` "Leading" / "Trailing".
-type Look = { Variant: Material.ButtonVariant, Icon: boolean, Trailing: boolean }
+type Look = { Variant: MaterialM.ButtonVariant, Icon: boolean, Trailing: boolean }
 
 return StoryKit.story({
 	controls = {

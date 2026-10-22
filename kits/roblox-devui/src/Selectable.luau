@@ -20,19 +20,13 @@
 ]]
 
 local Quad = require("./Quad")
-local q = Quad
-local TextButton = q.Elem "TextButton"
-local UIPadding = q.Elem "UIPadding"
-local TextButtonModifier = q.Modifier "TextButton"
-local selectableName = TextButtonModifier():Name("Selectable")
-local Common = require("./Common")
-local Interaction = require("./Interaction")
-local Style = require("./Style")
+local CommonM = require("./Common")
+local InteractionM = require("./Interaction")
+local StyleM = require("./Style")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type SelectableProps = {
 	read Text: string | State<string>,
 	read Selected: Source<boolean>?,
@@ -42,7 +36,6 @@ export type SelectableProps = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<TextButton>?,
 }
-
 export type SelectableOptionProps<T> = {
 	read Text: string | State<string>,
 	read Value: Source<T>,
@@ -53,7 +46,6 @@ export type SelectableOptionProps<T> = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<TextButton>?,
 }
-
 type RowProps = {
 	read Text: string | State<string>,
 	read OnClick: (() -> ())?,
@@ -62,6 +54,22 @@ type RowProps = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<TextButton>?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Common = CommonM(q)
+local Interaction = InteractionM(q)
+local Style = StyleM(q)
+
+local TextButton = q.Elem "TextButton"
+local UIPadding = q.Elem "UIPadding"
+local TextButtonModifier = q.Modifier "TextButton"
+local selectableName = TextButtonModifier():Name("Selectable")
+
+
+
+
 
 -- the shared row: `selected` highlights it, `toggle` is the click action
 local function row(
@@ -134,3 +142,10 @@ function Selectable.SelectableOption<T>(props: SelectableOptionProps<T>): TextBu
 end
 
 return Selectable
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

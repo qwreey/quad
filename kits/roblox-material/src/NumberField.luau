@@ -38,37 +38,44 @@
 	Returns the host `Frame` (the TextField's).
 ]]
 
-local q = require("./Quad")
-local Theme = require("./Theme")
-local Util = require("./Util")
+local Quad = require("./Quad")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
 local Unit = require("./Unit")
-local TextField = require("./TextField")
+local TextFieldM = require("./TextField")
 
 export type Props = {
-	read Variant: TextField.Variant?,
-	read Label: (string | q.State<string>)?,
-	read Value: q.Source<number>?,
+	read Variant: TextFieldM.Variant?,
+	read Label: (string | Quad.State<string>)?,
+	read Value: Quad.Source<number>?,
 	read Unit: Unit.Unit?,
 	read Min: number?,
 	read Max: number?,
 	read Step: number?,
 	read Placeholder: string?,
-	read SupportingText: (string | q.State<string>)?,
-	read Error: (boolean | q.State<boolean>)?,
-	read ErrorText: (string | q.State<string>)?,
-	read InvalidText: (string | q.State<string>)?,
+	read SupportingText: (string | Quad.State<string>)?,
+	read Error: (boolean | Quad.State<boolean>)?,
+	read ErrorText: (string | Quad.State<string>)?,
+	read InvalidText: (string | Quad.State<string>)?,
 	read LeadingIcon: string?,
 	read TrailingIcon: string?,
 	read Prefix: string?,
 	read Suffix: string?,
-	read Disabled: (boolean | q.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
 	read OnChange: ((value: number) -> ())?,
 	read OnSubmit: ((value: number) -> ())?,
 	read OnFocusChanged: ((focused: boolean) -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local TextField = TextFieldM(q)
 
 local PLAIN: Unit.Unit = table.freeze({ Scale = 1, Decimals = 0 })
 
@@ -134,7 +141,7 @@ local function NumberField(props: Props): Frame
 		return value
 	end
 
-	local value: q.Source<number> = props.Value or q.Source(min or 0)
+	local value: Quad.Source<number> = props.Value or q.Source(min or 0)
 	local text = q.Source(show(value:Get()))
 	local invalid = q.Source(false)
 	local focused = false
@@ -145,7 +152,7 @@ local function NumberField(props: Props): Frame
 	local edited = false
 
 	-- a programmatic Set shows at once, except under the caret
-	local follow = value:Observer(function(self: q.StateData<number>)
+	local follow = value:Observer(function(self: Quad.StateData<number>)
 		if not focused then
 			text:SetIfChanged(show(self:Get()))
 		end
@@ -179,27 +186,27 @@ local function NumberField(props: Props): Frame
 	end
 
 	local external = props.Error
-	local errorState: q.State<boolean> = if external == nil
+	local errorState: Quad.State<boolean> = if external == nil
 		then invalid
-		elseif type(external) == "boolean" then invalid:Compute(function(self: q.StateData<boolean>): boolean
+		elseif type(external) == "boolean" then invalid:Compute(function(self: Quad.StateData<boolean>): boolean
 			return external or self:Get()
 		end)
-		else invalid:Compute(function(self: q.StateData<boolean>, _prev: boolean?, ext: q.State<boolean>): boolean
+		else invalid:Compute(function(self: Quad.StateData<boolean>, _prev: boolean?, ext: Quad.State<boolean>): boolean
 			return ext:Get() or self:Get()
 		end, external)
 
 	-- the field's own "not a number" shows InvalidText; an external Error shows ErrorText (InvalidText falls back to it)
-	local errorText: (string | q.State<string>)? = props.ErrorText
+	local errorText: (string | Quad.State<string>)? = props.ErrorText
 	if props.InvalidText ~= nil then
 		local invalidText = Util.asStringState(props.InvalidText)
 		local outer = Util.asStringState(props.ErrorText)
-		errorText = invalid:Compute(function(self: q.StateData<boolean>, _prev: string?, own: q.State<string>, other: q.State<string>): string
+		errorText = invalid:Compute(function(self: Quad.StateData<boolean>, _prev: string?, own: Quad.State<string>, other: Quad.State<string>): string
 			return if self:Get() then own:Get() else other:Get()
 		end, invalidText, outer)
 	end
 
 	local committed = true
-	local hooks: Util.Hooks = table.clone(Util.hooks(props.Hooks))
+	local hooks: UtilM.Hooks = table.clone(Util.hooks(props.Hooks))
 	table.insert(hooks, follow)
 	return TextField({
 		Variant = props.Variant,
@@ -241,3 +248,10 @@ local function NumberField(props: Props): Frame
 end
 
 return NumberField
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -1,6 +1,7 @@
 --!strict
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local StoryParts = require("./StoryParts")
 local ICON = StoryParts.ICON
@@ -15,7 +16,7 @@ local themed = StoryParts.themed
 -- SplitButton (M3 Expressive, small): the leading half is the action, the trailing half a menu button. Here the
 -- trailing half toggles `Selected` (the open-menu look: circle shape, arrow turned) instead of opening a menu — the
 -- gallery's Buttons section opens a real Menu. `Variant` and the leading icon are construction-time (rebuild).
-type Look = { Variant: Material.SplitButtonVariant, Icon: boolean }
+type Look = { Variant: MaterialM.SplitButtonVariant, Icon: boolean }
 
 return StoryKit.story({
 	controls = {

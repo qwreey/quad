@@ -17,22 +17,12 @@
 ]]
 
 local Quad = require("./Quad")
-local q = Quad
-local Frame = q.Elem "Frame"
-local TextLabel = q.Elem "TextLabel"
-local UIListLayout = q.Elem "UIListLayout"
-local UIPadding = q.Elem "UIPadding"
-local FrameModifier = q.Modifier "Frame"
-local TextLabelModifier = q.Modifier "TextLabel"
-local textName = TextLabelModifier():Name("Text")
-local labelTextName = FrameModifier():Name("LabelText")
-local Common = require("./Common")
-local Style = require("./Style")
-local Util = require("./Util")
+local CommonM = require("./Common")
+local StyleM = require("./Style")
+local UtilM = require("./Util")
 
 type State<T> = Quad.State<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type TextProps = {
 	read Text: string | State<string>,
 	read RichText: boolean?,
@@ -40,7 +30,6 @@ export type TextProps = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<TextLabel>?,
 }
-
 export type TextColoredProps = {
 	read Text: string | State<string>,
 	read Color: Color3 | State<Color3>,
@@ -49,7 +38,6 @@ export type TextColoredProps = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<TextLabel>?,
 }
-
 export type LabelTextProps = {
 	read Label: string | State<string>,
 	read Text: string | State<string>,
@@ -57,6 +45,26 @@ export type LabelTextProps = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Common = CommonM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+
+local Frame = q.Elem "Frame"
+local TextLabel = q.Elem "TextLabel"
+local UIListLayout = q.Elem "UIListLayout"
+local UIPadding = q.Elem "UIPadding"
+local FrameModifier = q.Modifier "Frame"
+local TextLabelModifier = q.Modifier "TextLabel"
+local textName = TextLabelModifier():Name("Text")
+local labelTextName = FrameModifier():Name("LabelText")
+
+
+
+
 
 local function label(
 	style: Style,
@@ -142,3 +150,10 @@ function Text.LabelText(props: LabelTextProps): Frame
 end
 
 return Text
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

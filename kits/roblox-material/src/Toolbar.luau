@@ -51,72 +51,86 @@
 	left out); FAB = Frame + Toolbar (+ UICorner + UIShadow) + Clip + Row (+ UIListLayout) + the actions + the FAB (7).
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
 local Icons = require("./Icons")
-local Elevation = require("./Elevation")
-local FAB = require("./Button/FAB")
-local Overlay = require("./Overlay")
-local Actions = require("./AppBar/Actions")
-local Motion = require("./Navigation/Motion")
+local ElevationM = require("./Elevation")
+local FABM = require("./Button/FAB")
+local OverlayM = require("./Overlay")
+local ActionsM = require("./AppBar/Actions")
+local MotionM = require("./Navigation/Motion")
 local ColorTokens = require("./Tokens/Color")
-local Frame = q.Elem "Frame"
-local UIListLayout = q.Elem "UIListLayout"
-local FrameModifier = q.Modifier "Frame"
-local TextButtonModifier = q.Modifier "TextButton"
 
 export type Colors = "Standard" | "Vibrant"
 export type Fab = {
 	read Icon: string,
 	read OnClick: (() -> ())?,
 }
-
 export type HorizontalProps = {
-	read Expanded: boolean | q.State<boolean>,
+	read Expanded: boolean | Quad.State<boolean>,
 	read Colors: Colors?,
-	read Content: { Actions.Entry },
-	read LeadingContent: { Actions.Entry }?,
-	read TrailingContent: { Actions.Entry }?,
+	read Content: { ActionsM.Entry },
+	read LeadingContent: { ActionsM.Entry }?,
+	read TrailingContent: { ActionsM.Entry }?,
 	read FloatingActionButton: Fab?,
 	read FloatingActionButtonPosition: ("Start" | "End")?,
-	read Overlay: Overlay.Overlay?,
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read Overlay: OverlayM.Overlay?,
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 }
-
 export type VerticalProps = {
-	read Expanded: boolean | q.State<boolean>,
+	read Expanded: boolean | Quad.State<boolean>,
 	read Colors: Colors?,
-	read Content: { Actions.Entry },
-	read LeadingContent: { Actions.Entry }?,
-	read TrailingContent: { Actions.Entry }?,
+	read Content: { ActionsM.Entry },
+	read LeadingContent: { ActionsM.Entry }?,
+	read TrailingContent: { ActionsM.Entry }?,
 	read FloatingActionButton: Fab?,
 	read FloatingActionButtonPosition: ("Top" | "Bottom")?,
-	read Overlay: Overlay.Overlay?,
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read Overlay: OverlayM.Overlay?,
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 }
-
 type Common = {
-	Expanded: boolean | q.State<boolean>,
+	Expanded: boolean | Quad.State<boolean>,
 	Colors: Colors?,
-	Content: { Actions.Entry },
-	LeadingContent: { Actions.Entry }?,
-	TrailingContent: { Actions.Entry }?,
+	Content: { ActionsM.Entry },
+	LeadingContent: { ActionsM.Entry }?,
+	TrailingContent: { ActionsM.Entry }?,
 	FloatingActionButton: Fab?,
 	FabAtStart: boolean,
-	Overlay: Overlay.Overlay?,
-	LayoutOrder: (number | q.State<number>)?,
-	Theme: Theme.Theme?,
-	Modifier: q.ModifierInto<Frame>?,
-	Hooks: Util.Hooks?,
+	Overlay: OverlayM.Overlay?,
+	LayoutOrder: (number | Quad.State<number>)?,
+	Theme: ThemeM.Theme?,
+	Modifier: Quad.ModifierInto<Frame>?,
+	Hooks: UtilM.Hooks?,
 }
+type Palette = { Container: ColorTokens.Role, Content: ColorTokens.Role, Fab: "Primary" | "Tertiary" }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Elevation = ElevationM(q)
+local FAB = FABM(q)
+local Overlay = OverlayM(q)
+local Actions = ActionsM(q)
+local Motion = MotionM(q)
+
+local Frame = q.Elem "Frame"
+local UIListLayout = q.Elem "UIListLayout"
+local FrameModifier = q.Modifier "Frame"
+local TextButtonModifier = q.Modifier "TextButton"
+
+
+
+
 
 local THICK = 64 -- FloatingToolbarTokens.ContainerHeight
 local PAD = 8 -- ContainerLeadingSpace / TrailingSpace
@@ -125,7 +139,6 @@ local GAP = 8 -- ToolbarToFabGap
 local FAB_MIN = 56 -- FabBaselineTokens.ContainerWidth
 local FAB_MAX = 80 -- FabMediumTokens.ContainerWidth
 
-type Palette = { Container: ColorTokens.Role, Content: ColorTokens.Role, Fab: "Primary" | "Tertiary" }
 local Palettes: { [Colors]: Palette } = {
 	Standard = { Container = "SurfaceContainer", Content = "OnSurface", Fab = "Primary" },
 	Vibrant = { Container = "PrimaryContainer", Content = "OnPrimaryContainer", Fab = "Tertiary" },
@@ -139,7 +152,7 @@ local function toolbar(name: string, vertical: boolean, props: Common): Frame
 	local expanded = Util.asState(props.Expanded)
 	local e, motion = Motion.progress(expanded, Tokens.Motion.Duration.Short3)
 	local corner = Tokens.Shape.corner("Full")
-	local opts: Actions.Options = { Theme = theme, Color = theme.Raw[palette.Content], Overlay = props.Overlay }
+	local opts: ActionsM.Options = { Theme = theme, Color = theme.Raw[palette.Content], Overlay = props.Overlay }
 
 	-- a group of entries laid out along the axis
 	local function row(list: { Instance }, length: number, anchor: Vector2, position: UDim2): Frame
@@ -173,11 +186,11 @@ local function toolbar(name: string, vertical: boolean, props: Common): Frame
 	if spec == nil then
 		local leading, leadLength = Actions.build(props.LeadingContent or {}, opts, axis)
 		local trailing, trailLength = Actions.build(props.TrailingContent or {}, opts, axis)
-		local hostSize: q.State<UDim2> = e:Compute(function(self)
+		local hostSize: Quad.State<UDim2> = e:Compute(function(self)
 			local p = self:Get()
 			return size2(math.round(PAD + (leadLength + trailLength) * p + contentLength + PAD), THICK)
 		end)
-		local shown: q.State<boolean> = e:Compute(function(self)
+		local shown: Quad.State<boolean> = e:Compute(function(self)
 			return self:Get() > 0
 		end)
 		-- a clipped group that grows with the progress; `far` = its content is anchored at the group's far end
@@ -185,10 +198,10 @@ local function toolbar(name: string, vertical: boolean, props: Common): Frame
 			if #list == 0 then
 				return q.None :: any
 			end
-			local clipSize: q.State<UDim2> = e:Compute(function(self)
+			local clipSize: Quad.State<UDim2> = e:Compute(function(self)
 				return size2(math.round(length * self:Get()), ITEM)
 			end)
-			local clipPos: q.State<UDim2> = e:Compute(function(self)
+			local clipPos: Quad.State<UDim2> = e:Compute(function(self)
 				return pos2(math.round(at(self:Get())), PAD)
 			end)
 			local anchor = if far then (if vertical then Vector2.new(0, 1) else Vector2.new(1, 0)) else Vector2.new(0, 0)
@@ -204,7 +217,7 @@ local function toolbar(name: string, vertical: boolean, props: Common): Frame
 				row(list, length, anchor, position),
 			}
 		end
-		local contentPos: q.State<UDim2> = e:Compute(function(self)
+		local contentPos: Quad.State<UDim2> = e:Compute(function(self)
 			return pos2(math.round(PAD + leadLength * self:Get()), PAD)
 		end)
 		return Frame {
@@ -240,25 +253,25 @@ local function toolbar(name: string, vertical: boolean, props: Common): Frame
 	local maxLength = PAD + contentLength + PAD
 	local total = maxLength + GAP + FAB_MIN
 	local fabAtStart = props.FabAtStart
-	local toolbarSize: q.State<UDim2> = e:Compute(function(self)
+	local toolbarSize: Quad.State<UDim2> = e:Compute(function(self)
 		return size2(math.round(maxLength * self:Get()), THICK)
 	end)
-	local toolbarPos: q.State<UDim2> = e:Compute(function(self)
+	local toolbarPos: Quad.State<UDim2> = e:Compute(function(self)
 		local current = math.round(maxLength * self:Get())
 		local at = if fabAtStart then total - maxLength else maxLength - current
 		return pos2(at, (FAB_MAX - THICK) / 2)
 	end)
-	local fabSizeNow: q.State<number> = e:Compute(function(self)
+	local fabSizeNow: Quad.State<number> = e:Compute(function(self)
 		return math.round(FAB_MIN + (FAB_MAX - FAB_MIN) * (1 - self:Get()))
 	end)
-	local fabSize: q.State<UDim2> = fabSizeNow:Compute(function(self)
+	local fabSize: Quad.State<UDim2> = fabSizeNow:Compute(function(self)
 		return UDim2.fromOffset(self:Get(), self:Get())
 	end)
-	local fabPos: q.State<UDim2> = fabSizeNow:Compute(function(self)
+	local fabPos: Quad.State<UDim2> = fabSizeNow:Compute(function(self)
 		local s = self:Get()
 		return pos2(if fabAtStart then 0 else total - s, (FAB_MAX - s) / 2)
 	end)
-	local level: q.State<number> = e:Compute(function(self)
+	local level: Quad.State<number> = e:Compute(function(self)
 		return self:Get()
 	end)
 	return Frame {
@@ -336,3 +349,10 @@ return {
 	HorizontalFloatingToolbar = HorizontalFloatingToolbar,
 	VerticalFloatingToolbar = VerticalFloatingToolbar,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

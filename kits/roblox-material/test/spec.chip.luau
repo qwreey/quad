@@ -1,12 +1,13 @@
 --!strict
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Frame = q.Elem "Frame"
 local TextButtonModifier = q.Modifier "TextButton"
 local Tokens = require("../src/Tokens")
-local Chip = require("../src/Chip")
+local ChipM = require("../src/Chip")
+local Chip = ChipM(q)
 local Icons = require("../src/Icons")
 
 local UIS = H.UserInputService

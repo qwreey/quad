@@ -27,38 +27,66 @@
 	  Not drawn (the flag's legacy look): the 1 dp outline around both and the divider between them.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Text = require("../Text")
+local ThemeM = require("../Theme")
+local TextM = require("../Text")
 local Typography = require("../Tokens/Typography")
-local Interactive = require("../Interactive")
-local Interaction = require("../Interaction")
-local StateLayer = require("../StateLayer")
-local Ripple = require("../Ripple")
-local Model = require("./Model")
-local Strings = require("./Strings")
-local Frame = q.Elem "Frame"
-local TextButton = q.Elem "TextButton"
-local TextLabel = q.Elem "TextLabel"
+local InteractiveM = require("../Interactive")
+local InteractionM = require("../Interaction")
+local StateLayerM = require("../StateLayer")
+local RippleM = require("../Ripple")
+local ModelM = require("./Model")
+local StringsM = require("./Strings")
 
-type State<T> = q.State<T>
-
-local function animation()
-	return q.Animate(Tokens.Motion.options("Short4", "Standard"))
-end
-
+type State<T> = Quad.State<T>
 export type SelectorOptions = {
 	Name: string,
-	Theme: Theme.Theme,
+	Theme: ThemeM.Theme,
 	Selected: State<boolean>,
 	Text: State<string>,
 	Error: State<boolean>?,
 	Size: Vector2,
 	Position: UDim2,
-	Role: Text.Role,
+	Role: TextM.Role,
 	OnClick: () -> (),
 }
+export type SeparatorOptions = {
+	Theme: ThemeM.Theme,
+	Role: TextM.Role,
+	Height: number,
+	Position: UDim2,
+}
+export type ToggleOptions = {
+	Theme: ThemeM.Theme,
+	Model: ModelM.Model,
+	Locale: string,
+	Horizontal: boolean,
+	Size: Vector2,
+	Position: UDim2,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Text = TextM(q)
+local Interactive = InteractiveM(q)
+local Interaction = InteractionM(q)
+local StateLayer = StateLayerM(q)
+local Ripple = RippleM(q)
+local Model = ModelM(q)
+local Strings = StringsM(q)
+
+local Frame = q.Elem "Frame"
+local TextButton = q.Elem "TextButton"
+local TextLabel = q.Elem "TextLabel"
+
+
+local function animation()
+	return q.Animate(Tokens.Motion.options("Short4", "Standard"))
+end
+
 
 local function selector(o: SelectorOptions): TextButton
 	local theme = o.Theme
@@ -105,12 +133,6 @@ local function selector(o: SelectorOptions): TextButton
 	}
 end
 
-export type SeparatorOptions = {
-	Theme: Theme.Theme,
-	Role: Text.Role,
-	Height: number,
-	Position: UDim2,
-}
 
 local function separator(o: SeparatorOptions): TextLabel
 	return TextLabel {
@@ -126,14 +148,6 @@ local function separator(o: SeparatorOptions): TextLabel
 	}
 end
 
-export type ToggleOptions = {
-	Theme: Theme.Theme,
-	Model: Model.Model,
-	Locale: string,
-	Horizontal: boolean,
-	Size: Vector2,
-	Position: UDim2,
-}
 
 local GAP = 4 -- PeriodTogglePaddingSmall
 local CHECKED_RADIUS = 12 -- RoundedCornerShape(12.dp)
@@ -238,3 +252,10 @@ return {
 	periodToggle = periodToggle,
 	animation = animation,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

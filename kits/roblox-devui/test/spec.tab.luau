@@ -1,12 +1,16 @@
 --!strict
 local H = require("./support/harness")
-local Quad = require("../src/Quad")
+local Quad = require("./support/Quad")
 local q = H.attach(Quad)
 q.debug = true
-local TabModule = require("../src/Tab")
-local Text = require("../src/Text")
-local Layout = require("../src/Layout")
-local Style = require("../src/Style")
+local TabModuleM = require("../src/Tab")
+local TabModule = TabModuleM(q)
+local TextM = require("../src/Text")
+local Text = TextM(q)
+local LayoutM = require("../src/Layout")
+local Layout = LayoutM(q)
+local StyleM = require("../src/Style")
+local Style = StyleM(q)
 local Tab, TabBar = TabModule.Tab, TabModule.TabBar
 local Kids = Layout.Kids
 local style = Style.default

@@ -81,38 +81,61 @@
 	one).
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Text = require("../Text")
-local IconView = require("../IconView")
-local Style = require("./Style")
-local Segment = require("./Segment")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local TextM = require("../Text")
+local IconViewM = require("../IconView")
+local StyleM = require("./Style")
+local SegmentM = require("./Segment")
 local ColorTokens = require("../Tokens/Color")
+
+export type Variant = "Filled" | "Tonal" | "Elevated" | "Outlined"
+export type Props = {
+	read Variant: Variant?,
+	read Label: string | Quad.State<string>,
+	read Icon: (string | Quad.State<string>)?,
+	read OnClick: (() -> ())?,
+	read OnTrailingClick: (() -> ())?,
+	read Selected: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+-- `Disabled`: the disabled container's transparency — canon per variant (`Button/StyleM.luau`, token audit 2026-10-13)
+type Spec = { Container: ColorTokens.Role?, Content: ColorTokens.Role, Stroke: boolean, Shadow: number?, Disabled: number }
+type HalfOptions = {
+	Side: "Leading" | "Trailing",
+	Spec: Spec,
+	Theme: ThemeM.Theme,
+	Disabled: Quad.State<boolean>,
+	Selected: Quad.State<boolean>?, -- trailing only
+	OnClick: (() -> ())?,
+	Content: { Instance }, -- children of the content frame after its UIPadding
+	Pad: { number },
+	Optical: boolean, -- shift the content by the optical-centering offset (trailing)
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Text = TextM(q)
+local IconView = IconViewM(q)
+local Style = StyleM(q)
+local Segment = SegmentM(q)
+
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
 local UIListLayout = q.Elem "UIListLayout"
 local FrameModifier = q.Modifier "Frame"
 local splitName = FrameModifier():Name("SplitButton")
 
-export type Variant = "Filled" | "Tonal" | "Elevated" | "Outlined"
 
-export type Props = {
-	read Variant: Variant?,
-	read Label: string | q.State<string>,
-	read Icon: (string | q.State<string>)?,
-	read OnClick: (() -> ())?,
-	read OnTrailingClick: (() -> ())?,
-	read Selected: (boolean | q.State<boolean>)?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
--- `Disabled`: the disabled container's transparency — canon per variant (`Button/Style.luau`, token audit 2026-10-13)
-type Spec = { Container: ColorTokens.Role?, Content: ColorTokens.Role, Stroke: boolean, Shadow: number?, Disabled: number }
 
 -- the kit Button's roles per variant (Button/init.luau Specs)
 local Specs: { [Variant]: Spec } = {
@@ -142,17 +165,6 @@ local function animation()
 	return q.Animate(Tokens.Motion.options("Short4", "Standard"))
 end
 
-type HalfOptions = {
-	Side: "Leading" | "Trailing",
-	Spec: Spec,
-	Theme: Theme.Theme,
-	Disabled: q.State<boolean>,
-	Selected: q.State<boolean>?, -- trailing only
-	OnClick: (() -> ())?,
-	Content: { Instance }, -- children of the content frame after its UIPadding
-	Pad: { number },
-	Optical: boolean, -- shift the content by the optical-centering offset (trailing)
-}
 
 -- one half = one `Segment` cell (./Segment.luau draws the faces, clips, ripples, shadows and the content frame); this
 -- function supplies the split button's colors: the kit Button's roles, and a content-colored overlay while Selected
@@ -161,14 +173,14 @@ local function half(o: HalfOptions): TextButton
 	local container = spec.Container
 	local contentColor = Style.disabledPick(disabled, theme.Raw[spec.Content], theme.Raw.OnSurface)
 	local selected = o.Selected
-	local overlay: q.State<number>? = nil
+	local overlay: Quad.State<number>? = nil
 	if selected ~= nil then
-		local raw: q.State<number> = selected:Compute(function(self, _prev, dis)
+		local raw: Quad.State<number> = selected:Compute(function(self, _prev, dis)
 			return if self:Get() and not dis:Get() then 1 - SELECTED_OPACITY else 1
 		end, disabled)
 		overlay = raw
 	end
-	local stroke: Segment.Stroke? = nil
+	local stroke: SegmentM.Stroke? = nil
 	if spec.Stroke then
 		stroke = {
 			Color = Style.disabledPick(disabled, theme.Raw.Outline, theme.Raw.OnSurface),
@@ -256,7 +268,7 @@ local function SplitButton(props: Props)
 	)
 
 	-- trailing content: the arrow, turned upside down while selected
-	local rotationRaw: q.State<number> = selected:Compute(function(self)
+	local rotationRaw: Quad.State<number> = selected:Compute(function(self)
 		return if self:Get() then 180 else 0
 	end)
 	local arrow = IconView.new({
@@ -312,3 +324,10 @@ local function SplitButton(props: Props)
 end
 
 return SplitButton
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

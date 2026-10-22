@@ -1,11 +1,15 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local Tree = require("../src/Tree")
-local Text = require("../src/Text")
-local Layout = require("../src/Layout")
-local Style = require("../src/Style")
+local TreeM = require("../src/Tree")
+local Tree = TreeM(q)
+local TextM = require("../src/Text")
+local Text = TextM(q)
+local LayoutM = require("../src/Layout")
+local Layout = LayoutM(q)
+local StyleM = require("../src/Style")
+local Style = StyleM(q)
 local Kids = Layout.Kids
 
 local UIS = H.UserInputService

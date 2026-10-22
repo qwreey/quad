@@ -13,9 +13,10 @@
 	those fields.
 ]]
 
-local Devui = require("../src")
+local DevuiM = require("../src")
 local Context = require("./Context")
 local q = require("./Quad")
+local Devui = DevuiM(q)
 
 type Context = Context.Context
 
@@ -32,7 +33,7 @@ export type StyleEditorProps = {
 	read Open: q.Source<boolean>?,
 	read Position: q.Source<UDim2>?,
 	read Size: q.Source<Vector2>?,
-	read Manager: Devui.Manager?,
+	read Manager: DevuiM.Manager?,
 }
 
 -- the preview panel: a few widgets drawn with a Style built from the config

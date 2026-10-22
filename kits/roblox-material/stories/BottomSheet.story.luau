@@ -2,8 +2,9 @@
 -- Bottom sheets: a ModalBottomSheet opened from a button (the options are read at click time) and a BottomSheetScaffold
 -- docked in a clipped mock screen. PeekHeight / DragHandle are construction-time props, so the scaffold is rebuilt when
 -- they change (StoryKit.rebuild). The scaffold's SheetState value and the last modal result are shown live.
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local Frame = q.Elem "Frame"
 local StoryParts = require("./StoryParts")
@@ -78,7 +79,7 @@ return StoryKit.story({
 					Theme = theme,
 					Label = "Open modal sheet",
 					OnClick = function()
-						local handle: Material.ModalBottomSheetHandle
+						local handle: MaterialM.ModalBottomSheetHandle
 						handle = Material.ModalBottomSheet.open({
 							Overlay = ctx.Overlay,
 							Theme = theme,

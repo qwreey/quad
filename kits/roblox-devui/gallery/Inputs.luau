@@ -5,9 +5,10 @@
 	drag the slider, and the other widgets follow.
 ]]
 
-local Devui = require("../src")
+local DevuiM = require("../src")
 local Context = require("./Context")
 local q = require("./Quad")
+local Devui = DevuiM(q)
 
 type Context = Context.Context
 

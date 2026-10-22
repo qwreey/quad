@@ -19,24 +19,16 @@
 ]]
 
 local Quad = require("../Quad")
-local q = Quad
-local Frame = q.Elem "Frame"
-local TextButton = q.Elem "TextButton"
-local TextBox = q.Elem "TextBox"
-local UIPadding = q.Elem "UIPadding"
-local FrameModifier = q.Modifier "Frame"
-local inputColor3Name = FrameModifier():Name("InputColor3")
-local Common = require("../Common")
-local Interaction = require("../Interaction")
-local InputVector = require("./InputVector")
+local CommonM = require("../Common")
+local InteractionM = require("../Interaction")
+local InputVectorM = require("./InputVector")
 local NumberFormat = require("./NumberFormat")
-local Style = require("../Style")
-local Util = require("../Util")
+local StyleM = require("../Style")
+local UtilM = require("../Util")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type InputColor3Props = {
 	read Text: (string | State<string>)?,
 	read Value: Source<Color3>?,
@@ -46,6 +38,24 @@ export type InputColor3Props = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Common = CommonM(q)
+local Interaction = InteractionM(q)
+local InputVector = InputVectorM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+
+local Frame = q.Elem "Frame"
+local TextButton = q.Elem "TextButton"
+local TextBox = q.Elem "TextBox"
+local UIPadding = q.Elem "UIPadding"
+local FrameModifier = q.Modifier "Frame"
+local inputColor3Name = FrameModifier():Name("InputColor3")
+
+
 
 local function byte(x: number): number
 	return math.floor(x * 255 + 0.5)
@@ -124,7 +134,7 @@ local function InputColor3(props: InputColor3Props): Frame
 	local swatchRef = q.Ref(nil :: TextButton?)
 	local value: Source<Color3> = props.Value or q.Source(Color3.new(1, 1, 1))
 	local enabled = Common.enabled(props.Disabled)
-	local o: InputVector.FieldOptions =
+	local o: InputVectorM.FieldOptions =
 		{ Drag = true, Min = 0, Max = 255, Step = 1, Speed = 1, Enabled = enabled, Style = style }
 	local swatchSize: State<UDim2> = style.FrameHeight:Compute(function(self)
 		return UDim2.fromOffset(self:Get(), self:Get())
@@ -162,7 +172,7 @@ local function InputColor3(props: InputColor3Props): Frame
 						return
 					end
 					-- (required here, not at the top: the picker's own row is an InputColor3)
-					local ColorPicker = require("../ColorPicker") :: any
+					local ColorPicker = require("../ColorPicker")(q) :: any
 					ColorPicker.OpenColorPicker({
 						Title = if type(props.Text) == "string" then props.Text else nil,
 						Value = value,
@@ -194,3 +204,10 @@ local function InputColor3(props: InputColor3Props): Frame
 end
 
 return InputColor3
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

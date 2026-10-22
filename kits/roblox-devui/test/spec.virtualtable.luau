@@ -1,8 +1,9 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local Devui = require("../src")
+local DevuiM = require("../src")
+local Devui = DevuiM(q)
 
 type Row = { Name: string, Size: number }
 
@@ -69,7 +70,7 @@ H.section("VirtualTable: columns before the fill from the left, after it from th
 	assert((H.find(shown[3], "Cell3") :: any).TextColor3 == Color3.new(1, 0, 0), "Color per row")
 	assert((H.find(shown[3], "Cell3") :: any).TextXAlignment == Enum.TextXAlignment.Right)
 	-- selected row: Header colour; the others striped
-	local style = require("../src/Style").default
+	local style = require("../src/Style")(q).default
 	assert(shown[2].BackgroundColor3 == style.Color.Header:Get(), "selected row")
 	assert(shown[1].BackgroundTransparency == style.Transparency.TableRowBg:Get())
 	assert(shown[3].BackgroundColor3 == style.Color.TableRowBg:Get() and shown[4].BackgroundColor3 == style.Color.TableRowBgAlt:Get())

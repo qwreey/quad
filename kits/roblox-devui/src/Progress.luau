@@ -11,22 +11,28 @@
 ]]
 
 local Quad = require("./Quad")
-local q = Quad
-local Frame = q.Elem "Frame"
-local TextLabel = q.Elem "TextLabel"
-local FrameModifier = q.Modifier "Frame"
-local progressBarName = FrameModifier():Name("ProgressBar")
-local Style = require("./Style")
+local StyleM = require("./Style")
 
 type State<T> = Quad.State<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type ProgressBarProps = {
 	read Value: number | State<number>,
 	read Text: (string | State<string>)?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Style = StyleM(q)
+
+local Frame = q.Elem "Frame"
+local TextLabel = q.Elem "TextLabel"
+local FrameModifier = q.Modifier "Frame"
+local progressBarName = FrameModifier():Name("ProgressBar")
+
+
 
 local function asState(v: number | State<number>): State<number>
 	if type(v) == "number" then
@@ -90,3 +96,10 @@ end
 return {
 	ProgressBar = ProgressBar,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -20,11 +20,26 @@
 	Not here: `BadgedBox` as a public layout (the kit's navigation items place their badge themselves).
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Text = require("./Text")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local TextM = require("./Text")
+
+export type Props = {
+	read Text: (string | Quad.State<string>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Text = TextM(q)
+
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
 local UIPadding = q.Elem "UIPadding"
@@ -32,12 +47,6 @@ local UISizeConstraint = q.Elem "UISizeConstraint"
 local FrameModifier = q.Modifier "Frame"
 local badgeName = FrameModifier():Name("Badge")
 
-export type Props = {
-	read Text: (string | q.State<string>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
 local SMALL = 6 -- BadgeTokens.Size
 local LARGE = 16 -- BadgeTokens.LargeSize
@@ -102,3 +111,10 @@ return {
 	Badge = Badge,
 	position = position,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

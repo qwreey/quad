@@ -16,15 +16,13 @@
 ]]
 
 local Quad = require("./Quad")
-local q = Quad
-local Choice = require("./Inputs/Choice")
-local Common = require("./Common")
-local Style = require("./Style")
+local ChoiceM = require("./Inputs/Choice")
+local CommonM = require("./Common")
+local StyleM = require("./Style")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type CheckboxProps = {
 	read Text: string | State<string>,
 	read Value: Source<boolean>?,
@@ -34,6 +32,13 @@ export type CheckboxProps = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<TextButton>?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Choice = ChoiceM(q)
+local Common = CommonM(q)
+local Style = StyleM(q)
 
 local function Checkbox(props: CheckboxProps): TextButton
 	local value: Source<boolean> = props.Value or q.Source(false)
@@ -58,3 +63,10 @@ local function Checkbox(props: CheckboxProps): TextButton
 end
 
 return Checkbox
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

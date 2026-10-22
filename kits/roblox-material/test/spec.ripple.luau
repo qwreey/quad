@@ -1,25 +1,33 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local TextButton = q.Elem "TextButton"
-local Interactive = require("../src/Interactive")
-local Ripple = require("../src/Ripple")
-local Theme = require("../src/Theme")
-local StateLayer = require("../src/StateLayer")
-local Button = require("../src/Button")
-local Chip = require("../src/Chip")
-local Overlay = require("../src/Overlay")
-local DatePicker = require("../src/DatePicker")
+local InteractiveM = require("../src/Interactive")
+local Interactive = InteractiveM(q)
+local RippleM = require("../src/Ripple")
+local Ripple = RippleM(q)
+local ThemeM = require("../src/Theme")
+local Theme = ThemeM(q)
+local StateLayerM = require("../src/StateLayer")
+local StateLayer = StateLayerM(q)
+local ButtonM = require("../src/Button")
+local Button = ButtonM(q)
+local ChipM = require("../src/Chip")
+local Chip = ChipM(q)
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
+local DatePickerM = require("../src/DatePicker")
+local DatePicker = DatePickerM(q)
 local Calendar = require("../src/DatePicker/Calendar")
 local Bounded = require("./support/bounded")
 
 local theme = Theme.default
 local FULL = UDim.new(0.5, 0)
 
-local function mountButton(opts: Interactive.Options?)
-	local o: Interactive.Options = opts or { OnColor = theme.Color.OnPrimary, Corner = FULL }
+local function mountButton(opts: InteractiveM.Options?)
+	local o: InteractiveM.Options = opts or { OnColor = theme.Color.OnPrimary, Corner = FULL }
 	local fx = Interactive.new(o)
 	local btn = TextButton {
 		fx.Hook,

@@ -40,18 +40,93 @@
 	UIPadding/UIListLayout on the host would also inset/lay out the state layer. A press adds a transient 4 (ripple).
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Interactive = require("./Interactive")
-local Elevation = require("./Elevation")
-local Text = require("./Text")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local InteractiveM = require("./Interactive")
+local ElevationM = require("./Elevation")
+local TextM = require("./Text")
 local Icons = require("./Icons")
-local GlyphButton = require("./GlyphButton")
-local Style = require("./Button/Style")
+local GlyphButtonM = require("./GlyphButton")
+local StyleM = require("./Button/Style")
 local ColorTokens = require("./Tokens/Color")
-local KeyedSlot = require("./KeyedSlot")
+local KeyedSlotM = require("./KeyedSlot")
+
+type Kind = "Assist" | "Filter" | "Input" | "Suggestion"
+export type AssistProps = {
+	read Label: string | Quad.State<string>,
+	read Icon: string?,
+	read Elevated: boolean?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read OnClick: (() -> ())?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<TextButton>?,
+	read Hooks: UtilM.Hooks?,
+}
+export type SuggestionProps = AssistProps
+export type FilterProps = {
+	read Label: string | Quad.State<string>,
+	read Selected: Quad.Source<boolean>,
+	read Icon: string?,
+	read CheckIcon: string?,
+	read Elevated: boolean?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read OnChange: ((selected: boolean) -> ())?,
+	read OnClick: (() -> ())?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<TextButton>?,
+	read Hooks: UtilM.Hooks?,
+}
+export type InputProps = {
+	read Label: string | Quad.State<string>,
+	read Icon: string?,
+	read RemoveIcon: string?,
+	read OnRemove: (() -> ())?,
+	read Elevated: boolean?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read OnClick: (() -> ())?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<TextButton>?,
+	read Hooks: UtilM.Hooks?,
+}
+type Core = {
+	Kind: Kind,
+	Label: string | Quad.State<string>,
+	Icon: string?,
+	Selected: Quad.Source<boolean>?,
+	CheckIcon: string?,
+	RemoveIcon: string?,
+	OnRemove: (() -> ())?,
+	OnChange: ((selected: boolean) -> ())?,
+	Hooks: UtilM.Hooks?,
+	Elevated: boolean?,
+	Disabled: (boolean | Quad.State<boolean>)?,
+	OnClick: (() -> ())?,
+	Theme: ThemeM.Theme?,
+	Modifier: Quad.ModifierInto<TextButton>?,
+}
+export type ChipSetProps<T> = {
+	read Items: Quad.State<{ T }>,
+	read Key: (item: T) -> string | number,
+	read Render: (item: Quad.State<T>, order: Quad.State<number>) -> Instance,
+	read Gap: number?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interactive = InteractiveM(q)
+local Elevation = ElevationM(q)
+local Text = TextM(q)
+local GlyphButton = GlyphButtonM(q)
+local Style = StyleM(q)
+local KeyedSlot = KeyedSlotM(q)
+
 local Frame = q.Elem "Frame"
 local ImageLabel = q.Elem "ImageLabel"
 local TextButton = q.Elem "TextButton"
@@ -64,64 +139,11 @@ local TextButtonModifier = q.Modifier "TextButton"
 local chipSetName = FrameModifier():Name("ChipSet")
 local chipName = TextButtonModifier():Name("Chip")
 
-type Kind = "Assist" | "Filter" | "Input" | "Suggestion"
 
 
-export type AssistProps = {
-	read Label: string | q.State<string>,
-	read Icon: string?,
-	read Elevated: boolean?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read OnClick: (() -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<TextButton>?,
-	read Hooks: Util.Hooks?,
-}
-export type SuggestionProps = AssistProps
 
-export type FilterProps = {
-	read Label: string | q.State<string>,
-	read Selected: q.Source<boolean>,
-	read Icon: string?,
-	read CheckIcon: string?,
-	read Elevated: boolean?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read OnChange: ((selected: boolean) -> ())?,
-	read OnClick: (() -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<TextButton>?,
-	read Hooks: Util.Hooks?,
-}
 
-export type InputProps = {
-	read Label: string | q.State<string>,
-	read Icon: string?,
-	read RemoveIcon: string?,
-	read OnRemove: (() -> ())?,
-	read Elevated: boolean?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read OnClick: (() -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<TextButton>?,
-	read Hooks: Util.Hooks?,
-}
 
-type Core = {
-	Kind: Kind,
-	Label: string | q.State<string>,
-	Icon: string?,
-	Selected: q.Source<boolean>?,
-	CheckIcon: string?,
-	RemoveIcon: string?,
-	OnRemove: (() -> ())?,
-	OnChange: ((selected: boolean) -> ())?,
-	Hooks: Util.Hooks?,
-	Elevated: boolean?,
-	Disabled: (boolean | q.State<boolean>)?,
-	OnClick: (() -> ())?,
-	Theme: Theme.Theme?,
-	Modifier: q.ModifierInto<TextButton>?,
-}
 
 local HEIGHT = 32
 local ICON = 18
@@ -142,10 +164,10 @@ local function glyphIcon(
 	name: string,
 	asset: string?,
 	glyph: string,
-	color: Theme.Animated,
-	transparency: Theme.Animated,
+	color: ThemeM.Animated,
+	transparency: ThemeM.Animated,
 	order: number,
-	visible: q.State<boolean>?
+	visible: Quad.State<boolean>?
 ): Instance
 	if asset ~= nil then
 		return ImageLabel {
@@ -183,9 +205,9 @@ local function build(p: Core): TextButton
 	local kind = p.Kind
 	local elevated = p.Elevated == true
 	local disabled = Util.asState(p.Disabled)
-	local selected: q.State<boolean> = p.Selected or q.Source(false)
+	local selected: Quad.State<boolean> = p.Selected or q.Source(false)
 	local corner = Tokens.Shape.corner("Small")
-	local interactable: q.State<boolean> = Util.interactable(disabled)
+	local interactable: Quad.State<boolean> = Util.interactable(disabled)
 
 	-- ── colors (M3 chip roles; selected = secondaryContainer family) ─────────────
 	local labelRole: ColorTokens.Role = if kind == "Assist" then "OnSurface" else "OnSurfaceVariant"
@@ -195,11 +217,11 @@ local function build(p: Core): TextButton
 	local iconRaw = Style.choose(selected, R.OnSecondaryContainer, R.Primary)
 	local iconColor = Style.disabledPick(disabled, iconRaw, R.OnSurface)
 
-	local containerVisible: q.State<boolean> = selected:Compute(function(self)
+	local containerVisible: Quad.State<boolean> = selected:Compute(function(self)
 		return elevated or self:Get()
 	end)
 	local containerRaw = Style.choose(selected, R.SecondaryContainer, if elevated then R.SurfaceContainerLow else R.SecondaryContainer)
-	local containerTransparency: q.State<number> = containerVisible:Compute(function(self, _prev, dis)
+	local containerTransparency: Quad.State<number> = containerVisible:Compute(function(self, _prev, dis)
 		if not self:Get() then
 			return 1
 		end
@@ -215,7 +237,7 @@ local function build(p: Core): TextButton
 
 	local shadow: Instance? = nil
 	if elevated then
-		local level: q.State<number> = fx.Hovered:Compute(function(self, _prev, dis)
+		local level: Quad.State<number> = fx.Hovered:Compute(function(self, _prev, dis)
 			if dis:Get() then
 				return 0
 			end
@@ -226,7 +248,7 @@ local function build(p: Core): TextButton
 
 	local stroke: Instance? = nil
 	if not elevated then
-		local strokeTransparency: q.State<number> = selected:Compute(function(self, _prev, dis)
+		local strokeTransparency: Quad.State<number> = selected:Compute(function(self, _prev, dis)
 			if self:Get() then
 				return 1
 			end
@@ -245,7 +267,7 @@ local function build(p: Core): TextButton
 	local isFilter = kind == "Filter"
 	local hasIcon = p.Icon ~= nil
 	local hasRemove = kind == "Input" and p.OnRemove ~= nil
-	local notSelected: q.State<boolean> = Util.negate(selected)
+	local notSelected: Quad.State<boolean> = Util.negate(selected)
 
 	local icon: Instance? = nil
 	if p.Icon ~= nil then
@@ -288,7 +310,7 @@ local function build(p: Core): TextButton
 
 	-- padding: 16 without a leading element, 8 with one (the Filter check appears on selection), 8 right of a
 	-- trailing remove button
-	local padLeft: q.State<UDim> = selected:Compute(function(self)
+	local padLeft: Quad.State<UDim> = selected:Compute(function(self)
 		local leading = hasIcon or (isFilter and self:Get())
 		return UDim.new(0, if leading then 8 else 16)
 	end)
@@ -428,14 +450,6 @@ end
 
 -- ChipSet --------------------------------------------------------------------------------------------------
 
-export type ChipSetProps<T> = {
-	read Items: q.State<{ T }>,
-	read Key: (item: T) -> string | number,
-	read Render: (item: q.State<T>, order: q.State<number>) -> Instance,
-	read Gap: number?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
 local chipSetBase = FrameModifier()
 	:Size(UDim2.new(1, 0, 0, 0))
@@ -480,3 +494,10 @@ return {
 	Suggestion = Suggestion,
 	ChipSet = ChipSet,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

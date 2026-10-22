@@ -26,23 +26,13 @@
 ]]
 
 local Quad = require("./Quad")
-local q = Quad
-local ImageLabel = q.Elem "ImageLabel"
-local TextButton = q.Elem "TextButton"
-local TextLabel = q.Elem "TextLabel"
-local UIListLayout = q.Elem "UIListLayout"
-local UIPadding = q.Elem "UIPadding"
-local TextButtonModifier = q.Modifier "TextButton"
-local buttonName = TextButtonModifier():Name("Button")
-local smallButtonName = TextButtonModifier():Name("SmallButton")
-local Common = require("./Common")
-local Interaction = require("./Interaction")
-local Style = require("./Style")
-local Util = require("./Util")
+local CommonM = require("./Common")
+local InteractionM = require("./Interaction")
+local StyleM = require("./Style")
+local UtilM = require("./Util")
 
 type State<T> = Quad.State<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type ButtonProps = {
 	read Text: (string | State<string>)?,
 	read Icon: (string | State<string>)?,
@@ -55,6 +45,25 @@ export type ButtonProps = {
 	read Modifier: Quad.ModifierInto<TextButton>?,
 }
 
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Common = CommonM(q)
+local Interaction = InteractionM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+
+local ImageLabel = q.Elem "ImageLabel"
+local TextButton = q.Elem "TextButton"
+local TextLabel = q.Elem "TextLabel"
+local UIListLayout = q.Elem "UIListLayout"
+local UIPadding = q.Elem "UIPadding"
+local TextButtonModifier = q.Modifier "TextButton"
+local buttonName = TextButtonModifier():Name("Button")
+local smallButtonName = TextButtonModifier():Name("SmallButton")
+
+
+
 -- `trailing`: an element after the text (MenuButton's ▾ — internal, not a prop)
 local function button(props: ButtonProps, small: boolean, trailing: Instance?): TextButton
 	local style = props.Style or Style.default
@@ -62,7 +71,7 @@ local function button(props: ButtonProps, small: boolean, trailing: Instance?): 
 	local enabled = Common.enabled(props.Disabled)
 	-- `Toggled`: the pressed look also while toggled on (the hook and the hover state stay the real ones)
 	local toggled = props.Toggled
-	local lookHover: Interaction.HoverHandle = hover
+	local lookHover: InteractionM.HoverHandle = hover
 	if toggled ~= nil then
 		local on: State<boolean> = if type(toggled) == "boolean" then q.Source(toggled) else toggled
 		local pressedOrOn: State<boolean> = hover.Pressed:Compute(function(self, _prev, isOn)
@@ -221,3 +230,10 @@ function Button.arrowPart(style: Style, onClick: () -> (), glyph: Instance): Tex
 end
 
 return Button
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -1,8 +1,9 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local NumberField = require("../src/NumberField")
+local NumberFieldM = require("../src/NumberField")
+local NumberField = NumberFieldM(q)
 local Tokens = require("../src/Tokens")
 
 local L = Tokens.Color.Light

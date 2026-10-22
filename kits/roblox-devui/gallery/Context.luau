@@ -5,14 +5,15 @@
 	RuntimeInfo read them).
 ]]
 
-local Devui = require("../src")
+local DevuiM = require("../src")
 local q = require("./Quad")
+local Devui = DevuiM(q)
 
 type Source<T> = q.Source<T>
 
 export type Context = {
-	Style: Devui.Style,
-	Overlay: Devui.Overlay,
+	Style: DevuiM.Style,
+	Overlay: DevuiM.Overlay,
 	-- shared values
 	Counter: Source<number>,
 	Name: Source<string>,
@@ -22,7 +23,7 @@ export type Context = {
 
 local Context = {}
 
-function Context.new(style: Devui.Style?, overlay: Devui.Overlay?): Context
+function Context.new(style: DevuiM.Style?, overlay: DevuiM.Overlay?): Context
 	return {
 		Style = style or Devui.Style.default,
 		Overlay = overlay or Devui.Overlay.getDefault(),

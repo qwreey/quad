@@ -1,8 +1,9 @@
 --!strict
 -- Inputs. InputNum / DragNum / SliderNum share ONE Source — the control panel's Number slider — so the control panel and
 -- the three widgets edit the same value. Text and colour likewise. Vector2 / UDim2 use story-local Sources.
-local Devui = require("../src")
-local q = require("../src/Quad")
+local DevuiM = require("../src")
+local q = require("./Quad")
+local Devui = DevuiM(q)
 local StoryKit = require("./StoryKit")
 local Shared = require("./Shared")
 local Kids = Devui.Kids

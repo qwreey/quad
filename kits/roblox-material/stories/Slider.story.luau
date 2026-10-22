@@ -1,6 +1,7 @@
 --!strict
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local FrameModifier = q.Modifier "Frame"
 local StoryKit = require("./StoryKit")
 local StoryParts = require("./StoryParts")
@@ -17,7 +18,7 @@ local themed = StoryParts.themed
 -- percent. Combinations the slider refuses are skipped here: TopToBottom only when Vertical, inset icons only from size
 -- M on a standard (not centered) slider.
 type Look = { Min: number, Max: number, Step: number?, Ticks: boolean, Label: boolean, Percent: boolean }
-type Variant = { Size: Material.SliderSize, Vertical: boolean, TopToBottom: boolean, Centered: boolean, Icons: boolean }
+type Variant = { Size: MaterialM.SliderSize, Vertical: boolean, TopToBottom: boolean, Centered: boolean, Icons: boolean }
 type Both = { Look: Look, Variant: Variant }
 
 return StoryKit.story({

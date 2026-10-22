@@ -22,17 +22,25 @@
 ]]
 
 local Clock = require("@self/Clock")
-local Dial = require("@self/Dial")
-local Input = require("@self/Input")
-local Modal = require("@self/Modal")
+local DialM = require("@self/Dial")
+local InputM = require("@self/Input")
+local ModalM = require("@self/Modal")
+local Quad = require("./Quad")
 
 export type Time = Clock.Time
-export type Locale = Dial.Locale
-export type LayoutType = Dial.LayoutType
-export type DisplayMode = Modal.DisplayMode
-export type DialProps = Dial.Props
-export type InputProps = Input.Props
-export type ModalOptions = Modal.OpenOptions
+export type Locale = DialM.Locale
+export type LayoutType = DialM.LayoutType
+export type DisplayMode = ModalM.DisplayMode
+export type DialProps = DialM.Props
+export type InputProps = InputM.Props
+export type ModalOptions = ModalM.OpenOptions
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Dial = DialM(q)
+local Input = InputM(q)
+local Modal = ModalM(q)
 
 return {
 	Dial = Dial.Dial,
@@ -40,3 +48,10 @@ return {
 	Modal = Modal,
 	Clock = Clock,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

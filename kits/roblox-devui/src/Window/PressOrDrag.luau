@@ -20,8 +20,9 @@
 	Tracking is Interaction.drag's (global connections only while the pointer is down).
 ]]
 
-local Interaction = require("../Interaction")
+local InteractionM = require("../Interaction")
 local Types = require("../Types")
+local Quad = require("../Quad")
 
 export type Options = {
 	OnPress: () -> (),
@@ -29,10 +30,14 @@ export type Options = {
 	OnDrag: ((dx: number, dy: number, x: number, y: number) -> ())?,
 	OnDragEnd: ((cancelled: boolean) -> ())?,
 }
-
 export type Gesture = {
 	Hook: Types.GuiHook,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Interaction = InteractionM(q)
 
 local PressOrDrag = {}
 
@@ -77,3 +82,10 @@ function PressOrDrag.new(options: Options): Gesture
 end
 
 return PressOrDrag
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

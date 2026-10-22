@@ -19,16 +19,17 @@
 ]]
 
 local q = require("./Quad")
-local Material = require("../src")
+local MaterialM = require("../src")
+local Material = MaterialM(q)
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
 local UIListLayout = q.Elem "UIListLayout"
 local UIStroke = q.Elem "UIStroke"
 
 export type Ctx = {
-	read Theme: Material.Theme,
-	read Overlay: Material.OverlayType,
-	read Snackbar: Material.SnackbarHost,
+	read Theme: MaterialM.Theme,
+	read Overlay: MaterialM.OverlayType,
+	read Snackbar: MaterialM.SnackbarHost,
 	read Memo: <T>(key: string, make: () -> T) -> T,
 	read Icon: string, -- the image asset id used wherever a demo needs an icon (the kit ships none)
 }

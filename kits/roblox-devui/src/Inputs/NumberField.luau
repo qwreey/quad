@@ -24,31 +24,15 @@
 ]]
 
 local Quad = require("../Quad")
-local q = Quad
-local TextBox = q.Elem "TextBox"
-local UIFlexItem = q.Elem "UIFlexItem"
-local UIPadding = q.Elem "UIPadding"
-local TextBoxModifier = q.Modifier "TextBox"
--- the host Name is an argument here; a closed set of names, so each builds one Modifier
-local hostNames: { [string]: Quad.Modifier<TextBox> } = {}
-local function hostName(name: string): Quad.Modifier<TextBox>
-	local m = hostNames[name]
-	if m == nil then
-		m = TextBoxModifier():Name(name)
-		hostNames[name] = m
-	end
-	return m
-end
-local Common = require("../Common")
-local Interaction = require("../Interaction")
+local CommonM = require("../Common")
+local InteractionM = require("../Interaction")
 local NumberFormat = require("./NumberFormat")
-local Style = require("../Style")
-local Util = require("../Util")
+local StyleM = require("../Style")
+local UtilM = require("../Util")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type FieldProps = {
 	read Value: State<number>,
 	read OnSet: (n: number) -> (),
@@ -65,6 +49,31 @@ export type FieldProps = {
 	read Name: string?,
 	read LayoutOrder: number?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Common = CommonM(q)
+local Interaction = InteractionM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+
+local TextBox = q.Elem "TextBox"
+local UIFlexItem = q.Elem "UIFlexItem"
+local UIPadding = q.Elem "UIPadding"
+local TextBoxModifier = q.Modifier "TextBox"
+-- the host Name is an argument here; a closed set of names, so each builds one Modifier
+local hostNames: { [string]: Quad.Modifier<TextBox> } = {}
+local function hostName(name: string): Quad.Modifier<TextBox>
+	local m = hostNames[name]
+	if m == nil then
+		m = TextBoxModifier():Name(name)
+		hostNames[name] = m
+	end
+	return m
+end
+
+
 
 -- pointer travel (px) below which a press-release is a click, not a drag
 local DRAG_DEAD_ZONE = 3
@@ -212,3 +221,10 @@ function NumberField.Drag(props: FieldProps): TextBox
 end
 
 return NumberField
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

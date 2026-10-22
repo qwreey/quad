@@ -1,21 +1,30 @@
 --!strict
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Frame = q.Elem "Frame"
 local TextButtonModifier = q.Modifier "TextButton"
-local Theme = require("../src/Theme")
+local ThemeM = require("../src/Theme")
+local Theme = ThemeM(q)
 local Tokens = require("../src/Tokens")
-local Button = require("../src/Button")
-local IconButton = require("../src/Button/IconButton")
-local FAB = require("../src/Button/FAB")
-local SplitButton = require("../src/Button/Split")
+local ButtonM = require("../src/Button")
+local Button = ButtonM(q)
+local IconButtonM = require("../src/Button/IconButton")
+local IconButton = IconButtonM(q)
+local FABM = require("../src/Button/FAB")
+local FAB = FABM(q)
+local SplitButtonM = require("../src/Button/Split")
+local SplitButton = SplitButtonM(q)
 local Icons = require("../src/Icons")
-local Tooltip = require("../src/Tooltip")
-local Overlay = require("../src/Overlay")
-local Interactive = require("../src/Interactive")
-local Util = require("../src/Util")
+local TooltipM = require("../src/Tooltip")
+local Tooltip = TooltipM(q)
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
+local InteractiveM = require("../src/Interactive")
+local Interactive = InteractiveM(q)
+local UtilM = require("../src/Util")
+local Util = UtilM(q)
 local Bounded = require("./support/bounded")
 
 local UIS = H.UserInputService
@@ -850,7 +859,7 @@ H.section("auto-width buttons: no Scale below the ripple group, through full cov
 		{ Variant = "Text", Label = "October 2026", Icon = "arrowDown", IconPosition = "Trailing" },
 		{ Variant = "Filled", Label = "Save", Icon = "arrowDown" },
 		{ Variant = "Outlined", Label = "Cancel" },
-	} :: { Button.Props } do
+	} :: { ButtonM.Props } do
 		local btn = Button(o)
 		assert(btn.AutomaticSize == Enum.AutomaticSize.X, "auto width")
 		Bounded.pressBounded(btn, 121.5, 40, `{o.Variant} {o.IconPosition or ""}`)

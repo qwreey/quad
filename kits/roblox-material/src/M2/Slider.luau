@@ -23,20 +23,33 @@
 	static overhang (no size change while interacting), kept from the classic look.
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
 local Tokens = require("../Tokens")
-local Util = require("../Util")
-local StateLayer = require("../StateLayer")
-local Style = require("../Button/Style")
-local Behavior = require("../Slider/Behavior")
-local Bubble = require("../Slider/Bubble")
-local Ticks = require("./SliderTicks")
+local UtilM = require("../Util")
+local StateLayerM = require("../StateLayer")
+local StyleM = require("../Button/Style")
+local BehaviorM = require("../Slider/Behavior")
+local BubbleM = require("../Slider/Bubble")
+local TicksM = require("./SliderTicks")
+
+export type Props = BehaviorM.SliderProps
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local StateLayer = StateLayerM(q)
+local Style = StyleM(q)
+local Behavior = BehaviorM(q)
+local Bubble = BubbleM(q)
+local Ticks = TicksM(q)
+
 local Frame = q.Elem "Frame"
 local FrameModifier = q.Modifier "Frame"
 local sliderName = FrameModifier():Name("M2Slider")
 
-export type Props = Behavior.SliderProps
 
 local INSET = 10 -- handle radius: rail margin on both sides
 local BAR = 4
@@ -80,10 +93,10 @@ local function Slider(props: Props)
 		})
 	end
 
-	local activeSize: q.State<UDim2> = frac:Compute(function(self)
+	local activeSize: Quad.State<UDim2> = frac:Compute(function(self)
 		return UDim2.new(self:Get(), 0, 0, BAR)
 	end)
-	local haloPosition: q.State<UDim2> = frac:Compute(function(self)
+	local haloPosition: Quad.State<UDim2> = frac:Compute(function(self)
 		return UDim2.fromScale(self:Get(), 0.5)
 	end)
 
@@ -149,3 +162,10 @@ local function Slider(props: Props)
 end
 
 return Slider
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

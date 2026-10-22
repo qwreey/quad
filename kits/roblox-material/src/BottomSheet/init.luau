@@ -13,14 +13,28 @@
 	side sheets share it), the drag + motion driver in Sheet/Slide.luau, the anchor math in Sheet/Anchored.luau.
 ]]
 
-local Scaffold = require("@self/Scaffold")
-local Modal = require("@self/Modal")
+local ScaffoldM = require("@self/Scaffold")
+local ModalM = require("@self/Modal")
+local Quad = require("./Quad")
 
-export type ScaffoldProps = Scaffold.Props
-export type ModalOptions = Modal.OpenOptions
-export type ModalHandle = Modal.Handle
+export type ScaffoldProps = ScaffoldM.Props
+export type ModalOptions = ModalM.OpenOptions
+export type ModalHandle = ModalM.Handle
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Scaffold = ScaffoldM(q)
+local Modal = ModalM(q)
 
 return {
 	BottomSheetScaffold = Scaffold,
 	ModalBottomSheet = Modal,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

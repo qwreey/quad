@@ -29,14 +29,61 @@
 	build the rows yourself with `Slot:List` and plain `Radio`s.
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Interactive = require("./Interactive")
-local Style = require("./Button/Style")
-local ControlLabel = require("./ControlLabel")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local InteractiveM = require("./Interactive")
+local StyleM = require("./Button/Style")
+local ControlLabelM = require("./ControlLabel")
 local FrameDriver = require("./FrameDriver")
+
+-- KIT WORKAROUND for a quad typing limit (kit feedback A1): the fields below MIRROR quad's phantom fields
+-- (`__quadState`, `__quadStateValue`) so a `Source<T>` is accepted structurally. Delete this alias and take
+-- `Quad.Source<T>` directly once strict can instantiate a generic parameter from a Source.
+-- `Quad.Source<T>` cannot be a generic parameter type (strict: "No valid instantiation could be inferred for generic
+-- type parameter T ... at least string | nil, at most string" even for `local v = Quad.Source("a")`), so the public
+-- Props take this structural stand-in: a Source of T seen through read-only `Get`/`Set` with `self: never`
+-- (which new-solver variance accepts). Checks T against Option / OnChange; passing a non-Source fails.
+export type ValueSource<T> = {
+	read __quadState: true,
+	read __quadStateValue: T,
+	read Get: (self: never) -> T,
+	read Set: (self: never, value: T) -> any,
+}
+export type Props<T> = {
+	read Value: ValueSource<T>,
+	read Option: T,
+	read Error: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read OnChange: ((option: T) -> ())?,
+	read Label: (string | Quad.State<string>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<TextButton>?,
+	read Hooks: UtilM.Hooks?,
+}
+export type GroupOption<T> = { read Option: T, read Label: string, read Disabled: (boolean | Quad.State<boolean>)? }
+export type GroupProps<T> = {
+	read Value: ValueSource<T>,
+	read Options: { GroupOption<T> },
+	read Direction: ("Vertical" | "Horizontal")?,
+	read Error: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read OnChange: ((option: T) -> ())?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interactive = InteractiveM(q)
+local Style = StyleM(q)
+local ControlLabel = ControlLabelM(q)
+
 local Frame = q.Elem "Frame"
 local ImageLabel = q.Elem "ImageLabel"
 local TextButton = q.Elem "TextButton"
@@ -47,45 +94,9 @@ local groupName = FrameModifier():Name("RadioGroup")
 local radioName = TextButtonModifier():Name("Radio")
 
 
--- KIT WORKAROUND for a quad typing limit (kit feedback A1): the fields below MIRROR quad's phantom fields
--- (`__quadState`, `__quadStateValue`) so a `Source<T>` is accepted structurally. Delete this alias and take
--- `q.Source<T>` directly once strict can instantiate a generic parameter from a Source.
--- `q.Source<T>` cannot be a generic parameter type (strict: "No valid instantiation could be inferred for generic
--- type parameter T ... at least string | nil, at most string" even for `local v = q.Source("a")`), so the public
--- Props take this structural stand-in: a Source of T seen through read-only `Get`/`Set` with `self: never`
--- (which new-solver variance accepts). Checks T against Option / OnChange; passing a non-Source fails.
-export type ValueSource<T> = {
-	read __quadState: true,
-	read __quadStateValue: T,
-	read Get: (self: never) -> T,
-	read Set: (self: never, value: T) -> any,
-}
 
-export type Props<T> = {
-	read Value: ValueSource<T>,
-	read Option: T,
-	read Error: (boolean | q.State<boolean>)?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read OnChange: ((option: T) -> ())?,
-	read Label: (string | q.State<string>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<TextButton>?,
-	read Hooks: Util.Hooks?,
-}
 
-export type GroupOption<T> = { read Option: T, read Label: string, read Disabled: (boolean | q.State<boolean>)? }
 
-export type GroupProps<T> = {
-	read Value: ValueSource<T>,
-	read Options: { GroupOption<T> },
-	read Direction: ("Vertical" | "Horizontal")?,
-	read Error: (boolean | q.State<boolean>)?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read OnChange: ((option: T) -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
 local DisabledTransparency = Style.DisabledContentTransparency
 local SPRITE = "rbxassetid://4667411351"
@@ -104,21 +115,21 @@ local function Radio<T>(props: Props<T>)
 	local theme = Theme.resolve(props.Theme)
 	local R = theme.Raw
 	local rawValue: any = props.Value -- see ValueSource
-	local value = rawValue :: q.Source<T>
+	local value = rawValue :: Quad.Source<T>
 	local option = props.Option
 	local disabled = Util.asState(props.Disabled)
 	local isError = Util.asState(props.Error)
 	local corner = Tokens.Shape.corner("Full")
 
-	local selected: q.State<boolean> = value:Compute(function(self)
+	local selected: Quad.State<boolean> = value:Compute(function(self)
 		return self:Get() == option
 	end)
 
-	local accent: q.State<Color3> = isError:Compute(function(self, _prev, pri, err)
+	local accent: Quad.State<Color3> = isError:Compute(function(self, _prev, pri, err)
 		return if self:Get() then err:Get() else pri:Get()
 	end, R.Primary, R.Error)
 	-- ring + dot: disabled onSurface@38 %; selected accent; unselected onSurfaceVariant (error -> Error)
-	local ringRaw: q.State<Color3> = selected:Compute(function(self, _prev, dis, err, acc, onSurface, onSurfaceVariant, errColor)
+	local ringRaw: Quad.State<Color3> = selected:Compute(function(self, _prev, dis, err, acc, onSurface, onSurfaceVariant, errColor)
 		if dis:Get() then
 			return onSurface:Get()
 		elseif self:Get() then
@@ -128,10 +139,10 @@ local function Radio<T>(props: Props<T>)
 		end
 		return onSurfaceVariant:Get()
 	end, disabled, isError, accent, R.OnSurface, R.OnSurfaceVariant, R.Error)
-	local contentTransparency: q.State<number> = disabled:Compute(function(self)
+	local contentTransparency: Quad.State<number> = disabled:Compute(function(self)
 		return if self:Get() then DisabledTransparency else 0
 	end)
-	local layerRaw: q.State<Color3> = selected:Compute(function(self, _prev, err, errColor, pri, onSurface)
+	local layerRaw: Quad.State<Color3> = selected:Compute(function(self, _prev, err, errColor, pri, onSurface)
 		if err:Get() then
 			return errColor:Get()
 		end
@@ -157,10 +168,10 @@ local function Radio<T>(props: Props<T>)
 			frame:SetIfChanged(if dir == 1 then math.floor(pos) else math.ceil(pos))
 		end)
 	end, selected)
-	local rectOffset: q.State<Vector2> = frame:Compute(function(self)
+	local rectOffset: Quad.State<Vector2> = frame:Compute(function(self)
 		return Vector2.new(FRAME * self:Get(), 0)
 	end)
-	local interactable: q.State<boolean> = Util.interactable(disabled)
+	local interactable: Quad.State<boolean> = Util.interactable(disabled)
 
 	local fx = Interactive.new({
 		Theme = theme,
@@ -225,7 +236,7 @@ local function RadioGroup<T>(props: GroupProps<T>)
 	local rows: { Instance } = {}
 
 	for i, opt in props.Options do
-		local optDisabled: q.State<boolean> = groupDisabled
+		local optDisabled: Quad.State<boolean> = groupDisabled
 		if opt.Disabled ~= nil then
 			-- an option is disabled when the group is OR its own flag is
 			optDisabled = groupDisabled:Compute(function(self, _prev, own)
@@ -267,3 +278,10 @@ return {
 	Radio = Radio,
 	RadioGroup = RadioGroup,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

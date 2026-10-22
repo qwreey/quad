@@ -1,13 +1,16 @@
 --!strict
 -- Review 2026-10-13 (triage): one section per class-A fix. Each section FAILS on the unpatched source.
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local ScreenGui = q.Elem "ScreenGui"
-local Devui = require("../src")
-local Input = require("../src/Inputs")
-local Overlay = require("../src/Overlay")
+local DevuiM = require("../src")
+local Devui = DevuiM(q)
+local InputM = require("../src/Inputs")
+local Input = InputM(q)
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
 local UIS = H.UserInputService
 
 local function lost(box: any, enter: boolean)

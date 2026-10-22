@@ -1,8 +1,9 @@
 --!strict
 -- Tree / CollapsingHeader / TabBar+Tab. The control panel owns the first tree's open state and the selected tab;
 -- the widgets write back when you click them in the story view.
-local Devui = require("../src")
-local q = require("../src/Quad")
+local DevuiM = require("../src")
+local q = require("./Quad")
+local Devui = DevuiM(q)
 local StoryKit = require("./StoryKit")
 local Shared = require("./Shared")
 local Kids = Devui.Kids
@@ -15,7 +16,7 @@ return StoryKit.story({
 		Label = "Node",
 	},
 	render = function(c)
-		local tabs: { Devui.TabDef<string> } = {
+		local tabs: { DevuiM.TabDef<string> } = {
 			Devui.Tab<<string>>({ Key = "Alpha", Text = "Alpha", Children = Kids(Devui.Text({ Text = "first tab" })) }),
 			Devui.Tab<<string>>({
 				Key = "Beta",

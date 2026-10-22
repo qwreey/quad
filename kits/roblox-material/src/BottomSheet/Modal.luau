@@ -44,34 +44,46 @@
 	onDismissRequest after the hide animation instead.
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Overlay = require("../Overlay")
-local StateModule = require("../Sheet/State")
-local Anchored = require("../Sheet/Anchored")
-local Parts = require("../Sheet/Parts")
-local Sheet = require("./Sheet")
-local Frame = q.Elem "Frame"
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local OverlayM = require("../Overlay")
+local StateModuleM = require("../Sheet/State")
+local AnchoredM = require("../Sheet/Anchored")
+local PartsM = require("../Sheet/Parts")
+local SheetM = require("./Sheet")
 
 export type OpenOptions = {
-	read Children: q.Slot<Instance>?,
-	read SheetState: StateModule.SheetState?,
+	read Children: Quad.Slot<Instance>?,
+	read SheetState: StateModuleM.SheetState?,
 	read SheetMaxWidth: number?,
 	read SheetGesturesEnabled: boolean?,
 	read DragHandle: boolean?,
 	read DismissOnScrim: boolean?,
 	read DismissOnEscape: boolean?,
 	read OnClose: ((result: unknown?) -> ())?,
-	read Overlay: Overlay.Overlay?,
-	read Theme: Theme.Theme?,
+	read Overlay: OverlayM.Overlay?,
+	read Theme: ThemeM.Theme?,
 }
-
 export type Handle = {
 	Close: (result: unknown?) -> (),
-	read IsOpen: q.State<boolean>,
-	read Closing: q.State<boolean>,
-	read SheetState: StateModule.SheetState,
+	read IsOpen: Quad.State<boolean>,
+	read Closing: Quad.State<boolean>,
+	read SheetState: StateModuleM.SheetState,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Overlay = OverlayM(q)
+local StateModule = StateModuleM(q)
+local Anchored = AnchoredM(q)
+local Parts = PartsM(q)
+local Sheet = SheetM(q)
+
+local Frame = q.Elem "Frame"
+
+
 
 local MAX_WIDTH = 640
 
@@ -81,8 +93,8 @@ local function open(o: OpenOptions?): Handle
 	local theme = Theme.resolve(opts.Theme)
 	local state = opts.SheetState or StateModule.SheetState({ InitialValue = "Hidden" })
 	local rec = Anchored.recOf(state, "ModalBottomSheet.open")
-	local ov: Overlay.Handle? = nil
-	local built: Sheet.Built? = nil
+	local ov: OverlayM.Handle? = nil
+	local built: SheetM.Built? = nil
 
 	-- close the entry (idempotent); the sheet animates out during the entry's exit time
 	local function dismiss()
@@ -112,7 +124,7 @@ local function open(o: OpenOptions?): Handle
 		dismiss()
 	end
 
-	local function build(h: Overlay.Handle): Instance
+	local function build(h: OverlayM.Handle): Instance
 		ov = h
 		local b = Sheet.build({
 			Theme = theme,
@@ -125,7 +137,7 @@ local function open(o: OpenOptions?): Handle
 			DragHandle = opts.DragHandle ~= false,
 			Shadow = nil,
 			Children = opts.Children,
-			OnHandleClick = function(current: StateModule.SheetValue)
+			OnHandleClick = function(current: StateModuleM.SheetValue)
 				if current == "Expanded" then
 					animateToDismiss()
 				elseif current == "PartiallyExpanded" then
@@ -146,7 +158,7 @@ local function open(o: OpenOptions?): Handle
 			end,
 		})
 		built = b
-		local scrimTransparency: q.State<any> = rec.Target:Compute(function(self)
+		local scrimTransparency: Quad.State<any> = rec.Target:Compute(function(self)
 			local m = Parts.Motion.Scrim
 			return q.Tween({
 				Value = if self:Get() ~= "Hidden" then 1 - Parts.ScrimOpacity else 1,
@@ -185,7 +197,7 @@ local function open(o: OpenOptions?): Handle
 		end,
 		TrapSelection = true,
 		ExitTime = Parts.Motion.Scrim.Time,
-		OnClose = function(_reason: Overlay.CloseReason, result: unknown?)
+		OnClose = function(_reason: OverlayM.CloseReason, result: unknown?)
 			-- closed from code / the layer died: the sheet heads to Hidden without asking (it is going away)
 			if rec.Target:Get() ~= "Hidden" then
 				Anchored.go(rec, "Hidden", "Hide")
@@ -212,3 +224,10 @@ local function open(o: OpenOptions?): Handle
 end
 
 return { open = open }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

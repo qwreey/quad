@@ -1,12 +1,14 @@
 --!strict
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Frame = q.Elem "Frame"
 local Tokens = require("../src/Tokens")
-local Overlay = require("../src/Overlay")
-local Snackbar = require("../src/Snackbar")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
+local SnackbarM = require("../src/Snackbar")
+local Snackbar = SnackbarM(q)
 local Icons = require("../src/Icons")
 
 local L = Tokens.Color.Light
@@ -17,7 +19,7 @@ local function setup()
 	return overlay, screen
 end
 
-local function layerClean(overlay: Overlay.Overlay)
+local function layerClean(overlay: OverlayM.Overlay)
 	assert(overlay.Count:Get() == 0 and #overlay.Layer:GetChildren() == 0, "overlay layer back to baseline")
 end
 
@@ -231,7 +233,7 @@ H.section("default host and theme", function()
 	item.Dismiss()
 	H.advance(0.3)
 	layerClean(Overlay.default())
-	local Theme = require("../src/Theme")
+	local Theme = require("../src/Theme")(q)
 	local dark = Theme.new({ Scheme = "dark" })
 	local o2, s2 = setup()
 	local bar = Snackbar.new({ Overlay = o2, Theme = dark })

@@ -23,13 +23,29 @@
 	engine's default selection box for gamepad focus.
 ]]
 
-local q = require("../../Quad")
+local Quad = require("../../Quad")
 local Tokens = require("../../Tokens")
-local Theme = require("../../Theme")
-local Interaction = require("../../Interaction")
-local Style = require("../../Button/Style")
-local Text = require("../../Text")
-local Model = require("./Model")
+local ThemeM = require("../../Theme")
+local InteractionM = require("../../Interaction")
+local StyleM = require("../../Button/Style")
+local TextM = require("../../Text")
+local ModelM = require("./Model")
+
+export type Props = {
+	read Model: ModelM.Model,
+	read Theme: ThemeM.Theme?,
+	read LayoutOrder: number?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Interaction = InteractionM(q)
+local Style = StyleM(q)
+local Text = TextM(q)
+local Model = ModelM(q)
+
 local Frame = q.Elem "Frame"
 local TextBox = q.Elem "TextBox"
 local TextButton = q.Elem "TextButton"
@@ -38,25 +54,20 @@ local UIFlexItem = q.Elem "UIFlexItem"
 local UIListLayout = q.Elem "UIListLayout"
 local UIStroke = q.Elem "UIStroke"
 
-export type Props = {
-	read Model: Model.Model,
-	read Theme: Theme.Theme?,
-	read LayoutOrder: number?,
-}
 
 local labelStyle = Text.Label("LabelMedium")
 local toggleStyle = Text.Button("LabelLarge")
 local boxStyle = Text.Box("BodyMedium")
 
-local function Segment(model: Model.Model, theme: Theme.Theme, mode: Model.Mode, position: number)
+local function Segment(model: ModelM.Model, theme: ThemeM.Theme, mode: ModelM.Mode, position: number)
 	local R = theme.Raw
-	local selected: q.State<boolean> = model.mode:Compute(function(self)
+	local selected: Quad.State<boolean> = model.mode:Compute(function(self)
 		return self:Get() == mode
 	end)
 	local ix = Interaction.new()
 	-- selected = secondary container; otherwise the onSurface state layer (hover .08 / focus .10 / press .10)
 	local fill = Style.choose(selected, R.SecondaryContainer, R.OnSurface):Apply(Style.animation())
-	local fillTransparency: q.State<number> = selected:Compute(function(self, _prev, hovered, focused, pressed)
+	local fillTransparency: Quad.State<number> = selected:Compute(function(self, _prev, hovered, focused, pressed)
 		if self:Get() then
 			return 0
 		end
@@ -87,7 +98,7 @@ local function Segment(model: Model.Model, theme: Theme.Theme, mode: Model.Mode,
 	}
 end
 
-local function Toggle(model: Model.Model, theme: Theme.Theme)
+local function Toggle(model: ModelM.Model, theme: ThemeM.Theme)
 	return Frame {
 		Name = "ModeToggle",
 		Size = UDim2.new(1, 0, 0, 40),
@@ -106,7 +117,7 @@ local function Toggle(model: Model.Model, theme: Theme.Theme)
 	}
 end
 
-local function NumberBox(model: Model.Model, theme: Theme.Theme, i: number, refs: { q.PreRef<TextBox?> })
+local function NumberBox(model: ModelM.Model, theme: ThemeM.Theme, i: number, refs: { Quad.PreRef<TextBox?> })
 	local R = theme.Raw
 	local modelText = model.fieldText(i)
 	local focused = q.Source(false)
@@ -115,7 +126,7 @@ local function NumberBox(model: Model.Model, theme: Theme.Theme, i: number, refs
 	-- (A text equal to the model's after a live commit is the NORMAL end of a valid edit — it must be remembered; a
 	-- rejected text that committed nothing must not push the unchanged color.)
 	local committed = false
-	local shown: q.State<string> = focused:Compute(function(self, _prev, m, b)
+	local shown: Quad.State<string> = focused:Compute(function(self, _prev, m, b)
 		return if self:Get() then b:Get() else m:Get()
 	end, modelText, buffer)
 	local outline = Style.choose(focused, R.Primary, R.Outline):Apply(Style.animation())
@@ -203,8 +214,8 @@ local function NumberBox(model: Model.Model, theme: Theme.Theme, i: number, refs
 	}
 end
 
-local function Row(model: Model.Model, theme: Theme.Theme)
-	local refs: { q.PreRef<TextBox?> } = {
+local function Row(model: ModelM.Model, theme: ThemeM.Theme)
+	local refs: { Quad.PreRef<TextBox?> } = {
 		q.PreRef(nil :: TextBox?),
 		q.PreRef(nil :: TextBox?),
 		q.PreRef(nil :: TextBox?),
@@ -245,3 +256,10 @@ local function Fields(props: Props)
 end
 
 return Fields
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

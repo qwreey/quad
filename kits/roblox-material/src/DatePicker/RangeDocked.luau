@@ -28,43 +28,56 @@
 	interval, `Calendar.rangeContains` — disabled days are not removed from it).
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Elevation = require("../Elevation")
-local Body = require("./Body")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local ElevationM = require("../Elevation")
+local BodyM = require("./Body")
 local Calendar = require("./Calendar")
-local Docked = require("./Docked")
-local Status = require("./Status")
-local View = require("./View")
-local Frame = q.Elem "Frame"
-local FrameModifier = q.Modifier "Frame"
-local pickerName = FrameModifier():Name("DockedRangePicker")
+local DockedM = require("./Docked")
+local StatusM = require("./Status")
+local ViewM = require("./View")
 
 type Date = Calendar.Date
-
 export type Props = {
-	read Start: q.Source<Date?>,
-	read End: q.Source<Date?>,
+	read Start: Quad.Source<Date?>,
+	read End: Quad.Source<Date?>,
 	read Min: Date?,
 	read Max: Date?,
 	read IsDisabled: ((date: Date) -> boolean)?,
 	read FirstDayOfWeek: number?,
-	read Locale: Docked.Locale?,
+	read Locale: DockedM.Locale?,
 	read Today: Date?,
 	read UtcOffset: number?,
 	read OnChange: ((start: Date, finish: Date?) -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Elevation = ElevationM(q)
+local Body = BodyM(q)
+local Docked = DockedM(q)
+local Status = StatusM(q)
+local View = ViewM(q)
+
+local Frame = q.Elem "Frame"
+local FrameModifier = q.Modifier "Frame"
+local pickerName = FrameModifier():Name("DockedRangePicker")
+
+
 
 local baseModifier = FrameModifier():Size(UDim2.fromOffset(Body.Width, Body.Height)):BorderSizePixel(0)
 
 local function RangeDocked(props: Props): Frame
 	local theme = Theme.resolve(props.Theme)
-	local locale: Docked.Locale = props.Locale or "en"
+	local locale: DockedM.Locale = props.Locale or "en"
 	local today = props.Today or Calendar.today(nil, props.UtcOffset)
 	local selectable = Status.selectable(props.Min, props.Max, props.IsDisabled)
 	local startSource, endSource = props.Start, props.End
@@ -116,3 +129,10 @@ local function RangeDocked(props: Props): Frame
 end
 
 return RangeDocked
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

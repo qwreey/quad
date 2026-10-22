@@ -3,14 +3,15 @@
 -- clipped mock screen, rebuilt when its construction-time props (edge, headline on/off, detached) change; a button
 -- toggles it. `Detached` puts both 16 px off the edge with four round corners (the screen's content area is tinted so
 -- the surface-colored standard sheet shows).
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local Frame = q.Elem "Frame"
 local StoryParts = require("./StoryParts")
 local themed = StoryParts.themed
 
-type Config = { Edge: Material.SideSheetEdge, Header: boolean, Detached: boolean }
+type Config = { Edge: MaterialM.SideSheetEdge, Header: boolean, Detached: boolean }
 
 return StoryKit.story({
 	controls = {

@@ -28,33 +28,42 @@
 	Not implemented: typing to filter (that is the autocomplete variant), keyboard open/arrow keys.
 ]]
 
-local q = require("./Quad")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Menu = require("./Menu")
+local Quad = require("./Quad")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local MenuM = require("./Menu")
 local Icons = require("./Icons")
-local Overlay = require("./Overlay")
-local Field = require("./TextField/Field")
+local OverlayM = require("./Overlay")
+local FieldM = require("./TextField/Field")
 
 export type Props<T> = {
-	read Options: { T } | q.State<{ T }>,
-	read Value: q.Source<T?>,
+	read Options: { T } | Quad.State<{ T }>,
+	read Value: Quad.Source<T?>,
 	read OnChange: ((option: T) -> ())?,
 	read Format: ((option: T) -> string)?,
-	read Label: (string | q.State<string>)?,
-	read Variant: Field.Variant?,
+	read Label: (string | Quad.State<string>)?,
+	read Variant: FieldM.Variant?,
 	read Placeholder: string?,
-	read SupportingText: (string | q.State<string>)?,
-	read Error: (boolean | q.State<boolean>)?,
-	read ErrorText: (string | q.State<string>)?,
+	read SupportingText: (string | Quad.State<string>)?,
+	read Error: (boolean | Quad.State<boolean>)?,
+	read ErrorText: (string | Quad.State<string>)?,
 	read LeadingIcon: string?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read Overlay: Overlay.Overlay?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Overlay: OverlayM.Overlay?,
 	read MaxMenuHeight: number?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Menu = MenuM(q)
+local Overlay = OverlayM(q)
+local Field = FieldM(q)
 
 local function Select<T>(props: Props<T>): Frame
 	local format: (T) -> string = props.Format or function(o: T): string
@@ -63,7 +72,7 @@ local function Select<T>(props: Props<T>): Frame
 	local value = props.Value
 	local open = q.Source(false)
 
-	local display: q.State<string> = value:Compute(function(self)
+	local display: Quad.State<string> = value:Compute(function(self)
 		local v = self:Get()
 		if v == nil then
 			return ""
@@ -74,12 +83,12 @@ local function Select<T>(props: Props<T>): Frame
 	local function currentOptions(): { T }
 		local opts = props.Options
 		if q.isState(opts) then
-			return (opts :: q.State<{ T }>):Get()
+			return (opts :: Quad.State<{ T }>):Get()
 		end
 		return opts :: { T }
 	end
 
-	local parts: Field.Parts
+	local parts: FieldM.Parts
 	parts = Field.build({
 		Variant = props.Variant,
 		Label = props.Label,
@@ -101,7 +110,7 @@ local function Select<T>(props: Props<T>): Frame
 				return
 			end
 			local current = value:Get()
-			local entries: { Menu.Entry } = {}
+			local entries: { MenuM.Entry } = {}
 			for _, option in currentOptions() do
 				local chosen = option
 				table.insert(entries, {
@@ -137,3 +146,10 @@ local function Select<T>(props: Props<T>): Frame
 end
 
 return Select
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

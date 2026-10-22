@@ -1,8 +1,9 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local TextField = require("../src/TextField")
+local TextFieldM = require("../src/TextField")
+local TextField = TextFieldM(q)
 local Tokens = require("../src/Tokens")
 
 local L = Tokens.Color.Light
@@ -588,7 +589,7 @@ H.section("dispose destroys everything, connections baseline, Modifier applies",
 	local tf = TextField({
 		Label = "M",
 		Value = q.Source("v"),
-		Modifier = require("../src/Quad").Modifier "Frame"():Size(UDim2.new(1, 0, 0, 0)),
+		Modifier = q.Modifier "Frame"():Size(UDim2.new(1, 0, 0, 0)),
 	})
 	assert(tf.Size == UDim2.new(1, 0, 0, 0), "caller Size wins")
 	local inner = H.findAll(tf, function()

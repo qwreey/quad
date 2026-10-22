@@ -4,8 +4,9 @@
 -- drag-to-reorder ListData (`OnReorder`): the story moves the row itself, at once or 2 s later (`ReorderDelay` — the
 -- rows wait for that answer because `Reordering` is true meanwhile); the lifted row's content takes the dragged colors
 -- (`Render`'s third argument -> `ListItem`'s `Dragged`).
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
@@ -17,7 +18,7 @@ local themed = StoryParts.themed
 type Item = { Id: number, Name: string }
 type Config = { Lines: number, Clickable: boolean }
 
-local function avatar(theme: Material.Theme): Frame
+local function avatar(theme: MaterialM.Theme): Frame
 	return Frame {
 		Name = "Avatar",
 		Size = UDim2.fromOffset(40, 40),
@@ -27,7 +28,7 @@ local function avatar(theme: Material.Theme): Frame
 	}
 end
 
-local function header(theme: Material.Theme, text: string, order: number): TextLabel
+local function header(theme: MaterialM.Theme, text: string, order: number): TextLabel
 	return TextLabel {
 		Material.Text.Label("LabelLarge"),
 		LayoutOrder = order,

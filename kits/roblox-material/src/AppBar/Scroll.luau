@@ -61,42 +61,42 @@
 	dragging the bar itself (Compose's draggable on the bar) are not reproduced.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Util = require("../Util")
+local UtilM = require("../Util")
 local Input = require("../Input")
 local FrameDriver = require("../FrameDriver")
 
 export type Kind = "Pinned" | "EnterAlways" | "ExitUntilCollapsed"
-
 export type TopAppBarState = {
-	read HeightOffset: q.State<number>,
-	read HeightOffsetLimit: q.State<number>,
-	read ContentOffset: q.State<number>,
-	read CollapsedFraction: q.State<number>,
-	read OverlappedFraction: q.State<number>,
+	read HeightOffset: Quad.State<number>,
+	read HeightOffsetLimit: Quad.State<number>,
+	read ContentOffset: Quad.State<number>,
+	read CollapsedFraction: Quad.State<number>,
+	read OverlappedFraction: Quad.State<number>,
 }
-
 export type StateOptions = {
 	read InitialHeightOffset: number?,
 }
-
 export type BehaviorOptions = {
 	read State: TopAppBarState?,
 	read CanScroll: (() -> boolean)?,
 }
-
 export type TopAppBarScrollBehavior = {
 	read State: TopAppBarState,
 	read IsPinned: boolean,
 	read Hook: any,
 }
-
 type Rec = {
-	Offset: q.Source<number>,
-	Limit: q.Source<number>,
-	Content: q.Source<number>,
+	Offset: Quad.Source<number>,
+	Limit: Quad.Source<number>,
+	Content: Quad.Source<number>,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
 
 local IDLE = 0.1 -- seconds without a canvas move before the bar settles
 local SETTLE = Tokens.Motion.Duration.Short4
@@ -115,14 +115,14 @@ local function TopAppBarState(o: StateOptions?): TopAppBarState
 		Limit = q.Source(-math.huge),
 		Content = q.Source(0),
 	}
-	local collapsed: q.State<number> = rec.Offset:Compute(function(self, _prev, limit)
+	local collapsed: Quad.State<number> = rec.Offset:Compute(function(self, _prev, limit)
 		local l = limit:Get()
 		if l == 0 or l == -math.huge then
 			return 0
 		end
 		return self:Get() / l
 	end, rec.Limit)
-	local overlapped: q.State<number> = rec.Content:Compute(function(self, _prev, limit)
+	local overlapped: Quad.State<number> = rec.Content:Compute(function(self, _prev, limit)
 		local l = limit:Get()
 		if l == 0 or l == -math.huge then
 			return 0
@@ -314,3 +314,10 @@ return {
 	setLimit = setLimit,
 	recOf = recOf,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

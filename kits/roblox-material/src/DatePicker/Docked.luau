@@ -34,25 +34,20 @@
 	are text characters; no swipe-between-months gesture.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Elevation = require("../Elevation")
-local Body = require("./Body")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local ElevationM = require("../Elevation")
+local BodyM = require("./Body")
 local Calendar = require("./Calendar")
-local Status = require("./Status")
-local View = require("./View")
-local Frame = q.Elem "Frame"
-local FrameModifier = q.Modifier "Frame"
-local pickerName = FrameModifier():Name("DockedDatePicker")
+local StatusM = require("./Status")
+local ViewM = require("./View")
 
 type Date = Calendar.Date
-
 export type Locale = "en" | "ko"
-
 export type Props = {
-	read Value: q.Source<Date?>,
+	read Value: Quad.Source<Date?>,
 	read Min: Date?,
 	read Max: Date?,
 	read IsDisabled: ((date: Date) -> boolean)?,
@@ -61,10 +56,27 @@ export type Props = {
 	read Today: Date?,
 	read UtcOffset: number?,
 	read OnChange: ((date: Date) -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Elevation = ElevationM(q)
+local Body = BodyM(q)
+local Status = StatusM(q)
+local View = ViewM(q)
+
+local Frame = q.Elem "Frame"
+local FrameModifier = q.Modifier "Frame"
+local pickerName = FrameModifier():Name("DockedDatePicker")
+
+
+
 
 local baseModifier = FrameModifier():Size(UDim2.fromOffset(Body.Width, Body.Height)):BorderSizePixel(0)
 
@@ -109,3 +121,10 @@ local function Docked(props: Props): Frame
 end
 
 return Docked
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

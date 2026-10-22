@@ -13,7 +13,8 @@
 
 local q = require("./Quad")
 local Common = require("./Common")
-local Material = require("../src")
+local MaterialM = require("../src")
+local Material = MaterialM(q)
 local Frame = q.Elem "Frame"
 local TextButtonModifier = q.Modifier "TextButton"
 
@@ -244,7 +245,7 @@ return function(ctx: Ctx): Instance
 		return q.Slot<<Instance>>(rows)
 	end
 	local function openBottom(count: number)
-		local handle: Material.ModalBottomSheetHandle
+		local handle: MaterialM.ModalBottomSheetHandle
 		handle = Material.ModalBottomSheet.open({
 			Overlay = overlay,
 			Theme = theme,
@@ -284,7 +285,7 @@ return function(ctx: Ctx): Instance
 				Theme = theme,
 				SheetState = bottomState,
 				Content = q.Slot<<Instance>>({
-					Common.Caption(ctx, Common.text<<Material.SheetValue>>(bottomState.CurrentValue, function(v: Material.SheetValue): string
+					Common.Caption(ctx, Common.text<<MaterialM.SheetValue>>(bottomState.CurrentValue, function(v: MaterialM.SheetValue): string
 						return `Standard bottom sheet (BottomSheetScaffold) — {v}. Drag the sheet or tap its handle.`
 					end)),
 				}),
@@ -296,7 +297,7 @@ return function(ctx: Ctx): Instance
 	}
 
 	local sideState = Material.SheetState({ InitialValue = "Expanded", EnabledValues = { "Hidden", "Expanded" } })
-	local function openDetached(edge: Material.SideSheetEdge)
+	local function openDetached(edge: MaterialM.SideSheetEdge)
 		Material.ModalSideSheet.open({
 			Overlay = overlay,
 			Theme = theme,
@@ -310,7 +311,7 @@ return function(ctx: Ctx): Instance
 		})
 	end
 	-- a standard detached sheet in a mock screen: the content area is tinted (the sheet is surface, without a shadow)
-	local function detachedScreen(name: string, edge: Material.SideSheetEdge): Frame
+	local function detachedScreen(name: string, edge: MaterialM.SideSheetEdge): Frame
 		local state = Material.SheetState({ InitialValue = "Expanded", EnabledValues = { "Hidden", "Expanded" } })
 		local atEnd = edge == "End"
 		return Common.Screen(ctx, name, 460, 300, {

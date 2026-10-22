@@ -9,11 +9,12 @@
 
 local q = require("./Quad")
 local Common = require("./Common")
-local Material = require("../src")
+local MaterialM = require("../src")
+local Material = MaterialM(q)
 
 type Ctx = Common.Ctx
-type Variant = Material.ButtonVariant
-type IconVariant = Material.IconButtonVariant
+type Variant = MaterialM.ButtonVariant
+type IconVariant = MaterialM.IconButtonVariant
 
 local VARIANTS: { Variant } = { "Filled", "Tonal", "Elevated", "Outlined", "Text" }
 local ICON_VARIANTS: { IconVariant } = { "Standard", "Filled", "Tonal", "Outlined" }
@@ -169,12 +170,12 @@ return function(ctx: Ctx): Instance
 	local days = ctx.Memo("buttons.groupDays", function()
 		return q.Source({ mon = true, wed = true } :: { [string]: boolean })
 	end)
-	local viewItems: { Material.ButtonGroupItem } = {
+	local viewItems: { MaterialM.ButtonGroupItem } = {
 		{ Key = "day", Label = "Day" },
 		{ Key = "week", Label = "Week" },
 		{ Key = "month", Label = "Month" },
 	}
-	local dayItems: { Material.ButtonGroupItem } = {
+	local dayItems: { MaterialM.ButtonGroupItem } = {
 		{ Key = "mon", Label = "Mon" },
 		{ Key = "tue", Label = "Tue" },
 		{ Key = "wed", Label = "Wed" },
@@ -211,7 +212,7 @@ return function(ctx: Ctx): Instance
 		end), false),
 	}
 	local groupVariants: { Instance } = {}
-	for _, v in { "Filled", "Tonal", "Elevated", "Outlined" } :: { Material.ButtonGroupVariant } do
+	for _, v in { "Filled", "Tonal", "Elevated", "Outlined" } :: { MaterialM.ButtonGroupVariant } do
 		table.insert(
 			groupVariants,
 			Material.ButtonGroup({

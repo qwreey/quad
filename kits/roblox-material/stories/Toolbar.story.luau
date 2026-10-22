@@ -1,15 +1,16 @@
 --!strict
 -- Floating toolbars: horizontal (leading / content / trailing) and vertical, each with and without a FAB; Expanded is a
 -- live Source; Colors and FAB position are construction-time (rebuilt).
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local StoryParts = require("./StoryParts")
 local Frame = q.Elem "Frame"
 local FrameModifier = q.Modifier "Frame"
 local themed = StoryParts.themed
 
-type Config = { Colors: Material.FloatingToolbarColors, FabAtStart: boolean }
+type Config = { Colors: MaterialM.FloatingToolbarColors, FabAtStart: boolean }
 
 return StoryKit.story({
 	controls = {
@@ -30,7 +31,7 @@ return StoryKit.story({
 				last:Set(label)
 			end
 		end
-		local function a(icon: string, label: string): Material.AppBarAction
+		local function a(icon: string, label: string): MaterialM.AppBarAction
 			return { Icon = icon, Label = label, OnClick = did(label) }
 		end
 		local config: q.State<Config> = c.Colors:Compute(function(self: q.StateData<any>, _prev: Config?, start: q.State<any>): Config

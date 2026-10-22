@@ -26,23 +26,32 @@
 	model is shared with the coming navigation bar / rail (Navigation/Destination.luau).
 ]]
 
-local Drawer = require("@self/Drawer")
-local Sheet = require("@self/Sheet")
-local Item = require("@self/Item")
-local State = require("@self/State")
+local DrawerM = require("@self/Drawer")
+local SheetM = require("@self/Sheet")
+local ItemM = require("@self/Item")
+local StateM = require("@self/State")
+local Quad = require("./Quad")
 
-export type DrawerValue = State.DrawerValue
-export type DrawerState = State.DrawerState
-export type DrawerStateOptions = State.Options
-export type ModalProps = Drawer.ModalProps
-export type DismissibleProps = Drawer.DismissibleProps
-export type PermanentProps = Drawer.PermanentProps
-export type SheetProps = Sheet.Props
-export type ItemProps = Item.ItemProps
-export type HeadlineProps = Item.HeadlineProps
-export type DividerProps = Item.DividerProps
-export type ItemsProps<K> = Item.ItemsProps<K>
-export type Entry<K> = Item.Entry<K>
+export type DrawerValue = StateM.DrawerValue
+export type DrawerState = StateM.DrawerState
+export type DrawerStateOptions = StateM.Options
+export type ModalProps = DrawerM.ModalProps
+export type DismissibleProps = DrawerM.DismissibleProps
+export type PermanentProps = DrawerM.PermanentProps
+export type SheetProps = SheetM.Props
+export type ItemProps = ItemM.ItemProps
+export type HeadlineProps = ItemM.HeadlineProps
+export type DividerProps = ItemM.DividerProps
+export type ItemsProps<K> = ItemM.ItemsProps<K>
+export type Entry<K> = ItemM.Entry<K>
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Drawer = DrawerM(q)
+local Sheet = SheetM(q)
+local Item = ItemM(q)
+local State = StateM(q)
 
 return {
 	DrawerState = State.DrawerState,
@@ -57,3 +66,10 @@ return {
 	NavigationDrawerHeadline = Item.NavigationDrawerHeadline,
 	NavigationDrawerDivider = Item.NavigationDrawerDivider,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

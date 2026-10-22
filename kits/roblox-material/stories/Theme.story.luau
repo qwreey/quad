@@ -2,8 +2,9 @@
 -- Theme: every color role of a per-story `Theme.new` as a live swatch (animated States — the Scheme control
 -- cross-fades them all), and a second theme built with `Overrides` from the Brand color control (a different seed is a
 -- different Theme, so the brand row rebuilds) with real components on it. `Theme.default` is never touched.
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"
@@ -14,7 +15,7 @@ local TextButtonModifier = q.Modifier "TextButton"
 local StoryParts = require("./StoryParts")
 local themed = StoryParts.themed
 
-local ROLES: { Material.Role } = {
+local ROLES: { MaterialM.Role } = {
 	"Primary", "OnPrimary", "PrimaryContainer", "OnPrimaryContainer",
 	"Secondary", "OnSecondary", "SecondaryContainer", "OnSecondaryContainer",
 	"Tertiary", "OnTertiary", "TertiaryContainer", "OnTertiaryContainer",
@@ -26,7 +27,7 @@ local ROLES: { Material.Role } = {
 	"InverseOnSurface", "InversePrimary", "Shadow", "Scrim",
 }
 
-local function text(theme: Material.Theme, value: string | q.State<string>, order: number): TextLabel
+local function text(theme: MaterialM.Theme, value: string | q.State<string>, order: number): TextLabel
 	return TextLabel {
 		Material.Text.Label("TitleMedium"),
 		LayoutOrder = order,

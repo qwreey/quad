@@ -12,11 +12,12 @@
 
 local q = require("./Quad")
 local Common = require("./Common")
-local Material = require("../src")
+local MaterialM = require("../src")
+local Material = MaterialM(q)
 
 type Ctx = Common.Ctx
-type Date = Material.Date
-type Time = Material.Time
+type Date = MaterialM.Date
+type Time = MaterialM.Time
 
 local Calendar = Material.DatePicker.Calendar
 local Clock = Material.TimePicker.Clock

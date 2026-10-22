@@ -26,29 +26,31 @@
 	Scheme switch duration/easing: Motion `Medium2` / `Standard` (300 ms), identical for every role.
 ]]
 
-local q = require("./Quad")
+local Quad = require("./Quad")
 local Tokens = require("./Tokens")
-
 local ColorTokens = require("./Tokens/Color")
 
 export type Role = ColorTokens.Role
 export type SchemeName = ColorTokens.SchemeName
-
-local _proto = q.Source(Color3.new()):Apply(q.Animate({ Time = 0 }))
 -- The type `state:Apply(q.Animate{...})` returns (`State<Tween<any>>` — the name `Tween` is not re-exported).
-export type Animated = typeof(_proto)
-
+export type Animated = typeof(((nil :: any) :: Quad.Q).Source(Color3.new()):Apply(((nil :: any) :: Quad.Q).Animate({ Time = 0 })))
 export type Overrides = { Light: { [Role]: Color3 }?, Dark: { [Role]: Color3 }? }
-
 export type Theme = {
-	read Scheme: q.Source<SchemeName>,
+	read Scheme: Quad.Source<SchemeName>,
 	read Color: { [Role]: Animated },
-	read Raw: { [Role]: q.State<Color3> },
+	read Raw: { [Role]: Quad.State<Color3> },
 	SetScheme: (self: Theme, name: SchemeName) -> (),
 	Toggle: (self: Theme) -> (),
 }
-
 export type Options = { Scheme: SchemeName?, Overrides: Overrides? }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local _proto = q.Source(Color3.new()):Apply(q.Animate({ Time = 0 }))
+
+
+
 
 local function merged(base: ColorTokens.Scheme, over: { [Role]: Color3 }?): ColorTokens.Scheme
 	local out = table.clone(base)
@@ -76,15 +78,15 @@ local function new(opts: Options?): Theme
 
 	local scheme = q.Source((o.Scheme or "light") :: SchemeName)
 	-- one palette node; every role is a cheap Indexed read of it
-	local palette: q.State<ColorTokens.Scheme> = scheme:Compute(function(self)
+	local palette: Quad.State<ColorTokens.Scheme> = scheme:Compute(function(self)
 		return if self:Get() == "dark" then dark else light
 	end)
 	local animate = q.Animate(Tokens.Motion.options("Medium2", "Standard"))
 
 	local Color: { [Role]: Animated } = {}
-	local Raw: { [Role]: q.State<Color3> } = {}
+	local Raw: { [Role]: Quad.State<Color3> } = {}
 	for _, role in ColorTokens.Roles do
-		local raw: q.State<Color3> = palette:Compute(function(self)
+		local raw: Quad.State<Color3> = palette:Compute(function(self)
 			return self:Get()[role]
 		end)
 		Raw[role] = raw
@@ -112,3 +114,10 @@ return {
 	default = default,
 	resolve = resolve,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

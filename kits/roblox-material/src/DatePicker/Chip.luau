@@ -39,34 +39,46 @@
 	Cost: 3 instances, 12 status-derived States (one `look` record feeds the 3 tweened properties); Band chips +3.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Interaction = require("../Interaction")
-local Interactive = require("../Interactive")
-local Util = require("../Util")
-local Text = require("../Text")
-local TextButton = q.Elem "TextButton"
-local UIStroke = q.Elem "UIStroke"
+local ThemeM = require("../Theme")
+local InteractionM = require("../Interaction")
+local InteractiveM = require("../Interactive")
+local UtilM = require("../Util")
+local TextM = require("../Text")
 
 export type Status = "Hidden" | "Disabled" | "Normal" | "Today" | "Selected" | "InRange" | "RangeStart" | "RangeEnd"
-
 export type Options = {
 	Name: string?,
 	Size: UDim2,
 	Position: UDim2,
-	Text: string | q.State<string>,
-	Status: q.State<Status>,
-	Theme: Theme.Theme?,
+	Text: string | Quad.State<string>,
+	Status: Quad.State<Status>,
+	Theme: ThemeM.Theme?,
 	Corner: UDim?,
-	Role: Text.Role?,
+	Role: TextM.Role?,
 	Band: boolean?,
 	BandExtra: number?,
 	OnActivated: () -> (),
 	OnFocused: (() -> ())?,
 	OnBlurred: (() -> ())?,
-	Hooks: Util.Hooks?,
+	Hooks: UtilM.Hooks?,
 }
+type Look = { Status: Status, Color: Color3, Transparency: number, TextColor: Color3, Snap: boolean }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Interaction = InteractionM(q)
+local Interactive = InteractiveM(q)
+local Util = UtilM(q)
+local Text = TextM(q)
+
+local TextButton = q.Elem "TextButton"
+local UIStroke = q.Elem "UIStroke"
+
+
 
 local DisabledText = 1 - Tokens.State.Opacity.DisabledContent
 local HoverT = 1 - Tokens.State.Opacity.Hover
@@ -90,10 +102,9 @@ local function snaps(band: boolean, from: Status, to: Status): boolean
 	return band and not selectedLook(to) and (selectedLook(from) or from == "InRange")
 end
 
-type Look = { Status: Status, Color: Color3, Transparency: number, TextColor: Color3, Snap: boolean }
 
 local motion = Tokens.Motion.options("Short2", "Standard")
-local function tween<T>(value: T, snap: boolean): q.Tween<T>
+local function tween<T>(value: T, snap: boolean): Quad.Tween<T>
 	return q.Tween({ Value = value, Time = if snap then 0 else motion.Time, Style = motion.Style, Direction = motion.Direction })
 end
 
@@ -107,10 +118,10 @@ local function new(o: Options): TextButton
 		end,
 	})
 
-	local visible: q.State<boolean> = status:Compute(function(self)
+	local visible: Quad.State<boolean> = status:Compute(function(self)
 		return self:Get() ~= "Hidden"
 	end)
-	local interactable: q.State<boolean> = status:Compute(function(self)
+	local interactable: Quad.State<boolean> = status:Compute(function(self)
 		local s = self:Get()
 		return s ~= "Hidden" and s ~= "Disabled"
 	end)
@@ -127,7 +138,7 @@ local function new(o: Options): TextButton
 	-- Hover / press / focus changes, scheme switches, the start circle and the whole single-date picker keep the Short2
 	-- animation. (Compose also animates the start circle in from Color.Transparent; that path stays as it was.)
 	local isBand = o.Band == true
-	local look: q.State<Look> = status:Compute(function(self, prev: Look?, hovered, pressed, focused, primary, onPrimary, onSurface, bandColor, onBand): Look
+	local look: Quad.State<Look> = status:Compute(function(self, prev: Look?, hovered, pressed, focused, primary, onPrimary, onSurface, bandColor, onBand): Look
 		local s = self:Get()
 		local color, transparency, textColor
 		if selectedLook(s) then
@@ -150,24 +161,24 @@ local function new(o: Options): TextButton
 		local snap = prev ~= nil and snaps(isBand, prev.Status, s)
 		return { Status = s, Color = color, Transparency = transparency, TextColor = textColor, Snap = snap }
 	end, ix.Hovered, ix.Pressed, ix.Focused, raw.Primary, raw.OnPrimary, raw.OnSurface, raw.SecondaryContainer, raw.OnSecondaryContainer)
-	local bgColor: q.State<q.Tween<Color3>> = look:Compute(function(self)
+	local bgColor: Quad.State<Quad.Tween<Color3>> = look:Compute(function(self)
 		local l = self:Get()
 		return tween(l.Color, l.Snap)
 	end)
-	local bgTransparency: q.State<q.Tween<number>> = look:Compute(function(self)
+	local bgTransparency: Quad.State<Quad.Tween<number>> = look:Compute(function(self)
 		local l = self:Get()
 		return tween(l.Transparency, l.Snap)
 	end)
-	local textColor: q.State<q.Tween<Color3>> = look:Compute(function(self)
+	local textColor: Quad.State<Quad.Tween<Color3>> = look:Compute(function(self)
 		local l = self:Get()
 		return tween(l.TextColor, l.Snap)
 	end)
-	local textTransparency: q.State<number> = status:Compute(function(self)
+	local textTransparency: Quad.State<number> = status:Compute(function(self)
 		return if self:Get() == "Disabled" then DisabledText else 0
 	end)
 
 	-- ring: 0 none, 1 today outline, 2 focus ring
-	local ring: q.State<number> = status:Compute(function(self, _prev, focused)
+	local ring: Quad.State<number> = status:Compute(function(self, _prev, focused)
 		local s = self:Get()
 		if focused:Get() and s ~= "Hidden" and s ~= "Disabled" then
 			return 2
@@ -176,23 +187,23 @@ local function new(o: Options): TextButton
 		end
 		return 0
 	end, ix.Focused)
-	local ringColor: q.State<Color3> = ring:Compute(function(self, _prev, outline, secondary)
+	local ringColor: Quad.State<Color3> = ring:Compute(function(self, _prev, outline, secondary)
 		return if self:Get() == 2 then secondary:Get() else outline:Get()
 	end, raw.Outline, raw.Secondary)
-	local ringTransparency: q.State<number> = ring:Compute(function(self)
+	local ringTransparency: Quad.State<number> = ring:Compute(function(self)
 		return if self:Get() == 0 then 1 else 0
 	end)
-	local ringThickness: q.State<number> = ring:Compute(function(self)
+	local ringThickness: Quad.State<number> = ring:Compute(function(self)
 		return if self:Get() == 2 then 2 else 1
 	end)
 
-	local selectable: q.State<boolean> = status:Compute(function(self)
+	local selectable: Quad.State<boolean> = status:Compute(function(self)
 		return self:Get() ~= "Hidden"
 	end)
 
-	local size: UDim2 | q.State<UDim2> = o.Size
-	local position: UDim2 | q.State<UDim2> = o.Position
-	local corner: UDim | q.State<UDim> = o.Corner or Tokens.Shape.corner("Full")
+	local size: UDim2 | Quad.State<UDim2> = o.Size
+	local position: UDim2 | Quad.State<UDim2> = o.Position
+	local corner: UDim | Quad.State<UDim> = o.Corner or Tokens.Shape.corner("Full")
 	if o.Band then
 		local extra = o.BandExtra or 4
 		local base, basePos = o.Size, o.Position
@@ -260,3 +271,10 @@ local function new(o: Options): TextButton
 end
 
 return { new = new }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

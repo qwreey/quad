@@ -61,32 +61,26 @@
 	does everywhere.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Interaction = require("../Interaction")
-local Interactive = require("../Interactive")
-local Ripple = require("../Ripple")
-local StateLayer = require("../StateLayer")
-local Elevation = require("../Elevation")
-local Style = require("./Style")
-local Frame = q.Elem "Frame"
-local TextButton = q.Elem "TextButton"
-local UIPadding = q.Elem "UIPadding"
-local UIStroke = q.Elem "UIStroke"
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local InteractionM = require("../Interaction")
+local InteractiveM = require("../Interactive")
+local RippleM = require("../Ripple")
+local StateLayerM = require("../StateLayer")
+local ElevationM = require("../Elevation")
+local StyleM = require("./Style")
 
 export type Side = "Leading" | "Trailing" | "Middle"
-
-export type Stroke = { Color: Theme.Animated, Transparency: Theme.Animated }
-
+export type Stroke = { Color: ThemeM.Animated, Transparency: ThemeM.Animated }
 export type Options = {
 	Name: string,
 	Side: Side,
 	LayoutOrder: number,
-	Theme: Theme.Theme,
-	Disabled: q.State<boolean>,
-	Selected: q.State<boolean>?,
+	Theme: ThemeM.Theme,
+	Disabled: Quad.State<boolean>,
+	Selected: Quad.State<boolean>?,
 	Height: number,
 	Between: number,
 	MinWidth: number,
@@ -94,22 +88,42 @@ export type Options = {
 	Inner: number,
 	InnerPressed: number,
 	InnerSelected: number,
-	Width: q.State<number>?,
-	ContainerColor: Theme.Animated?,
-	ContainerTransparency: Theme.Animated?,
-	ContentColor: Theme.Animated,
+	Width: Quad.State<number>?,
+	ContainerColor: ThemeM.Animated?,
+	ContainerTransparency: ThemeM.Animated?,
+	ContentColor: ThemeM.Animated,
 	Stroke: Stroke?,
 	Shadow: number?,
-	Overlay: q.State<number>?,
+	Overlay: Quad.State<number>?,
 	Content: { Instance },
 	Pad: { number },
 	Optical: boolean,
 	OnClick: (() -> ())?,
 }
+type From = "Start" | "Split" | "All"
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interaction = InteractionM(q)
+local Interactive = InteractiveM(q)
+local Ripple = RippleM(q)
+local StateLayer = StateLayerM(q)
+local Elevation = ElevationM(q)
+local Style = StyleM(q)
+
+local Frame = q.Elem "Frame"
+local TextButton = q.Elem "TextButton"
+local UIPadding = q.Elem "UIPadding"
+local UIStroke = q.Elem "UIStroke"
+
+
+
 
 local OPTICAL = 0.11 -- CenterOpticallyCoefficient
 
-type From = "Start" | "Split" | "All"
 
 local function animation()
 	return q.Animate(Tokens.Motion.options("Short4", "Standard"))
@@ -141,8 +155,8 @@ local function new(o: Options): TextButton
 	end)
 	local minWidth = o.MinWidth
 	-- a shared fixed width wins when it is known (> 0); `noFixed` stands in when the caller gave none
-	local noFixed: q.State<number> = q.Source(0)
-	local width: q.State<number> = contentWidth:Compute(function(self, _prev, fixed)
+	local noFixed: Quad.State<number> = q.Source(0)
+	local width: Quad.State<number> = contentWidth:Compute(function(self, _prev, fixed)
 		local f: number = fixed:Get()
 		if f > 0 then
 			return f
@@ -153,17 +167,17 @@ local function new(o: Options): TextButton
 	local pressedSrc = q.Source(false)
 	local selected = o.Selected
 	-- the inner radius now (pressed > selected > rest) and its animated form
-	local innerTarget: q.State<number> = pressedSrc:Compute(function(self, _prev, sel)
+	local innerTarget: Quad.State<number> = pressedSrc:Compute(function(self, _prev, sel)
 		if self:Get() then
 			return o.InnerPressed
 		end
 		return if sel:Get() then o.InnerSelected else o.Inner
 	end, selected or q.Source(false))
-	local innerCornerRaw: q.State<UDim> = innerTarget:Compute(function(self)
+	local innerCornerRaw: Quad.State<UDim> = innerTarget:Compute(function(self)
 		return UDim.new(0, self:Get())
 	end)
 	local innerCorner = innerCornerRaw:Apply(animation())
-	local rippleOuter: Ripple.Ripple? = if middle then nil else Ripple.new({ Color = contentColor, Corner = UDim.new(0, outer) })
+	local rippleOuter: RippleM.Ripple? = if middle then nil else Ripple.new({ Color = contentColor, Corner = UDim.new(0, outer) })
 	local rippleInner = Ripple.new({ Color = contentColor, Corner = innerCorner })
 
 	local ix = Interaction.new({
@@ -191,7 +205,7 @@ local function new(o: Options): TextButton
 	local containerT = o.ContainerTransparency
 	local overlayT = o.Overlay
 
-	local faceSize: q.State<UDim2> = width:Compute(function(self)
+	local faceSize: Quad.State<UDim2> = width:Compute(function(self)
 		return UDim2.fromOffset(self:Get(), height)
 	end)
 	-- the split line between the two clips
@@ -201,7 +215,7 @@ local function new(o: Options): TextButton
 
 	-- Shadow (header "ELEVATED SHADOW"): the level of this cell (rest, + 1 hovered, 0 disabled) and how far its clips
 	-- open for the shadow. 0 = no shadow: the clips are the cell's rectangle.
-	local shadowLevel: q.State<number>? = nil
+	local shadowLevel: Quad.State<number>? = nil
 	local reach = 0
 	local restLevel = o.Shadow
 	if restLevel ~= nil then
@@ -231,7 +245,7 @@ local function new(o: Options): TextButton
 		return m, w - m + open
 	end
 
-	local function face(name: string, corner: UDim | Theme.Animated, ripple: Ripple.Ripple, clipFrom: From): Frame
+	local function face(name: string, corner: UDim | ThemeM.Animated, ripple: RippleM.Ripple, clipFrom: From): Frame
 		local stroke: Instance? = nil
 		local strokeSpec = o.Stroke
 		if strokeSpec ~= nil then
@@ -260,7 +274,7 @@ local function new(o: Options): TextButton
 		local shadow: Instance? = if level ~= nil then Elevation.Shadow({ Level = level, Theme = theme }) else nil
 		-- the face is the cell's full rectangle: shifted back by its clip's origin
 		local clipped = clipFrom ~= "All" or reach > 0
-		local position: q.State<UDim2> = width:Compute(function(self)
+		local position: Quad.State<UDim2> = width:Compute(function(self)
 			if not clipped then
 				return UDim2.fromOffset(0, 0)
 			end
@@ -291,11 +305,11 @@ local function new(o: Options): TextButton
 	end
 
 	local function clip(name: string, from: From, child: Frame): Frame
-		local position: q.State<UDim2> = width:Compute(function(self)
+		local position: Quad.State<UDim2> = width:Compute(function(self)
 			local x0 = clipSpan(self:Get(), from)
 			return UDim2.fromOffset(x0, 0 - reach)
 		end)
-		local size: q.State<UDim2> = width:Compute(function(self)
+		local size: Quad.State<UDim2> = width:Compute(function(self)
 			local _x0, span = clipSpan(self:Get(), from)
 			return UDim2.fromOffset(span, height + 2 * reach)
 		end)
@@ -323,7 +337,7 @@ local function new(o: Options): TextButton
 		first = if reach > 0 then clip("Clip", "All", only) else only
 	end
 
-	local ringOn: q.State<boolean> = ix.Focused:Compute(function(self, _prev, dis)
+	local ringOn: Quad.State<boolean> = ix.Focused:Compute(function(self, _prev, dis)
 		return self:Get() and not dis:Get()
 	end, disabled)
 	local ring = Frame {
@@ -345,7 +359,7 @@ local function new(o: Options): TextButton
 
 	-- content: centered in the cell (it is narrower than the cell at the minimum width, or in a fixed width), plus the
 	-- optical shift
-	local contentPosition: q.State<UDim2> = width:Compute(function(self, _prev, cw, inner)
+	local contentPosition: Quad.State<UDim2> = width:Compute(function(self, _prev, cw, inner)
 		local shift = if o.Optical then math.floor(OPTICAL * (inner:Get() - outer) + 0.5) else 0
 		return UDim2.fromOffset(math.floor((self:Get() - cw:Get()) / 2) + shift, 0)
 	end, contentWidth, innerTarget)
@@ -398,3 +412,10 @@ end
 return {
 	new = new,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

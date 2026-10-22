@@ -1,14 +1,10 @@
 --!strict
 --[[
-	The stories' own setup module — what a game that consumes the kit has (quad docs getting-started/01-setup).
-	The stories are a consumer of the kit, not part of it: they reach the kit only through the kit's root export table
-	(`require("../src")`) and reach quad through this module, like the gallery does with `gallery/Quad.luau`.
-	(A separate module rather than reusing the gallery's: each consumer folder stands on its own, as two games would.)
-	`UseProvider` is idempotent for the same provider and returns the same singleton, so this `q` IS the kit's `q`
-	(States and Modifiers mix freely between the two).
-
-	These requires point at the in-repo workspace copies, like the kit's `src/Quad.luau`; a game uses its package
-	paths (e.g. `@game/ReplicatedStorage/Packages/quad_base`). Only the types the stories name are re-exported.
+	The stories' own setup module — what a game that consumes the kit has (quad docs getting-started/01-setup):
+	install the Roblox provider on quad-base and hand that q to the kit (`require("../src")(q)`). The kit holds no
+	quad of its own — it is a factory of the q it is given, so this q IS the q the kit's widgets use (States and
+	Modifiers mix freely). These requires point at the in-repo workspace copies; a game uses its package paths
+	(e.g. `@game/ReplicatedStorage/Packages/quad_base`).
 ]]
 
 local Quad = require("../../../quad-roblox/luau_packages/quad_base")

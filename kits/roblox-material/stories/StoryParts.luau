@@ -12,8 +12,9 @@
 	  holder           a fixed-height box for something StoryKit.rebuild fills
 	  caption / show   a small label, and a State<T> -> State<string> formatter for live readouts
 ]]
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local Frame = q.Elem "Frame"
 local ScrollingFrame = q.Elem "ScrollingFrame"
 local TextLabel = q.Elem "TextLabel"
@@ -27,7 +28,7 @@ local StoryParts = {}
 
 StoryParts.ICON = ICON
 
-function StoryParts.themed(scheme: q.Source<any>): (Material.Theme, q.Effect)
+function StoryParts.themed(scheme: q.Source<any>): (MaterialM.Theme, q.Effect)
 	local theme = Material.Theme.new({ Scheme = scheme:Get() })
 	local follow = q.Effect(function()
 		theme.Scheme:SetIfChanged(scheme:Get())
@@ -35,7 +36,7 @@ function StoryParts.themed(scheme: q.Source<any>): (Material.Theme, q.Effect)
 	return theme, follow
 end
 
-function StoryParts.page(theme: Material.Theme, follow: q.Effect, children: { Instance }): Frame
+function StoryParts.page(theme: MaterialM.Theme, follow: q.Effect, children: { Instance }): Frame
 	return Frame {
 		Name = "Story",
 		Size = UDim2.fromScale(1, 1),
@@ -57,7 +58,7 @@ function StoryParts.page(theme: Material.Theme, follow: q.Effect, children: { In
 	}
 end
 
-function StoryParts.scrollPage(theme: Material.Theme, follow: q.Effect, children: { Instance }, gap: number?): ScrollingFrame
+function StoryParts.scrollPage(theme: MaterialM.Theme, follow: q.Effect, children: { Instance }, gap: number?): ScrollingFrame
 	return ScrollingFrame {
 		Name = "Story",
 		Size = UDim2.fromScale(1, 1),
@@ -120,7 +121,7 @@ function StoryParts.holder(height: number, child: Instance): Frame
 	}
 end
 
-function StoryParts.caption(theme: Material.Theme, text: string | q.State<string>): TextLabel
+function StoryParts.caption(theme: MaterialM.Theme, text: string | q.State<string>): TextLabel
 	return TextLabel {
 		Name = "Caption",
 		captionStyle,

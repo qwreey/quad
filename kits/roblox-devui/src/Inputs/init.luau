@@ -6,21 +6,32 @@
 	re-exported; NumberFormat is (pure number/colour text helpers).
 ]]
 
-local InputText = require("@self/InputText")
-local InputNum = require("@self/InputNum")
-local DragNum = require("@self/DragNum")
-local SliderNum = require("@self/SliderNum")
-local InputVector = require("@self/InputVector")
-local InputColor3 = require("@self/InputColor3")
+local InputTextM = require("@self/InputText")
+local InputNumM = require("@self/InputNum")
+local DragNumM = require("@self/DragNum")
+local SliderNumM = require("@self/SliderNum")
+local InputVectorM = require("@self/InputVector")
+local InputColor3M = require("@self/InputColor3")
 local NumberFormat = require("@self/NumberFormat")
+local Quad = require("./Quad")
 
-export type InputTextProps = InputText.InputTextProps
-export type InputNumProps = InputNum.InputNumProps
-export type DragNumProps = DragNum.DragNumProps
-export type SliderNumProps = SliderNum.SliderNumProps
-export type InputVector2Props = InputVector.InputVector2Props
-export type InputUDim2Props = InputVector.InputUDim2Props
-export type InputColor3Props = InputColor3.InputColor3Props
+export type InputTextProps = InputTextM.InputTextProps
+export type InputNumProps = InputNumM.InputNumProps
+export type DragNumProps = DragNumM.DragNumProps
+export type SliderNumProps = SliderNumM.SliderNumProps
+export type InputVector2Props = InputVectorM.InputVector2Props
+export type InputUDim2Props = InputVectorM.InputUDim2Props
+export type InputColor3Props = InputColor3M.InputColor3Props
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local InputText = InputTextM(q)
+local InputNum = InputNumM(q)
+local DragNum = DragNumM(q)
+local SliderNum = SliderNumM(q)
+local InputVector = InputVectorM(q)
+local InputColor3 = InputColor3M(q)
 
 return {
 	InputText = InputText,
@@ -32,3 +43,10 @@ return {
 	InputColor3 = InputColor3,
 	NumberFormat = NumberFormat,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -18,13 +18,14 @@
 ]]
 
 local Quad = require("./Quad")
-local q = Quad
 
 export type Render<T> = (item: Quad.State<T>, order: Quad.State<number>) -> Instance
-
 type UD<T> = { item: Quad.Source<T>, order: Quad.Source<number> }
 type Ctx<T> = Quad.SlotCtx<T, UD<T>, Instance>
 
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
 local function new<T>(items: Quad.State<{ T }> | { T }, key: (item: T) -> any, render: Render<T>): Quad.Slot<Instance>
 	local slot = q.Slot<<Instance>>()
 	slot:List<<T, UD<T>>>(items, function(ctx: Ctx<T>): (any, UD<T>?)
@@ -50,3 +51,10 @@ end
 return {
 	new = new,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

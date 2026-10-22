@@ -1,13 +1,15 @@
 --!strict
 local H = require("./support/harness")
-local Quad = require("../src/Quad")
+local Quad = require("./support/Quad")
 local q = H.attach(Quad)
 q.debug = true
 local Frame = q.Elem "Frame"
 local ScreenGui = q.Elem "ScreenGui"
-local Overlay = require("../src/Overlay")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
 Overlay.warnUnmounted = false -- these specs open popups on a bare layer (no ScreenGui); the debug line has its own spec in spec.overlay
-local MenuModule = require("../src/Menu")
+local MenuModuleM = require("../src/Menu")
+local MenuModule = MenuModuleM(q)
 
 local UIS = H.UserInputService
 local function nBegan(): number
@@ -39,7 +41,7 @@ end
 
 -- File: Open (Ctrl+O), Autosave toggle, Disabled item, Recent > { a.txt, b.txt }
 type Probe = { opened: number, recent: { string }, autosave: any, factoryRuns: number }
-local function build(o: Overlay.Overlay): (Frame, Probe)
+local function build(o: OverlayM.Overlay): (Frame, Probe)
 	local probe: Probe = { opened = 0, recent = {}, autosave = q.Source(false), factoryRuns = 0 }
 	local disabledRan = 0
 	local bar = MenuModule.MenuBar({

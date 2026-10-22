@@ -43,34 +43,44 @@
 	the transient per-press cost).
 ]]
 
-local q = require("./Quad")
-local Interaction = require("./Interaction")
-local Ripple = require("./Ripple")
-local StateLayer = require("./StateLayer")
-local Theme = require("./Theme")
-local Frame = q.Elem "Frame"
+local Quad = require("./Quad")
+local InteractionM = require("./Interaction")
+local RippleM = require("./Ripple")
+local StateLayerM = require("./StateLayer")
+local ThemeM = require("./Theme")
 
 export type Options = {
-	Theme: Theme.Theme?,
-	Disabled: (boolean | q.State<boolean>)?,
-	OnColor: StateLayer.ColorInput,
+	Theme: ThemeM.Theme?,
+	Disabled: (boolean | Quad.State<boolean>)?,
+	OnColor: StateLayerM.ColorInput,
 	Corner: UDim?,
 	Ripple: boolean?,
 	FocusRing: boolean?,
-	Dragged: q.State<boolean>?,
+	Dragged: Quad.State<boolean>?,
 	OnPress: ((position: Vector2?) -> ())?,
 	OnRelease: ((cancelled: boolean) -> ())?,
 }
-
 export type Interactive = {
-	read Hook: Interaction.Hook,
+	read Hook: InteractionM.Hook,
 	read Layer: Frame,
-	read Hovered: q.State<boolean>,
-	read Pressed: q.State<boolean>,
-	read Focused: q.State<boolean>,
+	read Hovered: Quad.State<boolean>,
+	read Pressed: Quad.State<boolean>,
+	read Focused: Quad.State<boolean>,
 	read Corner: UDim,
 	read CancelPress: () -> (),
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Interaction = InteractionM(q)
+local Ripple = RippleM(q)
+local StateLayer = StateLayerM(q)
+local Theme = ThemeM(q)
+
+local Frame = q.Elem "Frame"
+
+
 
 -- One invisible selection image for every host: assigning it as `SelectionImageObject` replaces the engine's
 -- default white selection box (the M3 focus ring is the StateLayer's UIStroke instead). It is never parented.
@@ -92,7 +102,7 @@ local function new(o: Options): Interactive
 	local corner = o.Corner or UDim.new(0, 0)
 	local useRipple = o.Ripple ~= false
 
-	local ripple: Ripple.Ripple? = nil
+	local ripple: RippleM.Ripple? = nil
 	if useRipple then
 		ripple = Ripple.new({ Color = o.OnColor, Corner = corner })
 	end
@@ -147,3 +157,10 @@ return {
 	new = new,
 	noSelectionImage = noSelectionImage,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

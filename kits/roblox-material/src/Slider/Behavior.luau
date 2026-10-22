@@ -51,17 +51,17 @@
 	Global connections: as `Interaction.drag` (three only while dragging) and `KeyNav` (one only while selected).
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Interaction = require("../Interaction")
-local Interactive = require("../Interactive")
-local KeyNav = require("../KeyNav")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local InteractionM = require("../Interaction")
+local InteractiveM = require("../Interactive")
+local KeyNavM = require("../KeyNav")
 local Unit = require("../Unit")
-local Ripple = require("../Ripple")
+local RippleM = require("../Ripple")
 
 export type SliderProps = {
-	read Value: q.Source<number>?,
+	read Value: Quad.Source<number>?,
 	read Min: number?,
 	read Max: number?,
 	read Step: number?,
@@ -70,17 +70,16 @@ export type SliderProps = {
 	read Format: ((value: number) -> string)?,
 	read Unit: Unit.Unit?,
 	read ShowLabel: boolean?,
-	read Disabled: (boolean | q.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
 	read OnChange: ((value: number) -> ())?,
 	read OnChangeEnd: ((value: number) -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 }
-
 export type RangeSliderProps = {
-	read Start: q.Source<number>?,
-	read End: q.Source<number>?,
+	read Start: Quad.Source<number>?,
+	read End: Quad.Source<number>?,
 	read Min: number?,
 	read Max: number?,
 	read Step: number?,
@@ -89,16 +88,14 @@ export type RangeSliderProps = {
 	read Format: ((value: number) -> string)?,
 	read Unit: Unit.Unit?,
 	read ShowLabel: boolean?,
-	read Disabled: (boolean | q.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
 	read OnChange: ((startValue: number, endValue: number) -> ())?,
 	read OnChangeEnd: ((startValue: number, endValue: number) -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 }
-
 export type Which = "Start" | "End"
-
 export type Look = {
 	Name: string, -- for error messages
 	Inset: number, -- px from a host edge to the handle center at Min / Max
@@ -106,50 +103,72 @@ export type Look = {
 	Flip: boolean?, -- Min at the axis' far end (vertical: Min at the bottom)
 	Centered: boolean?, -- an own Value starts at (Min + Max) / 2
 }
-
-type Hook = Interaction.Hook
-
+type Hook = InteractionM.Hook
 export type Common = {
 	read Min: number,
 	read Max: number,
 	read Range: number,
 	read Step: number?,
 	read Format: (value: number) -> string,
-	read Disabled: q.State<boolean>,
-	read Interactable: q.State<boolean>,
-	read Width: q.State<number>,
-	read Length: q.State<number>,
-	read Hovered: q.State<boolean>,
-	read Pressed: q.State<boolean>,
-	read Focused: q.State<boolean>,
-	read Dragging: q.State<boolean>,
+	read Disabled: Quad.State<boolean>,
+	read Interactable: Quad.State<boolean>,
+	read Width: Quad.State<number>,
+	read Length: Quad.State<number>,
+	read Hovered: Quad.State<boolean>,
+	read Pressed: Quad.State<boolean>,
+	read Focused: Quad.State<boolean>,
+	read Dragging: Quad.State<boolean>,
 	read InteractionHook: Hook,
 	read DragHook: Hook,
 	read KeyHook: Hook,
 }
-
 export type Single = Common & {
-	read Value: q.Source<number>,
-	read Frac: q.State<number>,
+	read Value: Quad.Source<number>,
+	read Frac: Quad.State<number>,
 }
-
 export type HandleStates = {
-	read IsKey: q.State<boolean>,
-	read Hovered: q.State<boolean>,
-	read Focused: q.State<boolean>,
-	read Dragged: q.State<boolean>,
+	read IsKey: Quad.State<boolean>,
+	read Hovered: Quad.State<boolean>,
+	read Focused: Quad.State<boolean>,
+	read Dragged: Quad.State<boolean>,
 }
-
 export type Range = Common & {
-	read Start: q.Source<number>,
-	read End: q.Source<number>,
-	read FracStart: q.State<number>,
-	read FracEnd: q.State<number>,
-	read Key: q.State<Which>,
-	read Nearest: q.State<Which>,
+	read Start: Quad.Source<number>,
+	read End: Quad.Source<number>,
+	read FracStart: Quad.State<number>,
+	read FracEnd: Quad.State<number>,
+	read Key: Quad.State<Which>,
+	read Nearest: Quad.State<Which>,
 	read MouseMoved: (x: number, y: number) -> (),
 	read handle: (h: Which) -> HandleStates,
 }
+type Config = {
+	min: number,
+	max: number,
+	range: number,
+	step: number?,
+	keyStep: number,
+	format: (value: number) -> string,
+	disabled: Quad.State<boolean>,
+	vertical: boolean,
+	flip: boolean,
+}
+-- the host tracker: hover / press / focus (hidden engine selection box), the host instance and its length
+type HostTracker = {
+	ix: InteractionM.Interaction,
+	length: Quad.Source<number>,
+	valueAt: (x: number, y: number) -> number?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interaction = InteractionM(q)
+local Interactive = InteractiveM(q)
+local KeyNav = KeyNavM(q)
+local Ripple = RippleM(q)
 
 local function defaultFormat(v: number): string
 	-- round to 2 decimals FIRST: 0.004 is "0", not "0.00" with its zeros cut ("0.")
@@ -162,17 +181,6 @@ local function defaultFormat(v: number): string
 	return s
 end
 
-type Config = {
-	min: number,
-	max: number,
-	range: number,
-	step: number?,
-	keyStep: number,
-	format: (value: number) -> string,
-	disabled: q.State<boolean>,
-	vertical: boolean,
-	flip: boolean,
-}
 
 -- validated static configuration. A bad prop raises through `Util.fail`, which blames the caller of the nearest public
 -- (tagged) function — the look's constructor (Slider / RangeSlider / M2.*) — however many frames sit between. The one
@@ -186,7 +194,7 @@ local function config(
 	keyStep0: number?,
 	format: ((value: number) -> string)?,
 	unit: Unit.Unit?,
-	disabled0: (boolean | q.State<boolean>)?,
+	disabled0: (boolean | Quad.State<boolean>)?,
 	look: Look
 ): Config
 	local min: number = min0 or 0
@@ -239,12 +247,6 @@ local function snapper(c: Config): (number) -> number
 	end
 end
 
--- the host tracker: hover / press / focus (hidden engine selection box), the host instance and its length
-type HostTracker = {
-	ix: Interaction.Interaction,
-	length: q.Source<number>,
-	valueAt: (x: number, y: number) -> number?,
-}
 local function hostTracker(c: Config, look: Look): HostTracker
 	local length = q.Source(0)
 	local host: GuiObject? = nil
@@ -326,7 +328,7 @@ end
 local function single(props: SliderProps, look: Look): Single
 	local c = config(look.Name, props.Min, props.Max, props.Step, props.KeyStep, props.Format, props.Unit, props.Disabled, look)
 	local snap = snapper(c)
-	local value: q.Source<number> = props.Value or q.Source(if look.Centered then snap((c.min + c.max) / 2) else c.min)
+	local value: Quad.Source<number> = props.Value or q.Source(if look.Centered then snap((c.min + c.max) / 2) else c.min)
 	local min, range = c.min, c.range
 
 	-- the one write path for user input (drag + keys): snapped, only when changed
@@ -345,7 +347,7 @@ local function single(props: SliderProps, look: Look): Single
 		return true
 	end
 
-	local frac: q.State<number> = value:Compute(function(self)
+	local frac: Quad.State<number> = value:Compute(function(self)
 		return math.clamp((self:Get() - min) / range, 0, 1)
 	end)
 
@@ -408,8 +410,8 @@ local function range(props: RangeSliderProps, look: Look): Range
 	local c = config(look.Name, props.Min, props.Max, props.Step, props.KeyStep, props.Format, props.Unit, props.Disabled, look)
 	local snap = snapper(c)
 	local min, rangeWidth = c.min, c.range
-	local startS: q.Source<number> = props.Start or q.Source(c.min)
-	local endS: q.Source<number> = props.End or q.Source(c.max)
+	local startS: Quad.Source<number> = props.Start or q.Source(c.min)
+	local endS: Quad.Source<number> = props.End or q.Source(c.max)
 
 	-- the handle a drag / the keys move, and the handle nearest the pointer (hover)
 	local which = q.Source("Start" :: Which)
@@ -440,10 +442,10 @@ local function range(props: RangeSliderProps, look: Look): Range
 	local function toFrac(v: number): number
 		return math.clamp((v - min) / rangeWidth, 0, 1)
 	end
-	local fracStart: q.State<number> = startS:Compute(function(self)
+	local fracStart: Quad.State<number> = startS:Compute(function(self)
 		return toFrac(self:Get())
 	end)
-	local fracEnd: q.State<number> = endS:Compute(function(self)
+	local fracEnd: Quad.State<number> = endS:Compute(function(self)
 		return toFrac(self:Get())
 	end)
 
@@ -521,17 +523,17 @@ local function range(props: RangeSliderProps, look: Look): Range
 
 	local ix = t.ix
 	local function handle(h: Which): HandleStates
-		local isKey: q.State<boolean> = which:Compute(function(self)
+		local isKey: Quad.State<boolean> = which:Compute(function(self)
 			return self:Get() == h
 		end)
-		local hovered: q.State<boolean> = ix.Hovered:Compute(function(self, _prev, near, dragging)
+		local hovered: Quad.State<boolean> = ix.Hovered:Compute(function(self, _prev, near, dragging)
 			-- while a drag runs only the dragged handle reacts
 			return self:Get() and not dragging:Get() and near:Get() == h
 		end, nearest, drag.Dragging)
-		local focused: q.State<boolean> = ix.Focused:Compute(function(self, _prev, me)
+		local focused: Quad.State<boolean> = ix.Focused:Compute(function(self, _prev, me)
 			return self:Get() and me:Get()
 		end, isKey)
-		local dragged: q.State<boolean> = drag.Dragging:Compute(function(self, _prev, me)
+		local dragged: Quad.State<boolean> = drag.Dragging:Compute(function(self, _prev, me)
 			return self:Get() and me:Get()
 		end, isKey)
 		return { IsKey = isKey, Hovered = hovered, Focused = focused, Dragged = dragged }
@@ -575,3 +577,10 @@ return {
 	range = range,
 	defaultFormat = defaultFormat,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

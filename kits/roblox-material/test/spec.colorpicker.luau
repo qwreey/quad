@@ -1,13 +1,15 @@
 --!strict
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Frame = q.Elem "Frame"
 local ScrollingFrame = q.Elem "ScrollingFrame"
 local Tokens = require("../src/Tokens")
-local Overlay = require("../src/Overlay")
-local ColorPicker = require("../src/ColorPicker")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
+local ColorPickerM = require("../src/ColorPicker")
+local ColorPicker = ColorPickerM(q)
 local ColorModel = require("../src/ColorPicker/ColorModel")
 local Bounded = require("./support/bounded")
 
@@ -516,7 +518,7 @@ H.section("disabled: veil shown, pointer on the SV area / hue does nothing", fun
 end)
 
 H.section("theme: dark scheme recolors the labels, swatch rings and toggle", function()
-	local theme = require("../src/Theme").new({ Scheme = "dark" })
+	local theme = require("../src/Theme")(q).new({ Scheme = "dark" })
 	local r = rig(nil, { Theme = theme })
 	local D3 = Tokens.Color.Dark
 	assert(H.find(H.find(r.root, "Box1"), "Label").TextColor3 == D3.OnSurfaceVariant)

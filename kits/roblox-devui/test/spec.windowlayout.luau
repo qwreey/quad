@@ -1,15 +1,16 @@
 --!strict
 -- WindowManager layout: Key / Kind, ExportLayout / ImportLayout / ExportWindow / ImportWindow, the Layout output.
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local Devui = require("../src")
+local DevuiM = require("../src")
+local Devui = DevuiM(q)
 
 local lune = require :: any
 local serde = lune("@lune/serde")
 
-type WindowLayout = Devui.WindowLayout
-type WindowState = Devui.WindowState
+type WindowLayout = DevuiM.WindowLayout
+type WindowState = DevuiM.WindowState
 
 -- every value is JSON-ready: strings, finite numbers, booleans, and tables that are either arrays (1..n) or
 -- string-keyed, with no metatable (walked, not assumed)

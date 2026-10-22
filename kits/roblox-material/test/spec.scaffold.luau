@@ -4,7 +4,7 @@
 -- innerPadding.Top, foreign bars measured by their Size, FAB positions (FabSpacing 16, EndOverlay over the bottom bar),
 -- the snackbar host above the FAB / the bottom bar, instance counts, no per-frame work at rest.
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Frame = q.Elem "Frame"
@@ -12,12 +12,18 @@ local ScrollingFrame = q.Elem "ScrollingFrame"
 local UIListLayout = q.Elem "UIListLayout"
 local UIPadding = q.Elem "UIPadding"
 local Tokens = require("../src/Tokens")
-local Overlay = require("../src/Overlay")
-local Snackbar = require("../src/Snackbar")
-local AppBar = require("../src/AppBar")
-local FAB = require("../src/Button/FAB")
-local ShortNavigationBar = require("../src/NavigationBar")
-local ScaffoldModule = require("../src/Scaffold")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
+local SnackbarM = require("../src/Snackbar")
+local Snackbar = SnackbarM(q)
+local AppBarM = require("../src/AppBar")
+local AppBar = AppBarM(q)
+local FABM = require("../src/Button/FAB")
+local FAB = FABM(q)
+local ShortNavigationBarM = require("../src/NavigationBar")
+local ShortNavigationBar = ShortNavigationBarM(q)
+local ScaffoldModuleM = require("../src/Scaffold")
+local ScaffoldModule = ScaffoldModuleM(q)
 local Scaffold = ScaffoldModule.Scaffold
 
 local L = Tokens.Color.Light
@@ -41,7 +47,7 @@ local function ownCount(scaffold: any, given: { any }): number
 	return total
 end
 
-local function list(rows: number, padding: ScaffoldModule.PaddingValues, hook: any?): ScrollingFrame
+local function list(rows: number, padding: ScaffoldModuleM.PaddingValues, hook: any?): ScrollingFrame
 	local items: { Instance } = {}
 	for i = 1, rows do
 		table.insert(items, Frame { Name = "Row", Size = UDim2.new(1, 0, 0, 48), LayoutOrder = i })
@@ -71,10 +77,10 @@ H.section("content only: Scaffold + Body (2), background color, the content fill
 	assert(content.Parent == body)
 	assert(ownCount(s, { content }) == 2, `own instances {ownCount(s, { content })}`)
 	assert(own(s, "Floating") == nil)
-	local seen: ScaffoldModule.PaddingValues? = nil
+	local seen: ScaffoldModuleM.PaddingValues? = nil
 	local s2: any = Scaffold({
 		ContainerColor = Color3.new(1, 0, 0),
-		Content = function(p: ScaffoldModule.PaddingValues): GuiObject
+		Content = function(p: ScaffoldModuleM.PaddingValues): GuiObject
 			seen = p
 			return Frame { Name = "Page" }
 		end,
@@ -102,7 +108,7 @@ H.section("content region == between the top bar's current bottom and the bottom
 		local s: any = Scaffold({
 			TopBar = bar,
 			BottomBar = bottom,
-			Content = function(p: ScaffoldModule.PaddingValues): GuiObject
+			Content = function(p: ScaffoldModuleM.PaddingValues): GuiObject
 				scroller = list(30, p, behavior.Hook)
 				return scroller
 			end,
@@ -150,10 +156,10 @@ end)
 
 H.section("a top app bar without a scroll behavior, and a foreign bar measured by its Size (followed through the Size signal): no compensation", function()
 	local medium: any = AppBar.LargeTopAppBar({ Title = "Still" })
-	local p0: ScaffoldModule.PaddingValues? = nil
+	local p0: ScaffoldModuleM.PaddingValues? = nil
 	local s: any = Scaffold({
 		TopBar = medium,
-		Content = function(p: ScaffoldModule.PaddingValues): GuiObject
+		Content = function(p: ScaffoldModuleM.PaddingValues): GuiObject
 			p0 = p
 			return Frame {}
 		end,
@@ -162,11 +168,11 @@ H.section("a top app bar without a scroll behavior, and a foreign bar measured b
 	q.dispose(s)
 	local foreign = Frame { Name = "MyBar", Size = UDim2.new(1, 0, 0, 50) }
 	local foot = Frame { Name = "MyFoot", Size = UDim2.new(1, 0, 0, 30) }
-	local p1: ScaffoldModule.PaddingValues? = nil
+	local p1: ScaffoldModuleM.PaddingValues? = nil
 	local s2: any = Scaffold({
 		TopBar = foreign,
 		BottomBar = foot,
-		Content = function(p: ScaffoldModule.PaddingValues): GuiObject
+		Content = function(p: ScaffoldModuleM.PaddingValues): GuiObject
 			p1 = p
 			return Frame {}
 		end,

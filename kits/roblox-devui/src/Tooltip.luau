@@ -40,21 +40,16 @@
 
 local Pointer = require("./Pointer")
 local Quad = require("./Quad")
-local q = Quad
-local TextLabel = q.Elem "TextLabel"
-local UIPadding = q.Elem "UIPadding"
-local UISizeConstraint = q.Elem "UISizeConstraint"
-local Overlay = require("./Overlay")
-local PopupParts = require("./PopupParts")
-local Style = require("./Style")
+local OverlayM = require("./Overlay")
+local PopupPartsM = require("./PopupParts")
+local StyleM = require("./Style")
 local Types = require("./Types")
-local Util = require("./Util")
+local UtilM = require("./Util")
 local Visibility = require("./Visibility")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type TooltipProps = {
 	read Text: (string | State<string>)?,
 	read Content: (() -> Instance)?,
@@ -62,14 +57,28 @@ export type TooltipProps = {
 	read Enabled: (boolean | State<boolean>)?,
 	read Offset: Vector2?,
 	read MaxWidth: number?,
-	read Overlay: Overlay.Overlay?,
+	read Overlay: OverlayM.Overlay?,
 	read Style: Style?,
 }
-
 export type TooltipHandle = {
 	Hook: Types.GuiHook,
 	Visible: State<boolean>,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Overlay = OverlayM(q)
+local PopupParts = PopupPartsM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+
+local TextLabel = q.Elem "TextLabel"
+local UIPadding = q.Elem "UIPadding"
+local UISizeConstraint = q.Elem "UISizeConstraint"
+
+
+
 
 local Tooltip = {}
 
@@ -105,7 +114,7 @@ function Tooltip.hook(props: TooltipProps): TooltipHandle
 	-- the element the hook was placed on
 	local target: GuiObject? = nil
 	local pending: thread? = nil
-	local popup: Overlay.Popup? = nil
+	local popup: OverlayM.Popup? = nil
 
 	local function build(): Instance
 		if makeContent then
@@ -209,3 +218,10 @@ end
 Tooltip.Tooltip = Tooltip.hook
 
 return Tooltip
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

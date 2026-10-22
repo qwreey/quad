@@ -11,7 +11,31 @@
 ]]
 
 local Quad = require("../Quad")
-local q = Quad
+local CommonM = require("../Common")
+local InteractionM = require("../Interaction")
+local StyleM = require("../Style")
+
+type State<T> = Quad.State<T>
+type Style = StyleM.Style
+export type ChoiceProps = {
+	Name: string,
+	Text: string | State<string>,
+	Selected: State<boolean>,
+	Enabled: State<boolean>,
+	Round: boolean,
+	OnActivate: () -> (),
+	Style: Style,
+	Modifier: Quad.ModifierInto<TextButton>?,
+	Hooks: { any }?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Common = CommonM(q)
+local Interaction = InteractionM(q)
+local Style = StyleM(q)
+
 local Frame = q.Elem "Frame"
 local ImageLabel = q.Elem "ImageLabel"
 local TextButton = q.Elem "TextButton"
@@ -28,24 +52,8 @@ local function hostName(name: string): Quad.Modifier<TextButton>
 	end
 	return m
 end
-local Common = require("../Common")
-local Interaction = require("../Interaction")
-local Style = require("../Style")
 
-type State<T> = Quad.State<T>
-type Style = Style.Style
 
-export type ChoiceProps = {
-	Name: string,
-	Text: string | State<string>,
-	Selected: State<boolean>,
-	Enabled: State<boolean>,
-	Round: boolean,
-	OnActivate: () -> (),
-	Style: Style,
-	Modifier: Quad.ModifierInto<TextButton>?,
-	Hooks: { any }?,
-}
 
 local Choice = {}
 
@@ -137,3 +145,10 @@ function Choice.build(props: ChoiceProps): TextButton
 end
 
 return Choice
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

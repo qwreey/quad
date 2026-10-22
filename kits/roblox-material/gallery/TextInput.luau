@@ -9,7 +9,8 @@
 
 local q = require("./Quad")
 local Common = require("./Common")
-local Material = require("../src")
+local MaterialM = require("../src")
+local Material = MaterialM(q)
 local Frame = q.Elem "Frame"
 local UIGradient = q.Elem "UIGradient"
 

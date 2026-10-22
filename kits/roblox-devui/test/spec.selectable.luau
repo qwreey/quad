@@ -1,10 +1,12 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local SelectableModule = require("../src/Selectable")
+local SelectableModuleM = require("../src/Selectable")
+local SelectableModule = SelectableModuleM(q)
 local Selectable, SelectableOption = SelectableModule.Selectable, SelectableModule.SelectableOption
-local Style = require("../src/Style")
+local StyleM = require("../src/Style")
+local Style = StyleM(q)
 local style = Style.default
 
 H.section("Selectable: toggle mode round trip + OnClick order", function()

@@ -3,10 +3,11 @@
 -- shown while expanded) and the FAB form (toolbar + 8 + FAB in an 80 box, FAB 56 expanded / 80 collapsed), standard and
 -- vibrant colors, the expanded progress (Short3), vertical forms, dispose.
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Tokens = require("../src/Tokens")
-local Toolbar = require("../src/Toolbar")
+local ToolbarM = require("../src/Toolbar")
+local Toolbar = ToolbarM(q)
 local Bounded = require("./support/bounded")
 
 local L = Tokens.Color.Light

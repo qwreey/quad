@@ -2,13 +2,16 @@
 -- Slider: the M3 look (`src/Slider`), the M2 look (`src/M2/Slider.luau`) and the behaviour they share
 -- (`src/Slider/Behavior.luau`). Behaviour sections run once per look; the shape sections are per look.
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Tokens = require("../src/Tokens")
-local Slider = require("../src/Slider")
-local M2 = require("../src/M2")
-local Material = require("../src")
+local SliderM = require("../src/Slider")
+local Slider = SliderM(q)
+local M2M = require("../src/M2")
+local M2 = M2M(q)
+local MaterialM = require("../src")
+local Material = MaterialM(q)
 
 local UIS = H.UserInputService
 local function uisConns(): number

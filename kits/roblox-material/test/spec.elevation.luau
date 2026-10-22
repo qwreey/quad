@@ -1,15 +1,18 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local TextBox = q.Elem "TextBox"
 local TextButton = q.Elem "TextButton"
 local TextLabel = q.Elem "TextLabel"
-local Elevation = require("../src/Elevation")
-local Text = require("../src/Text")
+local ElevationM = require("../src/Elevation")
+local Elevation = ElevationM(q)
+local TextM = require("../src/Text")
+local Text = TextM(q)
 local Tokens = require("../src/Tokens")
-local Theme = require("../src/Theme")
+local ThemeM = require("../src/Theme")
+local Theme = ThemeM(q)
 
 local lv = Tokens.Elevation.Levels
 local function near(a: number, b: number): boolean

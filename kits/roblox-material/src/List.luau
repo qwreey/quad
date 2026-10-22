@@ -64,14 +64,67 @@
 	             `Render` keeps working.
 ]]
 
-local q = require("./Quad")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Interactive = require("./Interactive")
-local Text = require("./Text")
-local Style = require("./Button/Style")
-local ListReorder = require("./ListReorder")
-local KeyedSlot = require("./KeyedSlot")
+local Quad = require("./Quad")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local InteractiveM = require("./Interactive")
+local TextM = require("./Text")
+local StyleM = require("./Button/Style")
+local ListReorderM = require("./ListReorder")
+local KeyedSlotM = require("./KeyedSlot")
+
+export type Text = string | Quad.State<string>
+export type Slotted = string | Quad.State<string> | Instance
+export type ItemProps = {
+	read Headline: Text,
+	read Supporting: Text?,
+	read Overline: Text?,
+	read Lines: number?,
+	read Leading: Slotted?,
+	read LeadingSize: number?,
+	read Trailing: Slotted?,
+	read TrailingText: Text?,
+	read OnClick: (() -> ())?,
+	read Selected: (boolean | Quad.State<boolean>)?,
+	read Dragged: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<GuiObject>?,
+	read Hooks: UtilM.Hooks?,
+}
+export type Props = {
+	read Children: Quad.Slot<Instance>?,
+	read Gap: number?,
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+export type DataProps<T> = {
+	read Items: Quad.State<{ T }>,
+	read Key: (item: T) -> string | number,
+	read Render: (item: Quad.State<T>, index: Quad.State<number>, dragged: Quad.State<boolean>) -> Instance,
+	read OnReorder: ((from: number, to: number) -> ())?,
+	read Reordering: Quad.State<boolean>?,
+	read Gap: number?,
+	read LayoutOrder: (number | Quad.State<number>)?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interactive = InteractiveM(q)
+local Text = TextM(q)
+local Style = StyleM(q)
+local ListReorder = ListReorderM(q)
+local KeyedSlot = KeyedSlotM(q)
+
 local Frame = q.Elem "Frame"
 local ImageLabel = q.Elem "ImageLabel"
 local TextButton = q.Elem "TextButton"
@@ -85,36 +138,8 @@ local listName = FrameModifier():Name("List")
 local itemFrameName = FrameModifier():Name("ListItem")
 local itemButtonName = TextButtonModifier():Name("ListItem")
 
-export type Text = string | q.State<string>
-export type Slotted = string | q.State<string> | Instance
 
-export type ItemProps = {
-	read Headline: Text,
-	read Supporting: Text?,
-	read Overline: Text?,
-	read Lines: number?,
-	read Leading: Slotted?,
-	read LeadingSize: number?,
-	read Trailing: Slotted?,
-	read TrailingText: Text?,
-	read OnClick: (() -> ())?,
-	read Selected: (boolean | q.State<boolean>)?,
-	read Dragged: (boolean | q.State<boolean>)?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<GuiObject>?,
-	read Hooks: Util.Hooks?,
-}
 
-export type Props = {
-	read Children: q.Slot<Instance>?,
-	read Gap: number?,
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
 local Heights = { 56, 72, 88 }
 
@@ -157,12 +182,12 @@ local function ListItem(props: ItemProps): GuiObject
 
 	-- content roles: headline follows Selected, supporting/icons stay onSurfaceVariant; dragged -> everything
 	-- onTertiaryContainer; disabled -> onSurface @ 38 %. Precedence disabled > dragged > selected (header "Dragged")
-	local headlineRole: q.State<Color3> = Style.choose(
+	local headlineRole: Quad.State<Color3> = Style.choose(
 		dragged,
 		theme.Raw.OnTertiaryContainer,
 		Style.choose(selected, theme.Raw.OnSecondaryContainer, theme.Raw.OnSurface)
 	)
-	local variantRole: q.State<Color3> = Style.choose(
+	local variantRole: Quad.State<Color3> = Style.choose(
 		dragged,
 		theme.Raw.OnTertiaryContainer,
 		Style.choose(selected, theme.Raw.OnSecondaryContainer, theme.Raw.OnSurfaceVariant)
@@ -172,7 +197,7 @@ local function ListItem(props: ItemProps): GuiObject
 	local contentTransparency = Style.disabledNumber(disabled, 0, Style.DisabledContentTransparency)
 
 	-- the selected fill; a dragged row's container is the list's (drawn around the item), so the item's own steps aside
-	local containerTransparency: q.State<number> = selected:Compute(function(self, _prev, d)
+	local containerTransparency: Quad.State<number> = selected:Compute(function(self, _prev, d)
 		return if self:Get() and not d:Get() then 0 else 1
 	end, dragged)
 	local containerAnim = containerTransparency:Apply(Style.animation())
@@ -268,7 +293,7 @@ local function ListItem(props: ItemProps): GuiObject
 
 	if interactive then
 		local fx = Interactive.new({ Theme = theme, Disabled = disabled, OnColor = theme.Color.OnSurface, Corner = UDim.new(0, 0) })
-		local interactable: q.State<boolean> = Util.interactable(disabled)
+		local interactable: Quad.State<boolean> = Util.interactable(disabled)
 		return TextButton {
 			itemButtonName,
 			baseButton,
@@ -322,12 +347,12 @@ end
 local listBase = FrameModifier():Size(UDim2.fromScale(1, 0)):AutomaticSize(Enum.AutomaticSize.Y):BackgroundTransparency(1):BorderSizePixel(0)
 
 local function container(
-	theme: Theme.Theme?,
+	theme: ThemeM.Theme?,
 	gap: number?,
-	order: (number | q.State<number>)?,
-	modifier: q.ModifierInto<Frame>?,
-	hooks: Util.Hooks?,
-	content: q.Slot<Instance>
+	order: (number | Quad.State<number>)?,
+	modifier: Quad.ModifierInto<Frame>?,
+	hooks: UtilM.Hooks?,
+	content: Quad.Slot<Instance>
 ): Frame
 	local _ = Theme.resolve(theme)
 	return Frame {
@@ -350,18 +375,6 @@ local function List(props: Props?): Frame
 	return container(p.Theme, p.Gap, p.LayoutOrder, p.Modifier, p.Hooks, p.Children or q.Slot({} :: { Instance }))
 end
 
-export type DataProps<T> = {
-	read Items: q.State<{ T }>,
-	read Key: (item: T) -> string | number,
-	read Render: (item: q.State<T>, index: q.State<number>, dragged: q.State<boolean>) -> Instance,
-	read OnReorder: ((from: number, to: number) -> ())?,
-	read Reordering: q.State<boolean>?,
-	read Gap: number?,
-	read LayoutOrder: (number | q.State<number>)?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
 local function ListData<T>(props: DataProps<T>): Frame
 	local onReorder = props.OnReorder
@@ -381,8 +394,8 @@ local function ListData<T>(props: DataProps<T>): Frame
 		return container(props.Theme, props.Gap, props.LayoutOrder, props.Modifier, hooks, reorder.Slot)
 	end
 	-- `Render`'s third argument in a list that cannot be reordered: one never-true State for the whole list
-	local neverDragged: q.State<boolean> = q.Source(false)
-	local slot = KeyedSlot.new(props.Items, props.Key, function(item: q.State<T>, index: q.State<number>): Instance
+	local neverDragged: Quad.State<boolean> = q.Source(false)
+	local slot = KeyedSlot.new(props.Items, props.Key, function(item: Quad.State<T>, index: Quad.State<number>): Instance
 		return props.Render(item, index, neverDragged)
 	end)
 	-- a keyed Slot is a manual-CRUD-free `:List` slot: the host owns it
@@ -394,3 +407,10 @@ return {
 	ListItem = ListItem,
 	ListData = ListData,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

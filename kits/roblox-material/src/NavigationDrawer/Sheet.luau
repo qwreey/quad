@@ -25,11 +25,28 @@
 	ZIndex 2) > UIPadding + UIListLayout + the Children slot = 4 (modal 6) + the children.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Parts = require("../Sheet/Parts")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local PartsM = require("../Sheet/Parts")
+
+export type Props = {
+	read Children: Quad.Slot<Instance>?,
+	read Width: number?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+export type Kind = "Modal" | "Dismissible" | "Permanent"
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Parts = PartsM(q)
+
 local Frame = q.Elem "Frame"
 local ScrollingFrame = q.Elem "ScrollingFrame"
 local UICorner = q.Elem "UICorner"
@@ -37,15 +54,7 @@ local UIListLayout = q.Elem "UIListLayout"
 local UIPadding = q.Elem "UIPadding"
 local FrameModifier = q.Modifier "Frame"
 
-export type Props = {
-	read Children: q.Slot<Instance>?,
-	read Width: number?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
-export type Kind = "Modal" | "Dismissible" | "Permanent"
 
 local MAX_WIDTH = 360 -- NavigationDrawerTokens.ContainerWidth
 local MIN_WIDTH = 240 -- MinimumDrawerWidth
@@ -101,3 +110,10 @@ return {
 		return sheet("Permanent", props)
 	end,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

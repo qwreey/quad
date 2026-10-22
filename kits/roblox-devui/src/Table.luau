@@ -39,28 +39,17 @@
 ]]
 
 local Quad = require("./Quad")
-local q = Quad
-local Frame = q.Elem "Frame"
-local TextLabel = q.Elem "TextLabel"
-local UIFlexItem = q.Elem "UIFlexItem"
-local UIListLayout = q.Elem "UIListLayout"
-local UIPadding = q.Elem "UIPadding"
-local UIStroke = q.Elem "UIStroke"
-local FrameModifier = q.Modifier "Frame"
-local tableName = FrameModifier():Name("Table")
-local KeyedSlot = require("./KeyedSlot")
-local Style = require("./Style")
-local Util = require("./Util")
+local KeyedSlotM = require("./KeyedSlot")
+local StyleM = require("./Style")
+local UtilM = require("./Util")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type Column = {
 	read Title: string | State<string>,
 	read Width: number?,
 }
-
 export type TableProps<T> = {
 	read Columns: { Column },
 	read Rows: State<{ T }> | { T },
@@ -72,6 +61,25 @@ export type TableProps<T> = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local KeyedSlot = KeyedSlotM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+
+local Frame = q.Elem "Frame"
+local TextLabel = q.Elem "TextLabel"
+local UIFlexItem = q.Elem "UIFlexItem"
+local UIListLayout = q.Elem "UIListLayout"
+local UIPadding = q.Elem "UIPadding"
+local UIStroke = q.Elem "UIStroke"
+local FrameModifier = q.Modifier "Frame"
+local tableName = FrameModifier():Name("Table")
+
+
+
 
 local function cellSizing(width: number?): UDim2
 	return UDim2.new(0, width or 0, 0, 0)
@@ -272,3 +280,10 @@ end
 return {
 	Table = Table,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

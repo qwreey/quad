@@ -33,24 +33,21 @@
 	Material keyboard_arrow_left / right images by default (icon size 24), the ‹ › glyphs when overridden away.
 ]]
 
-local q = require("../Quad")
-local Util = require("../Util")
-local Theme = require("../Theme")
-local Button = require("../Button")
+local Quad = require("../Quad")
+local UtilM = require("../Util")
+local ThemeM = require("../Theme")
+local ButtonM = require("../Button")
 local Icons = require("../Icons")
 local Calendar = require("./Calendar")
-local Chip = require("./Chip")
-local GlyphButton = require("../GlyphButton")
-local MonthView = require("./MonthView")
-local Strings = require("./Strings")
-local View = require("./View")
-local YearView = require("./YearView")
-local Frame = q.Elem "Frame"
-local TextButtonModifier = q.Modifier "TextButton"
+local ChipM = require("./Chip")
+local GlyphButtonM = require("../GlyphButton")
+local MonthViewM = require("./MonthView")
+local StringsM = require("./Strings")
+local ViewM = require("./View")
+local YearViewM = require("./YearView")
 
-type State<T> = q.State<T>
+type State<T> = Quad.State<T>
 type Date = Calendar.Date
-
 export type Options = {
 	Min: Date?,
 	Max: Date?,
@@ -58,23 +55,41 @@ export type Options = {
 	FirstDayOfWeek: number,
 	Locale: string,
 	Today: Date,
-	Theme: Theme.Theme?,
-	InitialMonth: View.ViewMonth,
+	Theme: ThemeM.Theme?,
+	InitialMonth: ViewM.ViewMonth,
 	Follow: State<Date?>?,
-	StatusFor: (grid: State<View.Grid>, row: number, col: number) -> State<Chip.Status>,
+	StatusFor: (grid: State<ViewM.Grid>, row: number, col: number) -> State<ChipM.Status>,
 	OnPick: (date: Date) -> (),
 	Band: boolean?,
-	BandEnds: ((grid: State<View.Grid>) -> State<MonthView.BandEnds>)?,
+	BandEnds: ((grid: State<ViewM.Grid>) -> State<MonthViewM.BandEnds>)?,
 	Visible: (boolean | State<boolean>)?,
 	Position: UDim2?,
 }
-
 export type Body = {
 	read Frame: Frame,
-	read View: q.Source<View.ViewMonth>,
-	read Month: MonthView.MonthView,
-	read ShowYears: q.Source<boolean>,
+	read View: Quad.Source<ViewM.ViewMonth>,
+	read Month: MonthViewM.MonthView,
+	read ShowYears: Quad.Source<boolean>,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Util = UtilM(q)
+local Theme = ThemeM(q)
+local Button = ButtonM(q)
+local Chip = ChipM(q)
+local GlyphButton = GlyphButtonM(q)
+local MonthView = MonthViewM(q)
+local Strings = StringsM(q)
+local View = ViewM(q)
+local YearView = YearViewM(q)
+
+local Frame = q.Elem "Frame"
+local TextButtonModifier = q.Modifier "TextButton"
+
+
+
 
 local WIDTH = MonthView.Metrics.Width
 local PAD = MonthView.Metrics.Pad
@@ -225,3 +240,10 @@ local function new(o: Options): Body
 end
 
 return { new = new, Width = WIDTH, Height = HEIGHT, HeaderHeight = HEADER_H }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

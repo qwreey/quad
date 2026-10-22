@@ -3,16 +3,18 @@
 -- select / reorder / tear-off, the strip only with two open windows, close-hide-reopen, a group of one, group-level
 -- collapse, one z lump, joining a held edge, a docked group dragged off, eligibility, the layout of tab groups.
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
-local Devui = require("../src")
-local Compositor = require("../src/Window/Compositor")
+local DevuiM = require("../src")
+local Devui = DevuiM(q)
+local CompositorM = require("../src/Window/Compositor")
+local Compositor = CompositorM(q)
 
 local lune = require :: any
 local serde = lune("@lune/serde")
 
-type WindowLayout = Devui.WindowLayout
-type WindowState = Devui.WindowState
+type WindowLayout = DevuiM.WindowLayout
+type WindowState = DevuiM.WindowState
 
 local UIS = H.UserInputService
 local M1 = Enum.UserInputType.MouseButton1
@@ -1138,7 +1140,7 @@ H.section("drop occlusion: the window on top under the pointer decides — a NoT
 end)
 
 H.section("a group drag rebuilds the layout once per move (not once per window)", function()
-	local LayoutModule = require("../src/Window/Layout") :: any
+	local LayoutModule = require("../src/Window/Layout")(q) :: any
 	local container = newContainer(1000, 700)
 	local m = Devui.WindowManager.new()
 	local a, b = pair(m, container)

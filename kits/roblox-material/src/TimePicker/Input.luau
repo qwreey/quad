@@ -38,16 +38,56 @@
 	Instances (12 h): host + inner frame + 2 x (TextBox + UICorner + UIStroke + supporting label) + ":" + toggle 13 = 24.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Text = require("../Text")
-local Util = require("../Util")
-local Interactive = require("../Interactive")
+local ThemeM = require("../Theme")
+local TextM = require("../Text")
+local UtilM = require("../Util")
+local InteractiveM = require("../Interactive")
 local Clock = require("./Clock")
-local Model = require("./Model")
-local Parts = require("./Parts")
-local Strings = require("./Strings")
+local ModelM = require("./Model")
+local PartsM = require("./Parts")
+local StringsM = require("./Strings")
+
+type State<T> = Quad.State<T>
+type Time = Clock.Time
+type Selection = Clock.Selection
+export type Locale = "en" | "ko"
+export type Props = {
+	read Value: Quad.Source<Time>,
+	read Is24Hour: boolean?,
+	read Locale: Locale?,
+	read OnChange: ((time: Time) -> ())?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
+}
+export type BuildOptions = {
+	Model: ModelM.Model,
+	Theme: ThemeM.Theme,
+	Locale: string,
+	Name: string?,
+	Position: UDim2?,
+	Visible: (boolean | State<boolean>)?,
+}
+export type Built = {
+	read Frame: Frame,
+	read Size: Vector2,
+	Focus: () -> (), -- capture the keyboard focus in the field being edited
+	Sync: () -> (), -- rewrite both texts from the model (Modal: on switching to the input)
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Text = TextM(q)
+local Util = UtilM(q)
+local Interactive = InteractiveM(q)
+local Model = ModelM(q)
+local Parts = PartsM(q)
+local Strings = StringsM(q)
+
 local Frame = q.Elem "Frame"
 local TextBox = q.Elem "TextBox"
 local TextLabel = q.Elem "TextLabel"
@@ -55,21 +95,8 @@ local UIStroke = q.Elem "UIStroke"
 local FrameModifier = q.Modifier "Frame"
 local inputName = FrameModifier():Name("TimePickerInput")
 
-type State<T> = q.State<T>
-type Time = Clock.Time
-type Selection = Clock.Selection
 
-export type Locale = "en" | "ko"
 
-export type Props = {
-	read Value: q.Source<Time>,
-	read Is24Hour: boolean?,
-	read Locale: Locale?,
-	read OnChange: ((time: Time) -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
-}
 
 local FIELD_W, FIELD_H = 96, 72 -- TimeFieldContainerWidth / Height
 local SEP_W = 24
@@ -82,21 +109,7 @@ local HEIGHT = FIELD_H + SUPPORT_TOP + SUPPORT_H
 local fieldStyle = Text.Box("DisplayMedium")
 local supportStyle = Text.Label("BodySmall")
 
-export type BuildOptions = {
-	Model: Model.Model,
-	Theme: Theme.Theme,
-	Locale: string,
-	Name: string?,
-	Position: UDim2?,
-	Visible: (boolean | State<boolean>)?,
-}
 
-export type Built = {
-	read Frame: Frame,
-	read Size: Vector2,
-	Focus: () -> (), -- capture the keyboard focus in the field being edited
-	Sync: () -> (), -- rewrite both texts from the model (Modal: on switching to the input)
-}
 
 local function size(is24: boolean): Vector2
 	return Vector2.new(FIELD_W * 2 + SEP_W + (if is24 then 0 else TOGGLE_GAP + TOGGLE.X), HEIGHT)
@@ -355,3 +368,10 @@ local function Input(props: Props): Frame
 end
 
 return { Input = Input, build = build, size = size }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

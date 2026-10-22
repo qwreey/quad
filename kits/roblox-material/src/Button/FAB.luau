@@ -21,16 +21,41 @@
 	the state layer and ripple): 7 + Content + Label + UIListLayout + UIPadding = 11.
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 local Tokens = require("../Tokens")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Interactive = require("../Interactive")
-local Elevation = require("../Elevation")
-local Text = require("../Text")
-local Style = require("./Style")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local InteractiveM = require("../Interactive")
+local ElevationM = require("../Elevation")
+local TextM = require("../Text")
+local StyleM = require("./Style")
 local ColorTokens = require("../Tokens/Color")
 local ShapeTokens = require("../Tokens/Shape")
+
+export type Size = "Small" | "Regular" | "Large"
+export type ColorName = "Surface" | "Primary" | "Secondary" | "Tertiary"
+export type Props = {
+	read Size: Size?,
+	read Color: ColorName?,
+	read Icon: string | Quad.State<string>,
+	read Label: (string | Quad.State<string>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
+	read OnClick: (() -> ())?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<TextButton>?,
+	read Hooks: UtilM.Hooks?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interactive = InteractiveM(q)
+local Elevation = ElevationM(q)
+local Text = TextM(q)
+local Style = StyleM(q)
+
 local Frame = q.Elem "Frame"
 local ImageLabel = q.Elem "ImageLabel"
 local TextButton = q.Elem "TextButton"
@@ -40,21 +65,8 @@ local UIPadding = q.Elem "UIPadding"
 local TextButtonModifier = q.Modifier "TextButton"
 local fabName = TextButtonModifier():Name("FAB")
 
-export type Size = "Small" | "Regular" | "Large"
-export type ColorName = "Surface" | "Primary" | "Secondary" | "Tertiary"
 
 
-export type Props = {
-	read Size: Size?,
-	read Color: ColorName?,
-	read Icon: string | q.State<string>,
-	read Label: (string | q.State<string>)?,
-	read Disabled: (boolean | q.State<boolean>)?,
-	read OnClick: (() -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<TextButton>?,
-	read Hooks: Util.Hooks?,
-}
 
 local Sizes: { [Size]: { Box: number, Radius: ShapeTokens.Role, Icon: number } } = {
 	Small = { Box = 40, Radius = "Medium", Icon = 24 },
@@ -84,7 +96,7 @@ local function FAB(props: Props)
 
 	local contentColor = Style.disabledPick(disabled, theme.Raw[col.Content], theme.Raw.OnSurface)
 	local contentTransparency = Style.disabledNumber(disabled, 0, Style.DisabledContentTransparency)
-	local interactable: q.State<boolean> = Util.interactable(disabled)
+	local interactable: Quad.State<boolean> = Util.interactable(disabled)
 
 	local fx = Interactive.new({
 		Theme = theme,
@@ -92,7 +104,7 @@ local function FAB(props: Props)
 		OnColor = theme.Color[col.Content],
 		Corner = corner,
 	})
-	local level: q.State<number> = fx.Hovered:Compute(function(self, _prev, dis)
+	local level: Quad.State<number> = fx.Hovered:Compute(function(self, _prev, dis)
 		if dis:Get() then
 			return 0
 		end
@@ -179,3 +191,10 @@ local function FAB(props: Props)
 end
 
 return FAB
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

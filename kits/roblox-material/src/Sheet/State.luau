@@ -27,26 +27,30 @@
 	last takes it over (a rebuilt sheet, a modal sheet reopened with the same state).
 ]]
 
-local q = require("../Quad")
-local Anchored = require("./Anchored")
-local Util = require("../Util")
+local Quad = require("../Quad")
+local AnchoredM = require("./Anchored")
+local UtilM = require("../Util")
 
 export type SheetValue = "Hidden" | "PartiallyExpanded" | "Expanded"
-
 export type Options = {
 	read InitialValue: SheetValue?,
 	read EnabledValues: { SheetValue }?,
 	read ConfirmValueChange: ((value: SheetValue) -> boolean)?,
 }
-
 export type SheetState = {
-	read CurrentValue: q.State<SheetValue>,
-	read TargetValue: q.State<SheetValue>,
+	read CurrentValue: Quad.State<SheetValue>,
+	read TargetValue: Quad.State<SheetValue>,
 	read Expand: () -> (),
 	read PartialExpand: () -> (),
 	read Show: () -> (),
 	read Hide: () -> (),
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Anchored = AnchoredM(q)
+local Util = UtilM(q)
 
 local VALID: { [string]: boolean } = { Hidden = true, PartiallyExpanded = true, Expanded = true }
 
@@ -71,7 +75,7 @@ local function SheetState(o: Options?): SheetState
 		return confirm(v :: SheetValue)
 	end else nil)
 
-	local function request(value: SheetValue, kind: Anchored.Kind)
+	local function request(value: SheetValue, kind: AnchoredM.Kind)
 		if Anchored.confirm(rec, value) then
 			Anchored.go(rec, value, kind)
 		end
@@ -109,3 +113,10 @@ end
 return {
 	SheetState = SheetState,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

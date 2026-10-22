@@ -4,21 +4,27 @@
 	from it. Each color is ONE animated State (`byStatus`), so a scheme switch and a status flip cross-fade together.
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Style = require("../Button/Style")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local StyleM = require("../Button/Style")
 local Ctx = require("./Ctx")
 
 type Palette = {
-	Disabled: q.State<Color3>,
-	Error: q.State<Color3>,
-	Focused: q.State<Color3>,
-	Hover: q.State<Color3>,
-	Idle: q.State<Color3>,
+	Disabled: Quad.State<Color3>,
+	Error: Quad.State<Color3>,
+	Focused: Quad.State<Color3>,
+	Hover: Quad.State<Color3>,
+	Idle: Quad.State<Color3>,
 }
 
-local function byStatus(status: q.State<Ctx.Status>, p: Palette): Theme.Animated
-	local picked: q.State<Color3> = status:Compute(function(self, _prev, dis, err, foc, hov, idle)
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Style = StyleM(q)
+
+local function byStatus(status: Quad.State<Ctx.Status>, p: Palette): ThemeM.Animated
+	local picked: Quad.State<Color3> = status:Compute(function(self, _prev, dis, err, foc, hov, idle)
 		local s = self:Get()
 		if s == "disabled" then
 			return dis:Get()
@@ -36,11 +42,11 @@ end
 
 -- the status State from the focus / hover / error / disabled States
 local function status(
-	focused: q.State<boolean>,
-	hovered: q.State<boolean>,
-	errorS: q.State<boolean>,
-	disabled: q.State<boolean>
-): q.State<Ctx.Status>
+	focused: Quad.State<boolean>,
+	hovered: Quad.State<boolean>,
+	errorS: Quad.State<boolean>,
+	disabled: Quad.State<boolean>
+): Quad.State<Ctx.Status>
 	return focused:Compute(function(self, _prev, hov, err, dis): Ctx.Status
 		if dis:Get() then
 			return "disabled"
@@ -55,7 +61,7 @@ local function status(
 	end, hovered, errorS, disabled)
 end
 
-local function colors(st: q.State<Ctx.Status>, theme: Theme.Theme, filled: boolean): Ctx.Colors
+local function colors(st: Quad.State<Ctx.Status>, theme: ThemeM.Theme, filled: boolean): Ctx.Colors
 	local R = theme.Raw
 	return {
 		Label = byStatus(st, {
@@ -90,3 +96,10 @@ local function colors(st: q.State<Ctx.Status>, theme: Theme.Theme, filled: boole
 end
 
 return { status = status, colors = colors }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

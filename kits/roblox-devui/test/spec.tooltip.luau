@@ -1,14 +1,16 @@
 --!strict
 local H = require("./support/harness")
-local q = H.attach(require("../src/Quad"))
+local q = H.attach(require("./support/Quad"))
 q.debug = true
 local Frame = q.Elem "Frame"
 local ScreenGui = q.Elem "ScreenGui"
 local TextButton = q.Elem "TextButton"
 local TextLabel = q.Elem "TextLabel"
-local Overlay = require("../src/Overlay")
+local OverlayM = require("../src/Overlay")
+local Overlay = OverlayM(q)
 Overlay.warnUnmounted = false -- these specs open popups on a bare layer (no ScreenGui); the debug line has its own spec in spec.overlay
-local Tooltip = require("../src/Tooltip")
+local TooltipM = require("../src/Tooltip")
+local Tooltip = TooltipM(q)
 
 local function get(root: Instance, name: string): any
 	local found = H.find(root, name)
@@ -235,7 +237,7 @@ H.section("a tooltip whose overlay died shows nothing and does not throw from th
 end)
 
 H.section("Hooks prop: a tooltip hook rides on a Button, a Text and a Selectable", function()
-	local Devui = require("../src")
+	local Devui = require("../src")(q)
 	local o = Overlay.new()
 	local tip = Tooltip.hook({ Text = "hint", Overlay = o, Delay = 0.1 })
 	local btn = Devui.Button({ Text = "Save", Hooks = { tip.Hook } })

@@ -15,10 +15,18 @@
 	Cost: +1 instance (the TextLabel). Every child is placed by offset, so the host's automatic width is the text's end.
 ]]
 
-local q = require("./Quad")
-local Theme = require("./Theme")
-local Text = require("./Text")
-local Style = require("./Button/Style")
+local Quad = require("./Quad")
+local ThemeM = require("./Theme")
+local TextM = require("./Text")
+local StyleM = require("./Button/Style")
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Text = TextM(q)
+local Style = StyleM(q)
+
 local TextLabel = q.Elem "TextLabel"
 local TextButtonModifier = q.Modifier "TextButton"
 
@@ -27,7 +35,7 @@ local Slot = 48
 local host = TextButtonModifier():Size(UDim2.fromOffset(0, Slot)):AutomaticSize(Enum.AutomaticSize.X)
 local textStyle = Text.Label("BodyLarge")
 
-local function new(text: string | q.State<string>, theme: Theme.Theme, disabled: q.State<boolean>): TextLabel
+local function new(text: string | Quad.State<string>, theme: ThemeM.Theme, disabled: Quad.State<boolean>): TextLabel
 	return TextLabel {
 		Name = "Label",
 		textStyle,
@@ -50,3 +58,10 @@ return {
 	TargetPosition = UDim2.fromOffset(Slot / 2, Slot / 2),
 	Slot = Slot,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

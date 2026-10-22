@@ -38,37 +38,42 @@
 	    toggle twice (land back where it started).
 ]]
 
-local q = require("../Quad")
-local Theme = require("../Theme")
-local Util = require("../Util")
-local Interaction = require("../Interaction")
+local Quad = require("../Quad")
+local ThemeM = require("../Theme")
+local UtilM = require("../Util")
+local InteractionM = require("../Interaction")
 
 export type Props = {
-	read Value: q.Source<boolean>?,
-	read Checked: q.State<boolean>?,
+	read Value: Quad.Source<boolean>?,
+	read Checked: Quad.State<boolean>?,
 	read IconOn: string?,
 	read IconOff: string?,
-	read Disabled: (boolean | q.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
 	read OnChange: ((value: boolean) -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<TextButton>?,
-	read Hooks: Util.Hooks?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<TextButton>?,
+	read Hooks: UtilM.Hooks?,
 }
-
 export type Look = {
 	Name: string, -- for error messages
 	Travel: number, -- px between the off and the on handle center
 }
-
 export type Switch = {
-	read On: q.State<boolean>,
-	read Disabled: q.State<boolean>,
-	read Interactable: q.State<boolean>,
-	read DragFrac: q.State<number?>,
-	read Dragging: q.State<boolean>,
+	read On: Quad.State<boolean>,
+	read Disabled: Quad.State<boolean>,
+	read Interactable: Quad.State<boolean>,
+	read DragFrac: Quad.State<number?>,
+	read Dragging: Quad.State<boolean>,
 	read Activated: (input: InputObject, clickCount: number) -> (), -- the engine `Activated` signature
-	read DragHook: Interaction.Hook,
+	read DragHook: InteractionM.Hook,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Interaction = InteractionM(q)
 
 local SLOP = 4
 local SUPPRESS = 0.1
@@ -77,8 +82,8 @@ local function new(props: Props, look: Look): Switch
 	if props.Value ~= nil and props.Checked ~= nil then
 		Util.fail(look.Name, "pass `Value` (two-way Source) or `Checked` (controlled State), not both")
 	end
-	local own: q.Source<boolean>? = props.Value or (if props.Checked == nil then q.Source(false) else nil)
-	local on: q.State<boolean> = props.Checked or own :: q.Source<boolean>
+	local own: Quad.Source<boolean>? = props.Value or (if props.Checked == nil then q.Source(false) else nil)
+	local on: Quad.State<boolean> = props.Checked or own :: Quad.Source<boolean>
 	local disabled = Util.asState(props.Disabled)
 	local travel = look.Travel
 
@@ -132,7 +137,7 @@ local function new(props: Props, look: Look): Switch
 		end,
 	})
 
-	local dragging: q.State<boolean> = dragFrac:Compute(function(self)
+	local dragging: Quad.State<boolean> = dragFrac:Compute(function(self)
 		return self:Get() ~= nil
 	end)
 
@@ -161,3 +166,10 @@ return {
 	SLOP = SLOP,
 	SUPPRESS = SUPPRESS,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

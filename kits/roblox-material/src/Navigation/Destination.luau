@@ -15,22 +15,25 @@
 	`BadgedBox`): `""` = the small dot, any other text = the large badge with that text (Navigation/Item.luau).
 ]]
 
-local q = require("../Quad")
+local Quad = require("../Quad")
 
 export type Destination<K> = {
 	read Key: K,
-	read Label: string | q.State<string>,
-	read Icon: (string | q.State<string>)?,
-	read Badge: (string | q.State<string>)?,
+	read Label: string | Quad.State<string>,
+	read Icon: (string | Quad.State<string>)?,
+	read Badge: (string | Quad.State<string>)?,
 }
 
-local function isSelected<K>(selected: q.State<K>, key: K): q.State<boolean>
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local function isSelected<K>(selected: Quad.State<K>, key: K): Quad.State<boolean>
 	return selected:Compute(function(self)
 		return self:Get() == key
 	end)
 end
 
-local function click<K>(selected: q.Source<K>, key: K, onChange: ((key: K) -> ())?, onClick: ((key: K) -> ())?)
+local function click<K>(selected: Quad.Source<K>, key: K, onChange: ((key: K) -> ())?, onClick: ((key: K) -> ())?)
 	local changed = selected:Get() ~= key
 	selected:SetIfChanged(key)
 	if changed and onChange then
@@ -45,3 +48,10 @@ return {
 	isSelected = isSelected,
 	click = click,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

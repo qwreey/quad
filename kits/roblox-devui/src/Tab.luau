@@ -35,37 +35,27 @@
 ]]
 
 local Quad = require("./Quad")
-local q = Quad
-local Frame = q.Elem "Frame"
-local TextButton = q.Elem "TextButton"
-local UIListLayout = q.Elem "UIListLayout"
-local UIPadding = q.Elem "UIPadding"
-local FrameModifier = q.Modifier "Frame"
-local tabBarName = FrameModifier():Name("TabBar")
-local Common = require("./Common")
-local Interaction = require("./Interaction")
-local Style = require("./Style")
-local Util = require("./Util")
+local CommonM = require("./Common")
+local InteractionM = require("./Interaction")
+local StyleM = require("./Style")
+local UtilM = require("./Util")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
 type Slot<T> = Quad.Slot<T>
-type Style = Style.Style
-
+type Style = StyleM.Style
 export type TabProps<K> = {
 	read Key: K,
 	read Text: string | State<string>,
 	read Children: Slot<Instance>?,
 	read Hooks: { any }?,
 }
-
 export type TabDef<K> = {
 	read Key: K,
 	read Text: string | State<string>,
 	read Children: Slot<Instance>?,
 	read Hooks: { any }?,
 }
-
 export type TabBarProps<K> = {
 	read Tabs: { TabDef<K> },
 	read Selected: Source<K>?,
@@ -74,6 +64,25 @@ export type TabBarProps<K> = {
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Common = CommonM(q)
+local Interaction = InteractionM(q)
+local Style = StyleM(q)
+local Util = UtilM(q)
+
+local Frame = q.Elem "Frame"
+local TextButton = q.Elem "TextButton"
+local UIListLayout = q.Elem "UIListLayout"
+local UIPadding = q.Elem "UIPadding"
+local FrameModifier = q.Modifier "Frame"
+local tabBarName = FrameModifier():Name("TabBar")
+
+
+
+
 
 local function Tab<K>(props: TabProps<K>): TabDef<K>
 	return { Key = props.Key, Text = props.Text, Children = props.Children, Hooks = props.Hooks }
@@ -225,3 +234,10 @@ return {
 	Tab = Tab,
 	TabBar = TabBar,
 }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -3,15 +3,18 @@
 -- The mock has no layout or rendering: structure, tokens, state and input logic are asserted here; what the corners,
 -- the selection morph and the Elevated shadows LOOK like is a Studio matter.
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local FrameModifier = q.Modifier "Frame"
-local Theme = require("../src/Theme")
+local ThemeM = require("../src/Theme")
+local Theme = ThemeM(q)
 local Tokens = require("../src/Tokens")
-local ButtonGroup = require("../src/Button/Group")
+local ButtonGroupM = require("../src/Button/Group")
+local ButtonGroup = ButtonGroupM(q)
 local Icons = require("../src/Icons")
-local Util = require("../src/Util")
+local UtilM = require("../src/Util")
+local Util = UtilM(q)
 
 local UIS = H.UserInputService
 local function uisConns(): number
@@ -62,7 +65,7 @@ local function release(cell: any)
 	H.fire(cell, "InputEnded", H.input({}))
 end
 
-local THREE: { ButtonGroup.Item } = {
+local THREE: { ButtonGroupM.Item } = {
 	{ Key = "day", Label = "Day" },
 	{ Key = "week", Label = "Week" },
 	{ Key = "month", Label = "Month" },
@@ -554,8 +557,8 @@ H.section("errors: Value xor Values, at least two items, unique string keys", fu
 	assert(not pcall(ButtonGroup, { Items = THREE, Value = value, Values = values }), "both forms")
 	assert(not pcall(ButtonGroup, { Items = THREE }), "neither form")
 	-- (typed locals: `pcall` gives a table literal no expected type)
-	local one: { ButtonGroup.Item } = { { Key = "a", Label = "A" } }
-	local twice: { ButtonGroup.Item } = { { Key = "a", Label = "A" }, { Key = "a", Label = "B" } }
+	local one: { ButtonGroupM.Item } = { { Key = "a", Label = "A" } }
+	local twice: { ButtonGroupM.Item } = { { Key = "a", Label = "A" }, { Key = "a", Label = "B" } }
 	assert(not pcall(ButtonGroup, { Items = one, Value = value }), "one item is not a group")
 	assert(not pcall(ButtonGroup, { Items = twice, Value = value }), "a Key used twice")
 	local ok, message = pcall(ButtonGroup, { Items = THREE })

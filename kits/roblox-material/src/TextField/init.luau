@@ -52,42 +52,55 @@
 	the one UICorner + UIStroke an Outlined field without a label keeps). A `Placeholder` adds one TextLabel (inside the TextBox).
 ]]
 
-local q = require("./Quad")
-local Theme = require("./Theme")
-local Util = require("./Util")
-local Field = require("@self/Field")
+local Quad = require("./Quad")
+local ThemeM = require("./Theme")
+local UtilM = require("./Util")
+local FieldM = require("@self/Field")
 
-export type Variant = Field.Variant
-
--- The PUBLIC props. (`Field.Props`, in Field.luau / Ctx.luau, is the internal superset: it adds `Text` (a read-only
+export type Variant = FieldM.Variant
+-- The PUBLIC props. (`FieldM.Props`, in FieldM.luau / Ctx.luau, is the internal superset: it adds `Text` (a read-only
 -- display), `TrailingGlyph`, `OnClick` and `ForceFocused`, which only `Select` uses.)
 export type Props = {
 	read Variant: Variant?,
-	read Label: (string | q.State<string>)?,
-	read Value: q.Source<string>?,
+	read Label: (string | Quad.State<string>)?,
+	read Value: Quad.Source<string>?,
 	read Placeholder: string?,
-	read SupportingText: (string | q.State<string>)?,
-	read Error: (boolean | q.State<boolean>)?,
-	read ErrorText: (string | q.State<string>)?,
+	read SupportingText: (string | Quad.State<string>)?,
+	read Error: (boolean | Quad.State<boolean>)?,
+	read ErrorText: (string | Quad.State<string>)?,
 	read LeadingIcon: string?,
 	read TrailingIcon: string?,
 	read Prefix: string?,
 	read Suffix: string?,
 	read MaxLength: number?,
 	read ShowCounter: boolean?,
-	read Disabled: (boolean | q.State<boolean>)?,
+	read Disabled: (boolean | Quad.State<boolean>)?,
 	read MultiLine: boolean?,
 	read Height: number?,
 	read OnChange: ((text: string) -> ())?,
 	read OnSubmit: ((text: string) -> ())?,
 	read OnFocusChanged: ((focused: boolean) -> ())?,
-	read Theme: Theme.Theme?,
-	read Modifier: q.ModifierInto<Frame>?,
-	read Hooks: Util.Hooks?,
+	read Theme: ThemeM.Theme?,
+	read Modifier: Quad.ModifierInto<Frame>?,
+	read Hooks: UtilM.Hooks?,
 }
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Theme = ThemeM(q)
+local Util = UtilM(q)
+local Field = FieldM(q)
 
 local function TextField(props: Props): Frame
 	return Field.build(props).Host
 end
 
 return TextField
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+	return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end

@@ -3,8 +3,9 @@
 -- snackbar host (the FAB, or the "Show snackbar" row, shows one above the FAB / the bottom bar). The list fills the content
 -- region (from the bar's current bottom — its scrollbar is never under a bar) and takes innerPadding.Top as its top padding.
 -- Every control is construction-time (rebuilt).
-local Material = require("../src")
+local MaterialM = require("../src")
 local q = require("./Quad")
+local Material = MaterialM(q)
 local StoryKit = require("./StoryKit")
 local StoryParts = require("./StoryParts")
 local Frame = q.Elem "Frame"
@@ -40,7 +41,7 @@ return StoryKit.story({
 		local page = q.Source("home")
 
 		local screen = StoryKit.rebuild<<Config>>(config, function(cfg: Config)
-			local behavior: Material.TopAppBarScrollBehavior
+			local behavior: MaterialM.TopAppBarScrollBehavior
 			if cfg.Behavior == "pinned" then
 				behavior = Material.TopAppBarDefaults.pinnedScrollBehavior()
 			elseif cfg.Behavior == "enterAlways" then
@@ -105,9 +106,9 @@ return StoryKit.story({
 					TopBar = topBar,
 					BottomBar = bottomBar,
 					FloatingActionButton = fab,
-					FloatingActionButtonPosition = cfg.FabPosition :: Material.FabPosition,
+					FloatingActionButtonPosition = cfg.FabPosition :: MaterialM.FabPosition,
 					SnackbarHost = layer.Layer,
-					Content = function(innerPadding: Material.PaddingValues): GuiObject
+					Content = function(innerPadding: MaterialM.PaddingValues): GuiObject
 						return ScrollingFrame {
 							Name = "Content",
 							Size = UDim2.fromScale(1, 1),

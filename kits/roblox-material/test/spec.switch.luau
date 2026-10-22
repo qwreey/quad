@@ -1,13 +1,16 @@
 --!strict
 local H = require("./support/harness")
-local Q = require("../src/Quad")
+local Q = require("./support/Quad")
 local q = H.attach(Q)
 q.debug = true
 local Frame = q.Elem "Frame"
 local Tokens = require("../src/Tokens")
-local Switch = require("../src/Switch")
-local M2 = require("../src/M2")
-local SwitchBehavior = require("../src/Switch/Behavior")
+local SwitchM = require("../src/Switch")
+local Switch = SwitchM(q)
+local M2M = require("../src/M2")
+local M2 = M2M(q)
+local SwitchBehaviorM = require("../src/Switch/Behavior")
+local SwitchBehavior = SwitchBehaviorM(q)
 local SLOP = SwitchBehavior.SLOP
 
 local UIS = H.UserInputService

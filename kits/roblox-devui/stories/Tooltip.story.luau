@@ -1,8 +1,9 @@
 --!strict
 -- Tooltip: a hook attached to the element it hints. Text is a live control Source; Delay is a construction value, so
 -- the buttons are rebuilt when its slider moves. One tooltip uses a Content factory instead of Text.
-local Devui = require("../src")
-local q = require("../src/Quad")
+local DevuiM = require("../src")
+local q = require("./Quad")
+local Devui = DevuiM(q)
 local StoryKit = require("./StoryKit")
 local Shared = require("./Shared")
 local Kids = Devui.Kids
