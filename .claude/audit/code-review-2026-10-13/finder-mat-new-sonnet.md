@@ -1,6 +1,6 @@
 # material 오늘 새 코드 리뷰 (finder-mat-new-sonnet)
 
-범위: d88ba193..HEAD 의 quad-roblox-material/src. 프로브는 스크래치 사본 mat1-s/quad-roblox-material/test/probe.*.luau 에서 Lune 0.10.5로 돌렸다
+범위: d88ba193..HEAD 의 kits/roblox-material/src. 프로브는 스크래치 사본 mat1-s/kits/roblox-material/test/probe.*.luau 에서 Lune 0.10.5로 돌렸다
 (probe.unit / probe.nf / probe.list / probe.trim). 레포 파일은 건드리지 않았다.
 
 ## 발견 (심각도 순)

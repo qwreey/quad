@@ -1,7 +1,7 @@
 # material 나머지 영역 리뷰 (finder-mat-rest-sonnet)
 
 범위: DatePicker/, ColorPicker/, Menu, Select, Tabs, Chip/, Checkbox, Radio, Switch/, Progress/, Tooltip, Divider, Badge, Theme/Tokens, Icons/IconView, KeyNav, Interactive/StateLayer/Interaction, GlyphButton, M2/. (Overlay는 Menu·Modal의 근거로만 읽었다.)
-프로브: 스크래치 mat2-s/quad-roblox-material/test/probe.{menu,date,sel,tip,keys,sw}.luau, 순수 계산은 mat2-s/probe/p1.luau. 실행은 mat2-s/run2.sh <프로브 파일명>.
+프로브: 스크래치 mat2-s/kits/roblox-material/test/probe.{menu,date,sel,tip,keys,sw}.luau, 순수 계산은 mat2-s/probe/p1.luau. 실행은 mat2-s/run2.sh <프로브 파일명>.
 
 ## 발견 (심각도 순)
 

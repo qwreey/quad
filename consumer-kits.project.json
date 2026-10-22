@@ -1,6 +1,6 @@
 {
 	"name": "quad-consumer-kits",
-	"globIgnorePaths": ["quad-roblox-*/gallery/*.client.luau"],
+	"globIgnorePaths": ["kits/*/gallery/*.client.luau"],
 	"tree": {
 		"$className": "DataModel",
 		"ReplicatedStorage": {
@@ -15,25 +15,28 @@
 				"src": { "$path": "quad-roblox/src" },
 				"luau_packages": { "$path": "quad-roblox/luau_packages" }
 			},
-			"quad-roblox-devui": {
+			"kits": {
 				"$className": "Folder",
-				"src": { "$path": "quad-roblox-devui/src" },
-				"gallery": { "$path": "quad-roblox-devui/gallery" },
-				"stories": { "$path": "quad-roblox-devui/stories" }
-			},
-			"quad-roblox-material": {
-				"$className": "Folder",
-				"src": { "$path": "quad-roblox-material/src" },
-				"gallery": { "$path": "quad-roblox-material/gallery" },
-				"stories": { "$path": "quad-roblox-material/stories" }
+				"roblox-devui": {
+					"$className": "Folder",
+					"src": { "$path": "kits/roblox-devui/src" },
+					"gallery": { "$path": "kits/roblox-devui/gallery" },
+					"stories": { "$path": "kits/roblox-devui/stories" }
+				},
+				"roblox-material": {
+					"$className": "Folder",
+					"src": { "$path": "kits/roblox-material/src" },
+					"gallery": { "$path": "kits/roblox-material/gallery" },
+					"stories": { "$path": "kits/roblox-material/stories" }
+				}
 			}
 		},
 		"StarterPlayer": {
 			"$className": "StarterPlayer",
 			"StarterPlayerScripts": {
 				"$className": "StarterPlayerScripts",
-				"DevuiDemo": { "$path": "quad-roblox-devui/gallery/DevuiDemo.client.luau" },
-				"MaterialGallery": { "$path": "quad-roblox-material/gallery/MaterialGallery.client.luau" }
+				"DevuiDemo": { "$path": "kits/roblox-devui/gallery/DevuiDemo.client.luau" },
+				"MaterialGallery": { "$path": "kits/roblox-material/gallery/MaterialGallery.client.luau" }
 			}
 		}
 	}

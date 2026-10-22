@@ -1,10 +1,10 @@
 # Material 3 킷 code-review — 추림·검증 결과 (opus, 2026-10-12)
 
-입력은 파인더 셋의 보고서(`finder-kit1-sonnet.md`, `finder-kit2-sonnet.md`, `finder-kit-gemini.md`)다. 검증은 새로 뜬 사본 `…/scratchpad/review/kit-t/`(고친 것)와 `…/review/kit-orig/`·`kit-o/`(안 고친 것)에서 했다. 레포는 건드리지 않았다. 줄 번호는 지금 레포(`/code/Projects/quad/quad-roblox-material/src`) 기준이다 — sonnet 보고서의 줄 번호는 몇 줄씩 어긋나 있어 다시 적었다.
+입력은 파인더 셋의 보고서(`finder-kit1-sonnet.md`, `finder-kit2-sonnet.md`, `finder-kit-gemini.md`)다. 검증은 새로 뜬 사본 `…/scratchpad/review/kit-t/`(고친 것)와 `…/review/kit-orig/`·`kit-o/`(안 고친 것)에서 했다. 레포는 건드리지 않았다. 줄 번호는 지금 레포(`/code/Projects/quad/kits/roblox-material/src`) 기준이다 — sonnet 보고서의 줄 번호는 몇 줄씩 어긋나 있어 다시 적었다.
 
-**돌린 것 요약.** A 분류 일곱과 C1의 고침을 사본에 전부 넣은 상태에서 `quad-roblox-material/test/run.sh`가 exit 0이다(Lune 스펙 42 + pure 스펙, strict 진단 0; 로그 `…/review/kit-t-run.log`). 단, 사본에 `quad-roblox-devui`와 `consumer-kits.project.json`을 두지 않아 run.sh의 "gallery entry(@game, rojo sourcemap)" 단계는 건너뛰었다 — 그 단계는 이번 고침이 닿지 않는 파일(`gallery/*.client.luau`)만 본다. 고침마다 절 하나씩 든 스펙 `…/review/kit-t-patches/spec.reviewfix.luau`는 안 고친 소스에서 여덟 절 전부 FAIL, 고친 소스에서 전부 PASS다(둘 다 실측). diff는 `…/review/kit-t-patches/`에 발견 번호별로 있고, `Sheet/Slide.luau` 네 건은 서로 다른 자리를 고쳐 겹치지 않으며 넷을 다 넣은 것이 `A1-A4-slide-all.diff`다.
+**돌린 것 요약.** A 분류 일곱과 C1의 고침을 사본에 전부 넣은 상태에서 `kits/roblox-material/test/run.sh`가 exit 0이다(Lune 스펙 42 + pure 스펙, strict 진단 0; 로그 `…/review/kit-t-run.log`). 단, 사본에 `quad-roblox-devui`와 `consumer-kits.project.json`을 두지 않아 run.sh의 "gallery entry(@game, rojo sourcemap)" 단계는 건너뛰었다 — 그 단계는 이번 고침이 닿지 않는 파일(`gallery/*.client.luau`)만 본다. 고침마다 절 하나씩 든 스펙 `…/review/kit-t-patches/spec.reviewfix.luau`는 안 고친 소스에서 여덟 절 전부 FAIL, 고친 소스에서 전부 PASS다(둘 다 실측). diff는 `…/review/kit-t-patches/`에 발견 번호별로 있고, `Sheet/Slide.luau` 네 건은 서로 다른 자리를 고쳐 겹치지 않으며 넷을 다 넣은 것이 `A1-A4-slide-all.diff`다.
 
-**Gemini 프로브에 대해.** 지정된 경로 `/code/Projects/quad-agy/review-kit/quad-roblox-material/test/spec.probe.luau`에는 파일이 없다(그 worktree 어디에도 `spec.probe*`가 없다). 그래서 Gemini가 [실측]이라 적은 둘(1.1, 1.2)은 그 프로브를 다시 돌린 것이 아니라 내 프로브와 코드 읽기로 따로 확인했다.
+**Gemini 프로브에 대해.** 지정된 경로 `/code/Projects/quad-agy/review-kit/kits/roblox-material/test/spec.probe.luau`에는 파일이 없다(그 worktree 어디에도 `spec.probe*`가 없다). 그래서 Gemini가 [실측]이라 적은 둘(1.1, 1.2)은 그 프로브를 다시 돌린 것이 아니라 내 프로브와 코드 읽기로 따로 확인했다.
 
 ---
 

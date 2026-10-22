@@ -269,7 +269,7 @@
 
 **`H-898` 4.0.0 릴리즈에서 범용 둘이 게시에서 빠졌다.** `bump 4.0.0`은 다섯을 같이 올리는데 `publish.py`의 lockstep 판정이 "4.0.0 미만"이라 그 릴리즈에서 `quad_error`·`type_version_check`가 `--with` 없이는 "게시 안 함"으로 끝나고 exit 0이었다 — `quad_base` 4.0.0이 요구하는 `quad_error` 4.0.0이 레지스트리에 없게 된다. 경계 릴리즈(둘의 번호 == quad 번호 == 4.0.0)도 같이 게시하고, 4.0.0의 프리릴리즈 뒤 최종 버전을 올릴 때 둘이 rc에 남던 것도 고쳤다. 사본 리허설: rc.1 → 4.0.0 → `pesde install` → check exit 0 → dry-run 9건 OK. `b1f301e1`. 출처: sonnet·Gemini 둘 다.
 
-**material 킷 여덟(`d88ba193`, 스펙 `quad-roblox-material/test/spec.reviewfix.luau`).** 시트·드로어 끌기 넷 — 두 번째 손가락이 다른 면을 누르면 첫 손가락의 끌기가 그 좌표로 움직이고 끝나던 것, 끌리던 면이 파괴되며 이미 상태를 넘겨받은 새 인스턴스의 Target을 바꾸던 것, 모션 도중 레이아웃이 바뀌면 화면은 다시 움직이는데 `CurrentValue`가 먼저 확정되던 것, 손가락이 잡고 있는 동안의 요청이 `CurrentValue`를 확정하던 것. 넓은 내비게이션 레일이 사라진 뒤 그 상태의 `CurrentValue`가 영영 안 움직이던 것(`Driven`을 살아 있는 레일 수로). 슬라이더 기본 표기의 "0."·"1.", 끄는 도중 `Disabled`가 참이 돼도 값이 계속 써지던 것. SplitButton의 첫 배치가 트윈으로 들어오던 것(실기기 미확인 — 안 보여도 해가 없는 고침). 정리: `hostName` 캐시 사본 넷을 `Util.frameName`으로.
+**material 킷 여덟(`d88ba193`, 스펙 `kits/roblox-material/test/spec.reviewfix.luau`).** 시트·드로어 끌기 넷 — 두 번째 손가락이 다른 면을 누르면 첫 손가락의 끌기가 그 좌표로 움직이고 끝나던 것, 끌리던 면이 파괴되며 이미 상태를 넘겨받은 새 인스턴스의 Target을 바꾸던 것, 모션 도중 레이아웃이 바뀌면 화면은 다시 움직이는데 `CurrentValue`가 먼저 확정되던 것, 손가락이 잡고 있는 동안의 요청이 `CurrentValue`를 확정하던 것. 넓은 내비게이션 레일이 사라진 뒤 그 상태의 `CurrentValue`가 영영 안 움직이던 것(`Driven`을 살아 있는 레일 수로). 슬라이더 기본 표기의 "0."·"1.", 끄는 도중 `Disabled`가 참이 돼도 값이 계속 써지던 것. SplitButton의 첫 배치가 트윈으로 들어오던 것(실기기 미확인 — 안 보여도 해가 없는 고침). 정리: `hostName` 캐시 사본 넷을 `Util.frameName`으로.
 
 ### 사용자 문항
 

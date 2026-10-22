@@ -169,7 +169,7 @@
 **H-906. 두 킷의 `test/support`가 사실상 같은 사본이고, quad-roblox·킷 테스트가 quad-base의 테스트 내부를 상대 경로로 끌어온다.**
 
 상황:
-- `quad-roblox-material/test/support`와 `quad-roblox-devui/test/support`의 `gen-reflection.py`·`mirror.py`·`reflection.luau`는 diff가 없다. `harness.luau`는 몇 줄만 다르다. material만 `IsMouseButtonPressed` mock을 갖는다.
+- `kits/roblox-material/test/support`와 `kits/roblox-devui/test/support`의 `gen-reflection.py`·`mirror.py`·`reflection.luau`는 diff가 없다. `harness.luau`는 몇 줄만 다르다. material만 `IsMouseButtonPressed` mock을 갖는다.
 - `quad-roblox/test/spec.events.luau` 20행 등과 킷 하네스는 `../../quad-base/test/mock`을 직접 require한다.
 - 근거 문서: `feedback/consumer-kits-2026-10-05.md` B1·B2. ROADMAP 백로그 `quad-mock`이 이미 있다.
 
@@ -185,7 +185,7 @@
 
 **H-907. 두 킷의 `src/Quad.luau`가 같고 재수출 40여 줄을 손으로 유지한다.**
 
-상황: `quad-roblox-material/src/Quad.luau`와 `quad-roblox-devui/src/Quad.luau`는 diff가 없다(65줄). `<C>Modifier`·`Into<C>` 재수출을 손으로 적는다.
+상황: `kits/roblox-material/src/Quad.luau`와 `kits/roblox-devui/src/Quad.luau`는 diff가 없다(65줄). `<C>Modifier`·`Into<C>` 재수출을 손으로 적는다.
 
 판정자 확인: 3.4.0 Declaration 트랙이 클래스별 재수출 125개를 타입 함수 제네릭으로 대체하기로 이미 정했다(`research/declaration-surface-plan.md` 96~98행). 그러니 목록 자체는 그 트랙이 줄인다. 남는 빈칸은 "quad 위에 라이브러리를 얹는 법" how-to다(`feedback/consumer-kits-2026-10-05.md` C1). 라이브러리도 자기 설정 모듈에서 `UseProvider`를 거는지, require 경로를 어떻게 바깥에 맡기는지, 설치본이 다르면 값이 안 섞인다는 것을 어떻게 알리는지 — 아직 문서가 없다.
 
@@ -293,7 +293,7 @@
 
 기존 결정: `base/error-id-plan.md` 91행은 "debug print 경고엔 ID를 안 붙인다 — 필요가 드러나면 그때"다.
 
-그 뒤 생긴 증거: quad-base·quad-roblox spec 열 개와 킷 하네스 둘이 전역 `print`를 갈아 끼워 진단을 잡는다(`quad-roblox-material/test/support/harness.luau` 21행 "`print` captured (quad's `q.debug` diagnostics are prints)"). Studio에서는 print라 경고색도 아니다.
+그 뒤 생긴 증거: quad-base·quad-roblox spec 열 개와 킷 하네스 둘이 전역 `print`를 갈아 끼워 진단을 잡는다(`kits/roblox-material/test/support/harness.luau` 21행 "`print` captured (quad's `q.debug` diagnostics are prints)"). Studio에서는 print라 경고색도 아니다.
 
 갈래:
 - (a) 내부 헬퍼 하나로 출력을 모은다. 공개 표면이 없고, 출력 채널을 한 자리에서 바꿀 수 있다.
@@ -358,7 +358,7 @@
 
 **H-920. `table.unpack(Util.hooks(props.Hooks))` 43번과 "마지막 자리여야 한다" 함정.** (실제는 55번 — §7에서 정정)
 
-상황: material 킷의 숫자 키 끝에 이 꼴이 43번 나온다. `quad-roblox-material/src/Button/Group.luau` 447행 주석은 "두 번째 `table.unpack`은 잘린다"며 배열을 하나로 합치는 우회를 적는다.
+상황: material 킷의 숫자 키 끝에 이 꼴이 43번 나온다. `kits/roblox-material/src/Button/Group.luau` 447행 주석은 "두 번째 `table.unpack`은 잘린다"며 배열을 하나로 합치는 우회를 적는다.
 
 이미 있는 자리: `research/component-flatten-sugar-plan.md`(`q.Spread`, 5절 대부분 닫힘)와 `feedback/consumer-kits-2026-10-05.md` C7.
 
@@ -396,7 +396,7 @@
 
 **H-923. `Slot:List`의 `ctx` 타입에 공개 이름이 없어 킷이 `RowCtx`를 네 번 다시 선언한다.**
 
-상황: 재선언 자리는 `quad-roblox-material/src/List.luau` 358, 옛 `ListReorder.luau` 204, `quad-roblox-devui/src/Combo.luau` 109, `Table.luau` 72다. quad-types도 `:List`(561행)와 `:Single`(575행) 시그니처에 같은 모양을 인라인으로 두 번 적는다.
+상황: 재선언 자리는 `kits/roblox-material/src/List.luau` 358, 옛 `ListReorder.luau` 204, `kits/roblox-devui/src/Combo.luau` 109, `Table.luau` 72다. quad-types도 `:List`(561행)와 `:Single`(575행) 시그니처에 같은 모양을 인라인으로 두 번 적는다.
 
 판정자 확인: `quad-types/src/init.luau` 535~536행이 **일부러** 별칭을 빼지 않았다. `Slot<T>`↔`SlotElement<T>` 재귀 그룹 안에서 메소드 제네릭을 받는 별칭은 "다른 파라미터의 재귀"로 거부된다. 재귀 그룹 **밖**에 소비자용 별칭을 따로 두는 건 될 수도 있지만 실측 전이다. 레퍼런스 core/06(452행 근처)은 "ctx 타입이 길면 파일 안에 별칭을 두라"고 안내한다.
 
@@ -625,7 +625,7 @@ round14 확인 패스가 `warnInfoOverlap`을 Tween 쪽 하나로 모으면서 "
 
 **H-928. 키별 재활용 `:List` 본문이 킷 여러 자리에 손으로 다시 쓰였고, 공용 헬퍼가 이미 있다**(O2).
 
-상황: 옛 `quad-roblox-material/src/Chip/KeyedSlot.luau`(2026-10-20부터 `quad-roblox-material/src/KeyedSlot.luau`)가 "키별 재활용 `:List`" 모양을 이미 헬퍼로 갖고 있다. 모양은 이렇다.
+상황: 옛 `quad-roblox-material/src/Chip/KeyedSlot.luau`(2026-10-20부터 `kits/roblox-material/src/KeyedSlot.luau`)가 "키별 재활용 `:List`" 모양을 이미 헬퍼로 갖고 있다. 모양은 이렇다.
 - KeyGone이면 nil을 돌려준다.
 - 앞 UserData가 있으면 `SetIfChanged` 두 번 하고 그대로 돌려준다.
 - 없으면 Source 둘을 만들어 render한다.
@@ -649,7 +649,7 @@ KeyGone 갈래의 반환이 이미 세 모양으로 갈렸다(메인 확인).
 
 비용: 작음. 킷 내부다.
 
-판정: **채택 권고**. BREAKING 아님. H-923(공개 `ctx` 타입 실측)과 같이 보면 재선언과 본문 사본이 한 번에 준다. **[2026-10-20 material 쪽 반영]** `KeyedSlot`은 `Util` 옆이 아니라 킷 루트 `quad-roblox-material/src/KeyedSlot.luau`로(§7). devui `Table`·`Combo`는 남음.
+판정: **채택 권고**. BREAKING 아님. H-923(공개 `ctx` 타입 실측)과 같이 보면 재선언과 본문 사본이 한 번에 준다. **[2026-10-20 material 쪽 반영]** `KeyedSlot`은 `Util` 옆이 아니라 킷 루트 `kits/roblox-material/src/KeyedSlot.luau`로(§7). devui `Table`·`Combo`는 남음.
 
 **H-929. 백엔드 op 스텁이 세 파일에 흩어져 있고, `LifetimeHandle.luau`가 무관한 스텁 창고를 겸한다**(O4).
 
@@ -798,7 +798,7 @@ H-899가 "끝난 일을 미래형으로 적은 주석"이라면, 이것은 사�
 
 **H-939. material README의 내부 문서 포인터**(O20, 2단계에서 축소).
 
-E는 1단계에서 `quad-roblox-material/README.md`의 실기기 체크리스트를 README 밖으로 옮기자고 했다. 2단계에서 그 부분은 철회했다. `consumer-kits-plan.md` 103행과 `feedback/consumer-kits-studio-qa-2026-10-07.md`가 그 체크리스트를 일부러 작업 도구로 쓰기 때문이다.
+E는 1단계에서 `kits/roblox-material/README.md`의 실기기 체크리스트를 README 밖으로 옮기자고 했다. 2단계에서 그 부분은 철회했다. `consumer-kits-plan.md` 103행과 `feedback/consumer-kits-studio-qa-2026-10-07.md`가 그 체크리스트를 일부러 작업 도구로 쓰기 때문이다.
 
 남은 것은 798행의 `.claude/research/icon-pack-plan.md` 포인터 한 줄이다. 소비자 문서에 `.claude/` 경로를 두지 않는 규약과 결이 다르다.
 
@@ -859,10 +859,10 @@ E가 낸 갈래는 이렇다. `Util.fail`의 본문을 quad-error 네임스페�
 - H-905: `quad-base/test/mock.luau`에 `untaggedSurface`(모듈 표·값 메소드 표를 실제로 순회) + `quad-base/test/spec.surfacetags.luau`·`quad-roblox/test/spec.surfacetags.luau`. 첫 실행에서 누락은 0이었고, 예외는 이유와 함께 spec 머리에 적었다(술어·브랜드 집합의 `Is`/`Register`, `q.errorNamespace`, `q.Relate`, `q.Void`, `q.NewModule`, 메소드 표에 앉은 내부 생성자 `Observer:new`).
 - H-936 (가): `scripts/check-version.py`가 `spec.versioncheck.luau`의 `expect(…)` 줄 62개를 읽어 Python 포트에 먹인다(test.sh 게이트). 일부러 `|` 처리를 깨뜨려 실패하는 것을 확인했다.
 - H-915 (a) + Q190 접두: `quad-base/src/DebugPrint.luau`, quad-roblox `Tween.luau`의 짝, spec 아홉 곳의 가로채기를 `getfenv(q._debugPrint)` 하나로, `docs/reference/core/01-quad-module.md`의 `q.debug` 절에 접두 한 문장.
-- H-928 (가, material 쪽): `KeyedSlot`을 `quad-roblox-material/src/KeyedSlot.luau`(킷 루트)로 옮기고 `ListData`가 쓴다 — `List.luau`의 `RowCtx`/`RowUD` 재선언과 본문 사본이 사라졌다. KeyGone 반환이 `return nil, ctx.UserData`에서 `return nil`이 되어, 사라진 키의 UserData를 붙잡지 않는다. devui의 `Table`·`Combo`는 다른 킷이라 이 헬퍼를 쓸 수 없다(devui 쪽 헬퍼는 따로 볼 일). **[2026-10-21] devui 쪽 반영** — `quad-roblox-devui/src/KeyedSlot.luau`(material 것과 같은 모양의 킷 안 사본, 배열이나 State를 받음; 두 킷은 서로 의존하지 않음 — Q189)를 `Table`·`Combo`가 쓴다. `Table` 행·`Combo` 옵션의 `RowUD`/`RowCtx` 재선언과 본문 사본이 사라졌고, KeyGone 반환이 `return nil, nil`(Table)에서 `return nil`로 셋 다 같아졌다. `Combo`는 라벨 Source 대신 행 State의 `:Compute`로 라벨을 읽고, 제네릭 추론 한계로 `KeyedSlot.new<<Entry>>`(typing-limits 8.19 계열). spec.combo에 살아남은 키의 행 인스턴스 유지 단언 추가. Plot은 원장 분류대로 변형이라 그대로.
+- H-928 (가, material 쪽): `KeyedSlot`을 `kits/roblox-material/src/KeyedSlot.luau`(킷 루트)로 옮기고 `ListData`가 쓴다 — `List.luau`의 `RowCtx`/`RowUD` 재선언과 본문 사본이 사라졌다. KeyGone 반환이 `return nil, ctx.UserData`에서 `return nil`이 되어, 사라진 키의 UserData를 붙잡지 않는다. devui의 `Table`·`Combo`는 다른 킷이라 이 헬퍼를 쓸 수 없다(devui 쪽 헬퍼는 따로 볼 일). **[2026-10-21] devui 쪽 반영** — `kits/roblox-devui/src/KeyedSlot.luau`(material 것과 같은 모양의 킷 안 사본, 배열이나 State를 받음; 두 킷은 서로 의존하지 않음 — Q189)를 `Table`·`Combo`가 쓴다. `Table` 행·`Combo` 옵션의 `RowUD`/`RowCtx` 재선언과 본문 사본이 사라졌고, KeyGone 반환이 `return nil, nil`(Table)에서 `return nil`로 셋 다 같아졌다. `Combo`는 라벨 Source 대신 행 State의 `:Compute`로 라벨을 읽고, 제네릭 추론 한계로 `KeyedSlot.new<<Entry>>`(typing-limits 8.19 계열). spec.combo에 살아남은 키의 행 인스턴스 유지 단언 추가. Plot은 원장 분류대로 변형이라 그대로.
 - H-934: material `Util.fitScale(layer, content, margin)`과 하한 상수 하나를 Dialog·DatePicker 모달·TimePicker 모달이 쓴다. 여백 48과 32는 인자로 남겼다. 식은 같되 하나가 달라졌다 — 내용 크기가 0이라 `0/0`(NaN)이 나오면 옛 `math.max(f, 0.25)`는 NaN, 새 `math.max(0.25, …)`는 0.25(하한이 지켜지는 쪽).
 
-게이트: `./scripts/test.sh` exit 0, `quad-roblox-devui/test/run.sh`·`quad-roblox-material/test/run.sh` exit 0, doc-check ERROR 0.
+게이트: `./scripts/test.sh` exit 0, `kits/roblox-devui/test/run.sh`·`kits/roblox-material/test/run.sh` exit 0, doc-check ERROR 0.
 
 **Q192 실측(2026-10-20, luau-lsp 1.70.1 신 솔버, test.sh 한도 플래그 셋).** quad-types에 재귀 그룹 **밖** 별칭 `SlotListCtx<Item, T, UD>`(= `:List`/`:Single`의 인라인 ctx 모양)를 임시로 넣고 `pesde install` 뒤 프로브를 돌렸다. 결과는 인라인 타입과 똑같다. `:List` 구체 꼴(devui `Combo` 모양)과 제네릭 + 명시 인스턴스화 꼴(devui `Table`·material `ListReorder` 모양 `slot:List<<T, UD<T>>>(…)`)이 통과했고, UserData를 틀린 타입에 대입하는 음성 대조도 그대로 에러였다. `:Single`에 Item을 정확히 적은 ctx 주석은 별칭이든 인라인이든 똑같이 *"No valid instantiation could be inferred for generic type parameter Item"*으로 실패했다. 명시 타입 인자를 줘도 같다. 이것은 이미 기록된 `base/typing-limits.md` 8.19의 한계이고 별칭과 무관하다. `Slot` 자기 시그니처는 그룹 안이라 지금처럼 인라인으로 둬야 한다. 공개 별칭은 소비자 전용으로 시그니처 옆에 따로 두는 형태다. quad-types는 되돌렸다(실측 때 쓴 임시 이름 `SlotListCtx`). 남은 결정이던 이름과 타입 인자 순서는 같은 날 §4 Q192에서 닫혔다 — `SlotCtx<Item, UD, T>`.
 

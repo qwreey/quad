@@ -20,4 +20,4 @@
 | `probes/probeM1.luau` | `:List` 재조정의 엔진 호출 안에서 같은 목록의 데이터를 다시 `Set`(Q187 — 스택 오버플로·`Quad0163`, 변경 전 트리도 같음) |
 
 프로브는 레포 사본의 `quad-base/test/`에 복사해 `mise exec -- luau test/<파일>`로 돈다(`probe_h.luau`가 `./mock`을 require한다).
-킷 쪽 고침을 잡는 스펙은 레포의 `quad-roblox-material/test/spec.reviewfix.luau`로 들어갔다.
+킷 쪽 고침을 잡는 스펙은 레포의 `kits/roblox-material/test/spec.reviewfix.luau`로 들어갔다.

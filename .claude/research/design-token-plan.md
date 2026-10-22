@@ -4,11 +4,11 @@
 
 ## 1. 지금 상태 — 같은 모양이 두 번
 
-- **devui `Style`**(`quad-roblox-devui/src/Style.luau`)
+- **devui `Style`**(`kits/roblox-devui/src/Style.luau`)
   - 색·투명도·지표 토큰을 `State`로 쥔다.
   - Scheme(Dark/Light)·Density 전환을 따라간다.
   - 덮어쓰기는 `Style.new(overrides)`에서 한 번에 굳는다.
-- **material `Theme`**(`quad-roblox-material/src/Theme.luau`)
+- **material `Theme`**(`kits/roblox-material/src/Theme.luau`)
   - M3 색 역할을 `State`로 쥐고, 전환할 때 색이 크로스페이드한다.
   - 덮어쓰기는 `Theme.new`에서 한 번에 굳는다. 머리 주석 원문: "overrides are static; build a second Theme".
 - **공통점**: 둘 다 위젯마다 `props.Style`·`props.Theme`으로 넘긴다. 둘 다 **"부모 묶음에서 몇 개만 바꾸고 나머지는 부모를 따라가는" 파생**이 없다.

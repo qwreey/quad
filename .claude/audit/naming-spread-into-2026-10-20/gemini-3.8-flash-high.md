@@ -22,7 +22,7 @@
 ## 2. `FieldSpread` / `TrackSpread`
 - **verdict**: keep
 - **best name**: `FieldSpread` / `TrackSpread` (패턴: `<Part>Spread`)
-  - 제안 이유: 킷의 기존 내부 요소 스타일링 prop인 `FieldModifier` / `TrackModifier`(`quad-roblox-devui/README.md:175`, `quad-roblox-devui/src/Inputs/InputText.luau:60`, `quad-roblox-devui/src/Inputs/SliderNum.luau:46`) 옆에 나란히 배치되어 발견성(discoverability)이 뛰어나고, Ref나 OnEvent 등 동적 요소를 주입하기 위한 확장 prop임을 즉시 유추할 수 있음 [실측/추정].
+  - 제안 이유: 킷의 기존 내부 요소 스타일링 prop인 `FieldModifier` / `TrackModifier`(`kits/roblox-devui/README.md:175`, `kits/roblox-devui/src/Inputs/InputText.luau:60`, `kits/roblox-devui/src/Inputs/SliderNum.luau:46`) 옆에 나란히 배치되어 발견성(discoverability)이 뛰어나고, Ref나 OnEvent 등 동적 요소를 주입하기 위한 확장 prop임을 즉시 유추할 수 있음 [실측/추정].
 - **alternatives**:
   - `Field` / `Track`: 가장 간결하나, 슬롯(자식 컴포넌트/인스턴스 자체)을 넘기는 prop으로 오해될 위험이 매우 큼 [추정].
   - `FieldProps` / `TrackProps`: React/Roblox 관례에 친숙하나, 일반 프로퍼티 테이블이 아닌 Ref/이벤트/Modifier를 포괄하는 일회성 가방(`SpreadInto<TextBox>`)을 받는다는 본질을 왜곡함 [추정].

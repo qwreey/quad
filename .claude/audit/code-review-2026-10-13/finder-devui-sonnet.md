@@ -1,6 +1,6 @@
 # quad-roblox-devui 전체 code-review (파인더, sonnet)
 
-범위: quad-roblox-devui/src 전체(Window/·Overlay·Menu·Combo·PopupParts·Tooltip·Tree·Table·Tab·Plot·Inputs/·단순 위젯·Interaction·Input·Util·Style). 스크래치 사본(devui-s)에서 Lune으로 프로브 여섯을 돌렸다(프로브 파일은 devui-mirror/quad-roblox-devui/test/probe.*.luau, 레포는 안 고침). 하네스에는 연결 수를 세는 방식(UserInputService 신호의 .connections, Heartbeat, H.pendingTimers)이 이미 있어 같은 방식으로 수명 프로브를 짰다. Studio는 쓰지 않았다(엔진 동작에 기대는 주장은 [추정]).
+범위: kits/roblox-devui/src 전체(Window/·Overlay·Menu·Combo·PopupParts·Tooltip·Tree·Table·Tab·Plot·Inputs/·단순 위젯·Interaction·Input·Util·Style). 스크래치 사본(devui-s)에서 Lune으로 프로브 여섯을 돌렸다(프로브 파일은 devui-mirror/kits/roblox-devui/test/probe.*.luau, 레포는 안 고침). 하네스에는 연결 수를 세는 방식(UserInputService 신호의 .connections, Heartbeat, H.pendingTimers)이 이미 있어 같은 방식으로 수명 프로브를 짰다. Studio는 쓰지 않았다(엔진 동작에 기대는 주장은 [추정]).
 
 ## 발견 (심각도 순)
 

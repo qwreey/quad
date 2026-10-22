@@ -2,7 +2,7 @@
 
 devplorer(사용자 프로젝트, 레포 밖 `/code/Projects/devplorer`, 이 세션에선 읽기 전용)가 vendor를 올린 뒤 바꿔 쓸 것과, 그 과정에서 조심할 것을 모았다. 사용자: *"devplorer 에 넣어줄 것으로 좀 적어줘야할듯 … sonnet 하나 물려서 devplorer 쪽에서 잘못 적용한게 있나도 보고, 추후 완료된것 넘겨주는 쪽에 같이 담아 주면 될듯"*. 근거는 sonnet 감사 한 번(읽기 전용, devplorer는 vendor 고정 커밋 `81426c5b` 기준)이고, 줄 번호는 그 시점 devplorer 기준이다. 사용자 계획: devplorer에서 다시 적용하고 거기서 QA를 어느 정도 한 뒤 돌아온다 — 개발 설계 결정이 아닌 "써 보니 이게 맞나" 류는 거기서 판단한다.
 
-**목록의 소스.** devui 쪽 변경 목록은 `quad-roblox-devui/CHANGELOG.md`의 `[Unreleased]`가 소스이고, 여기는 devplorer 자리와의 대응만 적는다. 아직 만드는 중인 것은 맨 끝 절.
+**목록의 소스.** devui 쪽 변경 목록은 `kits/roblox-devui/CHANGELOG.md`의 `[Unreleased]`가 소스이고, 여기는 devplorer 자리와의 대응만 적는다. 아직 만드는 중인 것은 맨 끝 절.
 
 ## 바꿔 쓸 것 (지금 upstream에 있음)
 
@@ -57,3 +57,8 @@ CommandPalette(위쪽에 놓이고 입력 포커스 — `PopupPanel` + `AnchorRe
 ## 만드는 중 (2026-10-21, 순서대로)
 
 ~~복사 대화상자 → 선택 규칙·트리 평탄화·`VirtualRows` 끝 따라가기와 y→행 번호 → 색 편집기~~(위 절, 같은 날 들어감) → ~~검색되는 가상 Combo~~(키보드 고르기 포함 — Insert 팝업의 일반 부분: 항목 목록, 행 앞 아이콘 칸, 막힌 이유, 고르면 닫기) → ~~가상 표~~ (모두 2026-10-21 들어감). 미룬 것: 창 자리 자동 정하기, 불투명 Style 프리셋, 차트. 끝나면 이 문서에 이어 적는다.
+
+## [2026-10-22] vendor 경로가 바뀐다 — 킷 폴더 `kits/` 이동
+
+quad 레포에서 두 킷이 `quad-roblox-devui/`·`quad-roblox-material/`에서 **`kits/roblox-devui/`·`kits/roblox-material/`**로 옮겨졌다(공식 킷 — `research/kit-packaging-plan.md`). vendor를 다시 가져올 때 원천 경로를 바꿀 것. 킷 안 상대 `require`가 한 단계 더 올라가므로(`../../../quad-roblox/…`) devplorer 쪽 DataModel 배치도 킷 폴더 위에 폴더 하나(`kits`)를 두어야 한다 — quad 레포의 `consumer-kits.project.json`이 그 모양(`ReplicatedStorage/kits/roblox-devui/src`). 다음 단계로 킷이 `Kit(q)` 팩토리가 되면(킷이 quad를 직접 찾지 않고 게임이 넘긴 q를 받음, quad 3.5.0의 `q:GetOrCreate`·`q:AssertProvider` 위) 이 상대 경로 의존 자체가 없어진다 — 그때 다시 적는다.
+

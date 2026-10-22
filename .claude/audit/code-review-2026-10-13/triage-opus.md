@@ -72,7 +72,7 @@
 
 **V-C1. 뒤에 있는 창 안의 버튼을 누르면 그 창이 앞으로 오지 않을 수 있다(Gemini가 찾음 — 이번 묶음에서 가장 큰 것).** 창의 "누르면 앞으로"는 루트 Frame과 내용 ScrollingFrame의 `InputBegan`에 걸려 있다(`Window/init.luau` 145·200행). 그런데 Studio에서 잰 엔진 규칙이 "누름은 포인터 아래 GuiObject들에 위에서부터 전해지고 첫 GuiButton에서 멈춘다"이다(`.claude/feedback/consumer-kits-studio-qa-2026-10-07.md` 405행). 그러면 뒤 창의 Button·Checkbox·콤보 상자·Selectable·트리 머리·탭을 누를 때 그 버튼에서 누름이 멈춰 창 루트는 신호를 받지 못하고, 위젯은 동작하는데 창은 다른 창 뒤에 그대로다. [추정] 규칙에서 나오는 결과이고 mock은 전달을 흉내 내지 않아 확인할 수 없다(킷 스펙은 루트·내용에 직접 신호를 쏜다). **볼 것**: 갤러리에서 창 둘을 겹쳐 놓고 뒤 창의 버튼을 눌렀을 때 그 창이 앞으로 오는가. 안 오면 처방은 결정 사항이다: Manager가 전역 누름 하나를 듣고 서열이 높은 창부터 영역으로 판정해 포커스를 준다(연결 하나, 모든 위젯에 통함 — 추천); 창이 자기 `slot`을 Context로 내려 주고 위젯들이 누름에서 부른다(위젯마다 한 줄); 그대로 두고 문서에 적는다. 출처: Gemini 6번.
 
-**V-C2. 터치로 SliderNum·DragNum을 끌면 창의 ScrollingFrame이 같이 스크롤될 수 있다.** 창 내용은 세로 ScrollingFrame이고 끌기 칸은 그 안에 있다. material은 같은 이유로 `Interaction.drag`에 `LockScroll`을 두었다(`quad-roblox-material/src/Interaction.luau` 51행). [추정] 터치 기기 동작. **볼 것**: 기기(또는 에뮬레이터)에서 창 내용이 스크롤될 만큼 길 때 슬라이더를 비스듬히 끌면 창이 같이 움직이는가. 움직이면 처방은 devui `Interaction.drag`에 같은 옵션을 두는 것인데 `Interaction`이 공개 export라 옵션 이름이 공개 표면에 더해진다 — 결정 사항. 출처: devui 파인더 3번, Gemini 17번.
+**V-C2. 터치로 SliderNum·DragNum을 끌면 창의 ScrollingFrame이 같이 스크롤될 수 있다.** 창 내용은 세로 ScrollingFrame이고 끌기 칸은 그 안에 있다. material은 같은 이유로 `Interaction.drag`에 `LockScroll`을 두었다(`kits/roblox-material/src/Interaction.luau` 51행). [추정] 터치 기기 동작. **볼 것**: 기기(또는 에뮬레이터)에서 창 내용이 스크롤될 만큼 길 때 슬라이더를 비스듬히 끌면 창이 같이 움직이는가. 움직이면 처방은 devui `Interaction.drag`에 같은 옵션을 두는 것인데 `Interaction`이 공개 export라 옵션 이름이 공개 표면에 더해진다 — 결정 사항. 출처: devui 파인더 3번, Gemini 17번.
 
 **V-C3. 조상이 `Visible = false`가 될 때 자손에 `MouseLeave`가 오는가.** V-B1의 전제다. **볼 것**: 창 안 버튼에 마우스를 올린 채 단축키로 창을 닫았다 열었을 때 버튼이 hover 색으로 남아 있는가, 닫은 직후 0.5초 뒤 툴팁이 뜨는가.
 
@@ -103,7 +103,7 @@
 
 ## 돌린 것 요약
 
-- **안 고친 사본**: `quad-roblox-material/test/run.sh` exit 0(PASS 498줄), `quad-roblox-devui/test/run.sh` exit 0(PASS 164줄).
+- **안 고친 사본**: `kits/roblox-material/test/run.sh` exit 0(PASS 498줄), `kits/roblox-devui/test/run.sh` exit 0(PASS 164줄).
 - **고친 사본**(A 전부 + D 전부 적용): material run.sh **exit 0**(PASS 505줄 — strict 포함), devui run.sh **exit 0**(PASS 168줄 — strict 포함).
 - **새 스펙 절이 안 고친 사본에서 실패하는가**: material `spec.reviewfix.luau`의 R1 세 절·R2·R3·R4·R5 = 7절 전부 실패(기존 8절은 통과), 묶인 하위 단언도 `assert`를 소프트 검사로 바꾼 사본으로 하나씩 실패를 확인했다. `spec.pure.calendar.luau`는 2건 실패. devui `spec.reviewfix.luau`의 R1~R4 = 4절 전부 실패. 고친 사본에서는 전부 통과.
 - **diff 적용**: 번호별 diff를 `ORDER.txt` 순서로, 그리고 `all.diff`를 따로, 레포 킷의 새 사본에 `patch -p1`로 적용해 고친 사본과 `diff -rq` 일치.

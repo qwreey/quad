@@ -131,7 +131,7 @@ sonnet 서브에이전트가 Studio MCP로 측정(Play Client에서 `ReplicatedS
 
 ## 12. Outlined TextField의 레이블 노치와 비활성 Card (같은 날 밤 — opus 빌더 + Studio, `quad-test`, Play Client, Immediate 신호, 뷰포트 1447×565)
 
-**노치**(외곽선을 덧칠하지 않고 끊음 — 외곽선 사본 셋을 클립 창 셋에; 구조는 `quad-roblox-material/src/TextField/Container.luau` 머리). 실험용 ScreenGui(Sibling)에 그라디언트·SurfaceContainerHigh·Primary 세 배경을 깔고
+**노치**(외곽선을 덧칠하지 않고 끊음 — 외곽선 사본 셋을 클립 창 셋에; 구조는 `kits/roblox-material/src/TextField/Container.luau` 머리). 실험용 ScreenGui(Sibling)에 그라디언트·SurfaceContainerHigh·Primary 세 배경을 깔고
 조상 `UIScale`로 확대해 캡처. 고치기 전(`notch-0`)은 표면색 조각이 세 배경 모두에서 보이고 뜬 레이블이 선보다 3 px 위(상자 −9..3)였다. 고친 뒤: 쉼·뜸·비활성(`notch-1`), 포커스 2 px·오류(`notch-2`), 긴 레이블·레이블
 없음(`notch-3`), 트윈 도중(`notch-4`·`notch-5` — 포커스를 0.11초마다 뒤집으며 찍음), 앞 아이콘·접두/접미·여러 줄(`notch-6`), 어두운 테마의 Select·NumberField·포커스(`notch-7`), 조상 UIScale 1.25·1.5 원본 픽셀과 그
 9배 확대(`notch-8*`·`notch-9*`), 7배 모서리(`notch-10`), 갤러리 묶음·색상 선택기 모달의 헥스 필드(`notch-11`~`13`). **프레임 기록**(쉬는 필드를 `CaptureFocus` → 0.5초 → `ReleaseFocus`, 렌더 프레임 62개, UIScale 2.5):

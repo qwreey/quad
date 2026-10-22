@@ -33,4 +33,4 @@
 못 본 것
 - AppBar/Top.luau(510줄), AppBar/Actions·Bottom, Toolbar.luau, NavigationDrawer/Item·Sheet, Navigation/Item, SideSheet/Standard 일부는 훑지 못했거나 연결 grep만 했다(Heartbeat/task.delay/Connect는 위 세 곳과 Ripple뿐임을 grep으로 확인).
 - 레이아웃에 기대는 주장(AbsoluteSize 0 처리, AutomaticSize 상호작용)은 mock에 레이아웃이 없어 전부 [추정].
-- 프로브 스펙 3개는 스크래치 사본(kit-s1/quad-roblox-material/test/spec.probe1~3.luau)에만 있고 레포에는 없다.
+- 프로브 스펙 3개는 스크래치 사본(kit-s1/kits/roblox-material/test/spec.probe1~3.luau)에만 있고 레포에는 없다.

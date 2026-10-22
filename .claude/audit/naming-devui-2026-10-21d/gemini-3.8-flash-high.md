@@ -8,15 +8,15 @@
 ## 검토 기준 (사용자 관점: Roblox 도구 UI 개발자)
 
 1. **선언형 위젯 vs 즉시 실행(NOW) 함수의 명확한 분리**:
-   - `Devui.Window`, `Devui.VirtualRows`, `Devui.Button` 등은 인스턴스/슬롯을 반환하여 트리에 마운트하는 선언형 위젯입니다 ([`quad-roblox-devui/src/init.luau:49`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/init.luau#L49)). [실측]
-   - 반면 `Devui.OpenDialog`, `Devui.OpenConfirm`, `Devui.OpenMenu`는 호출 즉시 화면에 띄우고 핸들(`{ IsOpen, Close }`)을 반환하는 명령형 함수입니다 ([`quad-roblox-devui/src/init.luau:240-244`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/init.luau#L240-L244), [`quad-roblox-devui/src/Dialog.luau:6-14`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/Dialog.luau#L6-L14)). [실측]
+   - `Devui.Window`, `Devui.VirtualRows`, `Devui.Button` 등은 인스턴스/슬롯을 반환하여 트리에 마운트하는 선언형 위젯입니다 ([`kits/roblox-devui/src/init.luau:49`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/init.luau#L49)). [실측]
+   - 반면 `Devui.OpenDialog`, `Devui.OpenConfirm`, `Devui.OpenMenu`는 호출 즉시 화면에 띄우고 핸들(`{ IsOpen, Close }`)을 반환하는 명령형 함수입니다 ([`kits/roblox-devui/src/init.luau:240-244`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/init.luau#L240-L244), [`kits/roblox-devui/src/Dialog.luau:6-14`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/Dialog.luau#L6-L14)). [실측]
    - 즉시 다이얼로그를 여는 함수는 `Open*` 접두사를 엄격히 준수해야 선언형 위젯과의 오인을 방지할 수 있습니다. [추정]
 2. **순수 로직/도메인 모듈과 위젯의 구분**:
-   - `Devui` 루트에는 위젯 함수뿐만 아니라 순수 테이블 모듈(`Style`, `Interaction`, `Input`)이 함께 노출되어 있습니다 ([`quad-roblox-devui/src/init.luau:185-188`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/init.luau#L185-L188)). [실측]
+   - `Devui` 루트에는 위젯 함수뿐만 아니라 순수 테이블 모듈(`Style`, `Interaction`, `Input`)이 함께 노출되어 있습니다 ([`kits/roblox-devui/src/init.luau:185-188`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/init.luau#L185-L188)). [실측]
    - 새로 추가되는 순수 도메인 모듈(선택 규칙, 트리 평탄화, 색상 모델) 역시 단일 위젯처럼 보이는 이름(예: `Select`, `TreeView`)을 피하고 도메인 명사형이어야 합니다. [추정]
 3. **Roblox 런타임 제약 및 플랫폼 관례 존중**:
    - Roblox 일반 게임 스크립트에는 OS 클립보드 직접 쓰기 API가 없습니다.
-   - Roblox 색상 타입은 `Color3`이며, devui의 기존 인라인 색상 입력기도 `InputColor3`입니다 ([`quad-roblox-devui/src/init.luau:218`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/init.luau#L218)). [실측]
+   - Roblox 색상 타입은 `Color3`이며, devui의 기존 인라인 색상 입력기도 `InputColor3`입니다 ([`kits/roblox-devui/src/init.luau:218`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/init.luau#L218)). [실측]
 
 ---
 
@@ -33,7 +33,7 @@ Roblox 게임 스크립트에는 클립보드 쓰기 API가 없어, 읽기 전�
   4. `OpenTextCopy`
   5. `OpenClipboard`
 - **이유**:
-  1. **명령형 팝업/다이얼로그 계열과의 일관성 (실측)**: devui에서 즉시 열리고 `{ IsOpen, Close }` 핸들을 반환하는 함수는 `OpenDialog`([`quad-roblox-devui/src/Dialog.luau:6-9`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/Dialog.luau#L6-L9)), `OpenConfirm`([`quad-roblox-devui/src/Dialog.luau:10-13`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/Dialog.luau#L10-L13)), `OpenMenu`([`quad-roblox-devui/src/init.luau:240`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/init.luau#L240))로 모두 `Open*` 접두사를 사용합니다. `OpenCopyDialog`는 이 체계에 가장 자연스럽게 맞물립니다.
+  1. **명령형 팝업/다이얼로그 계열과의 일관성 (실측)**: devui에서 즉시 열리고 `{ IsOpen, Close }` 핸들을 반환하는 함수는 `OpenDialog`([`kits/roblox-devui/src/Dialog.luau:6-9`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/Dialog.luau#L6-L9)), `OpenConfirm`([`kits/roblox-devui/src/Dialog.luau:10-13`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/Dialog.luau#L10-L13)), `OpenMenu`([`kits/roblox-devui/src/init.luau:240`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/init.luau#L240))로 모두 `Open*` 접두사를 사용합니다. `OpenCopyDialog`는 이 체계에 가장 자연스럽게 맞물립니다.
   2. **동작과 UI 형태의 직관성 (추정)**: `OpenCopyText`는 "텍스트를 복사하는 동작(동사구)"처럼 들릴 여지가 있는 반면, `OpenCopyDialog`는 사용자가 기대하는 UI 형태(복사 전용 대화 상자 팝업)를 오해 없이 나타냅니다.
 - **오해를 유발하는 이름 (Flag)**:
   - `OpenClipboard`: **[심각]** Roblox 인게임 런타임에는 OS 클립보드 API가 존재하지 않습니다. 개발자가 이 이름을 보면 "OS 클립보드를 여는 함수인가?" 또는 "클립보드 매니저인가?"로 오해하거나, 다이얼로그 없이 백그라운드에서 클립보드를 조작하는 API로 착각할 수 있습니다. [추정]
@@ -54,7 +54,7 @@ Roblox 게임 스크립트에는 클립보드 쓰기 API가 없어, 읽기 전�
   3. `SelectRules`
   4. `Select`
 - **이유**:
-  1. **최상위 도메인/인프라 모듈 관례 (실측)**: devui의 순수 네임스페이스 모듈은 `Devui.Interaction`([`quad-roblox-devui/src/init.luau:186`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/init.luau#L186)), `Devui.Input`([`quad-roblox-devui/src/init.luau:187`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/init.luau#L187)), `Devui.Style`([`quad-roblox-devui/src/init.luau:185`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/init.luau#L185))과 같이 표준 명사형으로 노출됩니다. `Selection`은 단일/다중을 아우르는 표준적인 도메인 이름입니다.
+  1. **최상위 도메인/인프라 모듈 관례 (실측)**: devui의 순수 네임스페이스 모듈은 `Devui.Interaction`([`kits/roblox-devui/src/init.luau:186`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/init.luau#L186)), `Devui.Input`([`kits/roblox-devui/src/init.luau:187`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/init.luau#L187)), `Devui.Style`([`kits/roblox-devui/src/init.luau:185`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/init.luau#L185))과 같이 표준 명사형으로 노출됩니다. `Selection`은 단일/다중을 아우르는 표준적인 도메인 이름입니다.
   2. **Roblox 개발자 친화성 (실측 및 추정)**: Roblox 엔진에는 이미 선택 항목을 다루는 `game:GetService("Selection")`이 존재하므로, 선택 항목(keys/set)의 규칙과 헬퍼를 다루는 네임스페이스로서 `Selection`이 가장 자연스럽게 받아들여집니다.
 - **오해를 유발하는 이름 (Flag)**:
   - `Select`: HTML의 `<select>` 태그나 드롭다운 위젯으로 오인되거나, 무언가를 즉시 선택하는 명령형 동사 함수로 혼동됩니다. [추정]
@@ -100,7 +100,7 @@ Roblox 게임 스크립트에는 클립보드 쓰기 API가 없어, 읽기 전�
   4. `VisibleRows`
   5. `TreeView`
 - **이유**:
-  1. **VirtualRows와의 직관적 페어링 (실측 및 추정)**: devui의 가상화 리스트 위젯인 `Devui.VirtualRows`([`quad-roblox-devui/src/VirtualRows.luau:8-15`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/VirtualRows.luau#L8-L15))에 직접 공급할 "트리의 가상화 행 데이터"를 관리하는 모듈임이 이름에서 즉시 드러납니다.
+  1. **VirtualRows와의 직관적 페어링 (실측 및 추정)**: devui의 가상화 리스트 위젯인 `Devui.VirtualRows`([`kits/roblox-devui/src/VirtualRows.luau:8-15`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/VirtualRows.luau#L8-L15))에 직접 공급할 "트리의 가상화 행 데이터"를 관리하는 모듈임이 이름에서 즉시 드러납니다.
   2. **메서드 호출의 자연스러움 (추정)**: `TreeRows.expand(...)`, `TreeRows.collapse(...)`, `TreeRows.toggle(...)` 등 명사 네임스페이스 아래에서 하위 트리 조작 함수들이 매끄럽게 읽힙니다.
 - **오해를 유발하는 이름 (Flag)**:
   - `TreeView`: **[치명적 오해]** 모든 UI 툴킷(Qt, WPF, Web, Roblox 킷)에서 `TreeView`는 트리를 화면에 그리는 시각적 UI 위젯(Component)을 의미합니다. 순수 데이터 변환/상태 모듈에 `TreeView`라는 이름을 붙이면 개발자는 `Devui.TreeView({ ... })` 형태의 렌더링 인스턴스를 기대하게 됩니다. [추정]
@@ -163,7 +163,7 @@ Roblox 게임 스크립트에는 클립보드 쓰기 API가 없어, 읽기 전�
   4. `VirtualRowAt`
 - **이유**:
   1. **반환 타입의 명확성 (추정)**: 함수 반환값이 Row 인스턴스(`GuiObject`)가 아니라 숫자 인덱스(`number?`)임을 함수명에 `Index`를 포함함으로써 명백히 선언합니다.
-  2. **VirtualRows와의 연계성 (실측 및 추정)**: `VirtualRows`([`quad-roblox-devui/src/VirtualRows.luau:9`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/VirtualRows.luau#L9))의 `Row(index)` 및 `ScrollToRow`와 일관되게 `RowIndex` 개념을 사용합니다.
+  2. **VirtualRows와의 연계성 (실측 및 추정)**: `VirtualRows`([`kits/roblox-devui/src/VirtualRows.luau:9`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/VirtualRows.luau#L9))의 `Row(index)` 및 `ScrollToRow`와 일관되게 `RowIndex` 개념을 사용합니다.
 - **오해를 유발하는 이름 (Flag)**:
   - `RowAt` / `VirtualRowAt`: **[치명적 오해]** GUI 프레임워크(Roblox `GetGuiObjectsAtPosition`, 웹 DOM `elementFromPoint` 등)에서 `*At` 형태의 조회 함수는 해당 위치의 **객체/인스턴스(Instance)**를 반환하는 것이 보편적 규약입니다. 함수명이 `RowAt`인데 객체가 아닌 숫자 인덱스를 반환하면 사용자에게 매우 큰 혼란을 주는 API 함정이 됩니다. [추정]
 
@@ -194,7 +194,7 @@ SV 사각형, Hue 바, R/G/B 및 #Hex 필드, 미리보기로 구성되어 `Sour
   3. `ColorPanel`
   4. `ColorEditor`
 - **이유**:
-  1. **기존 devui 색상 입력 위젯과의 완벽한 대칭 (실측)**: devui의 기존 한 줄 인라인 색상 위젯은 `Devui.InputColor3`([`quad-roblox-devui/src/init.luau:218`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/init.luau#L218), [`quad-roblox-devui/src/Inputs/InputColor3.luau:3`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/Inputs/InputColor3.luau#L3))입니다. Roblox의 표준 색상 타입인 `Color3`를 다루는 위젯으로서 `ColorPicker3`는 완벽한 일관성을 가집니다.
+  1. **기존 devui 색상 입력 위젯과의 완벽한 대칭 (실측)**: devui의 기존 한 줄 인라인 색상 위젯은 `Devui.InputColor3`([`kits/roblox-devui/src/init.luau:218`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/init.luau#L218), [`kits/roblox-devui/src/Inputs/InputColor3.luau:3`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/Inputs/InputColor3.luau#L3))입니다. Roblox의 표준 색상 타입인 `Color3`를 다루는 위젯으로서 `ColorPicker3`는 완벽한 일관성을 가집니다.
   2. **Dear ImGui 원본 위젯 체계와의 일치 (추정)**: Dear ImGui의 인라인 편집기 `ColorEdit3` ↔ 확장 패널 `ColorPicker3`의 관계가 devui의 `InputColor3` ↔ `ColorPicker3`로 정확히 대응됩니다.
 - **오해를 유발하는 이름 (Flag)**:
   - `ColorEditor`: Dear ImGui에서 `ColorEdit`은 인라인 필드(devui의 `InputColor3`)를 가리키므로, 이미 존재하는 `InputColor3`와 역할이 모호해집니다. [추정]
@@ -207,7 +207,7 @@ SV 사각형, Hue 바, R/G/B 및 #Hex 필드, 미리보기로 구성되어 `Sour
   2. `OpenColorDialog`
   3. `PickColor`
 - **이유**:
-  1. **명령형 다이얼로그 체계 준수 (실측)**: `Devui.OpenDialog`([`quad-roblox-devui/src/init.luau:243`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/init.luau#L243)), `Devui.OpenConfirm`([`quad-roblox-devui/src/init.luau:244`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/init.luau#L244)), `Devui.OpenMenu`([`quad-roblox-devui/src/init.luau:240`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/init.luau#L240))와 동일하게 `Open*` 접두사를 사용하여 즉시 다이얼로그를 띄우고 핸들을 반환함을 명시합니다.
+  1. **명령형 다이얼로그 체계 준수 (실측)**: `Devui.OpenDialog`([`kits/roblox-devui/src/init.luau:243`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/init.luau#L243)), `Devui.OpenConfirm`([`kits/roblox-devui/src/init.luau:244`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/init.luau#L244)), `Devui.OpenMenu`([`kits/roblox-devui/src/init.luau:240`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/init.luau#L240))와 동일하게 `Open*` 접두사를 사용하여 즉시 다이얼로그를 띄우고 핸들을 반환함을 명시합니다.
   2. **위젯-오프너 페어링 (추정)**: `Menu` 위젯을 띄우는 함수가 `OpenMenu`이듯, `ColorPicker`(또는 `ColorPicker3`) 패널을 다이얼로그로 띄우는 함수로서 `OpenColorPicker`가 직관적으로 짝을 이룹니다.
 - **오해를 유발하는 이름 (Flag)**:
   - `PickColor`: **[치명적 오해]** `Open*` 규칙을 깨뜨릴 뿐만 아니라, 화면 스포이트 도구를 실행하거나 색상이 선택될 때까지 코루틴을 양보(yield)하고 `Color3` 값을 직접 반환하는 동기적 유틸리티 함수로 오인하기 쉽습니다. [추정]
@@ -220,7 +220,7 @@ SV 사각형, Hue 바, R/G/B 및 #Hex 필드, 미리보기로 구성되어 `Sour
   2. `NoColorPicker`
   3. `NoPopup`
 - **이유**:
-  1. **기존 플래그 명명 규칙 일치 (실측)**: devui의 `Window` 플래그는 `NoClose`, `NoResize`, `NoTitleBar`, `NoMove`, `NoCollapse` 등 간결한 `No<기능>` 형태를 사용합니다 ([`quad-roblox-devui/src/Window/init.luau:19`](file:///code/Projects/quad-agy/naming-1021d/quad-roblox-devui/src/Window/init.luau#L19)).
+  1. **기존 플래그 명명 규칙 일치 (실측)**: devui의 `Window` 플래그는 `NoClose`, `NoResize`, `NoTitleBar`, `NoMove`, `NoCollapse` 등 간결한 `No<기능>` 형태를 사용합니다 ([`kits/roblox-devui/src/Window/init.luau:19`](file:///code/Projects/quad-agy/naming-1021d/kits/roblox-devui/src/Window/init.luau#L19)).
   2. **ImGui 관례 부합 및 간결성 (추정)**: Dear ImGui의 `ImGuiColorEditFlags_NoPicker`와 일치하며, 이미 `InputColor3`의 prop이므로 불필요하게 `Color`를 중복한 `NoColorPicker`보다 간결합니다.
 - **오해를 유발하는 이름 (Flag)**:
   - `NoPopup`: 일반적인 UI에서 팝업(Popup)은 우클릭 컨텍스트 메뉴나 드롭다운을 뜻하므로, 색상 피커 다이얼로그 차단이라는 특수한 목적을 명확히 설명하지 못합니다. [추정]

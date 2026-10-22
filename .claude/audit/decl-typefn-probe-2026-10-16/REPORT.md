@@ -721,8 +721,8 @@ raw 덤프는 레포 밖 스크래치패드에 있습니다. 다시 받는 방�
 - 주석·문서 문자열은 손대지 않았습니다. `D.` 48곳, 옛 타입 이름 36곳, `q.OnChange(` 8곳은 별도 문서 패스가 필요합니다.
 
 ### 7. 기계로 못 바꾼 자리
-- `quad-roblox-material/src/BottomSheet/Sheet.luau:235`: `local hostHook = q.OnChange("AbsoluteSize", …)`을 `HostHook`으로 내보내고 놓는 곳은 다른 모듈입니다. 요소 클래스를 기계로 정할 수 없습니다. 추상 클래스 `OnChange "GuiObject" "AbsoluteSize"`로 두는 방법은 재지 않았습니다.
-- `quad-roblox-material/test/spec.textfield.luau:391` (393행에서 사용): `(require(...) :: any).Declaration`으로 묶은 D. 스크립트가 감지하지 못하고 any라서 타입 검사도 침묵합니다.
+- `kits/roblox-material/src/BottomSheet/Sheet.luau:235`: `local hostHook = q.OnChange("AbsoluteSize", …)`을 `HostHook`으로 내보내고 놓는 곳은 다른 모듈입니다. 요소 클래스를 기계로 정할 수 없습니다. 추상 클래스 `OnChange "GuiObject" "AbsoluteSize"`로 두는 방법은 재지 않았습니다.
+- `kits/roblox-material/test/spec.textfield.luau:391` (393행에서 사용): `(require(...) :: any).Declaration`으로 묶은 D. 스크립트가 감지하지 못하고 any라서 타입 검사도 침묵합니다.
 
 ### 8. 3.4.0 실제 변환 스크립트(`scripts/`)로 옮길 때 고칠 점
 1. 설정 모듈은 파일 이름이 아니라 `UseProvider`가 있는지로 찾을 것. stories/Quad.luau가 있었습니다.

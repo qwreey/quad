@@ -32,7 +32,7 @@ round14 탐사에서 정상 경로 결함이 0이었고 열린 결정은 UB·문
 
 ## 2. 구조
 
-- 두 폴더 모두 레포 루트(`quad-roblox-devui/`, `quad-roblox-material/`) — 나중에 다른 레포로 나갈 수 있다.
+- 두 폴더 모두 레포 루트(`kits/roblox-devui/`, `kits/roblox-material/`) — 나중에 다른 레포로 나갈 수 있다.
   게시 파이프라인(`scripts/publish.py`·`check-version.py`)과 pesde 워크스페이스에는 넣지 않는다.
 - 각 킷의 `src/Quad.luau`가 "설정 모듈"이다 — 시작하기 01의 권장 구조 그대로 싱글턴에 `UseProvider`를 걸고
   타입을 재수출한다. quad가 어디 있는지 아는 곳은 이 파일의 require 세 줄뿐이다(레포 안에서는 quad-roblox
@@ -86,7 +86,7 @@ round14 탐사에서 정상 경로 결함이 0이었고 열린 결정은 UB·문
 
 ## 5. 2026-10-08 이후 순서 (사용자 지시)
 
-Studio QA 1~9차(`feedback/consumer-kits-studio-qa-2026-10-07.md`)를 거친 뒤 사용자가 정한 다음 순서. 원칙: **의견을 보태지 말고 구글 M3 정본 그대로**(사용자 *"오피네이션 빼고 구글의 favor 를 그대로"*), 근거는 구글 구현 원문(Compose material3·material-components-android·material-web). 킷 작업은 서브에이전트(opus 하나씩, 순서대로 — 갤러리·README·`src/init.luau`가 겹쳐 병렬 금지), 메인이 게이트(`quad-roblox-material/test/run.sh` exit 0 && doc-check ERROR 0)·커밋.
+Studio QA 1~9차(`feedback/consumer-kits-studio-qa-2026-10-07.md`)를 거친 뒤 사용자가 정한 다음 순서. 원칙: **의견을 보태지 말고 구글 M3 정본 그대로**(사용자 *"오피네이션 빼고 구글의 favor 를 그대로"*), 근거는 구글 구현 원문(Compose material3·material-components-android·material-web). 킷 작업은 서브에이전트(opus 하나씩, 순서대로 — 갤러리·README·`src/init.luau`가 겹쳐 병렬 금지), 메인이 게이트(`kits/roblox-material/test/run.sh` exit 0 && doc-check ERROR 0)·커밋.
 
 1. **(진행 중)** 10차 — 슬라이더 변형(`Centered` 정중앙 고정·`Orientation` 세로 기본 아래 = 최소·`Size` XS~XL·inset icon; 경고 구간은 정본에 없어 안 넣음) + 버튼 아이콘 prop + Split button + DatePicker ▼▲ 이미지화.
 2. **갤러리를 `src/` 밖으로**(사용자 2026-10-08, 두 킷 다 — devui `src/Demo`도 같은 구조) — 사용자: *"보통 사용 경로에서 안 쓰는 데드코드임. 그게 src 에 있고 배포된다는건 약간 문제"*. `play/`를 킷 최상위 `gallery/`로 바꿔 갤러리 모듈과 실행 진입점을 같이 두고, 갤러리는 파일별 상대 require 대신 **루트 내보내기 표**(`src/init.luau`)를 소비자처럼 쓴다 — 사용자: 루트에서 다 로드돼 봐야 modifier 객체·클로저·proto 정도라 하나로 내놓고 골라 쓰는 쪽이 DX가 낫다. (킷 루트 표는 이미 있고, 지금 갤러리만 순환을 피하려 폴더 경로로 require한다 — `src/` 밖으로 나가면 그 순환 걱정이 없어진다.) spec·stories·`test/run.sh`·`consumer-kits.project.json` 매핑을 같이 옮긴다. 10차가 끝난 뒤, Time picker 전에(새 데모가 새 자리에 들어가게). **[2026-10-08 반영]** 두 킷 다 `gallery/`(devui `Demo`도 같은 이름) — 갤러리 모듈 + 자기 설정 모듈 `gallery/Quad.luau` + 진입 `gallery/*.client.luau`. 갤러리는 루트 표만 쓰고(`require("../src")`, 루트에 없는 것을 경로로 당긴 자리 0), `consumer-kits.project.json`이 `gallery`를 ReplicatedStorage의 `src` 옆에 놓고 진입 파일 하나만 StarterPlayerScripts에 매핑한다(`globIgnorePaths`로 ReplicatedStorage 사본에서는 진입 파일을 뺀다). `test/run.sh`가 `gallery/`를 strict로 보고, 진입은 rojo 소스맵 패스로 본다.

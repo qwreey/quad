@@ -147,4 +147,4 @@
   - `quad-base/src/init.luau:225-251`: `UseProvider`의 fn identity 락 및 `mergeExtension` 호출 확인.
   - `quad-base/src/init.luau:155-166`: `RunInit`의 1회 실행(no return) 계약 확인.
   - `quad-roblox/src/init.luau:73-98`: `QuadRoblox`가 `RobloxFactory(q)` 확장 테이블을 반환하는 구조 확인.
-  - `quad-roblox-devui/src/Quad.luau:17`: 기존 킷이 `Quad:UseProvider(...)`를 직접 호출하여 결합되어 있던 구조 확인.
+  - `kits/roblox-devui/src/Quad.luau:17`: 기존 킷이 `Quad:UseProvider(...)`를 직접 호출하여 결합되어 있던 구조 확인.

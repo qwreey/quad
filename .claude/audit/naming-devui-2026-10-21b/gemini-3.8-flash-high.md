@@ -24,7 +24,7 @@
 
 ### 우선순위 및 이유
 1. **1위: `AttachTo`**
-   - **[실측] 기존 `Anchor` 옵션과의 충돌 완전 해소:** 현재 `Overlay.luau:80`에 정의된 `PopupOptions`에는 `Anchor: Vector2?`가 이미 존재하며, 이는 `Content`의 내부 기준점(Roblox `AnchorPoint`, 기본값 `(0, 0)`) 역할을 합니다 (`quad-roblox-devui/src/Overlay.luau:21, 60, 80`).
+   - **[실측] 기존 `Anchor` 옵션과의 충돌 완전 해소:** 현재 `Overlay.luau:80`에 정의된 `PopupOptions`에는 `Anchor: Vector2?`가 이미 존재하며, 이는 `Content`의 내부 기준점(Roblox `AnchorPoint`, 기본값 `(0, 0)`) 역할을 합니다 (`kits/roblox-devui/src/Overlay.luau:21, 60, 80`).
    - **[추정] 의도 전달력:** `AttachTo = rect`는 "이 팝업을 해당 사각형에 부착한다"는 행위 대상을 명확히 지칭합니다. 내부 피벗을 뜻하는 `Anchor`와 어근이 겹치지 않아 개발자가 자동완성이나 코드 작성 시 두 옵션을 혼동할 위험이 0입니다.
 2. **2위: `AnchorRect`**
    - **[실측] 타입 명시성:** Roblox의 내장 타입인 `Rect`(`Rect.new(min, max)`)를 속성명에 직접 드러냅니다.
@@ -48,17 +48,17 @@
 
 ### 우선순위 및 이유
 1. **1위: `PopupPanel`**
-   - **[실측] 기존 토큰 체계와의 완벽한 정합:** 현재 메뉴 및 콤보 팝업 프레임은 `style.Color.PopupBg`, `style.Metrics.PopupRounding`, `PopupParts.stroke(style)`(`PopupBorderSize`)를 사용하여 그려집니다 (`quad-roblox-devui/src/Menu.luau:147-165`, `src/Combo.luau:180-195`). 또한 `Menu.luau:150`의 내부 프레임 인스턴스 이름도 이미 `Name = "MenuPanel"`입니다.
+   - **[실측] 기존 토큰 체계와의 완벽한 정합:** 현재 메뉴 및 콤보 팝업 프레임은 `style.Color.PopupBg`, `style.Metrics.PopupRounding`, `PopupParts.stroke(style)`(`PopupBorderSize`)를 사용하여 그려집니다 (`kits/roblox-devui/src/Menu.luau:147-165`, `src/Combo.luau:180-195`). 또한 `Menu.luau:150`의 내부 프레임 인스턴스 이름도 이미 `Name = "MenuPanel"`입니다.
    - **[추정] 역할 구분:** `Popup`이라는 시각 테마와, 수직 배치 및 여백을 갖춘 `Panel`(컨테이너 프레임)의 의미가 명확히 결합되어 있습니다.
 2. **2위: `PopupFrame`**
    - **[실측]** 반환 인스턴스가 Roblox `Frame`임을 기술합니다.
-   - **[추정] 한계:** devui의 다른 위젯(`Window`, `MenuBar`, `Tooltip` 등)은 Roblox 클래스명(`Frame`)을 접미어로 붙이지 않고 UI 컴포넌트 역할로 명명합니다 (`quad-roblox-devui/src/init.luau:197-232`).
+   - **[추정] 한계:** devui의 다른 위젯(`Window`, `MenuBar`, `Tooltip` 등)은 Roblox 클래스명(`Frame`)을 접미어로 붙이지 않고 UI 컴포넌트 역할로 명명합니다 (`kits/roblox-devui/src/init.luau:197-232`).
 3. **3위: `PopupBody`**
    - **[추정]** 보통 `Body`는 Header, Footer와 짝을 이루는 복합 컴포넌트의 내부 영역을 지칭하므로, 단독 팝업 패널을 가리키기에는 부자연스럽습니다.
 
 ### 오도 플래그 (Misleading)
 - 🚩 **`Popup` (치명적 오도):**
-  - **[실측]** `quad-roblox-devui/src/init.luau:117` 및 `src/Overlay.luau:85`에 이미 `export type Popup = Overlay.Popup` (필드: `IsOpen`, `Close`, `Holder`)이 공개 타입으로 노출되어 있습니다.
+  - **[실측]** `kits/roblox-devui/src/init.luau:117` 및 `src/Overlay.luau:85`에 이미 `export type Popup = Overlay.Popup` (필드: `IsOpen`, `Close`, `Holder`)이 공개 타입으로 노출되어 있습니다.
   - **[추정]** 만약 위젯 이름이 `Devui.Popup`이 되면, 사용자가 `overlay:Open({ Content = Devui.Popup({ Children = ... }) })`를 작성할 때 "함수 `Devui.Popup`이 반환하는 것은 팝업 핸들이 아니라 내부 Frame 인스턴스"라는 극심한 개념적/타입적 혼란이 발생합니다.
 - 🚩 **`Panel` (오도):**
   - **[추정]** 팝업 전용 스타일(`PopupBg`, 테두리, 라운딩)이 적용되는 위젯인데 단독 `Panel`로 명명하면 일반 도킹/도구 패널로 오인하기 쉽습니다.
@@ -113,7 +113,7 @@
 
 #### 오도 플래그 (Misleading)
 - 🚩 **`ComboButton` (치명적 오도):**
-  - **[실측]** `quad-roblox-devui/src/Combo.luau`에 이미 단일 값 선택기인 `Devui.Combo`가 존재합니다.
+  - **[실측]** `kits/roblox-devui/src/Combo.luau`에 이미 단일 값 선택기인 `Devui.Combo`가 존재합니다.
   - **[추정]** `ComboButton`으로 명명하면 사용자는 이것이 `Combo` 제품군의 변형(값을 선택하고 상태를 바인딩하는 드롭다운)이라고 착각하게 됩니다.
 - 🚩 **`SplitButton` (명칭 배반/오도):**
   - **[추정]** 사용자가 `OnClick` 없이 필터 단추 용도로 쓸 때 단추는 전혀 '분할(Split)'되지 않고 단일 단추로 작동합니다. 분할되지 않는 단추를 `SplitButton`이라 부르는 것은 개발자에게 "왜 분할이 안 되지?", "`OnClick`이 필수인가?"라는 의문을 유발합니다.
