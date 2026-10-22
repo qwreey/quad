@@ -51,7 +51,7 @@ sandbox 가 마비되거나(이 sandbox만) 하는 경우가 있었어. 거기�
 1. **[2026-10-22 끝 — `audit/perf-studio-2026-10-22/REPORT.md`]** 4.0을 막는 공개 표면 병목은 안 보임(오버헤드는 엔진의 3~6배 상수배·N에 선형, 변화 없을 때 프레임 비용 0, 해체 뒤 잔존 없음); 인스턴스당 Lua 힙 약 5 KB와 묶인 쓰기 약 5 µs는 4.x 비파괴 최적화 후보. **성능 Studio 회차** — `research/perf-measurement-plan.md`의 P1(대량 마운트)·P4(프로퍼티 폭주)·P5(Tween 다수)·P6(GC 잔존 실물),
    데스크톱 Studio Play 기준(모바일은 기기 없음 — 범위 밖). 그 계획서 §4의 열린 문항(비교 대상·임계값 등)은 첫 회차를 "절대치만"으로
    돌리고 결과를 본 뒤 묻는다. 공개 표면을 건드려야 하는 병목이 나오면 4.0 전에 고친다(그때 사용자 문항).
-2. **Tween 콜백 파보기** — `research/tween-callback-structure.md` 머리의 다시 팔 출발점(None 전환 바깥 프레임, `Completed` 정의 한 문장,
+2. **[2026-10-22 끝 — `research/tween-callback-structure.md` §11, 실측 `audit/tween-premises-2026-10-22/`]** 코드 변경 없음(주석 하나); 열린 것은 `Completed` 정의 한 문장(사용자 문항 — 메인 안은 그 절). **Tween 콜백 파보기** — `research/tween-callback-structure.md` 머리의 다시 팔 출발점(None 전환 바깥 프레임, `Completed` 정의 한 문장,
    엔진 `Play` 예외 구멍, 실기기 전제, "각 단계가 던지면 무엇이 남나" 표). 실기기 전제는 Studio로 실측할 수 있다. 결론이 모양을 바꾸면
    3.x 안이라 BREAKING으로 넣어도 되고, 안 나면 unstable로 둔다.
 3. **에러 번호 대응 맞추기** — 같은 실수를 경로마다 다른 번호로 알리는 자리 전수(첫 사례: round15 원장 `AddPlugin`의 Quad0211과

@@ -349,6 +349,9 @@ local function install(quad: any)
 			-- before the old one is touched — `TweenService:Create` may raise on engine-typed options
 			-- (header), and cancelling first left a slot naming a dead tween whose stale target a later
 			-- `Finish` snapped to. The slot is written before `Play`.
+			-- `Play` itself does not raise (Studio 2026-10-22: a destroyed Instance, a second `Play`, a parent-less
+			-- Instance, a destroyed Tween object — all fine; only `Create` raises), so the engine-tween path below has
+			-- no throw between its settle and its slot write. Ref: H-874
 			local engineTween = if tweenIn and not zeroTime then getTweenService():Create(inst, buildInfo(v), { [k] = v.Value }) else nil
 			-- round13 묶음 1: the previous value's settle, fired after our write (with its own target as `value`).
 			-- code-review (2026-09-28): on the plain and zero-time paths the INSTANCE WRITE goes first, so an engine
