@@ -80,7 +80,7 @@ Diátaxis(tutorial / how-to / reference / explanation) 4분면을 따르고, **O
 - [`08-migrating-from-v1.md`](./how-to/08-migrating-from-v1.md) — quad v1(`Init(id)`/`Class "Frame"`/`Store.GetStore`)에서의 이관: 툴체인 플래그, 개념 대응표, 제거된 기능과 경로, strict 블로커 표.
 - [`09-overlays-modal-toast.md`](./how-to/09-overlays-modal-toast.md) — **[2026-09-25 신설]** 떠 있는 것 열고 닫기: `Visible` 유지 vs 조건부 자식(`State<Instance?>`)으로 모달을 열고 닫기, `q.Context`로 깊은 트리거에서 뿌리의 오버레이를 열기, `Slot:List`로 토스트 큐, `q.Fallback`으로 던진 에러를 에러 모달에 담기. **[2026-10-20 추가]** 화면을 다시 지어도 죽지 않는 기본 레이어(지연 생성·살아 있는지 동기 판정·다시 붙이기), 바깥 클릭으로 닫기(전체 화면 잡이 대 좌표 판정, 표면 클릭 싱크), Escape 스택(연결 하나·맨 위만·`Effect` cleanup으로 수명 묶기).
 - [`10-debugging-and-troubleshooting.md`](./how-to/10-debugging-and-troubleshooting.md) — **부록**(순서 없음): 에러 메시지 모양(`주어: 이유`, 받은 값을 말할 땐 `(got X)`)과 표면 blame의 한계, 현업 함정 일곱(문구는 소스 verbatim).
-- [`11-library-on-quad.md`](./how-to/11-library-on-quad.md) — **[2026-10-20 신설]** quad 위에 라이브러리(킷) 얹기: require 세 줄을 라이브러리의 설정 모듈 하나에(`UseProvider` 멱등이라 같은 사본이면 소비자와 같은 `q`), 사본이 둘일 때의 증상과 `q.moduleIdentity` 비교, 타입 다시 내보내기(quad 타입의 문은 하나로), `q.errorNamespace`로 공개 함수 표면 태깅, 하지 말 것(require 시점 Instance·`q.debug`·`NewModule`).
+- [`11-library-on-quad.md`](./how-to/11-library-on-quad.md) — **[2026-10-20 신설, 2026-10-22 개정]** quad 위에 라이브러리(킷) 얹기: 라이브러리는 게임의 `q`를 받는 팩토리(`require(<킷>/src)(q)`), 모듈마다 `q:GetOrCreate`로 q당 한 벌(반환 주석 `typeof(build(nil :: any))` 필수), 진입점의 `q:AssertProvider`와 문자열 열쇠, 타입 모듈과 타입 내보내기(quad 타입의 문은 하나로), `q.errorNamespace`로 공개 함수 표면 태깅, 하지 말 것.
 
 ### API Reference — 손으로 관리하는 심볼 레퍼런스(35편 + 색인 — core 11·sugar 6·roblox 6·extend 2·errors 10)
 **[2026-09-09 사용자 결정]** 관례 조사(Roblox 엔진 레퍼런스·Fusion·Vide·Lune·Squash) 뒤 확정: **타입당 1페이지**, 메소드는 `##` 절(앵커), 페이지 템플릿은

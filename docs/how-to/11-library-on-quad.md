@@ -1,117 +1,160 @@
 ---
 title: "11. quad 위에 라이브러리 얹기"
-description: "UI 킷처럼 quad에 기대는 라이브러리가 설정 모듈 하나로 quad를 받고, 소비자 앱과 같은 quad 인스턴스를 쓰는지 확인하고, 타입을 다시 내보내고, 에러가 소비자의 줄을 짚게 하는 법을 다룹니다"
+description: "UI 킷처럼 quad에 기대는 라이브러리를 '게임의 q를 받는 팩토리'로 짜는 법 - q:GetOrCreate로 모듈마다 q당 한 벌만 만들고, q:AssertProvider로 백엔드를 확인하고, 타입을 내보내고, 에러가 소비자의 줄을 짚게 합니다"
 ---
 # [실전 레시피] 11. quad 위에 라이브러리 얹기
 
 > **대상 독자**: 컴포넌트 묶음(UI 킷)이나 위젯 라이브러리를 만들어 다른 프로젝트가 가져다 쓰게 하려는 개발자
-> **다루는 개념**: 라이브러리의 설정 모듈, `UseProvider`의 멱등성, 설치 사본이 둘일 때 생기는 일과 `q.moduleIdentity`로 확인하기, 타입 다시 내보내기, `q.errorNamespace`로 공개 함수 태깅
+> **다루는 개념**: 게임의 `q`를 받는 팩토리로서의 라이브러리, `q:GetOrCreate`로 모듈마다 q당 한 벌 캐시하기, `q:AssertProvider`, 타입 모듈과 `typeof(build(nil :: any))` 반환 주석, 타입 내보내기, `q.errorNamespace`로 공개 함수 태깅
 
-[시작하기 01](../getting-started/01-setup.md)은 **게임**이 quad를 조립하는 설정 모듈을 다룹니다. 이 문서는 그 게임이 가져다 쓰는 **라이브러리** 쪽입니다. 본보기는 이 저장소의 소비자 킷 둘(`quad-roblox-devui`, `quad-roblox-material`)이 실제로 택한 모양입니다.
-
----
-
-## 1. 해결하려는 문제
-
-라이브러리도 quad를 require해야 합니다. 그런데 게임과 달리 세 가지를 모릅니다.
-
-1. **소비자의 `q`와 같은 것을 쓰고 있는가** — 소비자는 자기 `Source`를 라이브러리 컴포넌트에 넘기고, 라이브러리가 돌려준 Frame을 자기 `Slot`에 넣습니다. 둘이 다른 quad 인스턴스면 이 값들이 섞이지 않습니다.
-2. **quad가 어디 설치될지** — 라이브러리를 짤 때는 소비자의 패키지 경로를 알 수 없습니다.
-3. **잘못 설치됐을 때 소비자가 무엇을 보게 되는가** — 사본이 둘이면 원인과 무관한 에러가 나기 쉽습니다.
+[시작하기 01](../getting-started/01-setup.md)은 **게임**이 quad를 조립하는 설정 모듈을 다룹니다. 이 문서는 그 게임이 가져다 쓰는 **라이브러리** 쪽입니다. 본보기는 이 저장소의 소비자 킷 둘(`kits/roblox-devui`, `kits/roblox-material`)이 실제로 택한 모양이며, quad 3.5.0의 [`q:GetOrCreate`](../reference/core/01-quad-module.md#qgetorcreatekey-build)·[`q:AssertProvider`](../reference/core/01-quad-module.md#qassertprovidername-versionpattern)·[`q.Backend.provider`](../reference/extend/01-backend-provider-contract.md#qbackendprovider) 위에 서 있습니다.
 
 ---
 
-## 2. 라이브러리의 설정 모듈 — require 세 줄을 한 파일에
+## 1. 해결하려는 문제와 큰 그림
 
-라이브러리 안에도 게임과 **같은 모양의 설정 모듈**을 하나 둡니다. quad가 어디 있는지 아는 파일은 이것 하나뿐이고, 라이브러리의 나머지 파일은 전부 이 모듈을 상대 경로로 봅니다.
+라이브러리도 quad를 써야 하는데, 게임과 달리 세 가지를 모릅니다. 소비자의 `q`와 같은 것을 쓰고 있는지(소비자는 자기 `Source`를 라이브러리 컴포넌트에 넘기고, 라이브러리가 돌려준 Frame을 자기 `Slot`에 넣습니다), quad가 어디 설치될지, 잘못 설치됐을 때 소비자가 무엇을 보게 되는지입니다.
+
+이 문서의 답은 하나입니다. **라이브러리는 quad를 찾지도 설치하지도 않고, 게임이 가진 `q`를 받아서 쓰는 팩토리입니다.**
+
+```luau
+-- 게임 쪽: 설정 모듈이 q를 만들고, 그 q를 라이브러리에 넘긴다
+local q = require("@game/ReplicatedStorage/Client/UI/Quad")      -- UseProvider까지 끝난 q
+local Devui = require("@game/ReplicatedStorage/kits/roblox-devui/src")(q)
+```
+
+이렇게 하면 세 가지가 구조로 풀립니다.
+
+- **같은 `q`를 쓰는가** - 라이브러리가 쓰는 `q`는 게임이 넘긴 바로 그 값이라 다른 값일 수가 없습니다. 라이브러리가 quad를 직접 require하지 않으니 설치 사본이 둘로 갈라질 일도 없습니다.
+- **quad가 어디 있는가** - 라이브러리의 `src/`는 `quad_base`를 require하지 않습니다. 경로를 아는 쪽은 게임의 설정 모듈뿐입니다.
+- **라이브러리가 quad를 바꾸지 않는다** - 라이브러리는 quad의 소비자입니다. 자기 기능을 `q`에 심어 넣으면 소비자의 `q`가 라이브러리에 따라 달라집니다. 그래서 라이브러리의 결과(`Devui`)는 `q`와 **따로** 돌려줍니다. 타입 쪽 이유도 있습니다 - `q`의 타입에 라이브러리 타입을 `&`로 겹치면 타입 검사 비용이 커지고 내보내기 하나가 거대해집니다.
+
+옛 방식(라이브러리가 자기 설정 모듈에서 `quad_base`를 require하고 `UseProvider`를 걸어, 그 멱등성에 기대어 게임과 같은 인스턴스를 쓰기를 바라는 모양)은 쓰지 않습니다. 사본이 둘이면 조용히 갈라지고, 갈라졌는지 확인하는 코드를 따로 달아야 했기 때문입니다.
+
+---
+
+## 2. 라이브러리의 모든 모듈은 q당 한 번 만드는 팩토리
+
+quad를 쓰는 라이브러리 모듈은 전부 같은 모양입니다. 모듈의 본문을 `build(q)` 함수에 담고, 모듈이 돌려주는 것은 "q를 받아 `build`의 결과를 캐시해 돌려주는 함수"입니다. `Button`이 `Style`을 쓰는 것처럼 형제 모듈도 `StyleM(q)`로 부르는데, 같은 `q`에서는 몇 번을 불러도 같은 결과입니다([`q:GetOrCreate`](../reference/core/01-quad-module.md#qgetorcreatekey-build) - 열쇠로 함수 자신을 넘기면 모듈마다 열쇠가 따로입니다).
 
 ```luau
 --!strict
--- 라이브러리의 설정 모듈: MyKit/src/Quad — quad가 어디 있는지 아는 유일한 파일
--- 소비자는 자기 프로젝트에 설치된 패키지 경로로 이 세 줄만 바꾼다
-const Quad = require("@game/ReplicatedStorage/roblox_packages/quad_base")
-const RobloxModule = require("@game/ReplicatedStorage/roblox_packages/quad_roblox")
-const QuadTypes = require("@game/ReplicatedStorage/roblox_packages/quad_types")
+-- MyKit/src/Button.luau
+local Quad = require("./Quad")          -- 킷의 타입 모듈(§3) - 값은 없고 타입만 있다
+local StyleM = require("./Style")       -- 형제 모듈은 팩토리로 받는다. StyleM.Style 같은 타입도 여기서 나온다
 
--- 라이브러리가 쓰는 quad 타입을 여기서 다시 내보낸다(§4)
+type Style = StyleM.Style
+export type ButtonProps = {
+    read Text: (string | Quad.State<string>)?,
+    read OnClick: (() -> ())?,
+    read Style: Style?,
+}
+
+-- stylua: ignore start
+local function build(q: Quad.Q)
+-- stylua: ignore end
+local Style = StyleM(q)
+local TextButton = q.Elem "TextButton"
+
+local function Button(props: ButtonProps): TextButton
+    local style = props.Style or Style.default
+    return TextButton {
+        Text = props.Text,
+        BackgroundColor3 = style.Color.Button,
+        -- ...
+    }
+end
+
+return { Button = Button }
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+    return q:GetOrCreate(build, build)
+end
+-- stylua: ignore end
+```
+
+위쪽(require와 `export type`)은 `q` 없이 모듈 수준에서 돌고, `build` 안은 `q`가 있어야 하는 모든 것입니다. 이 모양에서 낯선 부분이 둘 있습니다.
+
+**`stylua: ignore`로 본문을 들여쓰지 않는 이유.** `local function build(q)`로 감싸면 포매터가 본문 전체를 한 칸 들여쓰려 합니다. 수천 줄짜리 킷에서는 이 한 칸이 파일 전체의 diff이자 읽기 부담입니다. 본문은 범위(scope)로는 모듈에서 `q`로 바뀌었지만 여전히 **파일의 최상위 범위**이므로, 머리와 꼬리를 `-- stylua: ignore start` / `end`로 감싸 본문을 모듈 들여쓰기 그대로 둡니다. 읽을 때는 "이 파일은 `q`가 있는 상태의 최상위"로 읽으면 됩니다.
+
+**반환 타입 주석 `typeof(build(nil :: any))`는 빼면 안 됩니다.** [2026-10-22 실측] `Quad & RobloxExtension`처럼 교집합 타입인 `q`에서 `q:GetOrCreate(...)`를 메소드로 부르면 결과가 `any`로 나옵니다. 주석이 없으면 형제 모듈이 받는 값의 타입이 에러 하나 없이 조용히 사라지고, 에디터는 자동완성도 타입 검사도 못 합니다. 주석은 `build`가 돌려주는 타입을 그대로 쓰라는 뜻입니다. 파라미터 `q`는 자기 반환 타입 주석 안에서 아직 범위에 없으므로 `build(nil :: any)`로 씁니다 - `typeof`는 식을 실행하지 않고 타입만 읽습니다.
+
+**그 밖의 모양.**
+
+- **값에서 나오는 타입**은 형 변환한 `q`로 식을 적어 `typeof`로 뽑습니다. devui의 `Types.luau`는 `export type GuiHook = typeof(((nil :: any) :: Quad.Q).PostRef(nil :: GuiObject?))`이고, 형제 팩토리를 `nil :: any`에 불러 뽑기도 합니다(material `Interaction.luau`의 `typeof(UtilM(nil :: any).preHook(function() end))`).
+- **quad를 쓰지 않는 모듈**(순수 함수, 상수 — devui `Input.luau`)과 **타입만 있는 모듈**(devui `Types.luau`)은 팩토리로 만들지 않고 보통 모듈로 둡니다. 캐시할 `q`가 없습니다.
+- **순환을 끊으려고 형제를 늦게 받을 때**는 함수 안에서 `require("../ColorPicker")(q)`로 부릅니다(devui `Inputs/InputColor3.luau` - 색 선택기의 한 줄이 `InputColor3`입니다). 빌드 중에 자기 열쇠를 다시 찾으면 `Quad0284`로 던지므로, 서로를 빌드 시점에 부르는 순환은 늦은 호출로 풀어야 합니다.
+- **캐시가 `q` 안에 있는 이유.** 라이브러리가 약한 키 표(`weak table`)에 `q → 결과`를 두면 되지 않느냐는 생각이 들 수 있습니다. 실측하니 결과(모듈 표)의 클로저가 `q`를 쥐고 있어서, 약한 키 표의 값이 키를 붙잡는 꼴이 되어 `q`가 영영 수거되지 않았습니다(Luau에는 에페머론이 없습니다). `q:GetOrCreate`의 캐시는 `q` 안에 있어서 `q`를 놓으면 캐시도 같이 수거됩니다.
+
+### 라이브러리의 진입점
+
+진입점(루트 모듈)은 백엔드를 확인하고, 문자열 열쇠로 한 벌을 만듭니다.
+
+```luau
+-- MyKit/src/init.luau 의 꼬리
+-- stylua: ignore start
+end
+
+return function(q: Quad.Q): typeof(build(nil :: any))
+    q:AssertProvider("quad-roblox", "3.5^.0^")
+    return q:GetOrCreate("quad_kit_my_kit_0", build)
+end
+-- stylua: ignore end
+```
+
+- **`q:AssertProvider(name, versionPattern)`** - 넘겨받은 `q`에 필요한 백엔드가 깔려 있는지 확인만 합니다(설치하지 않습니다). 없으면 "게임의 설정 모듈에서 `UseProvider`를 먼저 부르고 넘기라"는 `Quad0287`을 던집니다. 비교를 프로바이더 **함수**가 아니라 프로바이더가 적어 둔 이름과 버전(`q.Backend.provider`)으로 하는 이유는, 라이브러리가 가진 `quad_roblox` 패키지 사본이 게임이 설치한 사본과 다른 사본일 수 있기 때문입니다 - 함수 비교는 그때 틀리고, 이름과 버전은 사본이 달라도 맞습니다.
+- **문자열 열쇠** - 형제 모듈은 함수 자신을 열쇠로 쓰지만(한 사본 안이라 충분합니다), 진입점은 **문자열**을 씁니다. 같은 라이브러리의 사본이 둘 설치돼도(서로 다른 패키지 경로) 같은 API 세대라면 한 `q`에서 한 벌을 나눠 쓰게 하려는 것입니다. 열쇠에 API 세대를 넣어(`_0`) API가 다른 사본끼리는 섞이지 않게 합니다. 두 킷의 버전은 `A.B.C`이고 `A`는 quad의 메이저, `B`는 그 킷 자신의 breaking 번호이므로 열쇠 끝은 `_<B>`입니다.
+
+게임이 라이브러리를 쓰는 쪽은 §1의 두 줄이 전부입니다. 라이브러리 자신의 갤러리·스토리·테스트도 **소비자**이므로 자기 설정 모듈을 두고 `UseProvider`를 걸어 그 `q`를 넘깁니다(`kits/roblox-devui/gallery/Quad.luau`, `kits/roblox-devui/test/support/Quad.luau`). 이 저장소는 `scripts/check-kit-surface.py`(각 킷의 `test/run.sh`가 돌립니다)로 이 경계를 지킵니다 - 킷에서 나가는 require는 quad 패키지의 진입점뿐이고, `src/`는 `quad_base`를 require하지 않으며, `_`로 시작하는 멤버에 접근하지 않습니다.
+
+---
+
+## 3. 타입 모듈과 타입 내보내기
+
+라이브러리는 `src/Quad.luau` 같은 **타입 모듈** 하나를 둡니다. 값이 없고(`return table.freeze({})`) `q`를 쥐지 않으며, 라이브러리의 모든 파일이 `local Quad = require("./Quad")`로 타입만 읽습니다. 이 모듈이 quad 패키지의 타입 위치를 아는 유일한 파일입니다.
+
+```luau
+--!strict
+-- MyKit/src/Quad.luau - 킷의 타입 모듈
+local RobloxModule = require("<quad_roblox 진입점>")
+local QuadTypes = require("<quad_types>")
+
+-- 라이브러리의 모듈이 받는 q의 타입: quad 코어 + Roblox 백엔드가 더한 표면
+export type Q = QuadTypes.Quad & RobloxModule.RobloxExtension
+
 export type State<T> = QuadTypes.State<T>
 export type Source<T> = QuadTypes.Source<T>
 export type Slot<T> = QuadTypes.Slot<T>
-export type Ref<T> = QuadTypes.Ref<T>
-export type Effect = QuadTypes.Effect
-export type Context = QuadTypes.Context
-export type Provider<T> = QuadTypes.Provider<T>
 export type Modifier<C> = RobloxModule.Modifier<C>
 export type ModifierInto<C> = RobloxModule.ModifierInto<C>
 export type Props<C> = RobloxModule.Props<C>
-
-return Quad:UseProvider(RobloxModule.QuadRoblox)
+-- ...
+return table.freeze({})
 ```
 
-```luau
--- 라이브러리의 다른 파일: MyKit/src/Button
-const q = require("./Quad") -- 경로를 아는 건 설정 모듈뿐이다
-```
+타입을 다시 내보내는 것은 라이브러리가 공개하는 props 타입(`read Value: Quad.State<number>`)이 이 이름을 쓰기 때문입니다. 소비자가 얻는 곳은 이렇게 갈립니다.
 
-**라이브러리가 `UseProvider`를 또 걸어도 되는 이유.** `quad_base`를 require하면 그 설치 사본의 **이미 만들어진 모듈 인스턴스**가 옵니다([Quad 모듈](../reference/core/01-quad-module.md)). 그리고 [`UseProvider`](../reference/core/01-quad-module.md#quseproviderproviderfn)는 같은 프로바이더 함수로 다시 부르면 아무것도 하지 않고 같은 모듈을 돌려줍니다. 그래서 게임의 설정 모듈이 먼저 돌았든 라이브러리의 것이 먼저 돌았든, 같은 사본을 가리키는 한 둘이 돌려주는 `q`는 **같은 값**입니다([2026-10-20 mock 실측] — 두 번째 `UseProvider`의 결과가 첫 번째와 `==`). 라이브러리는 소비자가 설정을 끝냈는지 몰라도 되고, 소비자는 라이브러리의 설정 모듈을 자기 `q`로 그대로 써도 됩니다(devui의 README가 그렇게 안내합니다).
+- **quad 타입**(`State`·`Source`·`Modifier<C>` 등)은 **게임의 설정 모듈**에서 얻습니다. 게임은 이미 `q`와 타입을 한 모듈에서 내보내고 있고([시작하기 01](../getting-started/01-setup.md)), 라이브러리는 자기 루트에서 quad 타입을 다시 내보내지 않습니다. 같은 타입이 두 문으로 나가면 어느 쪽을 써야 하는지 소비자가 매번 고민하게 됩니다.
+- **라이브러리 자기 타입**(`Style` 같은 것)은 라이브러리를 부르기 **전**의 모듈에서 얻습니다. 팩토리를 부른 결과 값이 아니라 `require`한 모듈 쪽에 타입이 있습니다.
 
-**경로를 바깥에 맡기는 법.** [2026-10-20 기준] 두 킷은 아직 패키지로 게시되지 않아, 이 저장소 안에서는 작업 공간의 사본을 가리키고 소비자 프로젝트에서는 **설정 모듈의 세 줄만** 자기 패키지 경로로 바꾸라고 안내합니다. 경로를 아는 자리가 한 파일이라 바꿀 곳도 한 곳입니다. 라이브러리의 다른 파일에서 `quad_base`를 직접 require하지 마세요 — 그 줄이 하나라도 있으면 소비자가 바꿀 곳이 늘고, 하나를 빠뜨리는 순간 아래 §3의 "사본 둘" 상황이 라이브러리 안에서 생깁니다.
-
----
-
-## 3. 소비자와 같은 quad를 쓰는가
-
-설정 모듈의 경로가 소비자의 설치본과 **다른 사본**을 가리키면 무슨 일이 나는지는 어느 사본이 갈렸느냐에 따라 다릅니다.
-
-- **`quad_base`는 하나인데 `quad_roblox` 사본이 둘** — 같은 모듈에 다른 프로바이더 함수로 `UseProvider`를 부르게 되므로, 나중에 부른 쪽이 그 자리에서 던집니다. 시끄러워서 차라리 낫습니다.
-
-  ```
-  Quad0213 UseProvider: this Quad module already has a provider - a module cannot serve two backends
+  ```luau
+  local DevuiM = require("@game/ReplicatedStorage/kits/roblox-devui/src")
+  local Devui = DevuiM(q)
+  local style: DevuiM.Style = Devui.Style.new()
   ```
 
-- **`quad_base` 사본이 둘** — 모듈 인스턴스가 둘 생기고, 각자 자기 백엔드를 설치하므로 설치는 조용히 성공합니다. 문제는 값을 넘길 때 납니다. 브랜드 집합이 사본마다 따로라 한쪽이 만든 `State`를 다른 쪽은 `State`로 알아보지 못하고, 원인과 무관해 보이는 `Quad0076`·`Quad0240`·`Quad0151`·`Quad0198`류가 나거나, 프로퍼티 자리에서는 그 테이블이 날값으로 엔진까지 갑니다([Quad 모듈 레퍼런스](../reference/core/01-quad-module.md#qnewmodule)의 "인스턴스끼리 값을 섞지 마세요"). 같은 사본 안에서 `Quad.NewModule()`로 만든 인스턴스끼리라면 `Quad0106 Slot: this value was made by another quad module instance …`처럼 원인을 바로 말해 주지만([2026-10-20 mock 실측]), 사본이 다르면 그 가드까지 오지도 못합니다.
-
-그래서 라이브러리 쪽에서 **같은 인스턴스인지 물어볼 길**을 하나 열어 두면 소비자가 원인을 바로 압니다. [`q.moduleIdentity`](../reference/core/01-quad-module.md#qmoduleidentity)는 모듈 인스턴스마다 하나씩 있는 빈 테이블이고, 계약은 "인스턴스마다 하나, 서로 다름"뿐입니다 — 사본이 다르면 인스턴스도 다르므로 이것 하나로 둘 다 가려집니다.
-
-```luau
---!strict
--- 라이브러리 진입점: MyKit/src/init
-const q = require("./Quad")
-
-local MyKit = {}
-
--- 소비자가 자기 설정 모듈의 q를 한 번 넘겨 확인한다
-function MyKit.checkQuad(appQ: { read moduleIdentity: {} })
-    if appQ.moduleIdentity ~= q.moduleIdentity then
-        error("MyKit.checkQuad: the app and MyKit run on different quad instances - point MyKit's Quad module at the app's quad_base install", 2)
-    end
-end
-
-return MyKit
-```
-
-```luau
--- 소비자의 진입점 — 설정이 끝난 뒤 한 번
-const q = require("@game/ReplicatedStorage/Client/UI/Quad")
-const MyKit = require("@game/ReplicatedStorage/Packages/MyKit")
-MyKit.checkQuad(q)
-```
-
-<!-- mock 실측 2026-10-20: 같은 사본에 같은 프로바이더로 UseProvider를 두 번 부르면 같은 q(==)이고 moduleIdentity도 같음; Quad.NewModule()의 moduleIdentity는 다름; NewModule의 Slot을 다른 인스턴스의 q.Elem 자리에 놓으면 Quad0106 -->
-
-[2026-10-20 기준] 두 킷에는 이런 확인 함수가 없습니다 — 위는 레시피입니다. 사본이 둘인 상황을 이 저장소에서 직접 만들어 보지는 않았고, "다른 사본이면 `moduleIdentity`도 다르다"는 위 계약에서 나온 결론입니다.
+- 값의 타입은 `quad_types`에서, **클래스를 인자로 받는 타입**(`Modifier<C>`·`ModifierInto<C>`·`Spread<C>`·`SpreadInto<C>`·`Props<C>`·`ElemCtor<C>` 등)은 `quad_roblox` 패키지 루트에서 옵니다(전체 목록은 [레퍼런스: 설치](../reference/roblox/01-install.md)).
+- **제네릭 컴포넌트**(`Combo<T>`처럼 값의 타입을 제네릭으로 받는 것)를 만든다면 State props를 받는 법에 함정이 있습니다 - [실전 레시피 01](./01-component-conventions.md#제네릭-컴포넌트의-타입--라이브러리-저자를-위한-레시피--strict)의 "제네릭 컴포넌트의 타입" 절을 보세요. 거기서 타입 모듈에 한 줄(`StateMarker<T>`)을 더 내보내라고 합니다.
 
 ---
 
-## 4. 타입 다시 내보내기
+## 4. 게임 쪽의 확인: 설정 모듈은 하나
 
-설정 모듈이 `export type` 줄로 quad 타입을 다시 내보내는 것은 게임과 같은 이유입니다 — `const q = require("./Quad")` 한 줄로 값(`q.Source(…)`)과 타입(`q.State<number>`)이 같은 이름 아래 옵니다. 라이브러리에서는 이유가 하나 더 있습니다. 라이브러리가 공개하는 props 타입(`read Value: q.State<number>`)이 이 이름을 쓰므로, 소비자도 같은 모듈에서 같은 이름을 얻는 편이 헷갈리지 않습니다.
+라이브러리 쪽에는 "사본이 둘인지" 확인하는 코드가 필요 없습니다. 라이브러리가 쓰는 `q`는 게임이 넘긴 값이고 라이브러리는 quad를 따로 require하지 않으니, 라이브러리와 게임이 서로 다른 quad 위에서 도는 일이 구조상 없습니다. 남는 확인은 하나, 넘긴 `q`에 **백엔드가 깔려 있는가**이고 이건 §2의 `q:AssertProvider`가 합니다.
 
-- **값의 타입**(`State`·`Source`·`Slot`·`Ref`·`Effect`·`Context` 등)은 `quad_types`에서, **클래스를 인자로 받는 타입**(`Modifier<C>`·`ModifierInto<C>`·`Spread<C>`·`SpreadInto<C>`·`Props<C>`·`ElemCtor<C>` 등)은 `quad_roblox` 패키지 루트에서 옵니다(전체 목록은 [레퍼런스: 설치](../reference/roblox/01-install.md)). 두 킷의 `src/Quad.luau`도 이 두 문에서 받아 다시 내보냅니다.
-- **quad 타입의 문은 하나로** — devui는 quad 타입을 킷의 루트(`init`)에서 다시 내보내지 않고, 소비자가 킷의 설정 모듈(`require(<키트>/src/Quad)`)에서 얻게 합니다. 킷 자기 타입(`Devui.Style` 등)만 루트에서 나갑니다. 같은 타입이 두 문으로 나가면 어느 쪽을 써야 하는지 소비자가 매번 고민하게 됩니다.
-- **제네릭 컴포넌트**(`Combo<T>`처럼 값의 타입을 제네릭으로 받는 것)를 만든다면 State props를 받는 법에 함정이 있습니다 — [실전 레시피 01](./01-component-conventions.md#제네릭-컴포넌트의-타입--라이브러리-저자를-위한-레시피--strict)의 "제네릭 컴포넌트의 타입" 절을 보세요. 거기서 설정 모듈에 한 줄(`StateMarker<T>`)을 더 내보내라고 합니다.
-
----
+게임이 자기 안에서 quad 사본을 둘 두면(예를 들어 설정 모듈이 두 개) 그 갈라짐은 게임의 문제입니다. 의심되면 두 설정 모듈이 돌려준 `q`의 [`q.moduleIdentity`](../reference/core/01-quad-module.md#qmoduleidentity)를 비교하세요 - 모듈 인스턴스마다 하나씩 있는 빈 테이블이고, 계약은 "인스턴스마다 하나, 서로 다름"입니다. 사본이 갈렸을 때 보이는 증상은 [Quad 모듈 레퍼런스](../reference/core/01-quad-module.md#qnewmodule)의 "인스턴스끼리 값을 섞지 마세요"에 있습니다.
 
 ## 5. 에러가 소비자의 줄을 짚게 — `q.errorNamespace`
 
@@ -123,8 +166,8 @@ quad 에러는 스택을 훑어 "quad 기계"와 "사용자 코드"의 경계를
 2. **공개 함수를 표면으로 태그한다.** 소비자가 부르는 함수들을 `setFuncLevel`로 한 번 등록합니다. 층 번호는 `quad_types`의 `ERROR_LEVEL_SURFACE`(값 `1`)입니다 — quad-roblox도 자기 프로바이더 함수를 이렇게 등록합니다. 함수를 손으로 나열하지 말고 **다 지은 내보내기 테이블을 한 번 순회**하세요 — 새로 더한 함수가 빠지는 일이 없습니다. 내보내기 순회 뒤에 생기는 함수(생성자가 만들어 돌려주는 객체의 메소드)는 그 생성자가 만들 때 태깅합니다.
 
 ```luau
--- MyKit/src/init — 내보내기 테이블을 다 지은 뒤 한 번
--- quad_types의 ERROR_LEVEL_SURFACE와 같은 값. quad 경로를 아는 파일(§2의 설정 모듈)을 늘리지 않으려고
+-- MyKit/src/init의 build 안 — 내보내기 테이블을 다 지은 뒤 한 번
+-- quad_types의 ERROR_LEVEL_SURFACE와 같은 값. 라이브러리의 src는 quad 패키지를 직접 부르지 않으므로(§2)
 -- 여기서는 값을 옮겨 적고, 라이브러리 테스트가 둘이 같은지 고정한다
 local SURFACE = 1
 -- MyKitError.fail: 라이브러리가 자기 에러를 던지는 헬퍼(아래 "자기 에러" 항목) — 이 순회에 걸리지 않게 뺀다
@@ -150,7 +193,7 @@ tagSurface(MyKit)
 
 - **모든 에러가 바깥으로 올라가지는 않습니다.** "가장 가까운 표면의 호출자"를 짚는 에러(인자 검증, 콜백 안에서 부른 표면)는 여전히 라이브러리 안의 줄을 짚습니다 — 그 자리를 짚어야 맞는 에러들입니다.
 - **테이블 필드로 불리는 함수만 태그할 수 있습니다.** 로컬 함수를 직접 부르면 최적화 단계에서 인라인돼 태그가 스택에서 사라집니다. 공개 함수는 `MyKit.Button(…)`처럼 테이블 필드로 불리니 이 조건에 맞습니다.
-- 라이브러리가 **자기 에러**를 던질 때도 같은 네임스페이스의 `errorBefore`/`errorBeforeNearest`(층 번호는 같은 `ERROR_LEVEL_SURFACE`)를 쓰면 소비자의 줄을 짚습니다 — 검사가 공개 함수 몇 단계 안쪽에 있어도 `errorBeforeNearest`는 그 공개 함수를 부른 줄을 짚으므로 `error(msg, n)`의 레벨을 손으로 셀 필요가 없습니다(§3의 `checkQuad`처럼 공개 함수 자신이 바로 던지는 한 단계짜리 검사는 `error(msg, 2)`로도 같습니다). 던지는 헬퍼를 따로 두면 그 헬퍼는 태깅하지 마세요 — 태깅하면 그것이 "가장 가까운 표면"이 되어 blame이 헬퍼를 부른 라이브러리 줄로 갑니다([레퍼런스: 백엔드 프로바이더 계약](../reference/extend/01-backend-provider-contract.md)). 시그니처는 [`q.errorNamespace`](../reference/core/01-quad-module.md#qerrornamespace), 넷의 차이는 Quadnomicon 11의 표에 있습니다. 메시지는 quad와 같은 모양(`주어: 이유`)으로 쓰면 소비자가 읽기 쉽습니다 — [10. 부록](./10-debugging-and-troubleshooting.md).
+- 라이브러리가 **자기 에러**를 던질 때도 같은 네임스페이스의 `errorBefore`/`errorBeforeNearest`(층 번호는 같은 `ERROR_LEVEL_SURFACE`)를 쓰면 소비자의 줄을 짚습니다 — 검사가 공개 함수 몇 단계 안쪽에 있어도 `errorBeforeNearest`는 그 공개 함수를 부른 줄을 짚으므로 `error(msg, n)`의 레벨을 손으로 셀 필요가 없습니다(공개 함수 자신이 바로 던지는 한 단계짜리 검사는 `error(msg, 2)`로도 같습니다). 던지는 헬퍼를 따로 두면 그 헬퍼는 태깅하지 마세요 — 태깅하면 그것이 "가장 가까운 표면"이 되어 blame이 헬퍼를 부른 라이브러리 줄로 갑니다([레퍼런스: 백엔드 프로바이더 계약](../reference/extend/01-backend-provider-contract.md)). 시그니처는 [`q.errorNamespace`](../reference/core/01-quad-module.md#qerrornamespace), 넷의 차이는 Quadnomicon 11의 표에 있습니다. 메시지는 quad와 같은 모양(`주어: 이유`)으로 쓰면 소비자가 읽기 쉽습니다 — [10. 부록](./10-debugging-and-troubleshooting.md).
 
 ---
 
@@ -158,16 +201,18 @@ tagSurface(MyKit)
 
 - **모듈을 require하는 순간 Instance를 만들어 모듈 변수에 쥐지 마세요.** 기본 오버레이 레이어처럼 "아무것도 안 넘겨도 쓰이는" 값이 대표적인데, 처음 붙은 화면과 함께 죽습니다. 처음 달라고 할 때 만들고, 줄 때마다 살아 있는지 보는 모양은 [실전 레시피 09 §6](./09-overlays-modal-toast.md#6-화면을-다시-지어도-죽지-않는-기본-레이어)에 있습니다.
 - **`q.debug`를 라이브러리 코드에서 켜지 마세요.** 소비자와 같은 모듈 인스턴스를 쓰므로 그 필드는 소비자의 것이기도 합니다 — 라이브러리가 켜면 소비자 앱 전체의 진단 줄이 켜집니다. 라이브러리의 테스트에서만 켜세요(두 킷의 spec이 그렇게 합니다).
-- **라이브러리 안에서 `Quad.NewModule()`로 자기 인스턴스를 만들지 마세요.** 그 인스턴스의 값은 소비자의 `q`와 섞이지 않습니다(§3). 격리된 인스턴스는 테스트 하네스의 몫입니다.
+- **라이브러리 안에서 `NewModule()`로 자기 인스턴스를 만들지 마세요.** 그 인스턴스의 값은 소비자의 `q`와 섞이지 않습니다. 격리된 인스턴스는 테스트 하네스의 몫입니다.
+- **라이브러리의 `src/`에서 `quad_base`를 require하지 마세요, 그리고 `q`에 무언가를 설치하지 마세요.** 라이브러리는 `q`의 소비자입니다 - `q`에 기능을 심으면 소비자의 `q`가 라이브러리에 따라 달라집니다. 결과는 `q`와 따로 돌려주세요(§1).
 
 ---
 
 ## 7. 체크리스트
 
-- [ ] quad를 require하는 줄이 라이브러리의 설정 모듈 한 파일에만 있고, 나머지 파일은 그 모듈을 상대 경로로 보는가?
-- [ ] 설정 모듈이 게임의 설정 모듈과 같은 모양(`Quad:UseProvider(QuadRoblox)`)이라, 같은 사본이면 소비자와 같은 `q`를 받는가?
-- [ ] 소비자가 같은 인스턴스인지 확인할 길(`moduleIdentity` 비교)이 있는가?
-- [ ] 쓰는 quad 타입을 설정 모듈에서 다시 내보내고, quad 타입이 나가는 문이 하나인가?
+- [ ] 라이브러리의 `src/`가 `quad_base`를 require하지 않고, `local Kit = require(<라이브러리>/src)(q)` 꼴로 게임의 `q`를 받는가?
+- [ ] quad를 쓰는 모든 모듈이 `build(q)`를 `q:GetOrCreate(build, build)`로 캐시하는 팩토리이고, 반환 타입 주석 `typeof(build(nil :: any))`가 있는가?
+- [ ] 진입점이 `q:AssertProvider`로 백엔드를 확인하고, 호환 세대를 넣은 문자열 열쇠로 `q:GetOrCreate`를 부르는가?
+- [ ] 라이브러리의 결과를 `q`에 심지 않고 따로 돌려주는가?
+- [ ] 타입 모듈이 값 없이 타입만 내보내고, quad 타입은 게임의 설정 모듈에서, 라이브러리 타입은 팩토리를 부르기 전의 모듈에서 나가는가?
 - [ ] 공개 함수를 `q.errorNamespace`로 표면 태깅했는가?
 - [ ] require 시점에 Instance를 만들지 않고, `q.debug`를 켜지 않으며, 자기 모듈 인스턴스를 따로 만들지 않는가?
 
@@ -176,27 +221,27 @@ tagSurface(MyKit)
 ## 이해 점검
 
 ```quiz
-# 라이브러리도 UseProvider를 거는 이유
+# 팩토리 모듈의 반환 타입 주석
 
-게임의 설정 모듈이 이미 `Quad:UseProvider(QuadRoblox)`를 불렀는데, 라이브러리의 설정 모듈이 같은 줄을 또 불러도 되는 이유는 무엇인가요?
+라이브러리 모듈이 `return function(q: Quad.Q): typeof(build(nil :: any))`처럼 반환 타입을 `typeof(build(nil :: any))`로 적는 이유는 무엇인가요?
 
-- [x] 같은 프로바이더 함수로 다시 부르면 아무것도 하지 않고 같은 모듈을 돌려주므로, 같은 사본이면 둘의 `q`는 같은 값이기 때문입니다
-- [ ] 두 번째 호출이 첫 번째 설치를 덮어써서 라이브러리 전용 quad가 생기기 때문입니다
-- [ ] quad가 라이브러리마다 모듈 인스턴스를 따로 만들어 주기 때문입니다
+- [x] 교집합 타입인 `q`에서 `q:GetOrCreate`를 메소드로 부르면 결과가 `any`로 나와, 주석이 없으면 형제 모듈이 받는 값의 타입이 에러 없이 사라지기 때문입니다
+- [ ] `build`가 한 번만 실행되도록 Luau가 강제하기 때문입니다
+- [ ] 파라미터 `q`를 반환 타입 안에서 쓰려면 `nil :: any`로 가려야 하기 때문입니다
 
-`UseProvider`는 프로바이더 함수의 identity로 잠깁니다. 같은 함수면 멱등 no-op이고, 다른 함수(다른 사본·버전)면 `Quad0213`으로 던집니다.
+`nil :: any`는 파라미터가 자기 반환 타입 주석 안에서 범위에 없기 때문에 쓰는 것이고, 주석 자체가 필요한 이유는 `any`로 새는 결과 타입을 되살리는 것입니다.
 ```
 
 ```quiz
-# 사본이 둘인지 확인하기
+# 진입점이 AssertProvider로 확인하는 것
 
-라이브러리가 소비자 앱과 같은 quad 인스턴스 위에서 도는지 확인하려면 무엇을 비교하나요?
+라이브러리의 진입점이 `q:AssertProvider("quad-roblox", "3.5^.0^")`로 이름과 버전을 비교하고, 프로바이더 함수를 비교하지 않는 이유는 무엇인가요?
 
-- [x] 양쪽 `q`의 `moduleIdentity`
-- [ ] 양쪽 `q`의 `Version` 문자열
-- [ ] `q.debug` 값
+- [x] 라이브러리가 가진 `quad_roblox` 패키지 사본이 게임이 설치한 사본과 다를 수 있어, 함수 비교는 틀리지만 이름과 버전은 맞기 때문입니다
+- [ ] 이름과 버전 비교가 함수 비교보다 빨라서입니다
+- [ ] 라이브러리가 직접 `UseProvider`를 부르기 때문입니다
 
-`moduleIdentity`는 인스턴스마다 하나이고 서로 다릅니다. 버전 문자열은 같은 버전의 사본이 둘이어도 같으므로 사본이 갈린 것을 잡지 못합니다.
+라이브러리는 백엔드를 설치하지 않고 확인만 합니다. 설치는 게임의 설정 모듈이 합니다.
 ```
 
 ---

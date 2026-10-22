@@ -35,3 +35,11 @@
 
 3.1 늦은 결합 기각(사용자: require 순서에 따라 비결정적인 코드는 그 자체로 디버깅 문제, 안쪽 요소 하나를 경로로 골라 쓰면 바로 깨짐; ctx 타입 끊김은 상위 표면 문제 — 바깥에서 `Quad & QuadRoblox`를 구성·기대할 수 있어야) → 모듈마다 팩토리. 스파이크(devui `Button` 조각): 타입 진단 그대로·비용 잡음·약한 곁 표 메모는 샌다. 사용자: 캐싱·프로바이더 확인은 base가 도와야 할 자리(UseProvider와 그 위는 프로바이더·내부용); 들여쓰기는 `stylua: ignore` 머리·꼬리; 강/약이 문제였지 키가 아님 → q 안 강-강 단일 표, `tostring`·Relate 안 씀; 실패 시 던지는 `assert`; 이름 세 모델 검토 → `GetOrCreate(key, build)`·`AssertProvider`, 선언은 `Backend.provider = { name, version }`(camelCase — 백엔드 주입 목록의 데이터 한 줄); `UseProvider` 이름은 문제 아님(Provider는 중립어); quad-base가 `type_version_check`에 의존(셋 다 타입 계열·작음). 3.5.0 bump·문서(설치 `~3.5.0`, 프로바이더 예제) 뒤 사용자가 게시·사이트·싱크. bump 재실행이 CHANGELOG 헤딩을 이중으로 넣던 것을 고쳤다. 이어서 `kits/` 이동(DataModel도 `ReplicatedStorage/kits/<name>` — 상대 require가 한 단계 더 올라감), `scripts/check-kit-surface.py`를 킷 `run.sh` 0단계로, 라이브 문서 경로 치환, devplorer 넘김 문서에 vendor 경로 변경.
 
+## 7. `Kit(q)` 전환 (두 킷)
+
+계획서 3.1~3.3의 모양대로 기계 변환(코드모드는 세션 스크래치, 레포에 두지 않음 — 일회성): quad를 전이적으로 쓰는 모듈은 팩토리(devui 43, material 119), 쓰지 않는 모듈(Input·Pointer 등)과 타입 전용 모듈(devui `Types`, material `TextField/Ctx`)은 그대로. 형제 require는 `XM` 별칭으로 위에 두고 본문 첫머리에서 `local X = XM(q)`; 타입 사용은 `XM.T`로. 값에서 나온 타입은 캐스트한 q(`((nil :: any) :: Quad.Q).PostRef(…)`)나 형제 팩토리를 `nil :: any`로 부른 꼴로 손으로 적었다(material 네 자리).
+
+실측 발견 하나: `q:GetOrCreate(build, build)`를 교집합 타입 `Quad & RobloxExtension`의 메서드로 부르면 결과가 `any`라, 꼬리에 `: typeof(build(nil :: any))` 주석이 없으면 형제 모듈 값의 타입이 **오류 없이** 사라진다(진단 0이 거짓 클린). 주석을 단 뒤 오류를 심어 타입이 살아 있음을 확인했다.
+
+소비자 쪽(스펙·스토리·갤러리)은 자기 설정 모듈(`test/support/Quad.luau`, `stories/Quad.luau`, 기존 `gallery/Quad.luau`)로 q를 만들어 넘긴다. `check-kit-surface.py`에 "`src/`는 quad-base를 require하지 않음"을 더했다. 게이트: devui `run.sh` 0(스펙 311), material `run.sh` 0(스펙 508). Studio quad-test에서 맨 q 거부(Quad0287)·q당 한 벌·안쪽 모듈과 루트의 같은 표·두 갤러리 Play 무에러를 확인했다. 커밋 `d0800199`. `docs/how-to/11-library-on-quad.md`(옛 꼴 — 라이브러리가 `UseProvider`를 부름)는 이어서 개정.
+

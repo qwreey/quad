@@ -70,7 +70,7 @@ quad 쪽에 이미 있는 것: q는 quad_base 모듈 표 자체(`Version = "3.4.
 ## 4. 순서
 
 1. **[2026-10-22 끝]** **폴더 이동 + 공개 표면 검사**(검사는 `scripts/check-kit-surface.py` — 킷 밖 require는 quad 패키지 진입점 셋만, `@game`은 자기 자리만, `_` 멤버 금지; 킷 `run.sh` 0단계. 3.5.0 base 표면도 게시됨) — `kits/roblox-devui`·`kits/roblox-material`로 옮기고 test.sh·`consumer-kits.project.json`·문서 경로·`run.sh`를 고친다. 킷이 quad 내부 경로(`quad-base/src/…` 같은 공개 패키지 루트 밖)를 require하지 않는지 보는 검사를 게이트에 넣는다. 문서의 `^3.4.0` 안내를 `~`로.
-2. **`Kit(q)` 주입** — devui 먼저(작음), 그다음 material. 3.1~3.4가 정해진 뒤.
+2. **[2026-10-22 끝]** **`Kit(q)` 주입** — devui 먼저(작음), 그다음 material. 3.1~3.4가 정해진 뒤. 두 킷 모두 모듈마다 팩토리(quad를 안 쓰는 모듈·타입 전용 모듈은 그대로), 루트는 `AssertProvider` + 문자열 키, `src/Quad.luau`는 인스턴스 없는 타입 모듈. 실측으로 하나 더 정해진 것: 꼬리의 반환 주석 `typeof(build(nil :: any))`는 **필수**다 — 교집합 타입 q의 메서드로 부른 `q:GetOrCreate`가 `any`를 돌려, 주석이 없으면 형제 모듈 값의 타입이 오류도 없이 사라진다. 사용 문서는 `docs/how-to/11-library-on-quad.md`(개정)와 킷 README.
 3. **패키지화** — 매니페스트(`kits/*` 글롭 멤버 여부 포함), 첫 버전(A=3, B=0 → `3.0.0`), CHANGELOG `[Unreleased]` 절단, 게시 도구(`check-version.py`·`publish.py`)가 킷을 따로 다루게.
 4. **"킷 만드는 법" 안내 문서** — 패턴별로 킷의 어느 파일을 보면 되는지, 따라 할 패턴과 참고만 할 곳(devui `Window/Manager.luau`처럼 제품 수준 복잡도)을 갈라 적는다.
 
