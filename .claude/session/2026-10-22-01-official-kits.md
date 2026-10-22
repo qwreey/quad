@@ -47,3 +47,7 @@
 
 스파이크 worktree(`agent-a5126c2276e3d8b27`, 결과는 계획서에 이미 기록)와 그 브랜치를 지웠다. 패키지화는 계획서 4절 3번에 된 모양을 적었다 — 요지: 글롭 멤버 `kits/*`, 킷 매니페스트(roblox 타깃, 의존 `quad_roblox`·`quad_types` `^`, 개발 의존 `quad_base`), 킷의 require는 킷 폴더 안의 패키지 링커로만(검사 강화), `check-version.py`의 킷 검사와 `bump-kit`, `publish.py --kits`(스테이징에서 luau 의존 → roblox 쌍둥이). 메인 판단 하나: 킷의 quad 의존 범위를 `^`로 둔 것 — 킷은 quad를 타입으로만 쓰고 런타임 확인은 `AssertProvider("3.5^.0^")`라, `~`로 두면 게임이 quad 3.6으로 올릴 때 킷 때문에 quad_roblox 사본이 하나 더 깔린다(동작은 같지만 낭비). 실측: 스크래치 사본에서 pesde가 킷의 quad_types 사본을 quad_roblox·quad_base 쪽과 하나로 묶는 것, 레포에서 두 킷 `run.sh` 0·심은 오류로 타입 생존 확인, Studio에서 옛 quad 폴더를 지우고 두 갤러리 Play 무에러, 게시 dry-run 11건 OK(스테이징 test.sh 0, 킷 run.sh 둘 0, 타르볼의 의존이 `^3.5.0` roblox 셋). `bump-kit`으로 두 킷 3.0.0 절단. 실게시·태그의 github/upstream 푸시는 사용자.
 
+## 9. 4.0.0으로 가기로 (사용자 제기)
+
+사용자: *"그냥 이쯤이면 breaking 이 더 나올 것이 없는데, quad 4 로 가는건 어떨지 궁금하네. 실제로 이제 사용자가 생겨서 semver 의 영향이 보이기 시작했다는게 마음에 걸려서"*. 메인 의견(채팅): 찬성 — 3.x의 "마이너도 깨질 수 있다"는 사용자에게 `~` 고정과 매번 CHANGELOG 확인을 지우고, 2026-09-26 결정이 이미 "주간 끝나면 4.0.0", 열린 항목(round15 잔여·Spread `Split`·토큰·types 분리)은 전부 비파괴로 할 수 있다. 다만 먼저 셋 — Tween 콜백(unstable로 빼기 권고), 성능 Studio 회차(그 주간의 이유인데 한 번도 안 돎), 에러 번호 대응(계약으로 권고) — 과 킷 3.0.0을 건너뛰기. 사용자 회신과 결정 넷은 `research/release-4.0.0-plan.md` 1절(인용 원문), 안전 규칙은 2절(stl-luau 2026-10-13 스래싱 사고 — 사용자가 짚음). 같은 날 킷 3.0.0 태그(origin에만 있었음)를 지우고 두 킷 CHANGELOG 절단을 되돌렸다.
+

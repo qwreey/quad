@@ -8,13 +8,9 @@
 
 _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다. 비어 있으면 게시된 최신 버전이 곧 현재 상태입니다._
 
----
-
-## [3.0.0] - 2026-10-22
-
 ### Added
 
-- pesde 패키지 `qwreey/quad_kit_roblox_devui`(roblox 타깃)로 게시합니다 — 첫 버전 3.0.0, quad 3.5.0 이상(`~3.0.0`으로 적으세요). 의존은 `quad_roblox`·`quad_types`(타입만 씀).
+- pesde 패키지 `qwreey/quad_kit_roblox_devui`(roblox 타깃)로 게시합니다 — 첫 게시는 quad 4.0.0과 함께 4.0.0(`~4.0.0`으로 적으세요). 의존은 `quad_roblox`·`quad_types`(타입만 씀).
 - `OpenSearchList({ At, Items, Format?, ItemIcon?, DisabledReason?, OnPick, Placeholder?, Width?, MaxHeight? })` — 검색 상자 아래 가상 목록을 지금 엽니다(수천 개 항목). 대소문자 무시 부분 일치이고 앞부분 일치가 먼저 옵니다. ↑↓로 고를 행을 옮기고(고를 수 없는 행은 건너뜀) Enter로 고르며 Escape로 닫습니다. `DisabledReason`이 문자열을 돌려주는 항목은 흐리게 이유를 붙이고 고를 수 없습니다.
 - `SearchCombo<<T>>({ Text, Value, Options, Format?, OnChange?, Placeholder?, ... })` — `Combo`와 같은 규약의 상자이고, 누르면 그 아래에 `OpenSearchList`가 열립니다.
 - `VirtualTable({ Columns, Rows, Key?, SelectedKeys?, OnRowClick?, RowHeight?, Header?, RowBg?, Follow?, ScrollToRow? })` — 머리줄과 고정 높이 글 행의 가상화된 표. 열은 `{ Title, Width?, Text, Align?, Color? }`이고, 폭 없는 열 하나가 남는 폭을 채우며 그 앞 열은 왼쪽부터, 뒤 열은 오른쪽 끝부터 놓입니다(폭 없는 열이 둘 이상이면 오류).
@@ -92,3 +88,4 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 - `Separator`를 메뉴 판처럼 너비를 자식에 맞추는 부모(`AutomaticSize` X·XY) 안에 넣으면 판이 화면 너비로 늘어나던 것 — 그런 부모 아래에서는 가장 넓은 형제 너비로 늘어나고, 그 밖에서는 지금처럼 부모 너비입니다.
 - 붙은 나뉜 덩어리의 화면 끝 띠가 오른쪽 아래 칸의 창이 포커스일 때만 활성 색이던 것 — 이제 덩어리 안 어느 창이든 포커스면 활성 색입니다.
 
+---
