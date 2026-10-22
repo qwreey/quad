@@ -246,7 +246,7 @@ H.section("Button Disabled: no OnClick, resting colours under hover, dim text; L
 end)
 
 H.section("usage errors: `Devui.<Widget>: ` prefix, the caller's line is blamed at any depth", function()
-	local QuadTypes = require("../../../quad-roblox/luau_packages/quad_types")
+	local QuadTypes = require("../luau_packages/quad_types")
 	-- src/Util.luau mirrors quad-types' surface layer (the setup module hands out only `q`): pinned here
 	assert(
 		q.errorNamespace.getFuncLevel(Devui.Button) == QuadTypes.ERROR_LEVEL_SURFACE,

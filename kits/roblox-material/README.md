@@ -65,50 +65,37 @@ local Material = require("<이 폴더>/src")(q)
 - **안쪽 모듈도 같은 꼴입니다.** `require("<이 폴더>/src/Theme")(q)`처럼 하나만 골라 써도 됩니다.
 - **타입**은 `require("<이 폴더>/src")`의 결과(호출 전)에서 얻습니다 — `local MaterialM = require(…)` → `MaterialM.Theme`, 값은 `MaterialM(q)`.
 
-키트 안의 `src/Quad.luau`는 quad 인스턴스를 갖지 않는 **타입 모듈**입니다 — 키트가 quad의 타입을 어디서 가져오는지 아는 유일한
-곳이고(두 줄: `quad-roblox/src`와 `quad_types`), 레포 밖에서 쓸 때는 이 두 줄만 그 프로젝트의 패키지 경로로 바꾸거나, 아래 배치에 맞춥니다.
+키트 안의 `src/Quad.luau`는 quad 인스턴스를 갖지 않는 **타입 모듈**입니다 — 킷 자신의 패키지 의존(`quad_roblox`·`quad_types`)에서
+타입만 가져옵니다.
 
-### 킷을 고치지 않고 쓰는 배치
+### 패키지로 받기 (pesde)
 
-키트에는 아직 패키지 매니페스트가 없습니다(게시 전 — 이름은 `qwreey/quad_kit_roblox_material`). 대신 `src/Quad.luau`의 상대 경로 둘을
-그대로 두고, **소비자의 DataModel 쪽을 그 모양에 맞추면** 키트 소스를 한 줄도 고치지 않고 돕니다.
+킷은 pesde 패키지 `qwreey/quad_kit_roblox_material`입니다(roblox 타깃). 게임의 매니페스트에 quad 셋([quad 설치 안내](../../docs/getting-started/00-installation.md))과
+함께 적습니다.
 
-```
-<부모>/quad-roblox/src                  -- Roblox 프로바이더(키트는 타입만 가져옴)
-<부모>/quad-roblox/luau_packages        -- quad_types (pesde 산출물)
-<부모>/kits/roblox-material/src         -- 이 키트
-```
-
-rojo 프로젝트 조각 예(이 레포 루트의 `consumer-kits.project.json`에서 필요한 부분만 — `<경로>`는 소비자 쪽 사본 위치):
-
-```json
-"ReplicatedStorage": {
-	"$className": "ReplicatedStorage",
-	"quad-roblox": {
-		"$className": "Folder",
-		"src": { "$path": "<경로>/quad-roblox/src" },
-		"luau_packages": { "$path": "<경로>/quad-roblox/luau_packages" }
-	},
-	"kits": {
-		"$className": "Folder",
-		"roblox-material": {
-			"$className": "Folder",
-			"src": { "$path": "<경로>/kits/roblox-material/src" }
-		}
-	}
-}
+```toml
+[dependencies]
+quad_base = { name = "qwreey/quad_base", version = "~3.5.0" }
+quad_roblox = { name = "qwreey/quad_roblox", version = "~3.5.0" }
+quad_types = { name = "qwreey/quad_types", version = "~3.5.0" }
+quad_kit_roblox_material = { name = "qwreey/quad_kit_roblox_material", version = "~3.0.0" }
 ```
 
-갤러리(`gallery/`)와 스토리(`stories/`)는 소비자에게 필요 없습니다 — `src`는 둘 다 `require`하지 않습니다(레포 루트의 프로젝트 파일이
-둘을 싣는 건 갤러리 실행용입니다). 게임의 설정 모듈은 어느 quad_base를 물어도 됩니다 — 키트는 넘겨받은 q를 쓰므로 설치 사본이 여럿이어도
-키트와 게임이 같은 quad 인스턴스를 씁니다.
+```luau
+local q = require("@game/ReplicatedStorage/Client/UI/Quad")                       -- 게임의 설정 모듈
+local Material = require("@game/ReplicatedStorage/roblox_packages/quad_kit_roblox_material")(q)
+```
 
-(첫 소비자가 `rawequal(게임의 q, 키트의 q) == true`를 Studio Play에서 확인했습니다.)
+- **버전 `A.B.C`** — A는 이 킷이 도는 quad의 메이저, B는 킷 자신의 breaking 번호(내려가지 않고, quad 메이저만 바뀔 때는 오르지 않습니다),
+  C는 호환을 깨지 않는 변경입니다. 그래서 `~3.0.0`으로 적으면 호환되는 갱신은 모두 받고, B가 오르는 breaking은 CHANGELOG를 읽고 직접
+  올립니다.
+- **quad와 한 벌** — 킷은 `quad_roblox`(타입만 씀)를 `^3.5.0`으로 물어서, 게임이 적은 `~3.5.0`(또는 그 뒤의 3.x)과 같은 사본 하나로
+  풀립니다. 사본이 갈려도 킷은 넘겨받은 q를 쓰고 프로바이더를 이름·버전으로 확인하므로 동작은 같습니다.
 
-**미게시 작업 트리를 커밋 해시로 고정해 받기.** `quad-roblox/luau_packages`는 `.gitignore`된 pesde 산출물이라 복제본에는
-없습니다. 복제하고 해시로 체크아웃한 뒤, 복제본의 워크스페이스 루트에서 `pesde install`을 한 번 돌리면 생깁니다(이 레포는 pesde를
-`mise`로 핀하므로 `mise exec -- pesde install`). 첫 소비자는 이 두 단계만으로 rojo `$path`가 돌았다고 보고했고, 오프라인에서도 됐습니다.
-`scripts/relink.sh`는 이 레포를 고치며 `luau` CLI로 테스트할 때 필요한 절차이고(`CONTRIBUTING.md`), 이 배치에서 필요했다는 보고는 없습니다.
+**레포에서 바로 가져다 쓰기(vendor).** 이 레포를 복제하고 루트에서 `mise exec -- pesde install`을 한 번 돌리면 `kits/roblox-material/` 안에
+킷의 의존(`roblox_packages/quad_roblox`, `luau_packages/quad_types`·`quad_base`)이 생깁니다. 그 폴더의 `src`·`luau_packages`·
+`roblox_packages` 셋을 한 폴더 아래 형제로 DataModel에 올리면 됩니다 — 레포 루트의 `consumer-kits.project.json`이 그 모양입니다.
+pesde가 놓는 링크는 심볼릭이라, rojo가 따라가지 못하는 환경이면 `scripts/relink.sh`로 실제 복사로 바꾸세요.
 
 ## 컴포넌트
 
@@ -647,7 +634,7 @@ Material.Input.use(nil)                         -- 엔진 서비스로 복원
 
 ## Studio에서 보기 — UI Labs 스토리와 플레이 테스트
 
-레포 루트의 `consumer-kits.project.json`이 ReplicatedStorage에 quad-base·quad-roblox·두 킷을 레포 폴더 모양 그대로 올리고,
+레포 루트의 `consumer-kits.project.json`이 ReplicatedStorage에 두 킷을 레포 폴더 모양 그대로(각 킷의 `src`와 그 옆의 패키지 폴더 `luau_packages`·`roblox_packages`) 올리고,
 킷의 `gallery/*.client.luau` 진입 스크립트 하나만 StarterPlayerScripts에 넣는다(`src`와 `gallery`가 레포와 같은 상대 위치에 있어 상대 require가 Studio에서도 같은 경로로 풀린다; ReplicatedStorage의 `gallery` 사본에서는 `globIgnorePaths`로 진입 스크립트를 뺀다).
 
 1. 터미널에서 `rojo serve consumer-kits.project.json --port 34872`, Studio의 Rojo 플러그인에서 그 포트로 연결.

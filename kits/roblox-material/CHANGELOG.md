@@ -2,9 +2,19 @@
 
 이 킷의 소비자가 겪는 변화를 적습니다. 형식은 루트 `CHANGELOG.md`와 같습니다(Added / Changed / Deprecated / Removed / Fixed, 호환이 깨지면 **BREAKING**과 옮기는 법 한 줄).
 
-**아직 버전이 없습니다.** 킷은 게시 전이라 버전을 매기지 않고 `[Unreleased]`에 쌓습니다 — 버전·패키지화는 따로 정합니다. 이 파일을 만든 2026-10-20 이전의 변화는 git 기록에 있습니다.
+버전은 `A.B.C`입니다 — A는 이 킷이 도는 quad의 메이저, B는 킷 자신의 breaking 번호(내려가지 않고, quad 메이저만 바뀔 때는 오르지 않습니다 — 3.7.2 다음의 quad 4 포팅은 4.7.0), C는 호환을 깨지 않는 변경. 릴리즈 때 `scripts/check-version.py bump-kit kits/roblox-material <version>`이 `[Unreleased]`를 버전 헤딩으로 자릅니다. 이 파일을 만든 2026-10-20 이전의 변화는 git 기록에 있습니다.
 
 ## [Unreleased]
+
+_아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다. 비어 있으면 게시된 최신 버전이 곧 현재 상태입니다._
+
+---
+
+## [3.0.0] - 2026-10-22
+
+### Added
+
+- pesde 패키지 `qwreey/quad_kit_roblox_material`(roblox 타깃)로 게시합니다 — 첫 버전 3.0.0, quad 3.5.0 이상(`~3.0.0`으로 적으세요). 의존은 `quad_roblox`·`quad_types`(타입만 씀).
 
 ### Changed
 
@@ -13,3 +23,4 @@
 - **BREAKING** quad 3.4.0 표면으로 옮겼습니다 — 킷은 `q.Elem`·`q.Modifier "Class"`를 쓰고 quad 3.3의 `q.Declaration`에서는 돌지 않습니다.
 - **BREAKING** 컴포넌트의 `Modifier` 자리 타입이 `ModifierInto<Class>`(메소드 없는 마커)입니다 — 직접 만든 커스텀 클래스 Modifier는 넘기는 쪽에서 `:AsTextButton()`처럼 내려서 넘기세요.
 - 잘못된 prop·인자 에러가 `Material.<컴포넌트>: <내용>` 한 형식입니다(예: `Material.Slider: Max must be greater than Min`). 검사가 컴포넌트 몇 단계 안쪽에 있어도 에러는 그 컴포넌트를 부른 줄을 가리키고(전에는 몇 자리가 킷 안쪽 줄을 가리켰습니다), 컴포넌트 안에서 quad가 내는 에러(잘못된 `Modifier` 등)도 그 컴포넌트를 부른 줄을 가리킵니다. 에러 문구는 계약이 아니니 문구로 분기하지 마세요.
+

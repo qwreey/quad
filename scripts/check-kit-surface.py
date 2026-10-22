@@ -2,8 +2,8 @@
 """A kit uses quad only through quad's public surface (2026-10-22 user decision — official kits, condition one).
 
 Checks every `.luau` under a kit's `src/`, `gallery/` and `stories/` (not `test/`: specs may use the repo's mock):
-  - a relative `require("...")` resolves inside the kit itself, or to one of quad's package entry points
-    (ALLOWED below) — never into a package's own files (`quad-roblox/src/Surface`, `quad-base/src/...`);
+  - a relative `require("...")` resolves inside the kit itself; into the kit's package folders only through a
+    quad package entry point (ALLOWED below — the linker, never a package's own files under `.pesde/`);
   - an `@game/...` require names the kit's own place in the DataModel (`@game/ReplicatedStorage/kits/<name>/`);
   - `src/` never requires quad-base: the kit is a factory of the game's q (gallery/stories may — they are consumers);
   - no access to an underscore member (`x._name`, `x:_name()`) — quad's `_`-prefixed members are private.
@@ -16,15 +16,20 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# quad's public entry points as the kits reach them in-repo (the workspace copies the quad-roblox specs use)
+# quad's public entry points as the kit reaches them: the linkers pesde writes into the kit's own package folders
+# (`kits/<name>` is a workspace member with its own dependencies — 2026-10-22 packaging), relative to the kit folder
 ALLOWED = {
-    'quad-roblox/luau_packages/quad_base',
-    'quad-roblox/luau_packages/quad_types',
-    'quad-roblox/src',
+    'luau_packages/quad_base',
+    'luau_packages/quad_types',
+    'roblox_packages/quad_roblox',
+    # the publish staging moves the two luau-target dependencies to their roblox twins (scripts/publish.py)
+    'roblox_packages/quad_base',
+    'roblox_packages/quad_types',
 }
 # the kit itself (`src/`) is a factory of the game's q (`Kit(q)`, 2026-10-22): it never reaches quad-base — only the
 # consumer folders (gallery, stories: a game's setup module) install the provider on it
-NOT_IN_SRC = {'quad-roblox/luau_packages/quad_base'}
+NOT_IN_SRC = {'luau_packages/quad_base', 'roblox_packages/quad_base'}
+PACKAGE_DIRS = ('luau_packages', 'roblox_packages')
 REQUIRE = re.compile(r'require\(\s*"([^"]+)"\s*\)')
 PRIVATE = re.compile(r'[A-Za-z0-9_\)\]]\s*[.:]_[A-Za-z]')
 
@@ -94,12 +99,16 @@ def main():
                         origin = os.path.dirname(dp) if f == 'init.luau' else dp
                         resolved = os.path.normpath(os.path.join(origin, target))
                         r = os.path.relpath(resolved, ROOT).replace(os.sep, '/')
-                        if resolved == kit_abs or resolved.startswith(kit_abs + os.sep):
+                        if not (resolved == kit_abs or resolved.startswith(kit_abs + os.sep)):
+                            errors.append(f'{rel_file}:{no}: require "{target}" — reaches {r}, outside this kit (quad comes from the kit\'s own package folders)')
                             continue
-                        if part == 'src' and r in NOT_IN_SRC:
+                        k = os.path.relpath(resolved, kit_abs).replace(os.sep, '/')
+                        if k.split('/')[0] not in PACKAGE_DIRS:
+                            continue  # the kit's own files
+                        if part == 'src' and k in NOT_IN_SRC:
                             errors.append(f'{rel_file}:{no}: require "{target}" — the kit takes q from the game (Kit(q)); it never requires quad-base')
-                        elif r not in ALLOWED:
-                            errors.append(f'{rel_file}:{no}: require "{target}" — reaches {r}, not a quad package entry point')
+                        elif k not in ALLOWED:
+                            errors.append(f'{rel_file}:{no}: require "{target}" — reaches {k}, not a quad package entry point')
                     if PRIVATE.search(code):
                         errors.append(f'{rel_file}:{no}: an underscore member — quad\'s `_` members are private: {line.strip()}')
     if errors:

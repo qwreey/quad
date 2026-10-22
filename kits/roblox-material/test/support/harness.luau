@@ -285,7 +285,7 @@ H.Players = Players
 function H.attach<Q>(q: Q): Q
 	local qa = q :: any
 	qa.Backend.isInst = mock.isMockInstance
-	local QuadTypes = require("../../../../quad-roblox/luau_packages/quad_types") :: any
+	local QuadTypes = require("../../luau_packages/quad_types") :: any
 	qa.errorNamespace.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, qa.Backend.isInst)
 	return q
 end

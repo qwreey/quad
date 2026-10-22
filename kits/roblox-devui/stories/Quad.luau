@@ -7,9 +7,9 @@
 	(e.g. `@game/ReplicatedStorage/Packages/quad_base`).
 ]]
 
-local Quad = require("../../../quad-roblox/luau_packages/quad_base")
-local RobloxModule = require("../../../quad-roblox/src")
-local QuadTypes = require("../../../quad-roblox/luau_packages/quad_types")
+local Quad = require("../luau_packages/quad_base")
+local RobloxModule = require("../roblox_packages/quad_roblox")
+local QuadTypes = require("../luau_packages/quad_types")
 
 local q = Quad:UseProvider(RobloxModule.QuadRoblox)
 

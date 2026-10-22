@@ -40,7 +40,7 @@ fi
 #    pesde 레이아웃에서 원본 매핑을 되살린다.
 #    구조: <member>/{luau,roblox}_packages/.pesde/<owner>+<pkg>/<ver>/<pkg>/<entry>
 if [ ! -f "$MANIFEST" ]; then
-	for d in */luau_packages/.pesde/*/*/* */roblox_packages/.pesde/*/*/*; do
+	for d in */luau_packages/.pesde/*/*/* */roblox_packages/.pesde/*/*/* kits/*/luau_packages/.pesde/*/*/* kits/*/roblox_packages/.pesde/*/*/*; do
 		[ -d "$d" ] || continue
 		pkg="$(basename "$d")"
 		member="${pkg//_/-}"
@@ -102,7 +102,8 @@ fi
 #    상대 경로로 고쳐 쓰고 중첩 사본은 지운다 — 상대 경로 require는 luau CLI도 탄다(실측). 매번 복사
 #    뒤에 다시 돌므로 idempotent.
 hoisted=0
-for top in */luau_packages/.pesde */roblox_packages/.pesde; do
+# (the official kits are glob members one level down — `kits/*`, 2026-10-22)
+for top in */luau_packages/.pesde */roblox_packages/.pesde kits/*/luau_packages/.pesde kits/*/roblox_packages/.pesde; do
 	[ -d "$top" ] || continue
 	for nested in "$top"/*/*/*/luau_packages/.pesde/*/* "$top"/*/*/*/roblox_packages/.pesde/*/*; do
 		[ -d "$nested" ] || continue

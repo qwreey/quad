@@ -20,7 +20,7 @@ out=$(mise exec -- luau-lsp analyze --flag:LuauSolverV2=true \
 	--flag:LuauSubtypingIterationLimit=100000 \
 	--flag:LuauTypeInferIterationLimit=1000000 \
 	--definitions=scripts/roblox-defs/globalTypes.d.luau \
-	--ignore "**/luau_packages/**" --ignore "$KIT/test/support/**" --ignore "$KIT/gallery/*.client.luau" \
+	--ignore "**/luau_packages/**" --ignore "**/roblox_packages/**" --ignore "$KIT/test/support/**" --ignore "$KIT/gallery/*.client.luau" \
 	"$KIT/src" "$KIT/gallery" "$KIT/test" "$KIT/stories" 2>&1)
 diag=$(printf '%s\n' "$out" | grep -v "^\[INFO\]" | grep -E "\((Type|Syntax)Error|Error\)|: (TypeError|SyntaxError)" || true)
 printf '%s\n' "$out" | grep -v "^\[INFO\]" || true
@@ -39,7 +39,7 @@ if [ -e "${entries[0]}" ] && [ -f consumer-kits.project.json ]; then
 			--flag:LuauTypeInferIterationLimit=1000000 \
 			--definitions=scripts/roblox-defs/globalTypes.d.luau \
 			--sourcemap="$SM" \
-			--ignore "**/luau_packages/**" --ignore "$KIT/test/support/**" \
+			--ignore "**/luau_packages/**" --ignore "**/roblox_packages/**" --ignore "$KIT/test/support/**" \
 			"${entries[@]}" 2>&1)
 		printf '%s\n' "$pout" | grep -v "^\[INFO\]" | grep -v "^\[WARN\] client does not allow" || true
 		if printf '%s\n' "$pout" | grep -qE ": (TypeError|SyntaxError)"; then echo "FAIL: strict diagnostics (gallery entry)"; fail=1; fi

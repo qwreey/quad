@@ -47,6 +47,13 @@ pesde 문서 "Multi-target Packages"가 정한 유일한 방법은 *"같은 이�
     python3 scripts/publish.py --twins three   # 옛 구성(quad_base는 luau만) — 아래 실측 차이 참고
     python3 scripts/publish.py --keep          # 스테이징 트리를 지우지 않고 경로를 찍는다
     python3 scripts/publish.py --with type-version-check,quad-error   # 독립 번호 패키지도 같이 게시
+    python3 scripts/publish.py --kits kits/roblox-devui,kits/roblox-material   # 공식 킷도 같이 게시(새 번호일 때만)
+
+**[2026-10-22] 공식 킷(`kits/*`)** 은 roblox 타깃 하나로만 게시하고 자기 번호(`A.B.C` — `check-version.py bump-kit`)라 새 번호를
+올린 때만 `--kits`로 싣는다. 스테이징엔 언제나 킷 전부가 있다(루트 워크스페이스의 `kits/*` 글롭). 킷은 레포에서 `quad_types`(타입)·
+`quad_base`(개발 의존 — 스펙·스토리·갤러리의 설정 모듈)를 luau 타깃으로 무는데, roblox 패키지는 luau 패키지를 물 수 없으므로
+스테이징이 quad-roblox와 같은 방식으로 둘을 roblox 쌍둥이로 바꾸고 require를 `roblox_packages/`로 옮긴다. 게시 전 게이트로 실는
+킷마다 `kits/<이름>/test/run.sh`를 스테이징에서 돌린다. 순서는 quad_roblox 뒤.
 
 **[2026-10-12 사용자 결정 — round14 Q131]** `quad_error`·`type_version_check`는 **4.0.0 전까지 quad와 lockstep**이라
 (매 릴리즈 같은 새 번호 — `check-version.py bump`가 같이 올린다) 그 동안은 `--with` 없이도 **늘 같이 게시**한다. 4.0.0부터는
@@ -109,8 +116,8 @@ TWIN_SETS = {
     'four': ['quad-error', 'type-version-check', 'quad-types', 'quad-base'],
 }
 # 스테이징에 복사하는 최상위 항목(존재하는 것만)
-COPY_TOP = list(MEMBERS) + ['scripts', 'pesde.toml', 'LICENSE', 'README.md', 'CHANGELOG.md',
-                            'default.project.json',
+COPY_TOP = list(MEMBERS) + ['kits', 'scripts', 'pesde.toml', 'LICENSE', 'README.md', 'CHANGELOG.md',
+                            'default.project.json', 'consumer-kits.project.json',
                             # [2026-09-10] 핀 툴체인·strict 모드가 스테이징에도 적용되게 — 없으면 `mise exec`가
                             # 전역 pesde(0.7.3)로 떨어지고 luau-analyze가 nonstrict로 돈다(실측: 0.7.3 배너)
                             'mise.toml', '.luaurc']
@@ -252,7 +259,35 @@ def build_stage(stage, twins):
     s = s[:m.end(1)] + extra + s[m.end(1):]
     open(root_manifest, 'w', encoding='utf-8').write(s)
 
+    # [2026-10-22] the official kits (glob members `kits/*`, always staged): their luau-target deps go roblox
+    for kit in stage_kits(stage):
+        kd = os.path.join(stage, kit)
+        km = os.path.join(kd, 'pesde.toml')
+        s = open(km, encoding='utf-8').read()
+        for n in twin_names:
+            s = re.sub(rf'(?m)^({n} = \{{ workspace = "qwreey/{n}", version = "[^"]*"), target = "luau"( \}})$',
+                       r'\1, target = "roblox"\2', s)
+        if 'target = "luau"' in s:
+            sys.exit(f'staging: {kit}/pesde.toml still has a luau-target dependency without a roblox twin')
+        open(km, 'w', encoding='utf-8').write(s)
+        n_kit = sum(rewrite_requires(os.path.join(kd, part), twin_names) for part in ('src', 'test', 'stories', 'gallery')
+                    if os.path.isdir(os.path.join(kd, part)))
+        print(f'staging: {kit} require 경로 재작성 — {n_kit} 파일')
+    proj = os.path.join(stage, 'consumer-kits.project.json')
+    if os.path.exists(proj):
+        # the kits' luau_packages folder does not exist in staging (every dependency went roblox)
+        d = json.load(open(proj, encoding='utf-8'))
+        for node in d['tree']['ReplicatedStorage']['kits'].values():
+            if isinstance(node, dict):
+                node.pop('luau_packages', None)
+        json.dump(d, open(proj, 'w', encoding='utf-8'), indent='\t', ensure_ascii=False)
+
     patch_stage_tooling(stage, twin_names, 'quad-base' in twins)
+
+
+def stage_kits(root):
+    return sorted(f'kits/{d}' for d in os.listdir(os.path.join(root, 'kits'))
+                  if os.path.exists(os.path.join(root, 'kits', d, 'pesde.toml'))) if os.path.isdir(os.path.join(root, 'kits')) else []
 
 
 def patch_stage_tooling(stage, twin_names, quad_base_is_roblox):
@@ -360,6 +395,8 @@ def main():
     ap.add_argument('--with', dest='with_independent', action='append', default=[],
                     help='같이 게시할 독립 번호 패키지(쉼표 구분 또는 여러 번: quad-error,type-version-check) — '
                          '4.0.0 이후 새 번호를 올린 때만(그 전에는 lockstep이라 늘 같이 게시)')
+    ap.add_argument('--kits', action='append', default=[],
+                    help='같이 게시할 공식 킷(쉼표 구분 또는 여러 번: kits/roblox-devui,kits/roblox-material) — 새 번호를 올린 때만')
     ap.add_argument('--no-test', action='store_true', help='스테이징 test.sh 생략')
     ap.add_argument('--keep', action='store_true', help='스테이징 트리를 남긴다')
     ap.add_argument('--stage-only', action='store_true', help='스테이징만 짓고 멈춘다')
@@ -371,6 +408,10 @@ def main():
     for m in with_independent:
         if m not in INDEPENDENT:
             sys.exit(f'--with: {m}는 독립 번호 패키지가 아니다({", ".join(INDEPENDENT)} 중에서)')
+    kits = [k.rstrip('/') for chunk in args.kits for k in chunk.split(',') if k]
+    for k in kits:
+        if k not in stage_kits(ROOT):
+            sys.exit(f'--kits: {k}는 공식 킷이 아니다({", ".join(stage_kits(ROOT))} 중에서)')
 
     print('== check-version')
     run(['python3', 'scripts/check-version.py'], cwd=ROOT, capture=False, check=True)
@@ -402,6 +443,14 @@ def main():
                 sys.stderr.write(p.stdout)
                 args.keep = True
                 sys.exit('스테이징 게이트 실패 — 게시하지 않습니다.')
+            for k in kits:
+                print(f'\n== {k}/test/run.sh (staging) — 판정은 exit code')
+                p = run([f'./{k}/test/run.sh'], cwd=stage, capture=True)
+                print(f'{k} run.sh exit {p.returncode}')
+                if p.returncode != 0:
+                    sys.stderr.write(p.stdout)
+                    args.keep = True
+                    sys.exit('스테이징 킷 게이트 실패 — 게시하지 않습니다.')
 
         def selected(m):
             return m not in INDEPENDENT or m in with_independent or rides_lockstep(m, stage)
@@ -409,6 +458,7 @@ def main():
                                        'quad-base') if selected(m)]
         order += [(TWIN_PREFIX + m, 'roblox') for m in TWIN_SETS[args.twins] if selected(m)]
         order += [('quad-roblox', 'roblox')]
+        order += [(k, 'roblox') for k in kits]
         for m in INDEPENDENT:
             v = re.search(r'(?m)^version = "([^"]+)"$', open(os.path.join(stage, m, 'pesde.toml'), encoding='utf-8').read())
             why = '게시함(lockstep — 4.0.0까지)' if rides_lockstep(m, stage) else ('게시함(--with)' if selected(m) else '게시 안 함(이미 올라간 번호여야 한다 — 새 번호면 --with)')

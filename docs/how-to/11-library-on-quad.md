@@ -107,19 +107,20 @@ end
 - **`q:AssertProvider(name, versionPattern)`** - 넘겨받은 `q`에 필요한 백엔드가 깔려 있는지 확인만 합니다(설치하지 않습니다). 없으면 "게임의 설정 모듈에서 `UseProvider`를 먼저 부르고 넘기라"는 `Quad0287`을 던집니다. 비교를 프로바이더 **함수**가 아니라 프로바이더가 적어 둔 이름과 버전(`q.Backend.provider`)으로 하는 이유는, 라이브러리가 가진 `quad_roblox` 패키지 사본이 게임이 설치한 사본과 다른 사본일 수 있기 때문입니다 - 함수 비교는 그때 틀리고, 이름과 버전은 사본이 달라도 맞습니다.
 - **문자열 열쇠** - 형제 모듈은 함수 자신을 열쇠로 쓰지만(한 사본 안이라 충분합니다), 진입점은 **문자열**을 씁니다. 같은 라이브러리의 사본이 둘 설치돼도(서로 다른 패키지 경로) 같은 API 세대라면 한 `q`에서 한 벌을 나눠 쓰게 하려는 것입니다. 열쇠에 API 세대를 넣어(`_0`) API가 다른 사본끼리는 섞이지 않게 합니다. 두 킷의 버전은 `A.B.C`이고 `A`는 quad의 메이저, `B`는 그 킷 자신의 breaking 번호이므로 열쇠 끝은 `_<B>`입니다.
 
-게임이 라이브러리를 쓰는 쪽은 §1의 두 줄이 전부입니다. 라이브러리 자신의 갤러리·스토리·테스트도 **소비자**이므로 자기 설정 모듈을 두고 `UseProvider`를 걸어 그 `q`를 넘깁니다(`kits/roblox-devui/gallery/Quad.luau`, `kits/roblox-devui/test/support/Quad.luau`). 이 저장소는 `scripts/check-kit-surface.py`(각 킷의 `test/run.sh`가 돌립니다)로 이 경계를 지킵니다 - 킷에서 나가는 require는 quad 패키지의 진입점뿐이고, `src/`는 `quad_base`를 require하지 않으며, `_`로 시작하는 멤버에 접근하지 않습니다.
+게임이 라이브러리를 쓰는 쪽은 §1의 두 줄이 전부입니다. 라이브러리 자신의 갤러리·스토리·테스트도 **소비자**이므로 자기 설정 모듈을 두고 `UseProvider`를 걸어 그 `q`를 넘깁니다(`kits/roblox-devui/gallery/Quad.luau`, `kits/roblox-devui/test/support/Quad.luau`). 이 저장소는 `scripts/check-kit-surface.py`(각 킷의 `test/run.sh`가 돌립니다)로 이 경계를 지킵니다 - require는 킷 폴더 안에 머물고 quad는 킷 자신의 패키지 의존(`roblox_packages/quad_roblox` 같은 링커)으로만 닿으며, `src/`는 `quad_base`를 require하지 않으며, `_`로 시작하는 멤버에 접근하지 않습니다.
 
 ---
 
 ## 3. 타입 모듈과 타입 내보내기
 
-라이브러리는 `src/Quad.luau` 같은 **타입 모듈** 하나를 둡니다. 값이 없고(`return table.freeze({})`) `q`를 쥐지 않으며, 라이브러리의 모든 파일이 `local Quad = require("./Quad")`로 타입만 읽습니다. 이 모듈이 quad 패키지의 타입 위치를 아는 유일한 파일입니다.
+라이브러리는 `src/Quad.luau` 같은 **타입 모듈** 하나를 둡니다. 값이 없고(`return table.freeze({})`) `q`를 쥐지 않으며, 라이브러리의 모든 파일이 `local Quad = require("./Quad")`로 타입만 읽습니다. 이 모듈이 quad 패키지의 타입 위치를 아는 유일한 파일입니다. 라이브러리 자신의 매니페스트는 `quad_roblox`·`quad_types`를 의존으로(런타임엔 타입만 쓰지만 require가 풀려야 하므로), 갤러리·테스트용 `quad_base`를 개발 의존으로 적습니다 — 본보기는 `kits/roblox-devui/pesde.toml`입니다. 버전 범위는 `^`(같은 메이저의 그 이상)로 두어 게임이 적은 quad 버전과 한 사본으로 풀리게 합니다. roblox 타깃 라이브러리는 roblox 타깃 패키지만 물 수 있으므로 `quad_types`도 roblox 타깃 사본을 받아 `roblox_packages/`에 놓입니다(이 레포의 두 킷은 워크스페이스에 그 사본이 없어 레포 안에서는 luau 타깃으로 받고, `scripts/publish.py`가 게시할 때 바꿉니다).
 
 ```luau
 --!strict
 -- MyKit/src/Quad.luau - 킷의 타입 모듈
-local RobloxModule = require("<quad_roblox 진입점>")
-local QuadTypes = require("<quad_types>")
+-- 라이브러리 자신의 패키지 의존(pesde 매니페스트의 quad_roblox·quad_types)이 놓은 링커 — init이 아닌 모듈이라 ../가 패키지 루트
+local RobloxModule = require("../roblox_packages/quad_roblox")
+local QuadTypes = require("../roblox_packages/quad_types")
 
 -- 라이브러리의 모듈이 받는 q의 타입: quad 코어 + Roblox 백엔드가 더한 표면
 export type Q = QuadTypes.Quad & RobloxModule.RobloxExtension

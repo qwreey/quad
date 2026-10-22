@@ -5,12 +5,13 @@
 	or installs quad itself and two installed copies of quad cannot split the kit from the game. `Q` is the q a module
 	receives — quad-base with the Roblox provider installed (`UseProvider(QuadRoblox)` in the game's setup module).
 
-	These two requires are the ONLY place that knows where quad's types live (in-repo: the workspace copies the
-	quad-roblox specs use; a consumer project points them at its packages). quad-base itself is not required.
+	These two requires are the ONLY place that knows where quad's types live: the linkers pesde writes for the
+	kit's own dependencies (pesde.toml — quad_roblox, quad_types; the publish staging moves quad_types to its
+	roblox twin, `../roblox_packages/quad_types`). quad-base itself is not required.
 ]]
 
-local RobloxModule = require("../../../quad-roblox/src")
-local QuadTypes = require("../../../quad-roblox/luau_packages/quad_types")
+local RobloxModule = require("../roblox_packages/quad_roblox")
+local QuadTypes = require("../luau_packages/quad_types")
 
 export type Q = QuadTypes.Quad & RobloxModule.RobloxExtension
 

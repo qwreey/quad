@@ -13,10 +13,16 @@ lockstep 버전 문자열은 매니페스트와 소스·테스트 몇 곳, 그�
 
   python3 scripts/check-version.py            # 전 자리가 quad-base/pesde.toml의 version과 같은지, VERSION_PATTERN이 그 버전을 받는지, pesde.lock이 매니페스트와 같은 버전인지 (exit 1이면 불일치)
   python3 scripts/check-version.py bump-package type-version-check 4.1.0  # 독립한 뒤의 패키지 하나: 매니페스트 + <폴더>/CHANGELOG.md의 [Unreleased] 절단
+  python3 scripts/check-version.py bump-kit kits/roblox-devui 3.1.0   # 공식 킷 하나(2026-10-22): 매니페스트 + 루트 GetOrCreate 키의 B + <킷>/CHANGELOG.md 절단
   python3 scripts/check-version.py bump 3.0.0 # 전 자리를 새 버전으로 바꾸고 CHANGELOG의 [Unreleased]를 잘라 버전 헤딩으로. VERSION_PATTERN은 새 버전을 하한으로 한 `M.m^.p^`(2026-09-15 — 메이저 고정 사전식 하한, 프리릴리즈 bump면 그 빌드 정확히 `M.m.p-rc.N`).
                                               # docs/ 안의 옛 버전 문자열은 바꾸지 않고 목록만 찍는다(verbatim 에러 문구가 섞여 있어 손으로 볼 것).
+
+공식 킷(`kits/*`, 2026-10-22 사용자 결정)은 lockstep 밖이다 — 버전 `A.B.C`에서 A는 quad의 메이저, B는 그 킷 자신의 breaking
+카운터(내려가지 않고, A만 바뀔 때는 오르지 않는다 — 3.7.2 다음 quad 4 포팅은 4.7.0), C는 breaking 아닌 변경. 이 스크립트는
+A가 quad의 메이저와 같은지, 루트 모듈의 `q:GetOrCreate("quad_kit_<…>_<B>", …)` 키 끝이 B와 같은지, `AssertProvider` 패턴의
+메이저가 A인지를 본다(키의 B가 어긋나면 API가 다른 두 사본이 한 q에서 한 벌을 나눠 쓴다).
 """
-import datetime, os, re, sys
+import datetime, glob, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFESTS = ['pesde.toml', 'quad-base/pesde.toml', 'quad-roblox/pesde.toml', 'quad-types/pesde.toml']
@@ -28,6 +34,12 @@ REGISTRY_NAME = {'quad-error': 'quad_error', 'type-version-check': 'type_version
 # every committed lock file and the manifest whose version it must repeat (`pesde install` rewrites them after a bump)
 LOCKS = [('pesde.lock', 'pesde.toml')] + [(f'{m}/pesde.lock', f'{m}/pesde.toml') for m in
                                            ('quad-base', 'quad-roblox', 'quad-types', 'quad-error', 'type-version-check')]
+# [2026-10-22] the official kits: own A.B.C (see the docstring), not in the lockstep
+KITS = sorted(os.path.relpath(os.path.dirname(m), ROOT).replace(os.sep, '/')
+              for m in glob.glob(os.path.join(ROOT, 'kits', '*', 'pesde.toml')))
+LOCKS += [(f'{k}/pesde.lock', f'{k}/pesde.toml') for k in KITS]
+KIT_KEY = re.compile(r'q:GetOrCreate\("(quad_kit_\w+?)_(\d+)", build\)')
+KIT_ASSERT = re.compile(r'q:AssertProvider\("quad-roblox", "([^"]+)"\)')
 # (파일, 정규식 — 그룹 1이 버전) : 소스·테스트 리터럴
 SITES = [
     ('quad-base/src/init.luau', r'(?m)^(\s*Version = ")([^"]+)(",)'),
@@ -156,10 +168,70 @@ def check():
             print(f'  STALE LOCK {s}')
         print('  run `mise exec -- pesde install` (it rewrites the lock files; then relink — ./scripts/test.sh does)')
         ok = False
+    if not check_kits(canonical):
+        ok = False
     if not self_test_matcher():
         ok = False
     if not ok:
         sys.exit(1)
+
+
+def kit_registry_name(kit):
+    m = re.search(r'(?m)^name = "[^/"]+/([^"]+)"$', read(f'{kit}/pesde.toml'))
+    return m.group(1) if m else None
+
+
+def check_kits(canonical):
+    """[2026-10-22] each kit: A == quad's major, the root key's B == the manifest's B, the AssertProvider pattern's major == A."""
+    ok = True
+    quad_major = split_tail(canonical)[0].split('.')[0]
+    for kit in KITS:
+        v = manifest_version(read(f'{kit}/pesde.toml'))
+        name = kit_registry_name(kit)
+        a, b = split_tail(v)[0].split('.')[:2]
+        root = read(f'{kit}/src/init.luau')
+        km, am = KIT_KEY.search(root), KIT_ASSERT.search(root)
+        print(f'  kit {kit}: {name} {v}')
+        if a != quad_major:
+            print(f'  MISMATCH {kit}/pesde.toml: version {v} — A must be quad\'s major {quad_major} (port the kit: `bump-kit {kit} {quad_major}.{b}.0`)')
+            ok = False
+        if km is None or km.group(1) != name or km.group(2) != b:
+            print(f'  MISMATCH {kit}/src/init.luau: GetOrCreate key {km.group(0) if km else None!r} — must be "{name}_{b}" (B of {v})')
+            ok = False
+        if am is None or am.group(1).split('.')[0] != a:
+            print(f'  MISMATCH {kit}/src/init.luau: AssertProvider pattern {am.group(1) if am else None!r} — its major must be {a}')
+            ok = False
+    return ok
+
+
+def bump_kit(kit, new):
+    kit = kit.rstrip('/')
+    if kit not in KITS:
+        sys.exit(f'not an official kit: {kit} (choose from {", ".join(KITS)})')
+    check_semver(new)
+    manifest = f'{kit}/pesde.toml'
+    old = manifest_version(read(manifest))
+    quad_major = split_tail(manifest_version(read('quad-base/pesde.toml')))[0].split('.')[0]
+    (oa, ob, _oc), (na, nb, _nc) = (tuple(int(x) for x in split_tail(x)[0].split('.')) for x in (old, new))
+    if str(na) != quad_major:
+        sys.exit(f'{kit}: A of {new} must be quad\'s major {quad_major}')
+    if nb < ob:
+        sys.exit(f'{kit}: B never goes down ({old} -> {new}) — it counts the kit\'s breaking changes')
+    if na != oa and nb != ob:
+        sys.exit(f'{kit}: a quad-major port keeps B ({old} -> {na}.{ob}.0) — raise B in a release of its own')
+    write(manifest, re.sub(r'(?m)^version = "[^"]+"$', f'version = "{new}"', read(manifest), count=1))
+    root = f'{kit}/src/init.luau'
+    name = kit_registry_name(kit)
+    s, n = KIT_KEY.subn(f'q:GetOrCreate("{name}_{nb}", build)', read(root))
+    if n != 1:
+        sys.exit(f'{root}: expected one GetOrCreate("{name}_<B>", build) — found {n}')
+    write(root, s)
+    head = cut_changelog(f'{kit}/CHANGELOG.md', new)
+    print(f'bumped {kit} {old} -> {new} (key {name}_{nb}); {kit}/CHANGELOG.md [Unreleased] cut to {head}')
+    print('next: mise exec -- pesde install   # rewrites the kit\'s pesde.lock — check-version fails until then')
+    tag = f'{name}/{new}'
+    print(f'then (after commit): git tag -a {tag} -m "{name} {new}" && git push origin {tag}')
+    print(f'publish it (after the quad release it needs): python3 scripts/publish.py --kits {kit}')
 
 
 MATCHER_SPEC = 'quad-base/test/spec.versioncheck.luau'
@@ -286,7 +358,9 @@ def bump(new):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) >= 4 and sys.argv[1] == 'bump-package':
+    if len(sys.argv) >= 4 and sys.argv[1] == 'bump-kit':
+        bump_kit(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) >= 4 and sys.argv[1] == 'bump-package':
         bump_package(sys.argv[2], sys.argv[3])
     elif len(sys.argv) >= 3 and sys.argv[1] == 'bump':
         bump(sys.argv[2])

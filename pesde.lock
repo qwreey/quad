@@ -11,6 +11,12 @@ luau = "quad-base"
 [workspace."qwreey/quad_error"]
 luau = "quad-error"
 
+[workspace."qwreey/quad_kit_roblox_devui"]
+roblox = "kits/roblox-devui"
+
+[workspace."qwreey/quad_kit_roblox_material"]
+roblox = "kits/roblox-material"
+
 [workspace."qwreey/quad_roblox"]
 roblox = "quad-roblox"
 

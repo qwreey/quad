@@ -43,3 +43,7 @@
 
 소비자 쪽(스펙·스토리·갤러리)은 자기 설정 모듈(`test/support/Quad.luau`, `stories/Quad.luau`, 기존 `gallery/Quad.luau`)로 q를 만들어 넘긴다. `check-kit-surface.py`에 "`src/`는 quad-base를 require하지 않음"을 더했다. 게이트: devui `run.sh` 0(스펙 311), material `run.sh` 0(스펙 508). Studio quad-test에서 맨 q 거부(Quad0287)·q당 한 벌·안쪽 모듈과 루트의 같은 표·두 갤러리 Play 무에러를 확인했다. 커밋 `d0800199`. `docs/how-to/11-library-on-quad.md`(옛 꼴 — 라이브러리가 `UseProvider`를 부름)는 이어서 개정.
 
+## 8. 패키지화 (사용자: *"응 패키지화 진행해, worktree는 지워도 돼"*)
+
+스파이크 worktree(`agent-a5126c2276e3d8b27`, 결과는 계획서에 이미 기록)와 그 브랜치를 지웠다. 패키지화는 계획서 4절 3번에 된 모양을 적었다 — 요지: 글롭 멤버 `kits/*`, 킷 매니페스트(roblox 타깃, 의존 `quad_roblox`·`quad_types` `^`, 개발 의존 `quad_base`), 킷의 require는 킷 폴더 안의 패키지 링커로만(검사 강화), `check-version.py`의 킷 검사와 `bump-kit`, `publish.py --kits`(스테이징에서 luau 의존 → roblox 쌍둥이). 메인 판단 하나: 킷의 quad 의존 범위를 `^`로 둔 것 — 킷은 quad를 타입으로만 쓰고 런타임 확인은 `AssertProvider("3.5^.0^")`라, `~`로 두면 게임이 quad 3.6으로 올릴 때 킷 때문에 quad_roblox 사본이 하나 더 깔린다(동작은 같지만 낭비). 실측: 스크래치 사본에서 pesde가 킷의 quad_types 사본을 quad_roblox·quad_base 쪽과 하나로 묶는 것, 레포에서 두 킷 `run.sh` 0·심은 오류로 타입 생존 확인, Studio에서 옛 quad 폴더를 지우고 두 갤러리 Play 무에러, 게시 dry-run 11건 OK(스테이징 test.sh 0, 킷 run.sh 둘 0, 타르볼의 의존이 `^3.5.0` roblox 셋). `bump-kit`으로 두 킷 3.0.0 절단. 실게시·태그의 github/upstream 푸시는 사용자.
+

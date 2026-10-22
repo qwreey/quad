@@ -92,11 +92,11 @@ def main():
         shutil.rmtree(out)
     for part in [
         kit,
+        # the kit's quad comes from its own luau_packages / roblox_packages (inside `kit`); the repo's quad-base is
+        # here only for the specs' Instance mock (quad-base/test/mock.luau and what it requires)
         "quad-base/src",
         "quad-base/test",
         "quad-base/luau_packages",
-        "quad-roblox/src",
-        "quad-roblox/luau_packages",
     ]:
         copy_tree(part, os.path.join(out, part))
     print(f"mirror: {out}")

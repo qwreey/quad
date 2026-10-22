@@ -1,0 +1,28 @@
+# An official quad kit (2026-10-22 user decision). Version A.B.C: A = the quad major it runs on, B = the kit's own
+# breaking counter (never goes down, does not move when only A does), C = non-breaking changes. The root module's
+# `q:GetOrCreate` key ends in B (`check-version.py` keeps the two in step).
+name = "qwreey/quad_kit_roblox_material"
+version = "3.0.0"
+description = "quad material kit — Material Design 3 components for Roblox, on quad"
+includes = ["src/**", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE.md", "LICENSE.material-icons", "pesde.toml"]
+license = "MIT"
+authors = ["qwreey <me@qwreey.moe>"]
+repository = "https://github.com/qwreey/quad"
+
+[indices]
+default = "https://github.com/pesde-pkg/index"
+
+[target]
+environment = "roblox"
+build_files = ["src"]
+lib = "src/init.luau"
+
+# The kit takes the game's q (`require(kit)(q)`) and needs quad only for TYPES (src/Quad.luau); at run time it
+# checks the provider with `q:AssertProvider`. `scripts/publish.py` publishes it with the roblox twin of quad_types.
+[dependencies]
+quad_roblox = { workspace = "qwreey/quad_roblox", version = "^" }
+quad_types = { workspace = "qwreey/quad_types", version = "^", target = "luau" }
+
+# the specs, stories and gallery are consumers: their setup modules install the provider on a quad_base
+[dev_dependencies]
+quad_base = { workspace = "qwreey/quad_base", version = "^", target = "luau" }

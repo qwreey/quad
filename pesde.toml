@@ -7,7 +7,8 @@
 name = "qwreey/quad"
 version = "3.5.0"
 private = true
-workspace_members = ["quad-base", "quad-roblox", "quad-types", "type-version-check", "quad-error"]
+# [2026-10-22] the official kits (`kits/*` — a glob member works, a nested workspace does not: measured)
+workspace_members = ["quad-base", "quad-roblox", "quad-types", "type-version-check", "quad-error", "kits/*"]
 
 [target]
 environment = "roblox"
