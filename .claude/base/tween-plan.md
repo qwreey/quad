@@ -721,7 +721,7 @@ process될 때 위 "3-상태 저장"의 `prev`가 `{Tween, Value}` 테이블 분
 - `Cancelled` — quad가 **돌고 있던** 트윈에 `:Cancel()`을 부르는 그 자리(값 교체 branch 3·철거 retractor)에서 **동기**, `Done`이 아닐 **[2026-09-28 round13 묶음 1]** 지금은 슬롯 쓰기 뒤에 부르고, `Done` 조건은 교체(branch 3)에만 — 철거는 늘 `Cancelled`(Q99 c).
   때만. 엔진의 Cancelled 통지는 deferred라(사실 3) yield 없는 교체에서 새 트윈 `Started` **뒤에** 온다(사실 4 — 사용자가 우려한
   역전이 실재) → 쓰지 않는다.
-- 순서 불변식: 교체 시 **이전 `Cancelled` → 새 `Started` → (나중) 새 `Completed`** **[2026-09-28]**(창 교체면 이전 `Completed`; 전부 슬롯 쓰기 뒤). Dedup 스킵은 무발화(트윈이 시작되지 않음).
+- 순서 불변식: 교체 시 **이전 `Cancelled` → 새 `Started` → (나중) 새 `Completed`** **[2026-09-28]**(전부 슬롯 쓰기 뒤; **[2026-11-04]** 창 교체도 이전 `Cancelled`). Dedup 스킵은 무발화(트윈이 시작되지 않음).
 - 연결은 값에 `Completed`나 `Cancelled`가 있을 때만 만든다 — 콜백 없는 트윈은 레코드 모양·GC 프로파일이 전과 같다.
 
 **인자 없음(사용자 결정 2)** — 연결 클로저가 `inst`를 잡으면 레코드가 트윈을 쥐는 동안 인스턴스가 고정된다(사실 7·8: 약한 키

@@ -496,7 +496,7 @@ The first assignment snaps to the value; later emissions run an engine tween.
 - `Cancelled` fires synchronously at the moment quad cancels a still-running tween — a new
   value replaces it, or the slot is torn down (a teardown always reports `Cancelled`, even if
   the tween had just reached its target). On replacement the order is always: old
-  `Cancelled` (or old `Completed`, if it had reached its target and the notice was pending) →
+  `Cancelled` (always, unless its `Completed` already arrived — then nothing) →
   new `Started` → (later) new `Completed`. All callbacks fire after the slot is recorded.
 - A `Tween` skipped by `Dedup` (same target as the recorded one) fires none of the three.
 - A snap — the very first write to that (Instance, property), or an `Info`-less
