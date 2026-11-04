@@ -58,6 +58,7 @@ description: "Tween/Animate가 던지는 에러"
 `Tween: Reverses must be a boolean (got {typeof(opts.Reverses)})` — `quad-roblox/src/Tween.luau`
 
 `Tween: Dedup must be a boolean (got {typeof(opts.Dedup)})` — `quad-roblox/src/Tween.luau`
+
 - **언제**: `Reverses`가 불린이 아닌 값으로 주어졌을 때.
 - **언제**: `Dedup`이 불린이 아닌 값으로 주어졌을 때.
 - **고치려면**: `true`/`false`만 넘기세요.

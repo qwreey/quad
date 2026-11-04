@@ -14,6 +14,7 @@ description: "Slot CRUD·:List·:Single·dispose가 던지는 에러"
 `Slot: destroyed Slot cannot be an element` — `quad-base/src/Slot/Elements.luau`
 
 `Slot: destroyed Slot cannot be reused` — `quad-base/src/Slot/init.luau`
+
 - **언제**: 이미 파괴된 `Slot`을 부모의 숫자 키 자리에 놓아 마운트하려 할 때 — `claimOwnerAt`/`bindLifetime`이 커밋되기 전에 걸러집니다.
 - **언제**: 이미 파괴된 `Slot`을 다른 `Slot`의 원소로 넣으려 할 때 — 직접 넣으면 그 호출에서, `State`에 담아 넣었으면 그 래퍼가 값을 정착시킬 때(마운트 때, 그 뒤엔 값이 바뀔 때; 폐기된 Quad0169가 하던 일).
 - **언제**: 파괴된 `Slot`에 CRUD(`Add`/`Remove`/...)나 `:List`/`:Single` 설치를 다시 쓰려고 할 때 — 모든 공개 CRUD·설치 진입점이 이 가드(`assertLive`)를 거칩니다.
@@ -25,6 +26,7 @@ description: "Slot CRUD·:List·:Single·dispose가 던지는 에러"
 `Slot:List: data must be a plain array (got {typeof(items)}) - a data State must hold one too` — `quad-base/src/Slot/List.luau`
 
 `Slot:List: data must be a plain array or a State of one (got {typeof(data)})` — `quad-base/src/Slot/List.luau`
+
 - **언제**: `:List`/`:Single`의 재조정이 돌 때(마운트 시점, 또는 `data`가 `State`면 그 값이 바뀔 때마다) `data`(또는 그 `State`가 담은 현재 값)가 테이블이 아니거나 메타테이블이 있을 때 — 브랜드된 quad 값(`Store`/`Tween`/`Modifier` 등)도 메타테이블이 있어 배열로 치지 않습니다.
 - **언제**: `:List`의 첫 인자 `data`가 평범한 배열도, 배열을 담은 `State`도 아닐 때 — 브랜드된 quad 값(`Store`/`Tween`/`Modifier` 등)은 메타테이블이 있어 여기 걸립니다.
 - **고치려면**: `data`를 평범한 `{ ... }` 배열이나 그런 배열을 담은 `State`로 주세요.
@@ -133,6 +135,7 @@ description: "Slot CRUD·:List·:Single·dispose가 던지는 에러"
 `Slot: this element is already mounted - multiple mounts are not allowed` (+ 같은 꼬리) — `quad-base/src/Slot/Owner.luau`
 
 `Bookkeeping.claimOwnerAt: this element is already mounted elsewhere - one value takes one seat, so the same element cannot sit in two parent tables, twice in one table, or in two Slots` (+ 런타임엔 "if its owner was destroyed outside quad …" 꼬리) — `quad-base/src/Slot/Owner.luau`
+
 - **언제**: `:List`/`:Single`·`:Lazy`나 `State` 원소(그 래퍼)가 원소를 정착시킬 때(`:Lazy`는 `fn`이 이미 다른 자리에 마운트된 원소를 돌려줬을 때) — 마운트 때, 그 뒤엔 값이 바뀔 때 — 그 값이 이미 다른 자리에 마운트돼 있을 때(같은 `Slot`이 이미 들고 있는 원소를 다시 넣는 것은 [`Quad0170`](#quad0170)입니다). 흔한 원인은 한 Slot의 원소 둘이 마운트 때 같은 Instance가 된 것입니다 — 마운트 전 Slot에 같은 Instance를 쥔 `State` 둘(또는 그 Instance와 그것을 쥔 `State`)을 넣으면 넣는 줄은 통과하고(넣을 때 `State`의 값을 읽지 않습니다) 마운트 줄에서 이 에러가 납니다. `updateFn`이 같은 원소를 두 키에 돌려주거나 자기 Slot을 돌려준 경우도 이 문구입니다. 런타임 메시지 끝에는 "if its owner was destroyed outside quad …" 꼬리가 붙습니다.
 - **언제**: 수동 `Slot`에 이미 다른 곳(다른 `Slot`의 원소, 정적 자식, 숏핸드가 만드는 관리 자식 등)에 마운트된 값을 원소로 넣으려 할 때 — 원소를 자리에 넣는 순간 걸립니다(여러 원소를 받는 `Splice`·생성자가 중간 원소에서 던지면 앞의 변경은 이미 일어나 있습니다 — 관측, 계약 아님).
 - **언제**: `claimOwnerAt`이 등록하려는 값이 이미 다른 자리에 등록돼 있을 때(정확히 같은 자리의 재확인은 예외 — 던지지 않고 `false`를 돌려줍니다).
@@ -238,6 +241,7 @@ description: "Slot CRUD·:List·:Single·dispose가 던지는 에러"
 `Slot: this element is already in this Slot (a second mount) - reorder with Move/Swap instead of adding it again` — `quad-base/src/Slot/Owner.luau`
 
 `{surface}: the same element appears twice` — `quad-base/src/Slot/init.luau`
+
 - **언제**: 수동 `Slot`이 이미 들고 있는 원소를 다시 넣으려 할 때 — `slot:Add(a); slot:Add(a)`, `Replace(i, slot:Get(i))`, 그리고 한 호출 안의 중복(`q.Slot({ a, a })`, `Splice(i, 0, a, a)`). 원소를 자리에 넣는 순간 걸리므로 마운트 전 Slot에서도 같습니다. 여러 원소를 받는 호출이 중간 원소에서 던지면 앞 원소는 이미 들어가 있습니다(관측 — 계약 아님). `Splice`가 같은 호출에서 빼는 원소를 다시 넣는 것은 이 에러가 아닙니다(빼는 쪽이 먼저 풀립니다).
 - **한 호출 안의 중복과 `q.debug`**: [`q.debug`](../core/01-quad-module.md#qdebug)를 켜면 원소를 하나도 넣기 전에 받은 값 그대로 비교해 잡고(같은 `State` 두 번도 걸리지만, 같은 Instance를 쥔 서로 다른 `State` 둘은 값을 읽지 않으므로 여기서 걸리지 않고 마운트 때 [`Quad0156`](#quad0156)), 꺼 두면 두 번째 값이 자리에 들어가는 순간 납니다 — 번호는 같고 문구만 다릅니다.
 - **고치려면**: 순서만 바꾸려면 `Move`/`Swap`을 쓰세요 — 재추가는 두 번째 마운트로 거부됩니다. 한 호출 안에서는 원소를 한 번씩만 주세요.

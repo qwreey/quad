@@ -346,6 +346,8 @@ Frame { UICorner = 8, UIPaddingOffset = 12 }
 
 ## `q.ForClasses<<Map>>()`
 
+> **Unstable** — [안정성](../00-index.md#안정성).
+
 **시그니처**
 
 ```luau

@@ -24,6 +24,7 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 `Operator.{name}: Apply target must be a State (got {typeof(self)})` — `quad-base/src/Operator.luau`
 
 `Animate: Apply target must be a State (got {…}) - put the Animate on the State that feeds the field: state:Apply(q.Animate{ ... })` — `quad-roblox/src/Animate.luau`
+
 - **언제**: `blocker:__apply(x)`를 직접 불러 `x`에 `State`가 아닌 값을 넘겼을 때. `state:Apply(blocker)`는 언제나 그 `State` 자신을 넘기므로 그 경로에서는 나지 않습니다.
 - **언제**: `factory:__apply(x)`를 직접 불러 `x`에 `State`가 아닌 값을 넘겼을 때(`factory`는 `Debounce{...}`/`Throttle{...}`가 돌려준 값). `state:Apply(factory)`는 언제나 그 `State` 자신을 넘기므로 그 경로에서는 나지 않습니다.
 - **언제**: Operator 콤비네이터가 `State`가 아닌 대상에 붙을 때 — `q.Tag(...):Apply(q.Operator.Not)`나 `modifier:Apply(q.Operator.Bnot)`처럼 `Tag`/`Modifier`의 `:Apply`에 넘기거나, `q.Operator.Not(5)`처럼 콤비네이터(또는 `q.Operator.Sum(1)`이 돌려준 함수)를 직접 불러 State가 아닌 값을 넘긴 경우입니다. `state:Apply(...)`로 붙이면 대상은 언제나 그 `State`라 나지 않습니다.
@@ -232,6 +233,7 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 `Source: cannot hold a Modifier as a Source value` — `quad-base/src/Source.luau`
 
 `State: a Compute function returned a Modifier - State/Source cannot hold Modifiers` — `quad-base/src/State.luau`
+
 - **언제**: `source:Set(v)`·`source:SetIfChanged(v)`·`source:SetAndDispose(v)`의 `v`로 `Modifier`(`:Apply`용 값)를 넘겼을 때(`SetIfChanged`는 값을 비교하기 전에, `SetAndDispose`는 쓰기 전에 검사하므로 값도 옛 값도 그대로입니다) — `Source`/`State`는 값 자리에 `Modifier`를 담을 수 없습니다.
 - **언제**: `q.Source(default)`를 만들 때 초기값으로 `Modifier`를 넘겼을 때.
 - **언제**: `:Compute`의 계산 함수가 `Modifier` 값을 반환했을 때. Operator 콤비네이터도 내부에서 같은 계산 노드를 쓰므로, `q.Operator.Alternative(default)`가 `Modifier`인 기본값을 내놓거나 `q.Operator.Indexed(key)`가 읽어 낸 값이 `Modifier`일 때도 이 메시지가 납니다(메시지는 "Compute function"이라고 말합니다).

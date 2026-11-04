@@ -142,6 +142,7 @@ description: "UseProvider/플러그인/Brand/ModuleIdentity/미설치 op 스텁/
 `bindLifetime: value is already bound to this Instance (the same handle at two positions?)` — `quad-base/src/LifetimeHandle.luau`
 
 `bindLifetime: value is already bound to another Instance` — `quad-base/src/LifetimeHandle.luau`
+
 - **언제**: 이미 어떤 요소의 자리에 묶여 있는 값을 **같은** 요소의 다른 자리에 또 묶으려 할 때 — 같은 핸들을 한 인스턴스 안 두 자리(`q.Elem "Frame" { eff, eff }` 등)에 놓은 경우입니다.
 - **언제**: 이미 다른 요소의 자리에 묶여 있는 값을 또 다른 요소의 자리에 묶으려 할 때.
 - **고치려면**: 새 핸들을 만들어 두 번째 자리에 놓으세요 — 하나의 핸들은 한 요소의 한 자리에만 묶일 수 있습니다.
@@ -160,6 +161,7 @@ description: "UseProvider/플러그인/Brand/ModuleIdentity/미설치 op 스텁/
 `{who}: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)` — `quad-base/src/init.luau`
 
 `AddPlugin: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)` — `quad-base/src/init.luau`
+
 - **언제**: `q:UseProvider(providerFn)`의 `providerFn(self)`나 `q:AddPlugin(pluginFn)`의 `pluginFn(self)`가 테이블을 반환하지 않았을 때 — 모듈을 고쳐 쓰기만 하고 아무것도 반환하지 않는 플러그인이 흔한 실수입니다. `{who}`는 부른 자리 이름입니다.
 - **고치려면**: 확장 테이블을 반환하세요 — 아무것도 추가하지 않는다면 빈 테이블 `{}`을 반환하세요.
 - **참고**: [`q:UseProvider(providerFn)`](../core/01-quad-module.md#quseproviderproviderfn), [`q:AddPlugin(pluginFn)`](../core/01-quad-module.md#qaddpluginpluginfn)

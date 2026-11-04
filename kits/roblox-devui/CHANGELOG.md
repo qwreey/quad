@@ -2,7 +2,7 @@
 
 이 킷의 소비자가 겪는 변화를 적습니다. 형식은 루트 `CHANGELOG.md`와 같습니다(Added / Changed / Deprecated / Removed / Fixed, 호환이 깨지면 **BREAKING**과 옮기는 법 한 줄).
 
-버전은 `A.B.C`입니다 — A는 이 킷이 도는 quad의 메이저, B는 킷 자신의 breaking 번호(내려가지 않고, quad 메이저만 바뀔 때는 오르지 않습니다 — 3.7.2 다음의 quad 4 포팅은 4.7.0), C는 호환을 깨지 않는 변경. 릴리즈 때 `scripts/check-version.py bump-kit kits/roblox-devui <version>`이 `[Unreleased]`를 버전 헤딩으로 자릅니다. 이 파일을 만든 2026-10-20 이전의 변화는 git 기록에 있습니다.
+버전은 `A.B.C`입니다 — A는 이 킷이 도는 quad의 메이저, B는 킷 자신의 breaking 번호(내려가지 않고, quad 메이저만 바뀔 때는 오르지 않습니다 — 예: 킷이 3.7.2일 때 quad 4로 옮기면 4.7.0), C는 호환을 깨지 않는 변경. 릴리즈 때 `scripts/check-version.py bump-kit kits/roblox-devui <version>`이 `[Unreleased]`를 버전 헤딩으로 자릅니다. 이 파일을 만든 2026-10-20 이전의 변화는 git 기록에 있습니다.
 
 ## [Unreleased]
 

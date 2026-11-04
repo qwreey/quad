@@ -369,7 +369,7 @@ Quad0219 Dispatch: this Instance is not claimed by quad - build it with q.Elem o
 
 다시 짓기 전에 연 팝업은 더 조용합니다. 호스트가 죽은 `Slot`은 그 사실을 모르므로 `overlaySlot:Add(…)`가 에러 없이 성공하고, 새 팝업은 죽은 Frame 밑에 붙어 화면에 나오지 않습니다([Slot 레퍼런스](../reference/core/06-slot.md#죽은-slot과-마운트-규칙) — [`q.debug`](../reference/core/01-quad-module.md#qdebug)를 켜면 `Slot: CRUD on a Slot whose host Instance is no longer claimed by quad …` 한 줄이 나옵니다).
 
-고치는 방법은 셋입니다. 두 소비자 킷의 기본 레이어(`quad-roblox-devui`의 `Overlay.getDefault()`, `quad-roblox-material`의 `Overlay.default()`)가 실제로 이렇게 짜여 있습니다.
+고치는 방법은 셋입니다. 두 소비자 킷의 기본 레이어(`quad_kit_roblox_devui`의 `Overlay.getDefault()`, `quad_kit_roblox_material`의 `Overlay.default()`)가 실제로 이렇게 짜여 있습니다.
 
 1. **require 시점에는 아무것도 만들지 않는다** — 레이어는 처음 달라고 할 때 만듭니다.
 2. **줄 때마다 살아 있는지 보고, 죽었으면 새로 만든다** — 죽은 레이어는 다시 내주지 않습니다.

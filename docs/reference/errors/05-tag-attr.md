@@ -16,6 +16,7 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 `{ctx}: plain-table keys must be non-empty strings` — `quad-base/src/Attr/init.luau`
 
 `{fnName}: name must be a non-empty string` — `quad-base/src/Attr/init.luau`
+
 - **언제**: `q.AttrKey(name)`에 넘긴 `name`이 문자열이 아니거나 빈 문자열일 때.
 - **언제**: `q.Attr(...)`에 넘긴 `Store`가 선언한 이름(`store:Names()`) 중 빈 문자열이 있을 때. `{ctx}`는 부른 자리 이름(`Attr`)입니다. `Store`의 생성자와 `:Of`는 빈 문자열 이름을 `Quad0193`으로 먼저 막지만, 그 두 문 밖에서 직접 대입한 필드(`store[""] = q.Source(2)`)는 막지 않으므로 그런 `Store`를 `q.Attr`에 넘기면 이 에러가 납니다.
 - **언제**: `q.Attr(...)`에 넘긴 평범한 테이블(메타테이블 없는)의 키 중 문자열이 아니거나 빈 문자열인 것이 있을 때.
@@ -38,7 +39,6 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 
 `{ctx}: attribute name "{name}" appears more than once` — `quad-base/src/Attr/init.luau`
 
-`Attr.Merged: attribute name "{name}" appears more than once` — `quad-base/src/Attr/init.luau`
 - **언제**: `q.Attr.Merged(...)`에 넘긴 여러 `Attr` 값이 같은 속성 이름을 중복해서 선언할 때. 내부 헬퍼 `flattenArg`가 `overwrite=false`로 `Store`나 평범한 테이블을 펼치다 같은 이름을 만나는 분기도 같은 번호이지만, [2026-11-04 기준] 공개 표면 중 그 조합에 닿는 호출은 없습니다 — `q.Attr.Merged`/`q.Attr.Overridden`은 인자를 `Attr` 값으로만 제한하고, 생성자 `q.Attr(...)`는 항상 `overwrite=true`로 부릅니다.
 - **고치려면**: 이름이 겹치지 않게 하거나, 겹침을 허용하려면 [`q.Attr.Overridden`](../core/09-tag-attr.md#qattroverridden)을 쓰세요.
 - **참고**: [`q.Attr.Merged(...)`](../core/09-tag-attr.md#qattrmerged)
@@ -123,6 +123,7 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 `Tag: names must be strings, Tags, or a plain {...} list of those (got {typeof(v)})` — `quad-base/src/Tag.luau`
 
 `Tag: names must be strings, Tags, or a plain {...} list of those (got a table with a metatable)` — `quad-base/src/Tag.luau`
+
 - **언제**: 이름 자리에 `AttrKey`/`Mapper` 같은 브랜드 테이블을 넘겼을 때 — 문자열도, `Tag`도, 평범한 리스트도 아닙니다.
 - **언제**: 이름 자리에 문자열도, `Tag`도, 리스트도 아닌 값(숫자, 불린 등)을 넘겼을 때.
 - **언제**: 이름 자리에 메타테이블이 달린 테이블을 넘겼을 때 — `State`나 `Attr` 같은 quad 값도 포함되고(`q.Tag(state)`도 이 에러입니다), `q.None`도 그렇습니다(`q.Tag(q.None)`·`tag:Added(q.None)` — `None`은 "없음" 인자가 아니라 메타테이블 있는 테이블; "없음"은 `nil`로). `q.Tag(...)`의 `__call` 인자는 타입 검사가 없어 strict도 잡지 못합니다. 문자열도, `Tag`도, 평범한 리스트도 아닙니다.

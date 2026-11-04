@@ -830,9 +830,9 @@ export type Quad = {
 	`CheckedQuad<T, Pattern>` — 주입된 값의 실제 타입 `T`가 `Pattern`
 	(글롭/캐럿 문자열, `type-version-check` 패키지 참고 — `"*"`/`"N^"`/정확값)에
 	맞는 `Version`을 갖는지 컴파일 타임에 확인. quad-base/quad-roblox
-	자신은 항상 같은 모노레포에서 같이 개발되므로 지금은 정확히 일치하는
-	`"0.0.0"` 패턴으로만 쓰지만(아래 사용법), quad-spring-roblox류
-	**독립적으로 게시되는 백엔드 플러그인**은 `"0.*.*"`처럼 느슨한 패턴을
+	자신은 같은 모노레포에서 같이 개발되므로 릴리즈마다 정해지는 같은 메이저
+	하한 패턴(`"4.0^.0^"` 꼴)으로 쓰지만, quad-spring-roblox류
+	**독립적으로 게시되는 백엔드 플러그인**은 `"4.*.*"`처럼 느슨한 패턴을
 	직접 골라 쓸 수 있다 — 그래서 패턴을 이 타입의 파라미터로 열어둠.
 
 	**⚠️ 반드시 "가상 필드"로만 쓸 것 — `T`를 직접 패스스루하지 말 것.**
@@ -845,7 +845,7 @@ export type Quad = {
 
 	**사용법**:
 	```lua
-	local checked: QuadTypes.CheckedQuad<typeof(injectedQuad), "0.0.0"> = injectedQuad :: any
+	local checked: QuadTypes.CheckedQuad<typeof(injectedQuad), "4.*.*"> = injectedQuad :: any
 	local _ = checked.__versionCheck -- 진단 위치를 이 줄로 고정하는 용도(타입 주석만으로도 체크는 이미 평가됨 — 실측 2026-09-26, luau-analyze 0.734·luau-lsp 1.69.0 동일)
 	-- 이후 checked는 injectedQuad와 완전히 같은 타입(원본 그대로) —
 	-- AddPlugin 체이닝 등 뒤이은 제네릭 연산이 전부 안전하게 동작함

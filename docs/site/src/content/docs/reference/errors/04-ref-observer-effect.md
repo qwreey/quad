@@ -19,6 +19,7 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 `Effect: cannot bind an Effect from inside its own fn or cleanup` — `quad-base/src/Effect.luau`
 
 `Observer: cannot bind an Observer from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — `quad-base/src/Observer.luau`
+
 - **언제**: **그 핸들 자신**의 `fn`이나 cleanup이 도는 동안 같은 핸들을 다시 바인딩하려 할 때 — 예: fn 안에서 자기 인스턴스를 `q.dispose`한 뒤 `q.Elem "Frame" { self }`, 또는 `:Unsubscribe()`가 부른 cleanup 안에서 `q.Elem "Frame" { self }`. fn/cleanup 안에서 **새로 만든** 핸들을 놓는 것은 에러 없이 통과합니다. `fn`(이나 cleanup)이 한 번 던졌거나 Quad0086·Quad0263으로 멈춘 `Effect`는 죽은 핸들이라([`q.Effect`](/reference/core/05-observer-effect/#qeffectfn-deps)의 계약), 그 뒤에는 fn 밖에서 불러도 이 에러가 납니다.
 - **언제**(`Observer`): **그 핸들 자신**의 콜백이 도는 동안 같은 핸들을 다시 바인딩하려 할 때. 콜백 안에서 **새로 만든** `Observer`를 놓는 것은 통과합니다.
 - **관측(계약 아님)**: 콜백이 한 번 던진 `Observer`는 지금 "실행 중" 표시가 풀리지 않은 채 남아, 그 뒤에는 콜백 밖에서 불러도 이 에러가 납니다(콜백 자체가 다음 변경에 다시 불리는 것은 계약입니다 — [`state:Observer(fn)`](/reference/core/05-observer-effect/#stateobserverfn)). 지금 동작에서 그 핸들을 다른 자리로 옮기려면 새 `Observer`를 만들어야 합니다.
@@ -30,6 +31,7 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 `Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one` — `quad-base/src/Effect.luau`
 
 `Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — `quad-base/src/Observer.luau`
+
 - **언제**: `effect:Subscribe()`/`effect:WeakSubscribe()`를 그 `Effect` 자신의 `fn`이나 cleanup 실행 중에 부를 때. `fn`(이나 cleanup)이 한 번 던졌거나 Quad0086·Quad0263으로 멈춘 `Effect`는 죽은 핸들이라([`q.Effect`](/reference/core/05-observer-effect/#qeffectfn-deps)의 계약), 그 뒤에는 fn 밖에서 불러도 이 에러가 납니다.
 - **언제**: `observer:Subscribe()`/`observer:WeakSubscribe()`를 그 `Observer` 자신의 콜백 실행 중에 부를 때.
 - **관측(계약 아님)**: 콜백이 한 번 던진 `Observer`는 지금 "실행 중" 표시가 풀리지 않은 채 남아, 그 뒤에는 콜백 밖에서 불러도 이 에러가 납니다(콜백 자체가 다음 변경에 다시 불리는 것은 계약입니다 — [`state:Observer(fn)`](/reference/core/05-observer-effect/#stateobserverfn)). 지금 동작에서 그 핸들을 다른 자리로 옮기려면 새 `Observer`를 만들어야 합니다.
@@ -41,6 +43,7 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 `Effect: already subscribed` — `quad-base/src/Effect.luau`
 
 `Observer: already subscribed` — `quad-base/src/Observer.luau`
+
 - **언제**: `Effect`/`Observer`의 `:Subscribe()`·`:WeakSubscribe()`를 부를 때 이미 구독돼 있을 때 — 같은 호출을 두 번 부른 경우, 강한 구독을 `:WeakSubscribe()`로 낮추려는 경우, 약한 구독을 `:Subscribe()`로 올리려는 경우 모두입니다.
 - **고치려면**: 이미 구독 중인 핸들은 그대로 두세요. 구독 강도를 바꾸려면 먼저 푼 뒤(`:Unsubscribe()`/`:WeakUnsubscribe()`) 다시 구독하세요.
 - **참고**: [`effect:WeakSubscribe()`](/reference/core/05-observer-effect/#effectweaksubscribe), [`observer:Subscribe()`](/reference/core/05-observer-effect/#observersubscribe), [`observer:WeakSubscribe()`](/reference/core/05-observer-effect/#observerweaksubscribe)
@@ -50,6 +53,7 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 `Effect: already bound to an Instance` — `quad-base/src/Effect.luau`
 
 `Observer: already bound to an Instance` — `quad-base/src/Observer.luau`
+
 - **언제**: `Effect`/`Observer`의 `:Subscribe()`·`:WeakSubscribe()`를 부를 때 이미 어떤 인스턴스의 props 자리에 묶여 있어서(전역 구독과 자리 바인딩은 겹칠 수 없음) 전역 구독으로 바꿀 수 없을 때.
 - **고치려면**: 자리에 묶인 핸들은 그대로 두거나, 전역 구독이 필요하면 새 핸들을 만들어 처음부터 `:Subscribe()`/`:WeakSubscribe()`로 쓰세요.
 - **참고**: [`effect:WeakSubscribe()`](/reference/core/05-observer-effect/#effectweaksubscribe), [`observer:Subscribe()`](/reference/core/05-observer-effect/#observersubscribe), [`observer:WeakSubscribe()`](/reference/core/05-observer-effect/#observerweaksubscribe)
@@ -59,6 +63,7 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 `Effect: subscribed strongly; use :Unsubscribe()` — `quad-base/src/Effect.luau`
 
 `Observer: subscribed strongly; use :Unsubscribe()` — `quad-base/src/Observer.luau`
+
 - **언제**: `effect:WeakUnsubscribe()`를 부를 때 그 핸들이 강한 구독(`:Subscribe()`)으로 살아 있을 때.
 - **언제**: `observer:WeakUnsubscribe()`를 부를 때 그 핸들이 강한 구독(`:Subscribe()`)으로 살아 있을 때 — 반쯤 풀린 핸들이 되는 것을 막습니다.
 - **고치려면**: 강한 구독을 풀려면 `:Unsubscribe()`를 쓰세요.
@@ -69,6 +74,7 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 `Effect: only a strongly subscribed Effect can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat` — `quad-base/src/Effect.luau`
 
 `Observer: only a strongly subscribed Observer can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat` — `quad-base/src/Observer.luau`
+
 - **언제**: `effect:Unsubscribe()`를 부를 때 그 핸들이 강하게 구독된 적이 없을 때(약한 구독뿐이거나, 자리에만 묶여 있거나, 이미 `:Unsubscribe()`로 한 번 풀린 뒤 다시 부른 경우).
 - **언제**: `observer:Unsubscribe()`를 부를 때 그 핸들이 강하게 구독된 적이 없을 때(약한 구독뿐이거나, 자리에만 묶여 있거나, 이미 한 번 풀린 뒤 다시 부른 경우).
 - **고치려면**: 약한 구독을 풀려면 `:WeakUnsubscribe()`를 쓰세요. 강한 구독을 이미 한 번 풀었다면 다시 부르지 마세요. **자리에만 묶인** 핸들(숫자 키 자리에 놓인 `Effect`/`Observer`)에는 `:WeakUnsubscribe()`가 에러 없이 통과하지만 아무것도 풀지 않습니다 — 멈추려면 그 자리를 쥔 `State`를 `Set(nil)`하거나 `q.Backend.unbindLifetime(handle)`로 수명을 푸세요.

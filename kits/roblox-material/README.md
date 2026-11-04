@@ -1,6 +1,6 @@
 # quad_kit_roblox_material
 
-> 패키지 이름은 `qwreey/quad_kit_roblox_material`로 정했습니다(2026-10-22). 아직 게시 전이라 매니페스트가 없고, 레포 안 폴더는 `kits/roblox-material/`입니다(옛 작업명 `quad-roblox-material`). 소스 코드 안에는
+> 패키지는 `qwreey/quad_kit_roblox_material`이고, 레포 안 폴더는 `kits/roblox-material/`입니다(옛 작업명 `quad-roblox-material`). 소스 코드 안에는
 > 이 이름이 없습니다 — require는 전부 폴더 상대 경로입니다.
 
 [quad](../../README.md) 위에서 만든 **Material Design 3 컴포넌트 키트**입니다. 토큰(색 역할·타입 스케일·모양·
@@ -618,7 +618,7 @@ UI Labs가 스토리에 주는 `Environment.InputListener`(`InputBegan`/`InputCh
 `Input.service()`를 **쓰는 순간에** 읽습니다. 스토리는 `stories/StoryKit.luau`가 렌더 때 자동으로 설치합니다.
 
 ```luau
-local Material = require("@pkg/quad-roblox-material")
+local Material = require("@game/ReplicatedStorage/roblox_packages/quad_kit_roblox_material")(q)
 Material.Input.use(Environment.InputListener)  -- 스토리 모드: 리스너로 교체
 Material.Input.use(nil)                         -- 엔진 서비스로 복원
 ```

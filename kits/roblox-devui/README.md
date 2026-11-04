@@ -1,6 +1,6 @@
 # quad_kit_roblox_devui
 
-> 패키지 이름은 `qwreey/quad_kit_roblox_devui`로 정했습니다(2026-10-22). 아직 게시 전이라 매니페스트가 없고, 레포 안 폴더는 `kits/roblox-devui/`입니다(옛 작업명 `quad-roblox-devui`). 소스 코드 안에는
+> 패키지는 `qwreey/quad_kit_roblox_devui`이고, 레포 안 폴더는 `kits/roblox-devui/`입니다(옛 작업명 `quad-roblox-devui`). 소스 코드 안에는
 > 이 이름이 없습니다 — require는 전부 폴더 상대 경로입니다.
 
 [quad](../../README.md) 위에서 만든 **개발자·디버그용 UI 키트**입니다. [Iris](https://github.com/SirMallard/Iris)

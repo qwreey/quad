@@ -11,9 +11,9 @@
 	same day; presumably a type-system limit separate from the 2026-09-16
 	FFlag finding in `typing-limits.md` 8.18 — that matrix was never re-run
 	with `LuauDoNotExportBrokenTypeFunction=false`, so treat this as an
-	unverified assumption). One string compare at install — the monorepo pins the exact
-	version "0.0.0"; independently published backends would pick a looser
-	pattern), lets RobloxFactory mutate the module (ops/handlers), and
+	unverified assumption). One string compare at install — this package's `VERSION_PATTERN` is the
+	same-major lower bound `M.m^.p^`, set by each release bump; independently published
+	backends pick their own), lets RobloxFactory mutate the module (ops/handlers), and
 	returns the typed extension `RobloxExtension` — so `q.Elem "Frame"` and the rest of the class-first surface
 	are fully typed through the `Self & P` intersection with zero casts (3.4.0: the type functions in
 	`Surface/init.luau` replaced the generated `Declaration`). The
