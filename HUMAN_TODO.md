@@ -12,7 +12,7 @@
 
 ### 21. [2026-10-22 신설] 공식 킷 둘의 첫 게시 — quad 4.0.0과 함께 4.0.0으로 (게시 계정 — 사람 몫)
 
-두 킷(`qwreey/quad_kit_roblox_devui`·`qwreey/quad_kit_roblox_material`, roblox 타깃)의 매니페스트·게시 도구는 됐다(dry-run 11건 OK). **[같은 날 사용자 결정]** 3.0.0은 게시하지 않고 4.0.0부터 낸다 — 3.0.0 태그는 지웠다. 4.0.0 bump가 끝나면(`research/release-4.0.0-plan.md` 단위 5) `python3 scripts/publish.py --real --kits kits/roblox-devui,kits/roblox-material`과, github/upstream 싱크 때 태그 푸시.
+두 킷(`qwreey/quad_kit_roblox_devui`·`qwreey/quad_kit_roblox_material`, roblox 타깃)의 매니페스트·게시 도구는 됐다(dry-run 11건 OK). **[같은 날 사용자 결정]** 3.0.0은 게시하지 않고 4.0.0부터 낸다 — 3.0.0 태그는 지웠다. **[2026-11-04]** bump·태그까지 끝났다(`research/release-4.0.0-plan.md` 단위 5) — 남은 것은 사람 몫: `python3 scripts/publish.py --real --kits kits/roblox-devui,kits/roblox-material`(quad 게시를 먼저, 범용 둘도 이 릴리즈에 같이 나간다), github/upstream 싱크, `git push <remote> --tags`, 옛 3.x yank(아래 20번), 사이트 배포.
 
 ### 20. [2026-09-15 신설] 최종 고정 릴리즈가 나오면 그 이전 3.x를 deprecate·yank (게시 계정 — 사람 몫)
 

@@ -1,6 +1,6 @@
 ---
 title: "Changelog (변경 이력)"
-description: "3.x 릴리즈마다 무엇이 생기고 바뀌고 없어졌는지 — 루트 CHANGELOG.md 원본 그대로"
+description: "릴리즈마다 무엇이 생기고 바뀌고 없어졌는지 — 루트 CHANGELOG.md 원본 그대로"
 ---
 이 파일은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/) 형식을 따르고, 버전은 [SemVer](https://semver.org/lang/ko/)입니다.
 **호환이 깨지는 변경은 메이저 버전에만 싣습니다** — 바꿀 때는 새 표면을 먼저 내고 옛 것을 Deprecated로 두었다가 다음 메이저에서 지웁니다([안정성](docs/reference/00-index.md#안정성)의 unstable 표면은 예외). 소비자가 겪는 변화만 적습니다 — 항목은 **Added / Changed / Deprecated / Removed / Fixed** 다섯으로 나누고, 호환이 깨지는 항목은 앞에 **BREAKING**을 붙이고 옮기는 법을 한 줄로 답니다. 내부 원장 번호는 쓰지 않습니다.
@@ -11,8 +11,13 @@ description: "3.x 릴리즈마다 무엇이 생기고 바뀌고 없어졌는지 
 
 _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다. 비어 있으면 게시된 최신 버전이 곧 현재 상태입니다._
 
+---
+
+## [4.0.0] - 2026-11-04
+
 ### Changed
 
+- **3.x 안정화 구간을 닫습니다.** 이제 호환이 깨지는 변경은 메이저 버전에만 싣습니다 — 설치 줄은 `~3.5.0` 대신 `^4.0.0`으로 적으세요. `quad_error`와 `type_version_check`는 이 릴리즈 뒤로 각자의 번호로 올라갑니다. 공식 킷 둘(`qwreey/quad_kit_roblox_devui`·`qwreey/quad_kit_roblox_material`)이 4.0.0으로 처음 게시됩니다.
 - **BREAKING** 에러 번호를 실수 단위로 합쳤습니다 — 같은 규칙을 어기면 경로·`q.debug`·`Effect`/`Observer` 차이와 상관없이 같은 번호입니다. 이제 어떤 실수가 어느 번호로 보고되는지는 계약이고(바꾸면 메이저), 메시지 문구는 계약이 아닙니다. 옮기는 법: 번호로 분기하던 코드가 있으면 아래 표대로 새 번호로 바꾸세요. 폐기된 번호는 레퍼런스 각 페이지 끝의 접힌 목록에 남아 새 번호를 가리키고 다른 뜻으로 재사용되지 않습니다.
 
 | 폐기 | 새 번호 |
@@ -43,8 +48,6 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 
 - `Tween`의 콜백 셋(`Started`·`Completed`·`Cancelled`), `tween:Wrapped`와 `tween:Mapped`의 `wrap`, `q.ForClasses`와 타입 함수가 계산하는 표면의 세부를 **unstable**로 표시했습니다 — SemVer 보증 밖이고, 바뀌면 이 파일의 Changed에 `(unstable)`을 달아 알립니다. 동작 변경은 없습니다.
 - `Completed`의 정의를 문서에 못 박았습니다 — 끝났는지는 `Completed`가 나왔는가로만 정하고, 프로퍼티가 목표에 닿았는지는 묻지 않습니다. `Completed` 전에 교체되거나 철거되면 언제나 `Cancelled`입니다. 그래서 엔진이 목표에 닿았지만 통지가 아직인 트윈을 교체하면 전에는 `Completed`였고 이제 `Cancelled`입니다(unstable — 실측에서 사용자 코드가 그 사이에 끼어든 경우는 없었습니다).
-
----
 
 ## [3.5.0] - 2026-10-22
 

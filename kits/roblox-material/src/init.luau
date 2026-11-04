@@ -494,7 +494,7 @@ end
 -- Every copy of this kit with the same API generation shares one build per q (the string key — research
 -- kit-packaging-plan 3.2: the key carries the generation B of the version A.B.C, 0 until the first release).
 return function(q: Quad.Q): typeof(build(nil :: any))
-	q:AssertProvider("quad-roblox", "3.5^.0^")
+	q:AssertProvider("quad-roblox", "4.0^.0^")
 	return q:GetOrCreate("quad_kit_roblox_material_0", build)
 end
 -- stylua: ignore end

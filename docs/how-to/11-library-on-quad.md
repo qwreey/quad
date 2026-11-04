@@ -7,7 +7,7 @@ description: "UI 킷처럼 quad에 기대는 라이브러리를 '게임의 q를 
 > **대상 독자**: 컴포넌트 묶음(UI 킷)이나 위젯 라이브러리를 만들어 다른 프로젝트가 가져다 쓰게 하려는 개발자
 > **다루는 개념**: 게임의 `q`를 받는 팩토리로서의 라이브러리, `q:GetOrCreate`로 모듈마다 q당 한 벌 캐시하기, `q:AssertProvider`, 타입 모듈과 `typeof(build(nil :: any))` 반환 주석, 타입 내보내기, `q.errorNamespace`로 공개 함수 태깅
 
-[시작하기 01](../getting-started/01-setup.md)은 **게임**이 quad를 조립하는 설정 모듈을 다룹니다. 이 문서는 그 게임이 가져다 쓰는 **라이브러리** 쪽입니다. 본보기는 이 저장소의 소비자 킷 둘(`kits/roblox-devui`, `kits/roblox-material`)이 실제로 택한 모양이며, quad 3.5.0의 [`q:GetOrCreate`](../reference/core/01-quad-module.md#qgetorcreatekey-build)·[`q:AssertProvider`](../reference/core/01-quad-module.md#qassertprovidername-versionpattern)·[`q.Backend.provider`](../reference/extend/01-backend-provider-contract.md#qbackendprovider) 위에 서 있습니다.
+[시작하기 01](../getting-started/01-setup.md)은 **게임**이 quad를 조립하는 설정 모듈을 다룹니다. 이 문서는 그 게임이 가져다 쓰는 **라이브러리** 쪽입니다. 본보기는 이 저장소의 소비자 킷 둘(`kits/roblox-devui`, `kits/roblox-material`)이 실제로 택한 모양이며, quad 3.5.0부터 있는 [`q:GetOrCreate`](../reference/core/01-quad-module.md#qgetorcreatekey-build)·[`q:AssertProvider`](../reference/core/01-quad-module.md#qassertprovidername-versionpattern)·[`q.Backend.provider`](../reference/extend/01-backend-provider-contract.md#qbackendprovider) 위에 서 있습니다.
 
 ---
 
@@ -98,7 +98,7 @@ end
 end
 
 return function(q: Quad.Q): typeof(build(nil :: any))
-    q:AssertProvider("quad-roblox", "3.5^.0^")
+    q:AssertProvider("quad-roblox", "4.0^.0^")
     return q:GetOrCreate("quad_kit_my_kit_0", build)
 end
 -- stylua: ignore end
@@ -236,7 +236,7 @@ tagSurface(MyKit)
 ```quiz
 # 진입점이 AssertProvider로 확인하는 것
 
-라이브러리의 진입점이 `q:AssertProvider("quad-roblox", "3.5^.0^")`로 이름과 버전을 비교하고, 프로바이더 함수를 비교하지 않는 이유는 무엇인가요?
+라이브러리의 진입점이 `q:AssertProvider("quad-roblox", "4.0^.0^")`로 이름과 버전을 비교하고, 프로바이더 함수를 비교하지 않는 이유는 무엇인가요?
 
 - [x] 라이브러리가 가진 `quad_roblox` 패키지 사본이 게임이 설치한 사본과 다를 수 있어, 함수 비교는 틀리지만 이름과 버전은 맞기 때문입니다
 - [ ] 이름과 버전 비교가 함수 비교보다 빨라서입니다

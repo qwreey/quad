@@ -19,9 +19,9 @@ Roblox 엔진용 **DOMless UI 렌더러**입니다. 가상 DOM 없이 반응형 
 
 ```toml
 [dependencies]
-quad_base = { name = "qwreey/quad_base", version = "^3.0.0" }
-quad_roblox = { name = "qwreey/quad_roblox", version = "^3.0.0" }
-quad_types = { name = "qwreey/quad_types", version = "^3.0.0" }
+quad_base = { name = "qwreey/quad_base", version = "^4.0.0" }
+quad_roblox = { name = "qwreey/quad_roblox", version = "^4.0.0" }
+quad_types = { name = "qwreey/quad_types", version = "^4.0.0" }
 ```
 
 > **[2026-10-20 기준]** pesde 레지스트리에 `3.4.0`이 게시돼 있습니다(문서: <https://quad.qwreey.moe/>). 2.x는 v1(`master` 브랜치)의 번호입니다. Rojo 매핑(`roblox_packages` 하나)과 타입 검사 플래그(새 솔버 필수·한도 셋 권장)는 [설치 문서](./docs/getting-started/00-installation.md)를 보세요.
@@ -43,7 +43,7 @@ local q = Quad:UseProvider(QuadRoblox) -- quad-roblox 백엔드 설치: q.Elem �
 
 ## 변경 이력과 버전
 
-[`CHANGELOG.md`](./CHANGELOG.md). SemVer를 따르고, 3.x가 이 재작성(v2)의 첫 계열입니다.
+[`CHANGELOG.md`](./CHANGELOG.md). SemVer를 따릅니다 — 3.x가 이 재작성(v2)의 안정화 구간이었고, 4.0.0부터 호환이 깨지는 변경은 메이저 버전에만 실립니다.
 
 이 저장소 자체를 고치고 테스트를 돌리는 법은 [`CONTRIBUTING.md`](./CONTRIBUTING.md)를 보세요.
 

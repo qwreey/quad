@@ -2,7 +2,7 @@
 # breaking counter (never goes down, does not move when only A does), C = non-breaking changes. The root module's
 # `q:GetOrCreate` key ends in B (`check-version.py` keeps the two in step).
 name = "qwreey/quad_kit_roblox_material"
-version = "3.0.0"
+version = "4.0.0"
 description = "quad material kit — Material Design 3 components for Roblox, on quad"
 includes = ["src/**", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE.md", "LICENSE.material-icons", "pesde.toml"]
 license = "MIT"

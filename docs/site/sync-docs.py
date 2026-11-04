@@ -41,7 +41,7 @@ TRACKS = ['overview', 'getting-started', 'how-to', 'quadnomicon', 'reference', '
 ROOT = os.path.dirname(DOCS)
 # 트랙 밖 원본 → 사본 경로, 사본에 붙일 frontmatter (원본은 건드리지 않는다)
 EXTRA = [
-    (os.path.join(ROOT, 'CHANGELOG.md'), 'changelog.md', {'title': 'Changelog (변경 이력)', 'description': '3.x 릴리즈마다 무엇이 생기고 바뀌고 없어졌는지 — 루트 CHANGELOG.md 원본 그대로'}),
+    (os.path.join(ROOT, 'CHANGELOG.md'), 'changelog.md', {'title': 'Changelog (변경 이력)', 'description': '릴리즈마다 무엇이 생기고 바뀌고 없어졌는지 — 루트 CHANGELOG.md 원본 그대로'}),
 ]
 LINK = re.compile(r'\[([^\]]*)\]\(((?:\.\.?/)+[^)#\s]+?\.md)(#[^)\s]*)?\)')
 

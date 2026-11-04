@@ -44,8 +44,8 @@ local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 
 `require(quad-base)`가 돌려주는 값이 **이미** 기본 인스턴스입니다. v1의 `Init(id)`처럼 id로 같은 인스턴스를 다시 얻는 개념은 없습니다 — 격리된 인스턴스가 필요하면 `Quad.NewModule()`를 쓰고, 여러 스크립트가 같은 상태를 나눠 쓰려면 그 `Store`를 모듈에서 export 하거나 `q.Context`로 넘기세요.
 
-<!-- v1 소스 확인 2026-09-11: 2.24 exports.lua의 Init은 id가 없으면 매번 새 this를 만든다. 3.x UseProvider의 멱등·락은 quad-base init.luau. -->
-v1의 `Init()`은 id 없이 부를 때마다 **새 인스턴스**를 만들었습니다. 그래서 설치 줄이 여러 파일에 흩어지면 스코프가 조용히 갈라졌습니다. 3.x에서는 같은 프로바이더로 `UseProvider`를 다시 불러도 아무 일도 하지 않으므로(다른 프로바이더를 주면 에러), 설치 줄을 여러 스크립트가 각자 적어도 인스턴스가 갈라지지 않습니다.
+<!-- v1 소스 확인 2026-09-11: 2.24 exports.lua의 Init은 id가 없으면 매번 새 this를 만든다. v2 UseProvider의 멱등·락은 quad-base init.luau. -->
+v1의 `Init()`은 id 없이 부를 때마다 **새 인스턴스**를 만들었습니다. 그래서 설치 줄이 여러 파일에 흩어지면 스코프가 조용히 갈라졌습니다. v2에서는 같은 프로바이더로 `UseProvider`를 다시 불러도 아무 일도 하지 않으므로(다른 프로바이더를 주면 에러), 설치 줄을 여러 스크립트가 각자 적어도 인스턴스가 갈라지지 않습니다.
 
 ---
 
@@ -154,7 +154,7 @@ end, offset)
 ```
 
 <!-- mock 실측 2026-09-11: :Apply(Sum(5)):Apply(Alternative(0))는 "attempt to perform arithmetic (add) on nil and number"로 죽고, 역순은 5를 준다. Alternative는 nil→Guest, 값→값, 다시 nil→Guest로 매번 적용된다. v1 소스 확인: 2.24 store.lua에서 dvalue를 보는 곳은 CalcWithDefault뿐이고 갱신 경로 CalcWithNewValue에는 없다. -->
-**`Alternative`는 `Default`보다 자주 발화합니다.** v1의 `:Default(v)`는 생성 시점 계산에서 스토어 값이 `nil`일 때만 쓰였고, 그 값에는 `:Add`나 `:With`가 붙지 않았습니다. 3.x의 `Alternative(v)`는 체인에 놓인 그 자리에서 값이 `nil`이 될 때마다 적용되고, 결과는 뒤 연산자로 계속 흘러갑니다.
+**`Alternative`는 `Default`보다 자주 발화합니다.** v1의 `:Default(v)`는 생성 시점 계산에서 스토어 값이 `nil`일 때만 쓰였고, 그 값에는 `:Add`나 `:With`가 붙지 않았습니다. v2의 `Alternative(v)`는 체인에 놓인 그 자리에서 값이 `nil`이 될 때마다 적용되고, 결과는 뒤 연산자로 계속 흘러갑니다.
 
 그래서 **체인 순서가 결과를 바꿉니다.** `:Apply(Op.Sum(5)):Apply(Op.Alternative(0))`는 `Sum`이 먼저 `nil`을 받아 산술 에러로 죽습니다. 대체를 먼저 두는 `:Apply(Op.Alternative(0)):Apply(Op.Sum(5))`가 v1의 `:Default` 뒤 `:Add`에 해당하는 모양입니다.
 
@@ -178,7 +178,7 @@ end)
 local frame = q.Elem "Frame" { BackgroundColor3 = color, Position = position }
 ```
 
-<!-- v1 소스 확인 2026-09-11: 2.24 md/kr/include/tweenOptions.md가 Easing(문자열|함수, 기본 Exp2)·Direction(문자열, 기본 Out)을 정의한다. 3.x가 복사하는 필드 아홉은 quad-roblox Animate의 FIELDS, 기본 Style은 Property 핸들러의 buildInfo. mock 실측 2026-09-11: Easing 키를 넣어도 q.Animate/q.Tween 생성이 통과하고, strict luau-lsp도 모르는 키를 잡지 않았다(Time = "문자열"은 잡는다). -->
+<!-- v1 소스 확인 2026-09-11: 2.24 md/kr/include/tweenOptions.md가 Easing(문자열|함수, 기본 Exp2)·Direction(문자열, 기본 Out)을 정의한다. v2가 복사하는 필드 아홉은 quad-roblox Animate의 FIELDS, 기본 Style은 Property 핸들러의 buildInfo. mock 실측 2026-09-11: Easing 키를 넣어도 q.Animate/q.Tween 생성이 통과하고, strict luau-lsp도 모르는 키를 잡지 않았다(Time = "문자열"은 잡는다). -->
 **옵션 이름이 v1과 겹치지 않습니다.** v1의 `TweenOptions`는 `Easing`(문자열이나 함수, 기본 `Exp2`)과 문자열 `Direction`을 받았습니다. `q.Animate`/`q.Tween`이 읽는 필드는 `Info`·`Time`·`Style`·`Direction`·`RepeatCount`·`Reverses`·`DelayTime`·`Override`·`Dedup` 아홉 개이고, `q.Animate`는 여기에 `CanAnimate`를 하나 더 읽습니다.
 
 모르는 키는 **에러도 타입 진단도 없이 무시됩니다**(`q.debug = true`를 켜면 `Tween: unknown option "Easing" is ignored (known: …)` 한 줄이 찍힙니다 — 이관 중엔 켜 두세요). `Easing`을 그대로 옮겨 적으면 그 줄은 통과하고 곡선만 기본값인 `Enum.EasingStyle.Quad`가 됩니다 — 이징은 `Style = Enum.EasingStyle.*`로 옮기세요. `Direction`도 문자열이 아니라 `Enum.EasingDirection.*`이고, 문자열을 그대로 두면 quad가 막지 않고 엔진의 `TweenInfo` 생성까지 흘려보냅니다.
@@ -222,7 +222,7 @@ gui.Parent = playerGui
 **props 테이블은 하나만 받습니다.** v1은 `Class("Frame", 기본값)`처럼 테이블을 여러 개 넘길 수 있었고 그것들을 앞에서부터 합쳤습니다. `q.Elem "Frame"`이 돌려주는 생성자는 첫 테이블만 읽고 **뒤에 넘긴 테이블을 에러 없이 버립니다.** 공통 기본값은 옮기는 쪽에서 한 테이블로 합치거나 `Modifier`로 만들어 숫자 키 자리에 놓으세요.
 
 <!-- mock 실측 2026-09-11: D.Frame { (false and D.TextLabel{}) } 은 아래 메시지로 죽고, `or q.None`을 붙이면 자식 0개로 통과했다. v1 소스 확인: 2.24 class.lua의 자식 분기가 `indexType == "number" and valueType ~= "boolean"`이라 boolean을 건너뛴다. strict 검사 2026-09-11: (cond and D.TextLabel{...}) or q.None 을 자식 자리에 둔 파일이 플래그 넷으로 클린. -->
-**자식 자리의 `false`도 에러입니다.** v1은 `cond and Frame {...}`이 만드는 `false`를 조용히 건너뛰었지만, 3.x에는 그 값을 받는 핸들러가 없습니다.
+**자식 자리의 `false`도 에러입니다.** v1은 `cond and Frame {...}`이 만드는 `false`를 조용히 건너뛰었지만, v2에는 그 값을 받는 핸들러가 없습니다.
 
 ```
 Quad0076 Dispatch: no handler matched key 1 (value: boolean) - check that the provider for this value (e.g. quad-roblox) is initialized
@@ -284,7 +284,7 @@ v1의 `Class.Extend()`는 `Init`/`Render`/`AfterRender`/`Getter`/`Setter`/`Updat
 | `.Getter` / `.Setter` / `.UpdateTriggers` / `:Update()` | 없음 — 프로퍼티 단위 갱신이라 전체 재렌더 개념 자체가 없습니다 |
 | `self "_button"` 링커 | `q.PreRef<<TextButton?>>(nil)` 를 숫자 키 자리에 |
 
-<!-- v1 소스 확인 2026-09-11: 2.24 class.lua의 this:Destroy가 `if unload then unload(self,object) else destroy(object) end`이고, :Update 경로가 옛 인스턴스에 대해 self:Destroy(lastObject)를 부른다. 3.x OnDestroyed는 quad-base LifecycleHooks에서 Effect의 정리 함수로 만들어진다. -->
+<!-- v1 소스 확인 2026-09-11: 2.24 class.lua의 this:Destroy가 `if unload then unload(self,object) else destroy(object) end`이고, :Update 경로가 옛 인스턴스에 대해 self:Destroy(lastObject)를 부른다. v2 OnDestroyed는 quad-base LifecycleHooks에서 Effect의 정리 함수로 만들어진다. -->
 **`Unload`와 `q.OnDestroyed`는 역할이 다릅니다.** v1의 `Unload`는 정의하면 기본 파괴를 **대신했고**, `:Update()`로 인스턴스를 갈아끼울 때 옛 인스턴스에 대해서도 불렸습니다. `q.OnDestroyed`는 `Effect`가 돌려주는 정리 함수라 파괴를 대신하지 않습니다 — 파괴는 그대로 일어나고 그 김에 정리만 실행됩니다. `Unload` 안에서 파괴를 막거나 다른 것을 대신 파괴하던 코드는 옮길 자리가 없으니 호출하는 쪽에서 다시 그리세요.
 
 ### 이벤트와 훅
@@ -325,7 +325,7 @@ local button = q.Elem "TextButton" {
 
 이벤트 핸들러는 **엔진이 주는 인자만** 받습니다(`self` 없음). 엔진 시그니처보다 **많은 인자를 받을 수는 없습니다** — 안 쓰는 인자는 그냥 빼면 됩니다.
 
-<!-- v1 소스 확인 2026-09-11: 2.24 event.lua의 Property:: 특수 바인딩이 func(this, this[property])로 부른다. mock 실측 2026-09-11: 3.x 콜백은 인자 하나(값)만 받았다. -->
+<!-- v1 소스 확인 2026-09-11: 2.24 event.lua의 Property:: 특수 바인딩이 func(this, this[property])로 부른다. mock 실측 2026-09-11: v2 콜백은 인자 하나(값)만 받았다. -->
 `q.OnChange` 콜백도 마찬가지입니다. v1의 `[Event.Prop "Text"] = fn`은 `fn(대상, 값)` 둘을 줬지만, `q.OnChange "TextBox" "Text" (fn)`은 **값 하나만** 넘깁니다. 대상 인스턴스가 필요하면 같은 props에 `Ref`를 놓고 그쪽에서 얻으세요.
 
 <!-- mock 실측 2026-09-11: 같은 props에 Text = "초기값"과 q.OnChange("Text", …)를 같이 두면 생성 직후 이미 1회 호출됐고 인자는 "초기값"이었다. v1 소스 확인: 2.24 class.lua의 Make가 이벤트 바인딩을 프로퍼티·자식 뒤에 연결한다. 지연 신호 모드에서의 v1 동작은 실측하지 않았다. -->
@@ -357,10 +357,10 @@ local card = q.Elem "Frame" {
 `Style "Child" {}`처럼 **이름으로 대상을 고르는 형태는 없습니다.** 그 스타일을 쓸 요소에 직접 `Modifier`를 넘기세요. 우선순위 규칙 셋은 [01. 컴포넌트 경계 규약과 스타일 합성](./01-component-conventions.md) §3에 있습니다.
 
 <!-- mock 실측 2026-09-11: 같은 키를 가진 Modifier 둘을 {A, B}로 놓으면 B가, {B, A}로 놓으면 A가 이겼다. 명시 프로퍼티는 둘 다 이겼다. v1 소스 확인: 2.24 class.lua의 ProcessQuadProperty가 `if processedProperty[index] then return end`로 시작하고 props를 1..n 정순으로 돌아, 먼저 처리된 쪽(배열 앞)이 이긴다. -->
-**겹치는 스타일끼리는 v1과 승자가 반대입니다.** 명시한 프로퍼티가 스타일을 이기는 것은 양쪽이 같지만, 같은 키를 가진 스타일이 둘 이상일 때 v1은 **배열에서 앞선 것**을 남겼고 3.x `Modifier`는 **뒤에 온 것**이 이깁니다. v1에서 "기본 스타일을 먼저, 예외를 나중에" 적어두었다면 옮길 때 순서를 뒤집어야 같은 화면이 나옵니다.
+**겹치는 스타일끼리는 v1과 승자가 반대입니다.** 명시한 프로퍼티가 스타일을 이기는 것은 양쪽이 같지만, 같은 키를 가진 스타일이 둘 이상일 때 v1은 **배열에서 앞선 것**을 남겼고 v2 `Modifier`는 **뒤에 온 것**이 이깁니다. v1에서 "기본 스타일을 먼저, 예외를 나중에" 적어두었다면 옮길 때 순서를 뒤집어야 같은 화면이 나옵니다.
 
-<!-- v1 소스 확인 2026-09-11: 2.24 class.lua의 Corner/PaddingAll/PaddingAllOffset/Scale이 대상 자신이거나 FindFirstChildOfClass로 찾은 것을 쓰고, 없을 때만 _quad_round 등의 이름으로 만든다. 3.x는 자기가 만든 자식을 Relate로 기억하고 사용자가 만든 UICorner는 건드리지 않는다(InstanceShorthand). -->
-**숏핸드가 만지는 대상도 좁아졌습니다.** v1은 대상 자신이 `UICorner`면 그것을, 아니면 이미 붙어 있던 `UICorner` 자식을 찾아 썼습니다. 3.x는 **자기가 만든 자식만** 기억하고 사용자가 넣어 둔 같은 클래스 인스턴스는 건드리지 않습니다. Studio에서 `UICorner`를 미리 넣어 두고 v1 숏핸드로 조절하던 프리팹은 그 자식을 지우고 `UICorner` 키만 남기세요. 값의 모양도 조금 넓어져서, `UICorner`는 숫자뿐 아니라 `UDim`도 받습니다.
+<!-- v1 소스 확인 2026-09-11: 2.24 class.lua의 Corner/PaddingAll/PaddingAllOffset/Scale이 대상 자신이거나 FindFirstChildOfClass로 찾은 것을 쓰고, 없을 때만 _quad_round 등의 이름으로 만든다. v2는 자기가 만든 자식을 Relate로 기억하고 사용자가 만든 UICorner는 건드리지 않는다(InstanceShorthand). -->
+**숏핸드가 만지는 대상도 좁아졌습니다.** v1은 대상 자신이 `UICorner`면 그것을, 아니면 이미 붙어 있던 `UICorner` 자식을 찾아 썼습니다. v2는 **자기가 만든 자식만** 기억하고 사용자가 넣어 둔 같은 클래스 인스턴스는 건드리지 않습니다. Studio에서 `UICorner`를 미리 넣어 두고 v1 숏핸드로 조절하던 프리팹은 그 자식을 지우고 `UICorner` 키만 남기세요. 값의 모양도 조금 넓어져서, `UICorner`는 숫자뿐 아니라 `UDim`도 받습니다.
 
 ### 정리(cleanup)
 

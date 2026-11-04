@@ -2,5 +2,5 @@
 # It is not intended for manual editing.
 format = 2
 name = "qwreey/quad_error"
-version = "3.5.0"
+version = "4.0.0"
 target = "luau"
