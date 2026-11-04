@@ -43,7 +43,7 @@
 	                              |                               |   cleanup; lost executability? → consume it, P down,
 	                              |                               |   stop } while P; R down
 	  fn or cleanup throws        |                               | R (or C) stays up: dead by contract — bind/subscribe
-	                              |                               |   refuse (Quad0087/0088/0090), unsubscribe still passes
+	                              |                               |   refuse (Quad0087/0088), unsubscribe still passes
 	  _consumeCleanup             |                               | H = true; run the cleanup (if any) under C, arg = D
 	  Destroying callback         | its binding is still current  | D = true; drop the connection; consume the cleanup
 	  bind (_bindDestroying)      |                               | D = false; reconnect; H up → Rerun

@@ -8,9 +8,9 @@
      (c) 그 줄에 `-- error-code: <이유>` 주석이 있으면(메시지를 헬퍼가 만들거나 되던지기(rethrow)) 통과.
   2. 번호는 실수 하나에 하나다(2026-11-04 사용자 결정 — 같은 규칙을 어기면 어느 경로에서 나든 같은 번호). 그래서 한 번호가 여러
      raise 자리에 있을 수 있지만, 그런 자리는 줄마다 `-- error-code: shared` 표시가 있어야 한다 — 표시 없는 중복은 복사·붙여넣기
-     사고로 보고 실패한다. 한 번 붙은 ID는 다른 뜻으로 재사용하지 않는다 — 폐기는 그 페이지 끝의 접힌 목록에 `- <a id="quadNNNN"></a>**QuadNNNN** — …` 한 줄(헤딩이면 오른쪽 목차를 채운다).
+     사고로 보고 실패하고, 자리가 하나뿐인데 표시가 남아도 실패한다. 표시는 규칙 1을 면제하지 않는다. 한 번 붙은 ID는 다른 뜻으로 재사용하지 않는다 — 폐기는 그 페이지 끝의 접힌 목록에 `- <a id="quadNNNN"></a>**QuadNNNN** — …` 한 줄(헤딩이면 오른쪽 목차를 채운다).
   3. 소스의 모든 ID는 `docs/reference/errors/*.md`에 `### QuadNNNN` 헤딩이 있어야 한다(없으면 실패).
-     문서에만 있는 헤딩은 경고(폐기 목록으로 옮길 것). 폐기 목록의 번호가 소스에 있으면 실패.
+     문서에만 있는 헤딩은 경고(폐기 목록으로 옮길 것). 폐기 목록의 번호가 소스에 있으면 실패, 폐기 줄의 앵커와 번호가 다르거나 모양이 어긋나면 실패, 최댓값 아래의 번호가 소스에도 문서에도 없으면 실패(폐기 줄을 빠뜨린 것 — 재사용 금지를 지키는 자리).
 사용법:
   python3 scripts/error-codes.py check            # 게이트(test.sh) — 위반 시 exit 1
   python3 scripts/error-codes.py check --partial  # 롤아웃 중: 태그 없는 자리는 세기만 하고 실패시키지 않음
@@ -26,8 +26,11 @@ ID_RE = re.compile(r'Quad(\d{4})')
 # [2026-09-22 스킬 문서 반영 중 발견] 지역 별칭으로 던지는 자리 — `checkRawElement(v, raise)`의 `raise(...)`,
 # `Tween.validate`의 `local fail = raise or Err.errorBeforeNearest` 뒤 `fail(...)` — 도 raise 자리다. 이름 둘을 추가로 잡는다.
 CALL_RE = re.compile(r'(?<![\w.])(?:[\w.]+\.)?(errorBefore|errorBeforeNearest|errorAt|errorAtNearest|error|fail|raise)\s*\(')
-ALLOW_RE = re.compile(r'--\s*error-code:\s*\S')
-SHARED_RE = re.compile(r'--\s*error-code:\s*shared')
+# `shared` allows the id to repeat; it does NOT excuse the message shape (rule 1) — only a helper/rethrow note does
+ALLOW_RE = re.compile(r'--\s*error-code:\s*(?!shared\b)\S')
+SHARED_RE = re.compile(r'--\s*error-code:\s*shared\b')
+# numbers below the highest that were never documented when the gate arrived; nothing else may go missing
+KNOWN_GAPS = {'Quad0078', 'Quad0107', 'Quad0131'}
 
 
 def src_files():
@@ -146,7 +149,11 @@ def scan():
     return sites, ids
 
 
+bad_retired = []  # retired-list lines whose shape or anchor is off
+
+
 def doc_ids():
+    bad_retired.clear()
     found = {}
     d = os.path.join(ROOT, DOC_DIR)
     if not os.path.isdir(d):
@@ -158,9 +165,12 @@ def doc_ids():
             m = re.match(r'^###\s+`?(Quad\d{4})`?', line)
             if m:
                 found.setdefault(m.group(1), []).append((f'{DOC_DIR}/{f}:{i}', False))
-            m = re.match(r'^- <a id="quad\d{4}"></a>\*\*(Quad\d{4})\*\*', line)
-            if m:
-                found.setdefault(m.group(1), []).append((f'{DOC_DIR}/{f}:{i}', True))
+            if '<a id="quad' in line:
+                m = re.match(r'^- <a id="quad(\d{4})"></a>\*\*Quad(\d{4})\*\*', line)
+                if not m or m.group(1) != m.group(2):
+                    bad_retired.append(f'{DOC_DIR}/{f}:{i}')
+                    continue
+                found.setdefault('Quad' + m.group(2), []).append((f'{DOC_DIR}/{f}:{i}', True))
     return found
 
 
@@ -185,6 +195,8 @@ def main():
         unmarked = [w for w in where if w not in shared]
         if len(where) > 1 and unmarked:
             errors.append(f'{k} appears at {len(where)} places, but these lack `-- error-code: shared`: ' + ', '.join(unmarked))
+        if len(where) == 1 and not unmarked:
+            errors.append(f'{k} has one raise site but is marked `-- error-code: shared`: {where[0]}')
     untagged = [s for s in sites if not (s['tagged'] or s['allowed'])]
     for s in untagged:
         (warns if partial else errors).append(f"{s['file']}:{s['line']}  {s['call']}(…) has no QuadNNNN prefix (or `-- error-code:` note): {s['arg']}")
@@ -194,10 +206,19 @@ def main():
             errors.append(f'{k} has no `### {k}` section under {DOC_DIR}/ (sources: {", ".join(ids[k])})')
         elif any(retired for _, retired in docs[k]):
             errors.append(f'{k} is listed as retired but still raised (sources: {", ".join(ids[k])})')
-        elif len(docs[k]) > 1:
-            errors.append(f'{k} has {len(docs[k])} doc sections: ' + ', '.join(w for w, _ in docs[k]))
     for k in sorted(docs):
-        if k not in ids and not docs[k][0][1]:
+        if len(docs[k]) > 1:
+            errors.append(f'{k} has {len(docs[k])} doc entries: ' + ', '.join(w for w, _ in docs[k]))
+    for w in bad_retired:
+        errors.append(f'{w}: retired line must be `- <a id="quadNNNN"></a>**QuadNNNN** — …` with the same number twice')
+    known = set(ids) | set(docs)
+    top = max((int(k[4:]) for k in known), default=0)
+    for n in range(1, top):
+        k = f'Quad{n:04d}'
+        if k not in known and k not in KNOWN_GAPS:
+            errors.append(f'{k} is below the highest id but neither raised nor listed as retired — add it to the page\'s retired list')
+    for k in sorted(docs):
+        if k not in ids and any(not retired for _, retired in docs[k]):
             warns.append(f'{k} documented at {docs[k][0][0]} but not raised anywhere — move it to the page\'s retired list')
     for w in warns:
         print('warn: ' + w)

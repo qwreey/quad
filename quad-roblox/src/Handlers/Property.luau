@@ -163,7 +163,7 @@ local function install(quad: any)
 	-- round13 묶음 1: a SETTLE callback (the previous value's Cancelled, and teardown's Cancelled) —
 	-- round13 Q82 (a): not on an Instance quad no longer claims (a corpse under `retractFrom`); the Cancel
 	-- itself already happened in `settle`. Same gate as the engine connection's (Q71, `H-594`).
-	local function fireSettled(cb: any?, inst: any, k: any, value: any)
+	local function fireCancelled(cb: any?, inst: any, k: any, value: any)
 		if cb ~= nil and quad.Backend.isClaimed(inst) then
 			fire(cb, "Cancelled", inst, k, value)
 		end
@@ -184,8 +184,9 @@ local function install(quad: any)
 		rec.Done = true -- settle first (header)
 		local cb = rec.Cb
 		rec.Cb = nil
-		-- `Cancel` does not throw and is harmless on a tween that already reached its target (audit
-		-- tween-premises-2026-10-22 fact 2): its queued notice died with the connection above. Ref: H-581
+		-- `Cancel` on a tween that already reached its target leaves the value at the target (audit
+		-- tween-completed-2026-09-21 fact 2) and does not throw (tween-premises-2026-10-22 fact 2); its queued
+		-- notice died with the connection above. Ref: H-581
 		rec.Tween:Cancel()
 		return cb
 	end
@@ -195,7 +196,7 @@ local function install(quad: any)
 	-- THIS value are not fired (the Q91 OLD-FIRST `GetStrong` check, generalized). `oldValue` = the previous
 	-- record's target (the value its callbacks were about).
 	local function announce(inst: any, k: any, rec: any, v: any, oldCb: any?, oldValue: any, snapped: boolean)
-		fireSettled(oldCb, inst, k, oldValue)
+		fireCancelled(oldCb, inst, k, oldValue)
 		if tweenSlots:GetStrong(inst, k) ~= rec then
 			return
 		end
@@ -209,11 +210,11 @@ local function install(quad: any)
 		end
 	end
 	-- Snap: write the target now, no engine tween; `{ Value }` keeps the dedup honest (Q26 (a)).
-	local function snap(inst: any, k: any, v: any, oldCb: any?, oldValue: any)
+	local function snap(inst: any, k: any, v: any)
 		inst[k] = v.Value
 		local srec = { Value = v.Value }
 		tweenSlots:SetStrong(inst, k, srec)
-		announce(inst, k, srec, v, oldCb, oldValue, true)
+		announce(inst, k, srec, v, nil, nil, true)
 	end
 
 	local function tweenRetractor(inst: any, k: any): (any?, boolean) -> ()
@@ -241,7 +242,7 @@ local function install(quad: any)
 					-- engine's PlaybackState (engine-agnostic, mock-safe); `Done` only gates the callback.
 					tweenSlots:SetStrong(inst, k, if inst[k] == slot.Value then { Value = slot.Value } else true)
 					-- round13 묶음 1: after this retractor's own record write.
-					fireSettled(cb, inst, k, slot.Value)
+					fireCancelled(cb, inst, k, slot.Value)
 				end
 			end
 			tweenRetractors:SetWeak(inst, k, r)
@@ -315,7 +316,7 @@ local function install(quad: any)
 				-- Q26 (a) (2026-09-08, round3 §4): a Tween keeps `{ Value }` (no engine
 				-- tween) so the value dedup above already holds after the snap.
 				if tweenIn then
-					snap(inst, k, v, nil, nil)
+					snap(inst, k, v)
 				else
 					inst[k] = v
 					tweenSlots:SetStrong(inst, k, true)
@@ -356,7 +357,7 @@ local function install(quad: any)
 					oldCb = settle(prev)
 				end
 				tweenSlots:SetStrong(inst, k, true)
-				fireSettled(oldCb, inst, k, if prevActive then prev.Value else nil)
+				fireCancelled(oldCb, inst, k, if prevActive then prev.Value else nil)
 				return tweenRetractor(inst, k) -- `H-547`: every chain (see the note at the end)
 			end
 			if zeroTime then
