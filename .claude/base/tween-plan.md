@@ -698,8 +698,7 @@ process될 때 위 "3-상태 저장"의 `prev`가 `{Tween, Value}` 테이블 분
 > (b) OLD-FIRST의 일반화) → ~~아래 `H-589` 문단의 `Started`·`Cancelled` 재진입 UB는 **Property 층에선 풀렸다**(예외: 마운트 중 첫 스냅의
 > `Started` 안 `:Set` — StateHandler 등록 프레임, UB 유지)~~ **[2026-10-04 round14 Q163·Q164 정정 — 사용자 결정]** 다음 트윈을 잇는 자리는
 > **`Completed`만** 정의(스냅이어도 — Q164 (a′)); `Started`·`Cancelled` 안 되쓰기는 정의되지 않음(교체 중엔 일관, 철거 중엔 State·화면이
-> 갈리는 것이 관측됨 — 계약 아님), 끝나지 않는 `Completed` 연쇄도 정의되지 않음. 순서("모으고 → 쓰고 → 부른다")는 그대로. (3) **철거 창은 늘 `Cancelled`**(Q99 c — `H-581`의 철거 쪽 부분 역전, 교체 창의
-> `Completed`는 유지), 시체 위 `retractFrom`은 콜백 무발화(Q82 (a) `isClaimed` 게이트). (4) `tween:Mapped(fn, wrap?)`·`tween:Wrapped(wrap)`
+> 갈리는 것이 관측됨 — 계약 아님), 끝나지 않는 `Completed` 연쇄도 정의되지 않음. 순서("모으고 → 쓰고 → 부른다")는 그대로. (3) **철거 창은 늘 `Cancelled`**(Q99 c — `H-581`의 철거 쪽 부분 역전; **[2026-11-04 사용자 결정]** 교체 창도 `Cancelled` — 끝남은 엔진 통지가 왔는가로만 정하고 `PlaybackState`를 동기로 읽지 않는다, 사용자: *"그냥 async 로 들어오는 event 로만 complete 여부를 판별한다 하면 가장 깔끔한것 같긴 하네"*), 시체 위 `retractFrom`은 콜백 무발화(Q82 (a) `isClaimed` 게이트). (4) `tween:Mapped(fn, wrap?)`·`tween:Wrapped(wrap)`
 > (핸들 `cb` — 필드 셋 + `cb:Map(g)`; 변경 없는 셋이면 `Wrapped`는 원본을 돌려줌), 숏핸드는 마지막 키 대표(`ui-shorthand-plan.md` Q92
 > 배너). 새 ID `Quad0256`~`0258`. 콜백 타입: 생성자 옵션은 `TweenCallback<T>`, 저장된 Tween·핸들·셋은 `TweenCallback<any>`(`T`를
 > 반대 극성에 두면 `Tween<T>`가 불변이 되어 D 슬롯 유니언·`Mapped` 추론이 깨짐).

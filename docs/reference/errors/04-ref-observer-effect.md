@@ -58,24 +58,6 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 - **고치려면**: 자리에 묶인 핸들은 그대로 두거나, 전역 구독이 필요하면 새 핸들을 만들어 처음부터 `:Subscribe()`/`:WeakSubscribe()`로 쓰세요.
 - **참고**: [`effect:WeakSubscribe()`](../core/05-observer-effect.md#effectweaksubscribe)
 
-### Quad0090 (폐기)
-
-`Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0088`](#quad0088)로 보고됩니다.
-
-### Quad0091 (폐기)
-
-`Effect: already subscribed` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0089`](#quad0089)로 보고됩니다.
-
-### Quad0231 (폐기)
-
-`Effect: already bound to an Instance` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0230`](#quad0230)로 보고됩니다.
-
 ### Quad0092
 
 `Effect: subscribed strongly; use :Unsubscribe()` — `quad-base/src/Effect.luau`
@@ -121,12 +103,6 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 - **고치려면**: 의존성은 `State`/`Source`/`Ref`만 쓸 수 있습니다.
 - **참고**: [`q.Effect(fn, ...deps)`](../core/05-observer-effect.md#qeffectfn-deps)
 
-### Quad0097 (폐기)
-
-`Effect: must be an array item, not the value of a {typeof(k)} key` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0068`](./02-dispatch-bookkeeping.md#quad0068)로 보고됩니다.
-
 ### Quad0098
 
 `Effect: Effect.Init(module) has not run for this quad instance` — `quad-base/src/Effect.luau`
@@ -143,54 +119,6 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 - **언제**: `q.OnCreated(fn)`/`q.OnRendered(fn)`/`q.OnDestroyed(fn)`에 넘긴 `fn`이 함수가 아닐 때. `{name}`은 실제로 부른 훅 이름입니다.
 - **고치려면**: 콜백 함수를 넘기세요.
 - **참고**: [공통 계약](../sugar/04-lifecycle-hooks.md#공통-계약)
-
-### Quad0109 (폐기)
-
-`Observer: cannot bind an Observer from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0087`](#quad0087)로 보고됩니다.
-
-### Quad0110 (폐기)
-
-`Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0088`](#quad0088)로 보고됩니다.
-
-### Quad0111 (폐기)
-
-`Observer: already subscribed` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0089`](#quad0089)로 보고됩니다.
-
-### Quad0112 (폐기)
-
-`Observer: subscribed strongly; use :Unsubscribe()` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0092`](#quad0092)로 보고됩니다.
-
-### Quad0113 (폐기)
-
-`Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0088`](#quad0088)로 보고됩니다.
-
-### Quad0114 (폐기)
-
-`Observer: already subscribed` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0089`](#quad0089)로 보고됩니다.
-
-### Quad0115 (폐기)
-
-`Observer: only a strongly subscribed Observer can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0093`](#quad0093)로 보고됩니다.
-
-### Quad0116 (폐기)
-
-`Observer: must be an array item, not the value of a {typeof(k)} key` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0068`](./02-dispatch-bookkeeping.md#quad0068)로 보고됩니다.
 
 ### Quad0117
 
@@ -249,31 +177,6 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 - **고치려면**: 리터럴 숫자 키 자리에 직접 놓으세요.
 - **참고**: [숫자 키 자리에만 놓는다](../core/07-ref.md#숫자-키-자리에만-놓는다)
 
-### Quad0137 (폐기)
-
-`{kind}: must be an array item, not the value of a {typeof(k)} key` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0068`](./02-dispatch-bookkeeping.md#quad0068)로 보고됩니다.
-
-### Quad0234 (폐기)
-
-`Observer: already bound to an Instance` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0230`](#quad0230)로 보고됩니다.
-
-### Quad0235 (폐기)
-
-`Observer: already bound to an Instance` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0230`](#quad0230)로 보고됩니다.
-
-### Quad0262 (폐기)
-
-`Observer: the first run did not settle after 10000 re-runs - the fn keeps setting its own target (a Source propagates even an equal value; set only when the value differs)` — 폐기
-
-- **폐기** — 이제 던지지 않습니다. `state:Observer(fn)`의 첫 발화가 도중에 온 변경으로 그 자리에서 다시 돌던 반복이 없어졌습니다 — 첫 발화 도중 온 변경은 보류됐다가 핸들이 묶이거나 구독될 때 한 번 반영되므로, 세어서 멈출 반복 자체가 없습니다. 콜백이 자기 대상(이나 그 원천)을 되쓰는 것은 정의되지 않은 동작이고, [`q.debug`](../core/01-quad-module.md#qdebug)를 켜면 살아난 핸들에서 그런 되먹임이 경고 한 줄로 드러납니다. 이 번호는 다른 에러에 다시 쓰지 않습니다.
-- **참고**: [`state:Observer(fn)`](../core/05-observer-effect.md#stateobserverfn)
-
 ### Quad0263
 
 `Effect: fn re-ran 10000 times in one loop - the fn keeps setting one of its own deps (Source:Set propagates even an equal value; write with Source:SetIfChanged to skip it)` — `quad-base/src/Effect.luau`
@@ -282,3 +185,25 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 - **고치려면**: 되쓰기를 [`dep:SetIfChanged(c)`](../core/02-source.md#sourcesetifchangedv)로 하세요 — 값이 같으면(`==`) 아무것도 하지 않아 반복이 끝납니다.
 - **에러 뒤**: 이 에러가 난 `Effect`는 `fn`이 던진 것과 같이 죽습니다(계약 — [`q.Effect`](../core/05-observer-effect.md#qeffectfn-deps)). 고친 뒤에는 새 `Effect`를 만드세요.
 - **참고**: [`q.Effect(fn, ...deps)`](../core/05-observer-effect.md#qeffectfn-deps), [`source:SetIfChanged(v)`](../core/02-source.md#sourcesetifchangedv)
+
+<details>
+<summary><strong>폐기된 번호</strong></summary>
+
+- <a id="quad0090"></a>**Quad0090** — 4.0.0부터 같은 실수는 [`Quad0088`](#quad0088)입니다. 옛 문구: `Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one`
+- <a id="quad0091"></a>**Quad0091** — 4.0.0부터 같은 실수는 [`Quad0089`](#quad0089)입니다. 옛 문구: `Effect: already subscribed`
+- <a id="quad0097"></a>**Quad0097** — 4.0.0부터 같은 실수는 [`Quad0068`](./02-dispatch-bookkeeping.md#quad0068)입니다. 옛 문구: `Effect: must be an array item, not the value of a {typeof(k)} key`
+- <a id="quad0109"></a>**Quad0109** — 4.0.0부터 같은 실수는 [`Quad0087`](#quad0087)입니다. 옛 문구: `Observer: cannot bind an Observer from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)`
+- <a id="quad0110"></a>**Quad0110** — 4.0.0부터 같은 실수는 [`Quad0088`](#quad0088)입니다. 옛 문구: `Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)`
+- <a id="quad0111"></a>**Quad0111** — 4.0.0부터 같은 실수는 [`Quad0089`](#quad0089)입니다. 옛 문구: `Observer: already subscribed`
+- <a id="quad0112"></a>**Quad0112** — 4.0.0부터 같은 실수는 [`Quad0092`](#quad0092)입니다. 옛 문구: `Observer: subscribed strongly; use :Unsubscribe()`
+- <a id="quad0113"></a>**Quad0113** — 4.0.0부터 같은 실수는 [`Quad0088`](#quad0088)입니다. 옛 문구: `Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)`
+- <a id="quad0114"></a>**Quad0114** — 4.0.0부터 같은 실수는 [`Quad0089`](#quad0089)입니다. 옛 문구: `Observer: already subscribed`
+- <a id="quad0115"></a>**Quad0115** — 4.0.0부터 같은 실수는 [`Quad0093`](#quad0093)입니다. 옛 문구: `Observer: only a strongly subscribed Observer can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat`
+- <a id="quad0116"></a>**Quad0116** — 4.0.0부터 같은 실수는 [`Quad0068`](./02-dispatch-bookkeeping.md#quad0068)입니다. 옛 문구: `Observer: must be an array item, not the value of a {typeof(k)} key`
+- <a id="quad0137"></a>**Quad0137** — 4.0.0부터 같은 실수는 [`Quad0068`](./02-dispatch-bookkeeping.md#quad0068)입니다. 옛 문구: `{kind}: must be an array item, not the value of a {typeof(k)} key`
+- <a id="quad0231"></a>**Quad0231** — 4.0.0부터 같은 실수는 [`Quad0230`](#quad0230)입니다. 옛 문구: `Effect: already bound to an Instance`
+- <a id="quad0234"></a>**Quad0234** — 4.0.0부터 같은 실수는 [`Quad0230`](#quad0230)입니다. 옛 문구: `Observer: already bound to an Instance`
+- <a id="quad0235"></a>**Quad0235** — 4.0.0부터 같은 실수는 [`Quad0230`](#quad0230)입니다. 옛 문구: `Observer: already bound to an Instance`
+- <a id="quad0262"></a>**Quad0262** — 이제 던지지 않습니다. `state:Observer(fn)`의 첫 발화가 도중에 온 변경으로 그 자리에서 다시 돌던 반복이 없어졌습니다 — 첫 발화 도중 온 변경은 보류됐다가 핸들이 묶이거나 구독될 때 한 번 반영되므로, 세어서 멈출 반복 자체가 없습니다. 콜백이 자기 대상(이나 그 원천)을 되쓰는 것은 정의되지 않은 동작이고, [`q.debug`](../core/01-quad-module.md#qdebug)를 켜면 살아난 핸들에서 그런 되먹임이 경고 한 줄로 드러납니다. 이 번호는 다른 에러에 다시 쓰지 않습니다. - **참고**: [`state:Observer(fn)`](../core/05-observer-effect.md#stateobserverfn) 옛 문구: `Observer: the first run did not settle after 10000 re-runs - the fn keeps setting its own target (a Source propagates even an equal value; set only when the value differs)`
+
+</details>

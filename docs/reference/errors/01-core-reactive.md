@@ -95,12 +95,6 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 - **고치려면**: `true`/`false` 중 하나로 주거나 생략하세요.
 - **참고**: [`q.Debounce{...}`](../sugar/03-debounce-throttle.md#qdebounce)
 
-### Quad0043 (폐기)
-
-`{self._name}: Apply target must be a State (got {typeof(state)})` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0018`](#quad0018)로 보고됩니다.
-
 ### Quad0044
 
 `{name}: Handle is already filled - one Handle Ref per :Apply (make a new Ref, or drop Handle and use the factory's :Flush()/:Cancel() broadcast; a Ref with a non-nil default is rejected the same way)` — `quad-base/src/Debounce.luau`
@@ -182,12 +176,6 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 - **고치려면**: `:Apply`하는 State가 항상 올바른 타입의 값을 갖게 하세요.
 - **참고**: [공통 계약](../sugar/02-operator.md#공통-계약)
 
-### Quad0123 (폐기)
-
-`Operator.{name}: Apply target must be a State (got {typeof(self)})` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0018`](#quad0018)로 보고됩니다.
-
 ### Quad0124
 
 `Operator.Clamp: min must be <= max and neither NaN (got min {r[1]}, max {r[2]})` — `quad-base/src/Operator.luau`
@@ -250,12 +238,6 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 - **고치려면**: `Modifier`가 아닌 평범한 값을 주세요(`Set`의 값, 초기값, 계산 함수의 반환 — Operator라면 `Alternative`의 기본값이나 `Indexed`로 읽는 테이블 칸). `Modifier`는 `:Apply`에 넘기는 것입니다.
 - **참고**: [`q.Source(v)`](../core/02-source.md#qsourcev), [`source:Set(v)`](../core/02-source.md#sourcesetv), [`source:SetIfChanged(v)`](../core/02-source.md#sourcesetifchangedv), [`source:SetAndDispose(v)`](../core/02-source.md#sourcesetanddisposev), [`state:Compute(fn, ...deps)`](../core/03-state.md#statecomputefn-deps)
 
-### Quad0182 (폐기)
-
-`Source: cannot hold a Modifier as a Source value` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0181`](#quad0181)로 보고됩니다.
-
 ### Quad0183
 
 `State: dep #{i} is not a State/Source` — `quad-base/src/State.luau`
@@ -272,12 +254,6 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 - **고치려면**: 계산 함수가 자기 자신을 순환 참조하지 않게 하고, 계산 함수 안에서 yield하지 마세요(정의되지 않은 동작 — [`q.debug`](../core/01-quad-module.md#qdebug)를 켜면 멈춘 계산 위에 새 계산이 시작될 때 경고 한 줄이 나옵니다). 직전 계산이 던진 것이 원인이면 그 예외의 원인을 고치세요.
 - **관측(계약 아님)**: 돌아오지 않는 코루틴이 계산하다 멈춘 노드는 상류가 바뀔 때까지 이 에러가 됩니다. 직전 계산이 던진 노드는 상류 값을 고쳐 `:Set`하면(새 세대) 지금은 다시 계산됩니다 — 다시 계산되는 것은 그 노드뿐이고, 던질 때 그 값을 읽던 `:List` 원소의 Slot은 `Length` 발행이 멈춘 채일 수 있습니다(그 값을 읽던 `Effect`가 죽는 것은 [`q.Effect`](../core/05-observer-effect.md#qeffectfn-deps)의 계약입니다; [State 레퍼런스](../core/03-state.md)).
 - **참고**: [`state:Compute(fn, ...deps)`](../core/03-state.md#statecomputefn-deps) · quad 내부(프로퍼티 바인딩·`Animate`·Operator 등)가 그 State를 읽다 나면 `파일:줄` 접두가 quad 파일을 가리킵니다 — [디버깅 부록](../../how-to/10-debugging-and-troubleshooting.md)의 알려진 한계 3
-
-### Quad0185 (폐기)
-
-`State: a Compute function returned a Modifier - State/Source cannot hold Modifiers` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0181`](#quad0181)로 보고됩니다.
 
 ### Quad0186
 
@@ -392,9 +368,13 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 - **고치려면**: `q.Context()`로 빈 가방을 만들고 `ctx:Set(provider, value)`로 채우세요.
 - **참고**: [`q.Context()`](../sugar/01-context.md#qcontext)
 
-### Quad0261 (폐기)
+<details>
+<summary><strong>폐기된 번호</strong></summary>
 
-`Operator.{name}: takes {want} argument{if want == 1 then "" else "s"} (got {got})` — 폐기
+- <a id="quad0043"></a>**Quad0043** — 4.0.0부터 같은 실수는 [`Quad0018`](#quad0018)입니다. 옛 문구: `{self._name}: Apply target must be a State (got {typeof(state)})`
+- <a id="quad0123"></a>**Quad0123** — 4.0.0부터 같은 실수는 [`Quad0018`](#quad0018)입니다. 옛 문구: `Operator.{name}: Apply target must be a State (got {typeof(self)})`
+- <a id="quad0182"></a>**Quad0182** — 4.0.0부터 같은 실수는 [`Quad0181`](#quad0181)입니다. 옛 문구: `Source: cannot hold a Modifier as a Source value`
+- <a id="quad0185"></a>**Quad0185** — 4.0.0부터 같은 실수는 [`Quad0181`](#quad0181)입니다. 옛 문구: `State: a Compute function returned a Modifier - State/Source cannot hold Modifiers`
+- <a id="quad0261"></a>**Quad0261** — 이제 던지지 않습니다. 인자 수가 정해진 연산자 팩토리(`q.Operator.Clamp(lo, hi)`, `Shl(n)`, `Shr(n)`)에 넘친 인자를 잠깐 거부했다가, 다른 Lua 함수처럼 조용히 무시하는 동작으로 되돌렸습니다(strict 타입 검사는 넘친 인자를 잡습니다). 이 번호는 다른 에러에 다시 쓰지 않습니다. - **참고**: [`q.Operator.Clamp(lo, hi)`](../sugar/02-operator.md#qoperatorclamplo-hi) 옛 문구: `Operator.{name}: takes {want} argument{if want == 1 then "" else "s"} (got {got})`
 
-- **폐기** — 이제 던지지 않습니다. 인자 수가 정해진 연산자 팩토리(`q.Operator.Clamp(lo, hi)`, `Shl(n)`, `Shr(n)`)에 넘친 인자를 잠깐 거부했다가, 다른 Lua 함수처럼 조용히 무시하는 동작으로 되돌렸습니다(strict 타입 검사는 넘친 인자를 잡습니다). 이 번호는 다른 에러에 다시 쓰지 않습니다.
-- **참고**: [`q.Operator.Clamp(lo, hi)`](../sugar/02-operator.md#qoperatorclamplo-hi)
+</details>

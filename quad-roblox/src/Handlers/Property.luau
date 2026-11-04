@@ -110,18 +110,18 @@ local function install(quad: any)
 	-- REPORT.md` 7·8; weak-key tables are not ephemerons): the connection reads `rec.Tween.Instance`/`rec.Key`/
 	-- `rec.Value` when it fires, every other site has `inst`/`k` in scope. Where they fire:
 	--   Started   — right after `engineTween:Play()`; on a snap, right before Completed.
-	--   Completed — from the engine `Completed` signal, only for `PlaybackState.Completed` (a natural finish);
-	--               on a snap (first write, or an Info-less `Time == 0`); and for a REPLACED tween caught in the
-	--               deferred-notice window (`H-581` — reached its target, notice not yet delivered). The engine
-	--               re-fires `Completed(Cancelled)` even for a finished tween (REPORT 2), so the connection
-	--               disconnects itself on its first fire and the record remembers `Done`.
-	--   Cancelled — at quad's OWN `:Cancel()` site (value replacement) while that tween had not finished, and on
-	--               EVERY teardown of a record naming an engine tween that had not settled — including the
-	--               deferred-notice window (round13 Q99 c: the place is going away, so "it did reach the target"
-	--               is not reported). The engine's own Cancelled notice is deferred (REPORT 3) — never used.
+	--   Completed — from the engine `Completed` signal, only for `PlaybackState.Completed` (a natural finish),
+	--               and on a snap (first write, or an Info-less `Time == 0`). Whether a tween finished is decided
+	--               ONLY by that signal having arrived: the engine's `PlaybackState` is not read synchronously and
+	--               the property's value is the engine's business, so a tween that reached its target but whose
+	--               notice is still queued has not finished as far as quad is concerned. The engine re-fires
+	--               `Completed(Cancelled)` even for a finished tween (REPORT 2), so the connection disconnects
+	--               itself on its first fire and the record remembers `Done`. Ref: H-581 Q99
+	--   Cancelled — at quad's OWN `:Cancel()` site, on a value replacement or a teardown, for a tween whose
+	--               Completed has not arrived. The engine's own Cancelled notice is deferred (REPORT 3) — never used.
 	-- Collect → write → call (round13 §3/§7): `process` settles the previous record WITHOUT calling the user,
-	-- writes its own record (and `Play`s), and only then calls, in order: previous value's Cancelled / window
-	-- Completed → this value's Started → (snap) Completed. A callback that re-enters the same (inst, k) replaces
+	-- writes its own record (and `Play`s), and only then calls, in order: previous value's Cancelled
+	-- → this value's Started → (snap) Completed. A callback that re-enters the same (inst, k) replaces
 	-- the record; the later callbacks of THIS value are then skipped (`GetStrong(inst, k) ~= rec`). So writing the
 	-- same property from any callback lands in order and leaves one tween — the Property-layer half of `H-589`'s
 	-- UB is gone (the StateHandler None-switch outer frame is not covered). Settle callbacks (the previous value's,
@@ -145,7 +145,7 @@ local function install(quad: any)
 		end
 	end
 	-- [2026-10-06 user decision, round14 Q174 보강 (b)] the ONE function every `Completed` is called from (snap,
-	-- deferred-notice window, engine notice) — kept apart from `Started`/`Cancelled` and registered as a defined
+	-- engine notice) — kept apart from `Started`/`Cancelled` and registered as a defined
 	-- re-entry frame for quad-base's debug feedback check (`Observer.luau` `fedBackDirectly`): chaining the next
 	-- tween from `Completed` is defined (Q163; on a snap it runs synchronously inside this property's dispatch,
 	-- Q164 (a′)), so a write back to the same State from here is not reported; one from `Started`/`Cancelled`
@@ -160,53 +160,42 @@ local function install(quad: any)
 		fire(v, "Completed", inst, k, value)
 	end
 	quad._reentryFrames[Frames.fireCompleted] = true
-	-- round13 묶음 1: a SETTLE callback (the previous value's Cancelled / window Completed, and teardown's Cancelled) —
+	-- round13 묶음 1: a SETTLE callback (the previous value's Cancelled, and teardown's Cancelled) —
 	-- round13 Q82 (a): not on an Instance quad no longer claims (a corpse under `retractFrom`); the Cancel
 	-- itself already happened in `settle`. Same gate as the engine connection's (Q71, `H-594`).
-	local function fireSettled(cb: any?, finished: boolean, inst: any, k: any, value: any)
+	local function fireSettled(cb: any?, inst: any, k: any, value: any)
 		if cb ~= nil and quad.Backend.isClaimed(inst) then
-			if finished then
-				Frames.fireCompleted(cb, inst, k, value)
-			else
-				fire(cb, "Cancelled", inst, k, value)
-			end
+			fire(cb, "Cancelled", inst, k, value)
 		end
 	end
 	-- round13 묶음 1 "collect -> write -> call": settle a record WITHOUT calling the user — Cancel its engine tween if
-	-- it is still running, drop its connection, and hand back the callback holder plus whether it counts as
-	-- FINISHED (deferred-notice window) so the caller fires it after its own slot write.
+	-- its Completed has not arrived, drop its connection, and hand back the callback holder so the caller fires
+	-- Cancelled after its own slot write.
 	-- The property keeps whatever value it reached (engine `Cancel` semantics).
-	local function settle(rec: any): (any?, boolean)
+	local function settle(rec: any): any?
 		local conn = rec.Conn
 		if conn ~= nil then
 			rec.Conn = nil
 			conn:Disconnect()
 		end
 		if rec.Done then
-			return nil, false
+			return nil
 		end
 		rec.Done = true -- settle first (header)
 		local cb = rec.Cb
 		rec.Cb = nil
-		-- Deferred-notice window (code-review 2026-09-21; REPORT 1·3): the engine flips `PlaybackState` when the
-		-- tween reaches its target but delivers `Completed` only at the next resumption point — a synchronous
-		-- replacement/teardown inside that window is a FINISH, not a cancel. The pending notice died with the
-		-- connection above, so Completed is fired here instead (once). The engine state is read only for this
-		-- gate; the record's value truth still comes from the property (retractor below).
-		local playback = (Enum :: any).PlaybackState
-		if playback ~= nil and rec.Tween.PlaybackState == playback.Completed then
-			return cb, true
-		end
+		-- `Cancel` does not throw and is harmless on a tween that already reached its target (audit
+		-- tween-premises-2026-10-22 fact 2): its queued notice died with the connection above. Ref: H-581
 		rec.Tween:Cancel()
-		return cb, false
+		return cb
 	end
 	-- round13 묶음 1: the call phase of a transition — runs AFTER the slot holds `rec` (and after `Play`). Order:
-	-- previous value's settle (Cancelled / window Completed) → this value's Started → (snap) Completed. A
+	-- previous value's settle (Cancelled) → this value's Started → (snap) Completed. A
 	-- callback that re-entered the same (inst, k) and replaced `rec` stops the chain: the later callbacks of
 	-- THIS value are not fired (the Q91 OLD-FIRST `GetStrong` check, generalized). `oldValue` = the previous
 	-- record's target (the value its callbacks were about).
-	local function announce(inst: any, k: any, rec: any, v: any, oldCb: any?, oldFinished: boolean, oldValue: any, snapped: boolean)
-		fireSettled(oldCb, oldFinished, inst, k, oldValue)
+	local function announce(inst: any, k: any, rec: any, v: any, oldCb: any?, oldValue: any, snapped: boolean)
+		fireSettled(oldCb, inst, k, oldValue)
 		if tweenSlots:GetStrong(inst, k) ~= rec then
 			return
 		end
@@ -220,11 +209,11 @@ local function install(quad: any)
 		end
 	end
 	-- Snap: write the target now, no engine tween; `{ Value }` keeps the dedup honest (Q26 (a)).
-	local function snap(inst: any, k: any, v: any, oldCb: any?, oldFinished: boolean, oldValue: any)
+	local function snap(inst: any, k: any, v: any, oldCb: any?, oldValue: any)
 		inst[k] = v.Value
 		local srec = { Value = v.Value }
 		tweenSlots:SetStrong(inst, k, srec)
-		announce(inst, k, srec, v, oldCb, oldFinished, oldValue, true)
+		announce(inst, k, srec, v, oldCb, oldValue, true)
 	end
 
 	local function tweenRetractor(inst: any, k: any): (any?, boolean) -> ()
@@ -245,16 +234,14 @@ local function install(quad: any)
 				-- (B) branch calls the old retractor with retracting == true) and made the next Tween snap.
 				local slot = tweenSlots:GetStrong(inst, k)
 				if type(slot) == "table" and slot.Tween ~= nil then
-					local cb = settle(slot) -- Cancel (if still running) + Disconnect; callback held (window or not)
+					local cb = settle(slot) -- Cancel + Disconnect; callback held
 					-- code-review (2026-09-18): `.Tween` is still set after a tween COMPLETED on its own,
 					-- and then the property really holds `Value` — keep the `{ Value }` snap record so the
 					-- dedup stays right. The record's truth is read from the property itself, not from the
 					-- engine's PlaybackState (engine-agnostic, mock-safe); `Done` only gates the callback.
 					tweenSlots:SetStrong(inst, k, if inst[k] == slot.Value then { Value = slot.Value } else true)
-					-- round13 묶음 1: after this retractor's own record write. round13 Q99 c: a teardown is ALWAYS
-					-- Cancelled, even inside the deferred-notice window (the tween did reach its target, but the
-					-- place is going away — the replacement window keeps Completed, `H-581`).
-					fireSettled(cb, false, inst, k, slot.Value)
+					-- round13 묶음 1: after this retractor's own record write.
+					fireSettled(cb, inst, k, slot.Value)
 				end
 			end
 			tweenRetractors:SetWeak(inst, k, r)
@@ -328,7 +315,7 @@ local function install(quad: any)
 				-- Q26 (a) (2026-09-08, round3 §4): a Tween keeps `{ Value }` (no engine
 				-- tween) so the value dedup above already holds after the snap.
 				if tweenIn then
-					snap(inst, k, v, nil, false, nil)
+					snap(inst, k, v, nil, nil)
 				else
 					inst[k] = v
 					tweenSlots:SetStrong(inst, k, true)
@@ -364,12 +351,12 @@ local function install(quad: any)
 				if tweenSlots:GetStrong(inst, k) ~= prev then
 					return tweenRetractor(inst, k) -- Q184 (a): re-entered from the write's signal; the inner process settled prev
 				end
-				local oldCb, oldFinished = nil, false
+				local oldCb = nil
 				if prevActive then
-					oldCb, oldFinished = settle(prev)
+					oldCb = settle(prev)
 				end
 				tweenSlots:SetStrong(inst, k, true)
-				fireSettled(oldCb, oldFinished, inst, k, if prevActive then prev.Value else nil)
+				fireSettled(oldCb, inst, k, if prevActive then prev.Value else nil)
 				return tweenRetractor(inst, k) -- `H-547`: every chain (see the note at the end)
 			end
 			if zeroTime then
@@ -377,16 +364,16 @@ local function install(quad: any)
 				if tweenSlots:GetStrong(inst, k) ~= prev then
 					return tweenRetractor(inst, k) -- Q184 (a)
 				end
-				local oldCb, oldFinished = nil, false
+				local oldCb = nil
 				if prevActive then
-					oldCb, oldFinished = settle(prev)
+					oldCb = settle(prev)
 				end
 				local srec = { Value = v.Value }
 				tweenSlots:SetStrong(inst, k, srec)
-				announce(inst, k, srec, v, oldCb, oldFinished, if prevActive then prev.Value else nil, true)
+				announce(inst, k, srec, v, oldCb, if prevActive then prev.Value else nil, true)
 				return tweenRetractor(inst, k)
 			end
-			local oldCb: any, oldFinished, oldValue: any = nil, false, nil
+			local oldCb: any, oldValue: any = nil, nil
 			if prevActive then
 				if v.Override == "Finish" then
 					-- Q184 (a): the Finish snap is written BEFORE settle (the engine tween writes only
@@ -397,7 +384,7 @@ local function install(quad: any)
 						return tweenRetractor(inst, k) -- our engineTween was never played
 					end
 				end
-				oldCb, oldFinished = settle(prev) -- Cancel (if still running) + Disconnect; callback held
+				oldCb = settle(prev) -- Cancel + Disconnect; callback held
 				oldValue = prev.Value
 			end
 			-- branches 2/3 tail (engine tween): slot, then play
@@ -434,7 +421,7 @@ local function install(quad: any)
 					rec.Conn = conn
 				end
 				engineTween:Play()
-				announce(inst, k, rec, v, oldCb, oldFinished, oldValue, false)
+				announce(inst, k, rec, v, oldCb, oldValue, false)
 			end
 			-- round11 `H-547` (탐사 D′): EVERY chain returns the retractor, not only one that has carried
 			-- a Tween. Two reasons — (1) the checkpoint's `GetWeak(...) or Void` relied on the previous

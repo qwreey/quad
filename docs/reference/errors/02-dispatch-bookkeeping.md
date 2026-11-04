@@ -204,12 +204,6 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 - **고치려면**: 변환이 필요하면 `mod:{k}(fn)`을 쓰되 함수가 아닌 값을 돌려주게 하고, 이벤트 핸들러라면 Modifier가 아니라 요소의 인라인 키(`q.Elem "TextButton" { Activated = fn }`)로 넘기세요. 꼭 Modifier로 옮겨야 하면 `State`에 담아 넘기세요.
 - **참고**: [`q.Raw.Modifier(...)`](../core/08-modifier.md#qrawmodifier), [`mod:<Field>(value)`](../core/08-modifier.md#modfieldvalue)
 
-### Quad0064 (폐기)
-
-`Modifier: field "{k}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0057`](#quad0057)로 보고됩니다.
-
 ### Quad0065
 
 `Modifier: argument #{i} must be a Modifier or a plain field table (got {typeof(arg)})` — `quad-base/src/Dispatch/Modifier/init.luau`
@@ -401,12 +395,6 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 - **고치려면**: 배열부 키는 1부터 시작하는 정수만 쓰세요(중간의 `nil` 구멍은 별개로 정의되지 않은 동작입니다).
 - **참고**: [`q.Dispatch.drive(inst, flattened)`](../extend/02-dispatch-handler-contract.md#qdispatchdriveinst-flattened)
 
-### Quad0264 (폐기)
-
-`Modifier: the transform for field "{key}" returned a function - a field cannot hold a function (an event handler does not belong in a Modifier; put it as an inline key on the element, or wrap it in a State)` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0063`](#quad0063)로 보고됩니다.
-
 ### Quad0266
 
 `Dispatch.addHandler: debugOnly must be a boolean or nil (got {typeof(fd)})` — `quad-base/src/Dispatch/init.luau`
@@ -431,12 +419,6 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 - **언제**: `q.Raw.Spread(…)`에 평범한 테이블이 아닌 값을 넘겼을 때 — 아무것도 안 넘기거나(`nil`), quad 값(Modifier·State 등 메타테이블이 붙은 값)을 그대로 넘긴 경우입니다. Spread는 요소 테이블과 같은 모양의 테이블에서만 만들어집니다.
 - **고치려면**: 요소에 쓰듯 중괄호 테이블을 넘기세요(`q.Raw.Spread { Visible = true, someRef }`). 다른 Spread를 합치려면 그 테이블의 숫자 키 자리에 넣거나 `:Append`를 쓰세요.
 
-### Quad0274 (폐기)
-
-`Spread: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0068`](#quad0068)로 보고됩니다.
-
 ### Quad0275
 
 `Spread:Append: this Spread is locked - it was already placed in an element or spread into another Spread (a Spread cannot be appended to itself)` — `quad-base/src/Dispatch/Spread.luau`
@@ -451,9 +433,12 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 - **언제**: `:Append`에 Spread가 아닌 값을 넘겼을 때 — 프로퍼티 테이블이나 Ref·Observer 같은 값을 바로 넘긴 경우입니다. `:Append`는 Spread만 받습니다.
 - **고치려면**: 더할 내용을 Spread로 감싸 넘기세요(`s:Append(q.Raw.Spread { obs })`).
 
-### Quad0277 (폐기)
+<details>
+<summary><strong>폐기된 번호</strong></summary>
 
-`Dispatch.drive: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part` — 폐기
+- <a id="quad0064"></a>**Quad0064** — 4.0.0부터 같은 실수는 [`Quad0057`](#quad0057)입니다. 옛 문구: `Modifier: field "{k}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)`
+- <a id="quad0264"></a>**Quad0264** — 4.0.0부터 같은 실수는 [`Quad0063`](#quad0063)입니다. 옛 문구: `Modifier: the transform for field "{key}" returned a function - a field cannot hold a function (an event handler does not belong in a Modifier; put it as an inline key on the element, or wrap it in a State)`
+- <a id="quad0274"></a>**Quad0274** — 4.0.0부터 같은 실수는 [`Quad0068`](#quad0068)입니다. 옛 문구: `Spread: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part`
+- <a id="quad0277"></a>**Quad0277** — 4.0.0부터 같은 실수는 [`Quad0068`](#quad0068)입니다. 옛 문구: `Dispatch.drive: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part`
 
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0068`](#quad0068)로 보고됩니다.
-
+</details>

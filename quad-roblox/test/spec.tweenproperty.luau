@@ -345,9 +345,9 @@ do
 	local _i = q.Elem "Frame"({ Size = src3 }) :: any
 	src3:Set(Tween({ Value = 1, Time = 0.3 }))
 	assert(#lastTween().Completed.connections == 0, "no connection without Completed/Cancelled")
-	-- code-review 2026-09-21 (a): deferred-notice window — PlaybackState already Completed but the signal not yet
-	-- delivered; a synchronous replacement counts as a FINISH (Completed once, no Cancel/Cancelled), and the
-	-- late engine notice is ignored
+	-- deferred-notice window — PlaybackState already Completed but the signal not yet delivered: finishing is
+	-- decided only by the signal arriving (user decision 2026-11-04), so a synchronous replacement is a Cancelled
+	-- like any other, and the late engine notice is ignored
 	mock.resetTweenLog()
 	table.clear(order)
 	local src4 = q.Source(0 :: any)
@@ -357,7 +357,7 @@ do
 	table.clear(order)
 	w.PlaybackState = "Completed" -- engine reached the target; `Completed` still queued
 	src4:Set(tw("x", 2))
-	assert(w.cancels == 0 and table.concat(order, ",") == "w:completed,x:started", "window: finish, not cancel: " .. table.concat(order, ","))
+	assert(w.cancels == 1 and table.concat(order, ",") == "w:cancelled,x:started", "window: Completed has not arrived, so Cancelled: " .. table.concat(order, ","))
 	table.clear(order)
 	w.Completed:Fire("Completed") -- the late notice
 	assert(#order == 0, "late notice ignored")
@@ -439,10 +439,10 @@ do
 	local c = lastTween()
 	c.PlaybackState = "Completed" -- deferred-notice window
 	src:Set(tw("d", 4))
-	assert(take() == "c:C(F,Size,3) d:S(F,Size,4)", "window replacement: old Completed, then new Started")
+	assert(take() == "c:X(F,Size,3) d:S(F,Size,4)", "window replacement: old Cancelled, then new Started")
 	lastTween():simulateCompleted()
 	assert(take() == "d:C(F,Size,4)", "natural finish args (read off the record)")
-	-- teardown inside the window is Cancelled (Q99 c)
+	-- teardown inside the window is Cancelled too
 	src:Set(tw("e", 5))
 	take()
 	lastTween().PlaybackState = "Completed"

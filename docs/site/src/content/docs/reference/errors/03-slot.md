@@ -18,12 +18,6 @@ description: "Slot CRUD·:List·:Single·dispose가 던지는 에러"
 - **고치려면**: 파괴된 `Slot`은 되살릴 수 없습니다 — 새 `Slot`을 만드세요.
 - **참고**: [죽은 Slot과 마운트 규칙](/reference/core/06-slot/#죽은-slot과-마운트-규칙)
 
-### Quad0141 (폐기)
-
-`Slot: must be an array item, not the value of a {typeof(k)} key` — 폐기
-
-- **폐기** — 이제 던지지 않습니다. `Slot`을 props의 문자 키 값 자리에 두면(직접이든 `State`/`Store`에 담아서든) 따로 있던 가드 대신 [`Quad0076`](/reference/errors/02-dispatch-bookkeeping/#quad0076)이 `brand: Slot`과 ` - a quad value at a string key: it belongs in a numeric (array) slot` 꼬리로 같은 안내를 합니다. 문자 키가 클래스의 반영 프로퍼티 이름이면 프로퍼티 핸들러가 먼저 받으니 [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜 경고 한 줄로 찾으세요. 이 번호는 다른 에러에 다시 쓰지 않습니다.
-
 ### Quad0142
 
 `Slot:List: data must be a plain array (got {typeof(items)}) - a data State must hold one too` — `quad-base/src/Slot/List.luau`
@@ -98,12 +92,6 @@ description: "Slot CRUD·:List·:Single·dispose가 던지는 에러"
 - **고치려면**: 항목 하나를 원소로 바꾸는 함수를 넘기세요.
 - **참고**: [`slot:List(data, updateFn, keyFn?, opts?)`](/reference/core/06-slot/#slotlistdata-updatefn-keyfn-opts)
 
-### Quad0151 (폐기)
-
-`Slot:List: data must be a plain array or a State of one (got {typeof(data)})` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0142`](#quad0142)로 보고됩니다.
-
 ### Quad0152
 
 `Slot:List: keyFn must be a function (got {typeof(keyFn)})` — `quad-base/src/Slot/List.luau`
@@ -158,12 +146,6 @@ description: "Slot CRUD·:List·:Single·dispose가 던지는 에러"
 - **고치려면**: 실제 값을 넘기세요.
 - **참고**: [`q.Bookkeeping.claimOwnerAt(element, inst, k)`](/reference/extend/02-dispatch-handler-contract/#qbookkeepingclaimowneratelement-inst-k)
 
-### Quad0158 (폐기)
-
-`Bookkeeping.claimOwnerAt: inst (ownerKey) must not be nil` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0020`](/reference/errors/02-dispatch-bookkeeping/#quad0020)로 보고됩니다.
-
 ### Quad0159
 
 `Bookkeeping.claimOwnerAt: k (seat key - a position or a shorthand child name) must not be nil` — `quad-base/src/Slot/Owner.luau`
@@ -171,12 +153,6 @@ description: "Slot CRUD·:List·:Single·dispose가 던지는 에러"
 - **언제**: `claimOwnerAt`의 `k`(자리 키 — 위치 숫자 또는 숏핸드 자식 이름)로 `nil`을 넘겼을 때 — `nil` 위치로 등록하면 나중에 그 자리를 되짚거나 해제할 수 없는 자리가 생깁니다.
 - **고치려면**: 실제 위치 숫자나 자식 이름을 넘기세요.
 - **참고**: [`q.Bookkeeping.claimOwnerAt(element, inst, k)`](/reference/extend/02-dispatch-handler-contract/#qbookkeepingclaimowneratelement-inst-k)
-
-### Quad0160 (폐기)
-
-`Bookkeeping.claimOwnerAt: this element is already mounted elsewhere - one value takes one seat, so the same element cannot sit in two parent tables, twice in one table, or in two Slots` (+ 런타임엔 "if its owner was destroyed outside quad …" 꼬리) — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0156`](#quad0156)로 보고됩니다.
 
 ### Quad0161
 
@@ -186,12 +162,6 @@ description: "Slot CRUD·:List·:Single·dispose가 던지는 에러"
 - **고치려면**: 실제 값을 넘기세요.
 - **참고**: [`q.Bookkeeping.releaseOwner(element, ownerKey)`](/reference/extend/02-dispatch-handler-contract/#qbookkeepingreleaseownerelement-ownerkey)
 
-### Quad0162 (폐기)
-
-`Bookkeeping.releaseOwner: ownerKey must not be nil` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0020`](/reference/errors/02-dispatch-bookkeeping/#quad0020)로 보고됩니다.
-
 ### Quad0163
 
 `Bookkeeping.releaseOwner: this element is not owned by this ownerKey - ownership tracking is broken` — `quad-base/src/Slot/Owner.luau`
@@ -199,18 +169,6 @@ description: "Slot CRUD·:List·:Single·dispose가 던지는 에러"
 - **언제**: `releaseOwner`에 넘긴 `ownerKey`가 그 값을 실제로 쥔 owner와 다를 때 — 자기가 잡지 않은 자리를 풀려고 한 것으로, 소유권 부기가 깨졌다는 신호입니다.
 - **고치려면**: 자기가 `claimOwnerAt`으로 잡은 자리만 `releaseOwner`로 푸세요.
 - **참고**: [`q.Bookkeeping.releaseOwner(element, ownerKey)`](/reference/extend/02-dispatch-handler-contract/#qbookkeepingreleaseownerelement-ownerkey)
-
-### Quad0164 (폐기)
-
-`Slot: destroyed Slot cannot be mounted` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0140`](#quad0140)로 보고됩니다.
-
-### Quad0165 (폐기)
-
-`Slot: destroyed Slot cannot be reused` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0140`](#quad0140)로 보고됩니다.
 
 ### Quad0166
 
@@ -271,13 +229,6 @@ description: "Slot CRUD·:List·:Single·dispose가 던지는 에러"
 - **고치려면**: 현재 길이에 맞는 범위 안의 인덱스를 넘기세요 — 클램프하지 않습니다.
 - **참고**: [`slot:Add(element, index?)`](/reference/core/06-slot/#slotaddelement-index)
 
-### Quad0169 (폐기)
-
-`{surface}: destroyed Slot cannot be an element` — 폐기
-
-- **폐기** — 이제 던지지 않습니다. `Slot` CRUD는 원소로 넣는 `State`의 값을 넣을 때 읽지 않습니다 — 그 값이 파괴된 `Slot`이면 래퍼가 값을 정착시킬 때(마운트 때, 그 뒤엔 값이 바뀔 때) [`Quad0140`](#quad0140)이 같은 뜻으로 납니다. 이 번호는 다른 에러에 다시 쓰지 않습니다.
-- **참고**: [죽은 Slot과 마운트 규칙](/reference/core/06-slot/#죽은-slot과-마운트-규칙)
-
 ### Quad0170
 
 `Slot: this element is already in this Slot (a second mount) - reorder with Move/Swap instead of adding it again` — `quad-base/src/Slot/Owner.luau`
@@ -287,18 +238,6 @@ description: "Slot CRUD·:List·:Single·dispose가 던지는 에러"
 - **한 호출 안의 중복과 `q.debug`**: [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜면 원소를 하나도 넣기 전에 받은 값 그대로 비교해 잡고(같은 `State` 두 번도 걸리지만, 같은 Instance를 쥔 서로 다른 `State` 둘은 값을 읽지 않으므로 여기서 걸리지 않고 마운트 때 [`Quad0156`](#quad0156)), 꺼 두면 두 번째 값이 자리에 들어가는 순간 납니다 — 번호는 같고 문구만 다릅니다.
 - **고치려면**: 순서만 바꾸려면 `Move`/`Swap`을 쓰세요 — 재추가는 두 번째 마운트로 거부됩니다. 한 호출 안에서는 원소를 한 번씩만 주세요.
 - **참고**: [`slot:Splice(index, removeCount, ...newElements)`](/reference/core/06-slot/#slotspliceindex-removecount-newelements), [`q.Slot<<T>>(initial?)`](/reference/core/06-slot/)
-
-### Quad0171 (폐기)
-
-`{surface}: the same element appears twice` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0170`](#quad0170)로 보고됩니다.
-
-### Quad0172 (폐기)
-
-`Slot: this element is already mounted - multiple mounts are not allowed` (+ 같은 꼬리) — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0156`](#quad0156)로 보고됩니다.
 
 ### Quad0173
 
@@ -389,18 +328,6 @@ description: "Slot CRUD·:List·:Single·dispose가 던지는 에러"
 - **고치려면**: 그 백엔드가 마운트할 수 있는 값(Roblox면 `Instance`), `State`/`Source`, 또는 다른 `Slot`만 넣으세요.
 - **참고**: [원소 대수](/reference/core/06-slot/#원소-대수--넣는-자리와-꺼내는-자리의-타입이-다르다)
 
-### Quad0241 (폐기)
-
-`Slot: this element is not claimed by quad - build it with q.Elem or take it over with Claim first (an Instance made by another quad module instance also counts as not claimed here, and so does a destroyed one - a destroyed Instance cannot be reused)` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0219`](/reference/errors/07-roblox/#quad0219)로 보고됩니다.
-
-### Quad0242 (폐기)
-
-`Slot: destroyed Slot cannot be an element` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0140`](#quad0140)로 보고됩니다.
-
 ### Quad0259
 
 `{surface}: opts.OwnsElements must be a boolean (got {typeof(opts.OwnsElements)})` — `quad-base/src/Slot/List.luau`(`{surface}`는 부른 표면 — `Slot:List` 또는 `Slot:Single`)
@@ -432,3 +359,21 @@ description: "Slot CRUD·:List·:Single·dispose가 던지는 에러"
 - **언제**: `slot:Lazy(fn)`의 `fn`이 값을 둘 이상 돌려줬을 때 — 그 Slot이 처음 마운트되는 자리에서 납니다. 던진 뒤 `fn`이 이미 만들어 돌려준 원소들은 **정리되지 않고 남습니다** — quad는 사용자 실수로 깨진 자리를 대신 치우지 않습니다(다른 에러 뒤와 같습니다). 그 Slot은 빈 채로 남고 `fn`은 다시 돌지 않습니다.
 - **고치려면**: 여러 원소는 `q.Slot{ a, b, c }`에 담아 그 Slot 하나를 돌려주세요.
 - **참고**: [`slot:Lazy(fn)`](/reference/core/06-slot/#slotlazyfn)
+
+<details>
+<summary><strong>폐기된 번호</strong></summary>
+
+- <a id="quad0141"></a>**Quad0141** — 이제 던지지 않습니다. `Slot`을 props의 문자 키 값 자리에 두면(직접이든 `State`/`Store`에 담아서든) 따로 있던 가드 대신 [`Quad0076`](/reference/errors/02-dispatch-bookkeeping/#quad0076)이 `brand: Slot`과 ` - a quad value at a string key: it belongs in a numeric (array) slot` 꼬리로 같은 안내를 합니다. 문자 키가 클래스의 반영 프로퍼티 이름이면 프로퍼티 핸들러가 먼저 받으니 [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜 경고 한 줄로 찾으세요. 이 번호는 다른 에러에 다시 쓰지 않습니다. 옛 문구: `Slot: must be an array item, not the value of a {typeof(k)} key`
+- <a id="quad0151"></a>**Quad0151** — 4.0.0부터 같은 실수는 [`Quad0142`](#quad0142)입니다. 옛 문구: `Slot:List: data must be a plain array or a State of one (got {typeof(data)})`
+- <a id="quad0158"></a>**Quad0158** — 4.0.0부터 같은 실수는 [`Quad0020`](/reference/errors/02-dispatch-bookkeeping/#quad0020)입니다. 옛 문구: `Bookkeeping.claimOwnerAt: inst (ownerKey) must not be nil`
+- <a id="quad0160"></a>**Quad0160** — 4.0.0부터 같은 실수는 [`Quad0156`](#quad0156)입니다. 옛 문구: `Bookkeeping.claimOwnerAt: this element is already mounted elsewhere - one value takes one seat, so the same element cannot sit in two parent tables, twice in one table, or in two Slots` (+ 런타임엔 "if its owner was destroyed outside quad …" 꼬리)
+- <a id="quad0162"></a>**Quad0162** — 4.0.0부터 같은 실수는 [`Quad0020`](/reference/errors/02-dispatch-bookkeeping/#quad0020)입니다. 옛 문구: `Bookkeeping.releaseOwner: ownerKey must not be nil`
+- <a id="quad0164"></a>**Quad0164** — 4.0.0부터 같은 실수는 [`Quad0140`](#quad0140)입니다. 옛 문구: `Slot: destroyed Slot cannot be mounted`
+- <a id="quad0165"></a>**Quad0165** — 4.0.0부터 같은 실수는 [`Quad0140`](#quad0140)입니다. 옛 문구: `Slot: destroyed Slot cannot be reused`
+- <a id="quad0169"></a>**Quad0169** — 이제 던지지 않습니다. `Slot` CRUD는 원소로 넣는 `State`의 값을 넣을 때 읽지 않습니다 — 그 값이 파괴된 `Slot`이면 래퍼가 값을 정착시킬 때(마운트 때, 그 뒤엔 값이 바뀔 때) [`Quad0140`](#quad0140)이 같은 뜻으로 납니다. 이 번호는 다른 에러에 다시 쓰지 않습니다. - **참고**: [죽은 Slot과 마운트 규칙](/reference/core/06-slot/#죽은-slot과-마운트-규칙) 옛 문구: `{surface}: destroyed Slot cannot be an element`
+- <a id="quad0171"></a>**Quad0171** — 4.0.0부터 같은 실수는 [`Quad0170`](#quad0170)입니다. 옛 문구: `{surface}: the same element appears twice`
+- <a id="quad0172"></a>**Quad0172** — 4.0.0부터 같은 실수는 [`Quad0156`](#quad0156)입니다. 옛 문구: `Slot: this element is already mounted - multiple mounts are not allowed` (+ 같은 꼬리)
+- <a id="quad0241"></a>**Quad0241** — 4.0.0부터 같은 실수는 [`Quad0219`](/reference/errors/07-roblox/#quad0219)입니다. 옛 문구: `Slot: this element is not claimed by quad - build it with q.Elem or take it over with Claim first (an Instance made by another quad module instance also counts as not claimed here, and so does a destroyed one - a destroyed Instance cannot be reused)`
+- <a id="quad0242"></a>**Quad0242** — 4.0.0부터 같은 실수는 [`Quad0140`](#quad0140)입니다. 옛 문구: `Slot: destroyed Slot cannot be an element`
+
+</details>

@@ -34,12 +34,6 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
   <!-- 근거: 2026-09-27 mock 관측(저장소 내부 기록) -->
 - **참고**: [`q.AttrKey(name)`](../core/09-tag-attr.md#qattrkeyname)
 
-### Quad0003 (폐기)
-
-`{ctx}: attribute name cannot be empty` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0001`](#quad0001)로 보고됩니다.
-
 ### Quad0004
 
 `{ctx}: attribute name "{name}" appears more than once` — `quad-base/src/Attr/init.luau`
@@ -48,18 +42,6 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 - **언제**: `q.Attr.Merged(...)`에 넘긴 여러 `Attr` 값이 같은 속성 이름을 중복해서 선언할 때. 내부 헬퍼 `flattenArg`가 `overwrite=false`로 `Store`나 평범한 테이블을 펼치다 같은 이름을 만나는 분기도 같은 번호이지만, 지금 공개 표면 중 그 조합에 닿는 호출은 없습니다 — `q.Attr.Merged`/`q.Attr.Overridden`은 인자를 `Attr` 값으로만 제한하고, 생성자 `q.Attr(...)`는 항상 `overwrite=true`로 부릅니다.
 - **고치려면**: 이름이 겹치지 않게 하거나, 겹침을 허용하려면 [`q.Attr.Overridden`](../core/09-tag-attr.md#qattroverridden)을 쓰세요.
 - **참고**: [`q.Attr.Merged(...)`](../core/09-tag-attr.md#qattrmerged)
-
-### Quad0005 (폐기)
-
-`Attr.Merged: attribute name "{name}" appears more than once` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0004`](#quad0004)로 보고됩니다.
-
-### Quad0006 (폐기)
-
-`{ctx}: plain-table keys must be non-empty strings` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0001`](#quad0001)로 보고됩니다.
 
 ### Quad0007
 
@@ -76,12 +58,6 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 - **언제**: 평범한 테이블 값 자리에 (`None`도 `State`도 아닌) 또 다른 테이블을 뒀을 때, 또는 `q.Attr(store)`로 넘긴 `Store`의 필드에 그런 테이블을 직접 넣었을 때 — 엔진은 그런 테이블을 속성 값으로 저장할 수 없습니다(Slot/Ref/Tween/Modifier 등이 여기 걸립니다).
 - **고치려면**: 원시 값이나 `State`, `q.None`만 값 자리에 두세요.
 - **참고**: [`q.Attr(...)`](../core/09-tag-attr.md#qattr)
-
-### Quad0009 (폐기)
-
-`{ctx}: attribute name "{name}" appears more than once` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0004`](#quad0004)로 보고됩니다.
 
 ### Quad0010
 
@@ -106,12 +82,6 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 - **언제**: `q.Attr.Overridden(...)`에 `Attr` 값이 아닌 인자를 넘겼을 때.
 - **고치려면**: 모든 인자를 `Attr` 값으로 바꾸세요.
 - **참고**: [`q.Attr.Overridden(...)`](../core/09-tag-attr.md#qattroverridden)
-
-### Quad0013 (폐기)
-
-`{fnName}: name must be a non-empty string` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0001`](#quad0001)로 보고됩니다.
 
 ### Quad0014
 
@@ -159,13 +129,6 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 - **고치려면**: 문자열, `Tag`, 또는 그것들의 평범한 `{...}` 리스트를 넘기세요.
 - **참고**: [`q.Tag(...names)`](../core/09-tag-attr.md#qtagnames)
 
-### Quad0201 (폐기)
-
-`Tag: names must be strings, Tags, or a plain {...} list of those - this list nests deeper than 64 levels (does it contain itself?)` — 폐기
-
-- **폐기** — 이제 던지지 않습니다. 이름 리스트의 중첩 깊이에는 한도가 없고, 리스트가 자기 자신을 담는 것(`t[1] = t`)은 정의되지 않은 동작입니다 — 지금은 재귀가 스택을 넘쳐 quad 내부 줄의 에러로 끝납니다(관측 — 계약 아님). 이 번호는 다른 에러에 다시 쓰지 않습니다.
-- **참고**: [`q.Tag(...names)`](../core/09-tag-attr.md#qtagnames)
-
 ### Quad0202
 
 `Tag: names must be strings, Tags, or a plain {...} list of those - a name list is an array, not a hash table` — `quad-base/src/Tag.luau`
@@ -181,12 +144,6 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 - **언제**: 이름 리스트 중간에 `nil` 구멍이 있을 때(항목 수와 최대 인덱스가 다를 때).
 - **고치려면**: `nil` 대신 그 자리를 빼거나 실제 값을 채우세요.
 - **참고**: [`q.Tag(...names)`](../core/09-tag-attr.md#qtagnames)
-
-### Quad0204 (폐기)
-
-`Tag: names must be strings, Tags, or a plain {...} list of those (got {typeof(v)})` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0200`](#quad0200)로 보고됩니다.
 
 ### Quad0205
 
@@ -212,9 +169,16 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 - **고치려면**: `Tag` 값만 넘기세요. 문자열이나 리스트를 섞고 싶으면 `q.Tag(...)`를 쓰세요.
 - **참고**: [`q.Tag.Merged(...tags)`](../core/09-tag-attr.md#qtagmergedtags)
 
-### Quad0237 (폐기)
+<details>
+<summary><strong>폐기된 번호</strong></summary>
 
-`Tag: names must be strings, Tags, or a plain {...} list of those (got a table with a metatable)` — 폐기
+- <a id="quad0003"></a>**Quad0003** — 4.0.0부터 같은 실수는 [`Quad0001`](#quad0001)입니다. 옛 문구: `{ctx}: attribute name cannot be empty`
+- <a id="quad0005"></a>**Quad0005** — 4.0.0부터 같은 실수는 [`Quad0004`](#quad0004)입니다. 옛 문구: `Attr.Merged: attribute name "{name}" appears more than once`
+- <a id="quad0006"></a>**Quad0006** — 4.0.0부터 같은 실수는 [`Quad0001`](#quad0001)입니다. 옛 문구: `{ctx}: plain-table keys must be non-empty strings`
+- <a id="quad0009"></a>**Quad0009** — 4.0.0부터 같은 실수는 [`Quad0004`](#quad0004)입니다. 옛 문구: `{ctx}: attribute name "{name}" appears more than once`
+- <a id="quad0013"></a>**Quad0013** — 4.0.0부터 같은 실수는 [`Quad0001`](#quad0001)입니다. 옛 문구: `{fnName}: name must be a non-empty string`
+- <a id="quad0201"></a>**Quad0201** — 이제 던지지 않습니다. 이름 리스트의 중첩 깊이에는 한도가 없고, 리스트가 자기 자신을 담는 것(`t[1] = t`)은 정의되지 않은 동작입니다 — 지금은 재귀가 스택을 넘쳐 quad 내부 줄의 에러로 끝납니다(관측 — 계약 아님). 이 번호는 다른 에러에 다시 쓰지 않습니다. - **참고**: [`q.Tag(...names)`](../core/09-tag-attr.md#qtagnames) 옛 문구: `Tag: names must be strings, Tags, or a plain {...} list of those - this list nests deeper than 64 levels (does it contain itself?)`
+- <a id="quad0204"></a>**Quad0204** — 4.0.0부터 같은 실수는 [`Quad0200`](#quad0200)입니다. 옛 문구: `Tag: names must be strings, Tags, or a plain {...} list of those (got {typeof(v)})`
+- <a id="quad0237"></a>**Quad0237** — 4.0.0부터 같은 실수는 [`Quad0200`](#quad0200)입니다. 옛 문구: `Tag: names must be strings, Tags, or a plain {...} list of those (got a table with a metatable)`
 
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0200`](#quad0200)로 보고됩니다.
-
+</details>

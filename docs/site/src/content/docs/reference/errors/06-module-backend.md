@@ -45,13 +45,6 @@ description: "UseProvider/플러그인/Brand/ModuleIdentity/미설치 op 스텁/
 - **고치려면**: props에 테이블을 넘기세요.
 - **참고**: [`q.Claim(inst, desc)`](/reference/roblox/04-claim-mapper/#qclaiminst-desc)
 
-### Quad0031 (폐기)
-
-`Claim: array keys must be positive integers (got {i})` — 폐기
-
-- **폐기** — 이제 던지지 않습니다. `q.Claim`이 해석 단계에서 디스크립터 props의 숫자 키 도메인을 잠깐 검사했다가, 해석 단계를 디스크립터를 찾아 실제 Instance로 바꾸는 매핑만 하는 단계로 되돌렸습니다. 양의 정수가 아닌 숫자 키(`[0]`, `[2.5]`, 음수)는 그 자리 값이 디스크립터든 아니든 [`Quad0085`](/reference/errors/02-dispatch-bookkeeping/#quad0085)가 그 props를 적용하는 단계에서 거부합니다 — claim은 이미 일어난 뒤입니다. 이 번호는 다른 에러에 다시 쓰지 않습니다.
-- **참고**: [`q.Claim(inst, desc)`](/reference/roblox/04-claim-mapper/#qclaiminst-desc)
-
 ### Quad0032
 
 `Claim: no child matched key {tostring(v._key)} under {tostring(inst)} (mapper {tostring(v._className)}) - a child with that name must also be a {tostring(v._className)}` — `quad-base/src/Claim.luau`
@@ -150,12 +143,6 @@ description: "UseProvider/플러그인/Brand/ModuleIdentity/미설치 op 스텁/
 - **고치려면**: 새 핸들을 만들어 두 번째 자리에 놓으세요 — 하나의 핸들은 한 요소의 한 자리에만 묶일 수 있습니다.
 - **참고**: [`q.Backend.bindLifetime(inst, value)`](/reference/core/10-lifetime-sentinels/#qbackendbindlifetimeinst-value)
 
-### Quad0233 (폐기)
-
-`bindLifetime: value is already bound to another Instance` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0232`](#quad0232)로 보고됩니다.
-
 ### Quad0208
 
 `RunInit: initFn must be a function (got {typeof(initFn)})` — `quad-base/src/init.luau`
@@ -180,12 +167,6 @@ description: "UseProvider/플러그인/Brand/ModuleIdentity/미설치 op 스텁/
 - **언제**: `q:AddPlugin(pluginFn)`의 `pluginFn` 자리가 함수가 아닐 때.
 - **고치려면**: `(module) -> extension` 모양의 함수를 넘기세요.
 - **참고**: [`q:AddPlugin(pluginFn)`](/reference/core/01-quad-module/#qaddpluginpluginfn)
-
-### Quad0211 (폐기)
-
-`AddPlugin: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0209`](#quad0209)로 보고됩니다.
 
 ### Quad0212
 
@@ -274,3 +255,12 @@ description: "UseProvider/플러그인/Brand/ModuleIdentity/미설치 op 스텁/
 - **언제**: `q.Backend.bindLifetime(inst, value)`나 `q.Backend.unbindLifetime(value)`의 `value`가 숫자·문자열·불리언(또는 buffer·thread)일 때. 원시값은 같은 값이 프로그램 어디에나 있어 한 요소에 묶는다는 뜻이 서지 않습니다 — 전에는 통과해 무관한 두 바인딩이 같은 값으로 부딪치거나(`Quad0232`), 백엔드가 자기 부기에 쓰는 자리를 덮거나, `NaN`이면 VM 에러로 죽었습니다. `{fnName}`은 `bindLifetime` 또는 `unbindLifetime`입니다. 묶을 수 없는 값이므로 푸는 것도 같은 에러입니다.
 - **고치려면**: 수명을 묶을 값은 quad 값(`Observer`/`Effect`/`Ref`/`Slot` 등)·인스턴스·클로저·테이블로 넘기세요. 원시값의 수명을 따로 관리할 일은 없습니다 — 그 값을 쥔 테이블이나 클로저를 묶으세요.
 - **참고**: [`q.Backend.bindLifetime(inst, value)`](/reference/core/10-lifetime-sentinels/#qbackendbindlifetimeinst-value)
+
+<details>
+<summary><strong>폐기된 번호</strong></summary>
+
+- <a id="quad0031"></a>**Quad0031** — 이제 던지지 않습니다. `q.Claim`이 해석 단계에서 디스크립터 props의 숫자 키 도메인을 잠깐 검사했다가, 해석 단계를 디스크립터를 찾아 실제 Instance로 바꾸는 매핑만 하는 단계로 되돌렸습니다. 양의 정수가 아닌 숫자 키(`[0]`, `[2.5]`, 음수)는 그 자리 값이 디스크립터든 아니든 [`Quad0085`](/reference/errors/02-dispatch-bookkeeping/#quad0085)가 그 props를 적용하는 단계에서 거부합니다 — claim은 이미 일어난 뒤입니다. 이 번호는 다른 에러에 다시 쓰지 않습니다. - **참고**: [`q.Claim(inst, desc)`](/reference/roblox/04-claim-mapper/#qclaiminst-desc) 옛 문구: `Claim: array keys must be positive integers (got {i})`
+- <a id="quad0211"></a>**Quad0211** — 4.0.0부터 같은 실수는 [`Quad0209`](#quad0209)입니다. 옛 문구: `AddPlugin: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)`
+- <a id="quad0233"></a>**Quad0233** — 4.0.0부터 같은 실수는 [`Quad0232`](#quad0232)입니다. 옛 문구: `bindLifetime: value is already bound to another Instance`
+
+</details>

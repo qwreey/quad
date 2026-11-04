@@ -63,12 +63,6 @@ description: "Tween/Animate가 던지는 에러"
 - **고치려면**: `true`/`false`만 넘기세요.
 - **참고**: [`q.Tween(opts)`](/reference/roblox/06-tween-animate/#qtweenopts)
 
-### Quad0245 (폐기)
-
-`Tween: Dedup must be a boolean (got {typeof(opts.Dedup)})` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0244`](#quad0244)로 보고됩니다.
-
 ### Quad0246
 
 `Tween: {name} must be a function (got {typeof(v)})` — `quad-roblox/src/Tween.luau`
@@ -117,12 +111,6 @@ description: "Tween/Animate가 던지는 에러"
 - **고치려면**: 프로퍼티를 풀고 싶으면 `Tween`으로 감싸지 말고 `None` 자체를 그 자리에 방출하세요 — 단 `nil` 쓰기를 엔진이 받는 자리(숏핸드 `UICorner`·`UIPadding` 등, 객체 참조)에서만 됩니다. `Tween`을 받는 보간 가능 프로퍼티(`Size`·`BackgroundTransparency` 등)는 엔진이 `nil`을 거부하니, 되돌리려면 원하는 값으로 `Tween`을 다시 방출하세요.
 - **참고**: [`q.Tween(opts)`](/reference/roblox/06-tween-animate/#qtweenopts)
 
-### Quad0252 (폐기)
-
-`Animate: Apply target must be a State (got {…}) - put the Animate on the State that feeds the field: state:Apply(q.Animate{ ... })` — 폐기
-
-- **폐기** — 4.0.0부터 같은 실수는 [`Quad0018`](/reference/errors/01-core-reactive/#quad0018)로 보고됩니다.
-
 ### Quad0253
 
 `Animate: CanAnimate must be a boolean or a State<boolean> (got {typeof(v)})` — `quad-roblox/src/Animate.luau`
@@ -138,3 +126,11 @@ description: "Tween/Animate가 던지는 에러"
 - **언제**: `CanAnimate`로 준 `State`가 불리언도 `nil`도 아닌 값을 쥔 채 `Animate`가 실행될 때 — 애니메이션되는 값을 `Set`하거나 마운트하는 줄에서 납니다. 옵션 State만 바뀌면 재실행하지 않으므로, 나쁜 값은 다음 값 변경 때 드러납니다.
 - **고치려면**: 그 State가 `true`/`false`(또는 `nil` — 생략과 같음)만 쥐게 하세요.
 - **참고**: [`q.Animate(info)`](/reference/roblox/06-tween-animate/#qanimateinfo)
+
+<details>
+<summary><strong>폐기된 번호</strong></summary>
+
+- <a id="quad0245"></a>**Quad0245** — 4.0.0부터 같은 실수는 [`Quad0244`](#quad0244)입니다. 옛 문구: `Tween: Dedup must be a boolean (got {typeof(opts.Dedup)})`
+- <a id="quad0252"></a>**Quad0252** — 4.0.0부터 같은 실수는 [`Quad0018`](/reference/errors/01-core-reactive/#quad0018)입니다. 옛 문구: `Animate: Apply target must be a State (got {…}) - put the Animate on the State that feeds the field: state:Apply(q.Animate{ ... })`
+
+</details>

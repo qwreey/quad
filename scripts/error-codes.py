@@ -8,9 +8,9 @@
      (c) 그 줄에 `-- error-code: <이유>` 주석이 있으면(메시지를 헬퍼가 만들거나 되던지기(rethrow)) 통과.
   2. 번호는 실수 하나에 하나다(2026-11-04 사용자 결정 — 같은 규칙을 어기면 어느 경로에서 나든 같은 번호). 그래서 한 번호가 여러
      raise 자리에 있을 수 있지만, 그런 자리는 줄마다 `-- error-code: shared` 표시가 있어야 한다 — 표시 없는 중복은 복사·붙여넣기
-     사고로 보고 실패한다. 한 번 붙은 ID는 다른 뜻으로 재사용하지 않는다 — 폐기는 문서 헤딩에 `(폐기)`.
+     사고로 보고 실패한다. 한 번 붙은 ID는 다른 뜻으로 재사용하지 않는다 — 폐기는 그 페이지 끝의 접힌 목록에 `- <a id="quadNNNN"></a>**QuadNNNN** — …` 한 줄(헤딩이면 오른쪽 목차를 채운다).
   3. 소스의 모든 ID는 `docs/reference/errors/*.md`에 `### QuadNNNN` 헤딩이 있어야 한다(없으면 실패).
-     문서에만 있는 헤딩은 `(폐기)` 표시가 없으면 경고.
+     문서에만 있는 헤딩은 경고(폐기 목록으로 옮길 것). 폐기 목록의 번호가 소스에 있으면 실패.
 사용법:
   python3 scripts/error-codes.py check            # 게이트(test.sh) — 위반 시 exit 1
   python3 scripts/error-codes.py check --partial  # 롤아웃 중: 태그 없는 자리는 세기만 하고 실패시키지 않음
@@ -155,9 +155,12 @@ def doc_ids():
         if not f.endswith('.md'):
             continue
         for i, line in enumerate(open(os.path.join(d, f), encoding='utf-8'), 1):
-            m = re.match(r'^###\s+`?(Quad\d{4})`?(.*)$', line)
+            m = re.match(r'^###\s+`?(Quad\d{4})`?', line)
             if m:
-                found.setdefault(m.group(1), []).append((f'{DOC_DIR}/{f}:{i}', '폐기' in m.group(2)))
+                found.setdefault(m.group(1), []).append((f'{DOC_DIR}/{f}:{i}', False))
+            m = re.match(r'^- <a id="quad\d{4}"></a>\*\*(Quad\d{4})\*\*', line)
+            if m:
+                found.setdefault(m.group(1), []).append((f'{DOC_DIR}/{f}:{i}', True))
     return found
 
 
@@ -165,7 +168,7 @@ def main():
     args = sys.argv[1:]
     sites, ids = scan()
     if '--next' in args:
-        # [2026-10-01] retired ids (`### QuadNNNN (폐기)` — doc only) count as used: with the source alone,
+        # [2026-10-01] retired ids (the folded list at a page's end — doc only) count as used: with the source alone,
         # retiring the highest id (Quad0261) made `--next` hand it out again — reuse is forbidden (rule 2)
         used = sorted(int(k[4:]) for k in set(ids) | set(doc_ids()))
         print(f'Quad{(used[-1] + 1 if used else 1):04d}')
@@ -189,11 +192,13 @@ def main():
     for k in sorted(ids):
         if k not in docs:
             errors.append(f'{k} has no `### {k}` section under {DOC_DIR}/ (sources: {", ".join(ids[k])})')
+        elif any(retired for _, retired in docs[k]):
+            errors.append(f'{k} is listed as retired but still raised (sources: {", ".join(ids[k])})')
         elif len(docs[k]) > 1:
             errors.append(f'{k} has {len(docs[k])} doc sections: ' + ', '.join(w for w, _ in docs[k]))
     for k in sorted(docs):
         if k not in ids and not docs[k][0][1]:
-            warns.append(f'{k} documented at {docs[k][0][0]} but not raised anywhere — mark the heading `(폐기)` or remove')
+            warns.append(f'{k} documented at {docs[k][0][0]} but not raised anywhere — move it to the page\'s retired list')
     for w in warns:
         print('warn: ' + w)
     for e in errors:

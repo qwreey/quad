@@ -188,7 +188,7 @@ inst 는 부모(숏핸드 대상) 으로 두고, prop 는 정직하게 두는 �
   | `Play` | 아니오(실측 2) | — |
   | 동기 사용자 콜백(옛 정산 → `Started` → 스냅 `Completed`) | 사용자 코드 | 슬롯은 이미 새 기록 — 뒤 콜백은 안 불림, 에러는 사용자의 `:Set`까지 올라감 |
   | 엔진 통지의 `Completed` | 사용자 코드 | 엔진 연결 스레드에서 격리(실측 3), `Done`은 이미 참 |
-- **[2026-11-04 사용자 결정 — 아래 메인 안을 고침] `Completed`의 정의** — 사용자: *"목표에 닿든 말든, completed 가 안 왔다면 철거는 언제나 cancelled. 우린 끝남 여부는 completed 가 나왔는가이고, 그 사이 props 가 어떻게 변하고 있는지는 관여하지 말자.(엔진이니까)"*. Q99 c 그대로라 코드 변경 없음, 문장은 `docs/reference/roblox/06-tween-animate.md`. 교체 창(§1 표 넷째 줄 — 통지 대기 중 교체가 `Completed`)은 사용자가 말한 철거 밖이라 그대로 두고 묻는다; 실측에서 그 창은 안 보였다.
+- **[2026-11-04 사용자 결정 — 아래 메인 안을 고침] `Completed`의 정의** — 사용자: *"목표에 닿든 말든, completed 가 안 왔다면 철거는 언제나 cancelled. 우린 끝남 여부는 completed 가 나왔는가이고, 그 사이 props 가 어떻게 변하고 있는지는 관여하지 말자.(엔진이니까)"*. Q99 c 그대로라 코드 변경 없음, 문장은 `docs/reference/roblox/06-tween-animate.md`. 같은 날 교체 창(§1 표 넷째 줄)도 사용자 결정으로 `Cancelled` — *"그냥 async 로 들어오는 event 로만 complete 여부를 판별한다 하면 가장 깔끔한것 같긴 하네"*; `settle`의 `PlaybackState` 동기 읽기를 뺐다(§1 표의 창 두 줄은 이 결정 전 서술).
 - **`Completed`의 정의 한 문장(§5)** — 메인 안(결정 아님, 위 줄이 대체): *"`Completed`는 이 자리(quad가 쥔 인스턴스의 이 프로퍼티)가
   이 Tween의 목표에 닿았다는 통지다. 닿기 전에 quad가 그 자리를 바꾸거나 거두면 `Cancelled`이고, quad가 더 이상 그 인스턴스를 쥐지
   않으면(`Destroy`, `retractFrom`된 시체) 아무것도 오지 않는다."* §1 표를 이 문장으로 다시 칠하면 어긋나는 칸은 하나 — 철거 때 통지 대기
