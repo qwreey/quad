@@ -20,7 +20,7 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 - **언제**: `q.Attr(...)`에 넘긴 `Store`가 선언한 이름(`store:Names()`) 중 빈 문자열이 있을 때. `{ctx}`는 부른 자리 이름(`Attr`)입니다. `Store`의 생성자와 `:Of`는 빈 문자열 이름을 `Quad0193`으로 먼저 막지만, 그 두 문 밖에서 직접 대입한 필드(`store[""] = q.Source(2)`)는 막지 않으므로 그런 `Store`를 `q.Attr`에 넘기면 이 에러가 납니다.
 - **언제**: `q.Attr(...)`에 넘긴 평범한 테이블(메타테이블 없는)의 키 중 문자열이 아니거나 빈 문자열인 것이 있을 때.
 - **언제**: `q.StringAttr`/`q.NumberAttr`/`q.BooleanAttr`에 넘긴 `name`이 문자열이 아니거나 빈 문자열일 때. `{fnName}`은 부른 패밀리 이름입니다.
-- **고치려면**: 비어 있지 않은 문자열 이름을 쓰세요. `Store`의 필드는 직접 대입하지 말고 생성자나 `store:Of(name)`으로 만드세요.
+- **고치려면**: 이름과 평범한 테이블의 키를 비어 있지 않은 문자열로 쓰세요. `Store`의 필드는 직접 대입하지 말고 생성자나 `store:Of(name)`으로 만드세요.
 - **참고**: [`q.AttrKey(name)`](../core/09-tag-attr.md#qattrkeyname), [`q.Attr(...)`](../core/09-tag-attr.md#qattr), [`q.StringAttr(name, value)`](../core/09-tag-attr.md#qstringattrname-value)
 
 ### Quad0002
@@ -39,7 +39,7 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 `{ctx}: attribute name "{name}" appears more than once` — `quad-base/src/Attr/init.luau`
 
 `Attr.Merged: attribute name "{name}" appears more than once` — `quad-base/src/Attr/init.luau`
-- **언제**: `q.Attr.Merged(...)`에 넘긴 여러 `Attr` 값이 같은 속성 이름을 중복해서 선언할 때. 내부 헬퍼 `flattenArg`가 `overwrite=false`로 `Store`나 평범한 테이블을 펼치다 같은 이름을 만나는 분기도 같은 번호이지만, 지금 공개 표면 중 그 조합에 닿는 호출은 없습니다 — `q.Attr.Merged`/`q.Attr.Overridden`은 인자를 `Attr` 값으로만 제한하고, 생성자 `q.Attr(...)`는 항상 `overwrite=true`로 부릅니다.
+- **언제**: `q.Attr.Merged(...)`에 넘긴 여러 `Attr` 값이 같은 속성 이름을 중복해서 선언할 때. 내부 헬퍼 `flattenArg`가 `overwrite=false`로 `Store`나 평범한 테이블을 펼치다 같은 이름을 만나는 분기도 같은 번호이지만, [2026-11-04 기준] 공개 표면 중 그 조합에 닿는 호출은 없습니다 — `q.Attr.Merged`/`q.Attr.Overridden`은 인자를 `Attr` 값으로만 제한하고, 생성자 `q.Attr(...)`는 항상 `overwrite=true`로 부릅니다.
 - **고치려면**: 이름이 겹치지 않게 하거나, 겹침을 허용하려면 [`q.Attr.Overridden`](../core/09-tag-attr.md#qattroverridden)을 쓰세요.
 - **참고**: [`q.Attr.Merged(...)`](../core/09-tag-attr.md#qattrmerged)
 
@@ -126,7 +126,8 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 - **언제**: 이름 자리에 `AttrKey`/`Mapper` 같은 브랜드 테이블을 넘겼을 때 — 문자열도, `Tag`도, 평범한 리스트도 아닙니다.
 - **언제**: 이름 자리에 문자열도, `Tag`도, 리스트도 아닌 값(숫자, 불린 등)을 넘겼을 때.
 - **언제**: 이름 자리에 메타테이블이 달린 테이블을 넘겼을 때 — `State`나 `Attr` 같은 quad 값도 포함되고(`q.Tag(state)`도 이 에러입니다), `q.None`도 그렇습니다(`q.Tag(q.None)`·`tag:Added(q.None)` — `None`은 "없음" 인자가 아니라 메타테이블 있는 테이블; "없음"은 `nil`로). `q.Tag(...)`의 `__call` 인자는 타입 검사가 없어 strict도 잡지 못합니다. 문자열도, `Tag`도, 평범한 리스트도 아닙니다.
-- **고치려면**: 문자열, `Tag`, 또는 그것들의 평범한 `{...}` 리스트를 넘기세요.
+- **고치려면**: 문자열, `Tag`, 또는 그것들의 평범한(메타테이블 없는) `{...}` 리스트를 넘기세요. `State`를 따라가는 태그가 목적이었다면 문자열로 바꾸는 건 답이 아닙니다 — `state:Compute(function(v) return q.Tag(v) end)`를 숫자 키 자리에 놓으세요.
+  <!-- 근거: 2026-09-27 mock 실측(저장소 내부 기록) -->
 - **참고**: [`q.Tag(...names)`](../core/09-tag-attr.md#qtagnames)
 
 ### Quad0202
@@ -177,7 +178,7 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 - <a id="quad0006"></a>**Quad0006** — 4.0.0부터 같은 실수는 [`Quad0001`](#quad0001)입니다. 옛 문구: `{ctx}: plain-table keys must be non-empty strings`
 - <a id="quad0009"></a>**Quad0009** — 4.0.0부터 같은 실수는 [`Quad0004`](#quad0004)입니다. 옛 문구: `{ctx}: attribute name "{name}" appears more than once`
 - <a id="quad0013"></a>**Quad0013** — 4.0.0부터 같은 실수는 [`Quad0001`](#quad0001)입니다. 옛 문구: `{fnName}: name must be a non-empty string`
-- <a id="quad0201"></a>**Quad0201** — 이제 던지지 않습니다. 이름 리스트의 중첩 깊이에는 한도가 없고, 리스트가 자기 자신을 담는 것(`t[1] = t`)은 정의되지 않은 동작입니다 — 지금은 재귀가 스택을 넘쳐 quad 내부 줄의 에러로 끝납니다(관측 — 계약 아님). 이 번호는 다른 에러에 다시 쓰지 않습니다. - **참고**: [`q.Tag(...names)`](../core/09-tag-attr.md#qtagnames) 옛 문구: `Tag: names must be strings, Tags, or a plain {...} list of those - this list nests deeper than 64 levels (does it contain itself?)`
+- <a id="quad0201"></a>**Quad0201** — 이제 던지지 않습니다. 이름 리스트의 중첩 깊이에는 한도가 없고, 리스트가 자기 자신을 담는 것(`t[1] = t`)은 정의되지 않은 동작입니다 — 지금은 재귀가 스택을 넘쳐 quad 내부 줄의 에러로 끝납니다(관측 — 계약 아님). 이 번호는 다른 에러에 다시 쓰지 않습니다. 참고: [`q.Tag(...names)`](../core/09-tag-attr.md#qtagnames). 옛 문구: `Tag: names must be strings, Tags, or a plain {...} list of those - this list nests deeper than 64 levels (does it contain itself?)`
 - <a id="quad0204"></a>**Quad0204** — 4.0.0부터 같은 실수는 [`Quad0200`](#quad0200)입니다. 옛 문구: `Tag: names must be strings, Tags, or a plain {...} list of those (got {typeof(v)})`
 - <a id="quad0237"></a>**Quad0237** — 4.0.0부터 같은 실수는 [`Quad0200`](#quad0200)입니다. 옛 문구: `Tag: names must be strings, Tags, or a plain {...} list of those (got a table with a metatable)`
 

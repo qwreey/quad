@@ -43,7 +43,7 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 `Observer: already subscribed` — `quad-base/src/Observer.luau`
 - **언제**: `Effect`/`Observer`의 `:Subscribe()`·`:WeakSubscribe()`를 부를 때 이미 구독돼 있을 때 — 같은 호출을 두 번 부른 경우, 강한 구독을 `:WeakSubscribe()`로 낮추려는 경우, 약한 구독을 `:Subscribe()`로 올리려는 경우 모두입니다.
 - **고치려면**: 이미 구독 중인 핸들은 그대로 두세요. 구독 강도를 바꾸려면 먼저 푼 뒤(`:Unsubscribe()`/`:WeakUnsubscribe()`) 다시 구독하세요.
-- **참고**: [`effect:WeakSubscribe()`](/reference/core/05-observer-effect/#effectweaksubscribe)
+- **참고**: [`effect:WeakSubscribe()`](/reference/core/05-observer-effect/#effectweaksubscribe), [`observer:Subscribe()`](/reference/core/05-observer-effect/#observersubscribe), [`observer:WeakSubscribe()`](/reference/core/05-observer-effect/#observerweaksubscribe)
 
 ### Quad0230
 
@@ -52,7 +52,7 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 `Observer: already bound to an Instance` — `quad-base/src/Observer.luau`
 - **언제**: `Effect`/`Observer`의 `:Subscribe()`·`:WeakSubscribe()`를 부를 때 이미 어떤 인스턴스의 props 자리에 묶여 있어서(전역 구독과 자리 바인딩은 겹칠 수 없음) 전역 구독으로 바꿀 수 없을 때.
 - **고치려면**: 자리에 묶인 핸들은 그대로 두거나, 전역 구독이 필요하면 새 핸들을 만들어 처음부터 `:Subscribe()`/`:WeakSubscribe()`로 쓰세요.
-- **참고**: [`effect:WeakSubscribe()`](/reference/core/05-observer-effect/#effectweaksubscribe)
+- **참고**: [`effect:WeakSubscribe()`](/reference/core/05-observer-effect/#effectweaksubscribe), [`observer:Subscribe()`](/reference/core/05-observer-effect/#observersubscribe), [`observer:WeakSubscribe()`](/reference/core/05-observer-effect/#observerweaksubscribe)
 
 ### Quad0092
 
@@ -62,7 +62,7 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 - **언제**: `effect:WeakUnsubscribe()`를 부를 때 그 핸들이 강한 구독(`:Subscribe()`)으로 살아 있을 때.
 - **언제**: `observer:WeakUnsubscribe()`를 부를 때 그 핸들이 강한 구독(`:Subscribe()`)으로 살아 있을 때 — 반쯤 풀린 핸들이 되는 것을 막습니다.
 - **고치려면**: 강한 구독을 풀려면 `:Unsubscribe()`를 쓰세요.
-- **참고**: [`effect:WeakUnsubscribe()`](/reference/core/05-observer-effect/#effectweakunsubscribe)
+- **참고**: [`effect:WeakUnsubscribe()`](/reference/core/05-observer-effect/#effectweakunsubscribe), [`observer:WeakUnsubscribe()`](/reference/core/05-observer-effect/#observerweakunsubscribe)
 
 ### Quad0093
 
@@ -72,7 +72,7 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 - **언제**: `effect:Unsubscribe()`를 부를 때 그 핸들이 강하게 구독된 적이 없을 때(약한 구독뿐이거나, 자리에만 묶여 있거나, 이미 `:Unsubscribe()`로 한 번 풀린 뒤 다시 부른 경우).
 - **언제**: `observer:Unsubscribe()`를 부를 때 그 핸들이 강하게 구독된 적이 없을 때(약한 구독뿐이거나, 자리에만 묶여 있거나, 이미 한 번 풀린 뒤 다시 부른 경우).
 - **고치려면**: 약한 구독을 풀려면 `:WeakUnsubscribe()`를 쓰세요. 강한 구독을 이미 한 번 풀었다면 다시 부르지 마세요. **자리에만 묶인** 핸들(숫자 키 자리에 놓인 `Effect`/`Observer`)에는 `:WeakUnsubscribe()`가 에러 없이 통과하지만 아무것도 풀지 않습니다 — 멈추려면 그 자리를 쥔 `State`를 `Set(nil)`하거나 `q.Backend.unbindLifetime(handle)`로 수명을 푸세요.
-- **참고**: [`effect:Unsubscribe()`](/reference/core/05-observer-effect/#effectunsubscribe)
+- **참고**: [`effect:Unsubscribe()`](/reference/core/05-observer-effect/#effectunsubscribe), [`observer:Unsubscribe()`](/reference/core/05-observer-effect/#observerunsubscribe)
 
 ### Quad0094
 
@@ -197,6 +197,6 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 - <a id="quad0231"></a>**Quad0231** — 4.0.0부터 같은 실수는 [`Quad0230`](#quad0230)입니다. 옛 문구: `Effect: already bound to an Instance`
 - <a id="quad0234"></a>**Quad0234** — 4.0.0부터 같은 실수는 [`Quad0230`](#quad0230)입니다. 옛 문구: `Observer: already bound to an Instance`
 - <a id="quad0235"></a>**Quad0235** — 4.0.0부터 같은 실수는 [`Quad0230`](#quad0230)입니다. 옛 문구: `Observer: already bound to an Instance`
-- <a id="quad0262"></a>**Quad0262** — 이제 던지지 않습니다. `state:Observer(fn)`의 첫 발화가 도중에 온 변경으로 그 자리에서 다시 돌던 반복이 없어졌습니다 — 첫 발화 도중 온 변경은 보류됐다가 핸들이 묶이거나 구독될 때 한 번 반영되므로, 세어서 멈출 반복 자체가 없습니다. 콜백이 자기 대상(이나 그 원천)을 되쓰는 것은 정의되지 않은 동작이고, [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜면 살아난 핸들에서 그런 되먹임이 경고 한 줄로 드러납니다. 이 번호는 다른 에러에 다시 쓰지 않습니다. - **참고**: [`state:Observer(fn)`](/reference/core/05-observer-effect/#stateobserverfn) 옛 문구: `Observer: the first run did not settle after 10000 re-runs - the fn keeps setting its own target (a Source propagates even an equal value; set only when the value differs)`
+- <a id="quad0262"></a>**Quad0262** — 이제 던지지 않습니다. `state:Observer(fn)`의 첫 발화가 도중에 온 변경으로 그 자리에서 다시 돌던 반복이 없어졌습니다 — 첫 발화 도중 온 변경은 보류됐다가 핸들이 묶이거나 구독될 때 한 번 반영되므로, 세어서 멈출 반복 자체가 없습니다. 콜백이 자기 대상(이나 그 원천)을 되쓰는 것은 정의되지 않은 동작이고, [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜면 살아난 핸들에서 그런 되먹임이 경고 한 줄로 드러납니다. 이 번호는 다른 에러에 다시 쓰지 않습니다. 참고: [`state:Observer(fn)`](/reference/core/05-observer-effect/#stateobserverfn). 옛 문구: `Observer: the first run did not settle after 10000 re-runs - the fn keeps setting its own target (a Source propagates even an equal value; set only when the value differs)`
 
 </details>

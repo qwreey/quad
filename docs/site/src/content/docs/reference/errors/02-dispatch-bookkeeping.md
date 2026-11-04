@@ -243,7 +243,7 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 - **언제**: Spread를 props의 문자 키 값 자리에 뒀을 때 — 펼칠 수 있는 자리는 숫자 키(배열부)뿐입니다. 1부터 빈틈 없이 이어지는 배열부 밖의 숫자 키도 같은 에러가 납니다.
 - **언제**: Spread를 만드는 테이블에서 다른 Spread를 문자 키 값 자리에 뒀을 때 — 펼칠 수 있는 자리는 숫자 키(배열부)뿐입니다. 1부터 빈틈 없이 이어지는 배열부 밖의 숫자 키도 같은 에러가 납니다.
 - **고치려면**: 그 값을 1부터 빈틈 없이 이어지는 숫자 키(배열부) 자리에 놓으세요. `Effect`·`Observer`·`PreRef`·`PostRef`는 리터럴로 그 자리에 놓습니다. 비어 있을 수 있는 Spread는 `props.FieldSpread or q.None`처럼 `None`으로 자리를 채우고, 안쪽 Spread는 `q.Raw.Spread { Visible = true, inner }`처럼 놓습니다.
-- **참고**: [Modifier — 숫자 키 자리에 놓는다](/reference/core/08-modifier/#숫자-키-자리에-놓는다), [Observer·Effect — 숫자 키 자리에 넣기](/reference/core/05-observer-effect/#숫자-키-자리에-넣기), [Ref — 숫자 키 자리에만 놓는다](/reference/core/07-ref/#숫자-키-자리에만-놓는다)
+- **참고**: [Modifier — 숫자 키 자리에 놓는다](/reference/core/08-modifier/#숫자-키-자리에-놓는다), [Observer·Effect — 숫자 키 자리에 넣기](/reference/core/05-observer-effect/#숫자-키-자리에-넣기), [Ref — 숫자 키 자리에만 놓는다](/reference/core/07-ref/#숫자-키-자리에만-놓는다), [`q.Spread "Class" (props)`](/reference/roblox/03-modifier-spread/#qspread-class-props)
 
 ### Quad0069
 

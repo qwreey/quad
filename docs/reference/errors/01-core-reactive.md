@@ -375,6 +375,6 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 - <a id="quad0123"></a>**Quad0123** — 4.0.0부터 같은 실수는 [`Quad0018`](#quad0018)입니다. 옛 문구: `Operator.{name}: Apply target must be a State (got {typeof(self)})`
 - <a id="quad0182"></a>**Quad0182** — 4.0.0부터 같은 실수는 [`Quad0181`](#quad0181)입니다. 옛 문구: `Source: cannot hold a Modifier as a Source value`
 - <a id="quad0185"></a>**Quad0185** — 4.0.0부터 같은 실수는 [`Quad0181`](#quad0181)입니다. 옛 문구: `State: a Compute function returned a Modifier - State/Source cannot hold Modifiers`
-- <a id="quad0261"></a>**Quad0261** — 이제 던지지 않습니다. 인자 수가 정해진 연산자 팩토리(`q.Operator.Clamp(lo, hi)`, `Shl(n)`, `Shr(n)`)에 넘친 인자를 잠깐 거부했다가, 다른 Lua 함수처럼 조용히 무시하는 동작으로 되돌렸습니다(strict 타입 검사는 넘친 인자를 잡습니다). 이 번호는 다른 에러에 다시 쓰지 않습니다. - **참고**: [`q.Operator.Clamp(lo, hi)`](../sugar/02-operator.md#qoperatorclamplo-hi) 옛 문구: `Operator.{name}: takes {want} argument{if want == 1 then "" else "s"} (got {got})`
+- <a id="quad0261"></a>**Quad0261** — 이제 던지지 않습니다. 인자 수가 정해진 연산자 팩토리(`q.Operator.Clamp(lo, hi)`, `Shl(n)`, `Shr(n)`)에 넘친 인자를 잠깐 거부했다가, 다른 Lua 함수처럼 조용히 무시하는 동작으로 되돌렸습니다(strict 타입 검사는 넘친 인자를 잡습니다). 이 번호는 다른 에러에 다시 쓰지 않습니다. 참고: [`q.Operator.Clamp(lo, hi)`](../sugar/02-operator.md#qoperatorclamplo-hi). 옛 문구: `Operator.{name}: takes {want} argument{if want == 1 then "" else "s"} (got {got})`
 
 </details>

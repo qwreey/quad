@@ -263,7 +263,7 @@ description: "UseProvider/플러그인/Brand/ModuleIdentity/미설치 op 스텁/
 <details>
 <summary><strong>폐기된 번호</strong></summary>
 
-- <a id="quad0031"></a>**Quad0031** — 이제 던지지 않습니다. `q.Claim`이 해석 단계에서 디스크립터 props의 숫자 키 도메인을 잠깐 검사했다가, 해석 단계를 디스크립터를 찾아 실제 Instance로 바꾸는 매핑만 하는 단계로 되돌렸습니다. 양의 정수가 아닌 숫자 키(`[0]`, `[2.5]`, 음수)는 그 자리 값이 디스크립터든 아니든 [`Quad0085`](./02-dispatch-bookkeeping.md#quad0085)가 그 props를 적용하는 단계에서 거부합니다 — claim은 이미 일어난 뒤입니다. 이 번호는 다른 에러에 다시 쓰지 않습니다. - **참고**: [`q.Claim(inst, desc)`](../roblox/04-claim-mapper.md#qclaiminst-desc) 옛 문구: `Claim: array keys must be positive integers (got {i})`
+- <a id="quad0031"></a>**Quad0031** — 이제 던지지 않습니다. `q.Claim`이 해석 단계에서 디스크립터 props의 숫자 키 도메인을 잠깐 검사했다가, 해석 단계를 디스크립터를 찾아 실제 Instance로 바꾸는 매핑만 하는 단계로 되돌렸습니다. 양의 정수가 아닌 숫자 키(`[0]`, `[2.5]`, 음수)는 그 자리 값이 디스크립터든 아니든 [`Quad0085`](./02-dispatch-bookkeeping.md#quad0085)가 그 props를 적용하는 단계에서 거부합니다 — claim은 이미 일어난 뒤입니다. 이 번호는 다른 에러에 다시 쓰지 않습니다. 참고: [`q.Claim(inst, desc)`](../roblox/04-claim-mapper.md#qclaiminst-desc). 옛 문구: `Claim: array keys must be positive integers (got {i})`
 - <a id="quad0211"></a>**Quad0211** — 4.0.0부터 같은 실수는 [`Quad0209`](#quad0209)입니다. 옛 문구: `AddPlugin: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)`
 - <a id="quad0233"></a>**Quad0233** — 4.0.0부터 같은 실수는 [`Quad0232`](#quad0232)입니다. 옛 문구: `bindLifetime: value is already bound to another Instance`
 
