@@ -26,6 +26,7 @@ model: sonnet
   그 값을 그대로 export해서 써라. Chrome DevTools의 `/json*` 엔드포인트는 Host
   헤더가 IP/localhost가 아니면 거부하므로 스크립트가 `dind`라는 이름 대신
   IP로 URL을 만들어준다 — 네가 직접 IP를 조립할 필요 없음.
+- **[2026-11-04]** 프로브 옵션은 적은 순서대로 실행된다 — 해시 앵커 진입을 볼 땐 `--mobile`/`--viewport`를 `--url`보다 앞에 둘 것(뒤에 두면 큰 뷰포트의 스크롤이 남아 멀쩡한 앵커가 빗나간 것처럼 보인다).
 - 프로브: `docs/site/tools/probe.mjs`(Node, `puppeteer-core`로 CDP 연결). 옵션은
   순서대로 실행되는 파이프라인이다 — 자세한 옵션 목록은 파일 상단 주석을 읽어라.
   대표 예시:

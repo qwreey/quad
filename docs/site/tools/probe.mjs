@@ -5,6 +5,8 @@
 // 전제: docs/site/tools/browser.sh up 으로 컨테이너를 띄우고
 // QUAD_CDP_URL(예: http://172.17.7.2:9222)을 export 해둘 것.
 //
+// ⚠️ 옵션은 적은 순서대로 실행된다 — 해시 앵커 진입을 볼 땐 `--mobile`/`--viewport`를 `--url`보다 앞에 둘 것. 뒤에 두면 큰
+//    뷰포트의 스크롤 위치가 남아 멀쩡한 앵커가 빗나간 것처럼 보인다(2026-11-04 실측).
 // 사용 예:
 //   QUAD_CDP_URL=http://172.17.7.2:9222 node tools/probe.mjs \
 //     --url https://quad.selene.yaeji.moe/getting-started/03-flowing-values/ \
