@@ -597,7 +597,7 @@ do
 	local other = Slot(); other:Add(mountedElsewhere)
 	dispatch.drive(Instance.new("Folder"), { other })
 	local okM, errM = pcall(function() s:Splice(1, 1, p, mountedElsewhere) end)
-	assert(not okM and string.find(tostring(errM), "Quad0172", 1, true), "mounted element in the batch rejected: " .. tostring(errM))
+	assert(not okM and string.find(tostring(errM), "Quad0156", 1, true), "mounted element in the batch rejected: " .. tostring(errM))
 	local sd, p2 = Slot(), Instance.new("Frame")
 	local okD, errD = pcall(function() sd:Splice(1, 0, p2, p2) end)
 	assert(not okD and string.find(tostring(errD), "Quad0170", 1, true), "duplicate within the batch (debug off): claimOwner's Quad0170: " .. tostring(errD))
@@ -712,8 +712,8 @@ do
 	q.debug = true
 	local okDup, errDup = pcall(function() s:Splice(1, 0, st, st) end)
 	q.debug = false
-	assert(not okDup and string.find(tostring(errDup), "Quad0171", 1, true), "debug: same State twice rejected: " .. tostring(errDup))
-	mock.assertBlamesUser(errDup, "spec.slot.luau", "debug Quad0171 blames the CRUD line")
+	assert(not okDup and string.find(tostring(errDup), "Quad0170", 1, true), "debug: same State twice rejected: " .. tostring(errDup))
+	mock.assertBlamesUser(errDup, "spec.slot.luau", "debug Quad0170 blames the CRUD line")
 	assert(#s._elements == 3 and childCount(parent) == 3, "debug: nothing mutated")
 	local sOff = Slot(); dispatch.drive(Instance.new("Folder"), { sOff })
 	local okOffDup, errOffDup = pcall(function() sOff:Splice(1, 0, st, st) end)
@@ -1081,7 +1081,7 @@ do
 	root:Swap(1, 6); checkLayout("mounted swap")
 	root:Get(3):Add(mock.Instance.new("Frame")); checkLayout("nested add after permutation") -- gatedRecompute via indexOfElement
 	-- [2026-10-06 round14 Q170 (최종)] `Slot{ a, a }`: debug off → the second rawAdd's claimOwner (`Quad0170`,
-	-- the same raise as `Add(a); Add(a)`); debug on → the in-call duplicate check (`Quad0171`). Both blame the user
+	-- the same raise as `Add(a); Add(a)`); debug on → the in-call duplicate check (`Quad0170`). Both blame the user
 	local a = mock.Instance.new("Frame")
 	local ok, err = pcall(function() return q2.Slot({ a, a }) end)
 	assert(not ok and string.find(tostring(err), "Quad0170 Slot: this element is already in this Slot", 1, true) ~= nil, "constructor duplicate caught by claimOwner: " .. tostring(err))
@@ -1092,7 +1092,7 @@ do
 	local a2 = mock.Instance.new("Frame")
 	local okDbg, errDbg = pcall(function() return q2.Slot({ a2, a2 }) end)
 	q2.debug = false
-	assert(not okDbg and string.find(tostring(errDbg), "Quad0171 Slot: the same element appears twice", 1, true) ~= nil, "debug: in-call duplicate check: " .. tostring(errDbg))
+	assert(not okDbg and string.find(tostring(errDbg), "Quad0170 Slot: the same element appears twice", 1, true) ~= nil, "debug: in-call duplicate check: " .. tostring(errDbg))
 	mock.assertBlamesUser(errDbg, "spec.slot.luau", "constructor pre-pass blame (debug)")
 	local big = {}
 	for i = 1, 300 do big[i] = mock.Instance.new("Frame") end
@@ -1150,13 +1150,13 @@ do
 	u:Add(q4.Source(42 :: any))
 	local ok3, err3 = pcall(function() q4.Dispatch.drive(mock.Instance.new("Frame"), { u }) end)
 	assert(not ok3 and string.find(tostring(err3), "cannot mount this value", 1, true) ~= nil, "unmounted: rejected at mount: " .. tostring(err3))
-	-- a destroyed Slot inside a State: the wrapper's settle rejects it (Quad0242, the raw-Slot message)
+	-- a destroyed Slot inside a State: the wrapper's settle rejects it (Quad0140, the raw-Slot message)
 	local victim = q4.Slot()
 	local holder = q4.Slot({ victim })
 	holder:Remove(1) -- destroys victim as an element
 	local s5 = q4.Slot(); q4.Dispatch.drive(mock.Instance.new("Frame"), { s5 })
 	local ok5, err5 = pcall(function() return s5:Add(q4.Source(victim :: any)) end)
-	assert(not ok5 and string.find(tostring(err5), "Quad0242 Slot: destroyed Slot cannot be an element", 1, true) ~= nil, "destroyed Slot occupant rejected: " .. tostring(err5))
+	assert(not ok5 and string.find(tostring(err5), "Quad0140 Slot: destroyed Slot cannot be an element", 1, true) ~= nil, "destroyed Slot occupant rejected: " .. tostring(err5))
 	print("PASS")
 end
 
@@ -1183,12 +1183,12 @@ do
 	assert(s:Get(1) == b and not mock.isDestroyed(b), "claimOwner runs before the old element is released — Replace left it alone")
 	local ok3b, err3b = pcall(function() return s:Add(a) end)
 	assert(not ok3b and string.find(tostring(err3b), "Quad0170", 1, true) ~= nil, "Add of a held element: " .. tostring(err3b))
-	-- a batch duplicate: debug on → Quad0171 before any mutation; off → the second claim's Quad0170
+	-- a batch duplicate: the same number either way — debug on before any mutation, off at the second claim
 	local c = mock.Instance.new("Frame")
 	q5.debug = true
 	local ok4, err4 = pcall(function() return s:Splice(3, 0, c, c) end)
 	q5.debug = false
-	assert(not ok4 and string.find(tostring(err4), "Quad0171 Slot:Splice: the same element appears twice", 1, true) ~= nil, "debug: a real batch duplicate keeps its message: " .. tostring(err4))
+	assert(not ok4 and string.find(tostring(err4), "Quad0170 Slot:Splice: the same element appears twice", 1, true) ~= nil, "debug: a real batch duplicate keeps its message: " .. tostring(err4))
 	assert(#s._elements == 2, "debug: nothing mutated")
 	local ok5, err5 = pcall(function() return s:Splice(3, 0, c, c) end)
 	assert(not ok5 and string.find(tostring(err5), "Quad0170", 1, true) ~= nil, "debug off: the second claim raises: " .. tostring(err5))
@@ -2471,7 +2471,7 @@ end
 --   Quad0174  `Splice` whose removeCount does not fit what is there — no clamping, nothing removed
 --   Quad0140  a destroyed Slot placed at a numeric key — the handler's pre-check, before the seat is taken
 --   Quad0238  a handler-layer value as an element / Quad0239 nil or `q.None` / Quad0240 anything else
---             the backend cannot mount / Quad0242 a destroyed Slot
+--             the backend cannot mount / Quad0140 a destroyed Slot
 -- Mutants: E69 SN03, SI09; E73 SH03, EL02, EL04.
 do
 	print("=== round14 Q154: Slot-layer error ids — Quad0163 (releaseOwner), Quad0174 (Splice range), Quad0140 (destroyed Slot at a seat), Quad0238/0239/0240/0242 (element gate)")
@@ -2536,7 +2536,7 @@ do
 		end
 		local dead = qa.Slot()
 		qa.dispose(dead)
-		raises("Quad0242", "destroyed Slot as an element", function() qa.Slot():Add(dead) end)
+		raises("Quad0140", "destroyed Slot as an element", function() qa.Slot():Add(dead) end)
 	end
 	print("PASS")
 end

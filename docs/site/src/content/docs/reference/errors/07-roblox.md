@@ -41,9 +41,11 @@ description: "D.*/Mapper/Claim/Property/Event/OnChange/Out/숏핸드가 던지�
 
 `Dispatch: this Instance is not claimed by quad - build it with q.Elem or take it over with Claim first (an Instance made by another quad module instance also counts as not claimed here, and so does a destroyed one - a destroyed Instance cannot be reused)` — `quad-roblox/src/Handlers/InstanceChild.luau`
 
+`Slot: this element is not claimed by quad - build it with q.Elem or take it over with Claim first (an Instance made by another quad module instance also counts as not claimed here, and so does a destroyed one - a destroyed Instance cannot be reused)` — `quad-base/src/Slot/Elements.luau`
 - **언제**: 숫자 키 자리에 quad가 소유하지 않은 Instance(`Instance.new`나 다른 라이브러리가 만든 것, 다른 quad 모듈 인스턴스가 만든 것, 또는 이미 파괴된 것)를 놓았을 때.
-- **고치려면**: `q.Elem "<Class>" { ... }`로 만들었거나 [`Claim`](/reference/roblox/04-claim-mapper/#qclaiminst-desc)으로 넘겨받은 Instance만 자식 자리에 놓으세요.
-- **참고**: [Elem — 숫자 키](/reference/roblox/02-elem/#숫자-키--자식과-디스크립터)
+- **언제**: quad 밖에서 만들어졌거나(`Instance.new`, 다른 라이브러리) 아직 `Claim`으로 넘겨받지 않은 값, 다른 quad 모듈 인스턴스가 만든 값, 또는 이미 파괴된 값을 `Slot`의 원소로 넣으려 할 때 — 죽음을 추적할 수 없는 값은 받지 않습니다.
+- **고치려면**: `q.Elem "<Class>" { ... }`로 만들었거나 [`Claim`](/reference/roblox/04-claim-mapper/#qclaiminst-desc)으로 넘겨받은 Instance만 자식 자리나 `Slot` 원소로 놓으세요. quad가 대신 claim해 주지 않습니다.
+- **참고**: [Elem — 숫자 키](/reference/roblox/02-elem/#숫자-키--자식과-디스크립터), [Slot — 원소 대수](/reference/core/06-slot/#원소-대수--넣는-자리와-꺼내는-자리의-타입이-다르다), [`Claim`](/reference/roblox/04-claim-mapper/)
 
 ### Quad0220
 

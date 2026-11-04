@@ -28,7 +28,7 @@ return function(S: Types.SlotInternal, module: any)
 	-- surfaces, and `Add(A); Add(A)` and `Slot{ A, A }` meet at the same raise. The message says
 	-- which case it is:
 	--   a manual Slot that already holds it    → Quad0170 (a second mount — reorder with Move/Swap)
-	--   a manual Slot, held elsewhere           → Quad0172 (CRUD line — nearest blame)
+	--   a manual Slot, held elsewhere           → Quad0156 (CRUD line — nearest blame)
 	--   a :List/:Single Slot (incl. the wrapper a State element becomes) → Quad0156, which names the
 	--     mount-time cause: two elements that became the same Instance (reconcile depth — outermost)
 	local function claimOwner(element: any, ownerKey: any, fromDetached: boolean?)
@@ -36,12 +36,12 @@ return function(S: Types.SlotInternal, module: any)
 		if cur ~= nil then
 			if not (fromDetached and cur == ownerKey) then
 				if ownerKey._listed then
-					S.Err.errorBefore("Quad0156 Slot: this element is already mounted - multiple mounts are not allowed (a State or :List element is settled when its Slot mounts or the value changes, so two elements that became the same Instance - two States holding one value, an updateFn returning the same Instance twice, a :Lazy fn returning an element already mounted elsewhere - collide here, not at Add)" .. S.ZOMBIE_NOTE, S.SURFACE)
+					S.Err.errorBefore("Quad0156 Slot: this element is already mounted - multiple mounts are not allowed (a State or :List element is settled when its Slot mounts or the value changes, so two elements that became the same Instance - two States holding one value, an updateFn returning the same Instance twice, a :Lazy fn returning an element already mounted elsewhere - collide here, not at Add)" .. S.ZOMBIE_NOTE, S.SURFACE) -- error-code: shared
 				end
 				S.Err.errorBeforeNearest( -- error-code: inline if
 					if cur == ownerKey
-						then "Quad0170 Slot: this element is already in this Slot (a second mount) - reorder with Move/Swap instead of adding it again"
-						else "Quad0172 Slot: this element is already mounted - multiple mounts are not allowed" .. S.ZOMBIE_NOTE,
+						then "Quad0170 Slot: this element is already in this Slot (a second mount) - reorder with Move/Swap instead of adding it again" -- error-code: shared
+						else "Quad0156 Slot: this element is already mounted - multiple mounts are not allowed" .. S.ZOMBIE_NOTE, -- error-code: shared
 					S.SURFACE
 				)
 			end
@@ -59,7 +59,7 @@ return function(S: Types.SlotInternal, module: any)
 			S.Err.errorBeforeNearest("Quad0157 Bookkeeping.claimOwnerAt: element must not be nil", S.SURFACE)
 		end
 		if inst == nil then
-			S.Err.errorBeforeNearest("Quad0158 Bookkeeping.claimOwnerAt: inst (ownerKey) must not be nil", S.SURFACE)
+			S.Err.errorBeforeNearest("Quad0020 Bookkeeping.claimOwnerAt: inst (ownerKey) must not be nil", S.SURFACE) -- error-code: shared
 		end
 		if k == nil then -- 탐사 A″ 5: a nil position wrote OWNER_POS = nil and returned true — a seat nobody could re-confirm or release from the handler side
 			S.Err.errorBeforeNearest("Quad0159 Bookkeeping.claimOwnerAt: k (seat key - a position or a shorthand child name) must not be nil", S.SURFACE)
@@ -69,7 +69,7 @@ return function(S: Types.SlotInternal, module: any)
 			return false -- exactly this position already holds it — re-confirm, no-op
 		end
 		if current ~= nil then
-			S.Err.errorBefore("Quad0160 Bookkeeping.claimOwnerAt: this element is already mounted elsewhere - one value takes one seat, so the same element cannot sit in two parent tables, twice in one table, or in two Slots" .. S.ZOMBIE_NOTE, S.SURFACE)
+			S.Err.errorBefore("Quad0156 Bookkeeping.claimOwnerAt: this element is already mounted elsewhere - one value takes one seat, so the same element cannot sit in two parent tables, twice in one table, or in two Slots" .. S.ZOMBIE_NOTE, S.SURFACE) -- error-code: shared
 		end
 		S.elementOwner:SetWeak(element, S.OWNER, inst)
 		S.elementOwner:SetWeak(element, S.OWNER_POS, k)
@@ -81,7 +81,7 @@ return function(S: Types.SlotInternal, module: any)
 			S.Err.errorBeforeNearest("Quad0161 Bookkeeping.releaseOwner: element must not be nil", S.SURFACE) -- `H-546`
 		end
 		if ownerKey == nil then
-			S.Err.errorBeforeNearest("Quad0162 Bookkeeping.releaseOwner: ownerKey must not be nil", S.SURFACE)
+			S.Err.errorBeforeNearest("Quad0020 Bookkeeping.releaseOwner: ownerKey must not be nil", S.SURFACE) -- error-code: shared
 		end
 		local current = S.elementOwner:GetWeak(element, S.OWNER)
 		if current ~= ownerKey then

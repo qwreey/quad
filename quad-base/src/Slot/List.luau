@@ -156,7 +156,7 @@ return function(S: Types.SlotInternal, module: any)
 			if type(items) ~= "table" or getmetatable(items) ~= nil then
 				-- round3 `H-441`/`H-446` (외부 리뷰 G-11): `#items` on nil/non-table was a VM error blaming Slot.luau —
 				-- reached from State emit depth too, so outermost; branded tables are not arrays either
-				S.Err.errorBefore(`Quad0142 Slot:List: data must be a plain array (got {typeof(items)}) - a data State must hold one too`, S.SURFACE)
+				S.Err.errorBefore(`Quad0142 Slot:List: data must be a plain array (got {typeof(items)}) - a data State must hold one too`, S.SURFACE) -- error-code: shared
 			end
 			-- round11 `H-571` (탐사 I′ 1, `H-396`의 짝): a dictionary (an id-keyed map, a decoded JSON
 			-- object) passed the table check, `ipairs` saw nothing and the KeyGone pass silently
@@ -335,7 +335,7 @@ return function(S: Types.SlotInternal, module: any)
 		if not ((type(data) == "table" and getmetatable(data) == nil) or S.isState(data)) then
 			-- round3 `H-441`/`H-446`: a plain array or a State of one — branded tables (None/Store/Tween/Modifier)
 			-- have metatables and used to pass as an empty list
-			S.Err.errorBeforeNearest(`Quad0151 Slot:List: data must be a plain array or a State of one (got {typeof(data)})`, S.SURFACE)
+			S.Err.errorBeforeNearest(`Quad0142 Slot:List: data must be a plain array or a State of one (got {typeof(data)})`, S.SURFACE) -- error-code: shared
 		end
 		if S.isState(data) then
 			ModuleIdentity.assertOwnAtCall(module, data, "Slot:List") -- [2026-09-15] a data State from another instance

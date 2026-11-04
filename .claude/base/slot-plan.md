@@ -910,7 +910,7 @@ Slot의 좀비 배열이 조용히 자란다(아래 "파괴된 Slot은 재사용
     있으면 에러 — "라이브러리 차원에서 다중 마운팅 절대 금지" 원칙을
     CRUD 경로에도 동일 적용. **[2026-10-06 round14 Q170 (최종) — 사용자 결정, `H-517` 되돌림]** 이 판정은 선행 패스가 아니라
     `rawAdd`/`rawReplace`의 `claimOwner`(마운트 전에도 owner를 단다)가 한다 — 같은 Slot이면 `Quad0170`(두 번째 마운트,
-    Move/Swap 안내), 다른 곳이면 `Quad0172`, `:List`/`:Single`·래퍼 Slot이면 마운트 때 원인을 말하는 `Quad0156`.
+    Move/Swap 안내), 다른 곳이면 `Quad0156`, `:List`/`:Single`·래퍼 Slot이면 마운트 때 원인을 말하는 같은 번호.
     그래서 `Add(A); Add(A)`와 `Slot{ A, A }`가 같은 자리·같은 에러로 모인다. `element`가 `nil`/`None`이거나 핸들러 계층
     값(Ref/PreRef/PostRef/Observer/Effect/Modifier)이면 에러 — 위 "요소 타입 제약" 절.
     `index`가 범위 밖(1..현재 개수+1, 즉 끝에 추가하는 위치까지 포함)이면
@@ -928,7 +928,7 @@ Slot의 좀비 배열이 조용히 자란다(아래 "파괴된 Slot은 재사용
     타입 제약) 적용, ~~검증은 실제 mutate 전에 전부 먼저 통과해야 함
     (일부만 적용된 채 중간에 에러나는 반쪽 상태 방지).~~ **[2026-10-06 round14 Q170 (최종) — 사용자 결정, `H-517` 되돌림]** 먼저 통과하는 것은
     타입 게이트(`wrapElement`)뿐이다 — 이미 마운트·호출 안 중복은 원소를 넣는 순간 `claimOwner`가 잡고, 그 뒤의
-    반쪽 상태는 관측(예외 안전성 계약). 호출 안 중복은 `q.debug`일 때 선행 검사(`Quad0171`, 받은 값 그대로 — `:Get()` 없음).
+    반쪽 상태는 관측(예외 안전성 계약). 호출 안 중복은 `q.debug`일 때 선행 검사(`Quad0170`, 받은 값 그대로 — `:Get()` 없음).
   - `Replace(index, newElement)`: `index`는 1..현재 개수, `newElement`는 `Add`와
     동일한 검증(**[2026-09-03 추가]** — `B-5` 신설 때 이 목록에 빠져 있었다).
   - **[2026-09-03 `H6-19`] 선행 검증은 래핑 전 raw 값을 본다** — ~~새 요소가
@@ -1106,7 +1106,7 @@ Slot의 좀비 배열이 조용히 자란다(아래 "파괴된 Slot은 재사용
           -- [round15 `H6-19`] `self:Add(v)`를 직접 부르지 않는다 — 태그된 Add가 nearest가 돼 사용자의
           -- `Slot{…}` 줄 대신 이 줄을 blame했다. [2026-09-08 `H-506`] 선행 패스는 리스트 전체에 **한 번**
           -- (요소마다 부르면 현재 요소 전수 스캔 때문에 O(N²), 1000개 38ms). [2026-10-06 Q170] 중복은
-          -- 둘째 `rawAdd`의 `claimOwner`(`Quad0170`)가, `q.debug`면 선행 패스의 호출 안 중복 검사(`Quad0171`)가 잡는다.
+          -- 둘째 `rawAdd`의 `claimOwner`(`Quad0170`)가, `q.debug`면 선행 패스의 호출 안 중복 검사(같은 번호)가 잡는다.
           local list = {}
           for _, v in ipairs(initial) do table.insert(list, v) end -- ipairs가 첫 nil에서 멈춤
           for _, element in ipairs(prepareElements(self, "Slot", #list, list)) do

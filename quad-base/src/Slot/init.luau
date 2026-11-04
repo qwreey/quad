@@ -83,7 +83,7 @@ local function checkBatchDebug(self: any, surface: string, count: number, items:
 		local v = items[i]
 		if v ~= nil then
 			if seen[v] then
-				Err.errorBeforeNearest("Quad0171 " .. surface .. ": the same element appears twice", SURFACE)
+				Err.errorBeforeNearest("Quad0170 " .. surface .. ": the same element appears twice", SURFACE) -- error-code: shared
 			end
 			seen[v] = true
 			if Brand.isSlot(v) then
@@ -181,7 +181,7 @@ local function Init(module: any)
 
 	-- ── public CRUD (guard + raw* delegation) ──────────────────────────
 	local function assertLive(self: any)
-		if self._destroyed then Err.errorBeforeNearest("Quad0165 Slot: destroyed Slot cannot be reused", SURFACE) end
+		if self._destroyed then Err.errorBeforeNearest("Quad0140 Slot: destroyed Slot cannot be reused", SURFACE) end -- error-code: shared
 	end
 	-- [2026-09-16 hunt F] `_crudUsed` is set by `markManual` at each CRUD's mutation point, not
 	-- here — a CRUD call rejected by its own validation (`Add(nil)`, out-of-range `Remove`) used to
@@ -258,7 +258,7 @@ local function Init(module: any)
 			prepared[i] = S.wrapElement(items[i], Err.errorBeforeNearest) -- type gate; direct surface → nearest
 		end
 		if module.debug then
-			checkBatchDebug(self, surface, count, items, elementOwner, OWNER) -- Quad0171 / `H-500` (debug-only, file head)
+			checkBatchDebug(self, surface, count, items, elementOwner, OWNER) -- Quad0170 / `H-500` (debug-only, file head)
 		end
 		return prepared
 	end

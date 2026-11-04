@@ -174,7 +174,7 @@ v1의 `ProcessQuadProperty`(`qwreey/quad@f867ccb:src/class.lua` 134~214행)는
   `debugHandlers`의 **안정 병합**, 동률이면 debug 쪽이 먼저). `getHandler`는 `module.debug`를 호출 시점에 읽어 둘 중
   하나를 고른다(토글 즉시 반영, 평소 비용 분기 하나 — 프로토 실측 `getHandler` +1.2~4.3%·종단 잡음 안). **배열을 따로
   두는 이유는 실측**: 같은 배열에 넣고 버킷만 가르면 `table.sort`가 불안정이라 debug 핸들러가 들어간 것만으로 평소
-  FALLBACK 동률의 순서가 다시 섞였다(debug **끔**에서 `[AttrKey] = q.Effect(…)`가 원시 attribute 에러 → `Quad0097`). 분리하면
+  FALLBACK 동률의 순서가 다시 섞였다(debug **끔**에서 `[AttrKey] = q.Effect(…)`가 원시 attribute 에러 → `Quad0068`). 분리하면
   `handlers`의 삽입·정렬 열이 그대로라 평소 순서가 바뀌지 않고, 병합이 안정이라 debug를 켜도 평소 핸들러끼리의 상대
   순서는 같다. 등록 때 한 번 읽고(`keyType`과 같은 성질), boolean/nil이 아니면 `Quad0266`(참 같은 값이 평소 목록에 조용히
   남는 것을 막음). 꺼져 있으면 에러가 아니라 후보에서 조용히 빠진다. 신원 dedup은 두 배열에 걸치고, `listHandlers`는

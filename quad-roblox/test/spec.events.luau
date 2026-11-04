@@ -193,9 +193,9 @@ do
 	q.Elem "Frame"({ seat })
 	local dOut = q.Out "TextButton" "Text" (seat :: any)
 	local okW, errW = pcall(function()
-		dOut.Callback(slot) -- as the engine would call it; the Slot is already mounted → Quad0160 inside the wave
+		dOut.Callback(slot) -- as the engine would call it; the Slot is already mounted → Quad0156 inside the wave
 	end)
-	assert(not okW and string.find(tostring(errW), "Quad0160", 1, true) ~= nil, "wave error surfaces: " .. tostring(errW))
+	assert(not okW and string.find(tostring(errW), "Quad0156", 1, true) ~= nil, "wave error surfaces: " .. tostring(errW))
 	assert(string.find(tostring(errW), "OnChange.luau:", 1, true) ~= nil, "blames the Out callback's write line: " .. tostring(errW))
 	print("PASS")
 end

@@ -177,7 +177,7 @@ also re-publishes when the given deps change — no callback, no values passed) 
 - A `Store` inside a `Source`/`State` is allowed but **not reactive per field**: the
   outer state fires only when the whole value is replaced. Use `q.Operator.Indexed` for a
   reactive field read.
-- A `Modifier` inside a `Source` errors: `Quad0182 Source: cannot hold a Modifier as a Source value`.
+- A `Modifier` inside a `Source` errors: `Quad0181 Source: cannot hold a Modifier as a Source value`.
 - To reset a form, set the individual `Source` fields: `store.Name:Set("")`.
 
 ### 2.3 Operator Combinators via `:Apply`
@@ -518,7 +518,7 @@ The first assignment snaps to the value; later emissions run an engine tween.
 ### 6.2 `Tag` and `Attr`
 
 - `q.Tag("A", "B")` — reference-counted CollectionService tag set, array part.
-  A `nil` **argument** (a vararg slot of `q.Tag(...)`, the argument of `:Added`/`:Removed`, a slot of `Merged`) means "nothing" and is fine — `tag:Added(if cond then "Even" else nil)` is the idiom. A `nil` **hole inside a name list** (`{ "a", nil, "b" }`) and are errors — a hole in a list is `Quad0203`, `q.Tag(q.None)` (a value with a metatable) is `Quad0237`; filter lists before passing.
+  A `nil` **argument** (a vararg slot of `q.Tag(...)`, the argument of `:Added`/`:Removed`, a slot of `Merged`) means "nothing" and is fine — `tag:Added(if cond then "Even" else nil)` is the idiom. A `nil` **hole inside a name list** (`{ "a", nil, "b" }`) and are errors — a hole in a list is `Quad0203`, `q.Tag(q.None)` (a value with a metatable) is `Quad0200`; filter lists before passing.
 - `q.Attr{ Level = 3 }`, `q.StringAttr("Title", v)`, `q.NumberAttr`, `q.BooleanAttr` —
   array part. `[q.AttrKey("Hp")] = hpState` is a hash key; it drives correctly but the
   prop types (`Props<C>`) do not cover it, so prefer the array-part forms in `--!strict`.
@@ -623,10 +623,10 @@ the solver can see; `Fallback` returns `Ok | Err`.
 | :--- | :--- | :--- |
 | Nil hole in the array part `{ a, nil, b }` | The drive dies on the hole: `Quad0023 Bookkeeping.recompute: sourceList[2] is nil - a nil hole in the numeric-key part of props ({ a, nil, b })? fill the optional slot with q.None; …` | `{ a, q.None, b }`, or `props.X or q.None` |
 | `Modifier` as a hash key | `Quad0068 Modifier: a Modifier cannot be a value of key "..." - place it in the array part` | Put the value in the array part |
-| `PreRef`/`PostRef`/`Effect`/`Observer` as a hash key | `<Kind>: must be an array item, not the value of a string key` — `Quad0137` for `PreRef:`/`PostRef:` (one shared raise site), `Quad0097` for `Effect:`, `Quad0116` for `Observer:` | Put the value in the array part |
+| `PreRef`/`PostRef`/`Effect`/`Observer` as a hash key | `<Kind>: must be an array item, not the value of a string key` — `Quad0068` for all of them | Put the value in the array part |
 | `Ref`/`Slot`/`Tag` as a hash key | `Quad0076 Dispatch: no handler matched key <K> (value: table, brand: <Brands>) - a quad value at a string key: it belongs in a numeric (array) slot` | Put the value in the array part |
 | Reading a `:Compute` dep without `:Get()` | No error for `#handle` (`0`) and `` `{handle}` `` (garbage); `handle .. ""` throws `attempt to concatenate table with string` | `dep:Get()` |
-| `Modifier` inside a `Source` | `Quad0182 Source: cannot hold a Modifier as a Source value` | Keep modifiers out of reactive values |
+| `Modifier` inside a `Source` | `Quad0181 Source: cannot hold a Modifier as a Source value` | Keep modifiers out of reactive values |
 | `q.Tween{ Value = someState }` | `Quad0250 Tween: Value must be a plain value, not a State` | `state:Apply(q.Animate{...})`, or build the Tween inside a `:Compute` |
 | `q.Claim(inst)` with one argument | `Quad0034 Claim: second argument must be a mapper descriptor (q.Mapper "Frame" (key) {…})` | `q.Claim(inst, q.Mapper "Class" (q.MapperRoot)({...}))` |
 | Reusing a `q.Mapper` descriptor | `Quad0027 Claim: mapper descriptor was already used (descriptors are one-shot)` | Build a fresh descriptor per `Claim` |

@@ -178,7 +178,7 @@ local function Init(module: any)
 	-- round13 Q135 follow-up (user decision 2026-10-01): `debugOnly` handlers live in their own
 	-- sorted array, never in `handlers`: `table.sort` is unstable, so inserting them there reshuffled
 	-- equal-priority PRODUCTION handlers (prototype first cut, measured: `[AttrKey] = q.Effect(…)`
-	-- flipped from the raw attribute error to `Quad0097` with debug OFF). Kept apart, `handlers` sees
+	-- flipped from the raw attribute error to `Quad0068` with debug OFF). Kept apart, `handlers` sees
 	-- exactly the same insert/sort sequence as without them, so production order is unchanged.
 	local debugHandlers: { Handler } = {}
 	-- `H-484` (round7 Q37 (a), user decision 2026-09-08): per-key-type scan lists,

@@ -230,7 +230,7 @@ local function createImpl(module: any)
 	-- "사용자 호출부"), the `H-378` lesson for a tagged intermediate frame.
 	function Impl._assertBindable(self: any)
 		if self._running then
-			Err.errorBefore("Quad0109 Observer: cannot bind an Observer from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)", SURFACE) -- `H-183`
+			Err.errorBefore("Quad0087 Observer: cannot bind an Observer from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)", SURFACE) -- `H-183` -- error-code: shared
 		end
 	end
 
@@ -246,11 +246,11 @@ local function createImpl(module: any)
 	-- ── four entry points (`lifecycle-pattern.md` (2)) ───────────────
 	function Impl.WeakSubscribe(self: any): any
 		if self._running then
-			Err.errorBeforeNearest("Quad0110 Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)", SURFACE) -- `H-183` (`H-147` symmetric)
+			Err.errorBeforeNearest("Quad0088 Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)", SURFACE) -- `H-183` (`H-147` symmetric) -- error-code: shared
 		end
 		if not module.Backend.canBound(self) then -- same gate as bindLifetime (shared isBoundAlive)
 			Err.errorBeforeNearest( -- error-code: inline if
-				if self.Subscribed then "Quad0111 Observer: already subscribed" else "Quad0234 Observer: already bound to an Instance",
+				if self.Subscribed then "Quad0089 Observer: already subscribed" else "Quad0230 Observer: already bound to an Instance", -- error-code: shared
 				SURFACE
 			)
 		end
@@ -267,7 +267,7 @@ local function createImpl(module: any)
 	function Impl.WeakUnsubscribe(self: any): any
 		-- A strong keep left behind would make a half-released, never-GC'd handle: fail fast.
 		if Subscribed[self] ~= nil then
-			Err.errorBeforeNearest("Quad0112 Observer: subscribed strongly; use :Unsubscribe()", SURFACE)
+			Err.errorBeforeNearest("Quad0092 Observer: subscribed strongly; use :Unsubscribe()", SURFACE) -- error-code: shared
 		end
 		-- `H-133`: that is the whole guard — never subscribed / already weakly released pass silently.
 		WeakSubscribed[self] = nil
@@ -277,13 +277,13 @@ local function createImpl(module: any)
 
 	function Impl.Subscribe(self: any): any
 		if self._running then
-			Err.errorBeforeNearest("Quad0113 Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)", SURFACE) -- `H-183`
+			Err.errorBeforeNearest("Quad0088 Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)", SURFACE) -- `H-183` -- error-code: shared
 		end
 		-- `H-149`: NOT delegated to WeakSubscribe — level 2 must point at the user's call,
 		-- and colon delegation would resolve to a subtype's override.
 		if not module.Backend.canBound(self) then
 			Err.errorBeforeNearest( -- error-code: inline if
-				if self.Subscribed then "Quad0114 Observer: already subscribed" else "Quad0235 Observer: already bound to an Instance",
+				if self.Subscribed then "Quad0089 Observer: already subscribed" else "Quad0230 Observer: already bound to an Instance", -- error-code: shared
 				SURFACE
 			)
 		end
@@ -297,7 +297,7 @@ local function createImpl(module: any)
 	function Impl.Unsubscribe(self: any): any -- no `_running` gate — see WeakUnsubscribe (Q63 (b))
 		-- Symmetric with WeakUnsubscribe's guard: release through the path you subscribed by.
 		if Subscribed[self] == nil then
-			Err.errorBeforeNearest("Quad0115 Observer: only a strongly subscribed Observer can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat", SURFACE)
+			Err.errorBeforeNearest("Quad0093 Observer: only a strongly subscribed Observer can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat", SURFACE) -- error-code: shared
 		end
 		Subscribed[self] = nil
 		WeakSubscribed[self] = nil -- both tables, directly (`H-149`: no delegation)
@@ -411,7 +411,7 @@ local function registerDispatchHandlers(module: any)
 		end,
 		priority = dispatch.HANDLER_PRIORITY_FALLBACK,
 		process = function(_inst: any, k: any, _v: any, _index: number): (any?, boolean) -> ()
-			Err.errorBefore(`Quad0116 Observer: must be an array item, not the value of a {typeof(k)} key`, SURFACE)
+			Err.errorBefore(`Quad0068 Observer: must be an array item, not the value of a {typeof(k)} key`, SURFACE) -- error-code: shared
 			return Void -- unreachable; keeps the contract type
 		end,
 	})

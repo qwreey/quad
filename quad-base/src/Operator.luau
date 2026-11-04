@@ -82,7 +82,7 @@ end
 
 local function checkSelf(name: string, self: any)
 	if not isState(self) then
-		Err.errorBeforeNearest(`Quad0123 Operator.{name}: Apply target must be a State (got {typeof(self)})`, SURFACE)
+		Err.errorBeforeNearest(`Quad0018 Operator.{name}: Apply target must be a State (got {typeof(self)})`, SURFACE) -- error-code: shared
 	end
 end
 

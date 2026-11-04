@@ -159,7 +159,7 @@ end)
 **하나의 `Ref`는 한 자리에만 놓습니다.** 앞 인스턴스가 살아 있는 채로 같은 `Ref`를 둘째 자리에 놓으면 그 자리에서 던집니다.
 
 ```
-Quad0233 bindLifetime: value is already bound to another Instance
+Quad0232 bindLifetime: value is already bound to another Instance
 ```
 
 문제는 앞 인스턴스를 `Destroy()`한 뒤입니다. 그때는 **에러 없이 다시 놓입니다.** 그래서 "재사용해도 되나 보다" 하고 넘어가기 쉬운데, 그 사이가 함정입니다.

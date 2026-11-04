@@ -11,9 +11,17 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 
 `AttrKey: name must be a non-empty string` — `quad-base/src/Attr/Key.luau`
 
+`{ctx}: attribute name cannot be empty` — `quad-base/src/Attr/init.luau`
+
+`{ctx}: plain-table keys must be non-empty strings` — `quad-base/src/Attr/init.luau`
+
+`{fnName}: name must be a non-empty string` — `quad-base/src/Attr/init.luau`
 - **언제**: `q.AttrKey(name)`에 넘긴 `name`이 문자열이 아니거나 빈 문자열일 때.
-- **고치려면**: 비어 있지 않은 문자열 이름을 넘기세요.
-- **참고**: [`q.AttrKey(name)`](../core/09-tag-attr.md#qattrkeyname)
+- **언제**: `q.Attr(...)`에 넘긴 `Store`가 선언한 이름(`store:Names()`) 중 빈 문자열이 있을 때. `{ctx}`는 부른 자리 이름(`Attr`)입니다. `Store`의 생성자와 `:Of`는 빈 문자열 이름을 `Quad0193`으로 먼저 막지만, 그 두 문 밖에서 직접 대입한 필드(`store[""] = q.Source(2)`)는 막지 않으므로 그런 `Store`를 `q.Attr`에 넘기면 이 에러가 납니다.
+- **언제**: `q.Attr(...)`에 넘긴 평범한 테이블(메타테이블 없는)의 키 중 문자열이 아니거나 빈 문자열인 것이 있을 때.
+- **언제**: `q.StringAttr`/`q.NumberAttr`/`q.BooleanAttr`에 넘긴 `name`이 문자열이 아니거나 빈 문자열일 때. `{fnName}`은 부른 패밀리 이름입니다.
+- **고치려면**: 비어 있지 않은 문자열 이름을 쓰세요. `Store`의 필드는 직접 대입하지 말고 생성자나 `store:Of(name)`으로 만드세요.
+- **참고**: [`q.AttrKey(name)`](../core/09-tag-attr.md#qattrkeyname), [`q.Attr(...)`](../core/09-tag-attr.md#qattr), [`q.StringAttr(name, value)`](../core/09-tag-attr.md#qstringattrname-value)
 
 ### Quad0002
 
@@ -26,38 +34,32 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
   <!-- 근거: 2026-09-27 mock 관측(저장소 내부 기록) -->
 - **참고**: [`q.AttrKey(name)`](../core/09-tag-attr.md#qattrkeyname)
 
-### Quad0003
+### Quad0003 (폐기)
 
-`{ctx}: attribute name cannot be empty` — `quad-base/src/Attr/init.luau`
+`{ctx}: attribute name cannot be empty` — 폐기
 
-- **언제**: `q.Attr(...)`에 넘긴 `Store`가 선언한 이름(`store:Names()`) 중 빈 문자열이 있을 때. `{ctx}`는 부른 자리 이름(`Attr`)입니다. `Store`의 생성자와 `:Of`는 빈 문자열 이름을 `Quad0193`으로 먼저 막지만, 그 두 문 밖에서 직접 대입한 필드(`store[""] = q.Source(2)`)는 막지 않으므로 그런 `Store`를 `q.Attr`에 넘기면 이 에러가 납니다.
-  <!-- 근거: 2026-09-27 실측(저장소 내부 기록) -->
-- **고치려면**: `Store`의 필드는 직접 대입하지 말고 생성자나 `store:Of(name)`으로, 비어 있지 않은 이름으로 만드세요.
-- **참고**: [`q.Attr(...)`](../core/09-tag-attr.md#qattr)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0001`](#quad0001)로 보고됩니다.
 
 ### Quad0004
 
 `{ctx}: attribute name "{name}" appears more than once` — `quad-base/src/Attr/init.luau`
 
-- **언제**: 내부 헬퍼 `flattenArg`가 `overwrite=false`로 `Store`를 펼치다가 그 이름이 맵에 이미 있을 때 던지는 조건입니다. 지금 공개 표면 중 이 조합(`Store` + `overwrite=false`)에 실제로 닿는 호출은 없습니다 — `q.Attr.Merged`/`q.Attr.Overridden`은 인자를 `Attr` 값으로만 제한해 `Store` 분기를 타지 않고, 생성자 `q.Attr(...)`는 항상 `overwrite=true`로 부릅니다.
-- **고치려면**: (문서 미정 — 현재 도달 경로가 없습니다)
-- **참고**: [`q.Attr(...)`](../core/09-tag-attr.md#qattr)
-
-### Quad0005
-
 `Attr.Merged: attribute name "{name}" appears more than once` — `quad-base/src/Attr/init.luau`
-
-- **언제**: `q.Attr.Merged(...)`에 넘긴 여러 `Attr` 값이 같은 속성 이름을 중복해서 선언할 때.
+- **언제**: `q.Attr.Merged(...)`에 넘긴 여러 `Attr` 값이 같은 속성 이름을 중복해서 선언할 때. 내부 헬퍼 `flattenArg`가 `overwrite=false`로 `Store`나 평범한 테이블을 펼치다 같은 이름을 만나는 분기도 같은 번호이지만, 지금 공개 표면 중 그 조합에 닿는 호출은 없습니다 — `q.Attr.Merged`/`q.Attr.Overridden`은 인자를 `Attr` 값으로만 제한하고, 생성자 `q.Attr(...)`는 항상 `overwrite=true`로 부릅니다.
 - **고치려면**: 이름이 겹치지 않게 하거나, 겹침을 허용하려면 [`q.Attr.Overridden`](../core/09-tag-attr.md#qattroverridden)을 쓰세요.
 - **참고**: [`q.Attr.Merged(...)`](../core/09-tag-attr.md#qattrmerged)
 
-### Quad0006
+### Quad0005 (폐기)
 
-`{ctx}: plain-table keys must be non-empty strings` — `quad-base/src/Attr/init.luau`
+`Attr.Merged: attribute name "{name}" appears more than once` — 폐기
 
-- **언제**: `q.Attr(...)`에 넘긴 평범한 테이블(메타테이블 없는)의 키 중 문자열이 아니거나 빈 문자열인 것이 있을 때.
-- **고치려면**: 테이블 키를 비어 있지 않은 문자열로 쓰세요.
-- **참고**: [`q.Attr(...)`](../core/09-tag-attr.md#qattr)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0004`](#quad0004)로 보고됩니다.
+
+### Quad0006 (폐기)
+
+`{ctx}: plain-table keys must be non-empty strings` — 폐기
+
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0001`](#quad0001)로 보고됩니다.
 
 ### Quad0007
 
@@ -75,13 +77,11 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 - **고치려면**: 원시 값이나 `State`, `q.None`만 값 자리에 두세요.
 - **참고**: [`q.Attr(...)`](../core/09-tag-attr.md#qattr)
 
-### Quad0009
+### Quad0009 (폐기)
 
-`{ctx}: attribute name "{name}" appears more than once` — `quad-base/src/Attr/init.luau`
+`{ctx}: attribute name "{name}" appears more than once` — 폐기
 
-- **언제**: Quad0004와 같은 헬퍼의 같은 조건이 평범한 테이블 분기에서 일어난 것 — `flattenArg`가 `overwrite=false`로 평범한 테이블을 펼치다가 그 이름이 이미 맵에 있을 때입니다. Quad0004와 마찬가지로 현재 공개 표면에서 이 조합에 실제로 닿는 호출은 없습니다.
-- **고치려면**: (문서 미정 — 현재 도달 경로가 없습니다)
-- **참고**: [`q.Attr(...)`](../core/09-tag-attr.md#qattr)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0004`](#quad0004)로 보고됩니다.
 
 ### Quad0010
 
@@ -107,13 +107,11 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 - **고치려면**: 모든 인자를 `Attr` 값으로 바꾸세요.
 - **참고**: [`q.Attr.Overridden(...)`](../core/09-tag-attr.md#qattroverridden)
 
-### Quad0013
+### Quad0013 (폐기)
 
-`{fnName}: name must be a non-empty string` — `quad-base/src/Attr/init.luau`
+`{fnName}: name must be a non-empty string` — 폐기
 
-- **언제**: `q.StringAttr`/`q.NumberAttr`/`q.BooleanAttr`에 넘긴 `name`이 문자열이 아니거나 빈 문자열일 때. `{fnName}`은 부른 패밀리 이름입니다.
-- **고치려면**: 비어 있지 않은 문자열 이름을 쓰세요.
-- **참고**: [`q.StringAttr(name, value)`](../core/09-tag-attr.md#qstringattrname-value)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0001`](#quad0001)로 보고됩니다.
 
 ### Quad0014
 
@@ -152,7 +150,12 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 
 `Tag: names must be strings, Tags, or a plain {...} list of those (got an AttrKey/Mapper descriptor)` — `quad-base/src/Tag.luau`
 
+`Tag: names must be strings, Tags, or a plain {...} list of those (got {typeof(v)})` — `quad-base/src/Tag.luau`
+
+`Tag: names must be strings, Tags, or a plain {...} list of those (got a table with a metatable)` — `quad-base/src/Tag.luau`
 - **언제**: 이름 자리에 `AttrKey`/`Mapper` 같은 브랜드 테이블을 넘겼을 때 — 문자열도, `Tag`도, 평범한 리스트도 아닙니다.
+- **언제**: 이름 자리에 문자열도, `Tag`도, 리스트도 아닌 값(숫자, 불린 등)을 넘겼을 때.
+- **언제**: 이름 자리에 메타테이블이 달린 테이블을 넘겼을 때 — `State`나 `Attr` 같은 quad 값도 포함되고(`q.Tag(state)`도 이 에러입니다), `q.None`도 그렇습니다(`q.Tag(q.None)`·`tag:Added(q.None)` — `None`은 "없음" 인자가 아니라 메타테이블 있는 테이블; "없음"은 `nil`로). `q.Tag(...)`의 `__call` 인자는 타입 검사가 없어 strict도 잡지 못합니다. 문자열도, `Tag`도, 평범한 리스트도 아닙니다.
 - **고치려면**: 문자열, `Tag`, 또는 그것들의 평범한 `{...}` 리스트를 넘기세요.
 - **참고**: [`q.Tag(...names)`](../core/09-tag-attr.md#qtagnames)
 
@@ -179,13 +182,11 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 - **고치려면**: `nil` 대신 그 자리를 빼거나 실제 값을 채우세요.
 - **참고**: [`q.Tag(...names)`](../core/09-tag-attr.md#qtagnames)
 
-### Quad0204
+### Quad0204 (폐기)
 
-`Tag: names must be strings, Tags, or a plain {...} list of those (got {typeof(v)})` — `quad-base/src/Tag.luau`
+`Tag: names must be strings, Tags, or a plain {...} list of those (got {typeof(v)})` — 폐기
 
-- **언제**: 이름 자리에 문자열도, `Tag`도, 리스트도 아닌 값(숫자, 불린 등)을 넘겼을 때.
-- **고치려면**: 문자열, `Tag`, 또는 그것들의 평범한 `{...}` 리스트를 넘기세요.
-- **참고**: [`q.Tag(...names)`](../core/09-tag-attr.md#qtagnames)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0200`](#quad0200)로 보고됩니다.
 
 ### Quad0205
 
@@ -211,11 +212,9 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 - **고치려면**: `Tag` 값만 넘기세요. 문자열이나 리스트를 섞고 싶으면 `q.Tag(...)`를 쓰세요.
 - **참고**: [`q.Tag.Merged(...tags)`](../core/09-tag-attr.md#qtagmergedtags)
 
-### Quad0237
+### Quad0237 (폐기)
 
-`Tag: names must be strings, Tags, or a plain {...} list of those (got a table with a metatable)` — `quad-base/src/Tag.luau`
+`Tag: names must be strings, Tags, or a plain {...} list of those (got a table with a metatable)` — 폐기
 
-- **언제**: 이름 자리에 메타테이블이 달린 테이블을 넘겼을 때 — `State`나 `Attr` 같은 quad 값도 포함되고(`q.Tag(state)`도 이 에러입니다), `q.None`도 그렇습니다(`q.Tag(q.None)`·`tag:Added(q.None)` — `None`은 "없음" 인자가 아니라 메타테이블 있는 테이블; "없음"은 `nil`로; 메타테이블이 없는 `AttrKey`/Mapper 디스크립터는 Quad0200). `q.Tag(...)`의 `__call` 인자는 타입 검사가 없어 strict도 잡지 못합니다. 문자열도, `Tag`도, 평범한 리스트도 아닙니다.
-- **고치려면**: 문자열, `Tag`, 또는 그것들의 평범한(메타테이블 없는) `{...}` 리스트를 넘기세요. `State`를 따라가는 태그가 목적이었다면 문자열로 바꾸는 건 답이 아닙니다 — `state:Compute(function(v) return q.Tag(v) end)`를 숫자 키 자리에 놓으세요.
-  <!-- 근거: 2026-09-27 mock 실측(저장소 내부 기록) -->
-- **참고**: [`q.Tag(...names)`](../core/09-tag-attr.md#qtagnames)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0200`](#quad0200)로 보고됩니다.
+

@@ -130,7 +130,7 @@ Quad0039 Debounce: Time must be a non-negative number less than math.huge (got s
 `:Apply` 대상이 State가 아니면 그 `:Apply` 줄에서 막습니다.
 
 ```
-Quad0043 Debounce: Apply target must be a State (got table)
+Quad0018 Debounce: Apply target must be a State (got table)
 ```
 
 ---

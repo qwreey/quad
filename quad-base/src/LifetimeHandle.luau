@@ -98,7 +98,7 @@ end
 
 -- round13 Q94 (a) (user decision 2026-10-01 — cheap entry gate): only a value with an identity can be
 -- bound. A primitive used to pass to the backend's holder — `bindLifetime(inst, 1)` overwrote the gcconn
--- slot `gchold[1]` (quad-roblox), two unrelated binds of the same string collided (`Quad0233`), NaN died
+-- slot `gchold[1]` (quad-roblox), two unrelated binds of the same string collided (`Quad0232`), NaN died
 -- in a VM "table index is NaN", and `isHeld(5)` became true for every 5. Values bound in-tree are
 -- quad values, Instances and closures, so buffer/thread are refused too. `unbindLifetime` takes the same
 -- check (symmetric — no primitive can be bound, so releasing one is a caller bug, like nil `H-474`).
@@ -165,8 +165,8 @@ local function Init(module: any)
 			Err.errorBefore( -- error-code: inline if
 				if isGlobal
 					then "Quad0104 bindLifetime: value is already subscribed"
-					elseif Backend.isHeldBy(value, inst) then "Quad0232 bindLifetime: value is already bound to this Instance (the same handle at two positions?)"
-					else "Quad0233 bindLifetime: value is already bound to another Instance",
+					elseif Backend.isHeldBy(value, inst) then "Quad0232 bindLifetime: value is already bound to this Instance (the same handle at two positions?)" -- error-code: shared
+					else "Quad0232 bindLifetime: value is already bound to another Instance", -- error-code: shared
 				SURFACE
 			)
 		end

@@ -34,7 +34,7 @@
 		}
 		-- widgets that open popups take `Overlay = overlay`; without it they use Devui.Overlay.getDefault(), whose
 		-- `.Layer` you must then put in the ONE ScreenGui that shows it (two live ScreenGuis cannot both hold the default
-		-- layer — Quad0160; a fresh default is made when the old layer died)
+		-- layer — Quad0156; a fresh default is made when the old layer died)
 		Devui.Style.default:SetScheme("Light")               -- repaints everything live
 
 	OVERLAY. `Overlay.new()` per ScreenGui is the explicit form; `Overlay.getDefault()` is the shared lazy one (created on

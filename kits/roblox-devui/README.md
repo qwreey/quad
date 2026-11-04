@@ -238,7 +238,7 @@ Devui.Button { Text = "red", Style = mine }
   볼 수 있고, 죽은 overlay에 `Open`하면 에러, 위젯은 조용히 아무것도 안 합니다.
 - **기본형**: `Overlay` prop을 안 주면 위젯은 **팝업을 열 때** `Devui.Overlay.getDefault()`를 씁니다. 첫 호출에 만들어지고, 그 층이 파괴되면
   다음 호출이 새것을 돌려줍니다(죽은 층을 다시 주지 않으므로 ScreenGui를 다시 만들어도 파괴된 인스턴스를 재부모화하는 `Quad0219`가 나지 않습니다).
-  기본 층은 **ScreenGui 하나**에만 놓을 수 있습니다(층은 인스턴스 하나라 살아 있는 ScreenGui 둘이 동시에 가질 수 없고, 두 번째는 `Quad0160`입니다) —
+  기본 층은 **ScreenGui 하나**에만 놓을 수 있습니다(층은 인스턴스 하나라 살아 있는 ScreenGui 둘이 동시에 가질 수 없고, 두 번째는 `Quad0156`입니다) —
   ScreenGui를 다시 지을 때마다 `Devui.Overlay.getDefault().Layer`를 그 하나에 놓으세요. 층이 아무 ScreenGui에도 안 붙어 있으면 `q.debug`가 켜진 때
   팝업을 열 때 한 줄을 출력합니다. (옛 `Overlay.default` 값은 없어졌습니다 — require 시점에 인스턴스를
   만들어 첫 ScreenGui와 함께 죽던 싱글턴이었습니다.)

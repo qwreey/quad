@@ -68,7 +68,7 @@
 	Handler-layer values (Ref/PreRef/PostRef/Observer/Effect/Slot/Modifier, and
 	since round13 Q85 (a′) a mapper descriptor) reaching a field — literal or
 	returned by a transform — raise immediately (4절 정정, 2026-08-09); so does a
-	FUNCTION returned by a transform (round13 Q79 (a), `Quad0264`). State/Source pass (4-1). `State<Ref>`-style inner
+	FUNCTION returned by a transform (round13 Q79 (a), `Quad0063`). State/Source pass (4-1). `State<Ref>`-style inner
 	contents are documented UB, not inspected. The mirror guard (a Modifier as
 	a State/Source VALUE) lives in Source.luau/State.luau since M2 (7절).
 
@@ -111,7 +111,7 @@ local FieldsKey = table.freeze({})
 -- brand lookups run only for tables; numbers/strings/booleans/userdata (most field values) skip them.
 -- Both callers (the setter and the initial-field table) go through here.
 -- A Spread joins the list (3.4.0): a field lands at a string key, and a Spread at a string key is always an
--- error (Quad0274 at creation, Quad0277 in drive) — but drive's check runs before the Modifier fields are
+-- error (Quad0068, at creation and in drive) — but drive's check runs before the Modifier fields are
 -- merged in, so a Spread reaching a field would slip past it into the Property handler. Ref: 3.4.0 review
 local function isHandlerLayerValue(v: any): boolean
 	return type(v) == "table"
@@ -328,7 +328,7 @@ local function setterClosure(key: string): (any, any) -> any
 		if isHandlerLayerValue(value) then
 			-- level 2 = the user's `mod:Field(...)` line (the closure is not
 			-- table-reached, so no tag — `H-250`)
-			error(`Quad0057 Modifier: field "{key}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)`, 2)
+			error(`Quad0057 Modifier: field "{key}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)`, 2) -- error-code: shared
 		end
 		if type(value) == "function" then
 			-- round13 Q79 (a) (user decision 2026-10-01): a transform that RETURNS a function stored a raw
@@ -336,7 +336,7 @@ local function setterClosure(key: string): (any, any) -> any
 			-- refuses the same value (`Quad0063`), and `modifier-plan.md` 3절 refuses functions so the
 			-- two construction paths agree. Only the plain-field branch can get here (a State field's
 			-- transform makes a State; a literal function is always a transform).
-			error(`Quad0264 Modifier: the transform for field "{key}" returned a function - a field cannot hold a function (an event handler does not belong in a Modifier; put it as an inline key on the element, or wrap it in a State)`, 2)
+			error(`Quad0063 Modifier: the transform for field "{key}" returned a function - a field cannot hold a function (an event handler does not belong in a Modifier; put it as an inline key on the element, or wrap it in a State)`, 2) -- error-code: shared
 		end
 		local newFields = table.clone(oldFields)
 		newFields[key] = value
@@ -431,10 +431,10 @@ local function construct(tag: any, ...: any): any
 					-- [2026-09-16 hunt C] the old hint "use mod:{k}(fn)" pointed an EVENT handler at the
 					-- transform-function arm (the setter would call it once with old=nil and store nil).
 					-- Modifiers carry no events (modifier-plan: the backend's `Modifier<C>` type omits them).
-					Err.errorBeforeNearest(`Quad0063 Modifier: field "{k}" in an initial-field table cannot be a function - a transform goes through mod:{k}(fn); an event handler does not belong in a Modifier (put it as an inline key on the element, or wrap it in a State)`, SURFACE)
+					Err.errorBeforeNearest(`Quad0063 Modifier: field "{k}" in an initial-field table cannot be a function - a transform goes through mod:{k}(fn); an event handler does not belong in a Modifier (put it as an inline key on the element, or wrap it in a State)`, SURFACE) -- error-code: shared
 				end
 				if isHandlerLayerValue(v) then
-					Err.errorBeforeNearest(`Quad0064 Modifier: field "{k}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)`, SURFACE)
+					Err.errorBeforeNearest(`Quad0057 Modifier: field "{k}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)`, SURFACE) -- error-code: shared
 				end
 				merged[k] = v
 			end
@@ -554,11 +554,11 @@ local function flatten(input: { [any]: any }): { [any]: any }
 		-- round14 Q167 (a) (user decision 2026-10-06): normal path, `type` first — a Modifier is a table,
 		-- so most prop values (numbers, strings, userdata) skip the brand lookup
 		if type(v) == "table" and isModifier(v) then
-			Err.errorBefore(`Quad0068 Modifier: a Modifier cannot be a value of key "{tostring(k)}" - place it in the array part`, SURFACE)
+			Err.errorBefore(`Quad0068 Modifier: a Modifier cannot be a value of key "{tostring(k)}" - place it in the array part`, SURFACE) -- error-code: shared
 		end
 		-- [2026-10-20 3.4.0] the Spread twin of Quad0068 (the array-part Spreads were expanded just before — Dispatch drive)
 		if type(v) == "table" and isSpread(v) then
-			Err.errorBefore(`Quad0277 Dispatch.drive: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part`, SURFACE)
+			Err.errorBefore(`Quad0068 Dispatch.drive: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part`, SURFACE) -- error-code: shared
 		end
 	end
 	for i = n, 1, -1 do -- ⚠️ reverse: the LAST modifier must write first

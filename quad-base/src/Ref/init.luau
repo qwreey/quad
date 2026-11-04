@@ -282,7 +282,7 @@ local function registerDispatchHandlers(module: any)
 					-- blaming the key type (review finding, M8 ②)
 					Err.errorBefore(`Quad0136 {kind}: must be a literal array item - it reached array index {k} through a State/Store value, which the pre-pass cannot see`, SURFACE)
 				end
-				Err.errorBefore(`Quad0137 {kind}: must be an array item, not the value of a {typeof(k)} key`, SURFACE)
+				Err.errorBefore(`Quad0068 {kind}: must be an array item, not the value of a {typeof(k)} key`, SURFACE) -- error-code: shared
 				return Void -- unreachable; keeps the contract type
 			end,
 		})

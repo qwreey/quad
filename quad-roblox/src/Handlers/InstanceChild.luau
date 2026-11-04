@@ -84,7 +84,7 @@ local function install(quad: any)
 			-- the handler name is not a user surface and the entry (`D.<Class>{…}`, `drive`, `Claim`, a seat
 			-- State) is unknown here; the blame line says where the user entered (round8 O-1).
 			if not quad.Backend.isClaimed(v) then
-				Err.errorBefore("Quad0219 Dispatch: this Instance is not claimed by quad - build it with q.Elem or take it over with Claim first (an Instance made by another quad module instance also counts as not claimed here, and so does a destroyed one - a destroyed Instance cannot be reused)", SURFACE)
+				Err.errorBefore("Quad0219 Dispatch: this Instance is not claimed by quad - build it with q.Elem or take it over with Claim first (an Instance made by another quad module instance also counts as not claimed here, and so does a destroyed one - a destroyed Instance cannot be reused)", SURFACE) -- error-code: shared
 			end
 			if quad.debug then
 				checkNotOwnAncestor(Err, inst, v) -- `H-545` cycle guard (debug-only, see above)

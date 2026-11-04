@@ -6,7 +6,9 @@
      raise 자리 = `errorBefore`/`errorBeforeNearest`/`errorAt`/`errorAtNearest` 호출, 직접 `error(` 호출, 그리고 지역 별칭 `raise(`/`fail(` 호출.
      첫 인자가 (a) `"QuadNNNN …"`/`` `QuadNNNN …` `` 리터럴이거나 (b) `"QuadNNNN " .. …` 연결이거나
      (c) 그 줄에 `-- error-code: <이유>` 주석이 있으면(메시지를 헬퍼가 만들거나 되던지기(rethrow)) 통과.
-  2. ID는 소스 전체에서 유일하다(같은 ID 두 자리 = 실패). 한 번 붙은 ID는 재사용하지 않는다 — 폐기는 문서 헤딩에 `(폐기)`.
+  2. 번호는 실수 하나에 하나다(2026-11-04 사용자 결정 — 같은 규칙을 어기면 어느 경로에서 나든 같은 번호). 그래서 한 번호가 여러
+     raise 자리에 있을 수 있지만, 그런 자리는 줄마다 `-- error-code: shared` 표시가 있어야 한다 — 표시 없는 중복은 복사·붙여넣기
+     사고로 보고 실패한다. 한 번 붙은 ID는 다른 뜻으로 재사용하지 않는다 — 폐기는 문서 헤딩에 `(폐기)`.
   3. 소스의 모든 ID는 `docs/reference/errors/*.md`에 `### QuadNNNN` 헤딩이 있어야 한다(없으면 실패).
      문서에만 있는 헤딩은 `(폐기)` 표시가 없으면 경고.
 사용법:
@@ -25,6 +27,7 @@ ID_RE = re.compile(r'Quad(\d{4})')
 # `Tween.validate`의 `local fail = raise or Err.errorBeforeNearest` 뒤 `fail(...)` — 도 raise 자리다. 이름 둘을 추가로 잡는다.
 CALL_RE = re.compile(r'(?<![\w.])(?:[\w.]+\.)?(errorBefore|errorBeforeNearest|errorAt|errorAtNearest|error|fail|raise)\s*\(')
 ALLOW_RE = re.compile(r'--\s*error-code:\s*\S')
+SHARED_RE = re.compile(r'--\s*error-code:\s*shared')
 
 
 def src_files():
@@ -106,9 +109,13 @@ def first_arg(text, start):
     return text[start:]
 
 
+shared = set()  # `파일:줄` of raise sites marked `-- error-code: shared`
+
+
 def scan():
     """raise 자리 목록과 ID 집합."""
     sites, ids = [], {}
+    shared.clear()
     for path in src_files():
         raw = open(path, encoding='utf-8').read()
         text = blank_comments(raw)
@@ -116,6 +123,8 @@ def scan():
         for m in ID_RE.finditer(text):  # 주석은 지웠으니 문자열·코드 안의 ID만
             ln = text.count('\n', 0, m.start()) + 1
             ids.setdefault(m.group(0), []).append(f'{os.path.relpath(path, ROOT)}:{ln}')
+            if SHARED_RE.search(lines[ln - 1]):
+                shared.add(f'{os.path.relpath(path, ROOT)}:{ln}')
         code = blank_strings(text)  # [2026-09-27 T2] 문자열 안의 `error(` 텍스트를 호출로 오인하지 않게
         for m in CALL_RE.finditer(code):
             name = m.group(1)
@@ -170,8 +179,9 @@ def main():
     partial = '--partial' in args
     errors, warns = [], []
     for k, where in ids.items():
-        if len(where) > 1:
-            errors.append(f'{k} appears at {len(where)} places: ' + ', '.join(where))
+        unmarked = [w for w in where if w not in shared]
+        if len(where) > 1 and unmarked:
+            errors.append(f'{k} appears at {len(where)} places, but these lack `-- error-code: shared`: ' + ', '.join(unmarked))
     untagged = [s for s in sites if not (s['tagged'] or s['allowed'])]
     for s in untagged:
         (warns if partial else errors).append(f"{s['file']}:{s['line']}  {s['call']}(…) has no QuadNNNN prefix (or `-- error-code:` note): {s['arg']}")

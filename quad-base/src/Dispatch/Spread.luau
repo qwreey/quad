@@ -89,7 +89,7 @@ local function Spread(t: any): any
 			continue
 		end
 		if type(v) == "table" and isSpread(v) then
-			Err.errorBeforeNearest(`Quad0274 Spread: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part`, SURFACE)
+			Err.errorBeforeNearest(`Quad0068 Spread: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part`, SURFACE) -- error-code: shared
 		end
 		state.keys[k] = v
 		state.direct[k] = true

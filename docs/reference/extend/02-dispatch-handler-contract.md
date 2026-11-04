@@ -368,7 +368,7 @@ claimOwnerAt: (element: any, inst: any, k: any) -> boolean
 내장 핸들러가 쓰는 자리 종류는 셋입니다 — Slot의 원소(Slot 자신이 owner), 정적 자식(`(inst, 숫자 키)`), 숏핸드 관리 자식(`(inst, 자식 이름)`). 전부 한 레지스트리라 서로 섞이지 않습니다.
 
 ```
-Quad0160 Bookkeeping.claimOwnerAt: this element is already mounted elsewhere - one value takes one seat, so the same element cannot sit in two parent tables, twice in one table, or in two Slots (if its owner was destroyed outside quad - `inst:Destroy()` - the value went with it and cannot be reused after its parent is destroyed; extract it before destroying, as with an Instance)
+Quad0156 Bookkeeping.claimOwnerAt: this element is already mounted elsewhere - one value takes one seat, so the same element cannot sit in two parent tables, twice in one table, or in two Slots (if its owner was destroyed outside quad - `inst:Destroy()` - the value went with it and cannot be reused after its parent is destroyed; extract it before destroying, as with an Instance)
 ```
 
 ## `q.Bookkeeping.releaseOwner(element, ownerKey)`

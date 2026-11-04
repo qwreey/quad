@@ -209,7 +209,7 @@ local function createImpl(module: any)
 	-- at `bindLifetime` and blame `Effect.luau`.
 	function Impl._assertBindable(self: any)
 		if isRunning(self) then
-			Err.errorBefore("Quad0087 Effect: cannot bind an Effect from inside its own fn or cleanup", SURFACE) -- `H-147` (A)
+			Err.errorBefore("Quad0087 Effect: cannot bind an Effect from inside its own fn or cleanup", SURFACE) -- `H-147` (A) -- error-code: shared
 		end
 	end
 
@@ -310,10 +310,10 @@ local function createImpl(module: any)
 	-- ── four entry points — Effect's OWN bodies (`H-144` (b)) ────
 	function Impl.WeakSubscribe(self: any): any
 		if isRunning(self) then
-			Err.errorBeforeNearest("Quad0088 Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one", SURFACE) -- `H-147`
+			Err.errorBeforeNearest("Quad0088 Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one", SURFACE) -- `H-147` -- error-code: shared
 		end
 		if not module.Backend.canBound(self) then
-			Err.errorBeforeNearest(if self.Subscribed then "Quad0089 Effect: already subscribed" else "Quad0230 Effect: already bound to an Instance", SURFACE) -- error-code: inline if
+			Err.errorBeforeNearest(if self.Subscribed then "Quad0089 Effect: already subscribed" else "Quad0230 Effect: already bound to an Instance", SURFACE) -- error-code: inline if -- error-code: shared
 		end
 		self.Subscribed = true
 		self._dying = false -- `H-182`: every path that re-arms executability lowers it
@@ -328,10 +328,10 @@ local function createImpl(module: any)
 
 	function Impl.Subscribe(self: any): any
 		if isRunning(self) then
-			Err.errorBeforeNearest("Quad0090 Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one", SURFACE) -- `H-147`
+			Err.errorBeforeNearest("Quad0088 Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one", SURFACE) -- `H-147` -- error-code: shared
 		end
 		if not module.Backend.canBound(self) then
-			Err.errorBeforeNearest(if self.Subscribed then "Quad0091 Effect: already subscribed" else "Quad0231 Effect: already bound to an Instance", SURFACE) -- error-code: inline if
+			Err.errorBeforeNearest(if self.Subscribed then "Quad0089 Effect: already subscribed" else "Quad0230 Effect: already bound to an Instance", SURFACE) -- error-code: inline if -- error-code: shared
 		end
 		self.Subscribed = true
 		self._dying = false -- `H-182`
@@ -352,7 +352,7 @@ local function createImpl(module: any)
 	-- by rawRerun's tail (Q68 (b) — the handle is no longer executable).
 	function Impl.WeakUnsubscribe(self: any): any -- lenient (`H-133`) — does not touch the cleanup
 		if Subscribed[self] ~= nil then
-			Err.errorBeforeNearest("Quad0092 Effect: subscribed strongly; use :Unsubscribe()", SURFACE)
+			Err.errorBeforeNearest("Quad0092 Effect: subscribed strongly; use :Unsubscribe()", SURFACE) -- error-code: shared
 		end
 		WeakSubscribed[self] = nil
 		self.Subscribed = false
@@ -361,7 +361,7 @@ local function createImpl(module: any)
 
 	function Impl.Unsubscribe(self: any): any -- no `isRunning` gate — see WeakUnsubscribe (Q63 (b))
 		if Subscribed[self] == nil then -- gate FIRST: never strongly subscribed → error, cleanup untouched
-			Err.errorBeforeNearest("Quad0093 Effect: only a strongly subscribed Effect can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat", SURFACE)
+			Err.errorBeforeNearest("Quad0093 Effect: only a strongly subscribed Effect can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat", SURFACE) -- error-code: shared
 		end
 		Subscribed[self] = nil
 		WeakSubscribed[self] = nil
@@ -490,7 +490,7 @@ local function registerDispatchHandlers(module: any)
 		end,
 		priority = dispatch.HANDLER_PRIORITY_FALLBACK,
 		process = function(_inst: any, k: any, _v: any, _index: number): (any?, boolean) -> ()
-			Err.errorBefore(`Quad0097 Effect: must be an array item, not the value of a {typeof(k)} key`, SURFACE)
+			Err.errorBefore(`Quad0068 Effect: must be an array item, not the value of a {typeof(k)} key`, SURFACE) -- error-code: shared
 			return Void -- unreachable; keeps the contract type
 		end,
 	})

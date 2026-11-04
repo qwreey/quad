@@ -44,7 +44,7 @@ export type Source<T> = State<T> & {
 **동작**
 
 - 값으로 **Modifier는 담을 수 없습니다**. 생성자에서 걸리면
-  `Quad0182 Source: cannot hold a Modifier as a Source value`
+  `Quad0181 Source: cannot hold a Modifier as a Source value`
 - 판정 술어는 셋 다 참입니다 — `q.isSource(s)`, `q.isEpoch(s)`, `q.isState(s)`. 세 번째는 술어 합성의 결과이고, 값 자체가 `State` 브랜드에 등록되지는 않습니다.
 - `print(source)`는 `Source(<현재 값>)` 모양으로 찍힙니다. 읽기만 하며 계산을 유발하지 않습니다.
 

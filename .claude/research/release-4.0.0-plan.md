@@ -54,9 +54,9 @@ sandbox 가 마비되거나(이 sandbox만) 하는 경우가 있었어. 거기�
 2. **[2026-10-22 끝 — `research/tween-callback-structure.md` §11, 실측 `audit/tween-premises-2026-10-22/`]** 코드 변경 없음(주석 하나); 열린 것은 `Completed` 정의 한 문장(사용자 문항 — 메인 안은 그 절). **Tween 콜백 파보기** — `research/tween-callback-structure.md` 머리의 다시 팔 출발점(None 전환 바깥 프레임, `Completed` 정의 한 문장,
    엔진 `Play` 예외 구멍, 실기기 전제, "각 단계가 던지면 무엇이 남나" 표). 실기기 전제는 Studio로 실측할 수 있다. 결론이 모양을 바꾸면
    3.x 안이라 BREAKING으로 넣어도 되고, 안 나면 unstable로 둔다.
-3. **에러 번호 대응 맞추기** — 같은 실수를 경로마다 다른 번호로 알리는 자리 전수(첫 사례: round15 원장 `AddPlugin`의 Quad0211과
+3. **[2026-11-04 끝 — 사용자 결정: 실수 단위]** 44개를 합쳐 236개, 판정 기준은 `base/error-id-plan.md`, 표는 `CHANGELOG.md`. **에러 번호 대응 맞추기** — 같은 실수를 경로마다 다른 번호로 알리는 자리 전수(첫 사례: round15 원장 `AddPlugin`의 Quad0211과
    `mergeExtension`의 Quad0209). 4.0 뒤에는 옮기면 BREAKING이라 지금 정리한다.
-4. **4.0 문서 정리** — unstable 표시의 꼴·목록 자리(사용자 문항: 이름·위치), 에러 번호 계약 문장, 설치 문서(`~3.5.0` → `^4.0.0`,
+4. **[2026-11-04 앞부분 끝 — unstable 표시(`docs/reference/00-index.md`의 "안정성" 절)·에러 번호 계약·`Completed` 정의·CHANGELOG 머리. 남은 설치 문서·오버뷰는 번호가 4.0.0으로 바뀌는 bump 커밋에서 같이]** **4.0 문서 정리** — unstable 표시의 꼴·목록 자리(사용자 문항: 이름·위치), 에러 번호 계약 문장, 설치 문서(`~3.5.0` → `^4.0.0`,
    "3.x는 마이너도 깨질 수 있다" 문단), 오버뷰 성숙도 절, 범용 둘의 독립(`bump 4.0.0` 이후 `bump-package`), CHANGELOG 머리에
    "breaking은 메이저 — 바꿀 땐 새 표면 + Deprecated, 다음 메이저에서 제거" 한 문단.
 5. **bump** — `check-version.py bump 4.0.0`, 두 킷 `bump-kit … 4.0.0` + 패턴, 킷 README의 설치 버전(`~3.5.0`·`~3.0.0` — bump의 남은 문자열 목록은 루트 README·docs만 훑으므로 손으로), `pesde install`, 게이트, dry-run(킷 포함), 태그.

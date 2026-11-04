@@ -103,7 +103,7 @@ local function Init(module: any)
 	-- lookup runs only for tables (this is on every Set; numbers/strings/userdata skip it)
 	local function checkSettable(value: any)
 		if type(value) == "table" and isModifier(value) then
-			Err.errorBeforeNearest("Quad0181 Source: cannot Set a Modifier as a Source value", SURFACE)
+			Err.errorBeforeNearest("Quad0181 Source: cannot Set a Modifier as a Source value", SURFACE) -- error-code: shared
 		end
 	end
 
@@ -162,7 +162,7 @@ local function Init(module: any)
 
 	local function Source(default: any): any
 		if type(default) == "table" and isModifier(default) then -- `type` first, as `checkSettable`
-			Err.errorBeforeNearest("Quad0182 Source: cannot hold a Modifier as a Source value", SURFACE)
+			Err.errorBeforeNearest("Quad0181 Source: cannot hold a Modifier as a Source value", SURFACE) -- error-code: shared
 		end
 		local self = setmetatable({
 			_value = default,

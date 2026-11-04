@@ -103,8 +103,8 @@ local function flattenInto(target: { [string]: true }, v: any)
 		if getmetatable(v) ~= nil or Brand.isPlainBranded(v) then
 			Err.errorBeforeNearest( -- error-code: inline if
 				if Brand.isPlainBranded(v)
-					then "Quad0200 Tag: names must be strings, Tags, or a plain {...} list of those (got an AttrKey/Mapper descriptor)"
-					else "Quad0237 Tag: names must be strings, Tags, or a plain {...} list of those (got a table with a metatable)",
+					then "Quad0200 Tag: names must be strings, Tags, or a plain {...} list of those (got an AttrKey/Mapper descriptor)" -- error-code: shared
+					else "Quad0200 Tag: names must be strings, Tags, or a plain {...} list of those (got a table with a metatable)", -- error-code: shared
 				SURFACE
 			)
 		end
@@ -127,7 +127,7 @@ local function flattenInto(target: { [string]: true }, v: any)
 			Err.errorBeforeNearest("Quad0203 Tag: names must be strings, Tags, or a plain {...} list of those - a name list cannot have nil holes", SURFACE)
 		end
 	else
-		Err.errorBeforeNearest(`Quad0204 Tag: names must be strings, Tags, or a plain \{...} list of those (got {typeof(v)})`, SURFACE)
+		Err.errorBeforeNearest(`Quad0200 Tag: names must be strings, Tags, or a plain \{...} list of those (got {typeof(v)})`, SURFACE) -- error-code: shared
 	end
 end
 

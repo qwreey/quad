@@ -113,7 +113,7 @@ description: "UseProvider/플러그인/Brand/ModuleIdentity/미설치 op 스텁/
 `{what}: this value was made by another quad module instance (one made with q.NewModule()) - values cannot cross instances` — `quad-base/src/ModuleIdentity.luau`
 
 - **언제**: 한 quad 모듈 인스턴스가 만든 Observer·Effect·Slot·State를 다른 인스턴스의 트리 자리(숫자 키, 프로퍼티 값, `:List`의 데이터, `Slot`의 원소 자리 등)에 놓았을 때. `{what}`은 그 값이 놓인 자리를 가리키는 이름(`"Observer"`/`"Slot"` 등)입니다.
-- **고치려면**: 값을 만든 인스턴스와 놓는 인스턴스를 같게 맞추세요. quad_base 사본이 둘 섞인 경우는 이 에러로 오지 않습니다 — 사본이 다르면 브랜드가 갈려 `isState`류가 거짓이라 `Quad0076`(빗나간 프로바이더 안내)·`Quad0240`·`Quad0151`류가 납니다.
+- **고치려면**: 값을 만든 인스턴스와 놓는 인스턴스를 같게 맞추세요. quad_base 사본이 둘 섞인 경우는 이 에러로 오지 않습니다 — 사본이 다르면 브랜드가 갈려 `isState`류가 거짓이라 `Quad0076`(빗나간 프로바이더 안내)·`Quad0240`·`Quad0142`류가 납니다.
 - **참고**: [`q.NewModule()`](/reference/core/01-quad-module/#qnewmodule)
 
 ### Quad0108
@@ -144,17 +144,17 @@ description: "UseProvider/플러그인/Brand/ModuleIdentity/미설치 op 스텁/
 
 `bindLifetime: value is already bound to this Instance (the same handle at two positions?)` — `quad-base/src/LifetimeHandle.luau`
 
-- **언제**: 이미 어떤 요소의 자리에 묶여 있는 값을 **같은** 요소의 다른 자리에 또 묶으려 할 때 — 같은 핸들을 한 인스턴스 안 두 자리(`q.Elem "Frame" { eff, eff }` 등)에 놓은 경우입니다.
-- **고치려면**: 새 핸들을 만들어 두 번째 자리에 놓으세요 — 하나의 핸들은 한 자리에만 묶일 수 있습니다.
-- **참고**: [`q.Backend.bindLifetime(inst, value)`](/reference/core/10-lifetime-sentinels/#qbackendbindlifetimeinst-value)
-
-### Quad0233
-
 `bindLifetime: value is already bound to another Instance` — `quad-base/src/LifetimeHandle.luau`
-
+- **언제**: 이미 어떤 요소의 자리에 묶여 있는 값을 **같은** 요소의 다른 자리에 또 묶으려 할 때 — 같은 핸들을 한 인스턴스 안 두 자리(`q.Elem "Frame" { eff, eff }` 등)에 놓은 경우입니다.
 - **언제**: 이미 다른 요소의 자리에 묶여 있는 값을 또 다른 요소의 자리에 묶으려 할 때.
-- **고치려면**: 새 핸들을 만들어 놓으세요 — 하나의 핸들은 한 요소에만 묶일 수 있습니다.
+- **고치려면**: 새 핸들을 만들어 두 번째 자리에 놓으세요 — 하나의 핸들은 한 요소의 한 자리에만 묶일 수 있습니다.
 - **참고**: [`q.Backend.bindLifetime(inst, value)`](/reference/core/10-lifetime-sentinels/#qbackendbindlifetimeinst-value)
+
+### Quad0233 (폐기)
+
+`bindLifetime: value is already bound to another Instance` — 폐기
+
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0232`](#quad0232)로 보고됩니다.
 
 ### Quad0208
 
@@ -168,9 +168,10 @@ description: "UseProvider/플러그인/Brand/ModuleIdentity/미설치 op 스텁/
 
 `{who}: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)` — `quad-base/src/init.luau`
 
-- **언제**: `{who}`은 부른 자리 이름입니다 — `q:UseProvider(providerFn)`이 부른 `providerFn(self)`가 테이블을 반환하지 않았을 때(`q:AddPlugin`은 자기 자리에서 먼저 검사하므로 이 문은 사실상 `UseProvider` 경로에서만 닿습니다).
+`AddPlugin: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)` — `quad-base/src/init.luau`
+- **언제**: `q:UseProvider(providerFn)`의 `providerFn(self)`나 `q:AddPlugin(pluginFn)`의 `pluginFn(self)`가 테이블을 반환하지 않았을 때 — 모듈을 고쳐 쓰기만 하고 아무것도 반환하지 않는 플러그인이 흔한 실수입니다. `{who}`는 부른 자리 이름입니다.
 - **고치려면**: 확장 테이블을 반환하세요 — 아무것도 추가하지 않는다면 빈 테이블 `{}`을 반환하세요.
-- **참고**: [`q:UseProvider(providerFn)`](/reference/core/01-quad-module/#quseproviderproviderfn)
+- **참고**: [`q:UseProvider(providerFn)`](/reference/core/01-quad-module/#quseproviderproviderfn), [`q:AddPlugin(pluginFn)`](/reference/core/01-quad-module/#qaddpluginpluginfn)
 
 ### Quad0210
 
@@ -180,13 +181,11 @@ description: "UseProvider/플러그인/Brand/ModuleIdentity/미설치 op 스텁/
 - **고치려면**: `(module) -> extension` 모양의 함수를 넘기세요.
 - **참고**: [`q:AddPlugin(pluginFn)`](/reference/core/01-quad-module/#qaddpluginpluginfn)
 
-### Quad0211
+### Quad0211 (폐기)
 
-`AddPlugin: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)` — `quad-base/src/init.luau`
+`AddPlugin: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)` — 폐기
 
-- **언제**: `pluginFn(self)`가 테이블을 반환하지 않았을 때 — 모듈을 고쳐 쓰기만 하고 아무것도 반환하지 않는 플러그인이 흔한 실수입니다.
-- **고치려면**: 확장 테이블을 반환하세요 — 아무것도 추가하지 않는다면 빈 테이블 `{}`을 반환하세요.
-- **참고**: [`q:AddPlugin(pluginFn)`](/reference/core/01-quad-module/#qaddpluginpluginfn)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0209`](#quad0209)로 보고됩니다.
 
 ### Quad0212
 
@@ -272,6 +271,6 @@ description: "UseProvider/플러그인/Brand/ModuleIdentity/미설치 op 스텁/
 
 `{fnName}: value must be a table, function or userdata (got {typeof(value)}) - a primitive has no identity to bind` — `quad-base/src/LifetimeHandle.luau`
 
-- **언제**: `q.Backend.bindLifetime(inst, value)`나 `q.Backend.unbindLifetime(value)`의 `value`가 숫자·문자열·불리언(또는 buffer·thread)일 때. 원시값은 같은 값이 프로그램 어디에나 있어 한 요소에 묶는다는 뜻이 서지 않습니다 — 전에는 통과해 무관한 두 바인딩이 같은 값으로 부딪치거나(`Quad0233`), 백엔드가 자기 부기에 쓰는 자리를 덮거나, `NaN`이면 VM 에러로 죽었습니다. `{fnName}`은 `bindLifetime` 또는 `unbindLifetime`입니다. 묶을 수 없는 값이므로 푸는 것도 같은 에러입니다.
+- **언제**: `q.Backend.bindLifetime(inst, value)`나 `q.Backend.unbindLifetime(value)`의 `value`가 숫자·문자열·불리언(또는 buffer·thread)일 때. 원시값은 같은 값이 프로그램 어디에나 있어 한 요소에 묶는다는 뜻이 서지 않습니다 — 전에는 통과해 무관한 두 바인딩이 같은 값으로 부딪치거나(`Quad0232`), 백엔드가 자기 부기에 쓰는 자리를 덮거나, `NaN`이면 VM 에러로 죽었습니다. `{fnName}`은 `bindLifetime` 또는 `unbindLifetime`입니다. 묶을 수 없는 값이므로 푸는 것도 같은 에러입니다.
 - **고치려면**: 수명을 묶을 값은 quad 값(`Observer`/`Effect`/`Ref`/`Slot` 등)·인스턴스·클로저·테이블로 넘기세요. 원시값의 수명을 따로 관리할 일은 없습니다 — 그 값을 쥔 테이블이나 클로저를 묶으세요.
 - **참고**: [`q.Backend.bindLifetime(inst, value)`](/reference/core/10-lifetime-sentinels/#qbackendbindlifetimeinst-value)

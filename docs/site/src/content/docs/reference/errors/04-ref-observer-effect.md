@@ -11,70 +11,74 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 
 - **언제**: `q.Effect(fn, ...)`의 `fn`이 함수도 `nil`도 아닌 값(숫자, 연결 객체 등)을 돌려줬을 때 — cleanup 자리는 함수 하나뿐입니다.
 - **고치려면**: 정리할 게 있으면 함수로 감싸 돌려주세요 — 연결 객체는 `return function() conn:Disconnect() end`처럼 감싸세요. 여럿이면 한 클로저로 묶으세요.
-- **에러 뒤**: 이 에러가 난 `Effect`는 `fn`이 던진 것과 같이 죽습니다 — 다시 돌지 않고, 구독·바인딩은 Quad0087/Quad0088/Quad0090으로 거부됩니다(계약 — [`q.Effect`](/reference/core/05-observer-effect/#qeffectfn-deps)). 고친 뒤에는 새 `Effect`를 만드세요.
+- **에러 뒤**: 이 에러가 난 `Effect`는 `fn`이 던진 것과 같이 죽습니다 — 다시 돌지 않고, 구독·바인딩은 Quad0087/Quad0088/Quad0088으로 거부됩니다(계약 — [`q.Effect`](/reference/core/05-observer-effect/#qeffectfn-deps)). 고친 뒤에는 새 `Effect`를 만드세요.
 - **참고**: [`q.Effect(fn, ...deps)`](/reference/core/05-observer-effect/#qeffectfn-deps)
 
 ### Quad0087
 
 `Effect: cannot bind an Effect from inside its own fn or cleanup` — `quad-base/src/Effect.luau`
 
+`Observer: cannot bind an Observer from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — `quad-base/src/Observer.luau`
 - **언제**: **그 핸들 자신**의 `fn`이나 cleanup이 도는 동안 같은 핸들을 다시 바인딩하려 할 때 — 예: fn 안에서 자기 인스턴스를 `q.dispose`한 뒤 `q.Elem "Frame" { self }`, 또는 `:Unsubscribe()`가 부른 cleanup 안에서 `q.Elem "Frame" { self }`. fn/cleanup 안에서 **새로 만든** 핸들을 놓는 것은 에러 없이 통과합니다. `fn`(이나 cleanup)이 한 번 던졌거나 Quad0086·Quad0263으로 멈춘 `Effect`는 죽은 핸들이라([`q.Effect`](/reference/core/05-observer-effect/#qeffectfn-deps)의 계약), 그 뒤에는 fn 밖에서 불러도 이 에러가 납니다.
-- **고치려면**: 자기 자신을 실행 중에 다시 놓지 마세요 — 다시 묶으려면 fn/cleanup이 끝난 뒤에. fn이 던져 죽은 `Effect`라면 그 예외의 원인을 고친 뒤 새 `Effect`를 만드세요(죽은 핸들은 다시 돌지 않습니다).
-- **참고**: [`q.Effect(fn, ...deps)`](/reference/core/05-observer-effect/#qeffectfn-deps)
+- **언제**(`Observer`): **그 핸들 자신**의 콜백이 도는 동안 같은 핸들을 다시 바인딩하려 할 때. 콜백 안에서 **새로 만든** `Observer`를 놓는 것은 통과합니다.
+- **관측(계약 아님)**: 콜백이 한 번 던진 `Observer`는 지금 "실행 중" 표시가 풀리지 않은 채 남아, 그 뒤에는 콜백 밖에서 불러도 이 에러가 납니다(콜백 자체가 다음 변경에 다시 불리는 것은 계약입니다 — [`state:Observer(fn)`](/reference/core/05-observer-effect/#stateobserverfn)). 지금 동작에서 그 핸들을 다른 자리로 옮기려면 새 `Observer`를 만들어야 합니다.
+- **고치려면**: 자기 자신을 실행 중에 다시 놓지 마세요 — 다시 묶으려면 fn/cleanup이 끝난 뒤에. fn이 던져 죽은 `Effect`라면 그 예외의 원인을 고친 뒤 새 `Effect`를 만드세요(죽은 핸들은 다시 돌지 않습니다). 콜백이 던진 `Observer`도 먼저 그 예외의 원인을 고치세요.
+- **참고**: [`q.Effect(fn, ...deps)`](/reference/core/05-observer-effect/#qeffectfn-deps), [`state:Observer(fn)`](/reference/core/05-observer-effect/#stateobserverfn)
 
 ### Quad0088
 
 `Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one` — `quad-base/src/Effect.luau`
 
-- **언제**: `effect:WeakSubscribe()`를 그 `Effect` 자신의 `fn`이나 cleanup 실행 중에 부를 때. `fn`(이나 cleanup)이 한 번 던졌거나 Quad0086·Quad0263으로 멈춘 `Effect`는 죽은 핸들이라([`q.Effect`](/reference/core/05-observer-effect/#qeffectfn-deps)의 계약), 그 뒤에는 fn 밖에서 불러도 이 에러가 납니다.
-- **고치려면**: 구독/재구독은 `fn`·cleanup 밖에서 하세요. 해제(`:Unsubscribe()`/`:WeakUnsubscribe()`)는 그 안에서도 됩니다. fn이 던져 죽은 `Effect`라면 그 예외의 원인을 고친 뒤 새 `Effect`를 만드세요(죽은 핸들은 다시 돌지 않습니다).
-- **참고**: [`effect:WeakSubscribe()`](/reference/core/05-observer-effect/#effectweaksubscribe)
+`Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — `quad-base/src/Observer.luau`
+- **언제**: `effect:Subscribe()`/`effect:WeakSubscribe()`를 그 `Effect` 자신의 `fn`이나 cleanup 실행 중에 부를 때. `fn`(이나 cleanup)이 한 번 던졌거나 Quad0086·Quad0263으로 멈춘 `Effect`는 죽은 핸들이라([`q.Effect`](/reference/core/05-observer-effect/#qeffectfn-deps)의 계약), 그 뒤에는 fn 밖에서 불러도 이 에러가 납니다.
+- **언제**: `observer:Subscribe()`/`observer:WeakSubscribe()`를 그 `Observer` 자신의 콜백 실행 중에 부를 때.
+- **관측(계약 아님)**: 콜백이 한 번 던진 `Observer`는 지금 "실행 중" 표시가 풀리지 않은 채 남아, 그 뒤에는 콜백 밖에서 불러도 이 에러가 납니다(콜백 자체가 다음 변경에 다시 불리는 것은 계약입니다 — [`state:Observer(fn)`](/reference/core/05-observer-effect/#stateobserverfn)). 지금 동작에서 그 핸들을 다른 자리로 옮기려면 새 `Observer`를 만들어야 합니다.
+- **고치려면**: 구독/재구독은 `fn`·cleanup·콜백 밖에서 하세요. 해제(`:Unsubscribe()`/`:WeakUnsubscribe()`)는 그 안에서도 됩니다. fn이 던져 죽은 `Effect`라면 그 예외의 원인을 고친 뒤 새 `Effect`를 만드세요(죽은 핸들은 다시 돌지 않습니다).
+- **참고**: [`effect:Subscribe()`](/reference/core/05-observer-effect/#effectsubscribe), [`effect:WeakSubscribe()`](/reference/core/05-observer-effect/#effectweaksubscribe), [`state:Observer(fn)`](/reference/core/05-observer-effect/#stateobserverfn)
 
 ### Quad0089
 
 `Effect: already subscribed` — `quad-base/src/Effect.luau`
 
-- **언제**: `effect:WeakSubscribe()`를 부를 때 이미 구독돼 있을 때 — 강한 구독(`:Subscribe()`)이든 약한 구독이든 마찬가지라, `:WeakSubscribe()`를 두 번 불러도 이 에러입니다.
-- **고치려면**: 이미 구독 중인 핸들은 그대로 두세요. 강한 구독을 약한 구독으로 바꾸려면 먼저 `:Unsubscribe()`로 푼 뒤 `:WeakSubscribe()`하세요.
+`Observer: already subscribed` — `quad-base/src/Observer.luau`
+- **언제**: `Effect`/`Observer`의 `:Subscribe()`·`:WeakSubscribe()`를 부를 때 이미 구독돼 있을 때 — 같은 호출을 두 번 부른 경우, 강한 구독을 `:WeakSubscribe()`로 낮추려는 경우, 약한 구독을 `:Subscribe()`로 올리려는 경우 모두입니다.
+- **고치려면**: 이미 구독 중인 핸들은 그대로 두세요. 구독 강도를 바꾸려면 먼저 푼 뒤(`:Unsubscribe()`/`:WeakUnsubscribe()`) 다시 구독하세요.
 - **참고**: [`effect:WeakSubscribe()`](/reference/core/05-observer-effect/#effectweaksubscribe)
 
 ### Quad0230
 
 `Effect: already bound to an Instance` — `quad-base/src/Effect.luau`
 
-- **언제**: `effect:WeakSubscribe()`를 부를 때 이미 어떤 인스턴스의 props 자리에 묶여 있어서(전역 구독과 자리 바인딩은 겹칠 수 없음) 전역 구독으로 바꿀 수 없을 때.
-- **고치려면**: 자리에 묶인 핸들은 그대로 두거나, 전역 구독이 필요하면 새 `Effect`를 만들어 처음부터 `:Subscribe()`/`:WeakSubscribe()`로 쓰세요.
+`Observer: already bound to an Instance` — `quad-base/src/Observer.luau`
+- **언제**: `Effect`/`Observer`의 `:Subscribe()`·`:WeakSubscribe()`를 부를 때 이미 어떤 인스턴스의 props 자리에 묶여 있어서(전역 구독과 자리 바인딩은 겹칠 수 없음) 전역 구독으로 바꿀 수 없을 때.
+- **고치려면**: 자리에 묶인 핸들은 그대로 두거나, 전역 구독이 필요하면 새 핸들을 만들어 처음부터 `:Subscribe()`/`:WeakSubscribe()`로 쓰세요.
 - **참고**: [`effect:WeakSubscribe()`](/reference/core/05-observer-effect/#effectweaksubscribe)
 
-### Quad0090
+### Quad0090 (폐기)
 
-`Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one` — `quad-base/src/Effect.luau`
+`Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one` — 폐기
 
-- **언제**: `effect:Subscribe()`를 그 `Effect` 자신의 `fn`이나 cleanup 실행 중에 부를 때. `fn`(이나 cleanup)이 한 번 던졌거나 Quad0086·Quad0263으로 멈춘 `Effect`는 죽은 핸들이라([`q.Effect`](/reference/core/05-observer-effect/#qeffectfn-deps)의 계약), 그 뒤에는 fn 밖에서 불러도 이 에러가 납니다.
-- **고치려면**: 구독/재구독은 `fn`·cleanup 밖에서 하세요. 해제는 그 안에서도 됩니다. fn이 던져 죽은 `Effect`라면 그 예외의 원인을 고친 뒤 새 `Effect`를 만드세요(죽은 핸들은 다시 돌지 않습니다).
-- **참고**: [`effect:Subscribe()`](/reference/core/05-observer-effect/#effectsubscribe)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0088`](#quad0088)로 보고됩니다.
 
-### Quad0091
+### Quad0091 (폐기)
 
-`Effect: already subscribed` — `quad-base/src/Effect.luau`
+`Effect: already subscribed` — 폐기
 
-- **언제**: `effect:Subscribe()`를 부를 때 이미 구독돼 있을 때 — 중복 `:Subscribe()`뿐 아니라, 약하게(`:WeakSubscribe()`) 구독된 핸들을 강한 구독으로 올리려 할 때도 이 에러입니다.
-- **고치려면**: 이미 강하게 구독 중이면 다시 부르지 마세요. 약한 구독을 강한 구독으로 바꾸려면 먼저 `:WeakUnsubscribe()`로 푼 뒤 `:Subscribe()`하세요.
-- **참고**: [`effect:Subscribe()`](/reference/core/05-observer-effect/#effectsubscribe)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0089`](#quad0089)로 보고됩니다.
 
-### Quad0231
+### Quad0231 (폐기)
 
-`Effect: already bound to an Instance` — `quad-base/src/Effect.luau`
+`Effect: already bound to an Instance` — 폐기
 
-- **언제**: `effect:Subscribe()`를 부를 때 이미 어떤 인스턴스의 props 자리에 묶여 있을 때.
-- **고치려면**: 자리에 묶인 핸들은 그대로 두거나, 전역 구독이 필요하면 새 `Effect`를 만드세요.
-- **참고**: [`effect:Subscribe()`](/reference/core/05-observer-effect/#effectsubscribe)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0230`](#quad0230)로 보고됩니다.
 
 ### Quad0092
 
 `Effect: subscribed strongly; use :Unsubscribe()` — `quad-base/src/Effect.luau`
 
+`Observer: subscribed strongly; use :Unsubscribe()` — `quad-base/src/Observer.luau`
 - **언제**: `effect:WeakUnsubscribe()`를 부를 때 그 핸들이 강한 구독(`:Subscribe()`)으로 살아 있을 때.
+- **언제**: `observer:WeakUnsubscribe()`를 부를 때 그 핸들이 강한 구독(`:Subscribe()`)으로 살아 있을 때 — 반쯤 풀린 핸들이 되는 것을 막습니다.
 - **고치려면**: 강한 구독을 풀려면 `:Unsubscribe()`를 쓰세요.
 - **참고**: [`effect:WeakUnsubscribe()`](/reference/core/05-observer-effect/#effectweakunsubscribe)
 
@@ -82,8 +86,10 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 
 `Effect: only a strongly subscribed Effect can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat` — `quad-base/src/Effect.luau`
 
+`Observer: only a strongly subscribed Observer can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat` — `quad-base/src/Observer.luau`
 - **언제**: `effect:Unsubscribe()`를 부를 때 그 핸들이 강하게 구독된 적이 없을 때(약한 구독뿐이거나, 자리에만 묶여 있거나, 이미 `:Unsubscribe()`로 한 번 풀린 뒤 다시 부른 경우).
-- **고치려면**: 약한 구독을 풀려면 `:WeakUnsubscribe()`를 쓰세요. 강한 구독을 이미 한 번 풀었다면 다시 부르지 마세요. **자리에만 묶인** 핸들(숫자 키 자리에 놓인 Effect)에는 `:WeakUnsubscribe()`가 에러 없이 통과하지만 아무것도 풀지 않습니다 — 멈추려면 그 자리를 쥔 `State`를 `Set(nil)`하거나 `q.Backend.unbindLifetime(handle)`로 수명을 푸세요.
+- **언제**: `observer:Unsubscribe()`를 부를 때 그 핸들이 강하게 구독된 적이 없을 때(약한 구독뿐이거나, 자리에만 묶여 있거나, 이미 한 번 풀린 뒤 다시 부른 경우).
+- **고치려면**: 약한 구독을 풀려면 `:WeakUnsubscribe()`를 쓰세요. 강한 구독을 이미 한 번 풀었다면 다시 부르지 마세요. **자리에만 묶인** 핸들(숫자 키 자리에 놓인 `Effect`/`Observer`)에는 `:WeakUnsubscribe()`가 에러 없이 통과하지만 아무것도 풀지 않습니다 — 멈추려면 그 자리를 쥔 `State`를 `Set(nil)`하거나 `q.Backend.unbindLifetime(handle)`로 수명을 푸세요.
 - **참고**: [`effect:Unsubscribe()`](/reference/core/05-observer-effect/#effectunsubscribe)
 
 ### Quad0094
@@ -110,13 +116,11 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 - **고치려면**: 의존성은 `State`/`Source`/`Ref`만 쓸 수 있습니다.
 - **참고**: [`q.Effect(fn, ...deps)`](/reference/core/05-observer-effect/#qeffectfn-deps)
 
-### Quad0097
+### Quad0097 (폐기)
 
-`Effect: must be an array item, not the value of a {typeof(k)} key` — `quad-base/src/Effect.luau`
+`Effect: must be an array item, not the value of a {typeof(k)} key` — 폐기
 
-- **언제**: `Effect`를 props의 문자 키 값 자리에 두거나, `State`/`Store`에 담아 그 자리에 닿게 했을 때. 단 그 키가 클래스의 반영 프로퍼티 이름이면 프로퍼티 핸들러가 먼저 받아 이 가드에 닿지 않습니다 — [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜면 그 자리에서 경고 한 줄이 나옵니다.
-- **고치려면**: `Effect`는 props의 숫자 키(배열부) 리터럴 자리에만 놓으세요.
-- **참고**: [숫자 키 자리에 넣기](/reference/core/05-observer-effect/#숫자-키-자리에-넣기)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0068`](/reference/errors/02-dispatch-bookkeeping/#quad0068)로 보고됩니다.
 
 ### Quad0098
 
@@ -134,72 +138,53 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 - **고치려면**: 콜백 함수를 넘기세요.
 - **참고**: [공통 계약](/reference/sugar/04-lifecycle-hooks/#공통-계약)
 
-### Quad0109
+### Quad0109 (폐기)
 
-`Observer: cannot bind an Observer from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — `quad-base/src/Observer.luau`
+`Observer: cannot bind an Observer from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — 폐기
 
-- **언제**: **그 핸들 자신**의 콜백이 도는 동안 같은 핸들을 다시 바인딩하려 할 때. 콜백 안에서 **새로 만든** `Observer`를 놓는 것은 통과합니다.
-- **고치려면**: 자기 자신을 실행 중에 다시 놓지 마세요. 콜백이 던진 것이 원인이면 그 예외의 원인을 고치세요.
-- **관측(계약 아님)**: 콜백이 한 번 던진 `Observer`는 지금 "실행 중" 표시가 풀리지 않은 채 남아, 그 뒤에는 콜백 밖에서 불러도 이 에러가 납니다(콜백 자체가 다음 변경에 다시 불리는 것은 계약입니다 — [`state:Observer(fn)`](/reference/core/05-observer-effect/#stateobserverfn)). 지금 동작에서 그 핸들을 다른 자리로 옮기려면 새 `Observer`를 만들어야 합니다.
-- **참고**: [`state:Observer(fn)`](/reference/core/05-observer-effect/#stateobserverfn)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0087`](#quad0087)로 보고됩니다.
 
-### Quad0110
+### Quad0110 (폐기)
 
-`Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — `quad-base/src/Observer.luau`
+`Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — 폐기
 
-- **언제**: `observer:WeakSubscribe()`를 그 `Observer` 자신의 콜백 실행 중에 부를 때.
-- **고치려면**: 구독/재구독은 콜백 밖에서 하세요. 해제(`:Unsubscribe()`/`:WeakUnsubscribe()`)는 콜백 안에서도 됩니다. 콜백이 던진 것이 원인이면 그 예외의 원인을 고치세요.
-- **관측(계약 아님)**: 콜백이 한 번 던진 `Observer`는 지금 "실행 중" 표시가 풀리지 않은 채 남아, 그 뒤에는 콜백 밖에서 불러도 이 에러가 납니다(콜백 자체가 다음 변경에 다시 불리는 것은 계약입니다 — [`state:Observer(fn)`](/reference/core/05-observer-effect/#stateobserverfn)). 지금 동작에서 그 핸들을 다른 자리로 옮기려면 새 `Observer`를 만들어야 합니다.
-- **참고**: [`observer:WeakSubscribe()`](/reference/core/05-observer-effect/#observerweaksubscribe)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0088`](#quad0088)로 보고됩니다.
 
-### Quad0111
+### Quad0111 (폐기)
 
-`Observer: already subscribed` — `quad-base/src/Observer.luau`
+`Observer: already subscribed` — 폐기
 
-- **언제**: `observer:WeakSubscribe()`를 부를 때 이미 구독돼 있을 때 — 강한 구독(`:Subscribe()`)이든 약한 구독이든 마찬가지라, `:WeakSubscribe()`를 두 번 불러도 이 에러입니다.
-- **고치려면**: 이미 구독 중인 핸들은 그대로 두세요. 강한 구독을 약한 구독으로 바꾸려면 먼저 `:Unsubscribe()`로 푼 뒤 `:WeakSubscribe()`하세요.
-- **참고**: [`observer:WeakSubscribe()`](/reference/core/05-observer-effect/#observerweaksubscribe)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0089`](#quad0089)로 보고됩니다.
 
-### Quad0112
+### Quad0112 (폐기)
 
-`Observer: subscribed strongly; use :Unsubscribe()` — `quad-base/src/Observer.luau`
+`Observer: subscribed strongly; use :Unsubscribe()` — 폐기
 
-- **언제**: `observer:WeakUnsubscribe()`를 부를 때 그 핸들이 강한 구독(`:Subscribe()`)으로 살아 있을 때 — 반쯤 풀린 핸들이 되는 것을 막습니다.
-- **고치려면**: 강한 구독을 풀려면 `:Unsubscribe()`를 쓰세요.
-- **참고**: [`observer:WeakUnsubscribe()`](/reference/core/05-observer-effect/#observerweakunsubscribe)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0092`](#quad0092)로 보고됩니다.
 
-### Quad0113
+### Quad0113 (폐기)
 
-`Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — `quad-base/src/Observer.luau`
+`Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — 폐기
 
-- **언제**: `observer:Subscribe()`를 그 `Observer` 자신의 콜백 실행 중에 부를 때.
-- **고치려면**: 구독/재구독은 콜백 밖에서 하세요. 해제는 그 안에서도 됩니다. 콜백이 던진 것이 원인이면 그 예외의 원인을 고치세요.
-- **관측(계약 아님)**: 콜백이 한 번 던진 `Observer`는 지금 "실행 중" 표시가 풀리지 않은 채 남아, 그 뒤에는 콜백 밖에서 불러도 이 에러가 납니다(콜백 자체가 다음 변경에 다시 불리는 것은 계약입니다 — [`state:Observer(fn)`](/reference/core/05-observer-effect/#stateobserverfn)). 지금 동작에서 그 핸들을 다른 자리로 옮기려면 새 `Observer`를 만들어야 합니다.
-- **참고**: [`observer:Subscribe()`](/reference/core/05-observer-effect/#observersubscribe)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0088`](#quad0088)로 보고됩니다.
 
-### Quad0114
+### Quad0114 (폐기)
 
-`Observer: already subscribed` — `quad-base/src/Observer.luau`
+`Observer: already subscribed` — 폐기
 
-- **언제**: `observer:Subscribe()`를 부를 때 이미 구독돼 있을 때 — 중복 `:Subscribe()`뿐 아니라, 약하게(`:WeakSubscribe()`) 구독된 핸들을 강한 구독으로 올리려 할 때도 이 에러입니다.
-- **고치려면**: 이미 강하게 구독 중이면 다시 부르지 마세요. 약한 구독을 강한 구독으로 바꾸려면 먼저 `:WeakUnsubscribe()`로 푼 뒤 `:Subscribe()`하세요.
-- **참고**: [`observer:Subscribe()`](/reference/core/05-observer-effect/#observersubscribe)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0089`](#quad0089)로 보고됩니다.
 
-### Quad0115
+### Quad0115 (폐기)
 
-`Observer: only a strongly subscribed Observer can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat` — `quad-base/src/Observer.luau`
+`Observer: only a strongly subscribed Observer can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat` — 폐기
 
-- **언제**: `observer:Unsubscribe()`를 부를 때 그 핸들이 강하게 구독된 적이 없을 때(약한 구독뿐이거나, 자리에만 묶여 있거나, 이미 한 번 풀린 뒤 다시 부른 경우).
-- **고치려면**: 약한 구독을 풀려면 `:WeakUnsubscribe()`를 쓰세요. **자리에만 묶인** 핸들(숫자 키 자리에 놓인 Observer)에는 그 호출이 에러 없이 통과하지만 아무것도 풀지 않습니다 — 멈추려면 그 자리를 쥔 `State`를 `Set(nil)`하거나 `q.Backend.unbindLifetime(handle)`로 수명을 푸세요.
-- **참고**: [`observer:Unsubscribe()`](/reference/core/05-observer-effect/#observerunsubscribe)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0093`](#quad0093)로 보고됩니다.
 
-### Quad0116
+### Quad0116 (폐기)
 
-`Observer: must be an array item, not the value of a {typeof(k)} key` — `quad-base/src/Observer.luau`
+`Observer: must be an array item, not the value of a {typeof(k)} key` — 폐기
 
-- **언제**: `Observer`를 props의 문자 키 값 자리에 두거나, `State`/`Store`에 담아 그 자리에 닿게 했을 때. 단 그 키가 클래스의 반영 프로퍼티 이름이면 프로퍼티 핸들러가 먼저 받아 이 가드에 닿지 않습니다 — [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜면 그 자리에서 경고 한 줄이 나옵니다.
-- **고치려면**: `Observer`는 props의 숫자 키(배열부) 리터럴 자리에만 놓으세요.
-- **참고**: [숫자 키 자리에 넣기](/reference/core/05-observer-effect/#숫자-키-자리에-넣기)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0068`](/reference/errors/02-dispatch-bookkeeping/#quad0068)로 보고됩니다.
 
 ### Quad0117
 
@@ -257,29 +242,23 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 - **고치려면**: 리터럴 숫자 키 자리에 직접 놓으세요.
 - **참고**: [숫자 키 자리에만 놓는다](/reference/core/07-ref/#숫자-키-자리에만-놓는다)
 
-### Quad0137
+### Quad0137 (폐기)
 
-`{kind}: must be an array item, not the value of a {typeof(k)} key` — `quad-base/src/Ref/init.luau`
+`{kind}: must be an array item, not the value of a {typeof(k)} key` — 폐기
 
-- **언제**: `PreRef`/`PostRef`를 props의 문자 키 값 자리에 두었을 때(평범한 `Ref`는 이 가드가 없습니다 — 3.3.0부터 [`Quad0076`](/reference/errors/02-dispatch-bookkeeping/#quad0076)이 문자 키 꼬리로 같은 안내를 합니다) — 단 그 키가 클래스의 반영 프로퍼티나 이벤트 이름이면 프로퍼티·이벤트 핸들러가 먼저 받아 이 가드에 닿지 않습니다(`Name = ref`는 핸들러의 번호 없는 타입 에러, `Size = ref`는 조용히 대입, `Activated = ref`는 `Quad0218` — mock에서의 관측, 계약 아님; 생성 props 타입이 strict에서 이 자리를 거부합니다). 그런 자리는 [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜면 경고 한 줄(`{kind}: found at string key …`)로 드러납니다.
-- **고치려면**: 숫자 키(배열부) 자리에만 놓으세요.
-- **참고**: [숫자 키 자리에만 놓는다](/reference/core/07-ref/#숫자-키-자리에만-놓는다)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0068`](/reference/errors/02-dispatch-bookkeeping/#quad0068)로 보고됩니다.
 
-### Quad0234
+### Quad0234 (폐기)
 
-`Observer: already bound to an Instance` — `quad-base/src/Observer.luau`
+`Observer: already bound to an Instance` — 폐기
 
-- **언제**: `observer:WeakSubscribe()`를 부를 때 이미 어떤 인스턴스의 props 자리에 묶여 있어서(전역 구독과 자리 바인딩은 겹칠 수 없음) 전역 구독으로 바꿀 수 없을 때.
-- **고치려면**: 자리에 묶인 핸들은 그대로 두거나, 전역 구독이 필요하면 새 `Observer`를 만들어 처음부터 `:Subscribe()`/`:WeakSubscribe()`로 쓰세요.
-- **참고**: [`observer:WeakSubscribe()`](/reference/core/05-observer-effect/#observerweaksubscribe)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0230`](#quad0230)로 보고됩니다.
 
-### Quad0235
+### Quad0235 (폐기)
 
-`Observer: already bound to an Instance` — `quad-base/src/Observer.luau`
+`Observer: already bound to an Instance` — 폐기
 
-- **언제**: `observer:Subscribe()`를 부를 때 이미 어떤 인스턴스의 props 자리에 묶여 있을 때.
-- **고치려면**: 자리에 묶인 핸들은 그대로 두거나, 전역 구독이 필요하면 새 `Observer`를 만드세요.
-- **참고**: [`observer:Subscribe()`](/reference/core/05-observer-effect/#observersubscribe)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0230`](#quad0230)로 보고됩니다.
 
 ### Quad0262 (폐기)
 

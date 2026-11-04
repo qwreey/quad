@@ -639,7 +639,7 @@ debug 는 치명적 부분 아니면 기본적으로 계속 실행은 시켜주�
   `slot:List` data의 키 전수 검사(`Quad0143` — 평소엔 "배열 부분이 비었는데 다른 키" O(1)만), Slot 자기 포함 순환 가드(`Quad0173`,
   `H-500`), quad-roblox 정적 자식의 조상 사슬 순환 가드(`Quad0220`, `H-545`), 그리고 **[2026-10-06 round14 Q173 (a)]** State 값
   사슬 순환 검사(`Quad0070`, `StateHandler.assertAcyclicChain` — props 자리·Slot 원소 경로(identity `:Single`/`:List` 재조정 — 마운트·값 변경 때만, **[2026-10-06 P3]** 마운트 전 CRUD에선 값을 읽지 않으므로 검사도 없음); 꺼 두면 stack overflow, UB), **[2026-10-06
-  round14 Q170 (최종)]** Slot CRUD 한 호출 안의 중복(`Quad0171` — 받은 값 그대로, `:Get()` 없음; 꺼 두면 둘째 원소의 `claimOwner`가 `Quad0170`). Slot·정적 자식 순환 둘은 꺼 두면 엔진 에러(Roblox circular
+  round14 Q170 (최종)]** Slot CRUD 한 호출 안의 중복(`Quad0170` — 받은 값 그대로, `:Get()` 없음; 꺼 두면 둘째 원소의 `claimOwner`가 같은 번호). Slot·정적 자식 순환 둘은 꺼 두면 엔진 에러(Roblox circular
   reference)나 다음 CRUD의 스택 오버플로가 멈춘다 — 던진 뒤의 부기 무결은 "예외 안전성 계약"대로 약속하지 않는다(round3 Q18 (c),
   사용자 *"에러로 죽은 다음 우린 데이터의 무결이 깨져도 상관이 없고"*). (Observer 설치 루프 한도 `Quad0262`는 2026-10-01 설치 루프와
   함께 폐기.) 목록의 소스는 레퍼런스 core/01의 `q.debug` 절.

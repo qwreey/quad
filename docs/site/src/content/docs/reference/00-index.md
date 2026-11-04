@@ -12,6 +12,16 @@ description: quad 공개 표면 전체를 심볼 이름으로 찾아가는 색�
 
 **정의되지 않은 동작**이나 **콜백이 던진 뒤의 상태**를 다루는 문장은 약속이 아니라 관측입니다. 그런 문장에는 "관측 — 계약 아님"을 붙여 두었습니다 — 지금의 동작을 기록한 것이고, 결과를 단정형으로 적었어도 다음 버전에서 예고 없이 바뀔 수 있으니 기대어 코드를 짜지 마세요. 던진 뒤에 대해 quad가 약속하는 것은 둘뿐입니다. 약속하는 회복은 하나 — 던진 [`Observer`](/reference/core/05-observer-effect/#stateobserverfn) 콜백은 다음 변경에 다시 돕니다. 약속하는 비회복도 하나 — `fn`이 던진 [`Effect`](/reference/core/05-observer-effect/#qeffectfn-deps)는 죽어서 다시 돌지 않습니다. 둘이 왜 다른지는 [Quadnomicon 12 — 파동을 받는 두 방식](/quadnomicon/12-two-ways-to-receive-a-wave/)에서 풀어 봅니다.
 
+## 안정성
+
+quad는 [SemVer](https://semver.org/lang/ko/)를 따릅니다 — 호환이 깨지는 변경은 메이저 버전에만 실립니다. 바꿀 때는 새 표면을 먼저 내고 옛 것을 Deprecated로 두었다가 다음 메이저에서 지웁니다. 어떤 실수가 어느 [에러 번호](/reference/errors/00-index/)로 보고되는지도 이 약속 안이고, 메시지 문구는 밖입니다.
+
+아래 **unstable** 표면은 이 약속 밖입니다. 마이너 버전에서도 바뀔 수 있고, 바뀌면 [CHANGELOG](/changelog/)의 Changed에 `(unstable)`을 달아 알립니다.
+
+- [`Tween`의 콜백 셋](/reference/roblox/06-tween-animate/#프로퍼티에서의-동작) — `Started`·`Completed`·`Cancelled`가 언제·몇 번·어떤 순서로 불리는지
+- [`tween:Wrapped(wrap)`](/reference/roblox/06-tween-animate/#tweenwrappedwrap)와 [`tween:Mapped(fn)`](/reference/roblox/06-tween-animate/#tweenmappedfn)의 둘째 인자 `wrap`
+- [`q.ForClasses<<Map>>()`](/reference/roblox/02-elem/#qforclassesmap)와 타입 함수가 클래스 타입에서 계산하는 표면의 세부 — 런타임 동작이 아니라 타입 쪽 이야기입니다
+
 ## 에러 코드
 
 quad가 던지는 모든 에러는 `QuadNNNN`으로 시작합니다 — 번호로 찾는 설명은 [에러 코드 색인](/reference/errors/00-index/).

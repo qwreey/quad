@@ -92,7 +92,7 @@ local function Init(module: any)
 	-- only. Nearest: these are direct-call surfaces.
 	local function checkOwner(fnName: string, ownerKey: any)
 		if ownerKey == nil then
-			Err.errorBeforeNearest(`Quad0020 Bookkeeping.{fnName}: ownerKey must not be nil`, SURFACE)
+			Err.errorBeforeNearest(`Quad0020 Bookkeeping.{fnName}: ownerKey must not be nil`, SURFACE) -- error-code: shared
 		end
 	end
 

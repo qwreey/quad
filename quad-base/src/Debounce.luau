@@ -175,7 +175,7 @@ end
 -- Applicative factory, method form (`H-158`): `state:Apply(Debounce{...})`.
 function FactoryImpl.__apply(self: any, state: any): any
 	if not isState(state) then
-		Err.errorBeforeNearest(`Quad0043 {self._name}: Apply target must be a State (got {typeof(state)})`, SURFACE)
+		Err.errorBeforeNearest(`Quad0018 {self._name}: Apply target must be a State (got {typeof(state)})`, SURFACE) -- error-code: shared
 	end
 	local module, opts, name = self._module, self._opts, self._name
 	local reset, leading, trailing = self._reset, self._leading, self._trailing

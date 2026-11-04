@@ -261,7 +261,7 @@ local function createImpl(module: any)
 			-- `_recompute` is lazy, so when dispatch forces it first the nearest tagged
 			-- frame is `StateHandler.luau` (quad internals, `H-416`); the user's entry line
 			-- (their `drive`/creation) is the useful one.
-			Err.errorBefore("Quad0185 State: a Compute function returned a Modifier - State/Source cannot hold Modifiers", SURFACE)
+			Err.errorBefore("Quad0181 State: a Compute function returned a Modifier - State/Source cannot hold Modifiers", SURFACE) -- error-code: shared
 		end
 		-- Written even when an upstream moved during fn (UB — the counters then disagree and the next `Get`
 		-- recomputes): validity is held by the two counters, and `_cache` is also the next run's `previous`.

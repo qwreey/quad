@@ -19,10 +19,17 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 
 `Blocker: Apply target must be a State (got {typeof(state)})` — `quad-base/src/Blocker.luau`
 
+`{self._name}: Apply target must be a State (got {typeof(state)})` — `quad-base/src/Debounce.luau`
+
+`Operator.{name}: Apply target must be a State (got {typeof(self)})` — `quad-base/src/Operator.luau`
+
+`Animate: Apply target must be a State (got {…}) - put the Animate on the State that feeds the field: state:Apply(q.Animate{ ... })` — `quad-roblox/src/Animate.luau`
 - **언제**: `blocker:__apply(x)`를 직접 불러 `x`에 `State`가 아닌 값을 넘겼을 때. `state:Apply(blocker)`는 언제나 그 `State` 자신을 넘기므로 그 경로에서는 나지 않습니다.
-- **고치려면**: `__apply`를 직접 부르지 말고 `state:Apply(blocker)`로 붙이세요.
-- **같은 실수를 다른 자리에서 알리는 것**: `Debounce`/`Throttle`의 팩토리는 Quad0043, Operator 콤비네이터와 `Tag`/`Modifier`의 `:Apply`로 넘긴 경우는 Quad0123입니다 — 같은 "`State`가 아닌 대상에 붙임" 실수를 붙인 대상에 따라 번호를 달리해 알립니다.
-- **참고**: [`state:Apply(blocker)`](../sugar/06-blocker.md#stateapplyblocker)
+- **언제**: `factory:__apply(x)`를 직접 불러 `x`에 `State`가 아닌 값을 넘겼을 때(`factory`는 `Debounce{...}`/`Throttle{...}`가 돌려준 값). `state:Apply(factory)`는 언제나 그 `State` 자신을 넘기므로 그 경로에서는 나지 않습니다.
+- **언제**: Operator 콤비네이터가 `State`가 아닌 대상에 붙을 때 — `q.Tag(...):Apply(q.Operator.Not)`나 `modifier:Apply(q.Operator.Bnot)`처럼 `Tag`/`Modifier`의 `:Apply`에 넘기거나, `q.Operator.Not(5)`처럼 콤비네이터(또는 `q.Operator.Sum(1)`이 돌려준 함수)를 직접 불러 State가 아닌 값을 넘긴 경우입니다. `state:Apply(...)`로 붙이면 대상은 언제나 그 `State`라 나지 않습니다.
+- **언제**: `q.Animate{ … }`가 돌려준 팩토리를 `State`가 아닌 것에 붙였을 때 — `mod:Apply(q.Animate{…})`·`tag:Apply(q.Animate{…})`·Modifier setter의 변환 함수 자리(`mod:BackgroundTransparency(q.Animate{…})` — 그 필드가 비었거나 평범한 값일 때; 필드가 이미 State면 거부되지 않고 State 안의 State가 되는 정의되지 않은 동작). 괄호 안은 `Modifier`·`Tag`나 받은 값(setter 자리면 필드의 옛 값)의 타입입니다.
+- **고치려면**: `State`에 `state:Apply(...)`로 붙이세요 — `__apply`나 콤비네이터를 직접 부르지 말고, `Modifier`·`Tag`의 `:Apply`로 넘기지도 마세요. Modifier 필드를 애니메이션하려면 그 필드에 흘리는 `State` 쪽에 붙입니다: `mod:BackgroundTransparency(alpha:Apply(q.Animate{ Time = 0.2 }))`. setter 변환 함수 자리에서 난 경우 blame 줄은 여러분의 줄이 아니라 `Animate.luau`를 가리킬 수 있습니다(그 자리는 태그 없는 클로저를 거칩니다) — 스택 트레이스에서 여러분의 setter 호출을 찾으세요.
+- **참고**: [`state:Apply(blocker)`](../sugar/06-blocker.md#stateapplyblocker), [Debounce·Throttle 공통 계약](../sugar/03-debounce-throttle.md#공통-계약), [Operator 공통 계약](../sugar/02-operator.md#공통-계약), [`q.Animate(info)`](../roblox/06-tween-animate.md#qanimateinfo)
 
 ### Quad0035
 
@@ -88,14 +95,11 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 - **고치려면**: `true`/`false` 중 하나로 주거나 생략하세요.
 - **참고**: [`q.Debounce{...}`](../sugar/03-debounce-throttle.md#qdebounce)
 
-### Quad0043
+### Quad0043 (폐기)
 
-`{self._name}: Apply target must be a State (got {typeof(state)})` — `quad-base/src/Debounce.luau`
+`{self._name}: Apply target must be a State (got {typeof(state)})` — 폐기
 
-- **언제**: `factory:__apply(x)`를 직접 불러 `x`에 `State`가 아닌 값을 넘겼을 때(`factory`는 `Debounce{...}`/`Throttle{...}`가 돌려준 값). `state:Apply(factory)`는 언제나 그 `State` 자신을 넘기므로 그 경로에서는 나지 않습니다.
-- **고치려면**: `__apply`를 직접 부르지 말고 `state:Apply(factory)`로 붙이세요.
-- **같은 실수를 다른 자리에서 알리는 것**: `Blocker`는 Quad0018, Operator 콤비네이터와 `Tag`/`Modifier`의 `:Apply`로 넘긴 경우는 Quad0123입니다 — 같은 "`State`가 아닌 대상에 붙임" 실수를 붙인 대상에 따라 번호를 달리해 알립니다.
-- **참고**: [공통 계약](../sugar/03-debounce-throttle.md#공통-계약)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0018`](#quad0018)로 보고됩니다.
 
 ### Quad0044
 
@@ -178,14 +182,11 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 - **고치려면**: `:Apply`하는 State가 항상 올바른 타입의 값을 갖게 하세요.
 - **참고**: [공통 계약](../sugar/02-operator.md#공통-계약)
 
-### Quad0123
+### Quad0123 (폐기)
 
-`Operator.{name}: Apply target must be a State (got {typeof(self)})` — `quad-base/src/Operator.luau`
+`Operator.{name}: Apply target must be a State (got {typeof(self)})` — 폐기
 
-- **언제**: Operator 콤비네이터가 `State`가 아닌 대상에 붙을 때 — `q.Tag(...):Apply(q.Operator.Not)`나 `modifier:Apply(q.Operator.Bnot)`처럼 `Tag`/`Modifier`의 `:Apply`에 넘기거나, `q.Operator.Not(5)`처럼 콤비네이터(또는 `q.Operator.Sum(1)`이 돌려준 함수)를 직접 불러 State가 아닌 값을 넘긴 경우입니다. `state:Apply(...)`로 붙이면 대상은 언제나 그 `State`라 나지 않습니다.
-- **고치려면**: Operator 콤비네이터는 `state:Apply(...)`로만 붙이세요.
-- **같은 실수를 다른 자리에서 알리는 것**: `Blocker`는 Quad0018, `Debounce`/`Throttle`의 팩토리는 Quad0043입니다 — 같은 "`State`가 아닌 대상에 붙임" 실수를 붙인 대상에 따라 번호를 달리해 알립니다.
-- **참고**: [공통 계약](../sugar/02-operator.md#공통-계약)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0018`](#quad0018)로 보고됩니다.
 
 ### Quad0124
 
@@ -240,17 +241,20 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 
 `Source: cannot Set a Modifier as a Source value` — `quad-base/src/Source.luau`
 
-- **언제**: `source:Set(v)`·`source:SetIfChanged(v)`·`source:SetAndDispose(v)`의 `v`로 `Modifier`(`:Apply`용 값)를 넘겼을 때(`SetIfChanged`는 값을 비교하기 전에, `SetAndDispose`는 쓰기 전에 검사하므로 값도 옛 값도 그대로입니다) — `Source`/`State`는 값 자리에 `Modifier`를 담을 수 없습니다.
-- **고치려면**: `Modifier`가 아닌 실제 값을 `Set`하세요. `Modifier`는 `:Apply`에 넘기는 것입니다.
-- **참고**: [`source:Set(v)`](../core/02-source.md#sourcesetv), [`source:SetIfChanged(v)`](../core/02-source.md#sourcesetifchangedv), [`source:SetAndDispose(v)`](../core/02-source.md#sourcesetanddisposev)
-
-### Quad0182
-
 `Source: cannot hold a Modifier as a Source value` — `quad-base/src/Source.luau`
 
+`State: a Compute function returned a Modifier - State/Source cannot hold Modifiers` — `quad-base/src/State.luau`
+- **언제**: `source:Set(v)`·`source:SetIfChanged(v)`·`source:SetAndDispose(v)`의 `v`로 `Modifier`(`:Apply`용 값)를 넘겼을 때(`SetIfChanged`는 값을 비교하기 전에, `SetAndDispose`는 쓰기 전에 검사하므로 값도 옛 값도 그대로입니다) — `Source`/`State`는 값 자리에 `Modifier`를 담을 수 없습니다.
 - **언제**: `q.Source(default)`를 만들 때 초기값으로 `Modifier`를 넘겼을 때.
-- **고치려면**: `Modifier`가 아닌 값을 초기값으로 주세요.
-- **참고**: [`q.Source(v)`](../core/02-source.md#qsourcev)
+- **언제**: `:Compute`의 계산 함수가 `Modifier` 값을 반환했을 때. Operator 콤비네이터도 내부에서 같은 계산 노드를 쓰므로, `q.Operator.Alternative(default)`가 `Modifier`인 기본값을 내놓거나 `q.Operator.Indexed(key)`가 읽어 낸 값이 `Modifier`일 때도 이 메시지가 납니다(메시지는 "Compute function"이라고 말합니다).
+- **고치려면**: `Modifier`가 아닌 평범한 값을 주세요(`Set`의 값, 초기값, 계산 함수의 반환 — Operator라면 `Alternative`의 기본값이나 `Indexed`로 읽는 테이블 칸). `Modifier`는 `:Apply`에 넘기는 것입니다.
+- **참고**: [`q.Source(v)`](../core/02-source.md#qsourcev), [`source:Set(v)`](../core/02-source.md#sourcesetv), [`source:SetIfChanged(v)`](../core/02-source.md#sourcesetifchangedv), [`source:SetAndDispose(v)`](../core/02-source.md#sourcesetanddisposev), [`state:Compute(fn, ...deps)`](../core/03-state.md#statecomputefn-deps)
+
+### Quad0182 (폐기)
+
+`Source: cannot hold a Modifier as a Source value` — 폐기
+
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0181`](#quad0181)로 보고됩니다.
 
 ### Quad0183
 
@@ -269,13 +273,11 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 - **관측(계약 아님)**: 돌아오지 않는 코루틴이 계산하다 멈춘 노드는 상류가 바뀔 때까지 이 에러가 됩니다. 직전 계산이 던진 노드는 상류 값을 고쳐 `:Set`하면(새 세대) 지금은 다시 계산됩니다 — 다시 계산되는 것은 그 노드뿐이고, 던질 때 그 값을 읽던 `:List` 원소의 Slot은 `Length` 발행이 멈춘 채일 수 있습니다(그 값을 읽던 `Effect`가 죽는 것은 [`q.Effect`](../core/05-observer-effect.md#qeffectfn-deps)의 계약입니다; [State 레퍼런스](../core/03-state.md)).
 - **참고**: [`state:Compute(fn, ...deps)`](../core/03-state.md#statecomputefn-deps) · quad 내부(프로퍼티 바인딩·`Animate`·Operator 등)가 그 State를 읽다 나면 `파일:줄` 접두가 quad 파일을 가리킵니다 — [디버깅 부록](../../how-to/10-debugging-and-troubleshooting.md)의 알려진 한계 3
 
-### Quad0185
+### Quad0185 (폐기)
 
-`State: a Compute function returned a Modifier - State/Source cannot hold Modifiers` — `quad-base/src/State.luau`
+`State: a Compute function returned a Modifier - State/Source cannot hold Modifiers` — 폐기
 
-- **언제**: `:Compute`의 계산 함수가 `Modifier` 값을 반환했을 때. Operator 콤비네이터도 내부에서 같은 계산 노드를 쓰므로, `q.Operator.Alternative(default)`가 `Modifier`인 기본값을 내놓거나 `q.Operator.Indexed(key)`가 읽어 낸 값이 `Modifier`일 때도 이 메시지가 납니다(메시지는 "Compute function"이라고 말합니다).
-- **고치려면**: 계산 함수가 평범한 값을 반환하게 하세요 — Operator라면 `Alternative`의 기본값이나 `Indexed`로 읽는 테이블 칸에 `Modifier`를 두지 마세요. `Modifier`는 `:Apply`에 넘기는 것입니다.
-- **참고**: [`state:Compute(fn, ...deps)`](../core/03-state.md#statecomputefn-deps)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0181`](#quad0181)로 보고됩니다.
 
 ### Quad0186
 

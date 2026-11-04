@@ -267,7 +267,7 @@ end
 부모를 claim할 때 매핑된 자식도 함께 claim되므로 뒤에 다시 걸면 이중 claim
 에러입니다.
 
-**밖에서 받은 `rows` Slot은 이 창과 함께 죽습니다.** `Slot`은 처음 앉은 호스트에 묶이므로, 창을 `inst:Destroy()`로든 `q.dispose(window)`로든 내린 뒤 같은 `rows`를 다음 창에 다시 앉히면 `Quad0160 … cannot be reused after its parent is destroyed`, `q.dispose(rows)`는 `Quad0179`, `:List`는 조용히 재조정을 멈춥니다([Slot 레퍼런스](../reference/core/06-slot.md)의 마운트 대상 파괴 캐비엇 — how-to 09 §4의 토스트와 같은 모양). 창을 열 때마다 `Slot`을 새로 만들거나, 닫기 전에 `State<Slot>` 자리에서 `Set(nil)`로 떼어 두세요.
+**밖에서 받은 `rows` Slot은 이 창과 함께 죽습니다.** `Slot`은 처음 앉은 호스트에 묶이므로, 창을 `inst:Destroy()`로든 `q.dispose(window)`로든 내린 뒤 같은 `rows`를 다음 창에 다시 앉히면 `Quad0156 … cannot be reused after its parent is destroyed`, `q.dispose(rows)`는 `Quad0179`, `:List`는 조용히 재조정을 멈춥니다([Slot 레퍼런스](../reference/core/06-slot.md)의 마운트 대상 파괴 캐비엇 — how-to 09 §4의 토스트와 같은 모양). 창을 열 때마다 `Slot`을 새로 만들거나, 닫기 전에 `State<Slot>` 자리에서 `Set(nil)`로 떼어 두세요.
 
 ---
 

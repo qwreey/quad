@@ -42,7 +42,7 @@
 under Deferred signals) (the ScreenGui was rebuilt, e.g. ResetOnSpawn) makes a fresh one — a dead
 	layer is never handed out again, so rebuilding a UI never re-parents a destroyed instance (Quad0219). Put
 	`Overlay.getDefault().Layer` into the ONE ScreenGui that shows popups (the layer is a single instance: two live
-	ScreenGuis cannot both hold it — Quad0160); for several ScreenGuis create your own `Overlay.new()` per ScreenGui and pass
+	ScreenGuis cannot both hold it — Quad0156); for several ScreenGuis create your own `Overlay.new()` per ScreenGui and pass
 	it to the widgets (`Overlay = overlay`). The first `Open` on a layer that is not mounted (`Layer.Parent == nil`) warns
 	once per overlay, with or without `q.debug` (the popup would be invisible and nothing else says so — user decision
 	2026-10-20, a consumer lost time on it); with `q.debug` on, one line (once per overlay) also says when the ScreenGui

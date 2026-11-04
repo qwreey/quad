@@ -222,7 +222,7 @@ do
 		q.Dispatch.drive(Instance.new("Frame"), { Hook = q.Ref(nil :: any) })
 	end)
 	assert(not ok3 and string.find(tostring(err3), "Quad0076 Dispatch: no handler matched key Hook", 1, true) ~= nil and string.find(tostring(err3), "Ref", 1, true) ~= nil and string.find(tostring(err3), "belongs in a numeric (array) slot", 1, true) ~= nil, "plain Ref at a named key gets the no-match message's string-key tail: " .. tostring(err3))
-	assert(string.find(tostring(err3), "Quad0137", 1, true) == nil, "the retired Ref guard no longer answers: " .. tostring(err3))
+	assert(string.find(tostring(err3), "Quad0068", 1, true) == nil, "the retired Ref guard no longer answers: " .. tostring(err3))
 	assertBlamesUser(err3, SPEC, "plain Ref at a named key")
 	print("PASS")
 end

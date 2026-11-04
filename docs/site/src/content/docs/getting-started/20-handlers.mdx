@@ -70,7 +70,7 @@ Quad0076 Dispatch: no handler matched key Foo (value: table, brand: Tag) - a qua
 `Effect`처럼 자기 자리를 아는 값은 더 친절한 문구를 따로 답니다.
 
 ```
-Quad0097 Effect: must be an array item, not the value of a string key
+Quad0068 Effect: must be an array item, not the value of a string key
 ```
 
 첫 메시지의 꼬리 힌트는 값이 무엇인지에 따라 갈립니다. `Tag`·`Slot`·`Ref`처럼 quad가 알아보는 브랜드 값이면 위처럼 "숫자 키 자리로 가라"고 알려 주고, 브랜드가 없는 값(예: 숫자 키

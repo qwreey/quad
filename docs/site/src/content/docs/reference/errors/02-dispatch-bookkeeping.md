@@ -17,9 +17,13 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 
 `Bookkeeping.{fnName}: ownerKey must not be nil` — `quad-base/src/Bookkeeping.luau`
 
-- **언제**: `q.Bookkeeping`의 부기 함수(`getBookkeeping`/`getOffsetAt`/`setLength`/`setOffsetSource`/`setEmpty`)에 `ownerKey`(부기의 주인 — 요소 또는 Slot)로 `nil`을 넘겼을 때. `{fnName}`은 부른 함수 이름입니다. 같은 조건이라도 `claimOwnerAt`은 Quad0158, `releaseOwner`는 Quad0162로 따로 던집니다.
+`Bookkeeping.claimOwnerAt: inst (ownerKey) must not be nil` — `quad-base/src/Slot/Owner.luau`
+
+`Bookkeeping.releaseOwner: ownerKey must not be nil` — `quad-base/src/Slot/Owner.luau`
+
+- **언제**: `q.Bookkeeping`의 부기 함수(`getBookkeeping`/`getOffsetAt`/`setLength`/`setOffsetSource`/`setEmpty`)에 `ownerKey`(부기의 주인 — 요소 또는 Slot)로 `nil`을 넘겼을 때. `{fnName}`은 부른 함수 이름입니다.
+- **언제**: `claimOwnerAt`의 `inst`(그 자리의 주인 — ownerKey)나 `releaseOwner`의 `ownerKey`로 `nil`을 넘겼을 때.
 - **고치려면**: 실제 owner를 넘기세요.
-- **같은 실수를 다른 자리에서 알리는 것**: `claimOwnerAt`은 Quad0158, `releaseOwner`는 Quad0162입니다 — 같은 `nil` owner 실수를 부른 함수에 따라 번호를 달리해 알립니다.
 - **참고**: [Length/Offset 부기](/reference/extend/02-dispatch-handler-contract/#lengthoffset-부기)
 
 ### Quad0021
@@ -44,7 +48,7 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 
 - **언제**: 재계산 도중 위치 `i`의 오프셋 발행 채널(`sourceList[i]`)이 `nil`일 때 — 대표 원인은 배열 리터럴 중간에 `nil`이 낀 props(`{ a, nil, b }`)이고, 핸들러를 직접 쓰는 입장이면 `setOffsetSource`(또는 `setEmpty`) 등록을 빠뜨린 경우입니다.
 - **고치려면**: 사용자라면 그 옵셔널 자리를 `q.None`으로 채우세요. 핸들러 작성자라면 그 자리의 `setOffsetSource` 등록을 빠뜨리지 않았는지 확인하세요.
-- **관측(계약 아님)**: 이 에러가 난 뒤 그 Instance는 반쯤 지어진 채(구멍 뒤 자식까지 붙어 있음 — 메시지의 "children placed before this raise"보다 넓음) 남습니다. 같은 자식 값으로 다시 만들면 `Quad0160`, 그 Instance를 dispose한 뒤 다시 쓰면 `Quad0219`가 납니다.
+- **관측(계약 아님)**: 이 에러가 난 뒤 그 Instance는 반쯤 지어진 채(구멍 뒤 자식까지 붙어 있음 — 메시지의 "children placed before this raise"보다 넓음) 남습니다. 같은 자식 값으로 다시 만들면 `Quad0156`, 그 Instance를 dispose한 뒤 다시 쓰면 `Quad0219`가 납니다.
 - **참고**: [Length/Offset 부기](/reference/extend/02-dispatch-handler-contract/#lengthoffset-부기)
 
 ### Quad0024
@@ -139,9 +143,11 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 
 `Modifier: field "{key}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)` — `quad-base/src/Dispatch/Modifier/init.luau`
 
+`Modifier: field "{k}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)` — `quad-base/src/Dispatch/Modifier/init.luau`
 - **언제**: `mod:Field(value)`의 `value`(리터럴이든 변환 함수의 반환이든)가 `Ref`/`PreRef`/`PostRef`/`Observer`/`Effect`/`Slot`/`Modifier`/`Spread` 같은 핸들러 계층 값이거나 `Claim`/`Mapper`의 디스크립터(`q.Mapper "Frame" ("Title")` 등 — 숫자 키 자리에서만 해석되는 값)일 때. `State`/`Source`는 통과합니다(`State`가 디스크립터를 담은 경우는 만들 때 값을 읽지 않으므로 여기서 걸리지 않습니다).
+- **언제**: 초기 필드 테이블의 값이 핸들러 계층 값(`Ref`/`Observer`/`Effect`/`Slot`/`Modifier`/`Spread`)이거나 `Claim`/`Mapper`의 디스크립터일 때 — setter 경로와 같은 규칙을 생성자에도 적용합니다.
 - **고치려면**: 그 값은 필드가 아니라 props의 숫자 키 자리에 놓으세요.
-- **참고**: [`mod:<Field>(value)`](/reference/core/08-modifier/#modfieldvalue)
+- **참고**: [`mod:<Field>(value)`](/reference/core/08-modifier/#modfieldvalue), [`q.Raw.Modifier(...)`](/reference/core/08-modifier/#qrawmodifier)
 
 ### Quad0058
 
@@ -187,17 +193,17 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 
 `Modifier: field "{k}" in an initial-field table cannot be a function - a transform goes through mod:{k}(fn); an event handler does not belong in a Modifier (put it as an inline key on the element, or wrap it in a State)` — `quad-base/src/Dispatch/Modifier/init.luau`
 
+`Modifier: the transform for field "{key}" returned a function - a field cannot hold a function (an event handler does not belong in a Modifier; put it as an inline key on the element, or wrap it in a State)` — `quad-base/src/Dispatch/Modifier/init.luau`
 - **언제**: 초기 필드 테이블의 값으로 함수를 줬을 때 — setter 자리에서 함수는 변환 함수라는 다른 뜻이라, 생성자에서 그대로 받으면 두 경로가 조용히 갈립니다.
-- **고치려면**: 변환이 필요하면 `mod:{k}(fn)`을 쓰고, 이벤트 핸들러라면 Modifier가 아니라 요소의 인라인 키나 State로 넘기세요.
-- **참고**: [`q.Raw.Modifier(...)`](/reference/core/08-modifier/#qrawmodifier)
+- **언제**: `mod:Field(fn)`의 변환 함수가 **함수를 돌려줬을 때**(지금 필드 값이 평범한 값인 갈래) — 흔히 `q.Raw.Modifier():Activated(function(_old) return function() … end end)`처럼 이벤트 핸들러를 Modifier에 넣으려는 우회입니다. 지금 필드 값이 `State`면 변환이 `:Compute`로 미뤄져 여기서 걸리지 않습니다.
+- **고치려면**: 변환이 필요하면 `mod:{k}(fn)`을 쓰되 함수가 아닌 값을 돌려주게 하고, 이벤트 핸들러라면 Modifier가 아니라 요소의 인라인 키(`q.Elem "TextButton" { Activated = fn }`)로 넘기세요. 꼭 Modifier로 옮겨야 하면 `State`에 담아 넘기세요.
+- **참고**: [`q.Raw.Modifier(...)`](/reference/core/08-modifier/#qrawmodifier), [`mod:<Field>(value)`](/reference/core/08-modifier/#modfieldvalue)
 
-### Quad0064
+### Quad0064 (폐기)
 
-`Modifier: field "{k}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)` — `quad-base/src/Dispatch/Modifier/init.luau`
+`Modifier: field "{k}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)` — 폐기
 
-- **언제**: 초기 필드 테이블의 값이 핸들러 계층 값(`Ref`/`Observer`/`Effect`/`Slot`/`Modifier`/`Spread`)이거나 `Claim`/`Mapper`의 디스크립터일 때 — setter 경로(Quad0057)와 같은 규칙을 생성자에도 적용합니다.
-- **고치려면**: 그 값은 필드가 아니라 props의 숫자 키 자리에 놓으세요.
-- **참고**: [`q.Raw.Modifier(...)`](/reference/core/08-modifier/#qrawmodifier)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0057`](#quad0057)로 보고됩니다.
 
 ### Quad0065
 
@@ -227,9 +233,23 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 
 `Modifier: a Modifier cannot be a value of key "{tostring(k)}" - place it in the array part` — `quad-base/src/Dispatch/Modifier/init.luau`
 
+`Effect: must be an array item, not the value of a {typeof(k)} key` — `quad-base/src/Effect.luau`
+
+`Observer: must be an array item, not the value of a {typeof(k)} key` — `quad-base/src/Observer.luau`
+
+`{kind}: must be an array item, not the value of a {typeof(k)} key` — `quad-base/src/Ref/init.luau`
+
+`Dispatch.drive: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part` — `quad-base/src/Dispatch/Modifier/init.luau`
+
+`Spread: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part` — `quad-base/src/Dispatch/Spread.luau`
 - **언제**: Modifier를 props의 문자 키 값 자리에 뒀을 때 — 합칠 대상이 없는 자리입니다. 1부터 빈틈 없이 이어지는 배열부 밖의 숫자 키(`{ [5] = mod }`처럼 앞 자리가 비어 있는 키)도 배열부가 아니라서 같은 에러가 납니다 — 메시지에는 그 숫자가 키 이름으로 나옵니다.
-- **고치려면**: Modifier는 1부터 빈틈 없이 이어지는 숫자 키(배열부) 자리에 놓으세요.
-- **참고**: [숫자 키 자리에 놓는다](/reference/core/08-modifier/#숫자-키-자리에-놓는다)
+- **언제**: `Effect`를 props의 문자 키 값 자리에 두거나, `State`/`Store`에 담아 그 자리에 닿게 했을 때. 단 그 키가 클래스의 반영 프로퍼티 이름이면 프로퍼티 핸들러가 먼저 받아 이 가드에 닿지 않습니다 — [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜면 그 자리에서 경고 한 줄이 나옵니다.
+- **언제**: `Observer`를 props의 문자 키 값 자리에 두거나, `State`/`Store`에 담아 그 자리에 닿게 했을 때. 단 그 키가 클래스의 반영 프로퍼티 이름이면 프로퍼티 핸들러가 먼저 받아 이 가드에 닿지 않습니다 — [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜면 그 자리에서 경고 한 줄이 나옵니다.
+- **언제**: `PreRef`/`PostRef`를 props의 문자 키 값 자리에 두었을 때(평범한 `Ref`는 이 가드가 없습니다 — 3.3.0부터 [`Quad0076`](/reference/errors/02-dispatch-bookkeeping/#quad0076)이 문자 키 꼬리로 같은 안내를 합니다) — 단 그 키가 클래스의 반영 프로퍼티나 이벤트 이름이면 프로퍼티·이벤트 핸들러가 먼저 받아 이 가드에 닿지 않습니다(`Name = ref`는 핸들러의 번호 없는 타입 에러, `Size = ref`는 조용히 대입, `Activated = ref`는 `Quad0218` — mock에서의 관측, 계약 아님; 생성 props 타입이 strict에서 이 자리를 거부합니다). 그런 자리는 [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜면 경고 한 줄(`{kind}: found at string key …`)로 드러납니다.
+- **언제**: Spread를 props의 문자 키 값 자리에 뒀을 때 — 펼칠 수 있는 자리는 숫자 키(배열부)뿐입니다. 1부터 빈틈 없이 이어지는 배열부 밖의 숫자 키도 같은 에러가 납니다.
+- **언제**: Spread를 만드는 테이블에서 다른 Spread를 문자 키 값 자리에 뒀을 때 — 펼칠 수 있는 자리는 숫자 키(배열부)뿐입니다. 1부터 빈틈 없이 이어지는 배열부 밖의 숫자 키도 같은 에러가 납니다.
+- **고치려면**: 그 값을 1부터 빈틈 없이 이어지는 숫자 키(배열부) 자리에 놓으세요. `Effect`·`Observer`·`PreRef`·`PostRef`는 리터럴로 그 자리에 놓습니다. 비어 있을 수 있는 Spread는 `props.FieldSpread or q.None`처럼 `None`으로 자리를 채우고, 안쪽 Spread는 `q.Raw.Spread { Visible = true, inner }`처럼 놓습니다.
+- **참고**: [Modifier — 숫자 키 자리에 놓는다](/reference/core/08-modifier/#숫자-키-자리에-놓는다), [Observer·Effect — 숫자 키 자리에 넣기](/reference/core/05-observer-effect/#숫자-키-자리에-넣기), [Ref — 숫자 키 자리에만 놓는다](/reference/core/07-ref/#숫자-키-자리에만-놓는다)
 
 ### Quad0069
 
@@ -375,13 +395,11 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 - **고치려면**: 배열부 키는 1부터 시작하는 정수만 쓰세요(중간의 `nil` 구멍은 별개로 정의되지 않은 동작입니다).
 - **참고**: [`q.Dispatch.drive(inst, flattened)`](/reference/extend/02-dispatch-handler-contract/#qdispatchdriveinst-flattened)
 
-### Quad0264
+### Quad0264 (폐기)
 
-`Modifier: the transform for field "{key}" returned a function - a field cannot hold a function (an event handler does not belong in a Modifier; put it as an inline key on the element, or wrap it in a State)` — `quad-base/src/Dispatch/Modifier/init.luau`
+`Modifier: the transform for field "{key}" returned a function - a field cannot hold a function (an event handler does not belong in a Modifier; put it as an inline key on the element, or wrap it in a State)` — 폐기
 
-- **언제**: `mod:Field(fn)`의 변환 함수가 **함수를 돌려줬을 때**(지금 필드 값이 평범한 값인 갈래) — 흔히 `q.Raw.Modifier():Activated(function(_old) return function() … end end)`처럼 이벤트 핸들러를 Modifier에 넣으려는 우회입니다. 초기 필드 테이블로 같은 값을 넣으면 [`Quad0063`](#quad0063)으로 거부되는데, 이 길로는 생 함수가 필드에 들어가 두 경로가 갈렸습니다. 지금 필드 값이 `State`면 변환이 `:Compute`로 미뤄져 여기서 걸리지 않습니다.
-- **고치려면**: 이벤트 핸들러는 Modifier가 아니라 요소의 인라인 키(`q.Elem "TextButton" { Activated = fn }`)로 넘기세요. 꼭 Modifier로 옮겨야 하면 `State`에 담아 넘기세요.
-- **참고**: [`mod:<Field>(value)`](/reference/core/08-modifier/#modfieldvalue)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0063`](#quad0063)로 보고됩니다.
 
 ### Quad0266
 
@@ -407,12 +425,11 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 - **언제**: `q.Raw.Spread(…)`에 평범한 테이블이 아닌 값을 넘겼을 때 — 아무것도 안 넘기거나(`nil`), quad 값(Modifier·State 등 메타테이블이 붙은 값)을 그대로 넘긴 경우입니다. Spread는 요소 테이블과 같은 모양의 테이블에서만 만들어집니다.
 - **고치려면**: 요소에 쓰듯 중괄호 테이블을 넘기세요(`q.Raw.Spread { Visible = true, someRef }`). 다른 Spread를 합치려면 그 테이블의 숫자 키 자리에 넣거나 `:Append`를 쓰세요.
 
-### Quad0274
+### Quad0274 (폐기)
 
-`Spread: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part` — `quad-base/src/Dispatch/Spread.luau`
+`Spread: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part` — 폐기
 
-- **언제**: Spread를 만드는 테이블에서 다른 Spread를 문자 키 값 자리에 뒀을 때 — 펼칠 수 있는 자리는 숫자 키(배열부)뿐입니다. 1부터 빈틈 없이 이어지는 배열부 밖의 숫자 키도 같은 에러가 납니다.
-- **고치려면**: 안쪽 Spread는 숫자 키 자리에 놓으세요(`q.Raw.Spread { Visible = true, inner }`).
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0068`](#quad0068)로 보고됩니다.
 
 ### Quad0275
 
@@ -428,9 +445,9 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 - **언제**: `:Append`에 Spread가 아닌 값을 넘겼을 때 — 프로퍼티 테이블이나 Ref·Observer 같은 값을 바로 넘긴 경우입니다. `:Append`는 Spread만 받습니다.
 - **고치려면**: 더할 내용을 Spread로 감싸 넘기세요(`s:Append(q.Raw.Spread { obs })`).
 
-### Quad0277
+### Quad0277 (폐기)
 
-`Dispatch.drive: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part` — `quad-base/src/Dispatch/Modifier/init.luau`
+`Dispatch.drive: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part` — 폐기
 
-- **언제**: Spread를 props의 문자 키 값 자리에 뒀을 때 — 펼칠 수 있는 자리는 숫자 키(배열부)뿐입니다. 1부터 빈틈 없이 이어지는 배열부 밖의 숫자 키도 같은 에러가 납니다. [`Quad0068`](#quad0068)(Modifier)의 Spread 짝입니다.
-- **고치려면**: Spread는 1부터 빈틈 없이 이어지는 숫자 키 자리에 놓으세요(`props.FieldSpread or q.None`처럼 비어 있을 수 있으면 `None`으로 자리를 채웁니다).
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0068`](#quad0068)로 보고됩니다.
+

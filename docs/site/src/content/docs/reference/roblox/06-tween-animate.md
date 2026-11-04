@@ -80,7 +80,7 @@ local panel = q.Elem "Frame" { Size = size }
   기본값이 채워집니다.
 - **`Override`는 문자열**입니다 — `"Cancel"`(기본) 또는 `"Finish"`. 뜻은 [프로퍼티에서의 동작](#프로퍼티에서의-동작)에서.
 - **`Dedup`은 기본 켜짐**입니다(필드를 생략하면 `nil`이고 소비자가 참으로 취급). 끄려면 `Dedup = false`.
-- **[3.3.0 기준 — 4.0.0 전까지 다듬어질 수 있음]** 콜백 셋의 정의(언제·몇 번·어떤 순서로 불리는지)는 아직 설계를 더 보는 표면입니다.
+- **Unstable.** 콜백 셋의 정의(언제·몇 번·어떤 순서로 불리는지)는 SemVer 보증 밖입니다 — [안정성](/reference/00-index/#안정성).
 - **`Started`/`Completed`/`Cancelled`는 `(inst, prop, value)`를 받는 함수**입니다 — 인자가 필요 없으면 `function() … end`로 적어도 됩니다. 언제 불리는지는 [프로퍼티에서의 동작](#프로퍼티에서의-동작)에서. `:Mapped(fn)`로 만든 값에도 그대로 실리고(그때 `value`는 매핑된 값), 콜백만 바꾼 사본은 [`tween:Wrapped`](#tweenwrappedwrap)로 만듭니다.
 - **`Info` 없이 `Time = 0`이고 `DelayTime`/`RepeatCount`/`Reverses`도 없으면(또는 0·거짓) 엔진 트윈을 만들지 않고 값을 그 자리에서 씁니다** — 첫 세팅과 같은 스냅이라 콜백도 스냅 규칙을 따릅니다. 그 셋 중 하나라도 있으면 평소대로 엔진 트윈입니다.
 
@@ -98,7 +98,7 @@ local panel = q.Elem "Frame" { Size = size }
 | `Value` 없음 | `Quad0249 Tween: Value is required` |
 | `Time`/`RepeatCount`/`DelayTime`이 숫자가 아님 | `Quad0243 Tween: {name} must be a number (got {typeof(v)})` |
 | `Reverses`가 불린이 아님 | `Quad0244 Tween: Reverses must be a boolean (got {typeof(opts.Reverses)})` |
-| `Dedup`이 불린이 아님 | `Quad0245 Tween: Dedup must be a boolean (got {typeof(opts.Dedup)})` |
+| `Dedup`이 불린이 아님 | `Quad0244 Tween: Dedup must be a boolean (got {typeof(opts.Dedup)})` |
 | `Override`가 두 값이 아님 | `Quad0247 Tween: Override must be "Cancel" or "Finish"` |
 | `Started`/`Completed`/`Cancelled`가 함수가 아님 | `Quad0246 Tween: {name} must be a function (got {typeof(v)})` |
 | `Value`가 State | `Quad0250 Tween: Value must be a plain value, not a State (animate the State instead - state:Apply(Animate{...}) or state:Compute(function() return Tween{...} end))` |
@@ -136,6 +136,8 @@ local b = FADE:Mapped(function(v: number): number return 0.5 end)
 ---
 
 ## `tween:Wrapped(wrap)`
+
+> **Unstable** — [안정성](/reference/00-index/#안정성). 콜백 셋의 정의에 따라 함께 바뀔 수 있습니다.
 
 **시그니처**
 
@@ -257,7 +259,7 @@ local box = q.Elem "Frame" { BackgroundTransparency = animated }
 - 옵션이 테이블이 아니면 `Quad0214 Animate: options must be a table, e.g. Animate{ Time = ... } (got {typeof(info)})`.
 - **콜백 셋(`Started`/`Completed`/`Cancelled`)은 State로 줄 수 없습니다** — `Animate(info)` 줄에서 `Quad0246`으로 거부됩니다(애니메이션 여부와 무관하게 같은 규칙).
 - `CanAnimate`가 불리언도 State도 아니면(`"no"`·`0`·함수 등) `Quad0253 Animate: CanAnimate must be a boolean or a State<boolean> (got {typeof(v)})`로 거부됩니다 — State가 불리언이 아닌 값을 쥐면 그 값으로 실행할 때 `Quad0254`입니다(`nil`은 생략과 같아 항상 애니메이션).
-- `Animate`는 **State의 `:Apply` 전용**입니다. Modifier·Tag의 `:Apply`에 넣으면 `Quad0252 Animate: Apply target must be a State (got Modifier)`로 거부됩니다. Modifier setter의 변환 함수 자리에 넣어도 그 필드가 비었거나 평범한 값이면 같은 에러(괄호는 그 옛 값의 타입)지만, 필드가 이미 State를 쥐고 있으면 setter가 그 State의 `:Compute`로 변환을 부르므로 거부되지 않고 State 안에 State가 든 모양이 조용히 만들어집니다 — 정의되지 않은 동작입니다. 어느 쪽이든 그 필드에 흘리는 State 쪽에 `:Apply(q.Animate{ … })`를 붙이세요.
+- `Animate`는 **State의 `:Apply` 전용**입니다. Modifier·Tag의 `:Apply`에 넣으면 `Quad0018 Animate: Apply target must be a State (got Modifier)`로 거부됩니다. Modifier setter의 변환 함수 자리에 넣어도 그 필드가 비었거나 평범한 값이면 같은 에러(괄호는 그 옛 값의 타입)지만, 필드가 이미 State를 쥐고 있으면 setter가 그 State의 `:Compute`로 변환을 부르므로 거부되지 않고 State 안에 State가 든 모양이 조용히 만들어집니다 — 정의되지 않은 동작입니다. 어느 쪽이든 그 필드에 흘리는 State 쪽에 `:Apply(q.Animate{ … })`를 붙이세요.
 
 ---
 
@@ -315,7 +317,7 @@ local box = q.Elem "Frame" { BackgroundTransparency = size }
 | `Completed` | 트윈이 **자연히 끝났을 때만**(엔진 `Completed` 시그널의 `PlaybackState.Completed`) — 엔진이 그 시그널을 미루는 만큼 뒤에 옵니다. 스냅에서는 동기로. 도는 사이 인스턴스가 **파괴됐으면 불리지 않습니다**(아래) |
 | `Cancelled` | quad가 **돌고 있던** 트윈을 끊는 그 자리에서 **동기로** — 새 값이 들어와 교체될 때와 자리가 철거될 때. 교체 때 이미 끝난 트윈에는 불리지 않습니다(엔진이 목표에 닿았지만 통지가 아직 안 온 사이에 교체가 오면 `Completed`가 그 자리에서 불립니다). **철거 때는 목표에 닿고 통지만 남은 트윈도 `Cancelled`입니다** — 사라지는 자리의 트윈이 막 끝났는지는 가리지 않습니다(이미 `Completed`를 받은 트윈은 철거 때 아무것도 받지 않습니다) |
 
-한 문장으로 줄이면 — **`Completed`는 quad가 그 자리를 살려 둔 채로 트윈이 목표에 닿았을 때 한 번 불립니다**(교체 직전 통지 대기 창 포함). 자리가 철거되는 중이면 `Cancelled`, 인스턴스가 먼저 죽었으면 아무것도 불리지 않습니다.
+한 문장으로 줄이면 — **끝났는지는 `Completed`가 나왔는가로만 정합니다.** 프로퍼티가 목표에 닿았는지는 묻지 않습니다 — 그 사이 프로퍼티가 어떻게 변하는지는 엔진의 일이고 quad는 관여하지 않습니다. 그래서 `Completed`가 나오기 전에 자리가 철거되면 목표에 닿았든 아니든 언제나 `Cancelled`이고, 인스턴스가 먼저 죽었으면 아무것도 불리지 않습니다.
 
 그래서 교체 순서는 항상 **이전 `Cancelled`(통지 대기 중이었으면 이전 `Completed`) → 새 `Started` → (나중에) 새 `Completed`**입니다. 엔진의 취소 통지는 미뤄져서(다음 yield) 동기 교체에서는 새 트윈이 시작된 **뒤에** 도착하고, 이미 끝난 트윈에 `Cancel`을 해도 한 번 더 납니다 — quad는 그 통지를 쓰지 않고 자기 `Cancel` 호출 자리에서 직접 부르며, `Completed` 연결은 한 번 불린 뒤 스스로 끊습니다. 같은 목표라 건너뛴 `Tween`(`Dedup`)은 아무것도 부르지 않습니다.
 

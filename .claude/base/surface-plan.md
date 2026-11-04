@@ -65,8 +65,8 @@
   (`Quad0275`). 읽기·지우기 없음(필요가 보이면 순수 추가).
 - **문자 키 함수 값은 막지 않는다** — `q.debug`일 때 앞선 Spread에 밀려난 함수만 알린다. 여러 핸들러가 필요한 이벤트는 배열부
   `q.OnEvent` 디스크립터(문자 키 이벤트는 손으로 쓸 때의 "한 칸"으로 남음).
-- 에러: `Quad0273`(평범한 테이블 아님)·`Quad0274`(Spread를 키 값으로 — 생성)·`Quad0277`(같은 것 — drive)·`Quad0276`(`:Append`에
-  Spread 아닌 값), Modifier 필드 값으로 넣은 Spread는 `Quad0064`/`Quad0057`(핸들러 계층 값 목록).
+- 에러: `Quad0273`(평범한 테이블 아님)·`Quad0068`(Spread를 키 값으로 — 생성·drive)·`Quad0276`(`:Append`에
+  Spread 아닌 값), Modifier 필드 값으로 넣은 Spread는 `Quad0057`(핸들러 계층 값 목록).
 - **`q.Raw.Spread`(타입 `__quadSpread: true`)는 타입드 요소 배열부가 받지 않는다**(사용자 2026-10-20 *"raw spread 는 안 받는 쪽으로"*) —
   런타임 값은 `q.Spread "Class"`와 같으니 잃는 것이 없고, 받으면 `SpreadInto<C>`의 형제 클래스 거부가 그 경로에서 꺼진다(/code-review
   지적에서 나온 문항). **같은 날 `q.Raw.Modifier`를 받던 `true` 팔도 걷었다**(사용자 *"걷어내도 무방할 것 같아"*) — M7(2026-09-04)에

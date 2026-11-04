@@ -198,7 +198,7 @@ do
 	local okM, errM = pcall(function()
 		return q.Raw.Modifier():Apply(Animate({ Time = 0.2 }))
 	end)
-	assert(not okM and string.find(tostring(errM), "Quad0252 Animate: Apply target must be a State (got Modifier)", 1, true) ~= nil, "Modifier target: " .. tostring(errM))
+	assert(not okM and string.find(tostring(errM), "Quad0018 Animate: Apply target must be a State (got Modifier)", 1, true) ~= nil, "Modifier target: " .. tostring(errM))
 	mock.assertBlamesUser(errM, "spec.animate.luau", "Modifier:Apply(Animate) blames the user's :Apply line")
 	local okT, errT = pcall(function()
 		return q.Tag("a"):Apply(Animate({ Time = 0.2 }))

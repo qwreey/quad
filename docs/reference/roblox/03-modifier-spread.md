@@ -156,7 +156,7 @@ end)
 `Ref`/`PreRef`/`PostRef`/`Observer`/`Effect`/`Slot`/`Modifier`/`Spread`를 필드 값으로 주면 리터럴은 그 자리에서
 던지고(`Quad0057`), 변환 함수의 반환도 **저장된 값이 평범한 값일 때는** 그 자리에서 던집니다. 저장된 값이 `State`면
 변환이 `old:Compute(fn)`으로 들어가 lazy라 setter는 통과하고 마운트 때 드러납니다 — `Modifier`를 돌려주면 State 쪽
-가드 `Quad0185`, `Ref`를 돌려주면 quad가 막지 못하는 정의되지 않은 동작입니다(관측, 계약 아님: 프로퍼티에 `Ref` 테이블이 쓰였습니다 —
+가드 `Quad0181`, `Ref`를 돌려주면 quad가 막지 못하는 정의되지 않은 동작입니다(관측, 계약 아님: 프로퍼티에 `Ref` 테이블이 쓰였습니다 —
 [2026-09-27 mock 실측]).
 
 ```
@@ -312,8 +312,8 @@ local row = q.Elem "Frame" {
 | 넣으면 | 에러 |
 |---|---|
 | 평범한 테이블이 아닌 인자(`nil`, quad 값) | `Quad0273 Spread: the argument must be a plain table written like an element table (got {typeof(t)})` |
-| 문자 키의 값으로 다른 Spread | `Quad0274 Spread: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part` |
-| 요소의 문자 키 값으로 Spread | `Quad0277 Dispatch.drive: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part` |
+| 문자 키의 값으로 다른 Spread | `Quad0068 Spread: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part` |
+| 요소의 문자 키 값으로 Spread | `Quad0068 Dispatch.drive: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part` |
 
 ---
 

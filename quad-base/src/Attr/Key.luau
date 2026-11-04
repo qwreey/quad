@@ -65,7 +65,7 @@ local cache = setmetatable({} :: { [string]: any }, { __mode = "v" })
 
 local function AttrKey(name: string): any
 	if type(name) ~= "string" or name == "" then -- `H-417`: an empty name is not an attribute name either
-		Err.errorBeforeNearest("Quad0001 AttrKey: name must be a non-empty string", SURFACE)
+		Err.errorBeforeNearest("Quad0001 AttrKey: name must be a non-empty string", SURFACE) -- error-code: shared
 	end
 	local cached = cache[name]
 	if cached ~= nil then

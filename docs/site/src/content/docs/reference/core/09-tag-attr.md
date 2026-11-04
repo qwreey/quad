@@ -42,7 +42,7 @@ type Tag = {
 이름 자리에는 어디서나 셋 중 하나가 옵니다 — **문자열**, **다른 `Tag`**(그 집합 전체), 또는 **그것들의 평범한 리스트**(중첩 가능). 세 문을 하나가 지키므로 생성자든 `:Added`든 규칙이 같습니다.
 
 ```
-Quad0204 Tag: names must be strings, Tags, or a plain {...} list of those (got {typeof(v)})
+Quad0200 Tag: names must be strings, Tags, or a plain {...} list of those (got {typeof(v)})
 ```
 
 빈 문자열은 태그 이름이 아닙니다 — `Quad0199 Tag: names must be strings - an empty string is not a tag name`.
@@ -75,7 +75,7 @@ Tag: setmetatable<{ Merged: (...TagMarker?) -> Tag }, { __call: (self: any, ...T
 - 리스트는 **배열**이어야 합니다 — 정수가 아닌 키가 섞이거나 nil 구멍이 있으면 에러입니다. 인자와 달리 **리스트 안** `nil`은 테이블이 담지 못해 뒤가 조용히 잘리기 때문입니다.
   - `Quad0202 Tag: names must be strings, Tags, or a plain {...} list of those - a name list is an array, not a hash table`
   - `Quad0203 Tag: names must be strings, Tags, or a plain {...} list of those - a name list cannot have nil holes`
-  - `Quad0237 Tag: names must be strings, Tags, or a plain {...} list of those (got a table with a metatable)`
+  - `Quad0200 Tag: names must be strings, Tags, or a plain {...} list of those (got a table with a metatable)`
   - `Quad0200 Tag: names must be strings, Tags, or a plain {...} list of those (got an AttrKey/Mapper descriptor)`
 - 리스트는 몇 단계든 중첩할 수 있습니다. 다만 리스트가 자기 자신을 담는 것(`t[1] = t`)은 **정의되지 않은 동작**입니다 — 지금은 재귀가 스택을 넘쳐 quad 내부 줄의 에러로 끝납니다(관측 — 계약 아님).
 
@@ -269,8 +269,8 @@ __call: (self: any, ...any) -> Attr
 **에러**
 
 - `Quad0010 Attr: arguments must be Stores, Attr values or plain tables`
-- `Quad0003 Attr: attribute name cannot be empty`
-- `Quad0006 Attr: plain-table keys must be non-empty strings`
+- `Quad0001 Attr: attribute name cannot be empty`
+- `Quad0001 Attr: plain-table keys must be non-empty strings`
 - `Quad0007 Attr: attribute "{name}" cannot be a function - attribute values are raw values or State`
 - `Quad0008 Attr: attribute "{name}" cannot be a table - attribute values are raw values, None or State (got {typeof(v)})`
 
@@ -324,7 +324,7 @@ Merged: (...Attr) -> Attr
 **동작** — `Attr` 값**만** 받고, 이름이 겹치면 **에러**입니다. 두 출처가 같은 속성을 주장하는 사고를 조용히 넘기지 않으려는 자리입니다.
 
 - `Quad0011 Attr.Merged: arguments must be Attr values`
-- `Quad0005 Attr.Merged: attribute name "{name}" appears more than once`
+- `Quad0004 Attr.Merged: attribute name "{name}" appears more than once`
 
 ## `q.Attr.Overridden(...)`
 
@@ -414,7 +414,7 @@ type AttrSugar<T> = (name: string, value: T | StateMarker<(T | None)?> | None) -
 
 **에러**
 
-- `Quad0013 StringAttr: name must be a non-empty string`
+- `Quad0001 StringAttr: name must be a non-empty string`
 - `Quad0014 StringAttr: value of "{name}" must not be nil - use None to delete`
 - `Quad0015 StringAttr: value of "{name}" must be a string, State or None (got {typeof(value)})`
 
@@ -440,7 +440,7 @@ NumberAttr: AttrSugar<number>
 
 **동작** — [`q.StringAttr`](#qstringattrname-value)과 모든 것이 같고 원시 값 타입만 `number`입니다.
 
-**에러** — `Quad0013 NumberAttr: name must be a non-empty string` / `Quad0014 NumberAttr: value of "{name}" must not be nil - use None to delete` / `Quad0015 NumberAttr: value of "{name}" must be a number, State or None (got {typeof(value)})`
+**에러** — `Quad0001 NumberAttr: name must be a non-empty string` / `Quad0014 NumberAttr: value of "{name}" must not be nil - use None to delete` / `Quad0015 NumberAttr: value of "{name}" must be a number, State or None (got {typeof(value)})`
 
 ## `q.BooleanAttr(name, value)`
 
@@ -452,7 +452,7 @@ BooleanAttr: AttrSugar<boolean>
 
 **동작** — [`q.StringAttr`](#qstringattrname-value)과 모든 것이 같고 원시 값 타입만 `boolean`입니다.
 
-**에러** — `Quad0013 BooleanAttr: name must be a non-empty string` / `Quad0014 BooleanAttr: value of "{name}" must not be nil - use None to delete` / `Quad0015 BooleanAttr: value of "{name}" must be a boolean, State or None (got {typeof(value)})`
+**에러** — `Quad0001 BooleanAttr: name must be a non-empty string` / `Quad0014 BooleanAttr: value of "{name}" must not be nil - use None to delete` / `Quad0015 BooleanAttr: value of "{name}" must be a boolean, State or None (got {typeof(value)})`
 
 **예제**
 

@@ -51,16 +51,16 @@ type PostRef<T> = Ref<T> & { read __quadPostRef: true }
 
 `PreRef`/`PostRef`는 props의 **숫자 키 리터럴 항목**으로만 놓을 수 있습니다. 문자 키의 값으로 두거나 `Source`/`Store` 값에 담아 숫자 키 자리에 닿게 하면 전용 가드가 그 자리에서 던집니다(`PostRef`도 주어만 바뀐 같은 문구) — 단 그 문자 키가 **그 클래스의 반영 프로퍼티 이름**이면 프로퍼티 핸들러가 먼저 받아 가드에 닿지 않습니다(아래 목록). [`q.debug`](./01-quad-module.md#qdebug)를 켜면 그런 자리마다 경고 한 줄이 나옵니다(같은 요소·키는 한 번, 동작은 그대로).
 
-- `Quad0137 PreRef: must be an array item, not the value of a {typeof(k)} key`
+- `Quad0068 PreRef: must be an array item, not the value of a {typeof(k)} key`
 - `Quad0136 PreRef: must be a literal array item - it reached array index {k} through a State/Store value, which the pre-pass cannot see`
 
-평범한 `Ref`는 전용 가드가 없습니다 — 문자 키에 두면 `Quad0076 Dispatch: no handler matched key … (value: table, brand: Epoch, Ref) - a quad value at a string key: it belongs in a numeric (array) slot`(3.2.0엔 같은 안내를 `Quad0137 Ref: …`로 냈는데 겹치는 가드라 걷어냈습니다). 숫자 키 자리에 닿기만 하면 되므로 `Source`/`Store` 값에 담아 넣어도 그대로 채워지는 것은 `Ref`만이고, `PreRef`/`PostRef`는 State에 담아 숫자 키에 넣어도 `Quad0136`으로 거부됩니다(위 문단).
+평범한 `Ref`는 전용 가드가 없습니다 — 문자 키에 두면 `Quad0076 Dispatch: no handler matched key … (value: table, brand: Epoch, Ref) - a quad value at a string key: it belongs in a numeric (array) slot`(3.2.0엔 같은 안내를 `Quad0068 Ref: …`로 냈는데 겹치는 가드라 걷어냈습니다). 숫자 키 자리에 닿기만 하면 되므로 `Source`/`Store` 값에 담아 넣어도 그대로 채워지는 것은 `Ref`만이고, `PreRef`/`PostRef`는 State에 담아 숫자 키에 넣어도 `Quad0136`으로 거부됩니다(위 문단).
 
-- Modifier 필드 — `Quad0064 Modifier: field "{k}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)`
-- 문자 키(반영 프로퍼티·이벤트가 **아닌** 이름 — `Parent`·오타 등) — `Quad0076`의 문자 키 꼬리 ` - a quad value at a string key: it belongs in a numeric (array) slot`(3.2.0엔 `Quad0137 Ref: …`, 그 전엔 `Quad0076`의 프로바이더 안내가 나왔습니다)
+- Modifier 필드 — `Quad0057 Modifier: field "{k}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)`
+- 문자 키(반영 프로퍼티·이벤트가 **아닌** 이름 — `Parent`·오타 등) — `Quad0076`의 문자 키 꼬리 ` - a quad value at a string key: it belongs in a numeric (array) slot`(3.2.0엔 `Quad0068 Ref: …`, 그 전엔 `Quad0076`의 프로바이더 안내가 나왔습니다)
 - 반영 프로퍼티 키 — 생성된 props 타입이 그 값 자리에서 `Ref`를 거부합니다. 타입 검사 없이 넘기면 가드가 아니라 **프로퍼티 핸들러**가 먼저 받아 `inst[k] = ref`로 대입합니다 — mock에서는 `Name = ref`가 번호 없는 `Name must be a string`(핸들러 줄 blame), `Size`/`Visible`은 에러 없이 `Ref` 테이블이 들어가고 `PostRef`는 소비도 발화도 되지 않습니다; 실엔진은 엔진 대입 에러로 추정(미실측, [2026-09-27 기준]). 이벤트 키(`Activated = ref`)는 `Quad0218 Event: handler … must be a function (got table)`. `q.debug`가 켜져 있으면 어느 쪽이든 그 앞에 `Ref: found at string key "Size" - must be an array item (…)` 경고 한 줄이 먼저 나옵니다.
 
-하나의 `Ref`는 **한 자리에만** 놓을 수 있습니다. 생명주기 결합이 그 자리에서 던집니다 — 같은 인스턴스의 두 자리면 `Quad0232 bindLifetime: value is already bound to this Instance (the same handle at two positions?)`, 다른 인스턴스면 `Quad0233 bindLifetime: value is already bound to another Instance`(이 두 문구는 quad-base의 것이라 어느 백엔드에서나 같습니다).
+하나의 `Ref`는 **한 자리에만** 놓을 수 있습니다. 생명주기 결합이 그 자리에서 던집니다 — 같은 인스턴스의 두 자리면 `Quad0232 bindLifetime: value is already bound to this Instance (the same handle at two positions?)`, 다른 인스턴스면 `Quad0232 bindLifetime: value is already bound to another Instance`(이 두 문구는 quad-base의 것이라 어느 백엔드에서나 같습니다).
 
 `Source`에 담아 숫자 키 자리에 놓은 `Ref`의 콜백이 그 `Source`를 다시 `:Set`하는 것은 그 자리를 처리하는 도중 같은 자리로 다시 들어오는 재진입이라, 다른 값을 넣으면 정의되지 않은 동작입니다(어느 핸들러든 같은 자리를 처리하는 도중의 재진입은 정의하지 않습니다 — 예외는 엔진이 quad가 쓴 값을 되돌려 보내는 `q.Out`·`OnChange` 왕복 하나입니다, [05](./05-observer-effect.md)의 "Observer는 최종 소비자" 문단). 같은 값을 되쓰려면 [`:SetIfChanged`](./02-source.md#sourcesetifchangedv)를 쓰세요 — 값이 같으면 전파 자체가 없어 재진입이 생기지 않습니다.
 
@@ -92,7 +92,7 @@ Ref: <T>(default: T) -> Ref<T>
 - 숫자 키 자리에 놓으면, **그 자리가 처리되는 시점**에 `:Set(inst)`가 불립니다. 디스패치는 숫자 키를 인덱스 순서로 돌기 때문에, 앞 자리의 자식이 먼저 놓인 뒤 이 `Ref`가 채워지고, 뒤 자리는 그다음입니다. **그 숫자 키 자리 자체가 다른 값으로 재구동되면**(재바인드/retract 경로) `:Set(nil)`로 되돌아갑니다.
 - **인스턴스가 `Destroy()`되는 것과는 무관합니다.** `Ref`는 대상 인스턴스의 `Destroy`를 감지하지도, 반응하지도 않습니다 — 이미 파괴된 인스턴스를 계속 가리킨 채로 남는 것도 정상적으로 가능하고, 그 이후 `.Value`를 읽고 쓰는 것은 UB입니다. 파괴 시점 정리가 필요하면 `Effect`나 이벤트 쪽에서 하세요.
 - 인스턴스를 `q.dispose`해도 같습니다 — 묶임만 풀고 `.Value`는 그대로 둡니다([2026-09-27 mock 실측]).
-- `Ref`를 **State에 담아** 숫자 키 자리에 넣었을 때(`st = q.Source(ref)`), 그 인스턴스를 `Destroy`한 뒤의 `st:Set(b)`는 파괴된 인스턴스 위의 동작이라 정해져 있지 않습니다 — 관측(계약 아님)으로는 아무것도 하지 않아, 에러 없이 `b`는 채워지지 않고 옛 `Ref`는 파괴된 인스턴스를 쥔 채 남았습니다. 인스턴스가 살아 있을 때 `st:Set(b)`의 `b`가 이미 다른 자리에 묶여 있으면 `Quad0233`이 그 `Set` 줄에서 납니다. 그 뒤의 상태도 관측일 뿐입니다 — 옛 `Ref`는 이미 `:Set(nil)`로 풀린 뒤였고 자리는 그 뒤 다시 쓸 수 있었습니다([2026-09-27 mock 실측]).
+- `Ref`를 **State에 담아** 숫자 키 자리에 넣었을 때(`st = q.Source(ref)`), 그 인스턴스를 `Destroy`한 뒤의 `st:Set(b)`는 파괴된 인스턴스 위의 동작이라 정해져 있지 않습니다 — 관측(계약 아님)으로는 아무것도 하지 않아, 에러 없이 `b`는 채워지지 않고 옛 `Ref`는 파괴된 인스턴스를 쥔 채 남았습니다. 인스턴스가 살아 있을 때 `st:Set(b)`의 `b`가 이미 다른 자리에 묶여 있으면 `Quad0232`이 그 `Set` 줄에서 납니다. 그 뒤의 상태도 관측일 뿐입니다 — 옛 `Ref`는 이미 `:Set(nil)`로 풀린 뒤였고 자리는 그 뒤 다시 쓸 수 있었습니다([2026-09-27 mock 실측]).
 - `Ref`는 `Epoch`이기도 합니다(다중 태깅) — `q.isRef`와 `q.isEpoch`가 둘 다 참입니다.
 
 **예제**

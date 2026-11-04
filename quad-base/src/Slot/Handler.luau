@@ -35,7 +35,7 @@ local function register(dispatch: any, module: any)
 			-- must fail BEFORE `claimOwnerAt`/`bindLifetime` commit, or the corpse is
 			-- owned by `inst` for good (the `H-103` NOOP retractor never releases it)
 			if slotValue._destroyed then
-				Err.errorBefore("Quad0140 Slot: destroyed Slot cannot be mounted", SURFACE)
+				Err.errorBefore("Quad0140 Slot: destroyed Slot cannot be mounted", SURFACE) -- error-code: shared
 			end
 			ModuleIdentity.assertOwnAtDispatch(module, slotValue, "Slot") -- before claim/bind commit (same reason as above)
 			if internal.claimOwnerAt(slotValue, inst, k) then

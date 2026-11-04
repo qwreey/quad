@@ -113,10 +113,10 @@ local function flattenArg(map: { [string]: any }, arg: any, overwrite: boolean, 
 	if isStore(arg) then
 		for _, name in ipairs(arg:Names()) do
 			if name == "" then
-				Err.errorBeforeNearest(`Quad0003 {ctx}: attribute name cannot be empty`, SURFACE) -- round3 `H-443` (G-13, Store gate's twin)
+				Err.errorBeforeNearest(`Quad0001 {ctx}: attribute name cannot be empty`, SURFACE) -- round3 `H-443` (G-13, Store gate's twin) -- error-code: shared
 			end
 			if not overwrite and map[name] ~= nil then
-				Err.errorBeforeNearest(`Quad0004 {ctx}: attribute name "{name}" appears more than once`, SURFACE)
+				Err.errorBeforeNearest(`Quad0004 {ctx}: attribute name "{name}" appears more than once`, SURFACE) -- error-code: shared
 			end
 			local v = arg[name] -- the declared Source slot (H-79), or a value assigned straight into the field
 			checkAttrValue(ctx, name, v) -- error-code: via checkAttrValue
@@ -125,7 +125,7 @@ local function flattenArg(map: { [string]: any }, arg: any, overwrite: boolean, 
 	elseif isAttr(arg) then
 		for name, v in pairs(arg:NameMap()) do
 			if not overwrite and map[name] ~= nil then
-				Err.errorBeforeNearest(`Quad0005 {ctx}: attribute name "{name}" appears more than once`, SURFACE)
+				Err.errorBeforeNearest(`Quad0004 {ctx}: attribute name "{name}" appears more than once`, SURFACE) -- error-code: shared
 			end
 			map[name] = v
 		end
@@ -144,12 +144,12 @@ local function flattenArg(map: { [string]: any }, arg: any, overwrite: boolean, 
 		-- path stays untyped by design (`Attr/Key.luau` header, §4 Q4's family).
 		for rawName, v in pairs(arg :: { [any]: any }) do
 			if type(rawName) ~= "string" or rawName == "" then -- `H-421`: `""` reached setAttr at dispatch depth
-				Err.errorBeforeNearest(`Quad0006 {ctx}: plain-table keys must be non-empty strings`, SURFACE)
+				Err.errorBeforeNearest(`Quad0001 {ctx}: plain-table keys must be non-empty strings`, SURFACE) -- error-code: shared
 			end
 			local name = rawName :: string
 			checkAttrValue(ctx, name, v) -- error-code: via checkAttrValue
 			if not overwrite and map[name] ~= nil then
-				Err.errorBeforeNearest(`Quad0009 {ctx}: attribute name "{name}" appears more than once`, SURFACE)
+				Err.errorBeforeNearest(`Quad0004 {ctx}: attribute name "{name}" appears more than once`, SURFACE) -- error-code: shared
 			end
 			map[name] = v
 		end
@@ -203,7 +203,7 @@ table.freeze(Attr)
 local function scalarSugar(fnName: string, luaType: string): (string, any) -> any
 	local function sugar(name: string, value: any): any
 		if type(name) ~= "string" or name == "" then -- `H-421`
-			Err.errorBeforeNearest(`Quad0013 {fnName}: name must be a non-empty string`, SURFACE)
+			Err.errorBeforeNearest(`Quad0001 {fnName}: name must be a non-empty string`, SURFACE) -- error-code: shared
 		end
 		if value == nil then
 			Err.errorBeforeNearest(`Quad0014 {fnName}: value of "{name}" must not be nil - use None to delete`, SURFACE)

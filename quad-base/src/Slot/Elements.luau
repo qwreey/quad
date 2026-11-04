@@ -50,7 +50,7 @@ return function(S: Types.SlotInternal, module: any)
 		-- died later at bindLifetime (`H-290`). Auto-claiming on Add was rejected as magic —
 		-- the user takes ownership first with `Claim` (or builds it with `q.Elem`).
 		if not module.Backend.isClaimed(v) then
-			raise("Quad0241 Slot: this element is not claimed by quad - build it with q.Elem or take it over with Claim first (an Instance made by another quad module instance also counts as not claimed here, and so does a destroyed one - a destroyed Instance cannot be reused)", S.SURFACE)
+			raise("Quad0219 Slot: this element is not claimed by quad - build it with q.Elem or take it over with Claim first (an Instance made by another quad module instance also counts as not claimed here, and so does a destroyed one - a destroyed Instance cannot be reused)", S.SURFACE) -- error-code: shared
 		end
 	end
 
@@ -65,7 +65,7 @@ return function(S: Types.SlotInternal, module: any)
 			-- inside attachSlot after the array/ownership mutation — otherwise
 			-- Splice's batch gate is left On by the raise (통합 리뷰 재현).
 			if v._destroyed then
-				raise("Quad0242 Slot: destroyed Slot cannot be an element", S.SURFACE)
+				raise("Quad0140 Slot: destroyed Slot cannot be an element", S.SURFACE) -- error-code: shared
 			end
 			return v
 		end

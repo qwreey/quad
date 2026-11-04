@@ -1,13 +1,46 @@
 # Changelog
 
 이 파일은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/) 형식을 따르고, 버전은 [SemVer](https://semver.org/lang/ko/)입니다.
-소비자가 겪는 변화만 적습니다 — 항목은 **Added / Changed / Deprecated / Removed / Fixed** 다섯으로 나누고, 호환이 깨지는 항목은 앞에 **BREAKING**을 붙이고 옮기는 법을 한 줄로 답니다. 내부 원장 번호는 쓰지 않습니다.
+**호환이 깨지는 변경은 메이저 버전에만 싣습니다** — 바꿀 때는 새 표면을 먼저 내고 옛 것을 Deprecated로 두었다가 다음 메이저에서 지웁니다([안정성](docs/reference/00-index.md#안정성)의 unstable 표면은 예외). 소비자가 겪는 변화만 적습니다 — 항목은 **Added / Changed / Deprecated / Removed / Fixed** 다섯으로 나누고, 호환이 깨지는 항목은 앞에 **BREAKING**을 붙이고 옮기는 법을 한 줄로 답니다. 내부 원장 번호는 쓰지 않습니다.
 공개 표면이나 동작을 바꾸는 변경은 그 커밋에서 `[Unreleased]`에 한 줄을 넣고, 릴리즈 때 `scripts/check-version.py bump <version>`이 그 절을 버전 헤딩으로 자릅니다.
 이미 릴리즈된 절은 **사실 정정만** 고치고, 고친 줄 끝에 `[YYYY-MM-DD 정정]`을 붙입니다.
 
 ## [Unreleased]
 
 _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다. 비어 있으면 게시된 최신 버전이 곧 현재 상태입니다._
+
+### Changed
+
+- **BREAKING** 에러 번호를 실수 단위로 합쳤습니다 — 같은 규칙을 어기면 경로·`q.debug`·`Effect`/`Observer` 차이와 상관없이 같은 번호입니다. 이제 어떤 실수가 어느 번호로 보고되는지는 계약이고(바꾸면 메이저), 메시지 문구는 계약이 아닙니다. 옮기는 법: 번호로 분기하던 코드가 있으면 아래 표대로 새 번호로 바꾸세요. 폐기된 번호는 레퍼런스에 절이 남아 새 번호를 가리키고 다른 뜻으로 재사용되지 않습니다.
+
+| 폐기 | 새 번호 |
+|---|---|
+| `Quad0003` · `Quad0006` · `Quad0013` | `Quad0001` |
+| `Quad0005` · `Quad0009` | `Quad0004` |
+| `Quad0043` · `Quad0123` · `Quad0252` | `Quad0018` |
+| `Quad0158` · `Quad0162` | `Quad0020` |
+| `Quad0064` | `Quad0057` |
+| `Quad0264` | `Quad0063` |
+| `Quad0097` · `Quad0116` · `Quad0137` · `Quad0274` · `Quad0277` | `Quad0068` |
+| `Quad0109` | `Quad0087` |
+| `Quad0090` · `Quad0110` · `Quad0113` | `Quad0088` |
+| `Quad0091` · `Quad0111` · `Quad0114` | `Quad0089` |
+| `Quad0112` | `Quad0092` |
+| `Quad0115` | `Quad0093` |
+| `Quad0164` · `Quad0165` · `Quad0242` | `Quad0140` |
+| `Quad0151` | `Quad0142` |
+| `Quad0160` · `Quad0172` | `Quad0156` |
+| `Quad0171` | `Quad0170` |
+| `Quad0182` · `Quad0185` | `Quad0181` |
+| `Quad0204` · `Quad0237` | `Quad0200` |
+| `Quad0211` | `Quad0209` |
+| `Quad0241` | `Quad0219` |
+| `Quad0231` · `Quad0234` · `Quad0235` | `Quad0230` |
+| `Quad0233` | `Quad0232` |
+| `Quad0245` | `Quad0244` |
+
+- `Tween`의 콜백 셋(`Started`·`Completed`·`Cancelled`), `tween:Wrapped`와 `tween:Mapped`의 `wrap`, `q.ForClasses`와 타입 함수가 계산하는 표면의 세부를 **unstable**로 표시했습니다 — SemVer 보증 밖이고, 바뀌면 이 파일의 Changed에 `(unstable)`을 달아 알립니다. 동작 변경은 없습니다.
+- `Completed`의 정의를 문서에 못 박았습니다 — 끝났는지는 `Completed`가 나왔는가로만 정하고, 프로퍼티가 목표에 닿았는지는 묻지 않습니다. `Completed` 전에 자리가 철거되면 언제나 `Cancelled`입니다. 동작 변경은 없습니다.
 
 ---
 

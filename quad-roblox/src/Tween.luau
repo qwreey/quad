@@ -185,10 +185,10 @@ local function install(quad: any): any
 			end
 		end
 		if opts.Reverses ~= nil and type(opts.Reverses) ~= "boolean" then
-			fail(`Quad0244 Tween: Reverses must be a boolean (got {typeof(opts.Reverses)})`, SURFACE)
+			fail(`Quad0244 Tween: Reverses must be a boolean (got {typeof(opts.Reverses)})`, SURFACE) -- error-code: shared
 		end
 		if opts.Dedup ~= nil and type(opts.Dedup) ~= "boolean" then
-			fail(`Quad0245 Tween: Dedup must be a boolean (got {typeof(opts.Dedup)})`, SURFACE)
+			fail(`Quad0244 Tween: Dedup must be a boolean (got {typeof(opts.Dedup)})`, SURFACE) -- error-code: shared
 		end
 		for _, name in CALLBACK_FIELDS do
 			local v = opts[name]

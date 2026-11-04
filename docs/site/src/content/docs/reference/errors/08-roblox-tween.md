@@ -57,17 +57,17 @@ description: "Tween/Animate가 던지는 에러"
 
 `Tween: Reverses must be a boolean (got {typeof(opts.Reverses)})` — `quad-roblox/src/Tween.luau`
 
-- **언제**: `Reverses`가 불린이 아닌 값으로 주어졌을 때.
-- **고치려면**: `true`/`false`만 넘기세요.
-- **참고**: [`q.Tween(opts)`](/reference/roblox/06-tween-animate/#qtweenopts)
-
-### Quad0245
-
 `Tween: Dedup must be a boolean (got {typeof(opts.Dedup)})` — `quad-roblox/src/Tween.luau`
-
+- **언제**: `Reverses`가 불린이 아닌 값으로 주어졌을 때.
 - **언제**: `Dedup`이 불린이 아닌 값으로 주어졌을 때.
 - **고치려면**: `true`/`false`만 넘기세요.
 - **참고**: [`q.Tween(opts)`](/reference/roblox/06-tween-animate/#qtweenopts)
+
+### Quad0245 (폐기)
+
+`Tween: Dedup must be a boolean (got {typeof(opts.Dedup)})` — 폐기
+
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0244`](#quad0244)로 보고됩니다.
 
 ### Quad0246
 
@@ -117,13 +117,11 @@ description: "Tween/Animate가 던지는 에러"
 - **고치려면**: 프로퍼티를 풀고 싶으면 `Tween`으로 감싸지 말고 `None` 자체를 그 자리에 방출하세요 — 단 `nil` 쓰기를 엔진이 받는 자리(숏핸드 `UICorner`·`UIPadding` 등, 객체 참조)에서만 됩니다. `Tween`을 받는 보간 가능 프로퍼티(`Size`·`BackgroundTransparency` 등)는 엔진이 `nil`을 거부하니, 되돌리려면 원하는 값으로 `Tween`을 다시 방출하세요.
 - **참고**: [`q.Tween(opts)`](/reference/roblox/06-tween-animate/#qtweenopts)
 
-### Quad0252
+### Quad0252 (폐기)
 
-`Animate: Apply target must be a State (got {…}) - put the Animate on the State that feeds the field: state:Apply(q.Animate{ ... })` — `quad-roblox/src/Animate.luau`
+`Animate: Apply target must be a State (got {…}) - put the Animate on the State that feeds the field: state:Apply(q.Animate{ ... })` — 폐기
 
-- **언제**: `q.Animate{ … }`가 돌려준 팩토리를 `State`가 아닌 것에 붙였을 때 — `mod:Apply(q.Animate{…})`·`tag:Apply(q.Animate{…})`·Modifier setter의 변환 함수 자리(`mod:BackgroundTransparency(q.Animate{…})` — 그 필드가 비었거나 평범한 값일 때; 필드가 이미 State면 거부되지 않고 State 안의 State가 되는 정의되지 않은 동작). 괄호 안은 `Modifier`·`Tag`나 받은 값(setter 자리면 필드의 옛 값)의 타입입니다.
-- **고치려면**: 그 필드에 흘리는 `State` 쪽에 붙이세요 — `mod:BackgroundTransparency(alpha:Apply(q.Animate{ Time = 0.2 }))`. setter 변환 함수 자리에서 난 경우 blame 줄은 여러분의 줄이 아니라 `Animate.luau`를 가리킬 수 있습니다(그 자리는 태그 없는 클로저를 거칩니다) — 스택 트레이스에서 여러분의 setter 호출을 찾으세요.
-- **참고**: [`q.Animate(info)`](/reference/roblox/06-tween-animate/#qanimateinfo)
+- **폐기** — 4.0.0부터 같은 실수는 [`Quad0018`](/reference/errors/01-core-reactive/#quad0018)로 보고됩니다.
 
 ### Quad0253
 

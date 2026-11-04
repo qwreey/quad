@@ -115,13 +115,13 @@ local function install(quad: any, validateFields: (any, any?) -> (), tweenOuterm
 			Err.errorBeforeNearest(`Quad0253 Animate: CanAnimate must be a boolean or a State<boolean> (got {typeof(canAnimateOpt)})`, SURFACE)
 		end
 		return function(self: any): any
-			-- round13 Q104 (a) (user decision 2026-09-28): a State-only factory, the Operator `Quad0123`
+			-- round13 Q104 (a) (user decision 2026-09-28): a State-only factory, the Operator `Quad0018`
 			-- shape. Through `mod:Apply` / `tag:Apply` / a Modifier setter's transform arm `self` is not a
 			-- State and `self:Compute` died inside quad (a VM error on `nil:Get`, or a missing method on a
 			-- Tag). Nearest blame: `Modifier:Apply`/`Tag:Apply` are SURFACE-tagged, so the user's `:Apply`
 			-- line; the setter transform arm is untagged (`H-250`), so there it falls back to this line.
 			if not isState(self) then
-				Err.errorBeforeNearest(`Quad0252 Animate: Apply target must be a State (got {if quad.isModifier(self) then "Modifier" elseif quad.isTag(self) then "Tag" else typeof(self)}) - put the Animate on the State that feeds the field: state:Apply(q.Animate\{ ... \})`, SURFACE)
+				Err.errorBeforeNearest(`Quad0018 Animate: Apply target must be a State (got {if quad.isModifier(self) then "Modifier" elseif quad.isTag(self) then "Tag" else typeof(self)}) - put the Animate on the State that feeds the field: state:Apply(q.Animate\{ ... \})`, SURFACE) -- error-code: shared
 			end
 			return self:Compute(function(selfH: any): any
 				local v = selfH:Get()
