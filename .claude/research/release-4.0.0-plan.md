@@ -60,4 +60,4 @@ sandbox 가 마비되거나(이 sandbox만) 하는 경우가 있었어. 거기�
    "3.x는 마이너도 깨질 수 있다" 문단), 오버뷰 성숙도 절, 범용 둘의 독립(`bump 4.0.0` 이후 `bump-package`), CHANGELOG 머리에
    "breaking은 메이저 — 바꿀 땐 새 표면 + Deprecated, 다음 메이저에서 제거" 한 문단.
 5. **[2026-11-04 끝 — 태그 `4.0.0`·`quad_kit_roblox_*/4.0.0`, dry-run 11건 OK; 게시·싱크·yank는 사용자]** **bump** — `check-version.py bump 4.0.0`, 두 킷 `bump-kit … 4.0.0` + 패턴, 킷 README의 설치 버전(`~3.5.0`·`~3.0.0` — bump의 남은 문자열 목록은 루트 README·docs만 훑으므로 손으로), `pesde install`, 게이트, dry-run(킷 포함), 태그.
-   게시·싱크·옛 3.x yank(`HUMAN_TODO.md` 20번)는 사용자.
+   게시·싱크·옛 3.x yank는 사용자 — **[2026-11-05 끝]** 태그는 최종 커밋 `1a460484`, 사이트 배포만 남음(`HUMAN_TODO.md` 21번).
