@@ -63,5 +63,7 @@ pre.mermaid[data-processed] {
 	background: var(--sl-color-bg-nav);
 	color: var(--sl-color-gray-2);
 	font-size: 0.8rem;
-	white-space: nowrap;
+	width: max-content;
+	max-width: calc(100vw - 2rem);
+	text-align: center;
 }

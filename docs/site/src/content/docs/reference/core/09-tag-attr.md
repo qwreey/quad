@@ -165,7 +165,6 @@ export type Tag = setmetatable<{ …메소드… }, { __iter: TagIter }>
 **동작** — 이름 목록은 메소드가 아니라 **Luau 일반화 반복**(`__iter`)으로 돕니다. 반복 변수는 `(이름, true)`이고, 새 테이블을 만들지 않습니다. 집합이라 **순서 보장이 없습니다.**
 
 - `pairs(tag)`/`next(tag)`는 `__iter`를 타지 않아 이름 대신 Tag의 내부 필드를 돕니다 — Luau는 `__pairs`를 `__iter`로 대체했습니다. 제너릭 `for`로 도세요.
-- 3.2.0까지의 `tag:Names()`는 없어졌습니다(`for name in tag:Names() do` → `for name in tag do`).
 
 **예제**
 

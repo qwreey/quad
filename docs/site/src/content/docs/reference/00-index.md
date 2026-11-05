@@ -246,7 +246,7 @@ quad가 만든 인스턴스를 손에 쥐는 세 종류의 참조와, 채워질 
 | `q.Operator.Shl(n)` | [sugar/02](/reference/sugar/02-operator/) |
 | `q.Operator.Shr(n)` | [sugar/02](/reference/sugar/02-operator/) |
 | `q.Operator.Alternative(default)` | [sugar/02](/reference/sugar/02-operator/) |
-| `q.Operator.Indexed<<V>>(key)`(3.0.0에서는 `Index`, 3.1.0부터 `Indexed`) | [sugar/02](/reference/sugar/02-operator/) |
+| `q.Operator.Indexed<<V>>(key)` | [sugar/02](/reference/sugar/02-operator/) |
 | `q.Debounce{...}` | [sugar/03 — Debounce·Throttle](/reference/sugar/03-debounce-throttle/) |
 | `q.Throttle{...}` | [sugar/03](/reference/sugar/03-debounce-throttle/) |
 | `handle:Flush()` / `handle:Cancel()` | [sugar/03](/reference/sugar/03-debounce-throttle/) |

@@ -30,7 +30,7 @@
 		wrap.className = 'mermaid-zoom-wrap';
 
 		var clone = svg.cloneNode(true);
-		clone.removeAttribute('id');
+		// Keep the id: mermaid scopes its embedded <style> to `#<svg id>`. Without it every shape falls back to a black fill.
 		clone.style.maxWidth = 'none';
 		clone.style.maxHeight = 'none';
 		wrap.appendChild(clone);
@@ -47,9 +47,6 @@
 		function clampScale(s) {
 			return Math.min(8, Math.max(0.5, s));
 		}
-		// 처음 열 때 svg 자체 크기 기준으로 살짝 확대 — 원본이 페이지 폭 절반짜리 작은 그림이라 열자마자
-		// 눈에 띄는 확대가 되도록(사용자 원 불만: "작아서 트랙패드로 확대해서 봐야 했음").
-		scale = 1.4;
 		apply();
 
 		wrap.addEventListener('wheel', function (ev) {
@@ -89,6 +86,24 @@
 		dialog.addEventListener('close', function () { dialog.remove(); });
 
 		dialog.showModal();
+		fit(clone, svg, wrap);
+	}
+
+	// 처음 열 때 그림 전체가 화면 안에 들어오는 크기로 맞춘다 — svg는 width="100%"라 그대로 두면 큰 그림은 화면을 넘친다
+	// (사용자 2026-11-05: "너무 큰 상태에서 시작"). 작은 그림은 원래 크기의 2배까지만 키운다(옛 불만: "작아서 확대해서 봐야 했음").
+	function fit(clone, svg, wrap) {
+		var box = clone.viewBox && clone.viewBox.baseVal;
+		var w = box && box.width, h = box && box.height;
+		if (!w || !h) {
+			var r = svg.getBoundingClientRect();
+			w = r.width;
+			h = r.height;
+		}
+		if (!w || !h) return;
+		var s = Math.min(wrap.clientWidth * 0.92 / w, wrap.clientHeight * 0.84 / h, 2);
+		clone.style.flex = 'none';
+		clone.style.width = w * s + 'px';
+		clone.style.height = h * s + 'px';
 	}
 
 	document.addEventListener('click', function (ev) {
