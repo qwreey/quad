@@ -84,6 +84,8 @@ quad 쪽에 이미 있는 것: q는 quad_base 모듈 표 자체(`Version = "3.4.
 - 크기: 킷 + 타입 닫힘은 devui 812 KB, material 1.43 MB.
 - 안 본 것: 실제 레지스트리 해소, Studio에서 킷 타입이 풀리는지. 정할 것: 이름, 번호, `quad_roblox`→타입 패키지 범위, `quad_types` 값 수용, `Superclass` 자리.
 
+**[2026-11-05 사용자 결정 — 킷 입력 타입 marker 전환]** 킷 Props/Options의 입력 자리는 marker로 받는다(`base/typing-limits.md` 8.11 규칙에 맞춤; 계기는 too complex, 사용자 진단: `Style`을 그대로 넣어 길게 퍼지고 `(boolean | State<boolean>)?`처럼 전체형을 쓴 자리가 여럿). 바깥에서 공개 Props 필드를 읽어 메소드를 부르던 코드(`props.Text:Get()`)는 유틸로 실체화해서 쓰는 것을 관례로 한다 — 사용자: *"유틸을 주고, 진짜 쓰려는 쪽에서 실체화 해서 쓰는것을 관례로 두는게 맞겠다 … 이건 breaking 이 되어도 될것 같아. 물론 kit에만 한정이지만"*. 그래서 킷은 C가 아니라 B가 오른다(앞서의 4.0.1을 고침 — 번호와 유틸의 이름·자리는 스파이크 결과와 함께 정한다). quad 본체는 breaking 없이 4.1.0 그대로.
+
 ## 5. 이 문서 밖으로 미룬 것
 
 - 이전 quad(v1, `master` 2.x)의 이름 — 사용자 제기(2026-10-22): "quad2"는 시리즈 이름이라 잘못된 지칭이고, 이전 것을 `quad-legacy` 류로 부르는 게 싸다(패키지로 올라간 적 없고 옛 클론은 `master`를 가리킨다). 나중에 `legacy/` 아래 재구현체 `quad-legacy`(인터페이스 같음·버그만 고침)와 `quad-legacy-compat`을 묶는 방향 — `v1-compat-plan.md`에 적는다.
