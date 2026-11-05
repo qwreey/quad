@@ -364,8 +364,12 @@ description: "Slot CRUD·:List·:Single·dispose가 던지는 에러"
 - **고치려면**: 여러 원소는 `q.Slot{ a, b, c }`에 담아 그 Slot 하나를 돌려주세요.
 - **참고**: [`slot:Lazy(fn)`](/reference/core/06-slot/#slotlazyfn)
 
+### 폐기된 번호
+
+업데이트로 폐기되어 더는 나오지 않는 에러 번호입니다. 옛 번호를 만났다면 아래 목록에서 지금 쓰는 번호를 찾으세요.
+
 <details>
-<summary><strong>폐기된 번호</strong></summary>
+<summary>폐기된 번호 목록</summary>
 
 - <a id="quad0141"></a>**Quad0141** — 이제 던지지 않습니다. `Slot`을 props의 문자 키 값 자리에 두면(직접이든 `State`/`Store`에 담아서든) 따로 있던 가드 대신 [`Quad0076`](/reference/errors/02-dispatch-bookkeeping/#quad0076)이 `brand: Slot`과 ` - a quad value at a string key: it belongs in a numeric (array) slot` 꼬리로 같은 안내를 합니다. 문자 키가 클래스의 반영 프로퍼티 이름이면 프로퍼티 핸들러가 먼저 받으니 [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜 경고 한 줄로 찾으세요. 이 번호는 다른 에러에 다시 쓰지 않습니다. 옛 문구: `Slot: must be an array item, not the value of a {typeof(k)} key`
 - <a id="quad0151"></a>**Quad0151** — 4.0.0부터 같은 실수는 [`Quad0142`](#quad0142)입니다. 옛 문구: `Slot:List: data must be a plain array or a State of one (got {typeof(data)})`

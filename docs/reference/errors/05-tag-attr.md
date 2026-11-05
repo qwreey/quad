@@ -171,8 +171,12 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 - **고치려면**: `Tag` 값만 넘기세요. 문자열이나 리스트를 섞고 싶으면 `q.Tag(...)`를 쓰세요.
 - **참고**: [`q.Tag.Merged(...tags)`](../core/09-tag-attr.md#qtagmergedtags)
 
+### 폐기된 번호
+
+업데이트로 폐기되어 더는 나오지 않는 에러 번호입니다. 옛 번호를 만났다면 아래 목록에서 지금 쓰는 번호를 찾으세요.
+
 <details>
-<summary><strong>폐기된 번호</strong></summary>
+<summary>폐기된 번호 목록</summary>
 
 - <a id="quad0003"></a>**Quad0003** — 4.0.0부터 같은 실수는 [`Quad0001`](#quad0001)입니다. 옛 문구: `{ctx}: attribute name cannot be empty`
 - <a id="quad0005"></a>**Quad0005** — 4.0.0부터 같은 실수는 [`Quad0004`](#quad0004)입니다. 옛 문구: `Attr.Merged: attribute name "{name}" appears more than once`

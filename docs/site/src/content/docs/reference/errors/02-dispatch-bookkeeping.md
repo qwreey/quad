@@ -430,8 +430,12 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 - **언제**: `:Append`에 Spread가 아닌 값을 넘겼을 때 — 프로퍼티 테이블이나 Ref·Observer 같은 값을 바로 넘긴 경우입니다. `:Append`는 Spread만 받습니다.
 - **고치려면**: 더할 내용을 Spread로 감싸 넘기세요(`s:Append(q.Raw.Spread { obs })`).
 
+### 폐기된 번호
+
+업데이트로 폐기되어 더는 나오지 않는 에러 번호입니다. 옛 번호를 만났다면 아래 목록에서 지금 쓰는 번호를 찾으세요.
+
 <details>
-<summary><strong>폐기된 번호</strong></summary>
+<summary>폐기된 번호 목록</summary>
 
 - <a id="quad0064"></a>**Quad0064** — 4.0.0부터 같은 실수는 [`Quad0057`](#quad0057)입니다. 옛 문구: `Modifier: field "{k}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)`
 - <a id="quad0264"></a>**Quad0264** — 4.0.0부터 같은 실수는 [`Quad0063`](#quad0063)입니다. 옛 문구: `Modifier: the transform for field "{key}" returned a function - a field cannot hold a function (an event handler does not belong in a Modifier; put it as an inline key on the element, or wrap it in a State)`

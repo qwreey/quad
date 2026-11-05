@@ -192,8 +192,12 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 - **에러 뒤**: 이 에러가 난 `Effect`는 `fn`이 던진 것과 같이 죽습니다(계약 — [`q.Effect`](../core/05-observer-effect.md#qeffectfn-deps)). 고친 뒤에는 새 `Effect`를 만드세요.
 - **참고**: [`q.Effect(fn, ...deps)`](../core/05-observer-effect.md#qeffectfn-deps), [`source:SetIfChanged(v)`](../core/02-source.md#sourcesetifchangedv)
 
+### 폐기된 번호
+
+업데이트로 폐기되어 더는 나오지 않는 에러 번호입니다. 옛 번호를 만났다면 아래 목록에서 지금 쓰는 번호를 찾으세요.
+
 <details>
-<summary><strong>폐기된 번호</strong></summary>
+<summary>폐기된 번호 목록</summary>
 
 - <a id="quad0090"></a>**Quad0090** — 4.0.0부터 같은 실수는 [`Quad0088`](#quad0088)입니다. 옛 문구: `Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one`
 - <a id="quad0091"></a>**Quad0091** — 4.0.0부터 같은 실수는 [`Quad0089`](#quad0089)입니다. 옛 문구: `Effect: already subscribed`

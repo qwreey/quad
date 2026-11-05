@@ -262,8 +262,12 @@ description: "UseProvider/플러그인/Brand/ModuleIdentity/미설치 op 스텁/
 - **고치려면**: 수명을 묶을 값은 quad 값(`Observer`/`Effect`/`Ref`/`Slot` 등)·인스턴스·클로저·테이블로 넘기세요. 원시값의 수명을 따로 관리할 일은 없습니다 — 그 값을 쥔 테이블이나 클로저를 묶으세요.
 - **참고**: [`q.Backend.bindLifetime(inst, value)`](../core/10-lifetime-sentinels.md#qbackendbindlifetimeinst-value)
 
+### 폐기된 번호
+
+업데이트로 폐기되어 더는 나오지 않는 에러 번호입니다. 옛 번호를 만났다면 아래 목록에서 지금 쓰는 번호를 찾으세요.
+
 <details>
-<summary><strong>폐기된 번호</strong></summary>
+<summary>폐기된 번호 목록</summary>
 
 - <a id="quad0031"></a>**Quad0031** — 이제 던지지 않습니다. `q.Claim`이 해석 단계에서 디스크립터 props의 숫자 키 도메인을 잠깐 검사했다가, 해석 단계를 디스크립터를 찾아 실제 Instance로 바꾸는 매핑만 하는 단계로 되돌렸습니다. 양의 정수가 아닌 숫자 키(`[0]`, `[2.5]`, 음수)는 그 자리 값이 디스크립터든 아니든 [`Quad0085`](./02-dispatch-bookkeeping.md#quad0085)가 그 props를 적용하는 단계에서 거부합니다 — claim은 이미 일어난 뒤입니다. 이 번호는 다른 에러에 다시 쓰지 않습니다. 참고: [`q.Claim(inst, desc)`](../roblox/04-claim-mapper.md#qclaiminst-desc). 옛 문구: `Claim: array keys must be positive integers (got {i})`
 - <a id="quad0211"></a>**Quad0211** — 4.0.0부터 같은 실수는 [`Quad0209`](#quad0209)입니다. 옛 문구: `AddPlugin: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)`

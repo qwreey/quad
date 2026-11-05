@@ -28,14 +28,14 @@ export default defineConfig({
 	site: process.env.DOCS_SITE ?? 'https://quad.qwreey.moe',
 	base: '/',
 	// [2026-09-10 사용자] 로컬 dev 서버를 샌드박스 밖 프록시 호스트로 볼 때 vite가 Host 헤더로 막는다(allowedHosts).
-	// DOCS_ALLOWED_HOSTS: 쉼표 목록(추가 호스트) 또는 `all`(아무 호스트나). 기본은 quad.selene.yaeji.moe 하나.
+	// DOCS_ALLOWED_HOSTS: 쉼표 목록(추가 호스트) 또는 `all`(아무 호스트나). 기본은 아래 목록.
 	vite: {
 		define: { __QUAD_VERSION__: JSON.stringify(QUAD_VERSION) },
 		server: {
 			allowedHosts:
 				process.env.DOCS_ALLOWED_HOSTS === 'all'
 					? true
-					: ['quad.selene.yaeji.moe', ...(process.env.DOCS_ALLOWED_HOSTS ?? '').split(',').map((h) => h.trim()).filter(Boolean)],
+					: ['quad.selene.yaeji.moe', 'quad.strawberry.yaeji.moe', ...(process.env.DOCS_ALLOWED_HOSTS ?? '').split(',').map((h) => h.trim()).filter(Boolean)],
 		},
 	},
 	// [2026-09-10 사용자] 박스 문자 아스키아트가 브라우저·폰트마다 깨진다(CJK 폭) → ```mermaid 블록을 클라이언트에서 렌더(GitHub도 mermaid를 그린다). starlight보다 앞에 둬야 remark 단계에서 코드 블록을 가로챈다.

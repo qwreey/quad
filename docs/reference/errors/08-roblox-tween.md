@@ -130,8 +130,12 @@ description: "Tween/Animate가 던지는 에러"
 - **고치려면**: 그 State가 `true`/`false`(또는 `nil` — 생략과 같음)만 쥐게 하세요.
 - **참고**: [`q.Animate(info)`](../roblox/06-tween-animate.md#qanimateinfo)
 
+### 폐기된 번호
+
+업데이트로 폐기되어 더는 나오지 않는 에러 번호입니다. 옛 번호를 만났다면 아래 목록에서 지금 쓰는 번호를 찾으세요.
+
 <details>
-<summary><strong>폐기된 번호</strong></summary>
+<summary>폐기된 번호 목록</summary>
 
 - <a id="quad0245"></a>**Quad0245** — 4.0.0부터 같은 실수는 [`Quad0244`](#quad0244)입니다. 옛 문구: `Tween: Dedup must be a boolean (got {typeof(opts.Dedup)})`
 - <a id="quad0252"></a>**Quad0252** — 4.0.0부터 같은 실수는 [`Quad0018`](./01-core-reactive.md#quad0018)입니다. 옛 문구: `Animate: Apply target must be a State (got {…}) - put the Animate on the State that feeds the field: state:Apply(q.Animate{ ... })`

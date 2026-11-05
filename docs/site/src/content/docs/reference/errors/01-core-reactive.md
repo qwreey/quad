@@ -366,8 +366,12 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 - **고치려면**: `q.Context()`로 빈 가방을 만들고 `ctx:Set(provider, value)`로 채우세요.
 - **참고**: [`q.Context()`](/reference/sugar/01-context/#qcontext)
 
+### 폐기된 번호
+
+업데이트로 폐기되어 더는 나오지 않는 에러 번호입니다. 옛 번호를 만났다면 아래 목록에서 지금 쓰는 번호를 찾으세요.
+
 <details>
-<summary><strong>폐기된 번호</strong></summary>
+<summary>폐기된 번호 목록</summary>
 
 - <a id="quad0043"></a>**Quad0043** — 4.0.0부터 같은 실수는 [`Quad0018`](#quad0018)입니다. 옛 문구: `{self._name}: Apply target must be a State (got {typeof(state)})`
 - <a id="quad0123"></a>**Quad0123** — 4.0.0부터 같은 실수는 [`Quad0018`](#quad0018)입니다. 옛 문구: `Operator.{name}: Apply target must be a State (got {typeof(self)})`
