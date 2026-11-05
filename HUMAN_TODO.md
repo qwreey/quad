@@ -10,6 +10,10 @@
 
 ## 미해소
 
+### 22. [2026-11-05 신설] GitHub Release — 서명과 업로드 (사람 몫, 서두르지 않음)
+
+사용자 결정: 이번 버전부터 GitHub Release를 같이 낸다 — `.rbxmx`, `SHA256SUMS`, 그 분리 서명. 파일은 `python3 scripts/release-assets.py <버전>`이 레지스트리 게시본에서 만들고 끝에 `gpg`·`gh release create` 명령을 찍어 준다. 킷 파일은 타입 패키지 분리 뒤(`research/kit-packaging-plan.md`). 업로드하고 알려 주면 에이전트가 설치 문서의 `.rbxm` "미제공" 칸을 실제 안내(키 지문 포함)로 바꾼다. 서명 부키는 2026-12-02 만료 — 그 뒤 릴리즈 전에 갱신하고 `qwreey.asc`도 올릴 것.
+
 ### 21. [2026-10-22 신설] 공식 킷 둘의 첫 게시 — quad 4.0.0과 함께 4.0.0으로 (게시 계정 — 사람 몫)
 
 두 킷(`qwreey/quad_kit_roblox_devui`·`qwreey/quad_kit_roblox_material`, roblox 타깃)의 매니페스트·게시 도구는 됐다(dry-run 11건 OK). **[같은 날 사용자 결정]** 3.0.0은 게시하지 않고 4.0.0부터 낸다 — 3.0.0 태그는 지웠다. **[2026-11-04]** bump·태그까지 끝났다(`research/release-4.0.0-plan.md` 단위 5) — 남은 것은 사람 몫: `python3 scripts/publish.py --real --kits kits/roblox-devui,kits/roblox-material`(quad 게시를 먼저, 범용 둘도 이 릴리즈에 같이 나간다), github/upstream 싱크, `git push <remote> --tags`, 옛 3.x yank(아래 20번), 사이트 배포. **[2026-11-05]** 실게시(다섯 패키지·킷 둘 4.0.0)·싱크·태그·yank 끝 — 레지스트리와 upstream을 읽어 확인했다(빈 프로젝트에서 킷 설치 통과, 3.x는 해석 거부). **남은 것은 사이트 배포 하나**(`quad.qwreey.moe`는 [2026-11-05 기준] 아직 v3.5.0).
