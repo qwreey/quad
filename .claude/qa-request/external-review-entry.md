@@ -54,7 +54,7 @@
   11·13장 "지금까지의 코드" 스냅샷(그 앞 장들의 코드를 그대로 합친 것이어야 한다 — 어긋나면 발견), 16장 §1 "끝났을 때 알기", 02·07장 각주,
   용어 치환(물러나다→빠지다, 부기→장부 등 — 시작하기 안에 옛 말이 남았으면 발견), `docs/agents/` 트랙.
 - 각도: 문서의 사실 문장 ↔ 코드(에러 문구는 소스 verbatim이어야 한다), 스니펫이 mock 백엔드에서 실제로 도는가(스크래치 spec을 만들어 돌려도
-  된다 — 6절 규칙), 레퍼런스 페이지의 시그니처 ↔ `quad-types/src/init.luau`·`quad-roblox/src/types.luau`.
+  된다 — 6절 규칙), 레퍼런스 페이지의 시그니처 ↔ `quad-types/src/init.luau`·`quad-roblox-types/src/types.luau`.
 
 **C. 자유 탐색** — 코어 산술(Dispatch·Bookkeeping·List)은 round11 3차 탐사에서 여섯 축 모두 발견 0이었다(`round11.md` §6). 거기를 다시
 파는 것보다 **경계**가 낫다: quad-base ↔ quad-roblox 사이(백엔드 op 계약 `docs/reference/extend/01`이 약속한 것과 roblox 구현), 타입 표면 ↔
@@ -103,7 +103,7 @@ Roblox 엔진용 DOMless 반응형 UI 렌더러 `quad`의 v2 재작성. 루트 `
 
 - **코드 ↔ 정본 불일치**: 헤더가 가리키는 절과 실제 동작이 다른가(메시지·순서·에러 깊이 포함).
 - **런타임 결함**: 구체 입력 → 잘못된 출력/크래시/조용한 무시. 재현 경로(어느 공개 API를 어떤 인자로)를 반드시.
-- **타입 표면**: `quad-types/src/init.luau`, `quad-roblox/src/types.luau`, 생성물 옛 `quad-roblox/src/Declaration/init.luau`와
+- **타입 표면**: `quad-types/src/init.luau`, `quad-roblox-types/src/types.luau`, 생성물 옛 `quad-roblox/src/Declaration/init.luau`와
   생성기 `scripts/gen-d.py` — 약속한 타입이 값에 없거나(`H-300` 관례: 마커 필드는 런타임에도 있다), 유니언 팔이
   실제 값을 거부하는가. 알려진 한계는 `base/typing-limits.md`가 소스라 거기 있는 건 제외.
 - **테스트 갭**: 정본의 계약 문장 중 `quad-*/test/spec.*.luau`가 안 짚는 것.

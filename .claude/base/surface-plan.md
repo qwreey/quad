@@ -30,14 +30,14 @@
 
 ## 2. 타입 — 원천은 사용자의 검사기
 
-- **타입 함수가 검사기의 클래스 타입을 읽어 표면을 만든다**(`quad-roblox/src/Surface/init.luau` — `Build(mode, class, policy)` 하나에
-  모드 여럿). 덤프는 체커가 갖지 않는 것만 채우는 **정책 데이터**로 남는다(`quad-roblox/src/Surface/Data.luau`, `scripts/gen-d.py emit`
+- **타입 함수가 검사기의 클래스 타입을 읽어 표면을 만든다**(`quad-roblox-types/src/Surface/init.luau` — `Build(mode, class, policy)` 하나에
+  모드 여럿). 덤프는 체커가 갖지 않는 것만 채우는 **정책 데이터**로 남는다(`quad-roblox-types/src/Surface/Data.luau`, `scripts/gen-d.py emit`
   — 클래스 맵 둘, 정의 클래스 기준 DenyIn·DenyWriteIn, 되살린 레거시 Inject, 숏핸드, 런타임 `Superclass` 표).
 - **체커 차이는 흡수하지 않고 문서화한다**(사용자 2026-10-19: `p: Part`도 체커마다 다른 것 — 사용자가 인지할 부분). 예: 레포 핀 defs엔
   `UIShadow.ShowBehindParent`가 없다(material `Elevation.luau`가 생성 뒤 `:: any`로 씀).
 - **위험 하나**: 타입 함수엔 pcall이 없어 멤버 하나가 `parameters()`에서 죽으면 그 클래스 표면 전체가 `never`. 그런 멤버는
   `gen-d.py`에서 Deny하고, 게이트 `scripts/surface-gate.py`가 레포 핀 defs로 모든 클래스 표면이 비지 않는지와 음성 고정물
-  (`quad-roblox/test/surface/cases.luau`)을 본다.
+  (`quad-roblox-types/test/surface/cases.luau`)을 본다.
 - **공개 타입 이름**(quad-roblox 루트): `Props<C>`·`PropsHashPart<C>`·`PropsArrayItem<C>`·`MapperProps<C>`·`ElemCtor<C>`·
   `PropertyMap<C>`·`Modifier<C>`·`ModifierInto<C>`·`Spread<C>`·`SpreadInto<C>`·`OnChangeDescriptor<K>`·`OnEventDescriptor<K>`·
   `ModifierField<T>`·`ModifierFieldOut<T>`, 값 층(`Tween<T>` 등), `RobloxExtension`. 비노출: 읽기 쪽 프로퍼티 맵(체커의
@@ -49,7 +49,7 @@
 - **읽기 표면**(OnChange·Out 이름): ReadOnly 포함, Instance 계열 extern 프로퍼티는 `T?`(Q127 (a)). 이름의 타입은 클래스가 정한다
   (3.3 스코프 전체 맵의 충돌 이름 여섯 `any`와 `q.Out` 거짓 양성이 같이 풀림).
 - **Modifier 변환 함수 `old`·`Peek`의 State·Tween 팔은 읽기 뷰**(`StateView<X> = { Get }`, `TweenView<T> = { Value }` —
-  `quad-roblox/src/types.luau`). 타입 함수 안에 전체 `QuadTypes.State<T>`를 넣으면 `*error-type*`(2026-10-20 실측). round3 Q23 (a)의
+  `quad-roblox-types/src/types.luau`). 타입 함수 안에 전체 `QuadTypes.State<T>`를 넣으면 `*error-type*`(2026-10-20 실측). round3 Q23 (a)의
   "저장된 그대로 전체형"에서 한 걸음 물러난 것 — 사용자 보고 항목(`typing-limits.md` 8.39).
 - **한도 플래그**: 새 솔버는 필수, 한도 셋은 권장 — 기본 한도에서 무너지는 확인된 자리는 조상 클래스 `Modifier<C>` 주석 비교 하나
   (`typing-limits.md` 8.40).
@@ -71,7 +71,7 @@
   런타임 값은 `q.Spread "Class"`와 같으니 잃는 것이 없고, 받으면 `SpreadInto<C>`의 형제 클래스 거부가 그 경로에서 꺼진다(/code-review
   지적에서 나온 문항). **같은 날 `q.Raw.Modifier`를 받던 `true` 팔도 걷었다**(사용자 *"걷어내도 무방할 것 같아"*) — M7(2026-09-04)에
   무타입 base `q.Modifier`가 유일한 공개 생성자이던 시절의 명시 허용이었고, 필드가 하나도 검사되지 않는 같은 구멍이다. 비용: `types.luau`
-  `NewChild`의 팔 한 줄, 음성 고정물 둘(`quad-roblox/test/surface/cases.luau`), core/08 예제, `migrate-3.4.py`가 요소에 놓일 무타입
+  `NewChild`의 팔 한 줄, 음성 고정물 둘(`quad-roblox-types/test/surface/cases.luau`), core/08 예제, `migrate-3.4.py`가 요소에 놓일 무타입
   Modifier를 미해결로 보고(고치지 않음 — 클래스는 놓인 요소의 것). 킷·table-sim·devplorer 사용 0곳.
 - 키트 안쪽 요소 자리는 `FieldModifier`/`TrackModifier` 옆에 `FieldSpread`/`TrackSpread`(마커 `SpreadInto<C>`). `Split`과의 관계는
   보류(research 5절).

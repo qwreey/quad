@@ -20,6 +20,9 @@
 				},
 				"luau_packages": {
 					"$path": "quad-roblox/luau_packages"
+				},
+				"roblox_packages": {
+					"$path": "quad-roblox/roblox_packages"
 				}
 			}
 		}

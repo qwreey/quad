@@ -46,10 +46,10 @@
 ]]
 
 local QuadTypes = require("../../luau_packages/quad_types")
-local Types = require("../types")
 local SURFACE = QuadTypes.ERROR_LEVEL_SURFACE
 
-export type OnChangeDescriptor = Types.OnChangeDescriptor
+-- the RUNTIME shape: frozen `{ Name, Callback }` (the checked curried factory is in quad_roblox_types `Surface/init.luau`)
+export type OnChangeDescriptor = { read Name: string, read Callback: (any) -> () }
 
 -- error namespace of the (first) installing quad — the factory is
 -- module-level and only reachable through an installed quad (`q.OnChange`)

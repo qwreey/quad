@@ -95,7 +95,7 @@ docs-review 3-1 (4)의 답을 쓰려면 사용자 기기가 필요하다(사용�
 
 #### H. [2026-09-27 신설] 생성기 입력(API dump) 신선도 — 사람만 다시 받을 수 있다
 
-`scripts/gen-d.py`가 읽는 정규화 산출물 `quad-roblox/dump/api-surface.json`의 `dumpVersion`은 2026-09-02 최초 생성 이후 한 번도 바뀌지 않았다(재생성 다섯 번은 전부 같은 고정 dump 재사용; `scripts/roblox-defs/globalTypes.d.luau`도 09-02). `gen-d.py check`는 "커밋된 산출물끼리의 일관성"만 보고 raw dump가 최신인지는 보지 않으므로, Roblox가 새 GUI 클래스·프로퍼티를 추가해도 **자동으로 알 길이 없다**(round13 G1 감사). 사람 몫: 릴리즈(특히 4.0.0) 전에 한 번 raw API Dump·`globalTypes.d.luau`를 새로 받아 `normalize <dump> <version>` → 재생성 → `gen-d.py check`·test.sh — 바뀐 클래스/프로퍼티가 있으면 CHANGELOG Added. [2026-09-27 기준, 3.3 생성 D 시절] 커버리지는 GUI 후손 45 중 생성 31 + 화이트리스트 3, 제외 17(추상 12·문서화 태그 5)로 누락 없음. [2026-10-20] 3.4.0부터 `gen-d.py emit`은 `quad-roblox/src/Surface/Data.luau`(클래스 맵 31·47과 정책 데이터)만 만들고 타입은 사용자 검사기의 클래스 타입에서 나오므로, dump가 낡으면 영향은 정책 데이터(Deny·되살린 레거시·클래스 맵 목록) 쪽이다.
+`scripts/gen-d.py`가 읽는 정규화 산출물 `quad-roblox/dump/api-surface.json`의 `dumpVersion`은 2026-09-02 최초 생성 이후 한 번도 바뀌지 않았다(재생성 다섯 번은 전부 같은 고정 dump 재사용; `scripts/roblox-defs/globalTypes.d.luau`도 09-02). `gen-d.py check`는 "커밋된 산출물끼리의 일관성"만 보고 raw dump가 최신인지는 보지 않으므로, Roblox가 새 GUI 클래스·프로퍼티를 추가해도 **자동으로 알 길이 없다**(round13 G1 감사). 사람 몫: 릴리즈(특히 4.0.0) 전에 한 번 raw API Dump·`globalTypes.d.luau`를 새로 받아 `normalize <dump> <version>` → 재생성 → `gen-d.py check`·test.sh — 바뀐 클래스/프로퍼티가 있으면 CHANGELOG Added. [2026-09-27 기준, 3.3 생성 D 시절] 커버리지는 GUI 후손 45 중 생성 31 + 화이트리스트 3, 제외 17(추상 12·문서화 태그 5)로 누락 없음. [2026-10-20] 3.4.0부터 `gen-d.py emit`은 `quad-roblox-types/src/Surface/Data.luau`(클래스 맵 31·47과 정책 데이터)만 만들고 타입은 사용자 검사기의 클래스 타입에서 나오므로, dump가 낡으면 영향은 정책 데이터(Deny·되살린 레거시·클래스 맵 목록) 쪽이다.
 
 #### I. [2026-09-27 신설] round13 자율 루프가 남긴 실기기(Studio) 실측 후보 — 결정을 막는 것 + 정보만(개수는 초안 파일이 소스 — 루프가 도는 동안 계속 늘었다)
 

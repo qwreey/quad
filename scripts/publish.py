@@ -34,7 +34,7 @@ pesde 문서 "Multi-target Packages"가 정한 유일한 방법은 *"같은 이�
     멤버를 **(이름, 타깃) 쌍**으로 찾으므로(lock 파일의 `[workspace."qwreey/quad_types"]`
     아래 타깃별 경로) 같은 이름의 멤버가 둘 있어도 된다 — 실측 확인.
   * 스테이징에서 `./scripts/test.sh`를 돌린다. **게시되는 그 트리가 게이트를 통과한 트리다.**
-  * 의존 순서대로 publish 한다: luau 넷 → roblox 넷 → `quad_roblox`.
+  * 의존 순서대로 publish 한다: luau 넷 → roblox 넷 → `quad_roblox_types` → `quad_roblox`.
   * **[2026-10-16]** 레지스트리가 `429 Too Many Requests (… retry in Ns)`로 막으면 N+5초 기다렸다 같은 패키지를 다시 올린다(최대 다섯 번,
     숫자가 없으면 65초). 실게시에서 다른 이유로 실패하면 거기서 멈추고 뒤 패키지는 SKIPPED — 의존 순서라 계속 올리면 아무도 안 올린
     버전을 요구하는 패키지가 게시된다. 실게시는 패키지마다 레지스트리를 먼저 읽어 이미 올라간 번호·타깃은 건너뛰므로(HAVE), 고친 뒤 그대로 다시 돌리면 이어서 올린다.
@@ -108,6 +108,7 @@ MEMBERS = {
     'type-version-check': 'qwreey/type_version_check',
     'quad-types': 'qwreey/quad_types',
     'quad-base': 'qwreey/quad_base',
+    'quad-roblox-types': 'qwreey/quad_roblox_types',
     'quad-roblox': 'qwreey/quad_roblox',
 }
 # 양 타깃으로 게시하는 멤버(의존 순). `three`는 사용자 결정 원안, `four`는 이 스크립트의 제안.
@@ -236,18 +237,20 @@ def build_stage(stage, twins):
     twin_names = [MEMBERS[m].split('/', 1)[1] for m in twins]   # quad_types, ...
     twin_dirs = [make_twin(stage, m, twin_names) for m in twins]
 
-    # quad-roblox: 쌍둥이가 생긴 패키지들을 roblox 타깃으로 물고, require 경로를 옮긴다
-    rb = os.path.join(stage, 'quad-roblox')
-    manifest = os.path.join(rb, 'pesde.toml')
-    s = open(manifest, encoding='utf-8').read()
-    for n in twin_names:
-        pat = (rf'(?m)^({n} = \{{ workspace = "qwreey/{n}", version = "[^"]*")'
-               rf'(?:, target = "[a-z_]+")?( \}})$')
-        s = re.sub(pat, r'\1, target = "roblox"\2', s)
-    open(manifest, 'w', encoding='utf-8').write(s)
-    n_src = rewrite_requires(os.path.join(rb, 'src'), twin_names)
-    n_test = rewrite_requires(os.path.join(rb, 'test'), twin_names)
-    print(f'staging: quad-roblox require 경로 재작성 — src {n_src} 파일, test {n_test} 파일')
+    # quad-roblox, quad-roblox-types: 쌍둥이가 생긴 패키지들을 roblox 타깃으로 물고, require 경로를 옮긴다
+    # (both are roblox-only — no twin of their own)
+    for member in ('quad-roblox-types', 'quad-roblox'):
+        rb = os.path.join(stage, member)
+        manifest = os.path.join(rb, 'pesde.toml')
+        s = open(manifest, encoding='utf-8').read()
+        for n in twin_names:
+            pat = (rf'(?m)^({n} = \{{ workspace = "qwreey/{n}", version = "[^"]*")'
+                   rf'(?:, target = "[a-z_]+")?( \}})$')
+            s = re.sub(pat, r'\1, target = "roblox"\2', s)
+        open(manifest, 'w', encoding='utf-8').write(s)
+        n_src = rewrite_requires(os.path.join(rb, 'src'), twin_names)
+        n_test = rewrite_requires(os.path.join(rb, 'test'), twin_names)
+        print(f'staging: {member} require 경로 재작성 — src {n_src} 파일, test {n_test} 파일')
 
     # 루트 워크스페이스 멤버에 쌍둥이 추가
     root_manifest = os.path.join(stage, 'pesde.toml')
@@ -307,11 +310,11 @@ def patch_stage_tooling(stage, twin_names, quad_base_is_roblox):
     # 2) test.sh — luau-lsp 패스가 `luau_packages` 사본만 무시한다. 의존이 roblox 타깃이 되면
     #    사본이 `roblox_packages`로 옮겨가 그대로 진단 대상이 된다(원본은 위 그룹이 이미 봄).
     test_sh = os.path.join(stage, 'scripts', 'test.sh')
-    #    [2026-09-11] 앵커가 둘이다 — 2026-09-10 밤 `2bdc3f0`이 엔진 무관 그룹의 신 솔버 패스를 더해
-    #    luau-lsp 블록이 두 개가 됐다(3.1.0 bump 때 dry-run이 "앵커 2번"으로 죽어 발견). 둘 다 확장한다.
+    #    The quad-roblox block already ignores both (it has a roblox-target dependency of its own, quad_roblox_types);
+    #    only the engine-agnostic block is left to extend.
     sub1(test_sh, r'--ignore "\*\*/luau_packages/\*\*" \\',
          '--ignore "**/luau_packages/**" --ignore "**/roblox_packages/**" \\\\',
-         'test.sh luau-lsp ignore 확장', expect=2)
+         'test.sh luau-lsp ignore 확장', expect=1)
     # 3) [2026-10-20 3.4.0] (옛: gen-d.py가 생성 `D`에 박던 require 한 줄을 고치고 다시 emit) — 생성 산출물
     #    `Surface/Data.luau`는 require가 없는 데이터라 고칠 것이 없다; 손으로 쓴 `Surface/init.luau`의 require는
     #    위 1)의 소스 일괄 치환이 덮는다.
@@ -457,7 +460,7 @@ def main():
         order = [(m, 'luau') for m in ('quad-error', 'type-version-check', 'quad-types',
                                        'quad-base') if selected(m)]
         order += [(TWIN_PREFIX + m, 'roblox') for m in TWIN_SETS[args.twins] if selected(m)]
-        order += [('quad-roblox', 'roblox')]
+        order += [('quad-roblox-types', 'roblox'), ('quad-roblox', 'roblox')]
         order += [(k, 'roblox') for k in kits]
         for m in INDEPENDENT:
             v = re.search(r'(?m)^version = "([^"]+)"$', open(os.path.join(stage, m, 'pesde.toml'), encoding='utf-8').read())

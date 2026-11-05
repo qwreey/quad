@@ -44,7 +44,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SURFACE = ROOT / "quad-roblox" / "dump" / "api-surface.json"
-DATA_OUT = ROOT / "quad-roblox" / "src" / "Surface" / "Data.luau"  # [2026-10-20 3.4.0] data only — the type functions read it
+DATA_OUT = ROOT / "quad-roblox-types" / "src" / "Surface" / "Data.luau"  # [2026-10-20 3.4.0] data only — the type functions read it
+SUPERCLASS_OUT = ROOT / "quad-roblox" / "src" / "Surface" / "Superclass.luau"  # the one table the provider reads at run time
 
 SCOPE_ROOTS = ("GuiObject", "UIComponent", "LayerCollector")
 SCOPE_EXTRA = {"Folder", "Camera", "WorldModel"}  # H-296 (a) 화이트리스트(vide 반례)
@@ -368,16 +369,18 @@ def emit():
         raise SystemExit(f"gate: SHORTHAND keys {sorted(k for k, _ in SHORTHAND)} != InstanceShorthand.luau TABLE keys {sorted(sh_keys)}")
     # the Modifier/Spread name map = the scope plus every ancestor on its chains (normalize recorded `chain`)
     mod_classes = sorted({n for name in names for n in [name] + classes[name]["chain"]})
-    data_text = emit_data(data, names, mod_classes, SHORTHAND)
+    outputs = {DATA_OUT: emit_data(data, names, mod_classes, SHORTHAND), SUPERCLASS_OUT: emit_superclass(data)}
     if CHECK_ONLY:
-        current = DATA_OUT.read_text() if DATA_OUT.exists() else ""
-        if current != data_text:
-            raise SystemExit(f"gen-d check: {DATA_OUT} differs from a fresh emit — run `python3 scripts/gen-d.py emit` and commit")
-        print(f"check: {len(names)} classes, {DATA_OUT.relative_to(ROOT)} is up to date")
+        for path, text in outputs.items():
+            current = path.read_text() if path.exists() else ""
+            if current != text:
+                raise SystemExit(f"gen-d check: {path} differs from a fresh emit — run `python3 scripts/gen-d.py emit` and commit")
+        print(f"check: {len(names)} classes, {', '.join(str(p.relative_to(ROOT)) for p in outputs)} up to date")
         return
-    DATA_OUT.parent.mkdir(parents=True, exist_ok=True)
-    DATA_OUT.write_text(data_text)
-    print(f"emit: {len(names)} classes -> {DATA_OUT}")
+    for path, text in outputs.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+    print(f"emit: {len(names)} classes -> {', '.join(str(p) for p in outputs)}")
 
 
 def luau_key(n):
@@ -417,11 +420,23 @@ def emit_data(data, names, mod_classes, shorthand):
         L.append(f"\t{luau_key(o)}: {{ " + ", ".join(f"{luau_key(n)}: {t}" for n, t in sorted(inject[o].items())) + " },")
     L += ["}", "-- shorthand keys (Handlers/InstanceShorthand.luau TABLE — gated in emit)", "export type Shorthand = {",
           "\tGuiObject: { " + ", ".join(f"{k}: {t}" for k, t in shorthand) + " },", "}", "",
-          "-- RUNTIME: the superclass of every creatable class's chain — `q.Modifier \"<Class>\"` registers the `As<Class>`",
-          "-- edges of the class it is asked for from this (the chain ends at Instance)",
-          "return {", "\tSuperclass = {"]
-    L += [f"\t\t{luau_key(c)} = \"{s}\"," for c, s in pol["superclass"].items()]
-    L += ["\t},", "}", ""]
+          "return {}", ""]
+    return "\n".join(L)
+
+
+def emit_superclass(data):
+    """The one table the provider reads at run time. It stays in quad-roblox so that quad_roblox_types holds no value."""
+    L = [
+        "--!strict",
+        "-- GENERATED FILE — scripts/gen-d.py emit (do not edit by hand).",
+        f"-- Dump {data['dumpVersion']} (API {data['apiVersion']}); normalized surface quad-roblox/dump/api-surface.json.",
+        "",
+        "-- the superclass of every creatable class's chain — `q.Modifier \"<Class>\"` registers the `As<Class>`",
+        "-- edges of the class it is asked for from this (the chain ends at Instance)",
+        "return {",
+    ]
+    L += [f"\t{luau_key(c)} = \"{s}\"," for c, s in data["policy"]["superclass"].items()]
+    L += ["}", ""]
     return "\n".join(L)
 
 

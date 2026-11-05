@@ -20,9 +20,10 @@ lib = "src/init.luau"
 # The kit takes the game's q (`require(kit)(q)`) and needs quad only for TYPES (src/Quad.luau); at run time it
 # checks the provider with `q:AssertProvider`. `scripts/publish.py` publishes it with the roblox twin of quad_types.
 [dependencies]
-quad_roblox = { workspace = "qwreey/quad_roblox", version = "^" }
+quad_roblox_types = { workspace = "qwreey/quad_roblox_types", version = "^" }
 quad_types = { workspace = "qwreey/quad_types", version = "^", target = "luau" }
 
 # the specs, stories and gallery are consumers: their setup modules install the provider on a quad_base
 [dev_dependencies]
+quad_roblox = { workspace = "qwreey/quad_roblox", version = "^" }
 quad_base = { workspace = "qwreey/quad_base", version = "^", target = "luau" }

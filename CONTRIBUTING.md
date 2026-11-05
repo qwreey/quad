@@ -39,7 +39,7 @@
   (`scripts/error-codes.py check` — 모든 raise 자리에 `QuadNNNN`과 문서 절), 문서
   커버리지(`scripts/doc-coverage.py`), 버전 정합성(`scripts/check-version.py`).
   타입 검사 앞에도 손질이 있습니다: `scripts/gen-d.py check`(정책 데이터
-  `quad-roblox/src/Surface/Data.luau`가 dump와 같은가)·모듈 스코프 전역 함수 grep·
+  `quad-roblox-types/src/Surface/Data.luau`가 dump와 같은가)·모듈 스코프 전역 함수 grep·
   `GENERATED FILE` 배너 존재. 무엇이 실패했는지는 `test.sh` 출력이 단계 이름과
   같이 찍습니다 — 판정은 exit code입니다.
 

@@ -20,7 +20,7 @@
 import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC_DIRS = ['quad-base/src', 'quad-roblox/src', 'quad-types/src']  # quad-error는 던지는 메커니즘이지 메시지 주인이 아니다
+SRC_DIRS = ['quad-base/src', 'quad-roblox/src', 'quad-roblox-types/src', 'quad-types/src']  # quad-error는 던지는 메커니즘이지 메시지 주인이 아니다
 DOC_DIR = 'docs/reference/errors'
 ID_RE = re.compile(r'Quad(\d{4})')
 # [2026-09-22 스킬 문서 반영 중 발견] 지역 별칭으로 던지는 자리 — `checkRawElement(v, raise)`의 `raise(...)`,

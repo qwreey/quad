@@ -18,7 +18,7 @@
 import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ['quad-types/src/init.luau', 'quad-roblox/src/types.luau', 'quad-roblox/src/Surface/init.luau', 'quad-roblox/src/init.luau']  # [2026-10-20 3.4.0] the generated Declaration is gone
+FILES = ['quad-types/src/init.luau', 'quad-roblox-types/src/types.luau', 'quad-roblox-types/src/Surface/init.luau', 'quad-roblox-types/src/init.luau', 'quad-roblox/src/init.luau']  # [2026-10-20 3.4.0] the generated Declaration is gone
 INPUT_RECORD = re.compile(r'^export type ([A-Za-z_]+(?:Options|Opts|Info))(?:<[^>]*>)? = \{', re.M)
 # [2026-09-15 code-review] quad-roblox writes the qualified form `QuadTypes.State<…>` — without the optional prefix that file had zero tokens
 TOKEN = re.compile(r'(?<![A-Za-z0-9_.])(?:QuadTypes\.)?(State|Source)<')
@@ -76,7 +76,7 @@ def check(path):
 # function must instantiate it at least once in the same file. Under luau-lsp's default "all FFlags on"
 # (`LuauDoNotExportBrokenTypeFunction=true`) an unprimed export reaches consumers as *error-type* with
 # zero diagnostics — the gate is the only thing that catches the omission.
-PRIMING_DIRS = ['quad-base/src', 'quad-types/src', 'quad-roblox/src', 'quad-error/src', 'type-version-check/src']
+PRIMING_DIRS = ['quad-base/src', 'quad-types/src', 'quad-roblox/src', 'quad-roblox-types/src', 'quad-error/src', 'type-version-check/src']
 EXPORTED_TF = re.compile(r'^export type function ([A-Za-z_][A-Za-z0-9_]*)', re.M)
 
 

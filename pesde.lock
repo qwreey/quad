@@ -20,6 +20,9 @@ roblox = "kits/roblox-material"
 [workspace."qwreey/quad_roblox"]
 roblox = "quad-roblox"
 
+[workspace."qwreey/quad_roblox_types"]
+roblox = "quad-roblox-types"
+
 [workspace."qwreey/quad_types"]
 luau = "quad-types"
 

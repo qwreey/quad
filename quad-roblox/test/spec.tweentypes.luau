@@ -13,7 +13,7 @@
 local Quad = require("../luau_packages/quad_base")
 local QuadTypes = require("../luau_packages/quad_types")
 local QuadRoblox = require("../src").QuadRoblox
-local Types = require("../src/types")
+local Types = require("../roblox_packages/quad_roblox_types")
 
 local q = Quad.NewModule():UseProvider(QuadRoblox)
 

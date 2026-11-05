@@ -1298,7 +1298,7 @@ E56). 무주석 매개변수를 가진 함수 값은 제네릭 함수라 `any` �
 
 ## 8.39. 타입 함수 안에서는 전체 `QuadTypes.State<T>`를 쓸 수 없다 — Modifier 변환 함수 `old`·`Peek`의 State·Tween 팔은 읽기 뷰 (2026-10-20 3.4.0 단위 6 실측, luau-lsp 1.70.1)
 
-클래스 먼저 표면(`base/surface-plan.md`)의 타입 함수가 Modifier setter의 변환 함수 `old`(그리고 `Peek` 반환)를 프로퍼티마다 만들 때, 3.3 생성 D처럼 "저장된 그대로"의 전체형 `QuadTypes.State<T | Tween<T>>`를 넣으면 그 자리가 `*error-type*`으로 깨졌다 — 메소드가 든 큰 재귀 타입을 타입 함수 안에서 조립하는 경로의 한계로 보이나 좁히지 않았다. 처방: `quad-roblox/src/types.luau`의 읽기 뷰 `StateView<X> = { Get: (any) -> X, __quadState… }`·`TweenView<T> = { Value: T, __quadTween… }`로 팔을 만든다(`ModifierFieldOut<T> = T | TweenView<T> | StateView<T | TweenView<T>> | None`). `old:Get()`은 되고 `:Compute` 등은 타입에 없다 — 필요하면 `q.isState(old)` 뒤 캐스트(문서 `docs/reference/roblox/03-modifier-spread.md`). round3 Q23 (a)의 "전체형"에서 한 걸음 물러난 것이라 사용자 보고 항목이다(`session/2026-10-20-01-spread-add-crud.md` §13).
+클래스 먼저 표면(`base/surface-plan.md`)의 타입 함수가 Modifier setter의 변환 함수 `old`(그리고 `Peek` 반환)를 프로퍼티마다 만들 때, 3.3 생성 D처럼 "저장된 그대로"의 전체형 `QuadTypes.State<T | Tween<T>>`를 넣으면 그 자리가 `*error-type*`으로 깨졌다 — 메소드가 든 큰 재귀 타입을 타입 함수 안에서 조립하는 경로의 한계로 보이나 좁히지 않았다. 처방: `quad-roblox-types/src/types.luau`의 읽기 뷰 `StateView<X> = { Get: (any) -> X, __quadState… }`·`TweenView<T> = { Value: T, __quadTween… }`로 팔을 만든다(`ModifierFieldOut<T> = T | TweenView<T> | StateView<T | TweenView<T>> | None`). `old:Get()`은 되고 `:Compute` 등은 타입에 없다 — 필요하면 `q.isState(old)` 뒤 캐스트(문서 `docs/reference/roblox/03-modifier-spread.md`). round3 Q23 (a)의 "전체형"에서 한 걸음 물러난 것이라 사용자 보고 항목이다(`session/2026-10-20-01-spread-add-crud.md` §13).
 
 ## 8.40. 3.4.0 표면은 한도 플래그 없이 검사된다 — 단, 조상 클래스 `Modifier<C>`를 주석으로 비교하는 자리는 기본 한도에서 too complex (2026-10-20 단위 7 실측, luau-lsp 1.70.1)
 

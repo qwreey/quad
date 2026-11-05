@@ -6,7 +6,7 @@
 
 심볼 소스(코드가 진실):
   - `quad-types/src/init.luau`의 `export type Quad = { ... }` 필드 → `q.<name>` (모듈 표면 전부: 설치되는 것 포함)
-  - `quad-roblox/src/init.luau`의 `export type RobloxExtension = { ... }` 필드 → `q.<name>`
+  - `quad-roblox-types/src/init.luau`의 `export type RobloxExtension = { ... }` 필드 → `q.<name>`
   - `quad-types`의 주요 타입(State/Source/Store/Slot/Ref/Observer/Effect/Blocker/Modifier/Tag/Attr/Context/
     TimedGate/GateHandle/Handler/Dispatch) 최상위 필드 → 멤버 이름
 매치 규칙(`##`/`###` 헤딩과 표 행 텍스트, 백틱·역슬래시·HTML 엔티티 무시, `00-index.md` 제외):
@@ -21,7 +21,7 @@ import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TYPES = os.path.join(ROOT, 'quad-types', 'src', 'init.luau')
-RBX = os.path.join(ROOT, 'quad-roblox', 'src', 'init.luau')
+RBX = os.path.join(ROOT, 'quad-roblox-types', 'src', 'init.luau')
 REF = os.path.join(ROOT, 'docs', 'reference')
 
 CONTRACT_ONLY = {

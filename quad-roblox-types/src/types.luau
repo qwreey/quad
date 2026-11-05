@@ -201,9 +201,4 @@ export type NewChild =
 -- public constructor); 3.4.0 dropped it with the user's decision — its fields are never type-checked, the same hole for
 -- which `q.Raw.Spread` is refused. `State<Modifier>` is an error (modifier-plan 7절). Ref: 2026-10-20 user decision
 
--- OnChange descriptor (M10, `base/onchange-plan.md` — array-part value since the 2026-09-03 reversal): frozen
--- `{ Name, Callback }`, Handlers/OnChange.luau. This is the RUNTIME shape; the checked curried factory
--- (`q.OnChange "Class" "Name" (fn)` — callback parameter from the class's read surface) is `Surface/init.luau`.
-export type OnChangeDescriptor = { read Name: string, read Callback: (any) -> () }
-
 return {}

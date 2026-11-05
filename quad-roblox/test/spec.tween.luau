@@ -11,7 +11,7 @@
 
 local QuadBase = require("../luau_packages/quad_base")
 local QuadRoblox = require("../src").QuadRoblox
-local Types = require("../src/types")
+local Types = require("../roblox_packages/quad_roblox_types")
 local QuadTypes = require("../luau_packages/quad_types")
 local mock = require("../../quad-base/test/mock")
 local Quad = QuadBase.NewModule():UseProvider(QuadRoblox)

@@ -15,11 +15,11 @@ fail=0
 python3 scripts/gen-d.py check || fail=1
 # [7순회 H-422] 모듈 스코프 `function name()`(앞선 local 없음)은 luau-analyze가 lint조차 안 낸다 —
 # H-404 게이트(GlobalUsedAsLocal)는 함수 안 중첩 정의만 잡으므로 여기서 정규식으로 본다
-if grep -rnE '^function [A-Za-z_][A-Za-z0-9_]*[[:space:]]*\(' --include='*.luau' quad-base/src quad-roblox/src quad-types/src quad-error/src quad-base/test quad-roblox/test; then
+if grep -rnE '^function [A-Za-z_][A-Za-z0-9_]*[[:space:]]*\(' --include='*.luau' quad-base/src quad-roblox/src quad-roblox-types/src quad-types/src quad-error/src quad-base/test quad-roblox/test; then
 	echo "FAIL: module-scope global function definition (prefix with local)" >&2
 	fail=1
 fi
-if ! grep -q "GENERATED FILE" quad-roblox/src/Surface/Data.luau; then
+if ! grep -q "GENERATED FILE" quad-roblox-types/src/Surface/Data.luau; then
 	echo "gen-d gate: generated banner missing" >&2
 	fail=1
 fi
@@ -51,7 +51,7 @@ printf '%s\n' "$newsolver_out" | grep -v "^\[INFO\]" || true
 # luau-analyze엔 --defs 옵션 자체가 없음 — 실측). 새 솔버 플래그 필수
 # (없으면 quad-types의 type function이 "syntax not supported"로 죽음),
 # --ignore로 의존 패키지 사본의 진단은 숨긴다(그쪽은 위 그룹이 원본을 봄).
-echo "=== luau-lsp analyze --definitions=scripts/roblox-defs/globalTypes.d.luau quad-roblox/src quad-roblox/test/spec.*.luau"
+echo "=== luau-lsp analyze --definitions=scripts/roblox-defs/globalTypes.d.luau quad-roblox-types/src quad-roblox/src quad-roblox/test/spec.*.luau"
 # LuauTarjanChildLimit: 생성 `export type Declaration`/`DeclarationMapper`(31클래스 Param 인스턴스화,
 # H-305 d′)가 기본 한도(10000)를 넘어 "Code is too complex"를 낸다 — 실측상
 # 40000이면 전 그룹 클린, 1.2s대(성능 무해). 한도 자체의 등재는 typing-limits.
@@ -74,8 +74,8 @@ lsp_out=$(mise exec -- luau-lsp analyze --flag:LuauSolverV2=true \
 	--flag:LuauSubtypingIterationLimit=100000 \
 	--flag:LuauTypeInferIterationLimit=1000000 \
 	--definitions=scripts/roblox-defs/globalTypes.d.luau \
-	--ignore "**/luau_packages/**" \
-	quad-roblox/src quad-roblox/test/spec.*.luau 2>&1) || fail=1
+	--ignore "**/luau_packages/**" --ignore "**/roblox_packages/**" \
+	quad-roblox-types/src quad-roblox/src quad-roblox/test/spec.*.luau 2>&1) || fail=1
 printf '%s\n' "$lsp_out" | grep -v "^\[INFO\]" || true
 if printf '%s' "$lsp_out" | grep -q "GlobalUsedAsLocal"; then echo "FAIL: implicit global function definition (quad-roblox)"; fail=1; fi
 for f in "${files[@]}"; do

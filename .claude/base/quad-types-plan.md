@@ -340,7 +340,7 @@ function`을 거치면 이후 제네릭 self 메소드 체이닝이 조용히 �
   **누가 이미 backend를 설치했는지**는 별개 문제로 `UseProvider`의 fn
   identity 락이 담당한다(**[2026-09-02 `H-305` (d′)]** 옛 `_initializedBy`
   문자열 마커 대체 — 문자열은 다른 사본·버전을 구분 못 해 묵인했다).
-- **[백로그, 2026-08-19 신설]** `quad-roblox-types`(가칭) — `quad-types`와
+- **[2026-11-05 실행됨 — `quad_roblox_types`, 경위는 `research/kit-packaging-plan.md` 4.5절; 아래는 당시 백로그 원문]** `quad-roblox-types`(가칭) — `quad-types`와
   같은 패턴으로, `quad-roblox` 전체 대신 그 타입만 필요한 모듈을 위한
   패키지. **사용자가 지금 만들 필요는 없다고 명시적으로 후순위 지정** —
   다만 이후 쉽게 뽑을 수 있게 `quad-roblox`의 공개 타입은 지금부터 단일

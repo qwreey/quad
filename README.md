@@ -15,7 +15,7 @@ Roblox 엔진용 **DOMless UI 렌더러**입니다. 가상 DOM 없이 반응형 
 
 ## 설치
 
-패키지 매니저는 [pesde](https://pesde.dev)입니다. 직접 적을 패키지는 셋입니다 — `qwreey/quad_base`(코어), `qwreey/quad_roblox`(Roblox 백엔드), 그리고 `qwreey/quad_types`(타입 — 설정 모듈이 타입을 다시 내보내려면 직접 의존성이어야 링커가 생깁니다, [설치 문서](./docs/getting-started/00-installation.md)). 나머지 둘(`quad_error`·`type_version_check`)은 의존성으로 따라 들어옵니다.
+패키지 매니저는 [pesde](https://pesde.dev)입니다. 직접 적을 패키지는 셋입니다 — `qwreey/quad_base`(코어), `qwreey/quad_roblox`(Roblox 백엔드), 그리고 `qwreey/quad_types`(타입 — 설정 모듈이 타입을 다시 내보내려면 직접 의존성이어야 링커가 생깁니다, [설치 문서](./docs/getting-started/00-installation.md)). 나머지 셋(`quad_roblox_types`·`quad_error`·`type_version_check`)은 의존성으로 따라 들어옵니다.
 
 ```toml
 [dependencies]

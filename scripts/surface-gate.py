@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """surface-gate.py — the 3.4.0 typed-surface gate (`.claude/research/release-3.4.0-plan.md` 단위 2), run by test.sh.
 
-1. NEG/OK fixture: `quad-roblox/test/surface/cases.luau` is analyzed with the repo-pinned luau-lsp + defs (the same
+1. NEG/OK fixture: `quad-roblox-types/test/surface/cases.luau` is analyzed with the repo-pinned luau-lsp + defs (the same
    flags as test.sh's quad-roblox pass). Every line marked `-- NEG` must carry a diagnostic, and no other line may
    (a type checker that gave up — "too complex" — would pass the OK lines silently, so NEG lines are the proof that
    the surface is alive).
-2. Class surfaces: a throwaway `quad-roblox/test/surface/_brief.luau` (written from `Surface/Data.luau`'s ModClassMap,
+2. Class surfaces: a throwaway `quad-roblox-types/test/surface/_brief.luau` (written from `Surface/Data.luau`'s ModClassMap,
    removed after) prints one `[BRIEF]` line per class; a class whose write surface came out empty (a type function
    cannot pcall — one bad member makes the class `never`) fails.
 """
@@ -27,7 +27,7 @@ def analyze(rel):
 
 
 def fixture():
-    rel = "quad-roblox/test/surface/cases.luau"
+    rel = "quad-roblox-types/test/surface/cases.luau"
     src = (ROOT / rel).read_text().splitlines()
     neg = {i + 1 for i, l in enumerate(src) if re.search(r"--\s*NEG\b", l)}
     out = analyze(rel)
@@ -49,10 +49,10 @@ def fixture():
 
 
 def brief():
-    data = (ROOT / "quad-roblox/src/Surface/Data.luau").read_text()
+    data = (ROOT / "quad-roblox-types/src/Surface/Data.luau").read_text()
     blk = re.search(r"export type ModClassMap = \{\n(.*?)^\}", data, re.S | re.M).group(1)
     classes = re.findall(r"^\t(\w+):", blk, re.M)
-    rel = "quad-roblox/test/surface/_brief.luau"
+    rel = "quad-roblox-types/test/surface/_brief.luau"
     path = ROOT / rel
     path.write_text("--!strict\n-- throwaway (scripts/surface-gate.py)\nlocal Surface = require(\"../../src/Surface\")\n"
                     f"type _All = Surface.SurfaceBrief<{' | '.join(classes)}>\nreturn {{}}\n")

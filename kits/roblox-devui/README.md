@@ -106,7 +106,7 @@ local Devui = require("<이 폴더>/src")(q)
 타입은 `require("<이 폴더>/src")`의 결과에서 얻습니다(`local DevuiM = require(…)` → `DevuiM.Style`, `DevuiM.InputTextProps` …;
 값은 `DevuiM(q)`). devui는 quad 타입을 다시 내보내지 않습니다 — quad 타입의 문을 하나로 두려는 것입니다(2026-10-20 결정).
 
-키트 안의 `src/Quad.luau`는 quad 인스턴스를 갖지 않는 **타입 모듈**입니다 — 킷 자신의 패키지 의존(`quad_roblox`·`quad_types`)에서
+키트 안의 `src/Quad.luau`는 quad 인스턴스를 갖지 않는 **타입 모듈**입니다 — 킷 자신의 패키지 의존(`quad_roblox_types`·`quad_types`)에서
 타입만 가져옵니다.
 
 ### 패키지로 받기 (pesde)
@@ -130,11 +130,11 @@ local Devui = require("@game/ReplicatedStorage/roblox_packages/quad_kit_roblox_d
 - **버전 `A.B.C`** — A는 이 킷이 도는 quad의 메이저, B는 킷 자신의 breaking 번호(내려가지 않고, quad 메이저만 바뀔 때는 오르지 않습니다),
   C는 호환을 깨지 않는 변경입니다. 그래서 `~4.0.0`으로 적으면 호환되는 갱신은 모두 받고, B가 오르는 breaking은 CHANGELOG를 읽고 직접
   올립니다.
-- **quad와 한 벌** — 킷은 `quad_roblox`(타입만 씀)를 `^4.0.0`으로 물어서, 게임이 적은 `^4.0.0`과 같은 사본 하나로
+- **quad와 한 벌** — 킷은 `quad_roblox_types`(타입만 있는 패키지)를 `^4.0.0`으로 물어서, 게임이 적은 `^4.0.0`과 같은 사본 하나로
   풀립니다. 사본이 갈려도 킷은 넘겨받은 q를 쓰고 프로바이더를 이름·버전으로 확인하므로 동작은 같습니다.
 
 **레포에서 바로 가져다 쓰기(vendor).** 이 레포를 복제하고 루트에서 `mise exec -- pesde install`을 한 번 돌리면 `kits/roblox-devui/` 안에
-킷의 의존(`roblox_packages/quad_roblox`, `luau_packages/quad_types`·`quad_base`)이 생깁니다. 그 폴더의 `src`·`luau_packages`·
+킷의 의존(`roblox_packages/quad_roblox_types`·`quad_roblox`, `luau_packages/quad_types`·`quad_base`)이 생깁니다. 그 폴더의 `src`·`luau_packages`·
 `roblox_packages` 셋을 한 폴더 아래 형제로 DataModel에 올리면 됩니다 — 레포 루트의 `consumer-kits.project.json`이 그 모양입니다.
 pesde가 놓는 링크는 심볼릭이라, rojo가 따라가지 못하는 환경이면 `scripts/relink.sh`로 실제 복사로 바꾸세요.
 

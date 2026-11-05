@@ -25,7 +25,7 @@ A가 quad의 메이저와 같은지, 루트 모듈의 `q:GetOrCreate("quad_kit_<
 import datetime, glob, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MANIFESTS = ['pesde.toml', 'quad-base/pesde.toml', 'quad-roblox/pesde.toml', 'quad-types/pesde.toml']
+MANIFESTS = ['pesde.toml', 'quad-base/pesde.toml', 'quad-roblox/pesde.toml', 'quad-roblox-types/pesde.toml', 'quad-types/pesde.toml']
 # [2026-10-12 user decision] the two general-purpose packages: in LOCKSTEP while their own version is below
 # INDEPENDENT_FROM (bumped by `bump`), versioned on their own from there on (`bump-package`). See the docstring.
 INDEPENDENT = ['quad-error', 'type-version-check']
@@ -33,7 +33,7 @@ INDEPENDENT_FROM = (4, 0, 0)
 REGISTRY_NAME = {'quad-error': 'quad_error', 'type-version-check': 'type_version_check'}
 # every committed lock file and the manifest whose version it must repeat (`pesde install` rewrites them after a bump)
 LOCKS = [('pesde.lock', 'pesde.toml')] + [(f'{m}/pesde.lock', f'{m}/pesde.toml') for m in
-                                           ('quad-base', 'quad-roblox', 'quad-types', 'quad-error', 'type-version-check')]
+                                           ('quad-base', 'quad-roblox', 'quad-roblox-types', 'quad-types', 'quad-error', 'type-version-check')]
 # [2026-10-22] the official kits: own A.B.C (see the docstring), not in the lockstep
 KITS = sorted(os.path.relpath(os.path.dirname(m), ROOT).replace(os.sep, '/')
               for m in glob.glob(os.path.join(ROOT, 'kits', '*', 'pesde.toml')))
@@ -154,7 +154,7 @@ def check():
     if em is None or em.group(2) != pattern:
         print(f'  MISMATCH {PATTERN_ECHO_SITE[0]}: asserted pattern {em.group(2) if em else None!r} != VERSION_PATTERN {pattern!r}')
         ok = False
-    # [2026-10-12 round14 Q131] a bump without `pesde install` left the six lock files on the old version and every
+    # [2026-10-12 round14 Q131] a bump without `pesde install` left the seven lock files on the old version and every
     # gate green (release rehearsal E43) — the lock's own `version` line must repeat its manifest's.
     stale = []
     for lock, manifest in LOCKS:
@@ -330,7 +330,7 @@ def bump(new):
     for p in INDEPENDENT:
         if p not in riding:
             print(f'  NOT bumped (versioned on its own): {p} {manifest_version(read(f"{p}/pesde.toml"))} — `bump-package {p} <version>` first if this release needs a new one')
-    print('next: mise exec -- pesde install   # rewrites the six pesde.lock files — check-version (and so test.sh) fails until then')
+    print('next: mise exec -- pesde install   # rewrites the seven pesde.lock files — check-version (and so test.sh) fails until then')
     print(f'then (after commit): git tag -a {new} -m "quad {new}" && git push origin {new}   # tags do not follow branch sync — push them to github/upstream too (conventions 2026-09-11)')
     # What the bump does not rewrite: prose that names the old version. Verbatim error strings are mixed in, so
     # this only lists them. On a MAJOR change the install ranges and "N.x" wording go stale too (rehearsal E43).

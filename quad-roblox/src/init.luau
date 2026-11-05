@@ -19,8 +19,9 @@
 	`Surface/init.luau` replaced the generated `Declaration`). The
 	one-slot/identity guard lives in `UseProvider` itself, not here.
 
-	Runtime dependencies are quad-types + type-version-check only (both
-	small and engine-free) — the module instance arrives as an argument, so
+	Runtime dependencies are quad-types + type-version-check (both small and
+	engine-free) + quad-roblox-types (the public types, re-exported below; it holds
+	no values) — the module instance arrives as an argument, so
 	quad-base is never required here (round14 Q3 (a); tests use it as a dev
 	dependency instead).
 ]]
@@ -28,8 +29,7 @@
 local QuadTypes = require("./luau_packages/quad_types")
 local TypeVersionCheck = require("./luau_packages/type_version_check")
 local RobloxFactory = require("@self/RobloxFactory")
-local Types = require("@self/types")
-local Surface = require("@self/Surface")
+local RobloxTypes = require("./roblox_packages/quad_roblox_types")
 
 -- 독립 게시 백엔드는 여기만 느슨한 패턴("0.*.*"류)으로 바꾸면 된다
 -- [2026-09-15 사용자 결정] floor within the current major — base minors/patches at or above this release pass
@@ -38,54 +38,31 @@ local VERSION_PATTERN = "4.0^.0^"
 -- this package's own version, written into `Backend.provider` for `q:AssertProvider` (kept equal to pesde.toml by check-version.py)
 local VERSION = "4.0.0"
 
--- [2026-10-20 3.4.0] the public type names (`research/declaration-naming-table.md` 5절): one generic per axis, the
--- class is the type argument (`Modifier<Frame>`), computed by the type functions in `Surface/init.luau` from the
--- checker's own class types + the policy data `Surface/Data.luau` (`scripts/gen-d.py emit`). The 3.3 per-class names
--- (`FrameModifier`, `IntoFrame`, `FrameElem`, `Declaration`, `PropTypes`, `OnChangeFn`, `OutFn`, `Field`) are gone.
-export type Props<C> = Surface.Props<C>
-export type PropsHashPart<C> = Surface.PropsHashPart<C>
-export type PropsArrayItem<C> = Surface.PropsArrayItem<C>
-export type MapperProps<C> = Surface.MapperProps<C>
-export type Modifier<C> = Surface.Modifier<C>
-export type ModifierInto<C> = Surface.ModifierInto<C>
-export type ModifierField<T> = Surface.ModifierField<T>
-export type ModifierFieldOut<T> = Surface.ModifierFieldOut<T>
-export type Spread<C> = Surface.Spread<C>
-export type SpreadInto<C> = Surface.SpreadInto<C>
-export type ElemCtor<C> = Surface.ElemCtor<C>
-export type PropertyMap<C> = Surface.PropertyMap<C>
-export type OnChangeDescriptor<K> = Surface.OnChangeDescriptor<K>
-export type OnEventDescriptor<K> = Surface.OnEventDescriptor<K>
+-- The public types live in the value-free package `quad_roblox_types`; every name stays reachable here so a game's
+-- `QuadRoblox.Modifier<Frame>` and a kit's `RobloxTypes.Modifier<Frame>` are the same type.
+export type Props<C> = RobloxTypes.Props<C>
+export type PropsHashPart<C> = RobloxTypes.PropsHashPart<C>
+export type PropsArrayItem<C> = RobloxTypes.PropsArrayItem<C>
+export type MapperProps<C> = RobloxTypes.MapperProps<C>
+export type Modifier<C> = RobloxTypes.Modifier<C>
+export type ModifierInto<C> = RobloxTypes.ModifierInto<C>
+export type ModifierField<T> = RobloxTypes.ModifierField<T>
+export type ModifierFieldOut<T> = RobloxTypes.ModifierFieldOut<T>
+export type Spread<C> = RobloxTypes.Spread<C>
+export type SpreadInto<C> = RobloxTypes.SpreadInto<C>
+export type ElemCtor<C> = RobloxTypes.ElemCtor<C>
+export type PropertyMap<C> = RobloxTypes.PropertyMap<C>
+export type OnChangeDescriptor<K> = RobloxTypes.OnChangeDescriptor<K>
+export type OnEventDescriptor<K> = RobloxTypes.OnEventDescriptor<K>
 
-export type Tween<T> = Types.Tween<T>
-export type TweenData<T> = Types.TweenData<T>
-export type TweenOptions<T> = Types.TweenOptions<T>
-export type TweenOverride = Types.TweenOverride
-export type TweenConstructor = Types.TweenConstructor
-export type AnimateInfo = Types.AnimateInfo
-export type AnimateFn = Types.AnimateFn
--- M11 단위 ③: `Animate`(tween-plan "`Animate` 콤비네이터" 절)도 같은 병합 —
--- `q.Source(v):Apply(q.Animate{ Time = 0.3 })` → 선언 타입 `State<Tween<any>>`(`H-334` — 정직한
--- `State<T | Tween<T>>`는 슬롯 유니언에서 too complex, `types.luau` 주석)
--- `Tween`/`isTween`(2026-09-07): 백엔드 값 타입은 백엔드 표면 — 같은 병합으로 실린다
--- (런타임은 `Tween.luau` install이 모듈에 직접도 놓는다 — 형제 설치자와 base 진단 프로브가 본다).
--- [2026-10-20 3.4.0] the class-first surface fields are read off `Surface.BuiltinSurface` one by one (a literal field
--- list keeps this the one place `scripts/doc-coverage.py` reads the extension's names from).
--- `Out`'s source stays the full `Source<T>` (writable input — a marker + `Set` did not accept a real Source in the new
--- solver, typing-limits 8.25; rejects a `:Compute` State, which has no `Set`).
-export type RobloxExtension = {
-	Elem: index<Surface.BuiltinSurface, "Elem">,
-	Modifier: index<Surface.BuiltinSurface, "Modifier">,
-	Spread: index<Surface.BuiltinSurface, "Spread">,
-	Mapper: index<Surface.BuiltinSurface, "Mapper">,
-	OnChange: index<Surface.BuiltinSurface, "OnChange">,
-	OnEvent: index<Surface.BuiltinSurface, "OnEvent">,
-	Out: index<Surface.BuiltinSurface, "Out">,
-	ForClasses: Surface.ForClasses,
-	Animate: AnimateFn,
-	Tween: Types.TweenConstructor,
-	isTween: (x: any) -> boolean,
-}
+export type Tween<T> = RobloxTypes.Tween<T>
+export type TweenData<T> = RobloxTypes.TweenData<T>
+export type TweenOptions<T> = RobloxTypes.TweenOptions<T>
+export type TweenOverride = RobloxTypes.TweenOverride
+export type TweenConstructor = RobloxTypes.TweenConstructor
+export type AnimateInfo = RobloxTypes.AnimateInfo
+export type AnimateFn = RobloxTypes.AnimateFn
+export type RobloxExtension = RobloxTypes.RobloxExtension
 
 local function QuadRoblox<T>(quad: T): RobloxExtension
 	local q = quad :: any

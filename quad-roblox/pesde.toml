@@ -20,6 +20,8 @@ quad_types = { workspace = "qwreey/quad_types", version = "^", target = "luau" }
 # (작고 엔진 무관). 컴파일 타임 CheckedQuad는 UseProvider 간접 흐름에서
 # 물리적으로 발화 불가라 물러남(round14 §4 H-306이 소스).
 type_version_check = { workspace = "qwreey/type_version_check", version = "^", target = "luau" }
+# the public types live in the value-free package; this package re-exports them under the same names
+quad_roblox_types = { workspace = "qwreey/quad_roblox_types", version = "=" }
 
 # round14 Q3 (a) — 런타임은 직접 주입이라 quad_base가 필요 없고(타입만),
 # spec/테스트만 quad_base를 쓴다. dev deps는 소비자에게 전파되지 않는다 —

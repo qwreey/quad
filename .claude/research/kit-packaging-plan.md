@@ -74,7 +74,7 @@ quad 쪽에 이미 있는 것: q는 quad_base 모듈 표 자체(`Version = "3.4.
 3. **[2026-10-22 끝 — 게시는 사용자]** **패키지화** — 매니페스트(`kits/*` 글롭 멤버 여부 포함), 첫 버전(A=3, B=0 → `3.0.0`), CHANGELOG `[Unreleased]` 절단, 게시 도구(`check-version.py`·`publish.py`)가 킷을 따로 다루게. 된 모양: 루트 `workspace_members`에 글롭 `kits/*`; 킷 매니페스트는 roblox 타깃, 의존 `quad_roblox`·`quad_types`(`^`, 타입만 씀 — 게임의 `~3.5.0`과 한 사본으로 풀림), 개발 의존 `quad_base`(스펙·스토리·갤러리의 설정 모듈); 킷의 require는 전부 킷 폴더 안에 머물고 quad는 킷 자신의 `roblox_packages/quad_roblox`·`luau_packages/quad_types|quad_base` 링커로만 닿는다(`check-kit-surface.py`가 강제 — `.pesde/` 안쪽 파일 금지). pesde가 워크스페이스 안에서 킷의 quad_types 사본을 quad_roblox 쪽과 하나로 묶는다(실측). `check-version.py`가 킷의 A = quad 메이저, 루트 키 끝 = B, `AssertProvider` 패턴 메이저 = A를 보고 `bump-kit`이 올린다; `publish.py --kits`는 스테이징에서 킷의 luau 타깃 의존을 roblox 쌍둥이로 바꾸고 require를 옮긴 뒤 킷 `run.sh`를 게이트로 돌려 quad_roblox 뒤에 게시한다(dry-run 11건 전부 OK). Studio 프로젝트(`consumer-kits.project.json`)는 quad 폴더 없이 각 킷의 `src`·패키지 폴더만 올린다 — 옛 `quad-base`·`quad-roblox` 폴더를 지운 Studio에서 두 갤러리가 무에러로 뜬다.
 4. **"킷 만드는 법" 안내 문서** — 패턴별로 킷의 어느 파일을 보면 되는지, 따라 할 패턴과 참고만 할 곳(devui `Window/Manager.luau`처럼 제품 수준 복잡도)을 갈라 적는다.
 
-## 4.5. 타입 패키지 분리 스파이크 (2026-11-05 — 발견, 아직 결정 아님)
+## 4.5. 타입 패키지 분리 (2026-11-05 — 스파이크 뒤 사용자 결정: 이름 `quad_roblox_types`, quad 4.1.0·킷 4.0.1, `quad_roblox`는 `=`로 물고 킷은 `^`, `quad_types`의 값은 받아들임, 런타임 표는 `Surface/Superclass.luau`)
 
 계기: 사용자가 GitHub Release에 킷 `.rbxmx`를 싣자고 했는데, 메인이 "옆에 놓인 `quad`를 참조"하는 링커 안을 냈다가 사용자 지적으로 철회했다(*"kit은 중립을 고수한다는 방법을 고안하지 않았었음?"* — 이 문서 3절의 `Kit(q)`와 "함수 값 없이 타입 패키지만 의존"에 어긋난다). 그래서 백로그였던 분리를 격리 worktree `.claude/worktrees/agent-ae62a88d21096c31a`(커밋 안 함)에서 시험했다. 가칭 `qwreey/quad_roblox_types`.
 

@@ -232,7 +232,7 @@ D.Frame = New<<Frame>> "Frame" :: (({ ...타입명시 }) -> Frame)
 
 - **스칼라 프로퍼티**: `(T | TweenData<T> | StateMarker<T | Tween<T>> | None)?` — **[2026-09-07 마커 — 사용자 결정]** State 팔은 공변 마커 하나(`typing-limits.md` 8.11; 옛 `State<T> | State<Tween<T>>` 둘·유니언 T의 멤버별 팔 `H-353`은 소멸). 이벤트 슬롯도 `콜백 | StateMarker<콜백> | None`. **[2026-09-06 M11 단위 ① `H-326` 정정]** 옛 `(T | State<T> | Tween<T> | None)?`엔 `State<Tween<T>>`(`Animate`/`:Compute`의 반환)가 빠져 있었고, 새 솔버 `State` 불변성 때문에 State 멤버 둘을 각각 나열한다(생성기는 타입별 별칭 `PVn`, 바깥 Tween은 데이터부 — `tween-plan.md` "타입 대수" 절). `Tween<T>`은
   PropertyHandler가 소비하는 값-레벨 래퍼(`tween-plan.md`; 타입은
-  `quad-roblox/src/types.luau`, 런타임은 M11 — 탐사자가 M9 오기를 잡음). 모든 프로퍼티에 균일하게
+  `quad-roblox-types/src/types.luau`, 런타임은 M11 — 탐사자가 M9 오기를 잡음). 모든 프로퍼티에 균일하게
   허용한다(트윈 가능 여부는 엔진 몫 — 타입으로 안 가른다).
 - **이벤트 필드**: `((<엔진 시그널 파라미터>) -> ()) | State<...> | None`에
   optional(`?`) — `nil` disconnect는 optional이 표현한다(`event-plan.md`).
@@ -255,7 +255,7 @@ D.Frame = New<<Frame>> "Frame" :: (({ ...타입명시 }) -> Frame)
   회신문의 "Ref류"는 그 예고로 해석해 M5 유니언에서 뺐다 — `Ref` leaf
   핸들러가 M8이라 지금 실으면 런타임이 없는 거짓 표면이 된다(`H-297`과
   같은 논리; 이 해석이 틀렸다면 사용자가 뒤집을 것). 정의 실물은
-  `quad-roblox/src/types.luau`.
+  `quad-roblox-types/src/types.luau`.
 - **`None`의 타입 표현**(위 세 식의 `None` — round14 `H-300` (a), 2026-09-02 사용자
   확정 — *"300 a 확인 완료, 권고대로"*). 원래는 `None`이 신원 센티널
   (frozen **빈** 테이블)이라 구조 타입 표현이 불가능했는데(빈 테이블

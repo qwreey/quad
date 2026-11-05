@@ -27,9 +27,10 @@ ref_ty = "workspace"
 path = "quad-error"
 
 [graph."qwreey/quad_roblox@4.0.0 roblox"]
-direct = ["quad_roblox", { workspace = "qwreey/quad_roblox", version = "^" }, "standard"]
+direct = ["quad_roblox", { workspace = "qwreey/quad_roblox", version = "^" }, "dev"]
 
 [graph."qwreey/quad_roblox@4.0.0 roblox".dependencies]
+quad_roblox_types = ["qwreey/quad_roblox_types@4.0.0 roblox", "standard"]
 quad_types = ["qwreey/quad_types@4.0.0 luau", "standard"]
 type_version_check = ["qwreey/type_version_check@4.0.0 luau", "standard"]
 
@@ -39,8 +40,22 @@ path = "quad-roblox"
 
 [graph."qwreey/quad_roblox@4.0.0 roblox".pkg_ref.dependencies]
 quad_base = [{ workspace = "qwreey/quad_base", version = "^", target = "luau" }, "dev"]
+quad_roblox_types = [{ workspace = "qwreey/quad_roblox_types", version = "=" }, "standard"]
 quad_types = [{ workspace = "qwreey/quad_types", version = "^", target = "luau" }, "standard"]
 type_version_check = [{ workspace = "qwreey/type_version_check", version = "^", target = "luau" }, "standard"]
+
+[graph."qwreey/quad_roblox_types@4.0.0 roblox"]
+direct = ["quad_roblox_types", { workspace = "qwreey/quad_roblox_types", version = "^" }, "standard"]
+
+[graph."qwreey/quad_roblox_types@4.0.0 roblox".dependencies]
+quad_types = ["qwreey/quad_types@4.0.0 luau", "standard"]
+
+[graph."qwreey/quad_roblox_types@4.0.0 roblox".pkg_ref]
+ref_ty = "workspace"
+path = "quad-roblox-types"
+
+[graph."qwreey/quad_roblox_types@4.0.0 roblox".pkg_ref.dependencies]
+quad_types = [{ workspace = "qwreey/quad_types", version = "^", target = "luau" }, "standard"]
 
 [graph."qwreey/quad_types@4.0.0 luau"]
 direct = ["quad_types", { workspace = "qwreey/quad_types", version = "^", target = "luau" }, "standard"]

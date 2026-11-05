@@ -5,7 +5,8 @@ Checks every `.luau` under a kit's `src/`, `gallery/` and `stories/` (not `test/
   - a relative `require("...")` resolves inside the kit itself; into the kit's package folders only through a
     quad package entry point (ALLOWED below — the linker, never a package's own files under `.pesde/`);
   - an `@game/...` require names the kit's own place in the DataModel (`@game/ReplicatedStorage/kits/<name>/`);
-  - `src/` never requires quad-base: the kit is a factory of the game's q (gallery/stories may — they are consumers);
+  - `src/` never requires quad-base or quad-roblox: the kit is a factory of the game's q and needs only types
+    (quad_types, quad_roblox_types); gallery/stories may — they are consumers;
   - no access to an underscore member (`x._name`, `x:_name()`) — quad's `_`-prefixed members are private.
 
 usage: python3 scripts/check-kit-surface.py <kit folder>   (e.g. kits/roblox-devui; run from the repo root)
@@ -22,13 +23,14 @@ ALLOWED = {
     'luau_packages/quad_base',
     'luau_packages/quad_types',
     'roblox_packages/quad_roblox',
+    'roblox_packages/quad_roblox_types',
     # the publish staging moves the two luau-target dependencies to their roblox twins (scripts/publish.py)
     'roblox_packages/quad_base',
     'roblox_packages/quad_types',
 }
 # the kit itself (`src/`) is a factory of the game's q (`Kit(q)`, 2026-10-22): it never reaches quad-base — only the
 # consumer folders (gallery, stories: a game's setup module) install the provider on it
-NOT_IN_SRC = {'luau_packages/quad_base', 'roblox_packages/quad_base'}
+NOT_IN_SRC = {'luau_packages/quad_base', 'roblox_packages/quad_base', 'roblox_packages/quad_roblox'}
 PACKAGE_DIRS = ('luau_packages', 'roblox_packages')
 REQUIRE = re.compile(r'require\(\s*"([^"]+)"\s*\)')
 PRIVATE = re.compile(r'[A-Za-z0-9_\)\]]\s*[.:]_[A-Za-z]')
@@ -106,7 +108,7 @@ def main():
                         if k.split('/')[0] not in PACKAGE_DIRS:
                             continue  # the kit's own files
                         if part == 'src' and k in NOT_IN_SRC:
-                            errors.append(f'{rel_file}:{no}: require "{target}" — the kit takes q from the game (Kit(q)); it never requires quad-base')
+                            errors.append(f'{rel_file}:{no}: require "{target}" — the kit takes q from the game (Kit(q)); it needs only types (quad_types, quad_roblox_types)')
                         elif k not in ALLOWED:
                             errors.append(f'{rel_file}:{no}: require "{target}" — reaches {k}, not a quad package entry point')
                     if PRIVATE.search(code):

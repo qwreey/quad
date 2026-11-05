@@ -21,7 +21,7 @@
    **[2026-10-20 핸드오버]** 긴 세션을 새 세션으로 넘김 — 이어받을 것과 진행 순서는 `session/2026-10-19-01-decl-3-4-decisions.md` §10 끝 "다음" 줄과 §11.
    **다음 세션이 먼저 볼 것**: `conventions.md` 2026-09-06·09-07·09-08 항목(백그라운드 에이전트 종료 판정 / test.sh 판정은 exit code / 문항·발견은 평문).
 
-4. **[백로그]** 착수 전 백로그 전체(`quad-mock`·`quad-debug`·`fastscroll`·`spring`·`quad-roblox-types`·렌더 스텝 op 등)는 루트 `ROADMAP.md` 백로그 절이 소스다.
+4. **[백로그]** 착수 전 백로그 전체(`quad-mock`·`quad-debug`·`fastscroll`·`spring`·렌더 스텝 op 등)는 루트 `ROADMAP.md` 백로그 절이 소스다.
    **[2026-10-15 정리]** 예전 이 자리의 나열 중 `Operator`·`Fallback`/`Traceback`·생명주기 훅 셋·`Debounce`/`Throttle`은 2026-09-08에 구현됐다(각 `base/` 문서 머리 배너).
 
 6. **[신규 백로그, 2026-08-14 열네 번째 세션]** 문서 stale 감소용 include

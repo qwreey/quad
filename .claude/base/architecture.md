@@ -220,7 +220,7 @@ build`까지 실제로 돌려 링크 결과를 확인 완료(`base/project-setup
 실제 구현: 루트 `pesde.toml`(`private = true`,
 `workspace_members = ["quad-base", "quad-roblox", "quad-types",
 "type-version-check", "quad-error"]` — 다섯째 멤버는 **[2026-08-31 `H-231`]**) +
-`quad-base/pesde.toml`/`quad-roblox/pesde.toml`/`quad-types/pesde.toml`
+`quad-base/pesde.toml`/`quad-roblox/pesde.toml`/`quad-roblox-types/pesde.toml`/`quad-types/pesde.toml`
 (**[2026-08-31 `H-234` 사용자 결정]** quad-base·quad-types는 `[target]
 environment = "luau"`다 — 엔진 무관 코어·타입 계약이라 처음부터 roblox일
 이유가 없었고, luau 의존(`quad-error` 등)이 `luau_packages`로 들어와 rojo
@@ -351,6 +351,7 @@ quad/
 │       ├── BackendStubs.luau      # **[2026-10-20 3.4.0, round15 `H-929`]** 백엔드가 깔 최상위 이름 여덟(`Elem`·`Modifier`·`Spread`·`Mapper`·`OnChange`·`OnEvent`·`Out`·`ForClasses`)의 표와 `Quad0108` 스텁 루프
 │       ├── Claim.luau             # **[2026-09-02 M5 단위 ④]** `Claim(inst, desc)` + `Raw.Mapper`(**[2026-10-20 3.4.0]** 옛 `newMapperClass`)/`MapperRoot`(본체는 quad-base — 순회·부기 전반, 프로바이더는 `nativeClaim`/`nativeFindChild` 핸들만; `base/claim-plan.md` §9의 "위치 반영은 M5 착수 때" 이행)
 │       └── init.luau          # 패키지 최상위 export — `Quad` 값 테이블(`NewModule`(**[2026-10-20]** 옛 `New`)/`Raw`/`Source`/…/`None`/**`Void`**(재export — 정의는 위 `Void.luau`, `H-162`))
+├── quad-roblox-types/  # [2026-11-05] quad-roblox의 공개 타입만 — 킷은 이것과 quad-types만 런타임에 의존한다
 └── quad-roblox/
     ├── pesde.toml                 # quad-base가 아니라 quad-types에만 workspace 의존(런타임). **[2026-09-02 M5 Q3 (a)]** `[dev_dependencies]`에만 quad_base — spec 전용, 소비자 비전파(`base/project-setup-plan.md` 정정 참고)
     └── src/

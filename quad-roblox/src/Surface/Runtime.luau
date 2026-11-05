@@ -15,7 +15,7 @@
 ]]
 
 local QuadTypes = require("../../luau_packages/quad_types")
-local Data = require("./Data")
+local Superclass = require("./Superclass")
 local SURFACE = QuadTypes.ERROR_LEVEL_SURFACE
 
 -- the error namespace of the (first) installing quad — the descriptor stages below are MODULE-level like
@@ -97,7 +97,7 @@ local function install(quad: any, makeOnChange: (string, any) -> any, makeOut: (
 	local rawMapper = quad.Raw.Mapper
 
 	-- every `As<Class>` edge of the engine's creatable chains (DefineSubtype dedups — once per quad-base copy in effect)
-	for sub, parent in Data.Superclass :: { [string]: string } do
+	for sub, parent in Superclass :: { [string]: string } do
 		rawModifier.DefineSubtype(parent, sub)
 	end
 

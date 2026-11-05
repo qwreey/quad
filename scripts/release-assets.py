@@ -100,7 +100,7 @@ def release_notes(version):
 
 ## 내려받기
 
-`quad.rbxmx`는 Studio에서 CLI 도구 없이 쓰는 경로입니다. 다섯 패키지가 한 모델에 들어 있고, 코드는 pesde로 받는 {version}과 같습니다. 업데이트를 받으려면 새 파일로 교체해야 하니, 도구를 쓸 수 있다면 [pesde 설치]({REPO_URL}/blob/{version}/docs/getting-started/00-installation.md)를 권합니다.
+`quad.rbxmx`는 Studio에서 CLI 도구 없이 쓰는 경로입니다. quad 패키지 전부가 한 모델에 들어 있고, 코드는 pesde로 받는 {version}과 같습니다. 업데이트를 받으려면 새 파일로 교체해야 하니, 도구를 쓸 수 있다면 [pesde 설치]({REPO_URL}/blob/{version}/docs/getting-started/00-installation.md)를 권합니다.
 
 ## 검증
 
