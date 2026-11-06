@@ -186,7 +186,7 @@ luau-lsp analyze \
 - [x] `quad_base`는 개발 의존성이라 전파되지 않고, `quad_types`는 직접 의존성이어야 최상위에 링커가 생기기 때문입니다
 - [ ] 따라 들어오는 `quad_error`·`type_version_check`까지 다섯을 전부 적어야 하기 때문입니다
 
-`quad_roblox`는 `quad_base`를 개발 의존성으로만 잡는데 개발 의존성은 소비자에게 전파되지 않고, `quad_types`는 직접 의존성으로 적어야 최상위에 링커가 생겨 설정 모듈의 require가 풀립니다. `quad_error`와 `type_version_check`는 위 셋의 의존성으로 따라 들어오므로 적을 필요가 없습니다.
+`quad_roblox`는 `quad_base`를 개발 의존성으로만 잡는데 개발 의존성은 소비자에게 전파되지 않고, `quad_types`는 직접 의존성으로 적어야 최상위에 링커가 생겨 설정 모듈의 require가 풀립니다. `quad_roblox_types`, `quad_error`, `type_version_check`는 위 셋의 의존성으로 따라 들어오므로 적을 필요가 없습니다.
 ```
 
 ```quiz

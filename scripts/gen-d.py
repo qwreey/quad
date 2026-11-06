@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""gen-d.py — 덤프 정규화 + 타입 함수가 읽는 정책 데이터 `quad-roblox/src/Surface/Data.luau` 생성기 (M5 단위 ②에서 시작;
-[2026-10-20 3.4.0] 옛 생성 `Declaration` 모듈은 없어졌다 — 표면은 `quad-roblox/src/Surface/init.luau`의 타입 함수가 만든다).
+"""gen-d.py — 덤프 정규화 + 타입 함수가 읽는 정책 데이터 `quad-roblox-types/src/Surface/Data.luau` 생성기 (M5 단위 ②에서 시작;
+[2026-10-20 3.4.0] 옛 생성 `Declaration` 모듈은 없어졌다 — 표면은 `quad-roblox-types/src/Surface/init.luau`의 타입 함수가 만든다).
 
 두 단계(round14 Q5 (a) — 덤프를 재사용 가능한 형태로 남긴다):
   normalize <raw-API-Dump.json> <clientVersionUpload>
@@ -8,7 +8,7 @@
         M7 단위 ③·④가 같은 emit()을 확장해 <Class>Modifier 타입도 여기서 생성,
         Parent 제외는 여기 덤프 층)
   emit
-      → quad-roblox/src/Surface/Data.luau      ([2026-10-20 3.4.0] 타입 함수가 읽는 데이터만 — 클래스 맵 둘,
+      → quad-roblox-types/src/Surface/Data.luau      ([2026-10-20 3.4.0] 타입 함수가 읽는 데이터만 — 클래스 맵 둘,
         정의 클래스 기준 정책(normalized `policy` — 만들 수 있는 모든 클래스 사슬), Inject·Shorthand, 런타임 Superclass 표)
   check
       → emit과 같은 계산을 하고 커밋된 Data.luau와 다르면 실패(test.sh 게이트)
@@ -199,7 +199,7 @@ DEFS = ROOT / "scripts" / "roblox-defs" / "globalTypes.d.luau"
 
 def policy_of(classes):
     """[2026-10-20 3.4.0 단위 1] owner-keyed member policy for EVERY Instance class (not only the GUI scope) — the
-    type functions (`quad-roblox/src/Surface/`) check a member against the class that DECLARES it, so a name denied on
+    type functions (`quad-roblox-types/src/Surface/`) check a member against the class that DECLARES it, so a name denied on
     one class never leaks to another (M4: a global-name Deny erased `Part.Shape`). `q.ForClasses` maps reach any class.
       denyIn       both surfaces — Deprecated/NotScriptable/Hidden (minus LEGACY_KEEP/HIDDEN_CORE_KEEP), Read security,
                    events tagged Deprecated/Hidden or with security
@@ -350,7 +350,7 @@ def normalize(raw_path, version):
 
 def emit():
     """[2026-10-20 3.4.0 단위 6] data only — the generated `Declaration` module and the generated root export block
-    are gone (the type functions in `quad-roblox/src/Surface/init.luau` build the surface from the checker's class types
+    are gone (the type functions in `quad-roblox-types/src/Surface/init.luau` build the surface from the checker's class types
     and this data)."""
     data = json.loads(SURFACE.read_text())
     classes = data["classes"]
@@ -388,7 +388,7 @@ def luau_key(n):
 
 
 def emit_data(data, names, mod_classes, shorthand):
-    """[2026-10-20 3.4.0 단위 1] `quad-roblox/src/Surface/Data.luau` — DATA ONLY (2026-10-19 사용자 결정: the dump fills
+    """[2026-10-20 3.4.0 단위 1] `quad-roblox-types/src/Surface/Data.luau` — DATA ONLY (2026-10-19 사용자 결정: the dump fills
     class maps and policy; every rule lives in the type functions). Two class maps (2026-10-19): creatable classes for
     `Elem`/`Mapper`, the same plus abstract ancestors for `Modifier`/`Spread`; both stay the small GUI scope (M4 (a)).
     The owner-keyed policy covers every creatable class chain (see `policy_of`) so `q.ForClasses` maps type right."""

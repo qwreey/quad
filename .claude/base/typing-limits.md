@@ -1177,6 +1177,8 @@ indexer`; (b) `Param & { [AttrKey]: V }` 교집합은 평범한 배열 리터럴
 | `{ __quadState, __quadStateValue, read Set }` 한 테이블 | **거부** | — | — |
 | `<S>(…, src: S & { read Set })` | **거부** | — | — |
 
+> **[2026-11-06 범위]** 이 결론은 quad 자신의 표면(`q.Out`의 `OutFn` 예외)에 대한 것이다. 라이브러리 저자 props의 쓰는 자리는 8.41의 `SourceMarker<T>`(불변) + `q.Marker.toSource`가 정본이다.
+
 **결론**(2026-09-21 원문 — "유일한 답"은 위 배너가 정정: `self: never` 평평 마커도 통과하나 사용자가 공개 타입으로 기각했으므로 공개 표면에선 여전히 전체형): 쓸 수 있는 값을 입력 자리에서 요구해야 하면 전체형 `Source<T>`가 유일한 답이다 — `type-surface-check.py`에 `type-surface: allow`로
 예외를 달고 이유를 적는다(첫 사례 `quad-roblox/src/init.luau`의 `OutFn`). 비용은 인자가 늘 `Source<T>` 별칭 인스턴스라 구조 전개가 아닌
 별칭 대조로 끝나 8.11이 걱정한 재귀 예산을 거의 안 쓴다. **주의**: 음성 시험에 `src:Compute(function(s) return s:Get() end)`처럼 무주석
@@ -1252,6 +1254,8 @@ GS 14 §3(`14-lists.md` 181행) `const nextRows = table.clone(props.Rows:Get())`
 
 ## 8.36. 라이브러리 저자 레시피 — 제네릭 컴포넌트의 State props는 `StateMarker<T>`로 받고 본문에서 캐스트한다 (2026-10-06 사용자 결정, `audit/consumer-type-surface-2026-10-06/`)
 
+> **[2026-11-06 대체 — 8.41]** 아래 1번의 캐스트는 `q.Marker.toState(props.Value)`로(같은 값, `T` 검사), 2번의 "쓰는 자리도 `StateMarker<T>` + 캐스트"는 `SourceMarker<T>`(불변, 파생 State를 타입에서 거부) + `q.Marker.toSource`로 바뀌었다. 끝 문단의 material `Radio.ValueSource<T>`는 그 뒤 지워졌다. 3~5번은 그대로다.
+
 **계기**: 첫 소비자 킷 둘(`feedback/consumer-kits-2026-10-05.md` A1·A2·F1·A5b)이 값의 타입을 제네릭으로 받는 컴포넌트(`RadioButton<T>`·`Combo<T>`)를
 만들자 신 솔버가 `T`를 못 추론했다(*"No valid instantiation … at least: X | nil, at most: X"*) — A1. 원인(조사): **교집합 + 그 안에서 `T`가 불변·반공변
 자리에 서는 것**의 조합. quad와 무관한 순수 Luau 재현이 있다(`{ read v: T } & { read f: (T) -> () }`, `{ v: T } & {}`를 받는 제네릭이 같은 에러 — 같은
@@ -1266,17 +1270,17 @@ source 로 바꿔 써야하지 않나 싶어. 그게 정본같음. 정확히 문
 부분인데 그러면 무조건 breaking changes 가 없으면 과거의 잔재를 못 지우게 될 것 같아"*. **정본은 (c) 문서 레시피** — 새 공개 타입 없음:
 
 1. **읽기만 하는 State props는 `StateMarker<T>`로 받는다.** `T`가 추론되고 넓은 자리(`StateMarker<EnumItem>`에 `q.Source(Enum.EasingStyle.Quad)`)에도
-   들어간다. 본문에서 메소드가 필요하면 `local v = (props.Value :: any) :: q.State<T>` 캐스트 한 줄. 마커는 quad의 입력 자리(`Text = props.Value`)에 그대로
+   들어간다. 본문에서 메소드가 필요하면 ~~`local v = (props.Value :: any) :: q.State<T>` 캐스트 한 줄~~ `q.Marker.toState(props.Value)`(위 배너). 마커는 quad의 입력 자리(`Text = props.Value`)에 그대로
    넘어간다(probes/real의 real_marker 전부 통과).
-2. **쓰는 자리도 `StateMarker<T>`로 받고 본문에서 `Source<T>`로 캐스트**, 필요하면 입구에서 `q.isSource`로 확인한다. **대가**: 파생 State(`:Compute` 결과)가
-   그 자리에 들어와도 타입이 못 잡는다 — 공개 문서에 명시한다.
+2. ~~**쓰는 자리도 `StateMarker<T>`로 받고 본문에서 `Source<T>`로 캐스트**, 필요하면 입구에서 `q.isSource`로 확인한다. **대가**: 파생 State(`:Compute` 결과)가
+   그 자리에 들어와도 타입이 못 잡는다 — 공개 문서에 명시한다.~~ → 지금은 `SourceMarker<T>` + `q.Marker.toSource`(위 배너, 8.41).
 3. **F1** — 프롭 자리(다른 호출의 인자인 테이블 안)에 인라인으로 쓴 `:Compute`의 콜백 `self`는 주석한다(`function(self: q.StateData<number>) … end`) — 8.13.
 4. **A5b** — 자식 배열 안에 인라인으로 쓴 `PreRef:Callback`·`:Observer` 콜백의 매개변수도 주석한다(`function(inst: Frame?) … end`) — 8.30.
 5. **keyFn** — 제네릭 함수 안에서 `Slot:List`에 넘길 key 함수 매개변수는 `(T, number) -> any`로 적는다. 이것은 A1 가족이 아니다 — 매개변수가 적은 **함수 값**
    (`(T) -> string`)은 매개변수가 더 많은 함수 타입 자리(`((T, number) -> any)?`)에 비제네릭으로도 안 들어가는 순수 Luau 규칙이다(람다 리터럴은 맞춰져 통과;
    `probes/pure`의 repro_arity_pure).
 
-공개 문장은 how-to 01의 "제네릭 컴포넌트의 타입 — 라이브러리 저자를 위한 레시피" 소절. material 킷의 손수 만든 뷰 타입(`Radio.ValueSource<T>`)은 이 정본으로 바꿀 킷 정리 거리다.
+공개 문장은 how-to 01의 "제네릭 컴포넌트의 타입 — 라이브러리 저자를 위한 레시피" 소절. material 킷의 손수 만든 뷰 타입(옛 `Radio.ValueSource<T>`)은 2026-11-06에 `SourceMarker<T>`로 바뀌어 없어졌다.
 
 ## 8.37. `state:Apply`의 객체 팔은 `{ read __apply: any }`다 — 사용자가 쓴 `__apply` 테이블이 strict에 들어가게 (2026-10-12 round14 P6, round13 Q144 (a))
 

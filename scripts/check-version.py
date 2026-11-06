@@ -8,7 +8,7 @@ quad는 워크스페이스 멤버 셋(quad_base·quad_roblox·quad_types)을 같
 4.0.0"은 그대로이고 그 전 기간만 lockstep으로 바뀌었다. 옛 3.x의 yank는 4.0.0 뒤.) 판정은 그 패키지의 지금 버전이다 —
 4.0.0 미만이면 `bump`가 같이 올리고(자기 CHANGELOG.md도 같이 자른다) `bump-package`는 거부한다; `bump 4.0.0`이 다섯을 같이
 올린 뒤로는 `bump`가 건드리지 않고 `bump-package`로만 올린다(태그는 `<패키지 이름>/N.N.N` — 본체 태그 `N.N.N`과 겹치지 않게).
-lockstep 버전 문자열은 매니페스트와 소스·테스트 몇 곳, 그리고 `pesde.lock` 여섯에
+lockstep 버전 문자열은 매니페스트와 소스·테스트 몇 곳, 그리고 `pesde.lock` 일곱에
 따로 박혀 있는데, 소스끼리는 타입 캐스트와 스펙으로 묶여 있지만 매니페스트는 아무 게이트도 보지 않았다 — 이 스크립트가 그 구멍을 막는다.
 
   python3 scripts/check-version.py            # 전 자리가 quad-base/pesde.toml의 version과 같은지, VERSION_PATTERN이 그 버전을 받는지, pesde.lock이 매니페스트와 같은 버전인지 (exit 1이면 불일치)

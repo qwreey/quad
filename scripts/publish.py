@@ -57,7 +57,7 @@ pesde 문서 "Multi-target Packages"가 정한 유일한 방법은 *"같은 이�
 
 **[2026-10-12 사용자 결정 — round14 Q131]** `quad_error`·`type_version_check`는 **4.0.0 전까지 quad와 lockstep**이라
 (매 릴리즈 같은 새 번호 — `check-version.py bump`가 같이 올린다) 그 동안은 `--with` 없이도 **늘 같이 게시**한다. 4.0.0부터는
-자기 SemVer(`check-version.py bump-package`)이고 기본 게시는 lockstep 셋(쌍둥이 포함)뿐 — 둘은 **새 번호를 올린 릴리즈에서만**
+자기 SemVer(`check-version.py bump-package`)이고 기본 게시는 lockstep 넷(쌍둥이 포함)뿐 — 둘은 **새 번호를 올린 릴리즈에서만**
 `--with`로 더한다(같은 이름+버전+타깃은 다시 못 올리므로 매번 싣지 않는다). `--with`는 여러 번 써도, 쉼표로 묶어도 된다
 (2026-09-27에는 두 번 쓰면 앞의 것이 조용히 버려졌다). 스테이징 워크스페이스엔 언제나 다섯이 다 있어(게이트·`version = "^"`
 해소용) 게시 여부와 무관하게 test.sh가 돈다.

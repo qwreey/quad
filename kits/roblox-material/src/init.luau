@@ -61,16 +61,16 @@
 	      TimePicker (Dial / Input) —
 	      take `Value` (a `Source`, two-way: the component reads it and a USER action writes it) and fire
 	      `OnChange(new)` after a user-originated change only (never for a programmatic write). Checkbox and Switch ALSO
-	      accept the controlled form `Checked: State<boolean>` + `OnChange` (nothing is written; the owner decides);
+	      accept the controlled form `Checked: StateMarker<boolean>` + `OnChange` (nothing is written; the owner decides);
 	      giving both `Value` and `Checked` is an error. The two-ended controls (RangeSlider, DatePicker.RangeDocked) take
 	      two such Sources, `Start` and `End`, and pass both to `OnChange`.
-      ButtonGroup takes ONE of two Sources, by selection model: `Value: Source<string?>` + `OnChange(key?)` (single) or
-      `Values: Source<{ [string]: boolean }>` + `OnValuesChange(new)` (multiple); both or neither is an error.
+      ButtonGroup takes ONE of two Sources, by selection model: `Value: SourceMarker<string?>` + `OnChange(key?)` (single) or
+      `Values: SourceMarker<{ [string]: boolean }>` + `OnValuesChange(new)` (multiple); both or neither is an error.
 	    * Choice / indicator components — Chip.Filter, Tabs, ListItem, IconButton (toggle), Menu.Item — use `Selected`.
 	      Their change callback is also `OnChange` (Chip.Filter, Tabs).
 	    * Text: action / button text is `Label` everywhere (Button, Chip, Tabs' tab, Menu.Item, Snackbar action, Dialog
 	      action). The only plain `Text` is the message of a Snackbar (and display text of read-only labels).
-	    * `Disabled: boolean | State<boolean>` on everything that can be disabled (including list/menu items and radio options).
+	    * `Disabled: boolean | StateMarker<boolean>` on everything that can be disabled (including list/menu items and radio options).
 	  Hosts
 	    * `Theme: Theme?` (default `Theme.default`), `Modifier: q.ModifierInto<Class>?` (the host's class — `q.ModifierInto<TextButton>`,
 	      `q.ModifierInto<Frame>`, ... from `Quad.luau`; never a local `typeof(q.Modifier "X" ())` alias), `Hooks: Hooks?` on every
@@ -98,9 +98,9 @@
 	      `CurrentValue` (settled) / `TargetValue` States and closures (`Expand`, `Show`, `Hide`, `Open`, `Close`, `Toggle`,
 	      ...). They are not form values: no `Value` / `OnChange`.
 	    * Navigation destinations share ONE item model (`Material.NavigationDestination<K>` = { Key, Label, Icon, Badge }) and
-	      the Tabs selection rule: `Selected: Source<K>` for the whole set, `OnChange` after a user click that changed it,
+	      the Tabs selection rule: `Selected: SourceMarker<K>` for the whole set, `OnChange` after a user click that changed it,
 	      `OnClick` on every click (NavigationDrawerItems, ShortNavigationBar, WideNavigationRail). A single row
-	      (`NavigationDrawerItem`) takes `Selected: boolean | State<boolean>` like every indicator component.
+	      (`NavigationDrawerItem`) takes `Selected: boolean | StateMarker<boolean>` like every indicator component.
 	  Types
 	    * Props types are exported `read`-field tables; optional inputs are `T?`; reactive inputs are `T | StateMarker<T>`,
 	      two-way inputs `SourceMarker<T>` (invariant: the Source passed must be exactly `Source<K>`). Where a generic component's

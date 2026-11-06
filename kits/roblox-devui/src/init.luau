@@ -42,7 +42,7 @@
 
 	NAMING (kit-wide, Iris convention): the TRAILING LABEL of an input / combo / checkbox-like widget is the `Text` prop
 	(`InputNum { Text = "speed", Value = ... }`). `Value` is the Source the widget reads and writes, `Option` is what a
-	choice widget selects (RadioButton / SelectableOption: `Value: Source<T>` + `Option: T`), `OnChange` reports a USER
+	choice widget selects (RadioButton / SelectableOption: `Value: SourceMarker<T>` + `Option: T` — the caller passes a `q.Source`), `OnChange` reports a USER
 	change, `Disabled` greys a widget out, `Hooks` is the escape hatch for hooks a leaf widget has no prop for.
 
 	HOW TO WRITE A DEVUI WIDGET (follow this so the kit stays uniform)
