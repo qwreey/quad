@@ -113,7 +113,7 @@ local function Card(props: CardProps)
         end)
     end
     return q.Elem "Frame" {
-        if props.Ref then props.Ref else nil, -- 넣어 주기만 하므로 변환 없이 넘깁니다
+        props.Ref or q.None, -- 넣어 주기만 하므로 변환 없이 넘깁니다
     }
 end
 ```

@@ -10,7 +10,7 @@
 	  Throttle{ Time, Leading?, Trailing?, Handle? }           -> factory
 	  state:Apply(factory)   -- one GateNode per Apply (own Blocker, own timers)
 	  factory:Flush() / factory:Cancel()   -- broadcast to every gate it made
-	  opts.Handle (Ref<GateHandle?>) is Set with { Flush, Cancel } at Apply time
+	  opts.Handle (a Ref passed as RefInMarker<GateHandle?>) is Set with { Flush, Cancel } at Apply time
 
 	One implementation, one bit (`reset`): Debounce = the signal restarts the
 	window; Throttle = the window length is fixed. Leading/trailing/reopen-after-

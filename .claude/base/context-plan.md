@@ -28,7 +28,7 @@ local inv = props.Context:Get(InventoryProvider)   -- Store<Inv>로 추론(Provi
 if props.Context:Peek(ThemeProvider) then ... end  -- 있는지 확인
 ```
 
-- **[2026-09-15 (25) 사용자 결정] `Provider<T>`는 `T`에 불변** — 공변 팬텀 `__quadProviderValue` 하나뿐이라 `ctx:Set(p, 다른 타입)`이 `T`를 넓혀 통과하던 구멍을 반공변 팬텀 `__quadProviderAccepts: (T) -> ()`(런타임 `Void`, `Ref.__quadRefAccepts`와 같은 층)로 막았다. 사용자: *"TypeScript 환경에서 React의 Ref 타입은 기본적으로 불변(Invariant) 임. 원래 읽고 쓸 수 있는 필드는(Mutable) Invariant 인게 일반적이니까 … 새로운 개념이 아니야"* — 캐비엇(넓은 열쇠 자리에 못 넘김)은 레퍼런스 sugar/01·core/07(Ref)에 명시.
+- **[2026-09-15 (25) 사용자 결정] `Provider<T>`는 `T`에 불변** — 공변 팬텀 `__quadProviderValue` 하나뿐이라 `ctx:Set(p, 다른 타입)`이 `T`를 넓혀 통과하던 구멍을 반공변 팬텀 `__quadProviderAccepts: (T) -> ()`(런타임 `Void`, `Ref.__quadRefIn`(옛 `__quadRefAccepts`와 같은 층)로 막았다. 사용자: *"TypeScript 환경에서 React의 Ref 타입은 기본적으로 불변(Invariant) 임. 원래 읽고 쓸 수 있는 필드는(Mutable) Invariant 인게 일반적이니까 … 새로운 개념이 아니야"* — 캐비엇(넓은 열쇠 자리에 못 넘김)은 레퍼런스 sugar/01·core/07(Ref)에 명시.
 - **`Provider<T>`는 테이블 신원** — 모듈 간 문자열 키 충돌이 없다. `T`는 팬텀 필드(`__quadProviderValue`)로만 실린다(`H-300`
   관례대로 마커 `__quadProvider`는 런타임에도 있음). `Provider(name?)`의 이름은 `tostring`/에러 메시지용.
 - **`Get`은 없으면 에러, `Peek`은 nil.** 사용자 결정: *"루아우는 `?.` 같은 널 케이싱 처리가 없어서, 애초에 프로바이더가 필요한데

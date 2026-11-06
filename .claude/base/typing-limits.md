@@ -685,6 +685,8 @@ Tarjan·TypeInfer 상향은 무효, **`LuauSolverConstraintLimit`**(기본값 �
 
 ## 8.6. 콜러블 테이블은 함수∩테이블 교집합이 아니라 `setmetatable<A, B>`로 선언한다
 
+> **[2026-11-06 재실측 — 이 절 끝 문단이 정정]** 아래 1·2번의 "제네릭 이중 통과"·"내부 인과는 미규명"은 원인이 밝혀졌고(함수∩테이블을 솔버가 never로 봄), "잔여 구멍(`__call` 인자 무검사)"은 luau-lsp 1.70.1에서 닫혔다. 결론(`setmetatable` 형)은 그대로다.
+
 **[2026-09-02 실측·사용자 확정(`H10-3`/`H10-4` (d)), 2026-09-03 통합 반영]**
 `__call` 메타테이블 기반 콜러블 네임스페이스(`Tag(...)` + `Tag.Merged`)를
 `((...string) -> Tag) & { Merged: … }` **교집합**으로 선언하면 두 가지가
@@ -892,7 +894,7 @@ factory 인자의 재귀만으로 샌다).
   -> Self`)를 평범한 함수 타입에 대조하면 파라미터 반공변이 검사되지 않는다** —
   `{ read Set: (self: any, v: Frame?) -> any }` 단일 타입에 `Ref<TextLabel?>`가
   통과(실측). 그래서 `Ref<T>`의 `Set`은 클래스 검사에 못 쓰고, **비제네릭·유니언
-  어디와도 이름이 안 겹치는 팬텀 함수 필드** `read __quadRefAccepts: (T) -> ()`에
+  어디와도 이름이 안 겹치는 팬텀 함수 필드** `read __quadRefAccepts: (T) -> ()`(옛 이름 — 2026-11-06부터 `__quadRefIn`, 8.42)에
   T를 반공변 자리로 구워 둔다(런타임 값 `Void`). 클래스별 마커
   `{ read __quadRefAccepts: (<Class>) -> () }` — 상위 박스 통과·형제·`Ref<nil>`
   거부. 사용자 표현: *"non-lazy type 으로 T 비교자를 넣어 굽는다"*. 소형 재현
@@ -999,7 +1001,7 @@ Slot 출력(`SlotItem<T>`)은 전체형이다. 마커 필드는 `StateData<T>`/`
 함의(결정 아님): `NewChild`·`PVn`의 `State<X>`/`Slot<X>` 팔을 마커로 바꾸면 유니언 타입 자리의 멤버별 팔 나열
 (`H-353`/`H-362`)이 필요 없어지고 8.5/8.9의 예산이 줄 가능성 — 단 **생성 D 규모에서 재야 한다**(한도 플래그·
 `spec.shorthandtypes` 양·음성 유지). 값 타입에 마커 필드 둘이 들어가는 quad-types 표면 변경이라 결정 뒤 별도 단위.
-8.8의 `ModifierMarker`·스파이크 `32`의 반공변 팬텀 `__quadRefAccepts`와 같은 계열(팬텀 필드로 변성을 고르는 것).
+8.8의 `ModifierMarker`·스파이크 `32`의 반공변 팬텀 `__quadRefAccepts`(옛 이름, 지금 `__quadRefIn`)와 같은 계열(팬텀 필드로 변성을 고르는 것).
 
 ## 8.12. 큰 생성 파일 안에서의 제네릭 별칭 전개는 솔버 제약 한도를 넘긴다 — `FieldOut<T>`는 `types.luau`에서 별칭하고 D는 재별칭만 (2026-09-07 실측)
 
@@ -1191,7 +1193,7 @@ indexer`; (b) `Param & { [AttrKey]: V }` 교집합은 평범한 배열 리터럴
 | `{ __quadState, __quadStateValue, read Set }` 한 테이블 | **거부** | — | — |
 | `<S>(…, src: S & { read Set })` | **거부** | — | — |
 
-> **[2026-11-06 범위]** 이 결론은 quad 자신의 표면(`q.Out`의 `OutFn` 예외)에 대한 것이다. 라이브러리 저자 props의 쓰는 자리는 8.41의 `SourceMarker<T>`(불변) + `q.Marker.toSource`가 정본이다.
+> **[2026-11-06 범위 — 같은 날 예외도 걷힘]** 이 결론은 quad 자신의 표면(`q.Out`의 `OutFn` 예외)에 대한 것이었는데, 같은 날 `q.Out`의 `src`도 `SourceMarker<T>`로 바뀌어 예외가 걷혔다(8.42 — 막혔던 것은 "마커 + `Set`" 모양이지 마커 자체가 아니었다). 아래 결론은 옛 서술이다. 라이브러리 저자 props의 쓰는 자리는 8.41의 `SourceMarker<T>`(불변) + `q.Marker.toSource`가 정본이다.
 
 **결론**(2026-09-21 원문 — "유일한 답"은 위 배너가 정정: `self: never` 평평 마커도 통과하나 사용자가 공개 타입으로 기각했으므로 공개 표면에선 여전히 전체형): 쓸 수 있는 값을 입력 자리에서 요구해야 하면 전체형 `Source<T>`가 유일한 답이다 — `type-surface-check.py`에 `type-surface: allow`로
 예외를 달고 이유를 적는다(첫 사례 `quad-roblox/src/init.luau`의 `OutFn`). 비용은 인자가 늘 `Source<T>` 별칭 인스턴스라 구조 전개가 아닌
@@ -1211,7 +1213,7 @@ indexer`; (b) `Param & { [AttrKey]: V }` 교집합은 평범한 배열 리터럴
 **quad 표면에서 걸리는 자리**(실측): [how-to 01 §4](../../docs/how-to/01-component-conventions.md#4-자식을-받는-컴포넌트에-타입-붙이기)의
 `Children: q.Slot<Instance>?`(`q.Slot<<TextLabel>>()`가 통과), [시작하기 11 §1](../../docs/getting-started/11-slot.md#1-자리-하나-잡아-두기)의
 같은 모양, [how-to 09 §2](../../docs/how-to/09-overlays-modal-toast.md#2-열림을-상태로) `Modal`의 `Children`, `read Modifier: TextButtonModifier?`
-(다른 클래스 `Modifier`가 통과), `read Ref: q.Ref<TextButton?>?`, `DebounceOptions`/`ThrottleOptions`의 `read Handle: Ref<GateHandle?>?`.
+(다른 클래스 `Modifier`가 통과), `read Ref: q.Ref<TextButton?>?`, `DebounceOptions`/`ThrottleOptions`의 `read Handle: Ref<GateHandle?>?`(**[2026-11-06]** `RefInMarker<GateHandle?>?`로 바뀌어 해소, 8.42).
 
 **대조**(정상 거부됨): 비옵셔널 자리, 직접 매개변수, `State<number>?`/`Source<number>?`(원인은 좁히지 않았다 — `Box2<T> = { read V: T }`처럼
 자기 재귀 메소드가 아예 없는 모양과 같은 결과라는 정도만 확인).

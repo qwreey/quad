@@ -109,7 +109,7 @@
    <Class>RefMarker | StateMarker<<Class>RefMarker>` — State 팔 둘은 **[2026-09-07 마커]**
    공변 `StateMarker`(옛 `State<…>` 전체형, `typing-limits.md` 8.11; 아래 캐비엇 (a)), 넷째 멤버는 **[2026-09-04 M7
    단위 ④]** 클래스 태그 마커(자기 + 조상 체인, `modifier-plan.md` 11절), 마지막
-   둘은 **[2026-09-04 M8 단위 ③]** 반공변 팬텀 마커 `{ read __quadRefAccepts:
+   둘은 **[2026-09-04 M8 단위 ③]** 반공변 팬텀 마커(필드 이름은 옛 것 — 2026-11-06부터 `__quadRefIn`, `RefInMarker<Class>`) `{ read __quadRefAccepts:
    (<Class>) -> () }`(`ref-plan.md` "children 자리의 타입" 절, round18 `H-321`),
    `<Class>MapperElem = <Class>Elem | MapperDescriptor` — 타입과 런타임 캐스트가 같은 별칭을 참조) — **클래스
    밖 이름**은 생성자 자리에서 거부된다(진단에 "too complex" 잡음이 함께 붙지만
@@ -156,7 +156,7 @@ TextBox { Text = textSrc, Out("Text", textSrc) }
 - **같은 값 건너뛰기는 메아리 방지**: 엔진은 같은 값 재대입에 시그널을 안 쏘므로(`audit/studio-docs-2026-09-10.md` A절) 루프는 저절로 끊긴다.
   그러나 배열부→해시부 순서(이 문서 초기 발화 계약)로 `Text = src`의 첫 쓰기가 이미 연결된 콜백에 닿고 `Source:Set`은 같은 값도 emit(`H-68`)
   이라, 건너뛰지 않으면 `src`의 모든 구독자가 바인딩마다 한 번 더 돈다.
-- **`src`는 쓸 수 있는 값이어야 한다**(사용자 캐비엇 *"compute 해서 in 을 넣으면 안 된다"*): 타입 `Source<index<PropTypesRead, K>>`가 `:Compute`
+- **`src`는 쓸 수 있는 값이어야 한다**(사용자 캐비엇 *"compute 해서 in 을 넣으면 안 된다"*): 타입 ~~`Source<index<PropTypesRead, K>>`~~ **[2026-11-06]** `SourceMarker<index<PropTypesRead, K>>`(입력 자리 마커, `typing-limits.md` 8.42)가 `:Compute`
   결과를 거부하고(전체형을 쓰는 이유는 `typing-limits.md` 8.25), 런타임은 `isSource`로 한 번 더 거부한다(`State`면 "read-only State (a :Compute result?)").
 - 포커스·커서 정책은 넣지 않는다 — 값 동등성과 다른 범주(탐사자 둘 다 같은 판단).
 - 스펙: `spec.events` 4b(초기 echo 무발화·같은 값 건너뜀·되쓰기 무echo·거부 셋), `spec.onchangetypes`(strict 양성). 레퍼런스 roblox/05 `q.Out` 절.
@@ -164,7 +164,7 @@ TextBox { Text = textSrc, Out("Text", textSrc) }
   `Animate`가 그 값을 새 목표로 삼아 옛 트윈을 취소해 첫 프레임에 멈춘다(mock 확인 — 실기기의 매 프레임 신호 여부는 미실측). 동작 변경 여부는
   `qa-request/post-implementation-review-round13.md` Q78(사용자 미답, 메인 권고는 캐비엇+관용구 문서화, 새 메커니즘 없음) — 레퍼런스 roblox/05·GS 06에 캐비엇 반영 완료.
 - **[2026-09-26 E7, round13 `H-623`/`Q87`]** 클래스 간 타입이 충돌하는 이름 여섯(`CanvasSize`/`Color`/`Offset`/`Padding`/`Style`/`Transparency`,
-  `PropTypesRead`에서 `any`)에서는 `OnChange` 콜백 인자 타입이 무검사이고, `OutFn`의 `src: Source<index<PropTypesRead, K>>`가 `Source<any>`로
+  `PropTypesRead`에서 `any`)에서는 `OnChange` 콜백 인자 타입이 무검사이고, `OutFn`의 `src: Source<index<PropTypesRead, K>>`(옛 전체형 — 2026-11-06에 `SourceMarker`로 바뀜, 아래는 2026-09 시점 서술)가 `Source<any>`로
   풀리는 그 자리에서는 **올바른 `Source`도 타입이 거부한다**(추론 실패 — 실측으로 확인, 재현 `.claude/audit/round13-e7-types-probe.luau`의
   `probe.e7m.luau` 블록·`probe.e7g.luau`의 `_out1`). `Source<T?>`(nilable)도 어느 이름에서든 같은 이유로 거부된다. 처방은 `Q87`(갈래: `OutFn`
   재설계 / 생성기가 충돌 이름을 클래스별로 가름 / 캐비엇+우회만) — 레퍼런스 roblox/05에 캐비엇 반영 완료, 코드 변경은 아직 없음.

@@ -418,7 +418,7 @@ export type Tag = setmetatable<{
 }, { __iter: TagIter }>
 -- `H10-3`/`H10-4` (d): 교집합(함수∩테이블 — 무거주라 값 캐스트 붕괴 +
 -- 제네릭 오염)이 아니라 솔버의 콜러블-테이블 표기로 선언한다. 실측
--- A/B·잔여 구멍은 typing-limits 8.6절. `Merged`는 Tag만 받는 엄격형(`Tag(a, b)`와 결과 같음).
+-- A/B는 typing-limits 8.6절(잔여 구멍 `__call` 인자 무검사는 luau-lsp 1.70.1에서 닫힘). `Merged`는 Tag만 받는 엄격형(`Tag(a, b)`와 결과 같음).
 export type TagConstructor = setmetatable<{ Merged: (...TagMarker?) -> Tag }, { __call: (self: any, ...TagNames?) -> Tag }> -- nil slots = nothing (2026-09-21)
 
 -- `Tween<T>`는 **[2026-09-07 사용자 결정] quad-roblox `types.luau`로 이동**했다 — 옵션
@@ -870,8 +870,8 @@ export type Quad = {
 	isAttrKey: (x: any) -> boolean,
 	-- 콜러블 네임스페이스 둘은 `setmetatable<A,B>` 표기(`H10-3`/`H10-4`
 	-- (d), 2026-09-02 사용자 확정 — fork의 잠정 `any`는 교집합 표기가
-	-- 제네릭 추론을 오염시키던 시절의 것. 실측·잔여 구멍(__call 인자
-	-- 무검사)은 typing-limits 8.6절이 소스)
+	-- 제네릭 추론을 오염시키던 시절의 것. 실측은 typing-limits 8.6절이 소스 — 그곳의
+	-- 잔여 구멍(__call 인자 무검사)은 luau-lsp 1.70.1에서 닫혔다)
 	Tag: TagConstructor,
 	-- `Modifier` is the backend's typed `q.Modifier "Frame"` since 3.4.0 (base's own constructor is `Raw.Modifier`)
 	Attr: AttrConstructor,

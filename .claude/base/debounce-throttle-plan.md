@@ -465,14 +465,14 @@ type DebounceOptions = {
     Leading: boolean?,                -- 기본 false. 버스트의 첫 신호를 즉시 통과시킬지
     Trailing: boolean?,               -- 기본 true.  조용해진 뒤 한 번 통과시킬지
     MaxTime: (number | State<number>)?, -- 기본 nil. 신호가 안 끊겨도 보류가 시작된 뒤 최대 이만큼 안에 강제 통과(H-543: 커밋이 아니라 다음 보류 신호부터 잰다)
-    Handle: Ref<GateHandle>?,     -- 기본 nil. 이 인스턴스 전용 제어 핸들(5-4절)
+    Handle: Ref<GateHandle>?,     -- 기본 nil. 이 인스턴스 전용 제어 핸들(5-4절) — [2026-11-06] 공개 타입은 RefInMarker<GateHandle?>?(typing-limits 8.42)
 }
 
 type ThrottleOptions = {
     Time: number | State<number>,  -- 필수. 창 길이(초) — 신호가 리셋하지 못함
     Leading: boolean?,              -- 기본 true.  창 밖 첫 신호를 즉시 통과시킬지
     Trailing: boolean?,             -- 기본 true.  창 안에 눌러둔 게 있으면 창 끝에 통과시킬지
-    Handle: Ref<GateHandle>?,   -- 기본 nil. 이 인스턴스 전용 제어 핸들(5-4절)
+    Handle: Ref<GateHandle>?,   -- 기본 nil. 이 인스턴스 전용 제어 핸들(5-4절) — [2026-11-06] 공개 타입은 RefInMarker<GateHandle?>?
 }
 ```
 
