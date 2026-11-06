@@ -287,10 +287,10 @@ end
 ## `q.Marker.toSource(m)`
 
 ```luau
-export type SourceMarker<T> = { read __quadState: true, read __quadStateValue: T, read __quadSource: true }
+export type SourceMarker<T> = { read __quadState: true, read __quadStateValue: T, read __quadSource: true, __quadSourceValue: T }
 ```
 
-컴포넌트가 **쓰는** 입력 자리(`Value`처럼 사용자 조작을 되쓰는 prop)는 `SourceMarker<T>`로 받고, 본문에서 `q.Marker.toSource`로 Source를 돌려받습니다. `SourceMarker`는 `StateMarker`에 Source만 가진 브랜드 필드 하나를 더한 것이라, 파생 State(`:Compute` 결과)를 넘기면 타입 에러가 납니다. 메소드가 없어 props 타입이 가볍고, 제네릭 컴포넌트에서 `T`도 추론됩니다.
+컴포넌트가 **쓰는** 입력 자리(`Value`처럼 사용자 조작을 되쓰는 prop)는 `SourceMarker<T>`로 받고, 본문에서 `q.Marker.toSource`로 Source를 돌려받습니다. `SourceMarker`는 `StateMarker`에 Source만 가진 브랜드 필드 하나를 더한 것이라, 파생 State(`:Compute` 결과)를 넘기면 타입 에러가 납니다. 메소드가 없어 props 타입이 가볍고, 제네릭 컴포넌트에서 `T`도 대개 추론됩니다(안 되면 `<<T>>`).
 
 | 파라미터 | 타입 | 설명 |
 |---|---|---|
@@ -298,7 +298,7 @@ export type SourceMarker<T> = { read __quadState: true, read __quadStateValue: T
 
 - **반환**: `m` 자신(`Source<T>`).
 - **에러**: `m`이 Source가 아니면 [`Quad0291`](/reference/errors/01-core-reactive/#quad0291) — 캐스트로 타입 검사를 건너뛰고 파생 State를 넘긴 경우입니다.
-- **주의**: `SourceMarker`는 `StateMarker`처럼 공변입니다. 쓰기 자리를 받는 Source보다 넓게 선언하면(`SourceMarker<number | string>`에 `Source<number>`) 타입이 막지 못하니, 쓰기 자리는 정확한 `T`로 선언하세요.
+- **불변**: `StateMarker`와 달리 `SourceMarker<T>`는 `T`에 불변입니다(`__quadSourceValue`가 읽기·쓰기 팬텀). 쓰는 자리에 더 좁은 Source가 들어오면 컴포넌트가 그 Source에 맞지 않는 값을 쓸 수 있기 때문입니다 — `SourceMarker<EnumItem>`은 `Source<Enum.EasingStyle>`을 거부합니다. 넓은 자리에 넘기려면 만들 때 `q.Source<<EnumItem>>(...)`처럼 경계를 적고, 제네릭 컴포넌트의 `T`가 추론되지 않으면 `RadioButton<<Enum.EasingStyle>> { ... }`처럼 적으세요. `Source<any>`도 구체 `T`의 자리에서 거부됩니다.
 
 **예제**
 

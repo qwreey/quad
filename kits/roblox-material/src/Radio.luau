@@ -38,21 +38,8 @@ local StyleM = require("./Button/Style")
 local ControlLabelM = require("./ControlLabel")
 local FrameDriver = require("./FrameDriver")
 
--- KIT WORKAROUND for a quad typing limit (kit feedback A1): the fields below MIRROR quad's phantom fields
--- (`__quadState`, `__quadStateValue`) so a `Source<T>` is accepted structurally. Delete this alias and take
--- `Quad.Source<T>` directly once strict can instantiate a generic parameter from a Source.
--- `Quad.Source<T>` cannot be a generic parameter type (strict: "No valid instantiation could be inferred for generic
--- type parameter T ... at least string | nil, at most string" even for `local v = Quad.Source("a")`), so the public
--- Props take this structural stand-in: a Source of T seen through read-only `Get`/`Set` with `self: never`
--- (which new-solver variance accepts). Checks T against Option / OnChange; passing a non-Source fails.
-export type ValueSource<T> = {
-	read __quadState: true,
-	read __quadStateValue: T,
-	read Get: (self: never) -> T,
-	read Set: (self: never, value: T) -> any,
-}
 export type Props<T> = {
-	read Value: ValueSource<T>,
+	read Value: Quad.SourceMarker<T>,
 	read Option: T,
 	read Error: (boolean | Quad.StateMarker<boolean>)?,
 	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
@@ -64,7 +51,7 @@ export type Props<T> = {
 }
 export type GroupOption<T> = { read Option: T, read Label: string, read Disabled: (boolean | Quad.StateMarker<boolean>)? }
 export type GroupProps<T> = {
-	read Value: ValueSource<T>,
+	read Value: Quad.SourceMarker<T>,
 	read Options: { GroupOption<T> },
 	read Direction: ("Vertical" | "Horizontal")?,
 	read Error: (boolean | Quad.StateMarker<boolean>)?,
@@ -114,8 +101,7 @@ local baseModifier = TextButtonModifier()
 local function Radio<T>(props: Props<T>)
 	local theme = Theme.resolve(props.Theme)
 	local R = theme.Raw
-	local rawValue: any = props.Value -- see ValueSource
-	local value = rawValue :: Quad.Source<T>
+	local value = q.Marker.toSource(props.Value)
 	local option = props.Option
 	local disabled = Util.asState(props.Disabled)
 	local isError = Util.asState(props.Error)

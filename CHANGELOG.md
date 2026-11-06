@@ -11,7 +11,7 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 
 ### Added
 
-- `SourceMarker<T>` 타입과 `q.Marker.toSource(m)` — 컴포넌트가 쓰는(`:Set`) 입력 자리를 메소드 없는 마커로 받습니다. `Source<T>`에 브랜드 필드 `__quadSource`가 생겨 파생 State는 이 자리에서 타입 에러입니다.
+- `SourceMarker<T>` 타입과 `q.Marker.toSource(m)` — 컴포넌트가 쓰는(`:Set`) 입력 자리를 메소드 없는 마커로 받습니다. `Source<T>`에 브랜드 필드 `__quadSource`가 생겨 파생 State는 이 자리에서 타입 에러입니다. 쓰는 자리라 `T`에 불변입니다 — 더 좁은 Source(`SourceMarker<EnumItem>`에 `Source<Enum.EasingStyle>`)와 `Source<any>`는 거부되니, 넓은 경계는 `q.Source<<EnumItem>>(...)`로 적으세요.
 - `q.Marker.toState(m)` — props가 `StateMarker<T>`로 받은 값을 메소드가 있는 `State<T>`로 돌려줍니다(같은 값). `(v :: any) :: q.State<T>` 캐스트와 달리 `T`를 그대로 검사하고, State가 아닌 값이면 `Quad0290`을 던집니다.
 - 새 패키지 `qwreey/quad_roblox_types` — `quad_roblox`의 공개 타입만 담은 패키지입니다. `quad_roblox`가 같은 이름으로 다시 내보내므로 게임 쪽 코드는 그대로이고, 직접 적을 필요도 없습니다. quad 위에 라이브러리를 만들 때는 이 패키지와 `quad_types`만 의존하면 런타임이 따라오지 않습니다.
 

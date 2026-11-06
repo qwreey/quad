@@ -57,11 +57,12 @@ export type StateMarker<T> = { read __quadState: true, read __quadStateValue: T 
 export type SlotMarker<T> = { read __quadSlot: true, read __quadSlotValue: T }
 
 -- [2026-11-06 사용자 결정] The input-slot marker for a value the component WRITES (`Source<T>` props): a `StateMarker<T>`
--- plus one boolean brand only a Source carries, so a derived State is refused while the type stays method-free (cheap to
--- check, T inferred in generic components). Covariant like StateMarker - a slot declared wider than the Source it gets
--- (`SourceMarker<number | string>` taking `Source<number>`) is not refused; declare write slots with the exact T.
--- The body takes the Source back with `q.Marker.toSource`. Ref: typing-limits 8.41
-export type SourceMarker<T> = { read __quadState: true, read __quadStateValue: T, read __quadSource: true }
+-- plus a brand only a Source carries, so a derived State is refused while the type stays method-free (cheap to check).
+-- INVARIANT in T, unlike StateMarker: a write slot must not take a narrower Source (`SourceMarker<EnumItem>` given a
+-- `Source<Enum.EasingStyle>` could be Set to another enum), so `__quadSourceValue` is a read-write phantom. The receiving
+-- side states the type; a caller that wants a wider pool says so with `q.Source<<EnumItem>>(...)`, and a generic component
+-- whose T is not inferred takes `<<T>>`. The body takes the Source back with `q.Marker.toSource`. Ref: typing-limits 8.41
+export type SourceMarker<T> = { read __quadState: true, read __quadStateValue: T, read __quadSource: true, __quadSourceValue: T }
 
 -- 값 모양은 `base/tag-plan.md` "값 모양" / `base/attribute-plan.md` "채택안"
 -- 절이 정본. 생성자들은 콜러블 네임스페이스(호출 = 생성, 필드 = 합성)라
@@ -230,6 +231,7 @@ export type State<T> = StateData<T> & {
 -- `Source`는 `State`를 구조적으로 만족하고 동시에 `Epoch`다(다중 태깅).
 export type Source<T> = State<T> & {
 	read __quadSource: true, -- runtime `Impl.__quadSource = true` (Source.luau); input slots that write take `SourceMarker<T>`
+	__quadSourceValue: T, -- pure phantom (no runtime value, like `__quadStateValue`): makes `SourceMarker<T>` invariant
 	read Revision: number,
 	Set: (self: Source<T>, v: T) -> Source<T>,
 	-- 2026-10-01 (사용자 결정): `v == 현재 값`(Luau `==`, 공유 `__eq`)이면 아무것도 안 함, 다르면 `Set`과 같다 — self 반환

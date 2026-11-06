@@ -79,7 +79,7 @@ end
 -- only when the caller cast it, so the brand check is what stops a write into a derived node.
 local function markerToSource(m: any): any
 	if not Brand.isSource(m) then
-		Err.errorBeforeNearest(`Quad0291 Marker.toSource: expected a Source (got {if Brand.isState(m) then "a derived State" else typeof(m)}) - a slot the component writes needs a q.Source, not a :Compute result`, QuadTypes.ERROR_LEVEL_SURFACE)
+		Err.errorBeforeNearest(`Quad0291 Marker.toSource: expected a Source (got {if Brand.isState(m) then "a derived State" else typeof(m)}) - the SourceMarker type already refuses this, so check the type first: look for a cast or an any that let it through; a slot the component writes needs a q.Source, not a :Compute result`, QuadTypes.ERROR_LEVEL_SURFACE)
 	end
 	return m
 end

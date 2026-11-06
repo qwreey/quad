@@ -438,7 +438,7 @@ local linear = RadioButton { Value = style, Option = Enum.EasingStyle.Linear, Te
 -- RadioButton { Value = style, Option = 1, Text = "x" } -- 타입 에러: Option의 타입이 Value와 다르다
 ```
 
-마커는 quad의 입력 자리(`Text = props.Value`)에 그대로 넘어가고, 넓은 자리에도 들어갑니다(`QuadTypes.StateMarker<EnumItem>`에 `q.Source(Enum.EasingStyle.Quad)`). 쓰는 자리의 `SourceMarker<T>`는 Source만 가진 브랜드 필드가 하나 더 있어 `:Compute` 결과 같은 파생 State를 타입에서 거부하고, 캐스트로 그 검사를 건너뛴 값은 `q.Marker.toSource`가 런타임에 던집니다. 두 마커 모두 공변이라 쓰기 자리는 받을 Source와 같은 `T`로 선언하세요(`SourceMarker<number | string>`에 `Source<number>`가 들어가면 문자열을 써 넣어도 타입이 막지 못합니다).
+마커는 quad의 입력 자리(`Text = props.Value`)에 그대로 넘어가고, 넓은 자리에도 들어갑니다(`QuadTypes.StateMarker<EnumItem>`에 `q.Source(Enum.EasingStyle.Quad)`). 쓰는 자리의 `SourceMarker<T>`는 Source만 가진 브랜드 필드가 하나 더 있어 `:Compute` 결과 같은 파생 State를 타입에서 거부하고, 캐스트로 그 검사를 건너뛴 값은 `q.Marker.toSource`가 런타임에 던집니다. 읽기 마커와 달리 `SourceMarker`는 `T`에 불변입니다 — 쓰는 자리에 더 좁은 Source가 들어오면 그 Source에 맞지 않는 값을 쓰게 되기 때문입니다. 그래서 `T`는 받는 쪽이 정하고, 넓은 경계가 필요한 호출자는 `q.Source<<EnumItem>>(...)`처럼 만들 때 적습니다. 추론이 안 되는 호출에는 `RadioButton<<T>> { ... }`처럼 타입 인자를 줍니다.
 
 같은 자리에서 자주 만나는 셋도 함께 적어 둡니다.
 

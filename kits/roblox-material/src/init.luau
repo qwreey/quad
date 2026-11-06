@@ -103,8 +103,8 @@
 	      (`NavigationDrawerItem`) takes `Selected: boolean | State<boolean>` like every indicator component.
 	  Types
 	    * Props types are exported `read`-field tables; optional inputs are `T?`; reactive inputs are `T | StateMarker<T>`,
-	      two-way inputs `SourceMarker<T>`. A generic component needs its type argument spelled out where an invariant
-	      `Source<K>` is passed (`Tabs<<string>>`).
+	      two-way inputs `SourceMarker<T>` (invariant: the Source passed must be exactly `Source<K>`). Where a generic component's
+	      K is not inferred, spell it out (`Tabs<<string>>`).
 	    * Type names are NOT uniform; the `export type` block below is the source. Props are `<Name>Props`, open options
 	      `<Name>Options` / `<Name>OpenOptions`, handles `<Name>Handle`. Where a type would share its name with a VALUE
 	      module the type gets a suffix: `Material.Overlay.new()` returns `Material.OverlayType` (`Material.Overlay` is not a
