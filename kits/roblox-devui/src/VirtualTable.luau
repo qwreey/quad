@@ -36,6 +36,7 @@ local UtilM = require("./Util")
 local VirtualRowsModuleM = require("./VirtualRows")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
 type Style = StyleM.Style
 export type VirtualColumn<T> = {
@@ -47,9 +48,9 @@ export type VirtualColumn<T> = {
 }
 export type VirtualTableProps<T> = {
 	read Columns: { VirtualColumn<T> },
-	read Rows: { T } | State<{ T }>,
+	read Rows: { T } | StateMarker<{ T }>,
 	read Key: ((row: T) -> any)?,
-	read SelectedKeys: State<{ [any]: boolean }>?,
+	read SelectedKeys: StateMarker<{ [any]: boolean }>?,
 	read OnRowClick: ((row: T, index: number) -> ())?,
 	read RowHeight: number?,
 	read Header: boolean?,
@@ -144,7 +145,7 @@ local function VirtualTable<T>(props: VirtualTableProps<T>): Frame
 	local noSelection: State<{ [any]: boolean }> = q.Source({})
 	local selectedSet = selected or noSelection
 
-	local function cell(i: number, text: State<string> | string, color: State<Color3> | Color3, transparency: any): TextLabel
+	local function cell(i: number, text: StateMarker<string> | string, color: StateMarker<Color3> | Color3, transparency: any): TextLabel
 		local column = columns[i]
 		return TextLabel({
 			Name = `Cell{i}`,

@@ -40,12 +40,13 @@ local ModelM = require("./Model")
 local StringsM = require("./Strings")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 export type SelectorOptions = {
 	Name: string,
 	Theme: ThemeM.Theme,
-	Selected: State<boolean>,
-	Text: State<string>,
-	Error: State<boolean>?,
+	Selected: StateMarker<boolean>,
+	Text: StateMarker<string>,
+	Error: StateMarker<boolean>?,
 	Size: Vector2,
 	Position: UDim2,
 	Role: TextM.Role,
@@ -91,14 +92,15 @@ end
 local function selector(o: SelectorOptions): TextButton
 	local theme = o.Theme
 	local raw = theme.Raw
-	local err: State<boolean> = o.Error or q.Source(false)
-	local container: State<Color3> = o.Selected:Compute(function(self, _prev, e, errC, sel, rest)
+	local err = q.Marker.toState(o.Error or q.Source(false))
+	local selected = q.Marker.toState(o.Selected)
+	local container: State<Color3> = selected:Compute(function(self, _prev, e, errC, sel, rest)
 		if e:Get() then
 			return errC:Get()
 		end
 		return if self:Get() then sel:Get() else rest:Get()
 	end, err, raw.ErrorContainer, raw.PrimaryContainer, raw.SurfaceContainerHighest)
-	local content: State<Color3> = o.Selected:Compute(function(self, _prev, e, errC, sel, rest)
+	local content: State<Color3> = selected:Compute(function(self, _prev, e, errC, sel, rest)
 		if e:Get() then
 			return errC:Get()
 		end

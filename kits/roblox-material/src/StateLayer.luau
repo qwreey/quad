@@ -39,15 +39,15 @@ local RippleM = require("./Ripple")
 local ThemeM = require("./Theme")
 local UtilM = require("./Util")
 
-export type ColorInput = Color3 | ThemeM.Animated | Quad.State<Color3>
+export type ColorInput = Color3 | ThemeM.Animated | Quad.StateMarker<Color3>
 export type Options = {
 	Color: ColorInput,
 	Corner: RippleM.CornerInput?,
-	Hovered: Quad.State<boolean>,
-	Pressed: Quad.State<boolean>,
-	Focused: Quad.State<boolean>,
-	Dragged: Quad.State<boolean>?,
-	Disabled: (boolean | Quad.State<boolean>)?,
+	Hovered: Quad.StateMarker<boolean>,
+	Pressed: Quad.StateMarker<boolean>,
+	Focused: Quad.StateMarker<boolean>,
+	Dragged: Quad.StateMarker<boolean>?,
+	Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	Ripple: RippleM.Ripple?,
 	FocusRing: ColorInput?,
 }
@@ -68,9 +68,9 @@ local UIStroke = q.Elem "UIStroke"
 -- components that draw their own layer.
 local function opacityState(o: Options): Quad.State<number>
 	local disabled = Util.asState(o.Disabled)
-	local dragged = o.Dragged or q.Source(false)
+	local dragged = q.Marker.toState(o.Dragged or q.Source(false))
 	local hasRipple = o.Ripple ~= nil
-	local result: Quad.State<number> = o.Hovered:Compute(function(self, _prev, pressed, focused, dis, drg)
+	local result: Quad.State<number> = q.Marker.toState(o.Hovered):Compute(function(self, _prev, pressed, focused, dis, drg)
 		return Tokens.State.layerOpacity({
 			Hovered = self:Get(),
 			Pressed = (not hasRipple) and pressed:Get(),

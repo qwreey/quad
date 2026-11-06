@@ -377,7 +377,7 @@ local function boolState(v: (boolean | QuadTypes.StateMarker<boolean>)?, default
     elseif type(v) == "boolean" then
         return q.Source(v)
     end
-    return v :: any -- 입력 마커를 메소드가 있는 State로(아래 제네릭 레시피와 같은 캐스트)
+    return q.Marker.toState(v) -- 입력 마커를 메소드가 있는 State로(같은 값, T는 그대로 검사)
 end
 
 local function numberState(v: (number | QuadTypes.StateMarker<number>)?, default: number): q.State<number>
@@ -386,7 +386,7 @@ local function numberState(v: (number | QuadTypes.StateMarker<number>)?, default
     elseif type(v) == "number" then
         return q.Source(v)
     end
-    return v :: any
+    return q.Marker.toState(v)
 end
 
 local function Toggle(props: ToggleProps)
@@ -403,13 +403,13 @@ end
 값의 타입을 제네릭으로 받는 컴포넌트(`RadioButton<T>`, `Combo<T>`, `ValueLabel<T>`)를 만들면, props를 `q.State<T>`나 `q.Source<T>`로 받는 순간 신 솔버가 `T`를 추론하지 못하고 *"No valid instantiation could be inferred for generic type parameter T … at least: number | nil, at most: number"*로 죽습니다. `q.State<EnumItem>` 자리에 `q.Source(Enum.EasingStyle.Quad)`가 안 들어가는 것도 같은 뿌리입니다. quad 탓이라기보다 Luau 타입 검사기의 한계(교집합 타입 안에서 `T`가 쓰기·인자 자리에 설 때)이고, quad가 자기 입력 자리에 쓰는 방법을 그대로 쓰면 오늘 풀립니다 — **State props는 `q.StateMarker<T>`로 받고, 메소드가 필요하면 본문에서 캐스트합니다.** 설정 모듈([시작하기 01](../getting-started/01-setup.md))의 타입 재수출에 한 줄을 더하세요 — `export type StateMarker<T> = QuadTypes.StateMarker<T>`.
 
 ```luau
--- 읽기만 하는 자리: 마커로 받고, 메소드가 필요하면 본문에서 State로 캐스트
+-- 읽기만 하는 자리: 마커로 받고, 메소드가 필요하면 본문에서 q.Marker.toState로 State를 돌려받는다
 type ValueLabelProps<T> = {
-    Value: q.StateMarker<T>,
+    Value: QuadTypes.StateMarker<T>,
     Format: (T) -> string,
 }
 local function ValueLabel<T>(props: ValueLabelProps<T>): TextLabel
-    local value = (props.Value :: any) :: q.State<T>
+    local value = q.Marker.toState(props.Value)
     local text: q.State<string> = value:Compute(function(v: q.StateData<T>): string
         return props.Format(v:Get())
     end)
@@ -418,7 +418,7 @@ end
 
 -- 쓰는 자리: 역시 마커로 받고 본문에서 Source로 캐스트 — 입구에서 쓸 수 있는 값인지 확인
 type RadioButtonProps<T> = {
-    Value: q.StateMarker<T>,
+    Value: QuadTypes.StateMarker<T>,
     Option: T,
     Text: string,
 }
@@ -441,7 +441,7 @@ local linear = RadioButton { Value = style, Option = Enum.EasingStyle.Linear, Te
 -- RadioButton { Value = style, Option = 1, Text = "x" } -- 타입 에러: Option의 타입이 Value와 다르다
 ```
 
-마커는 quad의 입력 자리(`Text = props.Value`)에 그대로 넘어가고, 넓은 자리에도 들어갑니다(`q.StateMarker<EnumItem>`에 `q.Source(Enum.EasingStyle.Quad)`). **대가가 하나 있습니다** — 쓰는 자리를 마커로 받으면 `:Compute` 결과 같은 파생 State가 들어와도 타입이 막지 못합니다. 그래서 위처럼 입구에서 `q.isSource`로 확인하거나, 적어도 문서에 "`Source`를 넘기라"고 적어 두세요.
+마커는 quad의 입력 자리(`Text = props.Value`)에 그대로 넘어가고, 넓은 자리에도 들어갑니다(`QuadTypes.StateMarker<EnumItem>`에 `q.Source(Enum.EasingStyle.Quad)`). **대가가 하나 있습니다** — 쓰는 자리를 마커로 받으면 `:Compute` 결과 같은 파생 State가 들어와도 타입이 막지 못합니다. 그래서 위처럼 입구에서 `q.isSource`로 확인하거나, 적어도 문서에 "`Source`를 넘기라"고 적어 두세요.
 
 같은 자리에서 자주 만나는 셋도 함께 적어 둡니다.
 

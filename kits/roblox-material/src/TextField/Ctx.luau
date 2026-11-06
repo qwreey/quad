@@ -14,14 +14,14 @@ export type Variant = "Filled" | "Outlined"
 
 export type Props = {
 	read Variant: Variant?,
-	read Label: (string | q.State<string>)?,
+	read Label: (string | q.StateMarker<string>)?,
 	read Value: q.Source<string>?,
 	-- read-only display (makes the field read-only: no typing, no write-back) — used by Select
-	read Text: q.State<string>?,
+	read Text: q.StateMarker<string>?,
 	read Placeholder: string?,
-	read SupportingText: (string | q.State<string>)?,
-	read Error: (boolean | q.State<boolean>)?,
-	read ErrorText: (string | q.State<string>)?,
+	read SupportingText: (string | q.StateMarker<string>)?,
+	read Error: (boolean | q.StateMarker<boolean>)?,
+	read ErrorText: (string | q.StateMarker<string>)?,
 	read LeadingIcon: string?,
 	read TrailingIcon: string?,
 	-- a text glyph in the trailing slot (Select's dropdown arrow); `TrailingIcon` wins when both are given
@@ -31,7 +31,7 @@ export type Props = {
 	read MaxLength: number?,
 	-- with MaxLength: false drops the `n/max` counter (typing is still clipped); default true
 	read ShowCounter: boolean?,
-	read Disabled: (boolean | q.State<boolean>)?,
+	read Disabled: (boolean | q.StateMarker<boolean>)?,
 	read MultiLine: boolean?,
 	read Height: number?,
 	read OnChange: ((text: string) -> ())?,
@@ -40,7 +40,7 @@ export type Props = {
 	-- pointer/gamepad click on the field (fires on release, not when the pointer left first)
 	read OnClick: (() -> ())?,
 	-- draws the focused look while true (Select: menu open)
-	read ForceFocused: q.State<boolean>?,
+	read ForceFocused: q.StateMarker<boolean>?,
 	read Theme: Theme.Theme?,
 	read Modifier: q.ModifierInto<Frame>?,
 	read Hooks: Util.Hooks?,

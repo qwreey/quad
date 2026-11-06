@@ -52,8 +52,8 @@ export type Options = {
 	Name: string?,
 	Size: UDim2,
 	Position: UDim2,
-	Text: string | Quad.State<string>,
-	Status: Quad.State<Status>,
+	Text: string | Quad.StateMarker<string>,
+	Status: Quad.StateMarker<Status>,
 	Theme: ThemeM.Theme?,
 	Corner: UDim?,
 	Role: TextM.Role?,
@@ -111,7 +111,7 @@ end
 local function new(o: Options): TextButton
 	local theme = Theme.resolve(o.Theme)
 	local raw = theme.Raw
-	local status = o.Status
+	local status = q.Marker.toState(o.Status)
 	local ix = Interaction.new({
 		OnHost = function(inst: GuiObject)
 			inst.SelectionImageObject = Interactive.noSelectionImage()
@@ -201,9 +201,9 @@ local function new(o: Options): TextButton
 		return self:Get() ~= "Hidden"
 	end)
 
-	local size: UDim2 | Quad.State<UDim2> = o.Size
-	local position: UDim2 | Quad.State<UDim2> = o.Position
-	local corner: UDim | Quad.State<UDim> = o.Corner or Tokens.Shape.corner("Full")
+	local size: UDim2 | Quad.StateMarker<UDim2> = o.Size
+	local position: UDim2 | Quad.StateMarker<UDim2> = o.Position
+	local corner: UDim | Quad.StateMarker<UDim> = o.Corner or Tokens.Shape.corner("Full")
 	if o.Band then
 		local extra = o.BandExtra or 4
 		local base, basePos = o.Size, o.Position

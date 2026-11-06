@@ -51,12 +51,12 @@ local ThemeM = require("./Theme")
 
 export type Options = {
 	Theme: ThemeM.Theme?,
-	Disabled: (boolean | Quad.State<boolean>)?,
+	Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	OnColor: StateLayerM.ColorInput,
 	Corner: UDim?,
 	Ripple: boolean?,
 	FocusRing: boolean?,
-	Dragged: Quad.State<boolean>?,
+	Dragged: Quad.StateMarker<boolean>?,
 	OnPress: ((position: Vector2?) -> ())?,
 	OnRelease: ((cancelled: boolean) -> ())?,
 }

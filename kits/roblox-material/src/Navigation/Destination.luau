@@ -19,9 +19,9 @@ local Quad = require("../Quad")
 
 export type Destination<K> = {
 	read Key: K,
-	read Label: string | Quad.State<string>,
-	read Icon: (string | Quad.State<string>)?,
-	read Badge: (string | Quad.State<string>)?,
+	read Label: string | Quad.StateMarker<string>,
+	read Icon: (string | Quad.StateMarker<string>)?,
+	read Badge: (string | Quad.StateMarker<string>)?,
 }
 
 -- stylua: ignore start

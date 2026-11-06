@@ -41,19 +41,20 @@ local StyleM = require("./Style")
 local UtilM = require("./Util")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
-type Slot<T> = Quad.Slot<T>
+type SlotMarker<T> = Quad.SlotMarker<T>
 type Style = StyleM.Style
 export type TabProps<K> = {
 	read Key: K,
-	read Text: string | State<string>,
-	read Children: Slot<Instance>?,
+	read Text: string | StateMarker<string>,
+	read Children: SlotMarker<Instance>?,
 	read Hooks: { any }?,
 }
 export type TabDef<K> = {
 	read Key: K,
-	read Text: string | State<string>,
-	read Children: Slot<Instance>?,
+	read Text: string | StateMarker<string>,
+	read Children: SlotMarker<Instance>?,
 	read Hooks: { any }?,
 }
 export type TabBarProps<K> = {

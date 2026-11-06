@@ -154,13 +154,14 @@ local PressOrDragM = require("./PressOrDrag")
 local TitleBarM = require("./TitleBar")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
 type Style = StyleM.Style
 type Side = LayoutM.Side
 -- what a surface tells its compositor (Window's props of the same names)
 export type Hints = {
 	Style: Style,
-	Title: string | State<string>,
+	Title: string | StateMarker<string>,
 	Position: Source<UDim2>,
 	Size: Source<Vector2>,
 	Open: Source<boolean>,
@@ -972,7 +973,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 		return string.upper(first)
 	end
 	local title = hints.Title
-	local letter: string | State<string> = if type(title) == "string"
+	local letter: string | StateMarker<string> = if type(title) == "string"
 		then firstLetter(title)
 		else (title :: State<string>):Compute(function(self)
 			return firstLetter(self:Get())

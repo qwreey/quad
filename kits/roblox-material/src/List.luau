@@ -73,8 +73,8 @@ local StyleM = require("./Button/Style")
 local ListReorderM = require("./ListReorder")
 local KeyedSlotM = require("./KeyedSlot")
 
-export type Text = string | Quad.State<string>
-export type Slotted = string | Quad.State<string> | Instance
+export type Text = string | Quad.StateMarker<string>
+export type Slotted = string | Quad.StateMarker<string> | Instance
 export type ItemProps = {
 	read Headline: Text,
 	read Supporting: Text?,
@@ -85,30 +85,30 @@ export type ItemProps = {
 	read Trailing: Slotted?,
 	read TrailingText: Text?,
 	read OnClick: (() -> ())?,
-	read Selected: (boolean | Quad.State<boolean>)?,
-	read Dragged: (boolean | Quad.State<boolean>)?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
-	read LayoutOrder: (number | Quad.State<number>)?,
+	read Selected: (boolean | Quad.StateMarker<boolean>)?,
+	read Dragged: (boolean | Quad.StateMarker<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
+	read LayoutOrder: (number | Quad.StateMarker<number>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<GuiObject>?,
 	read Hooks: UtilM.Hooks?,
 }
 export type Props = {
-	read Children: Quad.Slot<Instance>?,
+	read Children: Quad.SlotMarker<Instance>?,
 	read Gap: number?,
-	read LayoutOrder: (number | Quad.State<number>)?,
+	read LayoutOrder: (number | Quad.StateMarker<number>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,
 }
 export type DataProps<T> = {
-	read Items: Quad.State<{ T }>,
+	read Items: Quad.StateMarker<{ T }>,
 	read Key: (item: T) -> string | number,
 	read Render: (item: Quad.State<T>, index: Quad.State<number>, dragged: Quad.State<boolean>) -> Instance,
 	read OnReorder: ((from: number, to: number) -> ())?,
-	read Reordering: Quad.State<boolean>?,
+	read Reordering: Quad.StateMarker<boolean>?,
 	read Gap: number?,
-	read LayoutOrder: (number | Quad.State<number>)?,
+	read LayoutOrder: (number | Quad.StateMarker<number>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,
@@ -349,10 +349,10 @@ local listBase = FrameModifier():Size(UDim2.fromScale(1, 0)):AutomaticSize(Enum.
 local function container(
 	theme: ThemeM.Theme?,
 	gap: number?,
-	order: (number | Quad.State<number>)?,
+	order: (number | Quad.StateMarker<number>)?,
 	modifier: Quad.ModifierInto<Frame>?,
 	hooks: UtilM.Hooks?,
-	content: Quad.Slot<Instance>
+	content: Quad.SlotMarker<Instance>
 ): Frame
 	local _ = Theme.resolve(theme)
 	return Frame {

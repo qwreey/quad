@@ -11,6 +11,7 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 ### Changed
 
 - 런타임 의존이 `quad_roblox`에서 타입만 있는 `quad_roblox_types`로 바뀌었습니다. 쓰는 법은 그대로이고, 게임이 넘기는 `q`로 동작합니다.
+- **BREAKING** (타입만): props가 반응형 값을 받는 자리가 `T | State<T>`에서 `T | StateMarker<T>`로 바뀌었습니다. 넘기는 쪽은 그대로이고(State·Source를 그대로 넘기면 됩니다), 큰 화면에서 나던 "too complex"와 긴 타입 에러가 줄어듭니다. `Devui.ButtonProps` 같은 공개 props 타입의 필드를 읽어 메소드를 부르던 래퍼는 타입 에러가 납니다 — 옮기는 법: `props.Text:Get()` 대신 `q.Marker.toState(props.Text):Get()`(리터럴일 수 있는 필드는 `type(v)`로 먼저 가르기). 이 킷은 quad 4.1.0 이상을 요구합니다.
 
 ---
 

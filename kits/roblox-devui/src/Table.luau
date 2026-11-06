@@ -44,15 +44,16 @@ local StyleM = require("./Style")
 local UtilM = require("./Util")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
 type Style = StyleM.Style
 export type Column = {
-	read Title: string | State<string>,
+	read Title: string | StateMarker<string>,
 	read Width: number?,
 }
 export type TableProps<T> = {
 	read Columns: { Column },
-	read Rows: State<{ T }> | { T },
+	read Rows: StateMarker<{ T }> | { T },
 	read Key: (row: T) -> any,
 	read Cell: (row: State<T>, col: number) -> Instance,
 	read Header: boolean?,
@@ -113,8 +114,8 @@ local function Table<T>(props: TableProps<T>): Frame
 	local function hairline(vertical: boolean, strong: boolean): Frame
 		local color = if strong then style.Color.TableBorderStrong else style.Color.TableBorderLight
 		local alpha = if strong then style.Transparency.TableBorderStrong else style.Transparency.TableBorderLight
-		local position: UDim2 | State<UDim2> = UDim2.fromScale(0, 1)
-		local size: UDim2 | State<UDim2> = UDim2.new(1, 0, 0, 1)
+		local position: UDim2 | StateMarker<UDim2> = UDim2.fromScale(0, 1)
+		local size: UDim2 | StateMarker<UDim2> = UDim2.new(1, 0, 0, 1)
 		if vertical and columnRulePosition ~= nil and columnRuleSize ~= nil then
 			position = columnRulePosition
 			size = columnRuleSize

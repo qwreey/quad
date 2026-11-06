@@ -55,12 +55,12 @@ local FrameDriver = require("./FrameDriver")
 
 export type Props = {
 	read Value: Quad.Source<boolean>?,
-	read Checked: Quad.State<boolean>?,
-	read Indeterminate: (boolean | Quad.State<boolean>)?,
-	read Error: (boolean | Quad.State<boolean>)?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Checked: Quad.StateMarker<boolean>?,
+	read Indeterminate: (boolean | Quad.StateMarker<boolean>)?,
+	read Error: (boolean | Quad.StateMarker<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read OnChange: ((value: boolean) -> ())?,
-	read Label: (string | Quad.State<string>)?,
+	read Label: (string | Quad.StateMarker<string>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<TextButton>?,
 	read Hooks: UtilM.Hooks?,
@@ -108,7 +108,7 @@ local function Checkbox(props: Props)
 	end
 	-- `own` is written by a click; the controlled form (`Checked`) has none: the owner writes in OnChange
 	local own: Quad.Source<boolean>? = props.Value or (if props.Checked == nil then q.Source(false) else nil)
-	local value: Quad.State<boolean> = props.Checked or own :: Quad.Source<boolean>
+	local value: Quad.State<boolean> = if props.Checked then q.Marker.toState(props.Checked) else own :: Quad.Source<boolean>
 	local disabled = Util.asState(props.Disabled)
 	local isError = Util.asState(props.Error)
 	local indeterminate = Util.asState(props.Indeterminate)

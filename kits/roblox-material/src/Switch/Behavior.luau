@@ -45,10 +45,10 @@ local InteractionM = require("../Interaction")
 
 export type Props = {
 	read Value: Quad.Source<boolean>?,
-	read Checked: Quad.State<boolean>?,
+	read Checked: Quad.StateMarker<boolean>?,
 	read IconOn: string?,
 	read IconOff: string?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read OnChange: ((value: boolean) -> ())?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<TextButton>?,
@@ -83,7 +83,7 @@ local function new(props: Props, look: Look): Switch
 		Util.fail(look.Name, "pass `Value` (two-way Source) or `Checked` (controlled State), not both")
 	end
 	local own: Quad.Source<boolean>? = props.Value or (if props.Checked == nil then q.Source(false) else nil)
-	local on: Quad.State<boolean> = props.Checked or own :: Quad.Source<boolean>
+	local on: Quad.State<boolean> = if props.Checked then q.Marker.toState(props.Checked) else own :: Quad.Source<boolean>
 	local disabled = Util.asState(props.Disabled)
 	local travel = look.Travel
 

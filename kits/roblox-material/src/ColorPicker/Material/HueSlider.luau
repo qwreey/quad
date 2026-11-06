@@ -31,7 +31,7 @@ export type Props = {
 	read Model: ModelM.Model,
 	read Theme: ThemeM.Theme?,
 	read OnGestureEnd: (() -> ())?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read LayoutOrder: number?,
 }
 

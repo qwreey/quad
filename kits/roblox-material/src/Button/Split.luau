@@ -94,12 +94,12 @@ local ColorTokens = require("../Tokens/Color")
 export type Variant = "Filled" | "Tonal" | "Elevated" | "Outlined"
 export type Props = {
 	read Variant: Variant?,
-	read Label: string | Quad.State<string>,
-	read Icon: (string | Quad.State<string>)?,
+	read Label: string | Quad.StateMarker<string>,
+	read Icon: (string | Quad.StateMarker<string>)?,
 	read OnClick: (() -> ())?,
 	read OnTrailingClick: (() -> ())?,
-	read Selected: (boolean | Quad.State<boolean>)?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Selected: (boolean | Quad.StateMarker<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,

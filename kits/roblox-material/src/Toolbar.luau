@@ -69,7 +69,7 @@ export type Fab = {
 	read OnClick: (() -> ())?,
 }
 export type HorizontalProps = {
-	read Expanded: boolean | Quad.State<boolean>,
+	read Expanded: boolean | Quad.StateMarker<boolean>,
 	read Colors: Colors?,
 	read Content: { ActionsM.Entry },
 	read LeadingContent: { ActionsM.Entry }?,
@@ -77,13 +77,13 @@ export type HorizontalProps = {
 	read FloatingActionButton: Fab?,
 	read FloatingActionButtonPosition: ("Start" | "End")?,
 	read Overlay: OverlayM.Overlay?,
-	read LayoutOrder: (number | Quad.State<number>)?,
+	read LayoutOrder: (number | Quad.StateMarker<number>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,
 }
 export type VerticalProps = {
-	read Expanded: boolean | Quad.State<boolean>,
+	read Expanded: boolean | Quad.StateMarker<boolean>,
 	read Colors: Colors?,
 	read Content: { ActionsM.Entry },
 	read LeadingContent: { ActionsM.Entry }?,
@@ -91,13 +91,13 @@ export type VerticalProps = {
 	read FloatingActionButton: Fab?,
 	read FloatingActionButtonPosition: ("Top" | "Bottom")?,
 	read Overlay: OverlayM.Overlay?,
-	read LayoutOrder: (number | Quad.State<number>)?,
+	read LayoutOrder: (number | Quad.StateMarker<number>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,
 }
 type Common = {
-	Expanded: boolean | Quad.State<boolean>,
+	Expanded: boolean | Quad.StateMarker<boolean>,
 	Colors: Colors?,
 	Content: { ActionsM.Entry },
 	LeadingContent: { ActionsM.Entry }?,
@@ -105,7 +105,7 @@ type Common = {
 	FloatingActionButton: Fab?,
 	FabAtStart: boolean,
 	Overlay: OverlayM.Overlay?,
-	LayoutOrder: (number | Quad.State<number>)?,
+	LayoutOrder: (number | Quad.StateMarker<number>)?,
 	Theme: ThemeM.Theme?,
 	Modifier: Quad.ModifierInto<Frame>?,
 	Hooks: UtilM.Hooks?,

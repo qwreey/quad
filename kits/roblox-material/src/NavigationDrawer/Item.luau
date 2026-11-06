@@ -53,36 +53,36 @@ local StyleM = require("../Button/Style")
 local DestinationM = require("../Navigation/Destination")
 
 export type ItemProps = {
-	read Label: string | Quad.State<string>,
-	read Icon: (string | Quad.State<string>)?,
-	read Badge: (string | Quad.State<string>)?,
-	read Selected: (boolean | Quad.State<boolean>)?,
+	read Label: string | Quad.StateMarker<string>,
+	read Icon: (string | Quad.StateMarker<string>)?,
+	read Badge: (string | Quad.StateMarker<string>)?,
+	read Selected: (boolean | Quad.StateMarker<boolean>)?,
 	read OnClick: (() -> ())?,
-	read LayoutOrder: (number | Quad.State<number>)?,
+	read LayoutOrder: (number | Quad.StateMarker<number>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<TextButton>?,
 	read Hooks: UtilM.Hooks?,
 }
 export type HeadlineProps = {
-	read Text: string | Quad.State<string>,
-	read LayoutOrder: (number | Quad.State<number>)?,
+	read Text: string | Quad.StateMarker<string>,
+	read LayoutOrder: (number | Quad.StateMarker<number>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<TextLabel>?,
 	read Hooks: UtilM.Hooks?,
 }
 export type DividerProps = {
-	read LayoutOrder: (number | Quad.State<number>)?,
+	read LayoutOrder: (number | Quad.StateMarker<number>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,
 }
-export type Entry<K> = DestinationM.Destination<K> | { read Headline: string | Quad.State<string> } | "divider"
+export type Entry<K> = DestinationM.Destination<K> | { read Headline: string | Quad.StateMarker<string> } | "divider"
 export type ItemsProps<K> = {
 	read Items: { Entry<K> },
 	read Selected: Quad.Source<K>,
 	read OnChange: ((key: K) -> ())?,
 	read OnClick: ((key: K) -> ())?,
-	read LayoutOrder: (number | Quad.State<number>)?,
+	read LayoutOrder: (number | Quad.StateMarker<number>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,

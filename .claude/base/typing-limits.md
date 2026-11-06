@@ -1302,4 +1302,17 @@ E56). 무주석 매개변수를 가진 함수 값은 제네릭 함수라 `any` �
 
 ## 8.40. 3.4.0 표면은 한도 플래그 없이 검사된다 — 단, 조상 클래스 `Modifier<C>`를 주석으로 비교하는 자리는 기본 한도에서 too complex (2026-10-20 단위 7 실측, luau-lsp 1.70.1)
 
-8.28(생성 `Declaration`이 한도 셋 없이 무너짐)의 3.4.0 판. Luau 기본값과 Studio 동기값(`LuauSolverConstraintLimit=1500`) 둘 다에서 킷 둘(src·gallery·test·stories) strict 진단 0건. quad-roblox 스펙은 두 자리만 too complex였고 원인은 한 꼴이다 — **조상(추상) 클래스 Modifier의 타입을 주석에 적고 값을 그 자리로 넘길 때**(`local gui: Modifier<GuiObject> = q.Modifier "GuiObject" ()`, 파라미터 `m: Modifier<GuiButton>`에 값 넘기기). 구체 클래스(`Modifier<Frame>`·`<TextButton>`), 입력 마커 `ModifierInto<C>`, 무주석 추론은 깨끗(프로브). 따로 만들어진 사본끼리 큰 `As<Desc>` 트리를 구조 비교하는 비용이라 2026-10-20 M3("추상 클래스 Modifier를 표기가 다른 주석 자리로 넘기면 too complex")의 남은 한 칸이다. 대응: 설치 문서를 "새 솔버 필수, 한도 셋 권장"으로 고치고 그 한 꼴을 피하라고 적었다(Studio는 플래그를 못 바꾼다). `scripts/test.sh`와 킷 `test/run.sh`의 한도 셋은 유지 — quad-roblox 스펙이 그 꼴을 일부러 쓴다. 근본 처방(조상 클래스 Modifier의 As 트리 줄이기 등)은 새 메커니즘이라 사용자 몫.
+8.28(생성 `Declaration`이 한도 셋 없이 무너짐)의 3.4.0 판. Luau 기본값과 Studio 동기값(`LuauSolverConstraintLimit=1500`) 둘 다에서 킷 둘(src·gallery·test·stories) strict 진단 0건. **[2026-11-05 정정 — 8.41]** 킷 둘의 "진단 0건"은 재현되지 않았다 — 같은 HEAD 계열에서 devui `init.luau` 4건, material `Text.luau`·`init.luau` 30건이 too complex였다(4.0.0에도 있었다). 원인과 처방은 8.41. quad-roblox 스펙은 두 자리만 too complex였고 원인은 한 꼴이다 — **조상(추상) 클래스 Modifier의 타입을 주석에 적고 값을 그 자리로 넘길 때**(`local gui: Modifier<GuiObject> = q.Modifier "GuiObject" ()`, 파라미터 `m: Modifier<GuiButton>`에 값 넘기기). 구체 클래스(`Modifier<Frame>`·`<TextButton>`), 입력 마커 `ModifierInto<C>`, 무주석 추론은 깨끗(프로브). 따로 만들어진 사본끼리 큰 `As<Desc>` 트리를 구조 비교하는 비용이라 2026-10-20 M3("추상 클래스 Modifier를 표기가 다른 주석 자리로 넘기면 too complex")의 남은 한 칸이다. 대응: 설치 문서를 "새 솔버 필수, 한도 셋 권장"으로 고치고 그 한 꼴을 피하라고 적었다(Studio는 플래그를 못 바꾼다). `scripts/test.sh`와 킷 `test/run.sh`의 한도 셋은 유지 — quad-roblox 스펙이 그 꼴을 일부러 쓴다. 근본 처방(조상 클래스 Modifier의 As 트리 줄이기 등)은 새 메커니즘이라 사용자 몫.
+
+## 8.41. 킷의 too complex는 큰 표를 통째로 다루는 자리에서 난다 — 입력 자리는 마커, 통짜 연산은 캐스트로 끊는다 (2026-11-05 실측, luau-lsp 1.70.1)
+
+계기: 8.40의 "킷 strict 진단 0건"이 재현되지 않았다(한도 플래그 없이·Studio 값 모두 devui 4건, material 30건). 사용자 진단: 킷 Props가 입력 자리에 전체형 `State<T>`(`Disabled: (boolean | State<boolean>)?`)를 써서 8.11 규칙을 어겼다. 격리 스파이크로 고치며 쟀다(경위 `research/kit-packaging-plan.md` 4.5절 뒤 2026-11-05 결정 문단).
+
+- **재는 법**: 건수만으로는 효과가 안 보여 "too complex 없이 통과하는 최소 `LuauTypeInferIterationLimit`"을 이분 탐색했다(기본값 20000, 오차 약 ±400). 세 한도 플래그 중 이 값만 건수를 0으로 만든다.
+- **입력 자리 마커(약 420곳)**: 필요 한도 devui 28156→19206, material 63026→48523. devui 4건이 0건이 됐다. 소비자 에러도 짧아졌다(`Text = 42`가 약 720자 → 약 125자, `'StateMarker<string> | string'`). `Children`에 다른 T의 `Slot`이 이제 거부된다(8.26 구멍 하나).
+- **남은 두 자리는 마커와 무관한 통짜 연산**: material `Text.luau`의 `q:GetOrCreate(build, build)`(빌드 결과에 `Modifier` 체인 셋이 든 표를 제네릭에 맞추는 비용, 26건)와 `init.luau`의 `Util.tagSurface(Material)`(킷 표 전체를 `...: any`에 넘김, 4건). 각각 `(q :: any):GetOrCreate(...)`, `Util.tagSurface(Material :: any)`로 끊었다 — 반환 주석이 타입을 정하므로 잃는 검사가 없다. devui도 `Util.tagSurface(Devui :: any)`(여유 4%여서). 캐스트 뒤 필요 한도는 devui 13231, material 16027.
+- **소비자 비용은 쓰는 경로만큼이다**: 위젯 19개를 루트로 받아 쓰는 갤러리·스토리 파일은 한도를 1500까지 낮춰도 그 파일 자체에 too complex가 없었다(낮은 한도에서는 킷 모듈이 먼저 무너져 타입이 뭉개지므로 확정은 기본값까지). 필드 접근은 표 크기와 무관하고, 호출은 그 위젯 Props와의 비교만 소비자 예산에 잡힌다. 그래서 하위 경로 require(pesde는 지원하지 않는다)가 없어도 한도 문제는 아니다. 남는 위험은 소비자가 킷 표를 통째로 `...: any`·제네릭에 넘기는 경우뿐이다.
+- **`Style`/`Theme`를 마커로 받는 것은 효과가 없었다**(필요 한도 그대로, `Style = 1`의 에러는 원래 `'Style?'`로 짧다) — 넣지 않았다(메인 권고, 사용자가 캐스트·마커·`fromMarker`로 진행하라고 한 2026-11-05 답에 이의 없음).
+- **`Source<T>` 입력(킷이 `:Set`하는 자리)은 전체형 그대로**: 마커로 바꿔도 material 48633→42423이고 too complex는 그대로였다. 마커는 공변이라 쓰는 자리의 안전을 타입이 못 지키는 것도 그대로다(8.25, how-to 01의 `q.isSource` 입구 검사 레시피).
+- **본문의 마커 → State**: `q.Marker.toState(m)`(4.1.0, `T` 검사 + 브랜드 검사 `Quad0290`). `(m :: any) :: State<T>`는 T를 검사하지 않는다.
+

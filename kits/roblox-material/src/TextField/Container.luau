@@ -57,7 +57,7 @@ export type Notch = {
 }
 export type Seats = {
 	Hook: any, -- the Interaction hook (array part)
-	Selectable: (boolean | Quad.State<boolean>)?,
+	Selectable: (boolean | Quad.StateMarker<boolean>)?,
 	Row: Instance,
 	Label: Instance?,
 	Notch: Notch?, -- from `label` (Outlined with a label)

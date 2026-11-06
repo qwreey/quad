@@ -55,12 +55,13 @@ local RowWindow = require("./RowWindow")
 local StyleM = require("./Style")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
 type Style = StyleM.Style
 export type VirtualRowsProps = {
-	read Count: State<number>,
+	read Count: StateMarker<number>,
 	read Row: (index: State<number?>) -> Instance,
-	read RowHeight: (number | State<number>)?,
+	read RowHeight: (number | StateMarker<number>)?,
 	read Overscan: number?,
 	read ScrollToRow: Source<number?>?,
 	read Follow: boolean?,
@@ -85,11 +86,11 @@ local rootName = ScrollingFrameModifier():Name("VirtualRows")
 local DEFAULT_OVERSCAN = 2
 
 -- the row height as a State: a number is fixed, a State is used as is, nothing = the style's frame height rounded
-local function resolveRowHeight(given: (number | State<number>)?, style: Style): State<number>
+local function resolveRowHeight(given: (number | StateMarker<number>)?, style: Style): State<number>
 	if type(given) == "number" then
 		return q.Source(math.max(1, given))
 	elseif given ~= nil then
-		return given
+		return q.Marker.toState(given)
 	end
 	local derived: State<number> = style.FrameHeight:Compute(function(self)
 		return math.max(1, math.floor(self:Get() + 0.5))
@@ -104,7 +105,7 @@ local function VirtualRows(props: VirtualRowsProps): ScrollingFrame
 	local style = props.Style or Style.default
 	local overscan = math.max(0, props.Overscan or DEFAULT_OVERSCAN)
 	local buildRow = props.Row
-	local countState = props.Count
+	local countState = q.Marker.toState(props.Count)
 
 	local rowHeight: State<number> = resolveRowHeight(props.RowHeight, style)
 

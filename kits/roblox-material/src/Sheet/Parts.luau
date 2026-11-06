@@ -60,13 +60,13 @@ export type HandleOptions = {
 	Theme: ThemeM.Theme,
 	OnClick: () -> (),
 	-- the slide's Dragging State: the handle's press is cancelled when a drag takes over
-	Dragging: Quad.State<boolean>?,
+	Dragging: Quad.StateMarker<boolean>?,
 	Hooks: { any }?,
 }
 export type ScrimOptions = {
 	Theme: ThemeM.Theme,
 	Transparency: any,
-	Visible: (boolean | Quad.State<boolean>)?,
+	Visible: (boolean | Quad.StateMarker<boolean>)?,
 	ZIndex: number?,
 	OnClick: () -> (),
 	Hooks: { any }?,
@@ -160,7 +160,7 @@ local function dragHandle(o: HandleOptions): TextButton
 			end
 		end,
 	})
-	local dragging = o.Dragging
+	local dragging = if o.Dragging then q.Marker.toState(o.Dragging) else nil
 	local cancelOnDrag: any = q.None
 	if dragging ~= nil then
 		cancelOnDrag = q.Effect(function()

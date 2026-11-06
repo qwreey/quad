@@ -21,16 +21,17 @@ local ChipM = require("./Chip")
 local ViewM = require("./View")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Date = Calendar.Date
 export type StatusFor = (grid: State<ViewM.Grid>, row: number, col: number) -> State<ChipM.Status>
 export type SingleOptions = {
-	Value: State<Date?>,
+	Value: StateMarker<Date?>,
 	Today: Date,
 	Selectable: (Date) -> boolean,
 }
 export type RangeOptions = {
-	Start: State<Date?>,
-	End: State<Date?>,
+	Start: StateMarker<Date?>,
+	End: StateMarker<Date?>,
 	Today: Date,
 	Selectable: (Date) -> boolean,
 }

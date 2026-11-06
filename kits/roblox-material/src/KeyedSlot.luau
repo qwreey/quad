@@ -30,7 +30,7 @@ type Ctx<T> = {
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local function new<T>(items: Quad.State<{ T }>, key: (item: T) -> string | number, render: Render<T>): Quad.Slot<Instance>
+local function new<T>(items: Quad.StateMarker<{ T }>, key: (item: T) -> string | number, render: Render<T>): Quad.Slot<Instance>
 	local slot = q.Slot<<Instance>>()
 	slot:List(items, function(ctx: Ctx<T>): (any, UD<T>?)
 		if ctx.Item == q.KeyGone then

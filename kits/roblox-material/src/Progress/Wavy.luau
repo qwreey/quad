@@ -114,11 +114,11 @@ local UtilM = require("../Util")
 local LoopM = require("./Loop")
 
 export type Props = {
-	read Value: number | Quad.State<number>,
+	read Value: number | Quad.StateMarker<number>,
 	read Thickness: number?,
 	read Wavelength: number?,
-	read Wavy: (boolean | Quad.State<boolean>)?,
-	read Visible: (boolean | Quad.State<boolean>)?,
+	read Wavy: (boolean | Quad.StateMarker<boolean>)?,
+	read Visible: (boolean | Quad.StateMarker<boolean>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,

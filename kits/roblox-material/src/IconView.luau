@@ -22,18 +22,18 @@ local Icons = require("./Icons")
 local TextM = require("./Text")
 local ThemeM = require("./Theme")
 
-export type ColorIn = Color3 | Quad.State<Color3> | ThemeM.Animated
-export type NumberIn = number | Quad.State<number> | ThemeM.Animated
+export type ColorIn = Color3 | Quad.StateMarker<Color3> | ThemeM.Animated
+export type NumberIn = number | Quad.StateMarker<number> | ThemeM.Animated
 export type Options = {
-	Icon: string | Quad.State<string>,
+	Icon: string | Quad.StateMarker<string>,
 	Size: number,
 	Color: ColorIn,
 	Transparency: NumberIn?,
 	Name: string?,
-	Position: (UDim2 | Quad.State<UDim2>)?,
+	Position: (UDim2 | Quad.StateMarker<UDim2>)?,
 	AnchorPoint: Vector2?,
 	LayoutOrder: number?,
-	Visible: (boolean | Quad.State<boolean>)?,
+	Visible: (boolean | Quad.StateMarker<boolean>)?,
 	Rotation: NumberIn?,
 }
 
@@ -53,7 +53,7 @@ local glyphStyle = Text.Label("TitleLarge")
 local function new(o: Options): (Instance, Icons.Kind)
 	local icon = o.Icon
 	local kind: Icons.Kind = "Image"
-	local image: string | Quad.State<string>
+	local image: string | Quad.StateMarker<string>
 	local glyph = ""
 	if type(icon) == "string" then
 		local k, v = Icons.resolve(icon)

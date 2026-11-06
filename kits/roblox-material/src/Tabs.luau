@@ -58,7 +58,7 @@ export type Variant = "Primary" | "Secondary"
 export type Tab<K> = { read Key: K, read Label: string, read Icon: string? }
 export type Props<K> = {
 	read Tabs: { Tab<K> }?,
-	read TabsState: Quad.State<{ Tab<K> }>?,
+	read TabsState: Quad.StateMarker<{ Tab<K> }>?,
 	read Selected: Quad.Source<K>,
 	read Variant: Variant?,
 	read OnChange: ((key: K) -> ())?,
@@ -105,7 +105,7 @@ local function Tabs<K>(props: Props<K>): Frame
 	local selected = props.Selected
 	local tabsState: Quad.State<{ Tab<K> }>
 	if props.TabsState ~= nil then
-		tabsState = props.TabsState
+		tabsState = q.Marker.toState(props.TabsState)
 	elseif props.Tabs ~= nil then
 		tabsState = q.Source(props.Tabs)
 	else

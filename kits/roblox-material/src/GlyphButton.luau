@@ -54,22 +54,22 @@ local StyleM = require("./Button/Style")
 local ColorTokens = require("./Tokens/Color")
 
 export type Options = {
-	Glyph: (string | Quad.State<string>)?,
-	Asset: (string | Quad.State<string>)?,
+	Glyph: (string | Quad.StateMarker<string>)?,
+	Asset: (string | Quad.StateMarker<string>)?,
 	Size: number?,
 	Hit: number?,
 	Layer: boolean?,
 	ColorRole: ColorTokens.Role?,
-	Color: (Color3 | Quad.State<Color3>)?,
-	Transparency: (number | Quad.State<number>)?,
+	Color: (Color3 | Quad.StateMarker<Color3>)?,
+	Transparency: (number | Quad.StateMarker<number>)?,
 	TextSize: number?,
 	Role: TextM.Role?,
 	Name: string?,
 	Position: UDim2?,
 	AnchorPoint: Vector2?,
 	LayoutOrder: number?,
-	Disabled: (boolean | Quad.State<boolean>)?,
-	Visible: (boolean | Quad.State<boolean>)?,
+	Disabled: (boolean | Quad.StateMarker<boolean>)?,
+	Visible: (boolean | Quad.StateMarker<boolean>)?,
 	Theme: ThemeM.Theme?,
 	OnClick: () -> (),
 	Hooks: UtilM.Hooks?,
@@ -100,8 +100,8 @@ local function new(o: Options): GuiButton
 	local wrapped = withLayer and hit > size
 	local corner = Tokens.Shape.corner("Full")
 	local role: ColorTokens.Role = o.ColorRole or "OnSurfaceVariant"
-	local color: Color3 | Quad.State<Color3> = o.Color or Style.disabledPick(disabled, theme.Raw[role], theme.Raw.OnSurface)
-	local transparency: number | Quad.State<number> = o.Transparency or Style.disabledNumber(disabled, 0, Style.DisabledContentTransparency)
+	local color: Color3 | Quad.StateMarker<Color3> = o.Color or Style.disabledPick(disabled, theme.Raw[role], theme.Raw.OnSurface)
+	local transparency: number | Quad.StateMarker<number> = o.Transparency or Style.disabledNumber(disabled, 0, Style.DisabledContentTransparency)
 	local style = Text.Button(o.Role or "TitleLarge")
 	local fx = if withLayer
 		then Interactive.new({ Theme = theme, Disabled = disabled, OnColor = o.Color or theme.Color[role], Corner = corner })
@@ -116,7 +116,7 @@ local function new(o: Options): GuiButton
 	local hooks = Util.hooks(o.Hooks)
 	local iconSize = o.TextSize or 24
 	-- an image asset is drawn as a centered `ImageLabel` of icon size (never stretched over the hit area)
-	local function iconImage(asset: string | Quad.State<string>): Instance
+	local function iconImage(asset: string | Quad.StateMarker<string>): Instance
 		return ImageLabel {
 			Name = "Icon",
 			AnchorPoint = Vector2.new(0.5, 0.5),

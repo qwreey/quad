@@ -99,7 +99,7 @@ export type Props = {
 	read Format: ((value: number) -> string)?,
 	read Unit: Unit.Unit?,
 	read ShowLabel: boolean?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read OnChange: ((value: number) -> ())?,
 	read OnChangeEnd: ((value: number) -> ())?,
 	read Theme: ThemeM.Theme?,

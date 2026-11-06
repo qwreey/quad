@@ -50,6 +50,7 @@ local PartsM = require("./Parts")
 local StringsM = require("./Strings")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Time = Clock.Time
 type Selection = Clock.Selection
 export type Locale = "en" | "ko"
@@ -68,7 +69,7 @@ export type BuildOptions = {
 	Locale: string,
 	Name: string?,
 	Position: UDim2?,
-	Visible: (boolean | State<boolean>)?,
+	Visible: (boolean | StateMarker<boolean>)?,
 }
 export type Built = {
 	read Frame: Frame,

@@ -70,7 +70,7 @@ export type SliderProps = {
 	read Format: ((value: number) -> string)?,
 	read Unit: Unit.Unit?,
 	read ShowLabel: boolean?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read OnChange: ((value: number) -> ())?,
 	read OnChangeEnd: ((value: number) -> ())?,
 	read Theme: ThemeM.Theme?,
@@ -88,7 +88,7 @@ export type RangeSliderProps = {
 	read Format: ((value: number) -> string)?,
 	read Unit: Unit.Unit?,
 	read ShowLabel: boolean?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read OnChange: ((startValue: number, endValue: number) -> ())?,
 	read OnChangeEnd: ((startValue: number, endValue: number) -> ())?,
 	read Theme: ThemeM.Theme?,
@@ -194,7 +194,7 @@ local function config(
 	keyStep0: number?,
 	format: ((value: number) -> string)?,
 	unit: Unit.Unit?,
-	disabled0: (boolean | Quad.State<boolean>)?,
+	disabled0: (boolean | Quad.StateMarker<boolean>)?,
 	look: Look
 ): Config
 	local min: number = min0 or 0

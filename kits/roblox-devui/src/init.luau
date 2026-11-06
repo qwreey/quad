@@ -58,7 +58,9 @@
 	   array part and BEFORE `props.Modifier` (later wins) — never `Name = "Foo"` inline on the host: an inline key always beats
 	   a Modifier, so the caller's `q.Modifier "Frame" ():Name("X")` could not rename it. Inner children keep inline names; a
 	   name that is an argument (Choice, Tree, NumberField) goes through a small per-name Modifier cache.
-	   Display values that can change take `T | State<T>`. Values a widget WRITES BACK are `Source<T>` props (e.g.
+	   Display values that can change take `T | StateMarker<T>` and a body that needs the methods gets them with
+   `q.Marker.toState` after narrowing (input slots take markers: the checker has no method set to expand for every
+   props table, docs/how-to/01-component-conventions.md). Values a widget WRITES BACK are `Source<T>` props (e.g.
 	   Window `Open`/`Position`): the widget creates an internal Source when the caller passes none, so it works both
 	   controlled and uncontrolled. Write back with `:Set`/`:SetIfChanged` from event handlers, never from a Compute.
 	3. Styling: `local style = props.Style or Style.default`, then bind tokens directly as props
@@ -73,7 +75,7 @@
 	   = absoluteScreenPos, Anchor = ..., CloseOnClickOutside = true }` (resolve the overlay when the popup OPENS, and bail
 	   when `not overlay.Alive:Get()`); close with `popup:Close()` (idempotent; the overlay also closes every open popup
 	   when its layer dies, so put cleanup in `OnClose`). The overlay owns the Content element: build a fresh one per open.
-	6. Children: containers take `Children: Slot<Instance>?` and place it in the array part: `props.Children or q.None`.
+	6. Children: containers take `Children: SlotMarker<Instance>?` and place it in the array part: `props.Children or q.None`.
 	   Every optional array-part entry ends in `or q.None` (a nil hole breaks the drive).
 	7. Layout: children flow top-down in a UIListLayout (the Window content, Group, Indent); rows use Layout.SameLine.
 	   Containers use AutomaticSize Y with full width; leaf widgets size themselves (AutomaticSize XY + padding tokens).
@@ -311,7 +313,7 @@ local Devui = {
 
 -- every exported function is public surface: tag the table as built, so a usage error (`Util.fail`) blames the
 -- caller's line and a new export needs no hand list
-Util.tagSurface(Devui)
+Util.tagSurface(Devui :: any)
 
 return Devui
 -- stylua: ignore start

@@ -53,6 +53,7 @@ local Quad = require("./Quad")
 local Types = require("./Types")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
 export type GuiHook = Types.GuiHook
 export type HoverHandle = {
@@ -66,7 +67,7 @@ export type DragOptions = {
 	OnMove: (x: number, y: number, dx: number, dy: number) -> (),
 	OnEnd: ((x: number, y: number, dx: number, dy: number, cancelled: boolean) -> ())?,
 	OnFrame: ((dt: number, x: number, y: number) -> ())?,
-	Enabled: State<boolean>?,
+	Enabled: StateMarker<boolean>?,
 }
 export type DragHandle = {
 	Dragging: State<boolean>,
@@ -167,7 +168,7 @@ end
 function Interaction.drag(options: DragOptions): DragHandle
 	local dragging: Source<boolean> = q.Source(false)
 	local onBegin, onMove, onEnd, onFrame = options.OnBegin, options.OnMove, options.OnEnd, options.OnFrame
-	local enabled = options.Enabled
+	local enabled = if options.Enabled then q.Marker.toState(options.Enabled) else nil
 
 	local began: InputObject? = nil
 	local startX, startY = 0, 0

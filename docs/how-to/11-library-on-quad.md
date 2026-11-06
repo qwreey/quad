@@ -45,7 +45,7 @@ local StyleM = require("./Style")       -- 형제 모듈은 팩토리로 받는�
 
 type Style = StyleM.Style
 export type ButtonProps = {
-    read Text: (string | Quad.State<string>)?,
+    read Text: (string | Quad.StateMarker<string>)?, -- 받는 자리는 마커(§3)
     read OnClick: (() -> ())?,
     read Style: Style?,
 }
@@ -126,6 +126,8 @@ local QuadTypes = require("../roblox_packages/quad_types")
 export type Q = QuadTypes.Quad & RobloxModule.RobloxExtension
 
 export type State<T> = QuadTypes.State<T>
+export type StateMarker<T> = QuadTypes.StateMarker<T> -- props가 반응형 값을 받는 자리
+export type SlotMarker<T> = QuadTypes.SlotMarker<T>
 export type Source<T> = QuadTypes.Source<T>
 export type Slot<T> = QuadTypes.Slot<T>
 export type Modifier<C> = RobloxModule.Modifier<C>
@@ -135,7 +137,7 @@ export type Props<C> = RobloxModule.Props<C>
 return table.freeze({})
 ```
 
-타입을 다시 내보내는 것은 라이브러리가 공개하는 props 타입(`read Value: Quad.State<number>`)이 이 이름을 쓰기 때문입니다. 소비자가 얻는 곳은 이렇게 갈립니다.
+타입을 다시 내보내는 것은 라이브러리가 공개하는 props 타입(`read Value: Quad.StateMarker<number>`)이 이 이름을 쓰기 때문입니다. **props가 값을 받는 자리는 `StateMarker<T>`로 적습니다** — 메소드가 없는 가벼운 타입이라, props를 넘길 때마다 소비자 쪽에서 치르는 타입 검사 비용이 작습니다(`State<T>`로 적으면 메소드 시그니처까지 따라 내려가 비싸지고, 큰 킷에서는 "too complex"가 납니다). 본문에서 메소드를 부를 때는 [`q.Marker.toState`](../reference/core/03-state.md#qmarkertostatem)로 State를 돌려받습니다. 컴포넌트가 `:Set`하는 자리는 `Source<T>` 그대로 둡니다. 소비자가 얻는 곳은 이렇게 갈립니다.
 
 - **quad 타입**(`State`·`Source`·`Modifier<C>` 등)은 **게임의 설정 모듈**에서 얻습니다. 게임은 이미 `q`와 타입을 한 모듈에서 내보내고 있고([시작하기 01](../getting-started/01-setup.md)), 라이브러리는 자기 루트에서 quad 타입을 다시 내보내지 않습니다. 같은 타입이 두 문으로 나가면 어느 쪽을 써야 하는지 소비자가 매번 고민하게 됩니다.
 - **라이브러리 자기 타입**(`Style` 같은 것)은 라이브러리를 부르기 **전**의 모듈에서 얻습니다. 팩토리를 부른 결과 값이 아니라 `require`한 모듈 쪽에 타입이 있습니다.
@@ -147,7 +149,7 @@ return table.freeze({})
   ```
 
 - 값의 타입은 `quad_types`에서, **클래스를 인자로 받는 타입**(`Modifier<C>`·`ModifierInto<C>`·`Spread<C>`·`SpreadInto<C>`·`Props<C>`·`ElemCtor<C>` 등)은 `quad_roblox_types` 패키지 루트에서 옵니다 — `quad_roblox`가 같은 이름으로 다시 내보내는 것도 같은 타입입니다(전체 목록은 [레퍼런스: 설치](../reference/roblox/01-install.md)).
-- **제네릭 컴포넌트**(`Combo<T>`처럼 값의 타입을 제네릭으로 받는 것)를 만든다면 State props를 받는 법에 함정이 있습니다 - [실전 레시피 01](./01-component-conventions.md#제네릭-컴포넌트의-타입--라이브러리-저자를-위한-레시피--strict)의 "제네릭 컴포넌트의 타입" 절을 보세요. 거기서 타입 모듈에 한 줄(`StateMarker<T>`)을 더 내보내라고 합니다.
+- **제네릭 컴포넌트**(`Combo<T>`처럼 값의 타입을 제네릭으로 받는 것)를 만든다면 State props를 받는 법에 함정이 있습니다 - [실전 레시피 01](./01-component-conventions.md#제네릭-컴포넌트의-타입--라이브러리-저자를-위한-레시피--strict)의 "제네릭 컴포넌트의 타입" 절을 보세요. 위 타입 모듈의 `StateMarker<T>`가 그 절의 재료입니다.
 
 ---
 

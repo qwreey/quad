@@ -27,7 +27,7 @@ local UtilM = require("./Util")
 local TextM = require("./Text")
 
 export type Props = {
-	read Text: (string | Quad.State<string>)?,
+	read Text: (string | Quad.StateMarker<string>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,

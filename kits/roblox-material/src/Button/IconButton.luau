@@ -42,15 +42,15 @@ local ColorTokens = require("../Tokens/Color")
 export type Variant = "Standard" | "Filled" | "Tonal" | "Outlined"
 export type Props = {
 	read Variant: Variant?,
-	read Icon: string | Quad.State<string>,
-	read Selected: (boolean | Quad.State<boolean>)?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Icon: string | Quad.StateMarker<string>,
+	read Selected: (boolean | Quad.StateMarker<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read OnClick: (() -> ())?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<TextButton>?,
 	read Hooks: UtilM.Hooks?,
 	read TouchTarget: boolean?,
-	read ContentColor: (Color3 | Quad.State<Color3>)?,
+	read ContentColor: (Color3 | Quad.StateMarker<Color3>)?,
 }
 type Look = { Container: ColorTokens.Role?, Content: ColorTokens.Role, Stroke: boolean }
 type Spec = { Default: Look, Unselected: Look, Selected: Look }

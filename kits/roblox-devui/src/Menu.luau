@@ -70,8 +70,9 @@ local UtilM = require("./Util")
 local Visibility = require("./Visibility")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
-type Slot<T> = Quad.Slot<T>
+type SlotMarker<T> = Quad.SlotMarker<T>
 type Style = StyleM.Style
 -- The handle of one open menu level (see the header). Read-only to callers: the level's open submenu popup is tracked
 -- in the module-private `openChild` table below, not in a field a caller could overwrite.
@@ -87,56 +88,56 @@ export type MenuHandle = {
 }
 export type OpenMenuProps = {
 	read At: Vector2 | Rect,
-	read Children: (scope: MenuScope) -> Slot<Instance>,
+	read Children: (scope: MenuScope) -> SlotMarker<Instance>,
 	read Overlay: OverlayM.Overlay?,
 	read Style: Style?,
 }
 export type MenuButtonProps = {
-	read Text: (string | State<string>)?,
-	read Icon: (string | State<string>)?,
+	read Text: (string | StateMarker<string>)?,
+	read Icon: (string | StateMarker<string>)?,
 	read OnClick: (() -> ())?,
-	read Children: (scope: MenuScope) -> Slot<Instance>,
-	read Disabled: (boolean | State<boolean>)?,
+	read Children: (scope: MenuScope) -> SlotMarker<Instance>,
+	read Disabled: (boolean | StateMarker<boolean>)?,
 	read Hooks: { any }?,
 	read Overlay: OverlayM.Overlay?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
 export type PopupPanelProps = {
-	read Children: Slot<Instance>?,
+	read Children: SlotMarker<Instance>?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
 export type MenuBarProps = {
-	read Children: Slot<Instance>?,
+	read Children: SlotMarker<Instance>?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
 export type MenuProps = {
-	read Text: string | State<string>,
-	read Children: (scope: MenuScope) -> Slot<Instance>,
+	read Text: string | StateMarker<string>,
+	read Children: (scope: MenuScope) -> SlotMarker<Instance>,
 	read Scope: MenuScope?,
-	read Disabled: (boolean | State<boolean>)?,
+	read Disabled: (boolean | StateMarker<boolean>)?,
 	read Overlay: OverlayM.Overlay?,
 	read Style: Style?,
 }
 export type MenuItemProps = {
-	read Text: string | State<string>,
+	read Text: string | StateMarker<string>,
 	read OnClick: () -> (),
 	read Shortcut: string?,
-	read Disabled: (boolean | State<boolean>)?,
+	read Disabled: (boolean | StateMarker<boolean>)?,
 	read Scope: MenuScope?,
 	read KeepOpen: boolean?,
 	read Hooks: { any }?,
 	read Style: Style?,
 }
 export type MenuToggleProps = {
-	read Text: string | State<string>,
+	read Text: string | StateMarker<string>,
 	read Value: Source<boolean>?,
-	read Checked: State<boolean>?,
+	read Checked: StateMarker<boolean>?,
 	read OnToggle: ((checked: boolean) -> ())?,
 	read Shortcut: string?,
-	read Disabled: (boolean | State<boolean>)?,
+	read Disabled: (boolean | StateMarker<boolean>)?,
 	read Scope: MenuScope?,
 	read KeepOpen: boolean?,
 	read Hooks: { any }?,
@@ -207,7 +208,7 @@ local function pressSwitch(bar: Instance, current: Instance, input: InputObject)
 	end
 end
 
-local function disabledState(d: (boolean | State<boolean>)?): State<boolean>?
+local function disabledState(d: (boolean | StateMarker<boolean>)?): State<boolean>?
 	if d == nil then
 		return nil
 	elseif type(d) == "boolean" then
@@ -236,7 +237,7 @@ function Menu.MenuBar(props: MenuBarProps): Frame
 end
 
 -- the popup body: a vertical list that sizes to its widest row
-local function panel(style: Style, children: Slot<Instance> | typeof(q.None), modifier: any?, room: number?): Frame
+local function panel(style: Style, children: SlotMarker<Instance> | typeof(q.None), modifier: any?, room: number?): Frame
 	local pad: State<UDim> = Util.pxY(style.Metrics.ItemInnerSpacing)
 	local scroll: ScrollingFrame? = nil
 	if room ~= nil then
@@ -636,7 +637,7 @@ function Menu.MenuToggle(props: MenuToggleProps): TextButton
 	if own == nil and props.Checked == nil then
 		own = q.Source(false)
 	end
-	local shown: State<boolean> = props.Checked or (own :: Source<boolean>)
+	local shown: State<boolean> = if props.Checked then q.Marker.toState(props.Checked) else (own :: Source<boolean>)
 	local onToggle = props.OnToggle
 	local function flip()
 		local nextValue = not shown:Get()

@@ -86,6 +86,8 @@ quad 쪽에 이미 있는 것: q는 quad_base 모듈 표 자체(`Version = "3.4.
 
 **[2026-11-05 사용자 결정 — 킷 입력 타입 marker 전환]** 킷 Props/Options의 입력 자리는 marker로 받는다(`base/typing-limits.md` 8.11 규칙에 맞춤; 계기는 too complex, 사용자 진단: `Style`을 그대로 넣어 길게 퍼지고 `(boolean | State<boolean>)?`처럼 전체형을 쓴 자리가 여럿). 바깥에서 공개 Props 필드를 읽어 메소드를 부르던 코드(`props.Text:Get()`)는 유틸로 실체화해서 쓰는 것을 관례로 한다 — 사용자: *"유틸을 주고, 진짜 쓰려는 쪽에서 실체화 해서 쓰는것을 관례로 두는게 맞겠다 … 이건 breaking 이 되어도 될것 같아. 물론 kit에만 한정이지만"*. 그래서 킷은 C가 아니라 B가 오른다(앞서의 4.0.1을 고침 — 번호와 유틸의 이름·자리는 스파이크 결과와 함께 정한다). quad 본체는 breaking 없이 4.1.0 그대로.
 
+**[2026-11-05 적용]** 스파이크(측정은 `base/typing-limits.md` 8.41) 뒤 사용자: *"일단 케스트/marker/fromMarker 추가에 들어가보자"* — 입력 자리 `StateMarker`·`SlotMarker`, 통짜 연산 캐스트 세 줄, 바깥 실체화 유틸은 base 공개 표면 `q.Marker.toState` — 처음 `q.fromMarker`로 넣었다가 사용자가 반려(*"fromMarker 같은게 퍼블리시되는건 매우 나쁜것 같아"*), 두 계열 이름 검토(`audit/naming-marker-helper-2026-11-06/`) 뒤 사용자 결정. 네임스페이스는 계약(입력 자리 마커 → 전체형, 같은 값·브랜드 검사·감싸지 않음)으로 범위를 정한다(사용자: *"계약이 들어간다면 충분히 깔끔해지는 부분"*, `q.Backend`를 모은 것처럼 평평한 `q`는 난잡하다). `Style`/`Theme` 마커는 효과가 없어 빼고 `Source<T>`는 전체형 유지. **릴리즈 때 할 일**: 킷 `AssertProvider` 패턴을 `4.1^.0^`으로(킷이 `q.Marker.toState`를 쓴다 — `check-version.py`는 메이저만 본다), `bump-kit`으로 킷 4.1.0(루트 키 `_1`).
+
 ## 5. 이 문서 밖으로 미룬 것
 
 - 이전 quad(v1, `master` 2.x)의 이름 — 사용자 제기(2026-10-22): "quad2"는 시리즈 이름이라 잘못된 지칭이고, 이전 것을 `quad-legacy` 류로 부르는 게 싸다(패키지로 올라간 적 없고 옛 클론은 `master`를 가리킨다). 나중에 `legacy/` 아래 재구현체 `quad-legacy`(인터페이스 같음·버그만 고침)와 `quad-legacy-compat`을 묶는 방향 — `v1-compat-plan.md`에 적는다.

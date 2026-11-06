@@ -68,7 +68,7 @@ local UtilM = require("./Util")
 
 export type Hook = typeof(UtilM(nil :: any).preHook(function() end))
 export type Options = {
-	Disabled: (boolean | Quad.State<boolean>)?,
+	Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	OnPressBegan: ((position: Vector2?) -> ())?,
 	OnPressEnded: ((cancelled: boolean) -> ())?,
 	OnHost: ((inst: GuiObject) -> ())?,
@@ -81,7 +81,7 @@ export type Interaction = {
 	read CancelPress: () -> (),
 }
 export type DragOptions = {
-	Disabled: (boolean | Quad.State<boolean>)?,
+	Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	OnBegan: ((x: number, y: number) -> ())?,
 	OnMoved: ((x: number, y: number, dx: number, dy: number) -> ())?,
 	OnEnded: ((x: number, y: number, cancelled: boolean) -> ())?,

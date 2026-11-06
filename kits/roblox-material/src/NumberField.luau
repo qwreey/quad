@@ -46,22 +46,22 @@ local TextFieldM = require("./TextField")
 
 export type Props = {
 	read Variant: TextFieldM.Variant?,
-	read Label: (string | Quad.State<string>)?,
+	read Label: (string | Quad.StateMarker<string>)?,
 	read Value: Quad.Source<number>?,
 	read Unit: Unit.Unit?,
 	read Min: number?,
 	read Max: number?,
 	read Step: number?,
 	read Placeholder: string?,
-	read SupportingText: (string | Quad.State<string>)?,
-	read Error: (boolean | Quad.State<boolean>)?,
-	read ErrorText: (string | Quad.State<string>)?,
-	read InvalidText: (string | Quad.State<string>)?,
+	read SupportingText: (string | Quad.StateMarker<string>)?,
+	read Error: (boolean | Quad.StateMarker<boolean>)?,
+	read ErrorText: (string | Quad.StateMarker<string>)?,
+	read InvalidText: (string | Quad.StateMarker<string>)?,
 	read LeadingIcon: string?,
 	read TrailingIcon: string?,
 	read Prefix: string?,
 	read Suffix: string?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read OnChange: ((value: number) -> ())?,
 	read OnSubmit: ((value: number) -> ())?,
 	read OnFocusChanged: ((focused: boolean) -> ())?,
@@ -196,7 +196,7 @@ local function NumberField(props: Props): Frame
 		end, external)
 
 	-- the field's own "not a number" shows InvalidText; an external Error shows ErrorText (InvalidText falls back to it)
-	local errorText: (string | Quad.State<string>)? = props.ErrorText
+	local errorText: (string | Quad.StateMarker<string>)? = props.ErrorText
 	if props.InvalidText ~= nil then
 		local invalidText = Util.asStringState(props.InvalidText)
 		local outer = Util.asStringState(props.ErrorText)

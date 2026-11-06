@@ -112,8 +112,8 @@ local ThemeM = require("./Theme")
 local FrameDriver = require("./FrameDriver")
 local UtilM = require("./Util")
 
-export type ColorInput = Color3 | Quad.State<Color3>
-export type CornerInput = UDim | Quad.State<UDim> | ThemeM.Animated
+export type ColorInput = Color3 | Quad.StateMarker<Color3>
+export type CornerInput = UDim | Quad.StateMarker<UDim> | ThemeM.Animated
 export type Options = {
 	Color: ColorInput,
 	Opacity: number?,

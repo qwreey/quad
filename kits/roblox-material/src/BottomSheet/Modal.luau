@@ -53,7 +53,7 @@ local PartsM = require("../Sheet/Parts")
 local SheetM = require("./Sheet")
 
 export type OpenOptions = {
-	read Children: Quad.Slot<Instance>?,
+	read Children: Quad.SlotMarker<Instance>?,
 	read SheetState: StateModuleM.SheetState?,
 	read SheetMaxWidth: number?,
 	read SheetGesturesEnabled: boolean?,

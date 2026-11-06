@@ -118,16 +118,17 @@ local ManagerM = require("@self/Manager")
 local CompositorM = require("@self/Compositor")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
-type Slot<T> = Quad.Slot<T>
+type SlotMarker<T> = Quad.SlotMarker<T>
 type Style = StyleM.Style
 export type Manager = ManagerM.Manager
 export type ManagerSlot = ManagerM.Slot
 export type WindowLayout = ManagerM.WindowLayout
 export type WindowState = ManagerM.WindowState
 export type WindowProps = {
-	read Title: string | State<string>,
-	read Children: Slot<Instance>?,
+	read Title: string | StateMarker<string>,
+	read Children: SlotMarker<Instance>?,
 	read MenuBar: Instance?,
 	read Position: Source<UDim2>?,
 	read Size: Source<Vector2>?,

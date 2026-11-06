@@ -22,25 +22,26 @@ local StyleM = require("./Style")
 local UtilM = require("./Util")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Style = StyleM.Style
 export type TextProps = {
-	read Text: string | State<string>,
+	read Text: string | StateMarker<string>,
 	read RichText: boolean?,
 	read Hooks: { any }?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<TextLabel>?,
 }
 export type TextColoredProps = {
-	read Text: string | State<string>,
-	read Color: Color3 | State<Color3>,
+	read Text: string | StateMarker<string>,
+	read Color: Color3 | StateMarker<Color3>,
 	read RichText: boolean?,
 	read Hooks: { any }?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<TextLabel>?,
 }
 export type LabelTextProps = {
-	read Label: string | State<string>,
-	read Text: string | State<string>,
+	read Label: string | StateMarker<string>,
+	read Text: string | StateMarker<string>,
 	read Hooks: { any }?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
@@ -68,8 +69,8 @@ local labelTextName = FrameModifier():Name("LabelText")
 
 local function label(
 	style: Style,
-	text: string | State<string>,
-	color: Color3 | State<Color3>,
+	text: string | StateMarker<string>,
+	color: Color3 | StateMarker<Color3>,
 	alpha: State<number>,
 	wrapped: boolean,
 	richText: boolean?,

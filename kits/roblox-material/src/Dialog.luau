@@ -116,7 +116,7 @@ export type Action = {
 	read Result: unknown?,
 	read OnClick: (() -> ())?,
 	read Variant: ButtonM.Variant?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 }
 export type OpenOptions = {
 	read Headline: string?,

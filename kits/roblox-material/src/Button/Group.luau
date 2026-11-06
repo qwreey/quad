@@ -110,9 +110,9 @@ local ColorTokens = require("../Tokens/Color")
 export type Variant = "Filled" | "Tonal" | "Elevated" | "Outlined"
 export type Item = {
 	read Key: string,
-	read Label: string | Quad.State<string>,
-	read Icon: (string | Quad.State<string>)?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Label: string | Quad.StateMarker<string>,
+	read Icon: (string | Quad.StateMarker<string>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 }
 export type Props = {
 	read Items: { Item },
@@ -121,10 +121,10 @@ export type Props = {
 	read Required: boolean?,
 	read Variant: Variant?,
 	read Width: (number | UDim)?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read OnChange: ((value: string?) -> ())?,
 	read OnValuesChange: ((values: { [string]: boolean }) -> ())?,
-	read LayoutOrder: (number | Quad.State<number>)?,
+	read LayoutOrder: (number | Quad.StateMarker<number>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,

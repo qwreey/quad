@@ -53,27 +53,28 @@ local TextM = require("./Text")
 local UtilM = require("./Util")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
 type Style = StyleM.Style
 export type ComboProps<T> = {
-	read Text: string | State<string>,
+	read Text: string | StateMarker<string>,
 	read Value: Source<T>,
-	read Options: { T } | State<{ T }>,
+	read Options: { T } | StateMarker<{ T }>,
 	read Format: ((T) -> string)?,
 	read OnChange: ((value: T) -> ())?,
-	read Disabled: (boolean | State<boolean>)?,
+	read Disabled: (boolean | StateMarker<boolean>)?,
 	read Overlay: OverlayM.Overlay?,
 	read MaxHeight: number?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
 export type SearchComboProps<T> = {
-	read Text: string | State<string>,
+	read Text: string | StateMarker<string>,
 	read Value: Source<T>,
-	read Options: { T } | State<{ T }>,
+	read Options: { T } | StateMarker<{ T }>,
 	read Format: ((T) -> string)?,
 	read OnChange: ((value: T) -> ())?,
-	read Disabled: (boolean | State<boolean>)?,
+	read Disabled: (boolean | StateMarker<boolean>)?,
 	read Placeholder: string?,
 	read Overlay: OverlayM.Overlay?,
 	read MaxHeight: number?,
@@ -81,24 +82,24 @@ export type SearchComboProps<T> = {
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
 export type ComboArrayProps<T> = {
-	read Text: string | State<string>,
+	read Text: string | StateMarker<string>,
 	read Index: Source<number>,
-	read Options: { T } | State<{ T }>,
+	read Options: { T } | StateMarker<{ T }>,
 	read Format: ((T) -> string)?,
 	read OnChange: ((index: number, item: T) -> ())?,
-	read Disabled: (boolean | State<boolean>)?,
+	read Disabled: (boolean | StateMarker<boolean>)?,
 	read Overlay: OverlayM.Overlay?,
 	read MaxHeight: number?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
 export type ComboEnumProps = {
-	read Text: string | State<string>,
+	read Text: string | StateMarker<string>,
 	read Value: Source<EnumItem>,
 	read Enum: Enum,
 	read Format: ((EnumItem) -> string)?,
 	read OnChange: ((item: EnumItem) -> ())?,
-	read Disabled: (boolean | State<boolean>)?,
+	read Disabled: (boolean | StateMarker<boolean>)?,
 	read Overlay: OverlayM.Overlay?,
 	read MaxHeight: number?,
 	read Style: Style?,
@@ -107,13 +108,13 @@ export type ComboEnumProps = {
 -- one list row: `Key` identifies it (a value for Combo, an index for ComboArray), `Label` is its text
 type Entry = { Key: any, Label: string }
 type CoreSpec = {
-	Text: string | State<string>,
+	Text: string | StateMarker<string>,
 	Preview: State<string>,
 	Entries: State<{ Entry }>,
 	-- the key of the current choice
 	SelectedKey: State<any>,
 	OnPick: (key: any) -> (),
-	Disabled: (boolean | State<boolean>)?,
+	Disabled: (boolean | StateMarker<boolean>)?,
 	Overlay: OverlayM.Overlay?,
 	MaxHeight: number?,
 	Style: Style?,
@@ -373,9 +374,9 @@ local function core(spec: CoreSpec): Frame
 	})
 end
 
-local function toState<T>(options: { T } | State<{ T }>): State<{ T }>
+local function toState<T>(options: { T } | StateMarker<{ T }>): State<{ T }>
 	if q.isState(options) then
-		return options :: State<{ T }>
+		return q.Marker.toState(options :: StateMarker<{ T }>)
 	end
 	return q.Source(options :: { T })
 end

@@ -67,12 +67,12 @@ local ColorTokens = require("./Tokens/Color")
 export type Variant = "Elevated" | "Filled" | "Outlined"
 export type Props = {
 	read Variant: Variant?,
-	read Children: Quad.Slot<Instance>?,
+	read Children: Quad.SlotMarker<Instance>?,
 	read OnClick: (() -> ())?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read Padding: number?,
 	read Gap: number?,
-	read LayoutOrder: (number | Quad.State<number>)?,
+	read LayoutOrder: (number | Quad.StateMarker<number>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<GuiObject>?,
 	read Hooks: UtilM.Hooks?,
@@ -177,7 +177,7 @@ local function Card(props: Props): GuiObject
 		shadow = Elevation.Shadow({ Level = spec.Shadow, Theme = theme })
 	end
 
-	local container: ThemeM.Animated | Quad.State<Color3>
+	local container: ThemeM.Animated | Quad.StateMarker<Color3>
 	local off = spec.Disabled
 	if interactive and off ~= nil then
 		container = Style.disabledPick(disabled, theme.Raw[spec.Container], composite(theme, off, DisabledContainerOpacity))

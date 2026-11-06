@@ -68,7 +68,7 @@ export type ShowOptions = {
 	read Text: string,
 	read Action: Action?,
 	read Close: boolean?,
-	read Duration: (number | Quad.State<number>)?,
+	read Duration: (number | Quad.StateMarker<number>)?,
 	read OnDismiss: ((reason: DismissReason) -> ())?,
 	read Width: number?,
 }
@@ -318,7 +318,7 @@ local function new(o: Options?): Host
 		if type(d) == "number" then
 			seconds = d
 		elseif d ~= nil then
-			seconds = d:Get()
+			seconds = q.Marker.toState(d):Get()
 		end
 		e.Remaining = seconds
 		if not (e.Hover or e.Focus > 0) then

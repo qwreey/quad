@@ -44,8 +44,8 @@ local WavyModuleM = require("@self/Wavy")
 local CircularModuleM = require("@self/Circular")
 
 export type LinearProps = {
-	read Value: (number | Quad.State<number>)?,
-	read Visible: (boolean | Quad.State<boolean>)?,
+	read Value: (number | Quad.StateMarker<number>)?,
+	read Visible: (boolean | Quad.StateMarker<boolean>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,
@@ -76,7 +76,7 @@ local GAP = 4
 local STOP = 4
 local LINEAR_PERIOD = 2 -- seconds per indeterminate cycle
 
-local function clamped(value: number | Quad.State<number>): Quad.State<number>
+local function clamped(value: number | Quad.StateMarker<number>): Quad.State<number>
 	local s = Util.asNumberState(value, 0)
 	return s:Compute(function(self)
 		return math.clamp(self:Get(), 0, 1)

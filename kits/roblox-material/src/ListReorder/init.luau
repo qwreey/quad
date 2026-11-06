@@ -155,11 +155,11 @@ local FrameDriver = require("./FrameDriver")
 local Geometry = require("@self/Geometry")
 
 export type Config = {
-	Items: Quad.State<{ any }>,
+	Items: Quad.StateMarker<{ any }>,
 	Key: (item: any) -> string | number,
 	Render: (item: Quad.State<any>, index: Quad.State<number>, dragged: Quad.State<boolean>) -> Instance,
 	OnReorder: (from: number, to: number) -> (),
-	Reordering: Quad.State<boolean>?,
+	Reordering: Quad.StateMarker<boolean>?,
 	Gap: number?,
 	Theme: ThemeM.Theme?,
 }
@@ -231,6 +231,7 @@ local function findScroller(inst: Instance): ScrollingFrame?
 end
 
 local function new(cfg: Config): Reorder
+	local itemsState = q.Marker.toState(cfg.Items)
 	local theme = Theme.resolve(cfg.Theme)
 	local gap = cfg.Gap or 0
 	local rows: { [Row]: true } = {}
@@ -250,7 +251,7 @@ local function new(cfg: Config): Reorder
 	local escapeConn: RBXScriptConnection? = nil
 	local stopStep: (() -> ())? = nil -- the edge-scroll driver (FrameDriver), only under a ScrollingFrame
 	local releaseHold: (() -> ())? = nil
-	local reordering = cfg.Reordering
+	local reordering = if cfg.Reordering then q.Marker.toState(cfg.Reordering) else nil
 	local answerComing = false -- `Reordering` has been true since the release: its turning false is a refusal
 	local reveal: Row? = nil -- the row a key moved: scrolled into view when the new order arrives
 	local scroller: ScrollingFrame? = nil
@@ -574,7 +575,7 @@ local function new(cfg: Config): Reorder
 		if phase == "Idle" then
 			return
 		end
-		local items = cfg.Items:Get()
+		local items = itemsState:Get()
 		local n = #order
 		if #items ~= n then
 			finish()
@@ -643,7 +644,7 @@ local function new(cfg: Config): Reorder
 		end
 		local i = row.index:Get()
 		local j = i + direction
-		if j < 1 or j > #cfg.Items:Get() then
+		if j < 1 or j > #itemsState:Get() then
 			return
 		end
 		if phase == "Settling" then
@@ -862,7 +863,7 @@ local function new(cfg: Config): Reorder
 			listHost = inst
 			inst.Destroying:Connect(destroy)
 		end),
-		cfg.Items:Observer(function()
+		itemsState:Observer(function()
 			onItems()
 		end),
 	}

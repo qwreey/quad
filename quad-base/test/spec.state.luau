@@ -647,4 +647,22 @@ do
 	print("PASS")
 end
 
+print("=== q.Marker.toState: the same State back, T kept; a non-State raises Quad0290 ===")
+do
+	local q = Quad.NewModule()
+	local src = q.Source(3)
+	local derived: QuadTypes.State<number> = src:Compute(function(self): number
+		return self:Get() * 2
+	end)
+	local m: QuadTypes.StateMarker<number> = src
+	assert(q.Marker.toState(m) == src, "a Source comes back as itself")
+	local back: QuadTypes.State<number> = q.Marker.toState(derived)
+	assert(back == derived and back:Get() == 6, "a derived State comes back as itself, methods usable")
+	for _, bad in { 5, "s", {}, false } :: { any } do
+		local ok, err = pcall(q.Marker.toState, bad)
+		assert(not ok and string.find(tostring(err), "Quad0290", 1, true), "a non-State raises Quad0290")
+	end
+	print("PASS")
+end
+
 print("=== ALL PASS ===")

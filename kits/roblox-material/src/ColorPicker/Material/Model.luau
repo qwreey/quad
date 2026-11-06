@@ -44,7 +44,7 @@ export type Mode = "RGB" | "HSV"
 export type Options = {
 	HSV: Quad.Source<HSV>?,
 	Value: Quad.Source<Color3>?,
-	Initial: (Color3 | Quad.State<Color3>)?,
+	Initial: (Color3 | Quad.StateMarker<Color3>)?,
 	Recent: Quad.Source<{ Color3 }>?,
 	MaxRecent: number?,
 	Mode: Mode?,

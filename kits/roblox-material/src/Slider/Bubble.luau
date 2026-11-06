@@ -41,10 +41,10 @@ export type BubbleStyle = {
 	Text: (typeof(TextM(nil :: any).Label("LabelLarge"))),
 }
 export type Options = {
-	Dragging: Quad.State<boolean>,
-	Focused: Quad.State<boolean>,
-	Disabled: Quad.State<boolean>,
-	Value: Quad.State<number>,
+	Dragging: Quad.StateMarker<boolean>,
+	Focused: Quad.StateMarker<boolean>,
+	Disabled: Quad.StateMarker<boolean>,
+	Value: Quad.StateMarker<number>,
 	Format: (value: number) -> string,
 	Theme: ThemeM.Theme,
 	Style: BubbleStyle,
@@ -78,13 +78,13 @@ local function build(o: Options): TextLabel
 	local theme = o.Theme
 	local format = o.Format
 	local style = o.Style
-	local shown: Quad.State<boolean> = o.Dragging:Compute(function(self, _prev, focused, dis)
+	local shown: Quad.State<boolean> = q.Marker.toState(o.Dragging):Compute(function(self, _prev, focused, dis)
 		return (self:Get() or focused:Get()) and not dis:Get()
-	end, o.Focused, o.Disabled)
+	end, q.Marker.toState(o.Focused), q.Marker.toState(o.Disabled))
 	local bubbleTransparency: Quad.State<number> = shown:Compute(function(self)
 		return if self:Get() then 0 else 1
 	end)
-	local text: Quad.State<string> = o.Value:Compute(function(self)
+	local text: Quad.State<string> = q.Marker.toState(o.Value):Compute(function(self)
 		return format(self:Get())
 	end)
 	return TextLabel {

@@ -2,7 +2,7 @@
 --[[
 	Small shared helpers for kit components. Internal-ish but stable: other kit files may use them.
 
-	asState(v, default?)  boolean | State<boolean> -> State<boolean>   (a plain value becomes a constant Source;
+	asState(v, default?)  boolean | StateMarker<boolean> -> State<boolean>   (a plain value becomes a constant Source;
 	                      nil -> Source(default), default false)
 	asNumberState / asStringState   the same for number / string (nil -> 0-style default / "")
 	peekBool(v)     read a plain-or-State boolean now (nil = false)
@@ -31,31 +31,31 @@ export type Hooks = { any }
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local function asState(v: (boolean | Quad.State<boolean>)?, default: boolean?): Quad.State<boolean>
+local function asState(v: (boolean | Quad.StateMarker<boolean>)?, default: boolean?): Quad.State<boolean>
 	if v == nil then
 		return q.Source(default == true)
 	elseif type(v) == "boolean" then
 		return q.Source(v)
 	end
-	return v
+	return q.Marker.toState(v)
 end
 
-local function asNumberState(v: (number | Quad.State<number>)?, default: number): Quad.State<number>
+local function asNumberState(v: (number | Quad.StateMarker<number>)?, default: number): Quad.State<number>
 	if v == nil then
 		return q.Source(default)
 	elseif type(v) == "number" then
 		return q.Source(v)
 	end
-	return v
+	return q.Marker.toState(v)
 end
 
-local function asStringState(v: (string | Quad.State<string>)?): Quad.State<string>
+local function asStringState(v: (string | Quad.StateMarker<string>)?): Quad.State<string>
 	if v == nil then
 		return q.Source("")
 	elseif type(v) == "string" then
 		return q.Source(v)
 	end
-	return v
+	return q.Marker.toState(v)
 end
 
 -- Lifecycle hooks WITHOUT explicit type arguments. The docs' `q.OnCreated<<I>>(fn)` form cannot be parsed by
@@ -80,13 +80,13 @@ local function postHook(fn: (inst: GuiObject) -> ())
 	end)
 end
 
-local function peekBool(v: (boolean | Quad.State<boolean>)?): boolean
+local function peekBool(v: (boolean | Quad.StateMarker<boolean>)?): boolean
 	if v == nil then
 		return false
 	elseif type(v) == "boolean" then
 		return v
 	end
-	return v:Get()
+	return q.Marker.toState(v):Get()
 end
 
 local function negate(state: Quad.State<boolean>): Quad.State<boolean>
@@ -101,7 +101,7 @@ local function interactable(disabled: Quad.State<boolean>): Quad.State<boolean>
 end
 
 -- `Visible` defaults to true when the prop is absent
-local function visible(v: (boolean | Quad.State<boolean>)?): boolean | Quad.State<boolean>
+local function visible(v: (boolean | Quad.StateMarker<boolean>)?): boolean | Quad.StateMarker<boolean>
 	if v == nil then
 		return true
 	end

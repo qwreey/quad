@@ -41,18 +41,18 @@ local OverlayM = require("./Overlay")
 
 export type Hook = typeof(UtilM(nil :: any).preHook(function() end))
 export type PlainProps = {
-	read Text: string | Quad.State<string>,
-	read Closing: Quad.State<boolean>?,
+	read Text: string | Quad.StateMarker<string>,
+	read Closing: Quad.StateMarker<boolean>?,
 	read MaxWidth: number?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<TextLabel>?,
 	read Hooks: UtilM.Hooks?,
 }
 export type Options = {
-	read Text: string | Quad.State<string>,
+	read Text: string | Quad.StateMarker<string>,
 	read Delay: number?,
 	read Gap: number?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read Overlay: OverlayM.Overlay?,
 	read Theme: ThemeM.Theme?,
 }

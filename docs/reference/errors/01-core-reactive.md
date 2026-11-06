@@ -370,6 +370,14 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 - **고치려면**: `q.Context()`로 빈 가방을 만들고 `ctx:Set(provider, value)`로 채우세요.
 - **참고**: [`q.Context()`](../sugar/01-context.md#qcontext)
 
+### Quad0290
+
+`Marker.toState: expected a State (got {typeof(m)}) - normalize literals first: if type(v) == "string" then q.Source(v) else q.Marker.toState(v)` — `quad-base/src/init.luau`
+
+- **언제**: `q.Marker.toState(m)`에 `State`가 아닌 값을 넘겼을 때. 흔히 `T | StateMarker<T>`로 받은 prop을 리터럴인지 가르지 않고 그대로 넘긴 경우입니다.
+- **고치려면**: 리터럴 갈래를 먼저 처리하고(`type(v)`로 가르고 `q.Source(v)`로 감싸기) State 갈래만 넘기세요.
+- **참고**: [`q.Marker.toState(m)`](../core/03-state.md#qmarkertostatem)
+
 ### 폐기된 번호
 
 업데이트로 폐기되어 더는 나오지 않는 에러 번호입니다. 옛 번호를 만났다면 아래 목록에서 지금 쓰는 번호를 찾으세요.

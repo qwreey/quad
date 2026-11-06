@@ -43,8 +43,8 @@ local AnchoredM = require("../Sheet/Anchored")
 local SheetM = require("./Sheet")
 
 export type Props = {
-	read SheetContent: Quad.Slot<Instance>?,
-	read Content: Quad.Slot<Instance>?,
+	read SheetContent: Quad.SlotMarker<Instance>?,
+	read Content: Quad.SlotMarker<Instance>?,
 	read SheetState: StateModuleM.SheetState?,
 	read SheetPeekHeight: number?,
 	read SheetMaxWidth: number?,

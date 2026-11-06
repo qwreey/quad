@@ -81,10 +81,10 @@ export type Variant = "Filled" | "Tonal" | "Elevated" | "Outlined" | "Text"
 export type IconPosition = "Leading" | "Trailing"
 export type Props = {
 	read Variant: Variant?,
-	read Label: string | Quad.State<string>,
-	read Icon: (string | Quad.State<string>)?,
+	read Label: string | Quad.StateMarker<string>,
+	read Icon: (string | Quad.StateMarker<string>)?,
 	read IconPosition: IconPosition?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read OnClick: (() -> ())?,
 	read Width: (number | UDim)?,
 	read Theme: ThemeM.Theme?,

@@ -54,22 +54,23 @@ local Calendar = require("./Calendar")
 local KeyNavM = require("../KeyNav")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Date = Calendar.Date
 export type Options = {
-	Grid: State<ViewM.Grid>,
+	Grid: StateMarker<ViewM.Grid>,
 	View: Quad.Source<ViewM.ViewMonth>,
 	Theme: ThemeM.Theme?,
 	Locale: string,
 	FirstDayOfWeek: number,
 	Min: Date?,
 	Max: Date?,
-	StatusFor: (grid: State<ViewM.Grid>, row: number, col: number) -> State<ChipM.Status>,
+	StatusFor: (grid: State<ViewM.Grid>, row: number, col: number) -> StateMarker<ChipM.Status>,
 	Selectable: (date: Date) -> boolean,
 	OnPick: (date: Date) -> (),
 	FocusDate: Date,
 	Band: boolean?,
-	BandEnds: ((grid: State<ViewM.Grid>) -> State<BandEnds>)?,
-	Visible: (boolean | State<boolean>)?,
+	BandEnds: ((grid: State<ViewM.Grid>) -> StateMarker<BandEnds>)?,
+	Visible: (boolean | StateMarker<boolean>)?,
 	Position: UDim2?,
 }
 export type BandEnds = { Start: { Row: number, Col: number }?, End: { Row: number, Col: number }? }
@@ -140,7 +141,7 @@ end
 local function new(o: Options): MonthView
 	local theme = Theme.resolve(o.Theme)
 	local locale = o.Locale
-	local grid = o.Grid
+	local grid = q.Marker.toState(o.Grid)
 	local cells: { TextButton } = {}
 	local focusDate = q.Source(o.FocusDate)
 
@@ -266,7 +267,7 @@ local function new(o: Options): MonthView
 
 	-- range: the two half bands joining the end circles to the strip (drawn under the chips: chips are ZIndex 2 in Band mode)
 	if o.Band and o.BandEnds ~= nil then
-		local ends = o.BandEnds(grid)
+		local ends = q.Marker.toState(o.BandEnds(grid))
 		local bandColor = theme.Color.SecondaryContainer
 		local function half(name: string, which: "Start" | "End")
 			local pos: State<UDim2> = ends:Compute(function(self)

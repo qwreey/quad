@@ -25,22 +25,24 @@ local UtilM = require("./Util")
 local Visibility = require("./Visibility")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
 type Slot<T> = Quad.Slot<T>
+type SlotMarker<T> = Quad.SlotMarker<T>
 type Style = StyleM.Style
 export type ContainerProps = {
-	read Children: Slot<Instance>?,
+	read Children: SlotMarker<Instance>?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
 export type SameLineProps = {
-	read Children: Slot<Instance>?,
+	read Children: SlotMarker<Instance>?,
 	read Spacing: number?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
 export type IndentProps = {
-	read Children: Slot<Instance>?,
+	read Children: SlotMarker<Instance>?,
 	read Width: number?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
@@ -50,7 +52,7 @@ export type SeparatorProps = {
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
 export type SeparatorTextProps = {
-	read Text: string | State<string>,
+	read Text: string | StateMarker<string>,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
@@ -88,7 +90,7 @@ end
 
 function Layout.SameLine(props: SameLineProps): Frame
 	local style = props.Style or Style.default
-	local spacing: State<UDim> | UDim
+	local spacing: StateMarker<UDim> | UDim
 	if props.Spacing then
 		spacing = UDim.new(0, props.Spacing)
 	else
@@ -131,7 +133,7 @@ end
 
 function Layout.Indent(props: IndentProps): Frame
 	local style = props.Style or Style.default
-	local width: State<UDim> | UDim
+	local width: StateMarker<UDim> | UDim
 	if props.Width then
 		width = UDim.new(0, props.Width)
 	else

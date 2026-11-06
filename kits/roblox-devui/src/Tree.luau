@@ -32,24 +32,25 @@ local StyleM = require("./Style")
 local UtilM = require("./Util")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
-type Slot<T> = Quad.Slot<T>
+type SlotMarker<T> = Quad.SlotMarker<T>
 type Style = StyleM.Style
 export type TreeProps = {
-	read Text: string | State<string>,
+	read Text: string | StateMarker<string>,
 	read Open: Source<boolean>?,
 	read OnChange: ((open: boolean) -> ())?,
-	read Children: Slot<Instance>?,
+	read Children: SlotMarker<Instance>?,
 	read SpanAvailWidth: boolean?,
 	read NoIndent: boolean?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
 export type CollapsingHeaderProps = {
-	read Text: string | State<string>,
+	read Text: string | StateMarker<string>,
 	read Open: Source<boolean>?,
 	read OnChange: ((open: boolean) -> ())?,
-	read Children: Slot<Instance>?,
+	read Children: SlotMarker<Instance>?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
@@ -84,10 +85,10 @@ end
 
 local function build(
 	name: string,
-	text: string | State<string>,
+	text: string | StateMarker<string>,
 	openProp: Source<boolean>?,
 	onChange: ((open: boolean) -> ())?,
-	children: Slot<Instance>?,
+	children: SlotMarker<Instance>?,
 	span: boolean,
 	indented: boolean,
 	collapsing: boolean,
@@ -117,7 +118,7 @@ local function build(
 		return UDim2.fromOffset(self:Get(), self:Get())
 	end)
 	local padX, padY = Common.padXY(metrics.FramePadding)
-	local indent: State<UDim> | UDim = if indented then Util.px(metrics.IndentSpacing) else UDim.new(0, 0)
+	local indent: StateMarker<UDim> | UDim = if indented then Util.px(metrics.IndentSpacing) else UDim.new(0, 0)
 
 	local header = TextButton({
 		hover.Hook,

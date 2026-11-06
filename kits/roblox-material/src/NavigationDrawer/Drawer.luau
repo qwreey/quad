@@ -47,7 +47,7 @@ local StateModuleM = require("./State")
 
 export type ModalProps = {
 	read DrawerContent: Instance,
-	read Content: Quad.Slot<Instance>?,
+	read Content: Quad.SlotMarker<Instance>?,
 	read DrawerState: StateModuleM.DrawerState?,
 	read GesturesEnabled: boolean?,
 	read Theme: ThemeM.Theme?,
@@ -57,7 +57,7 @@ export type ModalProps = {
 export type DismissibleProps = ModalProps
 export type PermanentProps = {
 	read DrawerContent: Instance,
-	read Content: Quad.Slot<Instance>?,
+	read Content: Quad.SlotMarker<Instance>?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,

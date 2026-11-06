@@ -34,14 +34,15 @@ local Quad = require("./Quad")
 local StyleM = require("./Style")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
 type Style = StyleM.Style
 export type PlotProps = {
-	read Values: State<{ number }>,
+	read Values: StateMarker<{ number }>,
 	read Min: number?,
 	read Max: number?,
 	read Height: number?,
-	read Text: (string | State<string>)?,
+	read Text: (string | StateMarker<string>)?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
@@ -140,7 +141,7 @@ Plot.MaxPoints = MAX_POINTS
 
 function Plot.PlotHistogram(props: PlotProps): Frame
 	local style = props.Style or Style.default
-	local visible = tail(props.Values)
+	local visible = tail(q.Marker.toState(props.Values))
 	local lo = bound(visible, props.Min, false)
 	local hi = bound(visible, props.Max, true)
 	-- bars are `n` wide: the count is its own State so a growing series re-sizes every bar once
@@ -192,7 +193,7 @@ end
 
 function Plot.PlotLines(props: PlotProps): Frame
 	local style = props.Style or Style.default
-	local visible = tail(props.Values)
+	local visible = tail(q.Marker.toState(props.Values))
 	local lo = bound(visible, props.Min, false)
 	local hi = bound(visible, props.Max, true)
 	local pixels: Source<Vector2> = q.Source(Vector2.new(0, 0))

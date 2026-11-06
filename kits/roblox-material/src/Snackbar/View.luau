@@ -43,7 +43,7 @@ export type Options = {
 	Theme: ThemeM.Theme,
 	Position: Position,
 	Offset: number,
-	Closing: Quad.State<boolean>,
+	Closing: Quad.StateMarker<boolean>,
 	OnHover: (over: boolean) -> (),
 	OnFocus: (delta: number) -> (),
 	OnAction: () -> (),
@@ -102,7 +102,7 @@ local function actionButton(o: Options, act: Action): Instance
 		Activated = function()
 			-- the card stays mounted (and clickable) while it animates out: a second tap within the exit time must
 			-- not run the action again ("Undo" twice)
-			if o.Closing:Get() then
+			if q.Marker.toState(o.Closing):Get() then
 				return
 			end
 			act.OnClick()

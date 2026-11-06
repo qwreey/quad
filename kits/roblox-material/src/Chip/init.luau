@@ -55,10 +55,10 @@ local KeyedSlotM = require("./KeyedSlot")
 
 type Kind = "Assist" | "Filter" | "Input" | "Suggestion"
 export type AssistProps = {
-	read Label: string | Quad.State<string>,
+	read Label: string | Quad.StateMarker<string>,
 	read Icon: string?,
 	read Elevated: boolean?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read OnClick: (() -> ())?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<TextButton>?,
@@ -66,12 +66,12 @@ export type AssistProps = {
 }
 export type SuggestionProps = AssistProps
 export type FilterProps = {
-	read Label: string | Quad.State<string>,
+	read Label: string | Quad.StateMarker<string>,
 	read Selected: Quad.Source<boolean>,
 	read Icon: string?,
 	read CheckIcon: string?,
 	read Elevated: boolean?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read OnChange: ((selected: boolean) -> ())?,
 	read OnClick: (() -> ())?,
 	read Theme: ThemeM.Theme?,
@@ -79,12 +79,12 @@ export type FilterProps = {
 	read Hooks: UtilM.Hooks?,
 }
 export type InputProps = {
-	read Label: string | Quad.State<string>,
+	read Label: string | Quad.StateMarker<string>,
 	read Icon: string?,
 	read RemoveIcon: string?,
 	read OnRemove: (() -> ())?,
 	read Elevated: boolean?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read OnClick: (() -> ())?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<TextButton>?,
@@ -92,7 +92,7 @@ export type InputProps = {
 }
 type Core = {
 	Kind: Kind,
-	Label: string | Quad.State<string>,
+	Label: string | Quad.StateMarker<string>,
 	Icon: string?,
 	Selected: Quad.Source<boolean>?,
 	CheckIcon: string?,
@@ -101,13 +101,13 @@ type Core = {
 	OnChange: ((selected: boolean) -> ())?,
 	Hooks: UtilM.Hooks?,
 	Elevated: boolean?,
-	Disabled: (boolean | Quad.State<boolean>)?,
+	Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	OnClick: (() -> ())?,
 	Theme: ThemeM.Theme?,
 	Modifier: Quad.ModifierInto<TextButton>?,
 }
 export type ChipSetProps<T> = {
-	read Items: Quad.State<{ T }>,
+	read Items: Quad.StateMarker<{ T }>,
 	read Key: (item: T) -> string | number,
 	read Render: (item: Quad.State<T>, order: Quad.State<number>) -> Instance,
 	read Gap: number?,

@@ -50,6 +50,6 @@ return {
 end
 
 return function(q: Quad.Q): typeof(build(nil :: any))
-	return q:GetOrCreate(build, build)
+	return (q :: any):GetOrCreate(build, build)
 end
 -- stylua: ignore end

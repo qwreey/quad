@@ -44,6 +44,7 @@ local PartsM = require("./Parts")
 local ClockFaceM = require("./ClockFace")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Time = Clock.Time
 export type LayoutType = "Vertical" | "Horizontal"
 export type Locale = "en" | "ko"
@@ -64,7 +65,7 @@ export type BuildOptions = {
 	LayoutType: LayoutType,
 	Name: string?,
 	Position: UDim2?,
-	Visible: (boolean | State<boolean>)?,
+	Visible: (boolean | StateMarker<boolean>)?,
 }
 export type Built = { read Frame: Frame, read Size: Vector2 }
 

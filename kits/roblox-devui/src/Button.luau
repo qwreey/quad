@@ -32,14 +32,15 @@ local StyleM = require("./Style")
 local UtilM = require("./Util")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Style = StyleM.Style
 export type ButtonProps = {
-	read Text: (string | State<string>)?,
-	read Icon: (string | State<string>)?,
+	read Text: (string | StateMarker<string>)?,
+	read Icon: (string | StateMarker<string>)?,
 	read OnClick: (() -> ())?,
-	read Size: (UDim2 | State<UDim2>)?,
-	read Disabled: (boolean | State<boolean>)?,
-	read Toggled: (boolean | State<boolean>)?,
+	read Size: (UDim2 | StateMarker<UDim2>)?,
+	read Disabled: (boolean | StateMarker<boolean>)?,
+	read Toggled: (boolean | StateMarker<boolean>)?,
 	read Hooks: { any }?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<TextButton>?,
@@ -73,7 +74,7 @@ local function button(props: ButtonProps, small: boolean, trailing: Instance?): 
 	local toggled = props.Toggled
 	local lookHover: InteractionM.HoverHandle = hover
 	if toggled ~= nil then
-		local on: State<boolean> = if type(toggled) == "boolean" then q.Source(toggled) else toggled
+		local on: State<boolean> = if type(toggled) == "boolean" then q.Source(toggled) else q.Marker.toState(toggled)
 		local pressedOrOn: State<boolean> = hover.Pressed:Compute(function(self, _prev, isOn)
 			return self:Get() or isOn:Get()
 		end, on)
@@ -82,8 +83,8 @@ local function button(props: ButtonProps, small: boolean, trailing: Instance?): 
 	local look = Common.look(style, "Button", lookHover, enabled)
 	local textLook = Common.textLook(style, enabled)
 	local framePadX, framePadY = Common.padXY(style.Metrics.FramePadding)
-	local padX: State<UDim> | UDim = framePadX
-	local padY: State<UDim> | UDim = if small then UDim.new(0, 0) else framePadY
+	local padX: StateMarker<UDim> | UDim = framePadX
+	local padY: StateMarker<UDim> | UDim = if small then UDim.new(0, 0) else framePadY
 	local onClick = props.OnClick
 	local text, icon = props.Text, props.Icon
 	if text == nil and icon == nil then
@@ -164,7 +165,7 @@ local function button(props: ButtonProps, small: boolean, trailing: Instance?): 
 		if small then smallButtonName else buttonName,
 		props.Modifier or q.None,
 		hover.Hook,
-		Text = if listed then "" else text :: string | State<string>,
+		Text = if listed then "" else text :: string | StateMarker<string>,
 		FontFace = style.Metrics.TextFont,
 		TextSize = style.Metrics.TextSize,
 		TextColor3 = textLook.Color,

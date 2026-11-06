@@ -35,7 +35,7 @@ local Slot = 48
 local host = TextButtonModifier():Size(UDim2.fromOffset(0, Slot)):AutomaticSize(Enum.AutomaticSize.X)
 local textStyle = Text.Label("BodyLarge")
 
-local function new(text: string | Quad.State<string>, theme: ThemeM.Theme, disabled: Quad.State<boolean>): TextLabel
+local function new(text: string | Quad.StateMarker<string>, theme: ThemeM.Theme, disabled: Quad.State<boolean>): TextLabel
 	return TextLabel {
 		Name = "Label",
 		textStyle,

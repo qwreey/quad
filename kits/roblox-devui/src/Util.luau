@@ -8,6 +8,8 @@
 		Util.pxY(state)       State<Vector2> -> State<UDim>   (.Y as offset)
 		Util.offset2(state)   State<Vector2> -> State<UDim2>  (fromOffset)
 
+No Compute node:
+
 	Usage errors (no Compute node):
 		Util.fail(component, msg)   raise "Devui.<component>: <msg>" blaming the caller of the nearest public kit function
 		Util.tagSurface(...)        mark functions (and every function reachable through plain tables given) as public

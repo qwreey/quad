@@ -28,10 +28,11 @@ local NumberFieldM = require("./NumberField")
 local StyleM = require("../Style")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
 type Style = StyleM.Style
 export type InputVector2Props = {
-	read Text: (string | State<string>)?,
+	read Text: (string | StateMarker<string>)?,
 	read Value: Source<Vector2>?,
 	read Min: number?,
 	read Max: number?,
@@ -40,16 +41,16 @@ export type InputVector2Props = {
 	read Drag: boolean?,
 	read Speed: number?,
 	read OnChange: ((v: Vector2) -> ())?,
-	read Disabled: (boolean | State<boolean>)?,
+	read Disabled: (boolean | StateMarker<boolean>)?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
 export type InputUDim2Props = {
-	read Text: (string | State<string>)?,
+	read Text: (string | StateMarker<string>)?,
 	read Value: Source<UDim2>?,
 	read Drag: boolean?,
 	read OnChange: ((v: UDim2) -> ())?,
-	read Disabled: (boolean | State<boolean>)?,
+	read Disabled: (boolean | StateMarker<boolean>)?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
@@ -60,7 +61,7 @@ export type FieldOptions = {
 	Step: number?,
 	Format: string?,
 	Speed: number?,
-	Enabled: State<boolean>,
+	Enabled: StateMarker<boolean>,
 	Style: Style,
 }
 

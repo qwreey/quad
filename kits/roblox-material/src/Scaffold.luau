@@ -90,7 +90,7 @@ export type Props = {
 	read SnackbarHost: GuiObject?,
 	read FloatingActionButton: GuiObject?,
 	read FloatingActionButtonPosition: FabPosition?,
-	read ContainerColor: (Color3 | Quad.State<Color3>)?,
+	read ContainerColor: (Color3 | Quad.StateMarker<Color3>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,
@@ -183,7 +183,7 @@ local function Scaffold(props: Props): Frame
 	local floating: Instance? = nil
 	if fab ~= nil or snackbar ~= nil then
 		local overBar = fab ~= nil and fabPosition == "EndOverlay"
-		local size: UDim2 | Quad.State<UDim2> = UDim2.fromScale(1, 1)
+		local size: UDim2 | Quad.StateMarker<UDim2> = UDim2.fromScale(1, 1)
 		if bottomBar ~= nil and not overBar then
 			local s: Quad.State<UDim2> = bottom:Compute(function(self)
 				return UDim2.new(1, 0, 1, -self:Get())

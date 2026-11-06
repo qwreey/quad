@@ -13,12 +13,12 @@ local Quad = require("../Quad")
 local ThemeM = require("../Theme")
 
 export type Options = {
-	Frac: Quad.State<number>,
-	FracLow: Quad.State<number>?, -- RangeSlider: ticks are active only between FracLow and Frac
+	Frac: Quad.StateMarker<number>,
+	FracLow: Quad.StateMarker<number>?, -- RangeSlider: ticks are active only between FracLow and Frac
 	Range: number,
 	Step: number?,
 	ShowTicks: boolean?,
-	Disabled: Quad.State<boolean>,
+	Disabled: Quad.StateMarker<boolean>,
 	Theme: ThemeM.Theme,
 }
 
@@ -40,15 +40,15 @@ local function build(o: Options): { Instance }
 	end
 	local range = o.Range
 	local R = o.Theme.Raw
-	local disabled = o.Disabled
+	local disabled = q.Marker.toState(o.Disabled)
 	local count = math.floor(range / step + 1e-9)
 	if count < 1 or count > MAX_TICKS then
 		return ticks
 	end
-	local index: Quad.State<number> = o.Frac:Compute(function(self)
+	local index: Quad.State<number> = q.Marker.toState(o.Frac):Compute(function(self)
 		return math.floor(self:Get() * range / step + 0.5)
 	end)
-	local fracLow = o.FracLow
+	local fracLow = if o.FracLow then q.Marker.toState(o.FracLow) else nil
 	local lowIndex: Quad.State<number> = if fracLow ~= nil
 		then fracLow:Compute(function(self)
 			return math.floor(self:Get() * range / step + 0.5)

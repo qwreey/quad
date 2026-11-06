@@ -24,18 +24,18 @@ local NumberFieldM = require("./NumberField")
 local NumberFormat = require("./NumberFormat")
 local StyleM = require("../Style")
 
-type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
 type Style = StyleM.Style
 export type InputNumProps = {
-	read Text: (string | State<string>)?,
+	read Text: (string | StateMarker<string>)?,
 	read Value: Source<number>?,
 	read Min: number?,
 	read Max: number?,
 	read Step: number?,
 	read Format: string?,
 	read OnChange: ((n: number) -> ())?,
-	read Disabled: (boolean | State<boolean>)?,
+	read Disabled: (boolean | StateMarker<boolean>)?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read FieldModifier: Quad.ModifierInto<TextBox>?,

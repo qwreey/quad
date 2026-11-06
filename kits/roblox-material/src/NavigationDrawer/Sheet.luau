@@ -32,7 +32,7 @@ local UtilM = require("../Util")
 local PartsM = require("../Sheet/Parts")
 
 export type Props = {
-	read Children: Quad.Slot<Instance>?,
+	read Children: Quad.SlotMarker<Instance>?,
 	read Width: number?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,

@@ -58,7 +58,7 @@ export type Config = {
 	Gestures: boolean,
 	DragHandle: boolean,
 	Shadow: number?,
-	Children: Quad.Slot<Instance>?,
+	Children: Quad.SlotMarker<Instance>?,
 	OnHandleClick: (current: SheetValue) -> (),
 	OnGo: ((value: string, kind: AnchoredM.Kind) -> ())?,
 	OnLaidOut: (() -> ())?,

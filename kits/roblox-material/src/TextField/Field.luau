@@ -141,7 +141,7 @@ local function build(props: Props): Parts
 	local errorS = Util.asState(props.Error)
 	local readOnly = props.Text ~= nil
 	local value: Quad.Source<string> = props.Value or q.Source("")
-	local shown: Quad.State<string> = props.Text or value
+	local shown = q.Marker.toState(props.Text or value)
 	local hasLabel = props.Label ~= nil
 	local maxLength = props.MaxLength
 	local onChange = props.OnChange
@@ -177,7 +177,7 @@ local function build(props: Props): Parts
 	-- the TextBox (editable), plus an optional forced look
 	local typedFocus = q.Source(false)
 	local boxSelected = q.Source(false)
-	local force: Quad.State<boolean> = props.ForceFocused or q.Source(false)
+	local force = q.Marker.toState(props.ForceFocused or q.Source(false))
 	local focused: Quad.State<boolean> = typedFocus:Compute(function(self, _prev, f, sel, cont)
 		return self:Get() or f:Get() or sel:Get() or cont:Get()
 	end, force, boxSelected, ix.Focused)
@@ -214,7 +214,7 @@ local function build(props: Props): Parts
 	local trailing, errorMark = Slots.trailing(c)
 	local hasTrailing = props.TrailingIcon ~= nil or props.TrailingGlyph ~= nil
 	local inset = if props.LeadingIcon ~= nil then 52 else 16
-	local rightPad: UDim | Quad.State<UDim> = UDim.new(0, if hasTrailing then 52 else 16)
+	local rightPad: UDim | Quad.StateMarker<UDim> = UDim.new(0, if hasTrailing then 52 else 16)
 	if not hasTrailing and props.Error ~= nil then
 		-- the row makes room for the error mark only while it shows
 		rightPad = errorS:Compute(function(self)

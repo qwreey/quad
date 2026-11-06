@@ -65,8 +65,8 @@ local ScrollM = require("./Scroll")
 
 export type Alignment = "Start" | "Center"
 export type Props = {
-	read Title: string | Quad.State<string>,
-	read Subtitle: (string | Quad.State<string>)?,
+	read Title: string | Quad.StateMarker<string>,
+	read Subtitle: (string | Quad.StateMarker<string>)?,
 	read TitleHorizontalAlignment: Alignment?,
 	read NavigationIcon: ActionsM.Entry?,
 	read Actions: { ActionsM.Entry }?,
@@ -75,7 +75,7 @@ export type Props = {
 	read ExpandedHeight: number?,
 	read CollapsedHeight: number?,
 	read Overlay: OverlayM.Overlay?,
-	read LayoutOrder: (number | Quad.State<number>)?,
+	read LayoutOrder: (number | Quad.StateMarker<number>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,
@@ -93,16 +93,16 @@ type Built = {
 	ActionsWidth: number,
 }
 type TitleSpec = {
-	Title: string | Quad.State<string>,
+	Title: string | Quad.StateMarker<string>,
 	TitleRole: Typography.Role,
-	Subtitle: (string | Quad.State<string>)?,
+	Subtitle: (string | Quad.StateMarker<string>)?,
 	SubtitleRole: Typography.Role,
 	Center: boolean,
 	Start: number, -- the title box's start edge (before its own PAD)
 	End: number, -- the room taken at the end (actions + PAD)
 	AnchorY: number, -- 0.5 centered, 1 bottom
 	OffsetY: number,
-	Transparency: Quad.State<number>?,
+	Transparency: Quad.StateMarker<number>?,
 	Theme: ThemeM.Theme,
 }
 type TwoRowSpec = {
@@ -252,7 +252,7 @@ local function titleNode(s: TitleSpec): Instance
 	local position = UDim2.new(if s.Center then 0.5 else 0, if s.Center then 0 else s.Start + PAD, s.AnchorY, s.OffsetY)
 	local function label(
 		name: string,
-		text: string | Quad.State<string>,
+		text: string | Quad.StateMarker<string>,
 		role: Typography.Role,
 		color: any,
 		at: { Anchor: Vector2?, Position: UDim2, Size: UDim2 }
@@ -300,7 +300,7 @@ local function singleRow(name: string, props: Props, center: boolean): Frame
 	local built = slots(props, theme)
 	local behavior = props.ScrollBehavior
 
-	local height: UDim2 | Quad.State<UDim2> = UDim2.new(1, 0, 0, expanded)
+	local height: UDim2 | Quad.StateMarker<UDim2> = UDim2.new(1, 0, 0, expanded)
 	local px: Quad.State<number>? = nil
 	local color: any = theme.Color.Surface
 	if behavior ~= nil then

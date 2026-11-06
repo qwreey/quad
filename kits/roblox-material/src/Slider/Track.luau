@@ -109,41 +109,41 @@ export type GeometryOptions = {
 export type OuterOptions = {
 	Name: string,
 	End: End,
-	Edge: Quad.State<UDim>,
-	Visible: Quad.State<boolean>,
+	Edge: Quad.StateMarker<UDim>,
+	Visible: Quad.StateMarker<boolean>,
 	-- the piece's current length in px (0 before layout); a piece shorter than OUTER narrows by its clip windows only
-	Run: Quad.State<number>,
+	Run: Quad.StateMarker<number>,
 	Color: Animated,
 	Transparency: Animated,
 }
 export type MiddleOptions = {
 	Name: string,
-	From: Quad.State<UDim>,
-	To: Quad.State<UDim>,
-	Visible: Quad.State<boolean>,
-	Run: Quad.State<number>, -- the piece's current length in px (0 before layout)
+	From: Quad.StateMarker<UDim>,
+	To: Quad.StateMarker<UDim>,
+	Visible: Quad.StateMarker<boolean>,
+	Run: Quad.StateMarker<number>, -- the piece's current length in px (0 before layout)
 	Color: Animated,
 	Transparency: Animated,
 }
 export type StopOptions = {
 	Name: string,
 	End: End,
-	Visible: Quad.State<boolean>,
+	Visible: Quad.StateMarker<boolean>,
 	Color: Animated,
 	Transparency: Animated,
 }
 export type TickOptions = {
 	Step: number?,
 	Range: number,
-	Fracs: { Quad.State<number> }, -- handle fractions (their gaps hide ticks)
-	ActiveFrom: Quad.State<number>?, -- nil = 0 (single slider)
-	ActiveTo: Quad.State<number>,
-	Length: Quad.State<number>,
+	Fracs: { Quad.StateMarker<number> }, -- handle fractions (their gaps hide ticks)
+	ActiveFrom: Quad.StateMarker<number>?, -- nil = 0 (single slider)
+	ActiveTo: Quad.StateMarker<number>,
+	Length: Quad.StateMarker<number>,
 	SkipFirst: boolean,
 	SkipLast: boolean,
 	CenterGap: number?, -- px around the track center where no tick is drawn (centered slider)
 	ShowTicks: boolean?,
-	Disabled: Quad.State<boolean>,
+	Disabled: Quad.StateMarker<boolean>,
 	Theme: ThemeM.Theme,
 }
 export type Geometry = {
@@ -257,7 +257,7 @@ local function new(o: GeometryOptions?): Geometry
 		return pair(len, UDim.new(0, THICK))
 	end
 
-	local function clip(name: string, position: UDim2 | Quad.State<UDim2>, size: UDim2 | Quad.State<UDim2>, visible: Quad.State<boolean>, fill: Frame): Frame
+	local function clip(name: string, position: UDim2 | Quad.StateMarker<UDim2>, size: UDim2 | Quad.StateMarker<UDim2>, visible: Quad.StateMarker<boolean>, fill: Frame): Frame
 		return Frame {
 			Name = name,
 			AnchorPoint = SEGMENT_ANCHOR,
@@ -271,7 +271,7 @@ local function new(o: GeometryOptions?): Geometry
 		}
 	end
 
-	local function fill(position: UDim2 | Quad.State<UDim2>, size: UDim2 | Quad.State<UDim2>, radius: UDim, color: Animated, transparency: Animated): Frame
+	local function fill(position: UDim2 | Quad.StateMarker<UDim2>, size: UDim2 | Quad.StateMarker<UDim2>, radius: UDim, color: Animated, transparency: Animated): Frame
 		return Frame {
 			Name = "Fill",
 			Position = position,
@@ -286,8 +286,8 @@ local function new(o: GeometryOptions?): Geometry
 	local function outerPiece(p: OuterOptions): { Instance }
 		-- the piece's outer end is the host's physical start (left / top) or its physical end
 		local atStart = (p.End == "Min") ~= flip
-		local run = p.Run
-		local edge: Quad.State<UDim> = p.Edge:Compute(function(self)
+		local run = q.Marker.toState(p.Run)
+		local edge: Quad.State<UDim> = q.Marker.toState(p.Edge):Compute(function(self)
 			return phys(self:Get())
 		end)
 		-- SHORT PIECES: only the clip windows change, the rounded fills keep their size (so their corner radii never
@@ -299,8 +299,8 @@ local function new(o: GeometryOptions?): Geometry
 		local capLen: Quad.State<number> = run:Compute(function(self)
 			return math.clamp(self:Get(), 0, OUTER)
 		end)
-		local capPosition: UDim2 | Quad.State<UDim2>
-		local fillPosition: UDim2 | Quad.State<UDim2>
+		local capPosition: UDim2 | Quad.StateMarker<UDim2>
+		local fillPosition: UDim2 | Quad.StateMarker<UDim2>
 		if atStart then
 			capPosition = pair(UDim.new(0, 0), CENTER)
 			fillPosition = offsets(0, 0)
@@ -342,7 +342,7 @@ local function new(o: GeometryOptions?): Geometry
 			end
 			return pair(UDim.new(0, math.max(bodyLength(r) + INNER, 2 * INNER)), UDim.new(1, 0))
 		end)
-		local bodyFillPosition: UDim2 | Quad.State<UDim2>
+		local bodyFillPosition: UDim2 | Quad.StateMarker<UDim2>
 		if atStart then
 			bodyFillPosition = run:Compute(function(self)
 				local r = self:Get()
@@ -369,16 +369,17 @@ local function new(o: GeometryOptions?): Geometry
 	end
 
 	local function middlePiece(p: MiddleOptions): Frame
-		local position: Quad.State<UDim2> = p.From:Compute(function(self, _prev, to)
+		local fromEdge, toEdge = q.Marker.toState(p.From), q.Marker.toState(p.To)
+		local position: Quad.State<UDim2> = fromEdge:Compute(function(self, _prev, to)
 			return pair(phys(if flip then to:Get() else self:Get()), CENTER)
-		end, p.To)
-		local size: Quad.State<UDim2> = p.From:Compute(function(self, _prev, to)
+		end, toEdge)
+		local size: Quad.State<UDim2> = fromEdge:Compute(function(self, _prev, to)
 			local a, b = self:Get(), to:Get()
 			return lengthSize(UDim.new(b.Scale - a.Scale, b.Offset - a.Offset))
-		end, p.To)
+		end, toEdge)
 		-- a clip window over a fill that is never shorter than 2 x INNER (UICorner would shrink its radius otherwise),
 		-- kept on the window's physical start; a short piece just narrows the window
-		local fillSize: Quad.State<UDim2> = p.Run:Compute(function(self)
+		local fillSize: Quad.State<UDim2> = q.Marker.toState(p.Run):Compute(function(self)
 			local r = self:Get()
 			return if r >= 2 * INNER then pair(UDim.new(1, 0), UDim.new(1, 0)) else pair(UDim.new(0, 2 * INNER), UDim.new(1, 0))
 		end)
@@ -421,12 +422,14 @@ local function new(o: GeometryOptions?): Geometry
 		if count < 1 or count > MAX_TICKS then
 			return out
 		end
-		local onA, onAT = onActive(t.Disabled, t.Theme)
-		local onI, onIT = onInactive(t.Disabled, t.Theme)
-		local from: Quad.State<number> = t.ActiveFrom or q.Source(0)
+		local disabled = q.Marker.toState(t.Disabled)
+		local theme = t.Theme
+		local onA, onAT = onActive(disabled, theme)
+		local onI, onIT = onInactive(disabled, theme)
+		local from = q.Marker.toState(t.ActiveFrom or q.Source(0))
 		local fracs = t.Fracs
-		local f1 = fracs[1]
-		local f2: Quad.State<number> = fracs[2] or f1
+		local f1 = q.Marker.toState(fracs[1])
+		local f2 = if fracs[2] then q.Marker.toState(fracs[2]) else f1
 		local centerGap = t.CenterGap
 		for i = 0, count do
 			if (i == 0 and t.SkipFirst) or (i == count and t.SkipLast) then
@@ -435,7 +438,7 @@ local function new(o: GeometryOptions?): Geometry
 			local tf = i * step / range
 			-- hidden while inside a handle gap: |t - f| * (L - 2 INSET) <= GAP (and before layout, L = 0); and inside
 			-- the center gap of a centered slider: |t - 1/2| * (L - 2 INSET) <= CenterGap
-			local visible: Quad.State<boolean> = t.Length:Compute(function(self, _prev, a, b)
+			local visible: Quad.State<boolean> = q.Marker.toState(t.Length):Compute(function(self, _prev, a, b)
 				local span = self:Get() - 2 * INSET
 				if span <= 0 then
 					return false

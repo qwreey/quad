@@ -102,7 +102,7 @@
 	      `OnClick` on every click (NavigationDrawerItems, ShortNavigationBar, WideNavigationRail). A single row
 	      (`NavigationDrawerItem`) takes `Selected: boolean | State<boolean>` like every indicator component.
 	  Types
-	    * Props types are exported `read`-field tables; optional inputs are `T?`; reactive inputs are `T | State<T>`. A
+	    * Props types are exported `read`-field tables; optional inputs are `T?`; reactive inputs are `T | StateMarker<T>`. A
 	      generic component needs its type argument spelled out where an invariant `Source<K>` is passed (`Tabs<<string>>`).
 	    * Type names are NOT uniform; the `export type` block below is the source. Props are `<Name>Props`, open options
 	      `<Name>Options` / `<Name>OpenOptions`, handles `<Name>Handle`. Where a type would share its name with a VALUE
@@ -111,7 +111,7 @@
 
 	HOW TO WRITE A MATERIAL COMPONENT (the checklist every component of this kit follows)
 	1. Plain function `Component(props: Props)` returning the host instance. `Props` is an exported type with
-	   `read` fields; optional inputs are `T?`. Reactive inputs are `T | State<T>` (convert once with
+	   `read` fields; optional inputs are `T?`. Reactive inputs are `T | StateMarker<T>` (convert once with
 	   `Util.asState(props.Disabled)` — never branch on State vs plain per use). A bad prop raises with
 	   `Util.fail("Component", "what is wrong")` — never `error(msg, n)`; exports are tagged below, a method of a built
 	   object is tagged by its constructor (`Util.tagSurface(obj)`).
@@ -484,7 +484,7 @@ local Material = {
 
 -- every exported function is public surface: tag the table as built, so a usage error (`Util.fail`) blames the
 -- caller's line and a new export needs no hand list
-Util.tagSurface(Material)
+Util.tagSurface(Material :: any)
 
 return Material
 -- stylua: ignore start

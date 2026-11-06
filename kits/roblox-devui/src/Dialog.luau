@@ -40,8 +40,9 @@ local UtilM = require("./Util")
 local Visibility = require("./Visibility")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
-type Slot<T> = Quad.Slot<T>
+type SlotMarker<T> = Quad.SlotMarker<T>
 type Style = StyleM.Style
 export type DialogModal = "None" | "Window" | "Global"
 export type DialogHandle = {
@@ -49,8 +50,8 @@ export type DialogHandle = {
 	Close: (self: DialogHandle) -> (),
 }
 export type OpenDialogProps = {
-	read Title: string | State<string>,
-	read Children: Slot<Instance>?,
+	read Title: string | StateMarker<string>,
+	read Children: SlotMarker<Instance>?,
 	read Window: Instance?,
 	read Modal: DialogModal?,
 	read OnClose: (() -> ())?,
@@ -58,7 +59,7 @@ export type OpenDialogProps = {
 	read Style: Style?,
 }
 export type OpenCopyDialogProps = {
-	read Title: (string | State<string>)?,
+	read Title: (string | StateMarker<string>)?,
 	read Text: string,
 	read Window: Instance?,
 	read Modal: DialogModal?,
@@ -66,8 +67,8 @@ export type OpenCopyDialogProps = {
 	read Style: Style?,
 }
 export type OpenConfirmProps = {
-	read Title: string | State<string>,
-	read Text: string | State<string>,
+	read Title: string | StateMarker<string>,
+	read Text: string | StateMarker<string>,
 	read ConfirmLabel: string?,
 	read CancelLabel: string?,
 	read Window: Instance?,
@@ -104,7 +105,7 @@ local UIPadding = q.Elem "UIPadding"
 local Dialog = {}
 
 -- a veil that takes every press under it; `size` follows what it covers
-local function veil(style: Style, name: string, size: State<UDim2> | UDim2, z: number): TextButton
+local function veil(style: Style, name: string, size: StateMarker<UDim2> | UDim2, z: number): TextButton
 	return TextButton({
 		Name = name,
 		Size = size,

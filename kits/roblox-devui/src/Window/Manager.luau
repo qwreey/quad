@@ -3059,7 +3059,7 @@ function Manager.new(): Manager
 						restack()
 					else
 						entry.Hints = hints
-						keyless[entry] = if type(hints.Title) == "string" then hints.Title else hints.Title:Get()
+						keyless[entry] = if type(hints.Title) == "string" then hints.Title else q.Marker.toState(hints.Title):Get()
 						noticeKeyless()
 					end
 					local backZ: State<number> = rank:Compute(function(self)

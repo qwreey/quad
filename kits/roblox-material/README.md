@@ -167,6 +167,8 @@ pesde가 놓는 링크는 심볼릭이라, rojo가 따라가지 못하는 환경
 - **`Theme` 폴백**: `props.Theme`가 없으면 `Theme.default`. 앱 전체에 테마 하나를 쓰면 아무것도 안 넘겨도 됩니다.
 - **`T | State<T>` 입력**: 값이 바뀔 수 있는 입력(`Label`, `Disabled`, `Error`, ...)은 값 또는 State를 받습니다. State를
   넘기면 그 프로퍼티만 갱신됩니다.
+  props 타입에는 `T | StateMarker<T>`로 적혀 있습니다(입력 자리는 마커 — 그대로 State를 넘기면 됩니다). 래퍼가 props 필드를 읽어
+  메소드를 부르려면 `q.Marker.toState(props.Text)`로 State를 돌려받으세요.
 - **`Source<T>` 양방향 prop(`Value`)**: 폼 컨트롤(`Checkbox`·`Switch`·`Radio`·`Slider`·`TextField`·`Select`·`DatePicker`·
   `ColorPicker`)은 `Value`로 `Source<T>`를 받습니다. 컴포넌트가 읽고, 사용자가 조작하면 `:Set`합니다. `Checkbox`·`Switch`·`Slider`·`TextField`·
   `ColorPicker`는 안 넘기면 컴포넌트가 내부 Source를 만들고, `Select`·`Radio`·`DatePicker`는 필수입니다. **`OnChange(new)`는 사용자 조작 뒤**에만 불리고 프로그램이 쓴 값에는 안 불립니다.

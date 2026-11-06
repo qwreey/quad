@@ -26,20 +26,21 @@ local UtilM = require("./Util")
 local Visibility = require("./Visibility")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Style = StyleM.Style
 export type RowSpec = {
 	Style: Style,
 	Name: string?,
-	Text: string | State<string>,
+	Text: string | StateMarker<string>,
 	OnClick: () -> (),
 	OnHover: (() -> ())?,
 	-- Header-coloured "this is the current choice" look (Combo's selected option)
-	Selected: State<boolean>?,
+	Selected: StateMarker<boolean>?,
 	-- same look, used for "its submenu is open" (Menu)
-	Active: State<boolean>?,
-	Disabled: State<boolean>?,
+	Active: StateMarker<boolean>?,
+	Disabled: StateMarker<boolean>?,
 	-- toggle rows: the check mark column is reserved, the mark shows while true
-	Checked: State<boolean>?,
+	Checked: StateMarker<boolean>?,
 	Shortcut: string?,
 	-- submenu arrow on the right
 	Arrow: boolean?,
@@ -109,9 +110,9 @@ end
 function PopupParts.row(spec: RowSpec): TextButton
 	local style = spec.Style
 	local hover = Interaction.hover()
-	local selected = spec.Selected or NEVER
-	local active = spec.Active or NEVER
-	local disabled = spec.Disabled or NEVER
+	local selected = q.Marker.toState(spec.Selected or NEVER)
+	local active = q.Marker.toState(spec.Active or NEVER)
+	local disabled = q.Marker.toState(spec.Disabled or NEVER)
 
 	-- Header / HeaderHovered / HeaderActive (the colour only matters while the row is visibly highlighted)
 	local look = Style.interactive(style, "Header", hover.Hovered, hover.Pressed)
@@ -147,7 +148,7 @@ function PopupParts.row(spec: RowSpec): TextButton
 	local onClick = spec.OnClick
 	local onHover = spec.OnHover
 	local onDestroyed = spec.OnDestroyed
-	local checked = spec.Checked
+	local checked = if spec.Checked then q.Marker.toState(spec.Checked) else nil
 	local width = spec.Width
 	local simple = checked == nil and spec.Shortcut == nil and not spec.Arrow
 

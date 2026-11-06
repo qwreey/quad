@@ -25,7 +25,7 @@ local DestinationM = require("./Destination")
 export type Placement = {
 	Name: string?,
 	AnchorPoint: Vector2?,
-	Position: (UDim2 | Quad.State<UDim2>)?,
+	Position: (UDim2 | Quad.StateMarker<UDim2>)?,
 }
 
 -- stylua: ignore start

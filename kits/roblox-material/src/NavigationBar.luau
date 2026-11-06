@@ -74,7 +74,7 @@ export type Props<K> = {
 	read OnClick: ((key: K) -> ())?,
 	read Arrangement: Arrangement?,
 	read IconPosition: IconPosition?,
-	read LayoutOrder: (number | Quad.State<number>)?,
+	read LayoutOrder: (number | Quad.StateMarker<number>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,

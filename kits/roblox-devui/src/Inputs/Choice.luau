@@ -16,12 +16,13 @@ local InteractionM = require("../Interaction")
 local StyleM = require("../Style")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Style = StyleM.Style
 export type ChoiceProps = {
 	Name: string,
-	Text: string | State<string>,
-	Selected: State<boolean>,
-	Enabled: State<boolean>,
+	Text: string | StateMarker<string>,
+	Selected: StateMarker<boolean>,
+	Enabled: StateMarker<boolean>,
 	Round: boolean,
 	OnActivate: () -> (),
 	Style: Style,
@@ -60,8 +61,9 @@ local Choice = {}
 function Choice.build(props: ChoiceProps): TextButton
 	local style = props.Style
 	local hover = Interaction.hover()
-	local look = Common.fieldLook(style, hover, props.Enabled)
-	local textLook = Common.textLook(style, props.Enabled)
+	local enabled = q.Marker.toState(props.Enabled)
+	local look = Common.fieldLook(style, hover, enabled)
+	local textLook = Common.textLook(style, enabled)
 	local onActivate = props.OnActivate
 
 	local boxSize: State<UDim2> = style.FrameHeight:Compute(function(self)
@@ -123,7 +125,7 @@ function Choice.build(props: ChoiceProps): TextButton
 		AutomaticSize = Enum.AutomaticSize.XY,
 		Size = UDim2.fromOffset(0, 0),
 		Activated = function()
-			if props.Enabled:Get() then
+			if enabled:Get() then
 				onActivate()
 			end
 		end,

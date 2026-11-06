@@ -27,13 +27,14 @@ local StyleM = require("../Style")
 local UtilM = require("../Util")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
 type Style = StyleM.Style
 export type InputColor3Props = {
-	read Text: (string | State<string>)?,
+	read Text: (string | StateMarker<string>)?,
 	read Value: Source<Color3>?,
 	read OnChange: ((c: Color3) -> ())?,
-	read Disabled: (boolean | State<boolean>)?,
+	read Disabled: (boolean | StateMarker<boolean>)?,
 	read NoPicker: boolean?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,

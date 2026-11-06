@@ -93,7 +93,7 @@ local Input = require("./Input")
 export type Item = {
 	read Label: string,
 	read OnClick: (() -> ())?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read Leading: string?,
 	read Trailing: string?,
 	read Selected: boolean?,
@@ -112,12 +112,12 @@ type NavItem = { Inst: GuiObject, Activate: () -> (), Enabled: () -> boolean }
 -- (fit) shared by one open menu: the panel's UIScale once built, and the trailing-text measures to run at full scale
 type FitCtx = { Scale: UIScale?, Measures: { () -> () } }
 export type ButtonProps = {
-	read Label: string | Quad.State<string>,
+	read Label: string | Quad.StateMarker<string>,
 	read Items: { Entry },
 	read Variant: ButtonM.Variant?,
-	read Icon: (string | Quad.State<string>)?,
+	read Icon: (string | Quad.StateMarker<string>)?,
 	read Width: number?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read Overlay: OverlayM.Overlay?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<TextButton>?,

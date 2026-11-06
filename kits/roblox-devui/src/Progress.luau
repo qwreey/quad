@@ -14,10 +14,11 @@ local Quad = require("./Quad")
 local StyleM = require("./Style")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Style = StyleM.Style
 export type ProgressBarProps = {
-	read Value: number | State<number>,
-	read Text: (string | State<string>)?,
+	read Value: number | StateMarker<number>,
+	read Text: (string | StateMarker<string>)?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
@@ -34,11 +35,11 @@ local progressBarName = FrameModifier():Name("ProgressBar")
 
 
 
-local function asState(v: number | State<number>): State<number>
+local function asState(v: number | StateMarker<number>): State<number>
 	if type(v) == "number" then
 		return q.Source(v)
 	end
-	return v
+	return q.Marker.toState(v)
 end
 
 local function ProgressBar(props: ProgressBarProps): Frame
@@ -50,7 +51,7 @@ local function ProgressBar(props: ProgressBarProps): Frame
 	local fillSize: State<UDim2> = fraction:Compute(function(self)
 		return UDim2.new(self:Get(), 0, 1, 0)
 	end)
-	local label: string | State<string>
+	local label: string | StateMarker<string>
 	if props.Text ~= nil then
 		label = props.Text
 	else

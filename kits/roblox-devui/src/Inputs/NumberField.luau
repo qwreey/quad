@@ -31,17 +31,18 @@ local StyleM = require("../Style")
 local UtilM = require("../Util")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
 type Style = StyleM.Style
 export type FieldProps = {
-	read Value: State<number>,
+	read Value: StateMarker<number>,
 	read OnSet: (n: number) -> (),
 	read Min: number?,
 	read Max: number?,
 	read Step: number?,
 	read Format: string?,
 	read Speed: number?,
-	read Enabled: State<boolean>,
+	read Enabled: StateMarker<boolean>,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<TextBox>?,
 	-- [3.4.0] anything the element table can hold, spread into the box (refs, hooks, OnEvent descriptors, properties)
@@ -93,8 +94,8 @@ local function build(props: FieldProps, dragging: boolean): TextBox
 	local style = props.Style or Style.default
 	local min, max, step = props.Min, props.Max, props.Step
 	local fmt = props.Format or NumberFormat.defaultFormat(step)
-	local value = props.Value
-	local enabled = props.Enabled
+	local value = q.Marker.toState(props.Value)
+	local enabled = q.Marker.toState(props.Enabled)
 
 	local refresh: Source<number> = q.Source(0)
 	local shown: State<string> = value:Compute(function(self, _prev, _tick)

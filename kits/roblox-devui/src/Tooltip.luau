@@ -48,13 +48,14 @@ local UtilM = require("./Util")
 local Visibility = require("./Visibility")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
 type Style = StyleM.Style
 export type TooltipProps = {
-	read Text: (string | State<string>)?,
+	read Text: (string | StateMarker<string>)?,
 	read Content: (() -> Instance)?,
 	read Delay: number?,
-	read Enabled: (boolean | State<boolean>)?,
+	read Enabled: (boolean | StateMarker<boolean>)?,
 	read Offset: Vector2?,
 	read MaxWidth: number?,
 	read Overlay: OverlayM.Overlay?,
@@ -124,7 +125,7 @@ function Tooltip.hook(props: TooltipProps): TooltipHandle
 		local padY: State<UDim> = Util.pxY(style.Metrics.WindowPadding)
 		return TextLabel({
 			Name = "Tooltip",
-			Text = text :: string | State<string>,
+			Text = text :: string | StateMarker<string>,
 			FontFace = style.Metrics.TextFont,
 			TextSize = style.Metrics.TextSize,
 			TextColor3 = style.Color.Text,

@@ -47,6 +47,7 @@ local ViewM = require("./View")
 local YearViewM = require("./YearView")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Date = Calendar.Date
 export type Options = {
 	Min: Date?,
@@ -57,12 +58,12 @@ export type Options = {
 	Today: Date,
 	Theme: ThemeM.Theme?,
 	InitialMonth: ViewM.ViewMonth,
-	Follow: State<Date?>?,
-	StatusFor: (grid: State<ViewM.Grid>, row: number, col: number) -> State<ChipM.Status>,
+	Follow: StateMarker<Date?>?,
+	StatusFor: (grid: State<ViewM.Grid>, row: number, col: number) -> StateMarker<ChipM.Status>,
 	OnPick: (date: Date) -> (),
 	Band: boolean?,
-	BandEnds: ((grid: State<ViewM.Grid>) -> State<MonthViewM.BandEnds>)?,
-	Visible: (boolean | State<boolean>)?,
+	BandEnds: ((grid: State<ViewM.Grid>) -> StateMarker<MonthViewM.BandEnds>)?,
+	Visible: (boolean | StateMarker<boolean>)?,
 	Position: UDim2?,
 }
 export type Body = {
@@ -174,7 +175,7 @@ local function new(o: Options): Body
 	end)
 
 	local follow: any = q.None
-	local followSource = o.Follow
+	local followSource = if o.Follow then q.Marker.toState(o.Follow) else nil
 	if followSource ~= nil then
 		follow = q.Effect(function()
 			local d = followSource:Get()

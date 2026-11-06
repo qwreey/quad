@@ -64,6 +64,17 @@ local providerRelate = Relate()
 -- [2026-09-15] AddPlugin identity dedup — same weak-keying reason as runInitRelate
 local pluginRelate = Relate()
 
+-- A component takes reactive props as `StateMarker<T>` (no methods, so a props type stays cheap to check) and
+-- calls methods in its body: this gives the marker back as the State it already is. A `:: any` cast would
+-- do the same at run time but stops checking T; the brand check catches a plain value that slipped past
+-- an unchecked caller. Lives in `q.Marker` (see the contract on quad-types `Quad.Marker`).
+local function markerToState(m: any): any
+	if not Brand.isState(m) then
+		Err.errorBeforeNearest(`Quad0290 Marker.toState: expected a State (got {typeof(m)}) - normalize literals first: if type(v) == "string" then q.Source(v) else q.Marker.toState(v)`, QuadTypes.ERROR_LEVEL_SURFACE)
+	end
+	return m
+end
+
 local function New(): Quad
 	-- [2026-10-01 user decision] base brand predicates take the provider path: every `is*` field below is
 	-- registered in this instance's `BrandPredicates` right where it is set — a public `is*` predicate IS a
@@ -101,6 +112,9 @@ local function New(): Quad
 		-- `BrandPredicates`(이름 붙이기용 술어 등록부)와는 종류가 달라 그 안에 넣지 않는다. 키 추가는 BREAKING 아님
 		-- (Bindable·Epoch는 계약으로 낼 준비가 될 때).
 		Protocols = { DispatchHint = Brand.DispatchHintBrand },
+		-- Marker namespace (contract in quad-types `Quad.Marker`): a fresh table per instance, so an entry a
+		-- provider or plugin adds (`q.Marker.toTween`) stays on the module it was installed on.
+		Marker = { toState = markerToState },
 
 		-- M2 공통 기반 — 의존 없는 잎 모듈 재export(`ROADMAP.md` M2 `H-80`)
 		Relate = Relate,
@@ -354,6 +368,7 @@ local function New(): Quad
 
 	-- `H-231`: 모듈 표면도 태그 레이어에 — 인스턴스별 클로저라 여기서
 	Err.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, module.RunInit, module.AddPlugin, module.UseProvider, module.GetOrCreate, module.AssertProvider)
+	Err.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, module.Marker.toState)
 
 	return module
 end

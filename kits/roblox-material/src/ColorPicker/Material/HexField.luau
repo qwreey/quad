@@ -28,7 +28,7 @@ local ModelM = require("./Model")
 export type Props = {
 	read Model: ModelM.Model,
 	read Theme: ThemeM.Theme?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
 export type Hex = { read Field: Frame, read Sync: Quad.Effect }

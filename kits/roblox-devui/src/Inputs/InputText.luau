@@ -39,16 +39,17 @@ local UtilM = require("../Util")
 local Visibility = require("../Visibility")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
 type Style = StyleM.Style
 export type InputTextProps = {
-	read Text: (string | State<string>)?,
+	read Text: (string | StateMarker<string>)?,
 	read Value: Source<string>?,
-	read Placeholder: (string | State<string>)?,
+	read Placeholder: (string | StateMarker<string>)?,
 	read Commit: ("change" | "submit")?,
 	read OnChange: ((text: string) -> ())?,
 	read OnSubmit: ((text: string) -> ())?,
-	read Disabled: (boolean | State<boolean>)?,
+	read Disabled: (boolean | StateMarker<boolean>)?,
 	read Focused: Source<boolean>?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,

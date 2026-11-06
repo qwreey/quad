@@ -25,22 +25,23 @@ local TooltipM = require("../Tooltip")
 local UtilM = require("../Util")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
 type Style = StyleM.Style
 export type TitleBarSpec = {
 	Style: Style,
-	Title: string | State<string>,
+	Title: string | StateMarker<string>,
 	Collapsed: Source<boolean>,
 	Open: Source<boolean>,
-	Focused: State<boolean>,
+	Focused: StateMarker<boolean>,
 	NoCollapse: boolean,
 	NoClose: boolean,
 	OnCloseRequest: (() -> ())?,
 	Drag: InteractionM.DragHandle?,
-	Tabbed: State<boolean>, -- the tab strip replaces the title and the close button (header TAB STRIP)
-	CanCollapse: State<boolean>, -- the group allows collapsing (the arrow's Visible)
-	Shown: State<boolean>, -- the bar's Visible (a leaf folded to a bar hides it — header FOLDED)
-	Folded: State<boolean>, -- the leaf is folded to this row: the arrow points right (header FOLDED)
+	Tabbed: StateMarker<boolean>, -- the tab strip replaces the title and the close button (header TAB STRIP)
+	CanCollapse: StateMarker<boolean>, -- the group allows collapsing (the arrow's Visible)
+	Shown: StateMarker<boolean>, -- the bar's Visible (a leaf folded to a bar hides it — header FOLDED)
+	Folded: StateMarker<boolean>, -- the leaf is folded to this row: the arrow points right (header FOLDED)
 }
 
 -- stylua: ignore start
@@ -66,12 +67,12 @@ local TitleBar = {}
 -- transparent until hovered/pressed, then the Header look (also the close button of a tab, Window/Decoration.luau)
 local function titleButton(
 	style: Style,
-	icon: string | State<string>,
+	icon: string | StateMarker<string>,
 	onClick: () -> (),
 	side: "Left" | "Right",
 	size: State<number>,
 	shown: State<boolean>,
-	visible: State<boolean>?,
+	visible: StateMarker<boolean>?,
 	rotation: State<number>?
 )
 	local hover = Interaction.hover()
@@ -139,7 +140,7 @@ end
 -- truncated text does not fit the padded label (Studio-confirmed 2026-10-21, padding included). It shows on the default
 -- Overlay only while that layer is mounted (re-read on every enter): a hint the app never asked for must not make the
 -- overlay warn in a host that shows no popups (a UI Labs story)
-function TitleBar.fullTitleTip(style: Style, title: string | State<string>): (any, any, any)
+function TitleBar.fullTitleTip(style: Style, title: string | StateMarker<string>): (any, any, any)
 	local fits: Source<boolean> = q.Source(true)
 	local mounted: Source<boolean> = q.Source(true)
 	local tip = Tooltip.hook({
@@ -173,17 +174,17 @@ function TitleBar.new(spec: TitleBarSpec): Frame
 
 	local height = style.FrameHeight
 	local buttonSize: State<number> = TitleBar.buttonSize(style)
-	local untabbed: State<boolean> = spec.Tabbed:Compute(function(self)
+	local untabbed: State<boolean> = q.Marker.toState(spec.Tabbed):Compute(function(self)
 		return not self:Get()
 	end)
 	local sidePad: State<UDim> = Util.pxX(style.Metrics.FramePadding)
 
 	-- background: focused > idle (colour and transparency). The bar is never seen collapsed — a collapsed window is
 	-- an icon (Window/Decoration.luau), so there is no collapsed colour and no right-pointing arrow here.
-	local bg: State<Color3> = spec.Focused:Compute(function(self, _prev, n, a)
+	local bg: State<Color3> = q.Marker.toState(spec.Focused):Compute(function(self, _prev, n, a)
 		return if self:Get() then a:Get() else n:Get()
 	end, style.Color.TitleBg, style.Color.TitleBgActive)
-	local bgAlpha: State<number> = spec.Focused:Compute(function(self, _prev, n, a)
+	local bgAlpha: State<number> = q.Marker.toState(spec.Focused):Compute(function(self, _prev, n, a)
 		return if self:Get() then a:Get() else n:Get()
 	end, style.Transparency.TitleBg, style.Transparency.TitleBgActive)
 
@@ -230,7 +231,7 @@ function TitleBar.new(spec: TitleBarSpec): Frame
 			then q.None
 			else titleButton(style, arrow, function()
 				collapsed:Set(not collapsed:Get())
-			end, "Left", buttonSize, shown, spec.CanCollapse, spec.Folded:Compute(function(self)
+			end, "Left", buttonSize, shown, spec.CanCollapse, q.Marker.toState(spec.Folded):Compute(function(self)
 				return if self:Get() then -90 else 0
 			end)),
 		TextLabel({

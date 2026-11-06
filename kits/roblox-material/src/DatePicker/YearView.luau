@@ -36,12 +36,13 @@ local ViewM = require("./View")
 local Calendar = require("./Calendar")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 export type Options = {
 	View: Quad.Source<ViewM.ViewMonth>,
 	Min: Calendar.Date?,
 	Max: Calendar.Date?,
 	Today: Calendar.Date,
-	Shown: State<boolean>,
+	Shown: StateMarker<boolean>,
 	Theme: ThemeM.Theme?,
 	Height: number?,
 	Position: UDim2?,
@@ -75,6 +76,7 @@ local OPEN_SPAN = 100
 
 
 local function new(o: Options): ScrollingFrame
+	local shown = q.Marker.toState(o.Shown)
 	local theme = Theme.resolve(o.Theme)
 	local centerYear = o.View:Get().Year
 	local firstYear = math.max(1, if o.Min then o.Min.Year else centerYear - OPEN_SPAN)
@@ -171,10 +173,10 @@ local function new(o: Options): ScrollingFrame
 			center()
 		end),
 		q.Effect(function()
-			if o.Shown:Get() then
+			if shown:Get() then
 				center()
 			end
-		end, o.Shown),
+		end, shown),
 		items,
 	}
 end

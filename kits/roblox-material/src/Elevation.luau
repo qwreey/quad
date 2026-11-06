@@ -39,7 +39,7 @@ local ThemeM = require("./Theme")
 local UtilM = require("./Util")
 local ElevationTokens = require("./Tokens/Elevation")
 
-export type Options = { Level: (number | Quad.State<number>)?, Theme: ThemeM.Theme? }
+export type Options = { Level: (number | Quad.StateMarker<number>)?, Theme: ThemeM.Theme? }
 
 -- stylua: ignore start
 local function build(q: Quad.Q)
@@ -57,7 +57,7 @@ local Config = {
 	BackdropSlice = Rect.new(10, 10, 118, 118),
 }
 
-local function levelState(level: (number | Quad.State<number>)?): Quad.State<ElevationTokens.Level>
+local function levelState(level: (number | Quad.StateMarker<number>)?): Quad.State<ElevationTokens.Level>
 	local lv = Util.asNumberState(level, 0)
 	return lv:Compute(function(self)
 		return ElevationTokens.levelOf(self:Get())

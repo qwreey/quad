@@ -37,9 +37,9 @@ export type ColorName = "Surface" | "Primary" | "Secondary" | "Tertiary"
 export type Props = {
 	read Size: Size?,
 	read Color: ColorName?,
-	read Icon: string | Quad.State<string>,
-	read Label: (string | Quad.State<string>)?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Icon: string | Quad.StateMarker<string>,
+	read Label: (string | Quad.StateMarker<string>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read OnClick: (() -> ())?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<TextButton>?,

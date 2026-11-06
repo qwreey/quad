@@ -40,14 +40,14 @@ export type Action = {
 	read Icon: string,
 	read Label: string,
 	read OnClick: (() -> ())?,
-	read Checked: (boolean | Quad.State<boolean>)?,
+	read Checked: (boolean | Quad.StateMarker<boolean>)?,
 	read OnCheckedChange: ((checked: boolean) -> ())?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 }
 export type Entry = Action | Instance
 export type Options = {
 	Theme: ThemeM.Theme,
-	Color: Quad.State<Color3>,
+	Color: Quad.StateMarker<Color3>,
 	Overlay: OverlayM.Overlay?,
 	MaxItemCount: number?,
 }

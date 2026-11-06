@@ -42,8 +42,8 @@ local PartsM = require("../Sheet/Parts")
 local SurfaceM = require("./Surface")
 
 export type OpenOptions = {
-	read Children: Quad.Slot<Instance>?,
-	read Headline: (string | Quad.State<string>)?,
+	read Children: Quad.SlotMarker<Instance>?,
+	read Headline: (string | Quad.StateMarker<string>)?,
 	read SheetEdge: SurfaceM.Edge?,
 	read Detached: boolean?,
 	read Width: number?,

@@ -25,7 +25,7 @@ local FrameDriver = require("../FrameDriver")
 
 export type Options = {
 	-- a counter: when it changes the value jumps to the target's end (a state's SnapTo)
-	Snap: Quad.State<number>?,
+	Snap: Quad.StateMarker<number>?,
 	-- called when the value reaches an end by animation or by a snap (the state's settled value)
 	OnSettle: ((atOne: boolean) -> ())?,
 }
@@ -42,7 +42,7 @@ end
 local function progress(target: Quad.State<boolean>, duration: number, opts: Options?): (Quad.Source<number>, any)
 	local o: Options = opts or {}
 	local value = q.Source(if target:Get() then 1 else 0)
-	local snap = o.Snap or q.Source(0)
+	local snap = q.Marker.toState(o.Snap or q.Source(0))
 	local lastSnap = snap:Get()
 	local onSettle = o.OnSettle
 	local effect = q.Effect(function()

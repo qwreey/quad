@@ -790,6 +790,12 @@ export type Quad = {
 	isEpoch: (x: any) -> boolean,
 	isSource: (x: any) -> boolean,
 	isState: (x: any) -> boolean,
+	-- Marker namespace contract: each function takes a value received in an input slot under a marker type and gives
+	-- it back as its full type - the same value (no new node, no subscription), brand-checked (raises otherwise),
+	-- never wrapping a plain value. A provider or plugin may add its own marker's entry (e.g. a backend value type).
+	Marker: {
+		toState: <T>(m: StateMarker<T>) -> State<T>,
+	},
 	isStore: (x: any) -> boolean,
 	isObserver: (x: any) -> boolean,
 	isEffect: (x: any) -> boolean,

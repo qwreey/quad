@@ -23,6 +23,7 @@ local StyleM = require("./Style")
 local UtilM = require("./Util")
 
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 type Style = StyleM.Style
 export type Look = { Color: State<Color3>, Transparency: State<number> }
 
@@ -41,13 +42,13 @@ local UIStroke = q.Elem "UIStroke"
 
 local Common = {}
 
-function Common.enabled(disabled: (boolean | State<boolean>)?): State<boolean>
+function Common.enabled(disabled: (boolean | StateMarker<boolean>)?): State<boolean>
 	if disabled == nil then
 		return q.Source(true)
 	elseif type(disabled) == "boolean" then
 		return q.Source(not disabled)
 	end
-	local out: State<boolean> = disabled:Compute(function(self)
+	local out: State<boolean> = q.Marker.toState(disabled):Compute(function(self)
 		return not self:Get()
 	end)
 	return out
@@ -95,7 +96,7 @@ function Common.headerLook(style: Style, hover: InteractionM.HoverHandle, select
 	return { Color = live.Color, Transparency = alpha }
 end
 
-function Common.label(style: Style, text: string | State<string>, enabled: State<boolean>, order: number): TextLabel
+function Common.label(style: Style, text: string | StateMarker<string>, enabled: State<boolean>, order: number): TextLabel
 	local look = Common.textLook(style, enabled)
 	return TextLabel({
 		Name = "Label",

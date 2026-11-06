@@ -47,6 +47,7 @@ local StringsM = require("./Strings")
 
 type Date = Calendar.Date
 type State<T> = Quad.State<T>
+type StateMarker<T> = Quad.StateMarker<T>
 export type Options = {
 	Draft: Quad.Source<Date?>,
 	Error: Quad.Source<string?>,
@@ -57,7 +58,7 @@ export type Options = {
 	Theme: ThemeM.Theme?,
 	Width: number,
 	Height: number,
-	Visible: (boolean | State<boolean>)?,
+	Visible: (boolean | StateMarker<boolean>)?,
 	Position: UDim2?,
 }
 export type InputMode = {

@@ -33,7 +33,7 @@ local LoopM = require("./Loop")
 export type Props = {
 	read Size: number?,
 	read Contained: boolean?,
-	read Visible: (boolean | Quad.State<boolean>)?,
+	read Visible: (boolean | Quad.StateMarker<boolean>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,

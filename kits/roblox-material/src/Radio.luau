@@ -54,21 +54,21 @@ export type ValueSource<T> = {
 export type Props<T> = {
 	read Value: ValueSource<T>,
 	read Option: T,
-	read Error: (boolean | Quad.State<boolean>)?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Error: (boolean | Quad.StateMarker<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read OnChange: ((option: T) -> ())?,
-	read Label: (string | Quad.State<string>)?,
+	read Label: (string | Quad.StateMarker<string>)?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<TextButton>?,
 	read Hooks: UtilM.Hooks?,
 }
-export type GroupOption<T> = { read Option: T, read Label: string, read Disabled: (boolean | Quad.State<boolean>)? }
+export type GroupOption<T> = { read Option: T, read Label: string, read Disabled: (boolean | Quad.StateMarker<boolean>)? }
 export type GroupProps<T> = {
 	read Value: ValueSource<T>,
 	read Options: { GroupOption<T> },
 	read Direction: ("Vertical" | "Horizontal")?,
-	read Error: (boolean | Quad.State<boolean>)?,
-	read Disabled: (boolean | Quad.State<boolean>)?,
+	read Error: (boolean | Quad.StateMarker<boolean>)?,
+	read Disabled: (boolean | Quad.StateMarker<boolean>)?,
 	read OnChange: ((option: T) -> ())?,
 	read Theme: ThemeM.Theme?,
 	read Modifier: Quad.ModifierInto<Frame>?,

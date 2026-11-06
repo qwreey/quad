@@ -79,8 +79,8 @@ export type Options = {
 	Side: Side,
 	LayoutOrder: number,
 	Theme: ThemeM.Theme,
-	Disabled: Quad.State<boolean>,
-	Selected: Quad.State<boolean>?,
+	Disabled: Quad.StateMarker<boolean>,
+	Selected: Quad.StateMarker<boolean>?,
 	Height: number,
 	Between: number,
 	MinWidth: number,
@@ -88,13 +88,13 @@ export type Options = {
 	Inner: number,
 	InnerPressed: number,
 	InnerSelected: number,
-	Width: Quad.State<number>?,
+	Width: Quad.StateMarker<number>?,
 	ContainerColor: ThemeM.Animated?,
 	ContainerTransparency: ThemeM.Animated?,
 	ContentColor: ThemeM.Animated,
 	Stroke: Stroke?,
 	Shadow: number?,
-	Overlay: Quad.State<number>?,
+	Overlay: Quad.StateMarker<number>?,
 	Content: { Instance },
 	Pad: { number },
 	Optical: boolean,
@@ -130,13 +130,13 @@ local function animation()
 end
 
 local function new(o: Options): TextButton
-	local theme, disabled = o.Theme, o.Disabled
+	local theme, disabled = o.Theme, q.Marker.toState(o.Disabled)
 	local side = o.Side
 	local leading = side == "Leading"
 	local middle = side == "Middle"
 	local height, outer, between = o.Height, o.Outer, o.Between
 	local contentColor = o.ContentColor
-	local fixedWidth = o.Width
+	local fixedWidth = if o.Width then q.Marker.toState(o.Width) else nil
 
 	-- the measured content width (local units) -> the cell's width
 	local contentWidth = q.Source(0)
@@ -165,7 +165,7 @@ local function new(o: Options): TextButton
 	end, fixedWidth or noFixed)
 
 	local pressedSrc = q.Source(false)
-	local selected = o.Selected
+	local selected = if o.Selected then q.Marker.toState(o.Selected) else nil
 	-- the inner radius now (pressed > selected > rest) and its animated form
 	local innerTarget: Quad.State<number> = pressedSrc:Compute(function(self, _prev, sel)
 		if self:Get() then
@@ -203,7 +203,7 @@ local function new(o: Options): TextButton
 
 	local containerColor = o.ContainerColor
 	local containerT = o.ContainerTransparency
-	local overlayT = o.Overlay
+	local overlayT = if o.Overlay then q.Marker.toState(o.Overlay) else nil
 
 	local faceSize: Quad.State<UDim2> = width:Compute(function(self)
 		return UDim2.fromOffset(self:Get(), height)
