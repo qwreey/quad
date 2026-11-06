@@ -383,6 +383,14 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 - **어느 줄을 가리키나**: 이 에러는 `q.Marker.toSource`를 부른 줄을 가리킵니다. 킷 위젯이라면 킷 파일의 줄이 나오니, 호출 스택에서 위젯을 부른 자기 줄을 찾으세요(타입이 막는 실수라 따로 막지 않습니다 — 2026-11-06 결정).
 - **참고**: [`q.Marker.toSource(m)`](/reference/core/03-state/#qmarkertosourcem)
 
+### Quad0292
+
+`Marker.toRef: expected a Ref (got {…}) - pass a q.Ref, q.PreRef or q.PostRef` — `quad-base/src/init.luau` (`toRefOut`·`toRefIn`도 같은 번호, 함수 이름만 다름)
+
+- **언제**: `q.Marker.toRef`·`toRefOut`·`toRefIn`에 Ref가 아닌 값을 넘겼을 때. 세 마커 타입은 Ref가 아닌 값을 거부하므로, 보통은 캐스트나 `any`로 타입 검사를 건너뛴 경우입니다.
+- **고치려면**: 그 자리에는 `q.Ref<<T>>(...)`(또는 `PreRef`·`PostRef`)로 만든 값을 넘기세요. 검사를 건너뛴 캐스트(`:: any`)를 먼저 찾으세요.
+- **참고**: [`q.Marker.toRef(m)`](/reference/core/07-ref/#qmarkertorefm--qmarkertorefoutm--qmarkertorefinm)
+
 ### 폐기된 번호
 
 업데이트로 폐기되어 더는 나오지 않는 에러 번호입니다. 옛 번호를 만났다면 아래 목록에서 지금 쓰는 번호를 찾으세요.

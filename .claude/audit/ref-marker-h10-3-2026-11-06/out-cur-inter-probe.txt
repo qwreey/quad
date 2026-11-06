@@ -1,0 +1,10 @@
+quad-roblox/test/probe.h103.luau(9,21): TypeError: Expected this to be '(TagMarker | string | {read t1})? where t1 = string | { read __quadTag: true } | {read t1}', but got 'number'
+quad-roblox/test/probe.h103.luau(14,16): TypeError: Type 'nil' does not have key 'Elem'
+quad-roblox/test/probe.h103.luau(17,12): TypeError: No valid instantiation could be inferred for generic type parameter Self. It was expected to be at least:
+	Quad & RobloxExtension & RobloxExtension
+and at most:
+	Quad & RobloxExtension & RobloxExtension
+but these types are not compatible with one another.
+quad-roblox/test/probe.h103.luau(18,22): TypeError: Expected this to be 'string', but got 'number'
+MAXRSS_KB=87716 ELAPSED=0.7
+EXIT=1

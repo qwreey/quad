@@ -38,8 +38,8 @@ export type AnimateFn = Types.AnimateFn
 
 -- The class-first surface fields are read off `Surface.BuiltinSurface` one by one (a literal field list keeps this the
 -- one place `scripts/doc-coverage.py` reads the extension's names from).
--- `Out`'s source stays the full `Source<T>` (writable input — a marker + `Set` did not accept a real Source in the new
--- solver, typing-limits 8.25; rejects a `:Compute` State, which has no `Set`).
+-- `Out`'s source is the invariant `SourceMarker<T>` (2026-11-06; it rejects a `:Compute` State, which has no
+-- `__quadSource` brand - the marker + `Set` shape of typing-limits 8.25 is what failed, not a marker as such).
 export type RobloxExtension = {
 	Elem: index<Surface.BuiltinSurface, "Elem">,
 	Modifier: index<Surface.BuiltinSurface, "Modifier">,

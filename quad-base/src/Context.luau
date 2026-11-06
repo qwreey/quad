@@ -43,7 +43,7 @@ local DispatchHintBrand = Brand.DispatchHintBrand -- `q.Protocols.DispatchHint` 
 local ProviderImpl = {}
 ProviderImpl.__index = ProviderImpl
 -- 2026-09-15 (25): the contravariant phantom that makes `Provider<T>` invariant — type-only, the value is
--- `Void` read through `__index` (zero per-instance slots, like `RefImpl.__quadRefAccepts`); nothing reads it
+-- `Void` read through `__index` (zero per-instance slots, like `RefImpl.__quadRefIn`); nothing reads it
 ProviderImpl.__quadProviderAccepts = Void
 function ProviderImpl.__tostring(self: any): string
 	return if self.Name ~= nil then `Provider({self.Name})` else "Provider"

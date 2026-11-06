@@ -69,6 +69,7 @@ quad 모듈 인스턴스를 만들고, 초기화 함수·플러그인·백엔드
 | `state:Gate(setup)` | [core/03](./core/03-state.md) |
 | `q.Marker.toState(m)` | [core/03](./core/03-state.md) |
 | `q.Marker.toSource(m)` | [core/03](./core/03-state.md) |
+| `q.Marker.toRef(m)` · `toRefOut(m)` · `toRefIn(m)` | [core/07](./core/07-ref.md) |
 | `q.Store(defaults)` | [core/04 — Store](./core/04-store.md) |
 | `store.key`(선언된 필드) | [core/04](./core/04-store.md) |
 | `store:Of<<U>>(name)` | [core/04](./core/04-store.md) |

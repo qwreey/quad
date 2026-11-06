@@ -24,7 +24,8 @@ local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 type RefCallback<T> = (value: T, ref: Ref<T>) -> ()
 
 type Ref<T> = {
-    read __quadRefAccepts: (T) -> (), -- 타입 전용 반공변 팬텀 필드(children 자리의 클래스 검사용)
+    read __quadRefIn: (T) -> (), -- 타입 전용 반공변 팬텀(children 자리의 클래스 검사, RefInMarker)
+    read __quadRefOut: () -> T, -- 타입 전용 공변 팬텀(RefOutMarker)
     read Value: T,
     read Revision: number,
     read Callbacks: { [RefCallback<T> | thread]: true },
@@ -34,7 +35,7 @@ type Ref<T> = {
     WeakCallback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
     Uncallback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
     Wait: <Self>(self: Self, thread: thread?) -> Self,
-    Unwrap: (self: Ref<T>) -> StripNil<T>,
+    Unwrap: (self: any) -> StripNil<T>,
 }
 
 type PreRef<T> = Ref<T> & { read __quadPreRef: true }
@@ -46,6 +47,80 @@ type PostRef<T> = Ref<T> & { read __quadPostRef: true }
 콜백의 두 번째 인자는 `Ref` 자신입니다(= 그 `Epoch`). 평범한 사용자 콜백은 그냥 무시하면 됩니다.
 
 변경 메소드는 전부 `self`를 돌려주므로 체이닝됩니다. 반환 타입이 `<Self>` 제네릭이라 `q.PreRef(x):Callback(fn)`도 여전히 `PreRef`입니다.
+
+## Ref를 받는 자리 — 마커와 뷰
+
+```luau
+type RefOutMarker<T> = { read __quadRefOut: () -> T } -- 읽기만 하는 자리: T에 공변
+type RefInMarker<T> = { read __quadRefIn: (T) -> () }  -- 넣어 주기만 하는 자리: T에 반공변
+type RefMarker<T> = RefOutMarker<T> & RefInMarker<T>  -- 읽고 쓰는 자리: T에 불변
+
+type RefOut<T> = { -- 읽기 뷰
+    read Value: T,
+    read Revision: number,
+    read Callback: (self: any, fn: (value: T, ref: any) -> ()) -> any,
+    read WeakCallback: (self: any, fn: (value: T, ref: any) -> ()) -> any,
+    read Uncallback: (self: any, fn: (value: T, ref: any) -> ()) -> any,
+    read Wait: (self: any, thread: thread?) -> any,
+    read Unwrap: (self: any) -> StripNil<T>,
+    -- (팬텀 __quadRefOut)
+}
+type RefIn<T> = { -- 쓰기 뷰
+    read Set: (self: any, value: T) -> any,
+    -- (팬텀 __quadRefIn)
+}
+```
+
+컴포넌트나 함수가 Ref를 **입력으로 받을 때**는 전체형 `Ref<T>` 대신 그 자리에서 하는 일에 맞는 마커를 씁니다. State props를 `StateMarker<T>`로 받는 것과 같은 규칙입니다([컴포넌트 작성 관례](../../how-to/01-component-conventions.md)). 마커는 팬텀 필드만 있어 props 타입이 가볍고, 변성이 자리의 쓰임과 맞습니다.
+
+- **`RefInMarker<T>`** — 받은 Ref를 자식 배열에 넘기기만 하는 자리(`q.Elem "Frame" { props.Ref }` — quad가 Frame을 넣어 줍니다). 넣어 주기만 하므로 더 넓은 상자도 맞습니다: `RefInMarker<Frame?>` 자리에 `Ref<GuiObject?>`가 들어가고, 형제 클래스(`Ref<TextLabel?>`)는 거부됩니다. 자식 배열 자리 자체가 이 규칙입니다.
+- **`RefOutMarker<T>`** — Ref를 읽기만 하는 자리(값을 보고 콜백을 거는 사용자 정의 처리). 더 좁은 상자가 맞습니다: `RefOutMarker<GuiObject?>` 자리에 `Ref<Frame?>`가 들어갑니다.
+- **`RefMarker<T>`** — 읽고 쓰는 자리(예: Context로 실어 나른 Ref를 받는 쪽이 `:Set`도 하는 경우). 같은 `T`의 Ref만 맞습니다.
+
+전체형 `Ref<T>`(그리고 `PreRef`·`PostRef`)는 세 마커를 모두 만족합니다. 옵셔널 자리(`Ref<Frame?>?`)에 전체형을 적으면 Luau가 타입 인자를 검사하지 않아 형제 클래스의 Ref도 조용히 통과하므로, 입력 자리에는 마커를 쓰세요.
+
+본문에서 메소드가 필요하면 `q.Marker`로 같은 값을 돌려받습니다. 전체 Ref를 쥐고 있다면 캐스트 없이 뷰 타입에 바로 대입해도 됩니다(`local o: q.RefOut<GuiObject?> = frameRef`).
+
+## `q.Marker.toRef(m)` · `q.Marker.toRefOut(m)` · `q.Marker.toRefIn(m)`
+
+```luau
+toRef: <T>(m: RefMarker<T>) -> Ref<T>,
+toRefOut: <T>(m: RefOutMarker<T>) -> RefOut<T>,
+toRefIn: <T>(m: RefInMarker<T>) -> RefIn<T>,
+```
+
+[`q.Marker`의 계약](./03-state.md#qmarkertostatem)을 따릅니다 — 같은 값을 돌려주고(새 Ref를 만들지 않음), Ref가 아니면 던지며, 평범한 값은 감싸지 않습니다. 뷰도 같은 상자라 `RefIn` 뷰로 `:Set`하면 `RefOut` 뷰의 콜백과 `.Value`에 보입니다.
+
+| 파라미터 | 타입 | 설명 |
+|---|---|---|
+| `m` | `RefMarker<T>` / `RefOutMarker<T>` / `RefInMarker<T>` | `q.Ref`·`q.PreRef`·`q.PostRef`로 만든 값 |
+
+- **반환**: `m` 자신 — 전체형 `Ref<T>`, 읽기 뷰 `RefOut<T>`, 쓰기 뷰 `RefIn<T>`.
+- **에러**: `m`이 Ref가 아니면 [`Quad0292`](../errors/01-core-reactive.md#quad0292).
+- **뷰의 메소드 반환은 `any`입니다** — 뷰가 자기 타입을 다시 적으면 변성이 깨져서입니다. 체이닝한 결과에 타입이 필요하면 다시 적으세요.
+
+**예제**
+
+```luau
+-- QuadTypes = quad_types 패키지
+type CardProps = {
+    read Ref: QuadTypes.RefInMarker<Frame?>?, -- 바깥이 Frame을 받아 갈 Ref
+    read Watch: QuadTypes.RefOutMarker<GuiObject?>?, -- 바깥이 이미 쥔 Ref를 읽기만
+}
+
+local function Card(props: CardProps)
+    if props.Watch then
+        q.Marker.toRefOut(props.Watch):Callback(function(inst)
+            -- inst: GuiObject?
+        end)
+    end
+    return q.Elem "Frame" {
+        if props.Ref then props.Ref else nil, -- 넣어 주기만 하므로 변환 없이 넘깁니다
+    }
+end
+```
+
+**관련** — [`q.Marker.toState(m)`](./03-state.md#qmarkertostatem) · [`q.isRef(x)`](./11-predicates.md#술어-표)
 
 ## 숫자 키 자리에만 놓는다
 
@@ -361,7 +436,7 @@ ref:Set("hello")
 **시그니처**
 
 ```luau
-Unwrap: (self: Ref<T>) -> StripNil<T> -- StripNil은 T에서 nil 성분만 벗기는 타입 함수
+Unwrap: (self: any) -> StripNil<T> -- StripNil은 T에서 nil 성분만 벗기는 타입 함수
 ```
 
 **반환** — 담긴 값. 타입에서는 `nil`만 제거됩니다(`Frame?` → `Frame`).

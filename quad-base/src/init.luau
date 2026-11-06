@@ -84,6 +84,28 @@ local function markerToSource(m: any): any
 	return m
 end
 
+-- Ref markers (`RefMarker` / `RefOutMarker` / `RefInMarker` props, 2026-11-06): a full Ref satisfies all three, so
+-- these take a Ref or a marker and give back the same box under the full type or a one-way view. One mistake (the
+-- value is not a Ref), one check, one id shared by the three.
+local function markerToRef(m: any): any
+	if not Brand.isRef(m) then
+		Err.errorBeforeNearest(`Quad0292 Marker.toRef: expected a Ref (got {typeof(m)}) - pass a q.Ref, q.PreRef or q.PostRef`, QuadTypes.ERROR_LEVEL_SURFACE) -- error-code: shared
+	end
+	return m
+end
+local function markerToRefOut(m: any): any
+	if not Brand.isRef(m) then
+		Err.errorBeforeNearest(`Quad0292 Marker.toRefOut: expected a Ref (got {typeof(m)}) - pass a q.Ref, q.PreRef or q.PostRef`, QuadTypes.ERROR_LEVEL_SURFACE) -- error-code: shared
+	end
+	return m
+end
+local function markerToRefIn(m: any): any
+	if not Brand.isRef(m) then
+		Err.errorBeforeNearest(`Quad0292 Marker.toRefIn: expected a Ref (got {typeof(m)}) - pass a q.Ref, q.PreRef or q.PostRef`, QuadTypes.ERROR_LEVEL_SURFACE) -- error-code: shared
+	end
+	return m
+end
+
 local function New(): Quad
 	-- [2026-10-01 user decision] base brand predicates take the provider path: every `is*` field below is
 	-- registered in this instance's `BrandPredicates` right where it is set — a public `is*` predicate IS a
@@ -123,7 +145,13 @@ local function New(): Quad
 		Protocols = { DispatchHint = Brand.DispatchHintBrand },
 		-- Marker namespace (contract in quad-types `Quad.Marker`): a fresh table per instance, so an entry a
 		-- provider or plugin adds (`q.Marker.toTween`) stays on the module it was installed on.
-		Marker = { toState = markerToState, toSource = markerToSource },
+		Marker = {
+			toState = markerToState,
+			toSource = markerToSource,
+			toRef = markerToRef,
+			toRefOut = markerToRefOut,
+			toRefIn = markerToRefIn,
+		},
 
 		-- M2 공통 기반 — 의존 없는 잎 모듈 재export(`ROADMAP.md` M2 `H-80`)
 		Relate = Relate,
@@ -377,7 +405,14 @@ local function New(): Quad
 
 	-- `H-231`: 모듈 표면도 태그 레이어에 — 인스턴스별 클로저라 여기서
 	Err.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, module.RunInit, module.AddPlugin, module.UseProvider, module.GetOrCreate, module.AssertProvider)
-	Err.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, module.Marker.toState, module.Marker.toSource)
+	Err.setFuncLevel(
+		QuadTypes.ERROR_LEVEL_SURFACE,
+		module.Marker.toState,
+		module.Marker.toSource,
+		module.Marker.toRef,
+		module.Marker.toRefOut,
+		module.Marker.toRefIn
+	)
 
 	return module
 end

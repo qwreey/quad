@@ -281,8 +281,8 @@ export type function Build(mode: type, cls: type, policy: type)
 		local child = sub(policy, "Child") or types.unknown
 		local ev = rotbl({ __quadEvent = singletonUnion(events) })
 		local ch = rotbl({ __quadChange = singletonUnion(readable) })
-		-- [Lib4] the generated `<Class>RefMarker` (contravariant phantom: Ref<C?> and ancestor boxes pass, siblings fail)
-		local ref = rotbl({ __quadRefAccepts = types.newfunction({ head = { c } }, { head = {} }) })
+		-- [Lib4] the generated per-class `RefInMarker<C>` (contravariant phantom: Ref<C?> and ancestor boxes pass, siblings fail)
+		local ref = rotbl({ __quadRefIn = types.newfunction({ head = { c } }, { head = {} }) })
 		return types.unionof(
 			child,
 			rotbl({ __quadModifier = tags }),
@@ -579,7 +579,7 @@ export type Surface<CM, MM, P, MP> = {
 	OnEvent: <C0>(class: C0 & keyof<MM>) -> <K>(name: K & keyof<Build<"events", index<MM, C0>, P>>)
 		-> (fn: index<Build<"events", index<MM, C0>, P>, K>) -> OnEventDescriptor<K>,
 	Out: <C0>(class: C0 & keyof<MM>) -> <K>(name: K & keyof<Build<"readmap", index<MM, C0>, P>>)
-		-> (src: QuadTypes.Source<index<Build<"readmap", index<MM, C0>, P>, K>>) -> OnChangeDescriptor<K>, -- type-surface: allow — writable input, marker+Set fails under the new solver (8.25)
+		-> (src: QuadTypes.SourceMarker<index<Build<"readmap", index<MM, C0>, P>, K>>) -> OnChangeDescriptor<K>, -- writable input: the invariant SourceMarker (2026-11-06; 8.25's blocker was the marker + Set shape)
 }
 export type BuiltinSurface = Surface<Data.CreatableMap, Data.ModClassMap, Policy, MapperPolicy>
 export type ForClasses = <M>() -> Surface<M, M, PolicyFor<M>, MapperPolicyFor<M>>
@@ -591,8 +591,10 @@ export type SurfaceBrief<C> = Build<"brief", C, Policy>
 -- under the decided names — declaration-naming-table 5절): literal | Tween | State marker | None | transform (old =
 -- the stored value as-is). Not type functions — a kit writes them in its own Modifier type.
 export type ModifierFieldOut<T> = Types.ModifierFieldOut<T>
+-- [2026-11-06] the Tween arm is the read view `TweenView<T>` (as in the generated surface), not the full `Tween<T>`:
+-- an input slot takes the light shape, and a wrong-T diagnostic halves.
 export type ModifierField<T> =
-	(T | Types.Tween<T> | QuadTypes.StateMarker<T | Types.Tween<T>> | QuadTypes.None)?
-	| ((old: ModifierFieldOut<T>?) -> (T | Types.Tween<T> | QuadTypes.StateMarker<T | Types.Tween<T>> | QuadTypes.None)?)
+	(T | Types.TweenView<T> | QuadTypes.StateMarker<T | Types.TweenView<T>> | QuadTypes.None)?
+	| ((old: ModifierFieldOut<T>?) -> (T | Types.TweenView<T> | QuadTypes.StateMarker<T | Types.TweenView<T>> | QuadTypes.None)?)
 
 return {}

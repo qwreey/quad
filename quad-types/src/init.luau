@@ -50,7 +50,7 @@ local QuadError = require("./luau_packages/quad_error")
 -- 부분에 있어서 들어갈 뿐"*. 메소드가 필요한 자리(출력·`self`·`Peek` 반환·변환 함수의 `old`)는
 -- 전체형 그대로. 런타임: `__quadState`는 `Impl.__quadState = true`(H-300 "타입이 약속하면
 -- 값에도"), `__quadStateValue`는 **순수 팬텀**(런타임엔 없다 — T 값을 들고 있을 수 없어서;
--- `__quadRefAccepts`의 `Void`와 같은 층의 조언 필드, 읽는 코드가 없어야 한다). 사용자 확정(2026-09-07):
+-- `__quadRefIn`(옛 `__quadRefAccepts`)의 `Void`와 같은 층의 조언 필드, 읽는 코드가 없어야 한다). 사용자 확정(2026-09-07):
 -- 순수 팬텀 허용, 값을 둘 수 있고 싸면 두는 것도 좋다.
 export type StateMarker<T> = { read __quadState: true, read __quadStateValue: T }
 
@@ -153,17 +153,21 @@ end
 -- 두 번째 인자가 Ref 자신(= `Epoch`). `:Wait`는 M8. **단일 타입 파라미터
 -- `Ref<T>(T)`** — nil이 들어올 수 있는 자리는 호출자가 `Ref<<T?>>(nil)`로 넓힌다
 -- (`ref-plan.md` "제네릭 시그니처").
-export type RefCallback<T> = (value: T, ref: Ref<T>) -> ()
+export type RefCallback<T> = (value: T, ref: Ref<T>) -> () -- type-surface: allow — a callback's parameters are what quad hands the user
 export type Ref<T> = {
-	-- 반공변 팬텀 필드(M8 단위 ③, round18 `H-321` — 사용자 확정): children 자리의
-	-- 클래스 검사용. 생성 `<Class>Elem`이 `{ read __quadRefAccepts: (<Class>) -> () }`
+	-- 반공변 팬텀 필드(M8 단위 ③, round18 `H-321` — 사용자 확정; [2026-11-06] 옛 이름 `__quadRefAccepts`): children 자리의
+	-- 클래스 검사용. 생성 `<Class>Elem`이 `{ read __quadRefIn: (<Class>) -> () }`
 	-- 만 담으면 `Ref<Frame?>`·상위 박스 `Ref<GuiObject?>`는 들어가고 형제
 	-- `Ref<TextLabel?>`·무타입 `Ref<nil>`은 거부된다. `Set`의 파라미터가 같은 정보를
 	-- 갖지만 새 솔버가 제네릭 메소드의 반공변을 안 보고(8.9절) 유니언 멤버
 	-- `State.Set`과 이름이 충돌해 `Set`으론 검사가 안 선다 — 그래서 유니언 어디와도
 	-- 안 겹치는 비제네릭 이름에 T를 굽는다. 런타임 값은 `Void`(호출되지 않음, H-300
 	-- "타입이 약속하면 값에도"). 사용자 표현: "non-lazy type으로 T 비교자를 넣어 굽는다"
-	read __quadRefAccepts: (T) -> (),
+	read __quadRefIn: (T) -> (),
+	-- Covariant phantom (2026-11-06, user decision): the read side of the box for `RefOutMarker<T>`. A function type, not
+	-- a plain `T`: a read-only field of type `T?` is satisfied by a table that lacks it (missing reads as nil), so a bare
+	-- `T` phantom would let any table through an optional-T marker slot. Runtime value is `Void`, like `__quadRefIn`.
+	read __quadRefOut: () -> T,
 	read Value: T,
 	read Revision: number,
 	read Callbacks: { [RefCallback<T> | thread]: true }, -- 강한 해시맵 셋(+ M8 `:Wait` 대기자)
@@ -181,7 +185,9 @@ export type Ref<T> = {
 	Wait: <Self>(self: Self, thread: thread?) -> Self,
 	-- 2026-09-08 (`ref-plan.md` "`:Unwrap()`" 절): 비어 있으면 호출 줄에서 에러, 아니면 값 — 타입은 nil을 벗긴다
 	-- (`PreRef<Frame?>`를 이벤트 콜백 안에서 `ref:Unwrap():CaptureFocus()`처럼; 런타임 보장이 있는 자리 전용).
-	Unwrap: (self: Ref<T>) -> StripNil<T>,
+	-- `self: any`, not `Ref<T>` (2026-11-06): the only non-generic self-referencing method; with it, a Ref built inline in
+	-- an optional parameter typed `RefOut<T>?` was rejected even for the same T (solver quirk, typing-limits 8.42).
+	Unwrap: (self: any) -> StripNil<T>,
 }
 -- M8 단위 ①: `PreRef`/`PostRef` — 런타임은 `Ref` 그대로, 마커 필드로 nominal
 -- (H-300 관례 — 런타임 값에도 실제 필드). fire 시점만 다르다(`ref-plan.md`
@@ -189,6 +195,33 @@ export type Ref<T> = {
 -- children 배열 리터럴 전용 — Modifier 필드·Source·Store 값으로는 타입 차단.
 export type PreRef<T> = Ref<T> & { read __quadPreRef: true }
 export type PostRef<T> = Ref<T> & { read __quadPostRef: true }
+
+-- Ref input markers and views (2026-11-06, user decision; typing-limits 8.42). A Ref is a read-write box, so `Ref<T>`
+-- is invariant. A slot that only READS the box takes `RefOutMarker<T>` (covariant: a `Ref<Frame?>` fits a
+-- `RefOutMarker<GuiObject?>` slot); a slot that only WRITES into it - what quad does with a Ref in a children array -
+-- takes `RefInMarker<T>` (contravariant: a `Ref<GuiObject?>` fits a `RefInMarker<Frame?>` slot); a slot that does both
+-- takes `RefMarker<T>`, which is both. Markers carry phantoms only, no members. A full `Ref<T>` satisfies all three,
+-- so `q.Marker.toRefOut(ref)` works on a Ref as well as on a marker.
+export type RefOutMarker<T> = { read __quadRefOut: () -> T }
+export type RefInMarker<T> = { read __quadRefIn: (T) -> () }
+export type RefMarker<T> = RefOutMarker<T> & RefInMarker<T>
+-- Views (what `q.Marker.toRefOut` / `toRefIn` give back). Methods are non-generic, `read`, and never name the view
+-- itself (return and the callback's `ref` are `any`): a `<Self>` generic method or a self-reference makes the view
+-- invariant again, and a read-write method field is compared invariantly (measured, typing-limits 8.42).
+export type RefOut<T> = {
+	read __quadRefOut: () -> T,
+	read Value: T,
+	read Revision: number,
+	read Callback: (self: any, fn: (value: T, ref: any) -> ()) -> any,
+	read WeakCallback: (self: any, fn: (value: T, ref: any) -> ()) -> any,
+	read Uncallback: (self: any, fn: (value: T, ref: any) -> ()) -> any,
+	read Wait: (self: any, thread: thread?) -> any,
+	read Unwrap: (self: any) -> StripNil<T>,
+}
+export type RefIn<T> = {
+	read __quadRefIn: (T) -> (),
+	read Set: (self: any, value: T) -> any,
+}
 
 -- ── 반응형 코어(M2 단위 2) ────────────────────────────────────────────
 export type StateData<T> = { read __quadState: true, read __quadStateValue: T, Get: (self: StateData<T>) -> T }
@@ -255,7 +288,7 @@ export type Observer = {
 	Unsubscribe: (self: Observer) -> Observer,
 	WeakUnsubscribe: (self: Observer) -> Observer,
 }
-export type ObserverFn<T> = (targetState: StateData<T>, self: Observer, emitFrom: (Epoch | EpochSet)?) -> ()
+export type ObserverFn<T> = (targetState: StateData<T>, self: Observer, emitFrom: (Epoch | EpochSet)?) -> () -- type-surface: allow — a callback's parameters are what quad hands the user
 
 -- `Effect` — `Effect(fn, ...deps)`의 핸들(`effect-plan.md`). `fn(self) -> ...cleanup`.
 -- 네 진입점은 Observer와 같은 이름·같은 게이트이되 **본문은 자기 것**(`H-144`).
@@ -309,13 +342,13 @@ export type DebounceOptions = {
 	read Leading: boolean?, -- 기본 false
 	read Trailing: boolean?, -- 기본 true
 	read MaxTime: (number | StateMarker<number>)?, -- 신호가 안 끊겨도 최대 이 간격마다 통과(Debounce 전용)
-	read Handle: Ref<GateHandle?>?,
+	read Handle: RefInMarker<GateHandle?>?, -- quad only writes the handle into it
 }
 export type ThrottleOptions = {
 	read Time: number | StateMarker<number>, -- 창 길이(초) — 신호가 리셋하지 못함
 	read Leading: boolean?, -- 기본 true
 	read Trailing: boolean?, -- 기본 true
-	read Handle: Ref<GateHandle?>?,
+	read Handle: RefInMarker<GateHandle?>?, -- quad only writes the handle into it
 }
 -- `Debounce{...}`/`Throttle{...}`가 돌려주는 애플리커티브 팩토리(`__apply` 메소드형, `H-158`) — 자기가 만든
 -- 게이트 전부에 `:Flush()`/`:Cancel()` 브로드캐스트(weak 레지스트리, 5-4절). 결과 State는 호출부가 명시
@@ -329,7 +362,7 @@ export type TimedGate = {
 -- ── Context / Provider (2026-09-08, `base/context-plan.md`) ─────────────────────
 -- 명시적 값 컨테이너 — 트리 탐색이 아니라 props로 건네는 타입드 다중 Store 가방(암묵 Context는 `archive/context-rejected.md`).
 -- `Provider<T>`는 테이블 신원 키; `T`는 팬텀(`__quadProviderValue`)이라 `ctx:Get(p)`가 `T`로 추론된다.
--- [2026-09-15 사용자 결정 (25)] `__quadProviderAccepts` — 반공변 팬텀(런타임 값 `Void`, `Ref.__quadRefAccepts`와 같은 층)을 더해
+-- [2026-09-15 사용자 결정 (25)] `__quadProviderAccepts` — 반공변 팬텀(런타임 값 `Void`, `Ref.__quadRefIn`과 같은 층)을 더해
 -- `T`를 불변으로: 공변 팬텀 하나뿐이면 `ctx:Set(p, 다른 타입)`이 `T`를 넓혀 통과했다. 읽고 쓰는 필드라 불변이 정상
 -- (사용자: TypeScript React `RefObject`도 불변) — `Provider<Frame>`은 `Provider<Instance>` 자리에 안 들어간다.
 export type Provider<T> = {
@@ -348,7 +381,7 @@ export type ContextConstructor = setmetatable<{ Provider: <T>(name: string?) -> 
 
 -- ── Operator (2026-09-08, `base/operator-plan.md` — 범위는 사용자 확정) ────────
 -- 전부 `factory(self) -> State<U>` 모양, `state:Apply`로 붙인다. 숫자 인자는 plain이거나 State<number>.
-export type NumArg = number | StateData<number>
+export type NumArg = number | StateMarker<number> -- input slot, so a marker
 export type NumOp = (self: StateData<number>) -> State<number>
 export type Operator = {
 	Not: (self: any) -> State<boolean>, -- 비제네릭·`self: any`: 제네릭 함수 값도 `StateData<any>`도 `Apply`의 함수 오버로드 자리에 안 들어간다(실측)
@@ -363,7 +396,7 @@ export type Operator = {
 	Shl: (n: NumArg) -> NumOp,
 	Shr: (n: NumArg) -> NumOp,
 	Clamp: (lo: NumArg, hi: NumArg) -> NumOp,
-	Alternative: <T>(default: T | StateData<T>) -> (self: StateData<T?>) -> State<T>,
+	Alternative: <T>(default: T | StateData<T>) -> (self: StateData<T?>) -> State<T>, -- type-surface: allow — with `T | StateMarker<T>` the solver binds T to the Source itself and a normal call fails (2026-11-06)
 	-- 결과 타입을 호출자가 직접 준다: `theme:Apply(Operator.Indexed<<string>>("Primary"))`(사용자 결정 2026-09-08 —
 	-- 키에서 추론하는 타입드 형태는 지금 솔버로 불가, `typing-limits.md` 8.15; 무주석 추론이 되면 그때 옮긴다)
 	Indexed: <V>(key: any) -> (self: any) -> State<V>,
@@ -398,8 +431,8 @@ export type Attr = {
 	NameMap: (self: Attr) -> { [string]: any },
 }
 export type AttrConstructor = setmetatable<{
-	Merged: (...Attr) -> Attr,
-	Overridden: (...Attr) -> Attr,
+	Merged: (...AttrMarker) -> Attr,
+	Overridden: (...AttrMarker) -> Attr,
 }, { __call: (self: any, ...any) -> Attr }>
 
 export type AttrKeyObject = { read Name: string }
@@ -808,6 +841,9 @@ export type Quad = {
 	Marker: {
 		toState: <T>(m: StateMarker<T>) -> State<T>,
 		toSource: <T>(m: SourceMarker<T>) -> Source<T>,
+		toRef: <T>(m: RefMarker<T>) -> Ref<T>,
+		toRefOut: <T>(m: RefOutMarker<T>) -> RefOut<T>,
+		toRefIn: <T>(m: RefInMarker<T>) -> RefIn<T>,
 	},
 	isStore: (x: any) -> boolean,
 	isObserver: (x: any) -> boolean,

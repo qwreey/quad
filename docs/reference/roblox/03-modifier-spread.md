@@ -102,8 +102,8 @@ Size: (self: Modifier<Frame>, value: ModifierField<UDim2>) -> Modifier<Frame>
 
 -- 값의 대수(quad-roblox 루트가 내보내는 이름)
 export type ModifierField<T> =
-	(T | Tween<T> | StateMarker<T | Tween<T>> | None)?                    -- nil = 필드 부재
-	| ((old: ModifierFieldOut<T>?) -> (T | Tween<T> | StateMarker<T | Tween<T>> | None)?)
+	(T | TweenView<T> | StateMarker<T | TweenView<T>> | None)?            -- nil = 필드 부재
+	| ((old: ModifierFieldOut<T>?) -> (T | TweenView<T> | StateMarker<T | TweenView<T>> | None)?)
 export type ModifierFieldOut<T> = T | TweenView<T> | StateView<T | TweenView<T>> | None  -- "저장된 그대로"
 ```
 

@@ -30,7 +30,7 @@
 	Later milestones WIDEN this union as their handlers land (M10 did on
 	2026-09-03 — Tag/Attr, see the declaration comment; M6 Slot). M8
 	Ref/PreRef/PostRef landed on 2026-09-04 NOT here but on the per-class
-	alias — `<Class>RefMarker = { read __quadRefAccepts: (<Class>) -> () }`
+	alias — `<Class>RefMarker = { read __quadRefIn: (<Class>) -> () }` (2026-11-06: = `RefInMarker<Class>`, field renamed)
 	(+ `State<…>`) joins `<Class>Elem`, so a Frame slot admits `Ref<Frame?>`
 	and ancestor boxes but rejects a sibling's Ref (`base/ref-plan.md`
 	"children 자리의 타입" 절, round18 `H-321`; the round14 `H-298` (a) "Ref류"

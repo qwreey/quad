@@ -72,7 +72,7 @@ q.Elem "Frame" {
 `Ref`는 `q.Ref<<TextButton?>>(nil)`처럼 담길 타입을 적어 만들어 숫자 키 자리에 놓아 두면 **quad가 만들어진 인스턴스를 채워 주는 빈 상자**입니다 — 나중에 `ref.Value`로 꺼내 씁니다(타입 인자를 빼면 `Ref<nil>`이 되어 그 자리에서 막힙니다 — [시작하기 07](/getting-started/07-ref/)).
 
 ```luau
-local function MaterialButton(props: { read Text: string?, read Modifier: RobloxModule.ModifierInto<TextButton>?, read Ref: q.Ref<TextButton?>? }): TextButton
+local function MaterialButton(props: { read Text: string?, read Modifier: RobloxModule.ModifierInto<TextButton>?, read Ref: QuadTypes.RefInMarker<TextButton?>? }): TextButton
     return q.Elem "TextButton" {
         props.Modifier or None, -- ⭐ 숫자 키 자리에서만 의미가 있는 관용구
         props.Ref or None,
@@ -128,7 +128,7 @@ type ButtonProps = {
     read Text: string | QuadTypes.StateMarker<string>,
     read OnClick: () -> (),
     read Modifier: RobloxModule.ModifierInto<TextButton>?, -- 입력 자리 마커: TextButton과 그 조상 클래스의 Modifier
-    read Ref: q.Ref<TextButton?>?,
+    read Ref: QuadTypes.RefInMarker<TextButton?>?, -- 입력 자리 마커: 넣어 주기만 하므로 TextButton이나 그 조상 클래스의 Ref
 }
 
 local function CustomButton(props: ButtonProps): TextButton

@@ -118,7 +118,7 @@ Quad0135 Ref:Unwrap: the Ref is empty (Value is nil) - not filled yet, or never 
 
 ```luau
 -- ✅ 숫자 키 자리에 그대로
-local function CustomInput(props: { InputRef: q.Ref<TextBox?>? })
+local function CustomInput(props: { InputRef: QuadTypes.RefInMarker<TextBox?>? }) -- QuadTypes = quad_types 패키지
     return q.Elem "TextBox" {
         props.InputRef or q.None,
         PlaceholderText = "...",

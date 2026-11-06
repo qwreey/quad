@@ -16,6 +16,17 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 - `SourceMarker<T>` 타입과 `q.Marker.toSource(m)` — 컴포넌트가 쓰는(`:Set`) 입력 자리를 메소드 없는 마커로 받습니다. `Source<T>`에 브랜드 필드 `__quadSource`가 생겨 파생 State는 이 자리에서 타입 에러입니다. 쓰는 자리라 `T`에 불변입니다 — 더 좁은 Source(`SourceMarker<EnumItem>`에 `Source<Enum.EasingStyle>`)와 `Source<any>`는 거부되니, 넓은 경계는 `q.Source<<EnumItem>>(...)`로 적으세요.
 - `q.Marker.toState(m)` — props가 `StateMarker<T>`로 받은 값을 메소드가 있는 `State<T>`로 돌려줍니다(같은 값). `(v :: any) :: q.State<T>` 캐스트와 달리 `T`를 그대로 검사하고, State가 아닌 값이면 `Quad0290`을 던집니다.
 - 새 패키지 `qwreey/quad_roblox_types` — `quad_roblox`의 공개 타입만 담은 패키지입니다. `quad_roblox`가 같은 이름으로 다시 내보내므로 게임 쪽 코드는 그대로이고, 직접 적을 필요도 없습니다. quad 위에 라이브러리를 만들 때는 이 패키지와 `quad_types`만 의존하면 런타임이 따라오지 않습니다.
+- Ref 입력 마커 `RefMarker<T>`(읽고 쓰는 자리, 불변)·`RefOutMarker<T>`(읽기만, 공변)·`RefInMarker<T>`(넣어 주기만, 반공변)와 뷰 `RefOut<T>`·`RefIn<T>`, 그리고 `q.Marker.toRef`·`toRefOut`·`toRefIn`(같은 Ref를 돌려줌, Ref가 아니면 `Quad0292`). 전체 `Ref<T>`는 세 마커를 모두 만족하고 뷰 타입에 캐스트 없이 대입됩니다. 컴포넌트가 Ref를 받는 자리는 전체형 `Ref<T>?` 대신 이 마커를 쓰세요 — 옵셔널 전체형 자리는 다른 클래스의 Ref를 검사하지 못했습니다.
+
+### Changed
+
+- `Ref<T>`의 타입 전용 팬텀 필드 `__quadRefAccepts`가 `__quadRefIn`으로 이름이 바뀌고 공변 팬텀 `__quadRefOut`이 더해졌습니다. 이 이름을 직접 적은 타입이 있으면 바꾸세요(`{ read __quadRefAccepts: (T) -> () }` → `RefInMarker<T>`).
+- `Ref:Unwrap`의 수신자 타입이 `self: any`가 됐습니다 — 옵셔널 매개변수에 그 자리에서 만든 Ref를 넘기면 같은 `T`인데도 거부되던 경우가 풀립니다.
+- 입력 자리를 마커로: `q.Out`의 `src`는 `SourceMarker<값>`(판정은 같고 틀린 값의 진단이 짧아짐), Operator 숫자 인자 `NumArg`는 `number | StateMarker<number>`, `Attr.Merged`·`Overridden`은 `...AttrMarker`, 커스텀 Modifier의 `ModifierField<T>`의 Tween 팔은 읽기 뷰 `TweenView<T>`.
+
+### Fixed
+
+- `Debounce`/`Throttle`의 `Handle`이 `RefInMarker<GateHandle?>?`가 되어, 다른 클래스의 Ref(`q.Ref<<Frame?>>(nil)`)가 타입 검사를 통과하고 런타임에서야 실패하던 것이 타입에서 막힙니다.
 
 ---
 

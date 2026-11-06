@@ -47,12 +47,13 @@ local WEAK_KEY_MT = { __mode = "k" }
 
 local RefImpl = {}
 RefImpl.__index = RefImpl
--- phantom type field (`H-321`): never called — the TYPE carries T in a
--- contravariant slot so class-checked children admit ancestor boxes. Lives on
--- the metatable (one slot, `__index`-resolved) rather than per instance: the
--- value is identical for every Ref and H-300 only asks that `ref.__quadRefAccepts`
--- reads as the type promises (review, M8 ③).
-RefImpl.__quadRefAccepts = Void
+-- phantom type fields (`H-321`; renamed and paired 2026-11-06): never called — the TYPE carries T in a
+-- contravariant slot (`__quadRefIn`, so class-checked children admit ancestor boxes) and in a covariant one
+-- (`__quadRefOut`, for `RefOutMarker`). They live on the metatable (one slot each, `__index`-resolved) rather
+-- than per instance: the value is identical for every Ref and H-300 only asks that the fields read as the type
+-- promises (review, M8 ③).
+RefImpl.__quadRefIn = Void
+RefImpl.__quadRefOut = Void
 -- `__tostring` (2026-09-08, advisory 권고 1): the nominal kind (PreRef/PostRef carry their H-300
 -- marker on the instance) + the current value
 function RefImpl.__tostring(self: any): string

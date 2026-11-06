@@ -143,7 +143,7 @@ local function install(quad: any): any
 	local TweenImpl = {}
 	TweenImpl.__index = TweenImpl
 	-- `H-300`: the type promises the marker, so the value carries it — read
-	-- through `__index` (zero per-instance slots, like `RefImpl.__quadRefAccepts`)
+	-- through `__index` (zero per-instance slots, like `RefImpl.__quadRefIn`)
 	TweenImpl.__quadTween = true
 	-- `__tostring` (2026-09-08, advisory 권고 1): target value + Time when given as the convenience field.
 	-- [2026-10-06 user decision, round14 Q179] `Info` first: with an `Info` the second part is `Info` (it wins

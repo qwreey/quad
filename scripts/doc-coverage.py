@@ -39,6 +39,8 @@ MEMBER_TYPES = ['State', 'Source', 'Store', 'Slot', 'Ref', 'Observer', 'Effect',
 # 메소드가 있지만 멤버 검사를 하지 않는 타입(이유를 옆에) — 새 타입은 여기나 위 목록 중 한 곳에.
 MEMBER_SKIP = {
     'Quad',       # 모듈 자체 — 키는 위 module_keys 경로가 검사한다
+    'RefOut',     # 2026-11-06 one-way views of `Ref` — their members are Ref's, documented under `Ref` (core/07)
+    'RefIn',
     'StateData',  # `State`의 데이터 부분(Apply/Compute/Depend/Gate/Observer) — `State` 행이 같은 멤버를 검사한다
 }
 

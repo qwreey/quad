@@ -174,8 +174,8 @@ Frame {
 **시그니처**
 
 ```luau
-Out: <C>(class: C & keyof<ModClassMap>) -> <K>(name: K & keyof<읽기 표면>) -> (src: Source<값>) -> OnChangeDescriptor<K>
--- src는 쓸 수 있는 값(Source)만 — :Compute 결과는 여기서 거부된다
+Out: <C>(class: C & keyof<ModClassMap>) -> <K>(name: K & keyof<읽기 표면>) -> (src: SourceMarker<값>) -> OnChangeDescriptor<K>
+-- src는 쓸 수 있는 값(Source)만 — :Compute 결과는 여기서 거부된다(입력 자리라 마커, T에 불변)
 ```
 
 엔진이 바꾼 프로퍼티 값을 **`Source`에 되쓰는** 슈거입니다. `OnChange` 위에 얹힌 팩토리라 돌려주는 값도 같은
@@ -196,7 +196,7 @@ local box = q.Elem "TextBox" {
 | 단계 | 받는 것 | 설명 |
 |---|---|---|
 | 클래스·이름 | | `OnChange`와 같은 읽기 표면 |
-| `src` | `Source` | 되쓸 곳. 값 타입은 그 프로퍼티의 읽기 타입이고, 값이 Instance인 프로퍼티는 `Source<T?>`도 받습니다(`Adornee` 등). **`:Compute` 결과 같은 파생 `State`는 안 됩니다** — `Set`이 없어 주석 달린 변수(`local s: q.State<UDim2>`)면 타입 검사에서 걸리고(무주석 인라인 `:Compute` 결과는 타입이 비어 검사를 지나칩니다), 런타임이 거부합니다 |
+| `src` | `Source` | 되쓸 곳. 값 타입은 그 프로퍼티의 읽기 타입이고, 값이 Instance인 프로퍼티는 `Source<T?>`도 받습니다(`Adornee` 등). **`:Compute` 결과 같은 파생 `State`는 안 됩니다** — Source 브랜드가 없어 주석 달린 변수(`local s: q.State<UDim2>`)면 타입 검사에서 걸리고(무주석 인라인 `:Compute` 결과는 타입이 비어 검사를 지나칩니다), 런타임이 거부합니다 |
 
 **동작**
 

@@ -42,10 +42,10 @@ local b: State<number> = otherPrice:Apply(addTaxAndShipping) -- 105
 tax:Set(5) -- 재사용한 쪽까지 같이 갱신된다: 18 / 108
 ```
 
-**숫자 인자는 plain 숫자든 `State<number>`든 됩니다.** plain 값은 상수로 캡처되고, State는 의존성으로 등록돼 바뀌면 결과가 갱신됩니다. 보조 타입 별칭 둘이 그 계약입니다.
+**숫자 인자는 plain 숫자든 `State<number>`든 됩니다.** plain 값은 상수로 캡처되고, State는 의존성으로 등록돼 바뀌면 결과가 갱신됩니다. 보조 타입 별칭 둘이 그 계약입니다(입력 자리라 State 쪽은 마커입니다).
 
 ```luau
-export type NumArg = number | StateData<number>
+export type NumArg = number | StateMarker<number>
 export type NumOp = (self: StateData<number>) -> State<number>
 ```
 

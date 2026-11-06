@@ -1,5 +1,7 @@
 # Ref / PreRef / PostRef — 지연 없는 확정 값 박스
 
+> **[2026-11-06 — 입력 마커·뷰]** 반공변 팬텀 `__quadRefAccepts`는 `__quadRefIn`으로 이름이 바뀌고 공변 팬텀 `__quadRefOut: () -> T`가 더해졌다. 입력 자리는 `RefMarker`/`RefOutMarker`/`RefInMarker`, 본문은 `q.Marker.toRef`/`toRefOut`/`toRefIn`(뷰 `RefOut`/`RefIn`), `Unwrap`의 수신자는 `self: any` — 근거와 실측은 `typing-limits.md` 8.42. 아래 본문의 `__quadRefAccepts`는 옛 이름이다.
+
 > **[2026-10-20 — 3.4.0 표면]** "children 자리의 타입" 절의 클래스별 `<Class>Elem`·`FrameRefMarker`·`DeclarationModule` 표기는 3.3 생성 D의 것이다. 같은 규칙(Frame 자리는 `Ref<Frame?>`·조상 상자를 받고 형제 Ref는 거부)은 지금 `PropsArrayItem<C>`(`quad-roblox-types/src/Surface/init.luau`)가 진다.
 
 > **[2026-08-14 아홉 번째 세션] `PostRef` 확정·이 문서에 편입.**

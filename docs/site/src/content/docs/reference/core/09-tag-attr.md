@@ -224,8 +224,8 @@ type Attr = {
 }
 
 type AttrConstructor = setmetatable<{
-    Merged: (...Attr) -> Attr,
-    Overridden: (...Attr) -> Attr,
+    Merged: (...AttrMarker) -> Attr,
+    Overridden: (...AttrMarker) -> Attr,
 }, { __call: (self: any, ...any) -> Attr }>
 ```
 
@@ -315,7 +315,7 @@ print(map.C == q.None) -- true (:Get()을 부르지 않는다)
 **시그니처**
 
 ```luau
-Merged: (...Attr) -> Attr
+Merged: (...AttrMarker) -> Attr
 ```
 
 **반환** — 합쳐진 새 `Attr`.
@@ -330,7 +330,7 @@ Merged: (...Attr) -> Attr
 **시그니처**
 
 ```luau
-Overridden: (...Attr) -> Attr
+Overridden: (...AttrMarker) -> Attr
 ```
 
 **반환** — 합쳐진 새 `Attr`.

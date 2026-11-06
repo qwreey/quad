@@ -1,0 +1,5 @@
+quad-roblox/test/probe.h103.luau(9,21): TypeError: Expected this to be '(TagMarker | string | {read t1})? where t1 = string | { read __quadTag: true } | {read t1}', but got 'number'
+quad-roblox/test/probe.h103.luau(12,23): TypeError: Expected this to be 'string', but got 'TagConstructor'
+quad-roblox/test/probe.h103.luau(18,22): TypeError: Expected this to be 'string', but got 'number'
+MAXRSS_KB=87668 ELAPSED=0.8
+EXIT=1

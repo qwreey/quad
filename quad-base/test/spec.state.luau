@@ -685,4 +685,39 @@ do
 	print("PASS")
 end
 
+print("=== q.Marker.toRef / toRefOut / toRefIn: a Ref (or its marker) back as the full type or a one-way view; a non-Ref raises Quad0292 ===")
+do
+	local q = Quad.NewModule()
+	local ref = q.Ref<<number?>>(nil)
+	-- a full Ref satisfies all three markers; RefOut is covariant, RefIn contravariant, RefMarker invariant
+	local m: QuadTypes.RefMarker<number?> = ref
+	local outM: QuadTypes.RefOutMarker<(number | string)?> = ref
+	local inM: QuadTypes.RefInMarker<number> = ref
+	local back: QuadTypes.Ref<number?> = q.Marker.toRef(m)
+	assert(back == ref, "toRef gives back the same box")
+	local seen: (number | string)? = nil
+	local out: QuadTypes.RefOut<(number | string)?> = q.Marker.toRefOut(outM)
+	out:Callback(function(v)
+		seen = v
+	end)
+	local into: QuadTypes.RefIn<number> = q.Marker.toRefIn(inM)
+	into:Set(7)
+	assert(out == ref and into == ref, "views are the same box")
+	assert(seen == 7 and out.Value == 7 and ref:Unwrap() == 7, "a write through the In view reaches the Out view")
+	local direct: QuadTypes.RefOut<number?> = ref -- a full Ref fits a view slot without a cast
+	assert(direct.Value == 7, "full Ref read as a view")
+	assert((ref :: any).__quadRefIn ~= nil and (ref :: any).__quadRefOut ~= nil, "the phantom fields the markers promise are on the value")
+	local fns: { any } = { q.Marker.toRef :: any, q.Marker.toRefOut :: any, q.Marker.toRefIn :: any }
+	for _, f in fns do
+		local pre = q.PreRef<<number?>>(nil)
+		local okPre, back2 = pcall(f, pre)
+		assert(okPre and back2 == pre, "PreRef passes as itself")
+		for _, bad in { q.Source(1), 5, {}, { __quadRefIn = function() end } } :: { any } do
+			local ok, err = pcall(f, bad)
+			assert(not ok and string.find(tostring(err), "Quad0292", 1, true), "a non-Ref raises Quad0292")
+		end
+	end
+	print("PASS")
+end
+
 print("=== ALL PASS ===")

@@ -1,0 +1,93 @@
+diff --git a/quad-base/src/init.luau b/quad-base/src/init.luau
+index c9aa245e..ef7b7c13 100644
+--- a/quad-base/src/init.luau
++++ b/quad-base/src/init.luau
+@@ -84,6 +84,27 @@ local function markerToSource(m: any): any
+ 	return m
+ end
+ 
++-- SCRATCH 2026-11-06 (audit ref-marker-h10-3): the Ref marker / view conversions — same value, brand-checked, no wrap.
++-- Error ids are placeholders (not registered): the scratch never reaches the error-codes gate as a commit.
++local function markerToRef(m: any): any
++	if not Brand.isRef(m) then
++		Err.errorBeforeNearest(`QuadXXXX Marker.toRef: expected a Ref (got {typeof(m)})`, QuadTypes.ERROR_LEVEL_SURFACE) -- error-code: scratch
++	end
++	return m
++end
++local function refAsOut(m: any): any
++	if not Brand.isRef(m) then
++		Err.errorBeforeNearest(`QuadXXXX Ref.asOut: expected a Ref (got {typeof(m)})`, QuadTypes.ERROR_LEVEL_SURFACE) -- error-code: scratch
++	end
++	return m
++end
++local function refAsIn(m: any): any
++	if not Brand.isRef(m) then
++		Err.errorBeforeNearest(`QuadXXXX Ref.asIn: expected a Ref (got {typeof(m)})`, QuadTypes.ERROR_LEVEL_SURFACE) -- error-code: scratch
++	end
++	return m
++end
++
+ local function New(): Quad
+ 	-- [2026-10-01 user decision] base brand predicates take the provider path: every `is*` field below is
+ 	-- registered in this instance's `BrandPredicates` right where it is set — a public `is*` predicate IS a
+@@ -123,7 +144,8 @@ local function New(): Quad
+ 		Protocols = { DispatchHint = Brand.DispatchHintBrand },
+ 		-- Marker namespace (contract in quad-types `Quad.Marker`): a fresh table per instance, so an entry a
+ 		-- provider or plugin adds (`q.Marker.toTween`) stays on the module it was installed on.
+-		Marker = { toState = markerToState, toSource = markerToSource },
++		Marker = { toState = markerToState, toSource = markerToSource, toRef = markerToRef },
++		RefView = { asOut = refAsOut, asIn = refAsIn }, -- SCRATCH 2026-11-06 form (i)
+ 
+ 		-- M2 공통 기반 — 의존 없는 잎 모듈 재export(`ROADMAP.md` M2 `H-80`)
+ 		Relate = Relate,
+@@ -378,6 +400,7 @@ local function New(): Quad
+ 	-- `H-231`: 모듈 표면도 태그 레이어에 — 인스턴스별 클로저라 여기서
+ 	Err.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, module.RunInit, module.AddPlugin, module.UseProvider, module.GetOrCreate, module.AssertProvider)
+ 	Err.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, module.Marker.toState, module.Marker.toSource)
++	Err.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, markerToRef, refAsOut, refAsIn) -- SCRATCH 2026-11-06
+ 
+ 	return module
+ end
+diff --git a/quad-types/src/init.luau b/quad-types/src/init.luau
+index 3f5c51b9..a343287c 100644
+--- a/quad-types/src/init.luau
++++ b/quad-types/src/init.luau
+@@ -189,6 +189,25 @@ export type Ref<T> = {
+ -- children 배열 리터럴 전용 — Modifier 필드·Source·Store 값으로는 타입 차단.
+ export type PreRef<T> = Ref<T> & { read __quadPreRef: true }
+ export type PostRef<T> = Ref<T> & { read __quadPostRef: true }
++-- SCRATCH 2026-11-06 (audit ref-marker-h10-3): Ref views + input markers, copied from the agent-af54367 survey; RefMarker
++-- is the user's invariant marker candidate (contravariant phantom + covariant read = invariant).
++export type RefOut<T> = {
++	read __quadRefAccepts: (never) -> (),
++	read Value: T,
++	read Revision: number,
++	read Callback: (self: any, fn: (value: T, ref: any) -> ()) -> any,
++	read WeakCallback: (self: any, fn: (value: T, ref: any) -> ()) -> any,
++	read Uncallback: (self: any, fn: (value: T, ref: any) -> ()) -> any,
++	read Wait: (self: any, thread: thread?) -> any,
++	read Unwrap: (self: any) -> StripNil<T>,
++}
++export type RefIn<T> = {
++	read __quadRefAccepts: (T) -> (),
++	read Set: (self: any, value: T) -> any,
++}
++export type RefOutMarker<T> = { read __quadRefAccepts: (never) -> (), read Value: T }
++export type RefInMarker<T> = { read __quadRefAccepts: (T) -> () }
++export type RefMarker<T> = { read __quadRefAccepts: (T) -> (), read Value: T }
+ 
+ -- ── 반응형 코어(M2 단위 2) ────────────────────────────────────────────
+ export type StateData<T> = { read __quadState: true, read __quadStateValue: T, Get: (self: StateData<T>) -> T }
+@@ -808,6 +827,12 @@ export type Quad = {
+ 	Marker: {
+ 		toState: <T>(m: StateMarker<T>) -> State<T>,
+ 		toSource: <T>(m: SourceMarker<T>) -> Source<T>,
++		toRef: <T>(m: RefMarker<T>) -> Ref<T>, -- SCRATCH 2026-11-06
++	},
++	-- SCRATCH 2026-11-06 — form (i): views in a separate namespace next to the pure generic `Ref` (name provisional)
++	RefView: {
++		asOut: <T>(m: RefOutMarker<T>) -> RefOut<T>,
++		asIn: <T>(m: RefInMarker<T>) -> RefIn<T>,
+ 	},
+ 	isStore: (x: any) -> boolean,
+ 	isObserver: (x: any) -> boolean,

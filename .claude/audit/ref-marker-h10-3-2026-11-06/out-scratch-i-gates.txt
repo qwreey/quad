@@ -1,0 +1,14 @@
+### luau-analyze (engine-agnostic)
+EXIT=0
+### base
+MAXRSS_KB=74380 ELAPSED=0.7
+EXIT=0
+### roblox
+MAXRSS_KB=436876 ELAPSED=2.9
+EXIT=0
+### devui
+MAXRSS_KB=175372 ELAPSED=5.1
+EXIT=0
+### material
+MAXRSS_KB=214528 ELAPSED=9.1
+EXIT=0

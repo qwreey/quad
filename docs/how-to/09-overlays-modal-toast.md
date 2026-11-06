@@ -534,7 +534,7 @@ end
 const UserInputService = game:GetService("UserInputService")
 
 -- 숫자 키 자리에 놓는 팩토리 — 이 요소가 사는 동안만 누름을 듣는다
-local function closeOnOutsidePress(surface: q.Ref<Frame?>, close: () -> ()): q.Effect
+local function closeOnOutsidePress(surface: QuadTypes.RefOut<Frame?>, close: () -> ()): q.Effect -- 읽기만 하므로 읽기 뷰(QuadTypes = quad_types 패키지)
     return q.Effect(function()
         const conn = UserInputService.InputBegan:Connect(function(input: InputObject)
             const kind = input.UserInputType

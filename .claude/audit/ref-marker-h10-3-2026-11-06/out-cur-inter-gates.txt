@@ -1,0 +1,26 @@
+### luau-analyze (engine-agnostic)
+./quad-base/test/spec.getorcreate.luau(35,12): TypeError: Type 'nil' does not have key 'GetOrCreate'
+./quad-base/test/spec.getorcreate.luau(36,34): TypeError: Type 'nil' does not have key 'GetOrCreate'
+EXIT=1
+### base
+quad-base/test/spec.getorcreate.luau(35,12): TypeError: Type 'nil' does not have key 'GetOrCreate'
+quad-base/test/spec.getorcreate.luau(36,34): TypeError: Type 'nil' does not have key 'GetOrCreate'
+MAXRSS_KB=74628 ELAPSED=0.7
+EXIT=1
+### roblox
+MAXRSS_KB=436744 ELAPSED=2.9
+EXIT=0
+### devui
+kits/roblox-devui/src/init.luau(328,9): TypeError: No valid instantiation could be inferred for generic type parameter Self. It was expected to be at least:
+kits/roblox-devui/src/init.luau(328,9): TypeError: No valid instantiation could be inferred for generic type parameter Self. It was expected to be at least:
+kits/roblox-devui/src/init.luau(328,9): TypeError: No valid instantiation could be inferred for generic type parameter Self. It was expected to be at least:
+kits/roblox-devui/src/init.luau(328,9): TypeError: No valid instantiation could be inferred for generic type parameter Self. It was expected to be at least:
+MAXRSS_KB=174732 ELAPSED=5.0
+EXIT=1
+### material
+kits/roblox-material/src/init.luau(500,9): TypeError: No valid instantiation could be inferred for generic type parameter Self. It was expected to be at least:
+kits/roblox-material/src/init.luau(500,9): TypeError: No valid instantiation could be inferred for generic type parameter Self. It was expected to be at least:
+kits/roblox-material/src/init.luau(500,9): TypeError: No valid instantiation could be inferred for generic type parameter Self. It was expected to be at least:
+kits/roblox-material/src/init.luau(500,9): TypeError: No valid instantiation could be inferred for generic type parameter Self. It was expected to be at least:
+MAXRSS_KB=216928 ELAPSED=9.2
+EXIT=1

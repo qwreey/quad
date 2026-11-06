@@ -717,6 +717,20 @@ A/B 실측). 실사용은 `quad-types`의 `TagConstructor`/`AttrConstructor`.
 비제네릭으로만 두고(Tag/Attr/Modifier), 제네릭 생성자엔 필드를 얹지 말 것**(옵션
 enum은 문자열 싱글톤 `"a" | "b"`로 — Fusion 관례와 같다).
 
+**[2026-11-06 재실측 — luau-lsp 1.70.1, `audit/ref-marker-h10-3-2026-11-06/`] H10-3의 정체와 잔여 구멍.**
+(1) **잔여 구멍은 닫혔다** — `setmetatable` 형의 `__call` 인자가 이제 검사된다(실물 `q.Tag(123)` 거부; `q.Attr`는 의도된
+`...any`). (2) **H10-3은 "제네릭 이중 통과"가 아니었다** — 솔버가 함수∩테이블 교집합을 값 없는 타입(never)으로
+다루는 것이 원인이다(교집합 값을 `local s: string = mk()`에 넣어도 진단이 없고, 호출 자리만 정상 검사된다). 그 필드를
+품은 레코드는 솔버가 정규화하는 순간 통째로 무너진다 — 정규화 자리는 둘: 주석 없는 지역 둘의 `a == b` 정제(뒤의
+`a.x`가 `Type 'nil' does not have key` — 9월의 `again == q and q.bindLifetime` 줄이 이것이었다)와 `<Self>` 제네릭
+메소드 풀이("Self의 하한·상한이 같은데 호환되지 않는다"). 9월 트리를 복원해 1.69.0·1.70.1 둘 다 재현했고, 지금 트리에서
+콜러블 넷을 교집합 + `:: any` 캐스트로 바꾸면 `spec.getorcreate`와 두 킷의 `q:GetOrCreate`가 깨진다. 제네릭 `__call` +
+필드의 교집합도 같은 두 증상이다. 그래서 **이중 캐스트를 감수해도 교집합은 못 쓴다**(사용자 질문 "정확한 타이핑은
+교집합이 맞아 보인다"에 대한 실측 답, 2026-11-06). (3) **제네릭 생성자에 필드를 얹으면 명시 인스턴스화가 막힌다** —
+교집합은 "explicitly instantiating an overloaded function type", `setmetatable` 형은 "…a table with a `__call` metamethod"가
+지원되지 않는다(게다가 `setmetatable` 형은 암묵 추론에서도 T를 잃는다). 그래서 `q.Ref.asOut` 같은 모양은 어느 표기로도
+`q.Ref<<T>>(...)`를 깨뜨린다 — 위 규칙(제네릭 생성자엔 필드를 얹지 않는다)은 그대로다.
+
 ---
 
 ## 8.7. 이름을 인자로 받는 팩토리의 타이핑은 `K & keyof<Map>` + `index<Map, K>`로 — 큰 싱글톤 유니언·오버로드 교집합은 안 된다
@@ -1323,3 +1337,38 @@ E56). 무주석 매개변수를 가진 함수 값은 제네릭 함수라 `any` �
   - **불변 판**(+ 읽기·쓰기 팬텀 `__quadSourceValue: T`, `Source<T>`에도 같은 팬텀) — 넓히기·제네릭 불일치를 거부하고, 킷 게이트 셋이 그대로 exit 0이었다(새 `<<T>>` 0곳). 대가: 일부 꼴에서 추론이 안 돼 `<<T>>`나 `q.Source<<T>>(...)`가 필요하다(사용자: 경계는 받는 쪽이 정하고 호출자가 `Source<<>>()`로 준다). `Source<any>`는 구체 `T` 자리에서 거부된다(8.25 계열로 추정). 신 솔버의 제네릭 추론은 같은 의미의 호출도 변수에 담았는지·props 안에 바로 썼는지에 따라 판정이 갈렸다 — 주장 하나를 한 꼴로만 재지 말 것.
 - **본문의 마커 → State**: `q.Marker.toState(m)`(4.1.0, `T` 검사 + 브랜드 검사 `Quad0290`). `(m :: any) :: State<T>`는 T를 검사하지 않는다.
 
+## 8.42. Ref 입력 자리 — 방향별 마커 셋과 뷰 둘, 팬텀은 함수 모양으로 (2026-11-06 사용자 결정, luau-lsp 1.70.1)
+
+**설계(사용자)**: Ref는 읽고 쓰는 상자라 전체형 `Ref<T>`는 불변이 정확하다. quad처럼 넣어 주기만 하는 자리(반공변)와
+사용자 정의 팩토리처럼 읽기만 하는 자리(공변)가 둘 다 정당하므로 둘 다 필요하고, 읽고 쓰는 자리는 둘을 합친 불변 마커를
+쓴다(예: Context로 실어 나른 Ref). State/Source가 마커 하나로 되는 것과 다른 것은 Ref의 성질 때문이다. 정의는
+`quad-types`의 `RefOutMarker`/`RefInMarker`/`RefMarker`/`RefOut`/`RefIn`, 변환은 `q.Marker.toRef`/`toRefOut`/`toRefIn`
+(`Quad0292` 공유). 뷰 변환을 `q.Ref.asOut`처럼 Ref 생성자에 두는 안은 8.6 2026-11-06 문단 (3)으로 불가.
+측정 원문: `audit/input-marker-asymmetry-2026-11-06/`(프리미티브 전수 조사, Ref 뷰 실측), `audit/ref-marker-h10-3-2026-11-06/`.
+
+**실측으로 정해진 모양**:
+1. **팬텀은 둘 다 함수 모양** — `__quadRefOut: () -> T`(공변), `__quadRefIn: (T) -> ()`(반공변). Out 팬텀을 `read
+   __quadRefOut: T`로 두면 T가 nil을 포함할 때(Ref 슬롯은 거의 늘 `T?`) 신 솔버가 **없는 읽기 전용 필드를 nil로 읽어**
+   `State`나 `{}`까지 통과시킨다 — 그래서 StateMarker도 값 팬텀과 따로 `__quadState: true`를 둔다. 필드 이름이 갈라져야
+   교집합 `RefMarker = RefOutMarker & RefInMarker`의 추론도 선다(같은 필드 하나를 둘이 쓰면 그 필드가 오버로드가 되어
+   `toRefIn`/`toRef`의 T가 `never`로 떨어졌다). 마커에 `read Value: T` 같은 실제 멤버를 두지 않는다 — 10-06에 기각한
+   `{ read Set }`과 같은 종류(사용자).
+2. **뷰의 메소드는 비제네릭 + `read` + 자기 참조 없음**(반환·콜백 `ref`는 `any`). `<Self>` 제네릭 메소드는 매개변수를
+   "exactly"로 비교해 뷰를 다시 불변으로 만들고, `read` 없는 메소드 필드는 읽기·쓰기라 불변 비교되며, 반환을 `RefOut<T>`로
+   적으면 같은 T도 거부되고 8.26 구멍이 다시 열린다. RefIn의 반공변은 `Set`만으로는 서지 않는다(8.9 재현) — 팬텀이 세운다.
+3. **전체형 `Ref`의 `Unwrap`은 `self: any`** — 유일한 비제네릭 자기 참조 메소드(`self: Ref<T>`)였고, 그것 때문에
+   "옵셔널 매개변수(`RefOut<T>?`)에 그 자리에서 만든 Ref를 넘기면 같은 T도 거부"가 났다(순수 Luau로 재현 — 타입 함수
+   `StripNil` 무관, 기대 타입이 유니언일 때 인라인 호출 결과를 맞추는 솔버 결함으로 보임). 부작용: `Ref<nil>`이
+   `RefOut<Frame?>`에서 거부로 굳는다 — `Ref<nil>`은 없는 것으로 둔다(사용자 동의).
+4. **판정**: 세 마커와 두 뷰 모두 옵셔널 자리에서도 형제 클래스를 거부한다(8.26 구멍은 전체형 `Ref`에서만 열림). 전체
+   Ref는 세 마커와 두 뷰에 캐스트 없이 들어간다 — 그래서 `q.Marker.toRefOut(ref)`가 전체 Ref에도 자연스럽다(사용자).
+   비용: 필드 하나당 반복 수가 전체형 약 150, 마커·뷰 약 33(R=8에서 998 대 45). Context에 담을 때 마커와 전체형은
+   판정·비용이 같고 틀린 값의 진단만 1~2줄 대 약 20줄.
+
+**같은 날 함께 바꾼 입력 자리**(같은 조사 — 판정은 같고 진단·예산만 좋아짐): `q.Out`의 `src`(`SourceMarker` —
+8.25의 막힘은 "마커 + Set" 모양이었다), Operator `NumArg`(`StateMarker`; `Alternative`의 기본값은 마커로 바꾸면
+`T`를 Source 자체로 잡아 정상 호출이 깨져 제외, `type-surface: allow`), `Attr.Merged`/`Overridden`(`AttrMarker`),
+커스텀 Modifier `ModifierField<T>`의 Tween 팔(`TweenView<T>`). `scripts/type-surface-check.py`의 토큰은 `State`/`Source`에
+`StateData`/`Ref`/`PreRef`/`PostRef`/`Slot`/`Modifier`/`Tween`을 더했다(`StateData<`가 `NumArg`를 놓쳤다). 킷 `src`까지
+넓히는 것은 보류 — 시험 실행에서 15건이 나왔는데 대부분 콜백 타입 별칭의 매개변수(사용자에게 건네는 값, 출력)를 입력으로
+읽는 휴리스틱 오탐이고, 콜백 반환의 전체형 State 몇 건만 진짜다. 휴리스틱을 고친 뒤에 넓힌다.

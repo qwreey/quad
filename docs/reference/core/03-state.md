@@ -252,6 +252,9 @@ print((release :: any)()) --> true (모아둔 배치를 흘려보냄 → 구독�
 Marker: {
 	toState: <T>(m: StateMarker<T>) -> State<T>,
 	toSource: <T>(m: SourceMarker<T>) -> Source<T>,
+	toRef: <T>(m: RefMarker<T>) -> Ref<T>, -- 아래 셋은 07장
+	toRefOut: <T>(m: RefOutMarker<T>) -> RefOut<T>,
+	toRefIn: <T>(m: RefInMarker<T>) -> RefIn<T>,
 }
 ```
 

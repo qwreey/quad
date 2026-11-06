@@ -1,7 +1,7 @@
 --!strict
 --[[
 	Ref/PreRef/PostRef children 타이핑(M8 단위 ③, round18 `H-321`) — 생성
-	`<Class>RefMarker`(반공변 팬텀 `__quadRefAccepts`)가 실물 규모에서 strict를
+	`<Class>RefMarker`(반공변 팬텀 `__quadRefIn`, 옛 `__quadRefAccepts`)가 실물 규모에서 strict를
 	통과하는가. 양성만 담고 본문은 실행하지 않는다(spec.onchangetypes 관례). 음성
 	(형제 클래스 Ref·`Ref<nil>`·`State<Ref>` 직접)은 luau-test `32` + 착수 전
 	스크래치 실측(round18 `H-321`).

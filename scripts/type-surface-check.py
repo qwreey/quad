@@ -21,7 +21,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = ['quad-types/src/init.luau', 'quad-roblox-types/src/types.luau', 'quad-roblox-types/src/Surface/init.luau', 'quad-roblox-types/src/init.luau', 'quad-roblox/src/init.luau']  # [2026-10-20 3.4.0] the generated Declaration is gone
 INPUT_RECORD = re.compile(r'^export type ([A-Za-z_]+(?:Options|Opts|Info))(?:<[^>]*>)? = \{', re.M)
 # [2026-09-15 code-review] quad-roblox writes the qualified form `QuadTypes.State<…>` — without the optional prefix that file had zero tokens
-TOKEN = re.compile(r'(?<![A-Za-z0-9_.])(?:QuadTypes\.)?(State|Source)<')
+# [2026-11-06] every primitive with a full recursive type, not only State/Source (`StateData<` let `NumArg` through);
+# any `Module.` prefix, since kits and quad-roblox qualify the names.
+TOKEN = re.compile(r'(?<![A-Za-z0-9_.])(?:[A-Za-z_]+\.)?(State|Source|StateData|Ref|PreRef|PostRef|Slot|Modifier|Tween)<')
 
 
 def blank(text):
