@@ -27,10 +27,11 @@ local StyleM = require("../Style")
 type State<T> = Quad.State<T>
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type Style = StyleM.Style
 export type SliderNumProps = {
 	read Text: (string | StateMarker<string>)?,
-	read Value: Source<number>?,
+	read Value: SourceMarker<number>?,
 	read Min: number?,
 	read Max: number?,
 	read Step: number?,
@@ -65,7 +66,7 @@ local function SliderNum(props: SliderNumProps): Frame
 	local max = props.Max or 100
 	local step = props.Step
 	local fmt = props.Format or NumberFormat.defaultFormat(step)
-	local value: Source<number> = props.Value or q.Source(min)
+	local value: Source<number> = if props.Value then q.Marker.toSource(props.Value) else q.Source(min)
 	local enabled = Common.enabled(props.Disabled)
 	local set = Common.setter(value, props.OnChange)
 	local trackRef: Quad.Ref<Frame?> = q.Ref<<Frame?>>(nil)

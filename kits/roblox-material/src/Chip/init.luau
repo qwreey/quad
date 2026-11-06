@@ -67,7 +67,7 @@ export type AssistProps = {
 export type SuggestionProps = AssistProps
 export type FilterProps = {
 	read Label: string | Quad.StateMarker<string>,
-	read Selected: Quad.Source<boolean>,
+	read Selected: Quad.SourceMarker<boolean>,
 	read Icon: string?,
 	read CheckIcon: string?,
 	read Elevated: boolean?,
@@ -420,7 +420,7 @@ local function Filter(props: FilterProps): TextButton
 		Kind = "Filter",
 		Label = props.Label,
 		Icon = props.Icon,
-		Selected = props.Selected,
+		Selected = q.Marker.toSource(props.Selected),
 		CheckIcon = props.CheckIcon,
 		OnChange = props.OnChange,
 		Elevated = props.Elevated,

@@ -170,7 +170,7 @@ pesde가 놓는 링크는 심볼릭이라, rojo가 따라가지 못하는 환경
   props 타입에는 `T | StateMarker<T>`로 적혀 있습니다(입력 자리는 마커 — 그대로 State를 넘기면 됩니다). 래퍼가 props 필드를 읽어
   메소드를 부르려면 `q.Marker.toState(props.Text)`로 State를 돌려받으세요.
 - **`Source<T>` 양방향 prop(`Value`)**: 폼 컨트롤(`Checkbox`·`Switch`·`Radio`·`Slider`·`TextField`·`Select`·`DatePicker`·
-  `ColorPicker`)은 `Value`로 `Source<T>`를 받습니다. 컴포넌트가 읽고, 사용자가 조작하면 `:Set`합니다. `Checkbox`·`Switch`·`Slider`·`TextField`·
+  `ColorPicker`)은 `Value`로 `Source<T>`를 받습니다(props 타입에는 `SourceMarker<T>`로 적혀 있고, 래퍼가 그 필드로 메소드를 부르려면 `q.Marker.toSource(props.Value)`로 Source를 돌려받습니다). 컴포넌트가 읽고, 사용자가 조작하면 `:Set`합니다. `Checkbox`·`Switch`·`Slider`·`TextField`·
   `ColorPicker`는 안 넘기면 컴포넌트가 내부 Source를 만들고, `Select`·`Radio`·`DatePicker`는 필수입니다. **`OnChange(new)`는 사용자 조작 뒤**에만 불리고 프로그램이 쓴 값에는 안 불립니다.
 - **서버가 진실인 값에는 되쓰기 패턴**: `Select`·`Radio`·`Slider`·`TextField`·`Chip.Filter` 같은 나머지 폼 부품은 지금 `Value`(칩은 `Selected`)의
   `Source`만 받고, 조작하면 **스스로 그 `Source`에 먼저 쓴 뒤** `OnChange`를 부릅니다. 요청을 보내고 서버가 승인하면 새 상태가 오는 값이라면

@@ -183,7 +183,8 @@ DEVUI WIDGET"입니다.
 - **표시만 하는 값**(`Text`, `Value` of `ProgressBar` …)은 `T | State<T>`입니다. 상태를 넘기면 따라 움직입니다.
   props 타입에는 `T | StateMarker<T>`로 적혀 있습니다(입력 자리는 마커 — 그대로 State를 넘기면 됩니다). 래퍼가 props 필드를 읽어
   메소드를 부르려면 `q.Marker.toState(props.Text)`로 State를 돌려받으세요.
-- **위젯이 쓰는 값**(`Checkbox.Value`, `InputNum.Value`, `Window.Open` …)은 `Source<T>` props입니다.
+- **위젯이 쓰는 값**(`Checkbox.Value`, `InputNum.Value`, `Window.Open` …)은 `Source<T>`를 넘기는 props입니다. props 타입에는 `SourceMarker<T>`로
+  적혀 있고(q.Source를 그대로 넘기면 됩니다), 래퍼가 그 필드로 `:Set`·`:Get` 같은 메소드를 부르려면 `q.Marker.toSource(props.Value)`로 Source를 돌려받으세요.
   - **제어**: `Source`를 넘기면 위젯이 그 `Source`에 씁니다(사용자 조작 때). 바깥에서 `:Set`하면 UI가 따라옵니다 — 양방향.
   - **비제어**: 안 넘기면 위젯이 내부 `Source`를 만들어 혼자 동작합니다.
 - **필수인 `Source`**(비제어가 말이 안 되는 것): `RadioButton.Value`, `SelectableOption.Value`(그룹이 한 `Source`를 공유), `Combo.Value`,

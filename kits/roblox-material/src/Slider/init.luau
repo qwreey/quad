@@ -90,7 +90,7 @@ local BubbleM = require("@self/Bubble")
 export type Size = TrackM.SizeName
 export type Orientation = TrackM.Orientation
 export type Props = {
-	read Value: Quad.Source<number>?,
+	read Value: Quad.SourceMarker<number>?,
 	read Min: number?,
 	read Max: number?,
 	read Step: number?,

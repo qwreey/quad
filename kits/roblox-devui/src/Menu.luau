@@ -72,6 +72,7 @@ local Visibility = require("./Visibility")
 type State<T> = Quad.State<T>
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type SlotMarker<T> = Quad.SlotMarker<T>
 type Style = StyleM.Style
 -- The handle of one open menu level (see the header). Read-only to callers: the level's open submenu popup is tracked
@@ -133,7 +134,7 @@ export type MenuItemProps = {
 }
 export type MenuToggleProps = {
 	read Text: string | StateMarker<string>,
-	read Value: Source<boolean>?,
+	read Value: SourceMarker<boolean>?,
 	read Checked: StateMarker<boolean>?,
 	read OnToggle: ((checked: boolean) -> ())?,
 	read Shortcut: string?,
@@ -633,7 +634,7 @@ function Menu.MenuToggle(props: MenuToggleProps): TextButton
 	if props.Value ~= nil and props.Checked ~= nil then
 		Util.fail("MenuToggle", "give `Value` (a Source) or `Checked` (a State, controlled), not both")
 	end
-	local own: Source<boolean>? = props.Value
+	local own: Source<boolean>? = if props.Value then q.Marker.toSource(props.Value) else nil
 	if own == nil and props.Checked == nil then
 		own = q.Source(false)
 	end

@@ -31,10 +31,11 @@ local StyleM = require("./Style")
 type State<T> = Quad.State<T>
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type Style = StyleM.Style
 export type RadioButtonProps<T> = {
 	read Text: string | StateMarker<string>,
-	read Value: Source<T>,
+	read Value: SourceMarker<T>,
 	read Option: T,
 	read OnChange: ((option: T) -> ())?,
 	read Disabled: (boolean | StateMarker<boolean>)?,
@@ -51,7 +52,7 @@ local Common = CommonM(q)
 local Style = StyleM(q)
 
 local function RadioButton<T>(props: RadioButtonProps<T>): TextButton
-	local value = props.Value
+	local value = q.Marker.toSource(props.Value)
 	local option = props.Option
 	local onChange = props.OnChange
 	local selected: State<boolean> = value:Compute(function(self)

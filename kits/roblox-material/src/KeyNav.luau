@@ -51,7 +51,7 @@ local Input = require("./Input")
 export type Options = {
 	Pin: ("Horizontal" | "Vertical" | "All" | "Engage" | "None")?,
 	HonorProcessed: boolean?,
-	Engaged: Quad.Source<boolean>?,
+	Engaged: Quad.SourceMarker<boolean>?,
 }
 
 -- stylua: ignore start
@@ -65,7 +65,7 @@ local function hook(onKey: (input: InputObject) -> (), onEnd: (() -> ())?, opts:
 	local engageMode = o.Pin == "Engage"
 	local pinMode = o.Pin or "Horizontal"
 	local honorProcessed = o.HonorProcessed == true
-	local engaged = o.Engaged
+	local engaged = if o.Engaged then q.Marker.toSource(o.Engaged) else nil
 	local conn: RBXScriptConnection? = nil
 	local release: (() -> ())? = nil
 	local isEngaged = false

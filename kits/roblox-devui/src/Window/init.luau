@@ -120,6 +120,7 @@ local CompositorM = require("@self/Compositor")
 type State<T> = Quad.State<T>
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type SlotMarker<T> = Quad.SlotMarker<T>
 type Style = StyleM.Style
 export type Manager = ManagerM.Manager
@@ -130,12 +131,12 @@ export type WindowProps = {
 	read Title: string | StateMarker<string>,
 	read Children: SlotMarker<Instance>?,
 	read MenuBar: Instance?,
-	read Position: Source<UDim2>?,
-	read Size: Source<Vector2>?,
-	read Open: Source<boolean>?,
-	read Focused: Source<boolean>?,
-	read AvailableSize: Source<Vector2>?,
-	read Collapsed: Source<boolean>?,
+	read Position: SourceMarker<UDim2>?,
+	read Size: SourceMarker<Vector2>?,
+	read Open: SourceMarker<boolean>?,
+	read Focused: SourceMarker<boolean>?,
+	read AvailableSize: SourceMarker<Vector2>?,
+	read Collapsed: SourceMarker<boolean>?,
 	read NoTitleBar: boolean?,
 	read NoResize: boolean?,
 	read NoMove: boolean?,
@@ -187,10 +188,10 @@ local function Window(props: WindowProps): Frame
 	local manager = props.Manager or Manager.default
 	local slot = manager:Register()
 
-	local position: Source<UDim2> = props.Position or q.Source(UDim2.fromOffset(60, 60))
-	local size: Source<Vector2> = props.Size or q.Source(Vector2.new(300, 200))
-	local open: Source<boolean> = props.Open or q.Source(true)
-	local collapsed: Source<boolean> = props.Collapsed or q.Source(false)
+	local position: Source<UDim2> = if props.Position then q.Marker.toSource(props.Position) else q.Source(UDim2.fromOffset(60, 60))
+	local size: Source<Vector2> = if props.Size then q.Marker.toSource(props.Size) else q.Source(Vector2.new(300, 200))
+	local open: Source<boolean> = if props.Open then q.Marker.toSource(props.Open) else q.Source(true)
+	local collapsed: Source<boolean> = if props.Collapsed then q.Marker.toSource(props.Collapsed) else q.Source(false)
 
 	-- the compositor draws the frame, title bar and grip from these hints and answers where the surface goes
 	local placement = Compositor.decorate(slot, {
@@ -230,7 +231,7 @@ local function Window(props: WindowProps): Frame
 		end
 		Compositor.setOpen(slot, self:Get())
 	end)
-	local focusedOut = props.Focused
+	local focusedOut = if props.Focused then q.Marker.toSource(props.Focused) else nil
 	-- the outside asks through `Focused` (runs before the mirror below; the mirror's own writes come back here as no-ops:
 	-- true on the focused top window and false on an unfocused one change nothing). A closed window ignores a true —
 	-- open it with `Open:Set(true)`, which focuses it.
@@ -276,7 +277,7 @@ local function Window(props: WindowProps): Frame
 	end)
 
 	-- `AvailableSize` (output): the content area's visible size minus the window padding (see the header)
-	local availableOut = props.AvailableSize
+	local availableOut = if props.AvailableSize then q.Marker.toSource(props.AvailableSize) else nil
 	local visibleArea: Source<Vector2> = q.Source(Vector2.zero)
 	local availableMirror = if availableOut
 		then visibleArea

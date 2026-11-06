@@ -102,8 +102,9 @@
 	      `OnClick` on every click (NavigationDrawerItems, ShortNavigationBar, WideNavigationRail). A single row
 	      (`NavigationDrawerItem`) takes `Selected: boolean | State<boolean>` like every indicator component.
 	  Types
-	    * Props types are exported `read`-field tables; optional inputs are `T?`; reactive inputs are `T | StateMarker<T>`. A
-	      generic component needs its type argument spelled out where an invariant `Source<K>` is passed (`Tabs<<string>>`).
+	    * Props types are exported `read`-field tables; optional inputs are `T?`; reactive inputs are `T | StateMarker<T>`,
+	      two-way inputs `SourceMarker<T>`. A generic component needs its type argument spelled out where an invariant
+	      `Source<K>` is passed (`Tabs<<string>>`).
 	    * Type names are NOT uniform; the `export type` block below is the source. Props are `<Name>Props`, open options
 	      `<Name>Options` / `<Name>OpenOptions`, handles `<Name>Handle`. Where a type would share its name with a VALUE
 	      module the type gets a suffix: `Material.Overlay.new()` returns `Material.OverlayType` (`Material.Overlay` is not a
@@ -112,7 +113,8 @@
 	HOW TO WRITE A MATERIAL COMPONENT (the checklist every component of this kit follows)
 	1. Plain function `Component(props: Props)` returning the host instance. `Props` is an exported type with
 	   `read` fields; optional inputs are `T?`. Reactive inputs are `T | StateMarker<T>` (convert once with
-	   `Util.asState(props.Disabled)` — never branch on State vs plain per use). A bad prop raises with
+	   `Util.asState(props.Disabled)` — never branch on State vs plain per use). A Source the component writes back is
+   typed `SourceMarker<T>` and taken back once at entry with `q.Marker.toSource(props.Value)`. A bad prop raises with
 	   `Util.fail("Component", "what is wrong")` — never `error(msg, n)`; exports are tagged below, a method of a built
 	   object is tagged by its constructor (`Util.tagSurface(obj)`).
 	2. Theme: `local theme = Theme.resolve(props.Theme)`. Plug `theme.Color.<Role>` (animated State<Color3>)

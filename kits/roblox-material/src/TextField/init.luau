@@ -63,7 +63,7 @@ export type Variant = FieldM.Variant
 export type Props = {
 	read Variant: Variant?,
 	read Label: (string | Quad.StateMarker<string>)?,
-	read Value: Quad.Source<string>?,
+	read Value: Quad.SourceMarker<string>?,
 	read Placeholder: string?,
 	read SupportingText: (string | Quad.StateMarker<string>)?,
 	read Error: (boolean | Quad.StateMarker<boolean>)?,

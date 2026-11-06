@@ -43,6 +43,7 @@ local UtilM = require("./Util")
 type State<T> = Quad.State<T>
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type SlotMarker<T> = Quad.SlotMarker<T>
 type Style = StyleM.Style
 export type TabProps<K> = {
@@ -59,7 +60,7 @@ export type TabDef<K> = {
 }
 export type TabBarProps<K> = {
 	read Tabs: { TabDef<K> },
-	read Selected: Source<K>?,
+	read Selected: SourceMarker<K>?,
 	read OnChange: ((key: K) -> ())?,
 	read NoPages: boolean?,
 	read Style: Style?,
@@ -91,7 +92,7 @@ end
 
 local function initialSelection<K>(props: TabBarProps<K>): Source<K>
 	if props.Selected then
-		return props.Selected
+		return q.Marker.toSource(props.Selected)
 	end
 	local first = props.Tabs[1]
 	if first == nil then

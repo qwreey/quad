@@ -67,7 +67,7 @@ type Date = Calendar.Date
 type State<T> = Quad.State<T>
 type Mode = "Calendar" | "Input"
 export type OpenOptions = {
-	Value: Quad.Source<Date?>?,
+	Value: Quad.SourceMarker<Date?>?,
 	Initial: Date?,
 	Min: Date?,
 	Max: Date?,
@@ -116,12 +116,11 @@ local CARD_H = HEAD_H + 1 + BODY_H + ACTIONS_H
 local supportStyle = Text.Label("LabelMedium")
 local headlineStyle = Text.Label("HeadlineLarge")
 
-local function card(o: OpenOptions, handle: OverlayM.Handle, layerSize: Vector2, onConfirm: (Date) -> (), onCancelButton: (GuiObject) -> ()): CanvasGroup
+local function card(o: OpenOptions, valueSource: Quad.Source<Date?>?, handle: OverlayM.Handle, layerSize: Vector2, onConfirm: (Date) -> (), onCancelButton: (GuiObject) -> ()): CanvasGroup
 	local theme = Theme.resolve(o.Theme)
 	local locale = o.Locale or "en"
 	local strings = Strings.get(locale)
 	local today = o.Today or Calendar.today(nil, o.UtcOffset)
-	local valueSource = o.Value
 	local startValue: Date? = if valueSource ~= nil then valueSource:Get() else o.Initial
 	local draft = q.Source<<Date?>>(startValue)
 	local mode = q.Source((if o.StartInInput then "Input" else "Calendar") :: Mode)
@@ -324,6 +323,8 @@ local function card(o: OpenOptions, handle: OverlayM.Handle, layerSize: Vector2,
 end
 
 local function open(o: OpenOptions): OverlayM.Handle
+	-- taken back once here, so a bad `Value` raises from open() itself rather than later inside the Content callback
+	local valueSource = if o.Value then q.Marker.toSource(o.Value) else nil
 	local overlay = o.Overlay or Overlay.default()
 	local committed = false
 	local cancelButton: GuiObject? = nil
@@ -335,15 +336,15 @@ local function open(o: OpenOptions): OverlayM.Handle
 			return cancelButton
 		end,
 		Content = function(h: OverlayM.Handle): Instance
-			return card(o, h, overlay.Layer.AbsoluteSize, function(date: Date)
+			return card(o, valueSource, h, overlay.Layer.AbsoluteSize, function(date: Date)
 				-- the card stays mounted (and clickable) while it animates out: a second OK, or an OK after Cancel,
 				-- within the exit time must not commit (again)
 				if not h.IsOpen:Get() then
 					return
 				end
 				committed = true
-				if o.Value ~= nil then
-					o.Value:Set(date)
+				if valueSource ~= nil then
+					valueSource:Set(date)
 				end
 				if o.OnConfirm then
 					o.OnConfirm(date)

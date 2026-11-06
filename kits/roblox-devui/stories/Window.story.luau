@@ -18,6 +18,9 @@ return StoryKit.story({
 		Collapsed = false,
 	},
 	render = function(c)
+		-- Controls arrive as `Source<any>`, which a widget's SourceMarker slot of a concrete type rejects; name each control's real type once here.
+		local openValue: q.Source<boolean> = c.Open
+		local collapsedValue: q.Source<boolean> = c.Collapsed
 		local size = q.Source(Vector2.new(320, 220))
 		local position = q.Source(UDim2.fromOffset(20, 20))
 		-- a manager of its own: the story's layout does not mix with other stories' windows
@@ -28,15 +31,15 @@ return StoryKit.story({
 			Title = c.Title,
 			Key = "story",
 			Manager = manager,
-			Open = c.Open,
-			Collapsed = c.Collapsed,
+			Open = openValue,
+			Collapsed = collapsedValue,
 			Size = size,
 			Position = position,
 			Children = Kids(
 				Devui.Text({ Text = "Drag the title bar, the corner grip, collapse to an icon (press it to expand, drag it to move) or close me. Drag the title bar to the left or right edge to dock me; drag it off again to float. Drop me on another window's title bar or centre to make tabs, on the 20% band along one of its sides to split it in half there (on a split's outer edge: the whole split); drag a tab out to take it apart." }),
 				Devui.Separator({}),
-				Shared.show("Open", c.Open),
-				Shared.show("Collapsed", c.Collapsed),
+				Shared.show("Open", openValue),
+				Shared.show("Collapsed", collapsedValue),
 				Shared.show("Size", size),
 				Shared.show("Position", position)
 			),
@@ -89,7 +92,7 @@ return StoryKit.story({
 			log,
 			output,
 			button("reopen the window", 20, function()
-				c.Open:Set(true)
+				openValue:Set(true)
 			end),
 			button("save layout", 180, function()
 				local layout = manager:ExportLayout()

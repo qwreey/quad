@@ -16,6 +16,10 @@ return StoryKit.story({
 		Label = "Node",
 	},
 	render = function(c)
+		-- Controls arrive as `Source<any>`, which a widget's SourceMarker slot of a concrete type rejects; name each control's real type once here.
+		local treeOpen: q.Source<boolean> = c.TreeOpen
+		local headerOpen: q.Source<boolean> = c.HeaderOpen
+		local tab: q.Source<string> = c.Tab
 		local tabs: { DevuiM.TabDef<string> } = {
 			Devui.Tab<<string>>({ Key = "Alpha", Text = "Alpha", Children = Kids(Devui.Text({ Text = "first tab" })) }),
 			Devui.Tab<<string>>({
@@ -31,22 +35,22 @@ return StoryKit.story({
 			Children = Kids(
 				Devui.Tree({
 					Text = c.Label,
-					Open = c.TreeOpen,
+					Open = treeOpen,
 					Children = Kids(
 						Devui.Text({ Text = "leaf" }),
 						Devui.Tree({ Text = "nested", Children = Kids(Devui.Text({ Text = "deeper leaf" })) }),
 						Devui.Tree({ Text = "SpanAvailWidth", SpanAvailWidth = true, Children = Kids(Devui.Text({ Text = "x" })) })
 					),
 				}),
-				Shared.show("tree open", c.TreeOpen),
+				Shared.show("tree open", treeOpen),
 				Devui.CollapsingHeader({
 					Text = "CollapsingHeader",
-					Open = c.HeaderOpen,
+					Open = headerOpen,
 					Children = Kids(Devui.Text({ Text = "header content" }), Devui.Checkbox({ Text = "inside" })),
 				}),
-				Shared.show("header open", c.HeaderOpen),
-				Devui.TabBar<<string>>({ Tabs = tabs, Selected = c.Tab }),
-				Shared.show("tab", c.Tab)
+				Shared.show("header open", headerOpen),
+				Devui.TabBar<<string>>({ Tabs = tabs, Selected = tab }),
+				Shared.show("tab", tab)
 			),
 		})
 	end,

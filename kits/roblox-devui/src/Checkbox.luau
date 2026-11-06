@@ -22,10 +22,11 @@ local StyleM = require("./Style")
 
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type Style = StyleM.Style
 export type CheckboxProps = {
 	read Text: string | StateMarker<string>,
-	read Value: Source<boolean>?,
+	read Value: SourceMarker<boolean>?,
 	read OnChange: ((checked: boolean) -> ())?,
 	read Disabled: (boolean | StateMarker<boolean>)?,
 	read Hooks: { any }?,
@@ -41,7 +42,7 @@ local Common = CommonM(q)
 local Style = StyleM(q)
 
 local function Checkbox(props: CheckboxProps): TextButton
-	local value: Source<boolean> = props.Value or q.Source(false)
+	local value: Source<boolean> = if props.Value then q.Marker.toSource(props.Value) else q.Source(false)
 	local onChange = props.OnChange
 	return Choice.build({
 		Name = "Checkbox",

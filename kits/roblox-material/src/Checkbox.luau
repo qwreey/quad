@@ -54,7 +54,7 @@ local ControlLabelM = require("./ControlLabel")
 local FrameDriver = require("./FrameDriver")
 
 export type Props = {
-	read Value: Quad.Source<boolean>?,
+	read Value: Quad.SourceMarker<boolean>?,
 	read Checked: Quad.StateMarker<boolean>?,
 	read Indeterminate: (boolean | Quad.StateMarker<boolean>)?,
 	read Error: (boolean | Quad.StateMarker<boolean>)?,
@@ -107,7 +107,7 @@ local function Checkbox(props: Props)
 		Util.fail("Checkbox", "pass `Value` (two-way Source) or `Checked` (controlled State), not both")
 	end
 	-- `own` is written by a click; the controlled form (`Checked`) has none: the owner writes in OnChange
-	local own: Quad.Source<boolean>? = props.Value or (if props.Checked == nil then q.Source(false) else nil)
+	local own: Quad.Source<boolean>? = if props.Value then q.Marker.toSource(props.Value) elseif props.Checked == nil then q.Source(false) else nil
 	local value: Quad.State<boolean> = if props.Checked then q.Marker.toState(props.Checked) else own :: Quad.Source<boolean>
 	local disabled = Util.asState(props.Disabled)
 	local isError = Util.asState(props.Error)

@@ -47,7 +47,7 @@ local ViewM = require("./View")
 type Date = Calendar.Date
 export type Locale = "en" | "ko"
 export type Props = {
-	read Value: Quad.Source<Date?>,
+	read Value: Quad.SourceMarker<Date?>,
 	read Min: Date?,
 	read Max: Date?,
 	read IsDisabled: ((date: Date) -> boolean)?,
@@ -84,7 +84,7 @@ local function Docked(props: Props): Frame
 	local theme = Theme.resolve(props.Theme)
 	local locale: Locale = props.Locale or "en"
 	local today = props.Today or Calendar.today(nil, props.UtcOffset)
-	local value = props.Value
+	local value = q.Marker.toSource(props.Value)
 	local selectable = Status.selectable(props.Min, props.Max, props.IsDisabled)
 	local current = value:Get()
 	local initial = if current ~= nil then current else Calendar.clamp(today, props.Min, props.Max)

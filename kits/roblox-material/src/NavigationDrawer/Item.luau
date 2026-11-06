@@ -79,7 +79,7 @@ export type DividerProps = {
 export type Entry<K> = DestinationM.Destination<K> | { read Headline: string | Quad.StateMarker<string> } | "divider"
 export type ItemsProps<K> = {
 	read Items: { Entry<K> },
-	read Selected: Quad.Source<K>,
+	read Selected: Quad.SourceMarker<K>,
 	read OnChange: ((key: K) -> ())?,
 	read OnClick: ((key: K) -> ())?,
 	read LayoutOrder: (number | Quad.StateMarker<number>)?,
@@ -260,7 +260,7 @@ end
 
 local function NavigationDrawerItems<K>(props: ItemsProps<K>): Frame
 	local theme = Theme.resolve(props.Theme)
-	local selected = props.Selected
+	local selected = q.Marker.toSource(props.Selected)
 	local rows: { Instance } = {}
 	for i, entry in props.Items do
 		if entry == "divider" then

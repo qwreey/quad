@@ -15,7 +15,7 @@ export type Variant = "Filled" | "Outlined"
 export type Props = {
 	read Variant: Variant?,
 	read Label: (string | q.StateMarker<string>)?,
-	read Value: q.Source<string>?,
+	read Value: q.SourceMarker<string>?,
 	-- read-only display (makes the field read-only: no typing, no write-back) — used by Select
 	read Text: q.StateMarker<string>?,
 	read Placeholder: string?,

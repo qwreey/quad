@@ -59,7 +59,7 @@ export type Tab<K> = { read Key: K, read Label: string, read Icon: string? }
 export type Props<K> = {
 	read Tabs: { Tab<K> }?,
 	read TabsState: Quad.StateMarker<{ Tab<K> }>?,
-	read Selected: Quad.Source<K>,
+	read Selected: Quad.SourceMarker<K>,
 	read Variant: Variant?,
 	read OnChange: ((key: K) -> ())?,
 	read OnClick: ((key: K) -> ())?,
@@ -102,7 +102,7 @@ local function Tabs<K>(props: Props<K>): Frame
 	local theme = Theme.resolve(props.Theme)
 	local R = theme.Raw
 	local primary = props.Variant ~= "Secondary"
-	local selected = props.Selected
+	local selected = q.Marker.toSource(props.Selected)
 	local tabsState: Quad.State<{ Tab<K> }>
 	if props.TabsState ~= nil then
 		tabsState = q.Marker.toState(props.TabsState)

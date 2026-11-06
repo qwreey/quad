@@ -38,6 +38,7 @@ local VirtualRowsModuleM = require("./VirtualRows")
 type State<T> = Quad.State<T>
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type Style = StyleM.Style
 export type VirtualColumn<T> = {
 	read Title: string,
@@ -56,7 +57,7 @@ export type VirtualTableProps<T> = {
 	read Header: boolean?,
 	read RowBg: boolean?,
 	read Follow: boolean?,
-	read ScrollToRow: Source<number?>?,
+	read ScrollToRow: SourceMarker<number?>?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }

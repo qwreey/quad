@@ -41,8 +41,8 @@ local ViewM = require("./View")
 
 type Date = Calendar.Date
 export type Props = {
-	read Start: Quad.Source<Date?>,
-	read End: Quad.Source<Date?>,
+	read Start: Quad.SourceMarker<Date?>,
+	read End: Quad.SourceMarker<Date?>,
 	read Min: Date?,
 	read Max: Date?,
 	read IsDisabled: ((date: Date) -> boolean)?,
@@ -80,7 +80,7 @@ local function RangeDocked(props: Props): Frame
 	local locale: DockedM.Locale = props.Locale or "en"
 	local today = props.Today or Calendar.today(nil, props.UtcOffset)
 	local selectable = Status.selectable(props.Min, props.Max, props.IsDisabled)
-	local startSource, endSource = props.Start, props.End
+	local startSource, endSource = q.Marker.toSource(props.Start), q.Marker.toSource(props.End)
 	local current = startSource:Get()
 	local initial = if current ~= nil then current else Calendar.clamp(today, props.Min, props.Max)
 

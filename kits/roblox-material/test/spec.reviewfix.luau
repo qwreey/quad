@@ -315,7 +315,7 @@ end)
 
 H.section("R1 closing phase: OK of a date / time modal commits once; OK after Cancel does not commit", function()
 	local overlay, screen = overlayRig()
-	local value = q.Source(nil :: any)
+	local value = q.Source(nil :: Calendar.Date?)
 	local confirms, cancels = 0, 0
 	DatePicker.Modal.open({ Overlay = overlay, Value = value, Today = Calendar.date(2026, 10, 5), OnConfirm = function()
 		confirms += 1
@@ -333,10 +333,11 @@ H.section("R1 closing phase: OK of a date / time modal commits once; OK after Ca
 	click(cells[26])
 	click(ok)
 	assert(confirms == 1, `OnConfirm ran {confirms} times`)
-	assert(Calendar.equals(value:Get(), picked), "a pick made while the card animates out is not committed")
+	local got = value:Get()
+	assert(got ~= nil and Calendar.equals(got, picked), "a pick made while the card animates out is not committed")
 	H.advance(0.5)
 	-- Cancel, then OK within the exit time
-	local value2 = q.Source(Calendar.date(2026, 10, 7) :: any)
+	local value2 = q.Source(Calendar.date(2026, 10, 7) :: Calendar.Date?)
 	confirms = 0
 	DatePicker.Modal.open({ Overlay = overlay, Value = value2, Today = Calendar.date(2026, 10, 5), OnConfirm = function()
 		confirms += 1
@@ -348,7 +349,8 @@ H.section("R1 closing phase: OK of a date / time modal commits once; OK after Ca
 	click(buttonByLabel(card2, "Cancel"))
 	click(buttonByLabel(card2, "OK"))
 	assert(cancels == 1 and confirms == 0, `cancelled: OnCancel {cancels}, OnConfirm {confirms}`)
-	assert(Calendar.equals(value2:Get(), Calendar.date(2026, 10, 7)), "a cancelled picker leaves the value")
+	local kept = value2:Get()
+	assert(kept ~= nil and Calendar.equals(kept, Calendar.date(2026, 10, 7)), "a cancelled picker leaves the value")
 	H.advance(0.5)
 	-- time picker
 	local time = q.Source(Clock.time(8, 15))
@@ -550,7 +552,7 @@ end)
 
 H.section("R5 DatePicker keys: Home / End stop at the selectable day nearest to the row end", function()
 	local GuiService: any = H.GuiService
-	local value = q.Source(nil :: any)
+	local value = q.Source(nil :: Calendar.Date?)
 	-- weekends disabled, Sunday first: the row of Wed Oct 14 2026 is Sun 11 (disabled) .. Sat 17 (disabled)
 	local picker: any = DatePicker.Docked({ Value = value, Today = Calendar.date(2026, 10, 14), IsDisabled = function(d: any): boolean
 		local w = Calendar.weekday(d)

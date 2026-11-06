@@ -30,10 +30,11 @@ local StyleM = require("../Style")
 type State<T> = Quad.State<T>
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type Style = StyleM.Style
 export type InputVector2Props = {
 	read Text: (string | StateMarker<string>)?,
-	read Value: Source<Vector2>?,
+	read Value: SourceMarker<Vector2>?,
 	read Min: number?,
 	read Max: number?,
 	read Step: number?,
@@ -47,7 +48,7 @@ export type InputVector2Props = {
 }
 export type InputUDim2Props = {
 	read Text: (string | StateMarker<string>)?,
-	read Value: Source<UDim2>?,
+	read Value: SourceMarker<UDim2>?,
 	read Drag: boolean?,
 	read OnChange: ((v: UDim2) -> ())?,
 	read Disabled: (boolean | StateMarker<boolean>)?,
@@ -126,7 +127,7 @@ InputVector.component = component
 
 function InputVector.InputVector2(props: InputVector2Props): Frame
 	local style = props.Style or Style.default
-	local value: Source<Vector2> = props.Value or q.Source(Vector2.new(0, 0))
+	local value: Source<Vector2> = if props.Value then q.Marker.toSource(props.Value) else q.Source(Vector2.new(0, 0))
 	local enabled = Common.enabled(props.Disabled)
 	local o: FieldOptions = {
 		Drag = props.Drag == true,
@@ -162,7 +163,7 @@ end
 
 function InputVector.InputUDim2(props: InputUDim2Props): Frame
 	local style = props.Style or Style.default
-	local value: Source<UDim2> = props.Value or q.Source(UDim2.new(0, 0, 0, 0))
+	local value: Source<UDim2> = if props.Value then q.Marker.toSource(props.Value) else q.Source(UDim2.new(0, 0, 0, 0))
 	local enabled = Common.enabled(props.Disabled)
 	local drag = props.Drag == true
 	local scale: FieldOptions = { Drag = drag, Format = "%.3f", Speed = 0.01, Enabled = enabled, Style = style }

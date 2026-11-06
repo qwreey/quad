@@ -67,7 +67,7 @@ type Time = Clock.Time
 type State<T> = Quad.State<T>
 export type DisplayMode = "Picker" | "Input"
 export type OpenOptions = {
-	Value: Quad.Source<Time>?,
+	Value: Quad.SourceMarker<Time>?,
 	Initial: Time?,
 	UtcOffset: number?,
 	Is24Hour: boolean?,
@@ -135,7 +135,7 @@ local function geometry(content: Vector2, landscape: boolean): Geometry
 	}
 end
 
-local function card(o: OpenOptions, handle: OverlayM.Handle, layerSize: Vector2, onConfirm: (Time) -> (), onCancelButton: (GuiObject) -> ()): CanvasGroup
+local function card(o: OpenOptions, valueSource: Quad.Source<Time>?, handle: OverlayM.Handle, layerSize: Vector2, onConfirm: (Time) -> (), onCancelButton: (GuiObject) -> ()): CanvasGroup
 	local theme = Theme.resolve(o.Theme)
 	local locale = o.Locale or "en"
 	local strings = Strings.get(locale)
@@ -144,7 +144,6 @@ local function card(o: OpenOptions, handle: OverlayM.Handle, layerSize: Vector2,
 	local pickerAllowed = not (measured and layerSize.Y <= MIN_HEIGHT_FOR_PICKER)
 	local layout: DialM.LayoutType = o.LayoutType or (if measured and layerSize.Y < layerSize.X then "Horizontal" else "Vertical")
 
-	local valueSource = o.Value
 	local start: Time = if valueSource ~= nil then valueSource:Get() else (o.Initial or Clock.now(nil, o.UtcOffset))
 	local draft = q.Source<<Time>>(start)
 	local model = Model.new({ Value = draft, Is24Hour = is24 })
@@ -332,6 +331,8 @@ local function card(o: OpenOptions, handle: OverlayM.Handle, layerSize: Vector2,
 end
 
 local function open(o: OpenOptions): OverlayM.Handle
+	-- taken back once here, so a bad `Value` raises from open() itself rather than later inside the Content callback
+	local valueSource = if o.Value then q.Marker.toSource(o.Value) else nil
 	local overlay = o.Overlay or Overlay.default()
 	local committed = false
 	local cancelButton: GuiObject? = nil
@@ -343,15 +344,15 @@ local function open(o: OpenOptions): OverlayM.Handle
 			return cancelButton
 		end,
 		Content = function(h: OverlayM.Handle): Instance
-			return card(o, h, overlay.Layer.AbsoluteSize, function(t: Time)
+			return card(o, valueSource, h, overlay.Layer.AbsoluteSize, function(t: Time)
 				-- the card stays mounted (and clickable) while it animates out: a second OK, or an OK after Cancel,
 				-- within the exit time must not commit (again)
 				if not h.IsOpen:Get() then
 					return
 				end
 				committed = true
-				if o.Value ~= nil then
-					o.Value:Set(t)
+				if valueSource ~= nil then
+					valueSource:Set(t)
 				end
 				if o.OnConfirm then
 					o.OnConfirm(t)

@@ -41,8 +41,8 @@ local TrackM = require("./Track")
 local BubbleM = require("./Bubble")
 
 export type Props = {
-	read Start: Quad.Source<number>?,
-	read End: Quad.Source<number>?,
+	read Start: Quad.SourceMarker<number>?,
+	read End: Quad.SourceMarker<number>?,
 	read Min: number?,
 	read Max: number?,
 	read Step: number?,

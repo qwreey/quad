@@ -55,10 +55,11 @@ local UtilM = require("./Util")
 type State<T> = Quad.State<T>
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type Style = StyleM.Style
 export type ComboProps<T> = {
 	read Text: string | StateMarker<string>,
-	read Value: Source<T>,
+	read Value: SourceMarker<T>,
 	read Options: { T } | StateMarker<{ T }>,
 	read Format: ((T) -> string)?,
 	read OnChange: ((value: T) -> ())?,
@@ -70,7 +71,7 @@ export type ComboProps<T> = {
 }
 export type SearchComboProps<T> = {
 	read Text: string | StateMarker<string>,
-	read Value: Source<T>,
+	read Value: SourceMarker<T>,
 	read Options: { T } | StateMarker<{ T }>,
 	read Format: ((T) -> string)?,
 	read OnChange: ((value: T) -> ())?,
@@ -83,7 +84,7 @@ export type SearchComboProps<T> = {
 }
 export type ComboArrayProps<T> = {
 	read Text: string | StateMarker<string>,
-	read Index: Source<number>,
+	read Index: SourceMarker<number>,
 	read Options: { T } | StateMarker<{ T }>,
 	read Format: ((T) -> string)?,
 	read OnChange: ((index: number, item: T) -> ())?,
@@ -95,7 +96,7 @@ export type ComboArrayProps<T> = {
 }
 export type ComboEnumProps = {
 	read Text: string | StateMarker<string>,
-	read Value: Source<EnumItem>,
+	read Value: SourceMarker<EnumItem>,
 	read Enum: Enum,
 	read Format: ((EnumItem) -> string)?,
 	read OnChange: ((item: EnumItem) -> ())?,
@@ -386,7 +387,7 @@ local function tostr(v: any): string
 end
 
 local function combo<T>(props: ComboProps<T>, search: { Placeholder: string? }?): Frame
-	local value = props.Value
+	local value = q.Marker.toSource(props.Value)
 	local onChange = props.OnChange
 	local options = toState(props.Options)
 	local format: (T) -> string = props.Format or tostr
@@ -432,7 +433,7 @@ function Combo.SearchCombo<T>(props: SearchComboProps<T>): Frame
 end
 
 function Combo.ComboArray<T>(props: ComboArrayProps<T>): Frame
-	local index = props.Index
+	local index = q.Marker.toSource(props.Index)
 	local onChange = props.OnChange
 	local options = toState(props.Options)
 	local format: (T) -> string = props.Format or tostr

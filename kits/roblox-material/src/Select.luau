@@ -38,7 +38,7 @@ local FieldM = require("./TextField/Field")
 
 export type Props<T> = {
 	read Options: { T } | Quad.StateMarker<{ T }>,
-	read Value: Quad.Source<T?>,
+	read Value: Quad.SourceMarker<T?>,
 	read OnChange: ((option: T) -> ())?,
 	read Format: ((option: T) -> string)?,
 	read Label: (string | Quad.StateMarker<string>)?,
@@ -69,7 +69,7 @@ local function Select<T>(props: Props<T>): Frame
 	local format: (T) -> string = props.Format or function(o: T): string
 		return tostring(o)
 	end
-	local value = props.Value
+	local value = q.Marker.toSource(props.Value)
 	local open = q.Source(false)
 
 	local display: Quad.State<string> = value:Compute(function(self)

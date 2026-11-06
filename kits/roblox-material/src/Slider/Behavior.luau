@@ -61,7 +61,7 @@ local Unit = require("../Unit")
 local RippleM = require("../Ripple")
 
 export type SliderProps = {
-	read Value: Quad.Source<number>?,
+	read Value: Quad.SourceMarker<number>?,
 	read Min: number?,
 	read Max: number?,
 	read Step: number?,
@@ -78,8 +78,8 @@ export type SliderProps = {
 	read Hooks: UtilM.Hooks?,
 }
 export type RangeSliderProps = {
-	read Start: Quad.Source<number>?,
-	read End: Quad.Source<number>?,
+	read Start: Quad.SourceMarker<number>?,
+	read End: Quad.SourceMarker<number>?,
 	read Min: number?,
 	read Max: number?,
 	read Step: number?,
@@ -328,7 +328,7 @@ end
 local function single(props: SliderProps, look: Look): Single
 	local c = config(look.Name, props.Min, props.Max, props.Step, props.KeyStep, props.Format, props.Unit, props.Disabled, look)
 	local snap = snapper(c)
-	local value: Quad.Source<number> = props.Value or q.Source(if look.Centered then snap((c.min + c.max) / 2) else c.min)
+	local value: Quad.Source<number> = if props.Value then q.Marker.toSource(props.Value) else q.Source(if look.Centered then snap((c.min + c.max) / 2) else c.min)
 	local min, range = c.min, c.range
 
 	-- the one write path for user input (drag + keys): snapped, only when changed
@@ -410,8 +410,8 @@ local function range(props: RangeSliderProps, look: Look): Range
 	local c = config(look.Name, props.Min, props.Max, props.Step, props.KeyStep, props.Format, props.Unit, props.Disabled, look)
 	local snap = snapper(c)
 	local min, rangeWidth = c.min, c.range
-	local startS: Quad.Source<number> = props.Start or q.Source(c.min)
-	local endS: Quad.Source<number> = props.End or q.Source(c.max)
+	local startS: Quad.Source<number> = if props.Start then q.Marker.toSource(props.Start) else q.Source(c.min)
+	local endS: Quad.Source<number> = if props.End then q.Marker.toSource(props.End) else q.Source(c.max)
 
 	-- the handle a drag / the keys move, and the handle nearest the pointer (hover)
 	local which = q.Source("Start" :: Which)

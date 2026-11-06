@@ -27,10 +27,11 @@ local StyleM = require("./Style")
 type State<T> = Quad.State<T>
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type Style = StyleM.Style
 export type SelectableProps = {
 	read Text: string | StateMarker<string>,
-	read Selected: Source<boolean>?,
+	read Selected: SourceMarker<boolean>?,
 	read OnClick: (() -> ())?,
 	read Disabled: (boolean | StateMarker<boolean>)?,
 	read Hooks: { any }?,
@@ -39,7 +40,7 @@ export type SelectableProps = {
 }
 export type SelectableOptionProps<T> = {
 	read Text: string | StateMarker<string>,
-	read Value: Source<T>,
+	read Value: SourceMarker<T>,
 	read Option: T,
 	read OnClick: (() -> ())?,
 	read Disabled: (boolean | StateMarker<boolean>)?,
@@ -126,14 +127,14 @@ end
 local Selectable = {}
 
 function Selectable.Selectable(props: SelectableProps): TextButton
-	local flag: Source<boolean> = props.Selected or q.Source(false)
+	local flag: Source<boolean> = if props.Selected then q.Marker.toSource(props.Selected) else q.Source(false)
 	return row(props, flag, function()
 		flag:Set(not flag:Get())
 	end)
 end
 
 function Selectable.SelectableOption<T>(props: SelectableOptionProps<T>): TextButton
-	local value, mine = props.Value, props.Option
+	local value, mine = q.Marker.toSource(props.Value), props.Option
 	local isMine: State<boolean> = value:Compute(function(self)
 		return self:Get() == mine
 	end)

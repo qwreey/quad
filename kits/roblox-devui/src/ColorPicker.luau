@@ -41,17 +41,18 @@ local UtilM = require("./Util")
 type State<T> = Quad.State<T>
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type Style = StyleM.Style
 type HSV = ColorModel.HSV
 export type ColorPicker3Props = {
-	read Value: Source<Color3>?,
+	read Value: SourceMarker<Color3>?,
 	read OnChange: ((c: Color3) -> ())?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 }
 export type OpenColorPickerProps = {
 	read Title: (string | StateMarker<string>)?,
-	read Value: Source<Color3>,
+	read Value: SourceMarker<Color3>,
 	read OnChange: ((c: Color3) -> ())?,
 	read OnResult: ((ok: boolean, c: Color3) -> ())?,
 	read Window: Instance?,
@@ -108,7 +109,7 @@ end
 
 function ColorPicker.ColorPicker3(props: ColorPicker3Props): Frame
 	local style = props.Style or Style.default
-	local value: Source<Color3> = props.Value or q.Source(Color3.new(1, 1, 1))
+	local value: Source<Color3> = if props.Value then q.Marker.toSource(props.Value) else q.Source(Color3.new(1, 1, 1))
 	local onChange = props.OnChange
 	local original = value:Get()
 
@@ -333,7 +334,7 @@ end
 
 function ColorPicker.OpenColorPicker(props: OpenColorPickerProps): DialogM.DialogHandle
 	local style = props.Style or Style.default
-	local value = props.Value
+	local value = q.Marker.toSource(props.Value)
 	local original = value:Get()
 	local answered = false
 	local onResult = props.OnResult

@@ -26,10 +26,11 @@ local StyleM = require("../Style")
 
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type Style = StyleM.Style
 export type DragNumProps = {
 	read Text: (string | StateMarker<string>)?,
-	read Value: Source<number>?,
+	read Value: SourceMarker<number>?,
 	read Speed: number?,
 	read Min: number?,
 	read Max: number?,
@@ -58,7 +59,7 @@ local dragNumName = FrameModifier():Name("DragNum")
 
 local function DragNum(props: DragNumProps): Frame
 	local style = props.Style or Style.default
-	local value: Source<number> = props.Value or q.Source(NumberFormat.normalize(0, props.Min, props.Max, props.Step))
+	local value: Source<number> = if props.Value then q.Marker.toSource(props.Value) else q.Source(NumberFormat.normalize(0, props.Min, props.Max, props.Step))
 	local enabled = Common.enabled(props.Disabled)
 	return Frame({
 		dragNumName,

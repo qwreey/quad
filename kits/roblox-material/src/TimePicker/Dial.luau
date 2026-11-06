@@ -49,7 +49,7 @@ type Time = Clock.Time
 export type LayoutType = "Vertical" | "Horizontal"
 export type Locale = "en" | "ko"
 export type Props = {
-	read Value: Quad.Source<Time>,
+	read Value: Quad.SourceMarker<Time>,
 	read Is24Hour: boolean?,
 	read LayoutType: LayoutType?,
 	read Locale: Locale?,
@@ -211,7 +211,7 @@ end
 
 local function Dial(props: Props): Frame
 	local theme = Theme.resolve(props.Theme)
-	local model = Model.new({ Value = props.Value, Is24Hour = props.Is24Hour == true, OnChange = props.OnChange })
+	local model = Model.new({ Value = q.Marker.toSource(props.Value), Is24Hour = props.Is24Hour == true, OnChange = props.OnChange })
 	local layout: LayoutType = props.LayoutType or "Vertical"
 	local built = build({ Model = model, Theme = theme, Locale = props.Locale or "en", LayoutType = layout })
 	local total = built.Size

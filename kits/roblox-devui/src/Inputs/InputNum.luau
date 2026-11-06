@@ -26,10 +26,11 @@ local StyleM = require("../Style")
 
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type Style = StyleM.Style
 export type InputNumProps = {
 	read Text: (string | StateMarker<string>)?,
-	read Value: Source<number>?,
+	read Value: SourceMarker<number>?,
 	read Min: number?,
 	read Max: number?,
 	read Step: number?,
@@ -60,7 +61,7 @@ local inputNumName = FrameModifier():Name("InputNum")
 local function InputNum(props: InputNumProps): Frame
 	local style = props.Style or Style.default
 	local min, max, step = props.Min, props.Max, props.Step
-	local value: Source<number> = props.Value or q.Source(NumberFormat.normalize(0, min, max, step))
+	local value: Source<number> = if props.Value then q.Marker.toSource(props.Value) else q.Source(NumberFormat.normalize(0, min, max, step))
 	local enabled = Common.enabled(props.Disabled)
 	local set = Common.setter(value, props.OnChange)
 	local stride = step or 1

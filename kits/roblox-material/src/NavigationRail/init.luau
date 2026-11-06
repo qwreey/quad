@@ -76,7 +76,7 @@ export type WideNavigationRailState = StateModuleM.WideNavigationRailState
 export type StateOptions = StateModuleM.Options
 export type Props<K> = {
 	read Items: { DestinationM.Destination<K> },
-	read Selected: Quad.Source<K>,
+	read Selected: Quad.SourceMarker<K>,
 	read OnChange: ((key: K) -> ())?,
 	read OnClick: ((key: K) -> ())?,
 	read State: WideNavigationRailState?,
@@ -198,7 +198,7 @@ local function WideNavigationRail<K>(props: Props<K>): Frame
 	local state = props.State or StateModule.WideNavigationRailState()
 	local rec = StateModule.recOf(state)
 	rec.Driven += 1
-	local selected = props.Selected
+	local selected = q.Marker.toSource(props.Selected)
 	local items = props.Items
 	local n = #items
 	local arrangement: Arrangement = props.Arrangement or "Top"

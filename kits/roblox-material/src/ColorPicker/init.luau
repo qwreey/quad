@@ -88,12 +88,12 @@ local SwatchesModuleM = require("@self/Material/Swatches")
 export type HSV = ColorModel.HSV
 export type Mode = ModelM.Mode
 export type PanelProps = {
-	read Value: Quad.Source<Color3>?,
-	read HSV: Quad.Source<HSV>?,
+	read Value: Quad.SourceMarker<Color3>?,
+	read HSV: Quad.SourceMarker<HSV>?,
 	read Initial: (Color3 | Quad.StateMarker<Color3>)?,
 	read OnChange: ((color: Color3) -> ())?,
 	read Swatches: { Color3 }?,
-	read Recent: Quad.Source<{ Color3 }>?,
+	read Recent: Quad.SourceMarker<{ Color3 }>?,
 	read MaxRecent: number?,
 	read ShowChannels: boolean?,
 	read Mode: Mode?,
@@ -112,7 +112,7 @@ export type ModalOptions = {
 	read OnConfirm: ((color: Color3) -> ())?,
 	read OnCancel: (() -> ())?,
 	read Swatches: { Color3 }?,
-	read Recent: Quad.Source<{ Color3 }>?,
+	read Recent: Quad.SourceMarker<{ Color3 }>?,
 	read MaxRecent: number?,
 	read ShowChannels: boolean?,
 	read Mode: Mode?,
@@ -156,10 +156,10 @@ local Recent: Quad.Source<{ Color3 }> = q.Source({} :: { Color3 })
 local function Panel(props: PanelProps)
 	local theme = Theme.resolve(props.Theme)
 	local model = Model.new({
-		HSV = props.HSV,
-		Value = props.Value,
+		HSV = if props.HSV then q.Marker.toSource(props.HSV) else nil,
+		Value = if props.Value then q.Marker.toSource(props.Value) else nil,
 		Initial = props.Initial,
-		Recent = props.Recent,
+		Recent = if props.Recent then q.Marker.toSource(props.Recent) else nil,
 		MaxRecent = props.MaxRecent,
 		Mode = props.Mode,
 		OnChange = props.OnChange,
@@ -229,7 +229,7 @@ local function open(o: ModalOptions): DialogM.Handle
 	local theme = Theme.resolve(o.Theme)
 	local start = o.Value or Color3.new(1, 1, 1)
 	local draft = q.Source(ColorModel.fromColor3(start, nil))
-	local recent = o.Recent or Recent
+	local recent = if o.Recent then q.Marker.toSource(o.Recent) else Recent
 	local maxRecent = o.MaxRecent or 6
 	local panel = Panel({
 		HSV = draft,

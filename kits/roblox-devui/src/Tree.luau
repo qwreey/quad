@@ -34,11 +34,12 @@ local UtilM = require("./Util")
 type State<T> = Quad.State<T>
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type SlotMarker<T> = Quad.SlotMarker<T>
 type Style = StyleM.Style
 export type TreeProps = {
 	read Text: string | StateMarker<string>,
-	read Open: Source<boolean>?,
+	read Open: SourceMarker<boolean>?,
 	read OnChange: ((open: boolean) -> ())?,
 	read Children: SlotMarker<Instance>?,
 	read SpanAvailWidth: boolean?,
@@ -48,7 +49,7 @@ export type TreeProps = {
 }
 export type CollapsingHeaderProps = {
 	read Text: string | StateMarker<string>,
-	read Open: Source<boolean>?,
+	read Open: SourceMarker<boolean>?,
 	read OnChange: ((open: boolean) -> ())?,
 	read Children: SlotMarker<Instance>?,
 	read Style: Style?,
@@ -197,7 +198,7 @@ function Tree.Tree(props: TreeProps): Frame
 	return build(
 		"Tree",
 		props.Text,
-		props.Open,
+		if props.Open then q.Marker.toSource(props.Open) else nil,
 		props.OnChange,
 		props.Children,
 		props.SpanAvailWidth == true,
@@ -212,7 +213,7 @@ function Tree.CollapsingHeader(props: CollapsingHeaderProps): Frame
 	return build(
 		"CollapsingHeader",
 		props.Text,
-		props.Open,
+		if props.Open then q.Marker.toSource(props.Open) else nil,
 		props.OnChange,
 		props.Children,
 		true,

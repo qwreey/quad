@@ -55,7 +55,7 @@ type Time = Clock.Time
 type Selection = Clock.Selection
 export type Locale = "en" | "ko"
 export type Props = {
-	read Value: Quad.Source<Time>,
+	read Value: Quad.SourceMarker<Time>,
 	read Is24Hour: boolean?,
 	read Locale: Locale?,
 	read OnChange: ((time: Time) -> ())?,
@@ -355,7 +355,7 @@ end
 
 local function Input(props: Props): Frame
 	local theme = Theme.resolve(props.Theme)
-	local model = Model.new({ Value = props.Value, Is24Hour = props.Is24Hour == true, OnChange = props.OnChange })
+	local model = Model.new({ Value = q.Marker.toSource(props.Value), Is24Hour = props.Is24Hour == true, OnChange = props.OnChange })
 	local built = build({ Model = model, Theme = theme, Locale = props.Locale or "en" })
 	local total = built.Size
 	return Frame {

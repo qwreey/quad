@@ -69,7 +69,7 @@ export type Arrangement = "EqualWeight" | "Centered"
 export type IconPosition = "Top" | "Start"
 export type Props<K> = {
 	read Items: { DestinationM.Destination<K> },
-	read Selected: Quad.Source<K>,
+	read Selected: Quad.SourceMarker<K>,
 	read OnChange: ((key: K) -> ())?,
 	read OnClick: ((key: K) -> ())?,
 	read Arrangement: Arrangement?,
@@ -127,7 +127,7 @@ end
 local function ShortNavigationBar<K>(props: Props<K>): Frame
 	local theme = Theme.resolve(props.Theme)
 	local R = theme.Raw
-	local selected = props.Selected
+	local selected = q.Marker.toSource(props.Selected)
 	local items = props.Items
 	local n = #items
 	local centered = props.Arrangement == "Centered"

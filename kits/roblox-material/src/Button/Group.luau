@@ -116,8 +116,8 @@ export type Item = {
 }
 export type Props = {
 	read Items: { Item },
-	read Value: Quad.Source<string?>?,
-	read Values: Quad.Source<{ [string]: boolean }>?,
+	read Value: Quad.SourceMarker<string?>?,
+	read Values: Quad.SourceMarker<{ [string]: boolean }>?,
 	read Required: boolean?,
 	read Variant: Variant?,
 	read Width: (number | UDim)?,
@@ -253,7 +253,8 @@ local function ButtonGroup(props: Props)
 		end
 		seen[item.Key] = true
 	end
-	local single, multiple = props.Value, props.Values
+	local single = if props.Value then q.Marker.toSource(props.Value) else nil
+	local multiple = if props.Values then q.Marker.toSource(props.Values) else nil
 	if single ~= nil and multiple ~= nil then
 		Util.fail("ButtonGroup", "give Value (single selection) or Values (multiple selection), not both")
 	elseif single == nil and multiple == nil then

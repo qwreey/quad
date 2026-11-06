@@ -47,7 +47,7 @@ local TextFieldM = require("./TextField")
 export type Props = {
 	read Variant: TextFieldM.Variant?,
 	read Label: (string | Quad.StateMarker<string>)?,
-	read Value: Quad.Source<number>?,
+	read Value: Quad.SourceMarker<number>?,
 	read Unit: Unit.Unit?,
 	read Min: number?,
 	read Max: number?,
@@ -141,7 +141,7 @@ local function NumberField(props: Props): Frame
 		return value
 	end
 
-	local value: Quad.Source<number> = props.Value or q.Source(min or 0)
+	local value: Quad.Source<number> = if props.Value then q.Marker.toSource(props.Value) else q.Source(min or 0)
 	local text = q.Source(show(value:Get()))
 	local invalid = q.Source(false)
 	local focused = false

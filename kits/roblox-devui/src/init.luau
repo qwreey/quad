@@ -60,8 +60,9 @@
 	   name that is an argument (Choice, Tree, NumberField) goes through a small per-name Modifier cache.
 	   Display values that can change take `T | StateMarker<T>` and a body that needs the methods gets them with
    `q.Marker.toState` after narrowing (input slots take markers: the checker has no method set to expand for every
-   props table, docs/how-to/01-component-conventions.md). Values a widget WRITES BACK are `Source<T>` props (e.g.
-	   Window `Open`/`Position`): the widget creates an internal Source when the caller passes none, so it works both
+   props table, docs/how-to/01-component-conventions.md). Values a widget WRITES BACK are Sources typed
+   `SourceMarker<T>` in props and taken back once at entry with `q.Marker.toSource(props.X)` (e.g. Window
+	   `Open`/`Position`): the widget creates an internal Source when the caller passes none, so it works both
 	   controlled and uncontrolled. Write back with `:Set`/`:SetIfChanged` from event handlers, never from a Compute.
 	3. Styling: `local style = props.Style or Style.default`, then bind tokens directly as props
 	   (`BackgroundColor3 = style.Color.Button`, `TextSize = style.Metrics.TextSize`). Never hard-code a colour/size.

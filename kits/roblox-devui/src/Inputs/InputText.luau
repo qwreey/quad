@@ -41,16 +41,17 @@ local Visibility = require("../Visibility")
 type State<T> = Quad.State<T>
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type Style = StyleM.Style
 export type InputTextProps = {
 	read Text: (string | StateMarker<string>)?,
-	read Value: Source<string>?,
+	read Value: SourceMarker<string>?,
 	read Placeholder: (string | StateMarker<string>)?,
 	read Commit: ("change" | "submit")?,
 	read OnChange: ((text: string) -> ())?,
 	read OnSubmit: ((text: string) -> ())?,
 	read Disabled: (boolean | StateMarker<boolean>)?,
-	read Focused: Source<boolean>?,
+	read Focused: SourceMarker<boolean>?,
 	read Style: Style?,
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read FieldModifier: Quad.ModifierInto<TextBox>?,
@@ -78,7 +79,7 @@ local fieldName = TextBoxModifier():Name("Field")
 
 local function InputText(props: InputTextProps): Frame
 	local style = props.Style or Style.default
-	local value: Source<string> = props.Value or q.Source("")
+	local value: Source<string> = if props.Value then q.Marker.toSource(props.Value) else q.Source("")
 	local enabled = Common.enabled(props.Disabled)
 	local submitMode = props.Commit == "submit"
 	local onChange, onSubmit = props.OnChange, props.OnSubmit
@@ -105,7 +106,7 @@ local function InputText(props: InputTextProps): Frame
 	end
 
 	-- two-way focus (see the header)
-	local focused = props.Focused
+	local focused = if props.Focused then q.Marker.toSource(props.Focused) else nil
 	local function takeFocus()
 		local box = boxRef.Value
 		if focused == nil or box == nil or not focused:Get() or not enabled:Get() then

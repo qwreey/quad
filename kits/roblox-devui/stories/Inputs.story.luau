@@ -16,6 +16,10 @@ return StoryKit.story({
 		Disabled = false,
 	},
 	render = function(c)
+		-- Controls arrive as `Source<any>`, which a widget's SourceMarker slot of a concrete type rejects; name each control's real type once here.
+		local textValue: q.Source<string> = c.Text
+		local numberValue: q.Source<number> = c.Number
+		local colorValue: q.Source<Color3> = c.Color
 		local vec = q.Source(Vector2.new(3, 4))
 		local udim = q.Source(UDim2.new(0.5, 10, 0, 100))
 		local submitted = q.Source("")
@@ -24,7 +28,7 @@ return StoryKit.story({
 			Size = q.Source(Vector2.new(380, 520)),
 			Children = Kids(
 				Devui.SeparatorText({ Text = "Text" }),
-				Devui.InputText({ Text = "name", Value = c.Text, Placeholder = "type here", Disabled = c.Disabled }),
+				Devui.InputText({ Text = "name", Value = textValue, Placeholder = "type here", Disabled = c.Disabled }),
 				Devui.InputText({
 					Text = "on submit",
 					Placeholder = "press Enter",
@@ -34,13 +38,13 @@ return StoryKit.story({
 					end,
 					Disabled = c.Disabled,
 				}),
-				Shared.show("text", c.Text),
+				Shared.show("text", textValue),
 				Shared.show("submitted", submitted),
 				Devui.SeparatorText({ Text = "Numbers (one shared Source)" }),
-				Devui.InputNum({ Text = "InputNum", Value = c.Number, Min = 0, Max = 100, Step = 1, Disabled = c.Disabled }),
-				Devui.DragNum({ Text = "DragNum", Value = c.Number, Min = 0, Max = 100, Speed = 0.5, Disabled = c.Disabled }),
-				Devui.SliderNum({ Text = "SliderNum", Value = c.Number, Min = 0, Max = 100, Disabled = c.Disabled }),
-				Shared.show("number", c.Number),
+				Devui.InputNum({ Text = "InputNum", Value = numberValue, Min = 0, Max = 100, Step = 1, Disabled = c.Disabled }),
+				Devui.DragNum({ Text = "DragNum", Value = numberValue, Min = 0, Max = 100, Speed = 0.5, Disabled = c.Disabled }),
+				Devui.SliderNum({ Text = "SliderNum", Value = numberValue, Min = 0, Max = 100, Disabled = c.Disabled }),
+				Shared.show("number", numberValue),
 				Devui.SeparatorText({ Text = "Vectors" }),
 				Devui.InputVector2({ Text = "Vector2", Value = vec, Disabled = c.Disabled }),
 				Devui.InputVector2({ Text = "Vector2 drag", Value = vec, Drag = true, Speed = 0.1, Disabled = c.Disabled }),
@@ -48,8 +52,8 @@ return StoryKit.story({
 				Devui.InputUDim2({ Text = "UDim2", Value = udim, Disabled = c.Disabled }),
 				Shared.show("udim2", udim),
 				Devui.SeparatorText({ Text = "Color" }),
-				Devui.InputColor3({ Text = "Color3", Value = c.Color, Disabled = c.Disabled }),
-				Shared.show("color", c.Color)
+				Devui.InputColor3({ Text = "Color3", Value = colorValue, Disabled = c.Disabled }),
+				Shared.show("color", colorValue)
 			),
 		})
 	end,

@@ -34,6 +34,7 @@ export type SlotCtx<Item, UD, T> = QuadTypes.SlotCtx<Item, UD, T>
 -- input slots take the markers, not the full types: a marker has no method set for the checker to expand, so a props
 -- table costs little to compare (quad's own rule, docs/how-to/01-component-conventions.md "값이든 State든 받는 prop")
 export type StateMarker<T> = QuadTypes.StateMarker<T>
+export type SourceMarker<T> = QuadTypes.SourceMarker<T>
 export type SlotMarker<T> = QuadTypes.SlotMarker<T>
 
 -- typed surface (quad-roblox module root): one generic per axis, the class is the type argument

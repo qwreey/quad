@@ -29,10 +29,11 @@ local UtilM = require("../Util")
 type State<T> = Quad.State<T>
 type StateMarker<T> = Quad.StateMarker<T>
 type Source<T> = Quad.Source<T>
+type SourceMarker<T> = Quad.SourceMarker<T>
 type Style = StyleM.Style
 export type InputColor3Props = {
 	read Text: (string | StateMarker<string>)?,
-	read Value: Source<Color3>?,
+	read Value: SourceMarker<Color3>?,
 	read OnChange: ((c: Color3) -> ())?,
 	read Disabled: (boolean | StateMarker<boolean>)?,
 	read NoPicker: boolean?,
@@ -133,7 +134,7 @@ end
 local function InputColor3(props: InputColor3Props): Frame
 	local style = props.Style or Style.default
 	local swatchRef = q.Ref(nil :: TextButton?)
-	local value: Source<Color3> = props.Value or q.Source(Color3.new(1, 1, 1))
+	local value: Source<Color3> = if props.Value then q.Marker.toSource(props.Value) else q.Source(Color3.new(1, 1, 1))
 	local enabled = Common.enabled(props.Disabled)
 	local o: InputVectorM.FieldOptions =
 		{ Drag = true, Min = 0, Max = 255, Step = 1, Speed = 1, Enabled = enabled, Style = style }

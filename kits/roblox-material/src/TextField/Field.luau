@@ -140,7 +140,7 @@ local function build(props: Props): Parts
 	local disabled = Util.asState(props.Disabled)
 	local errorS = Util.asState(props.Error)
 	local readOnly = props.Text ~= nil
-	local value: Quad.Source<string> = props.Value or q.Source("")
+	local value: Quad.Source<string> = if props.Value then q.Marker.toSource(props.Value) else q.Source("")
 	local shown = q.Marker.toState(props.Text or value)
 	local hasLabel = props.Label ~= nil
 	local maxLength = props.MaxLength
