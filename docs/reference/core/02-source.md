@@ -25,6 +25,7 @@ local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 Source: <T>(v: T) -> Source<T>
 
 export type Source<T> = State<T> & {
+	read __quadSource: true, -- 브랜드 필드: 컴포넌트가 쓰는 입력 자리(`SourceMarker<T>`)가 Source만 받게 한다
 	read Revision: number,
 	Set: (self: Source<T>, v: T) -> Source<T>,
 	SetIfChanged: (self: Source<T>, v: T) -> Source<T>,

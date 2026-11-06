@@ -75,6 +75,15 @@ local function markerToState(m: any): any
 	return m
 end
 
+-- The same for a slot the component writes (`SourceMarker<T>` props): a derived State passes no type check here
+-- only when the caller cast it, so the brand check is what stops a write into a derived node.
+local function markerToSource(m: any): any
+	if not Brand.isSource(m) then
+		Err.errorBeforeNearest(`Quad0291 Marker.toSource: expected a Source (got {if Brand.isState(m) then "a derived State" else typeof(m)}) - a slot the component writes needs a q.Source, not a :Compute result`, QuadTypes.ERROR_LEVEL_SURFACE)
+	end
+	return m
+end
+
 local function New(): Quad
 	-- [2026-10-01 user decision] base brand predicates take the provider path: every `is*` field below is
 	-- registered in this instance's `BrandPredicates` right where it is set — a public `is*` predicate IS a
@@ -114,7 +123,7 @@ local function New(): Quad
 		Protocols = { DispatchHint = Brand.DispatchHintBrand },
 		-- Marker namespace (contract in quad-types `Quad.Marker`): a fresh table per instance, so an entry a
 		-- provider or plugin adds (`q.Marker.toTween`) stays on the module it was installed on.
-		Marker = { toState = markerToState },
+		Marker = { toState = markerToState, toSource = markerToSource },
 
 		-- M2 공통 기반 — 의존 없는 잎 모듈 재export(`ROADMAP.md` M2 `H-80`)
 		Relate = Relate,
@@ -368,7 +377,7 @@ local function New(): Quad
 
 	-- `H-231`: 모듈 표면도 태그 레이어에 — 인스턴스별 클로저라 여기서
 	Err.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, module.RunInit, module.AddPlugin, module.UseProvider, module.GetOrCreate, module.AssertProvider)
-	Err.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, module.Marker.toState)
+	Err.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, module.Marker.toState, module.Marker.toSource)
 
 	return module
 end

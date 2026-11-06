@@ -6,7 +6,7 @@ description: 읽기 전용 파생 반응형 노드 — Get/Compute/Depend/Apply/
 
 `State`는 **파생 노드**입니다. 값을 직접 쓸 수 없고, 상류(`Source`나 다른 `State`)에서 계산돼 나옵니다. **런타임 생성자가 없습니다** — `State` 값은 `:Compute` / `:Depend` / `:Gate`(그리고 그 위에 얹힌 `:Apply` 팩토리들)의 결과로만 생깁니다. 쓰기가 필요하면 [`Source`](./02-source.md)입니다.
 
-이 페이지의 심볼: [`state:Get()`](#stateget) · [`state:Compute(fn, ...deps)`](#statecomputefn-deps) · [`state:Depend(...)`](#statedepend) · [`state:Apply(factory)`](#stateapplyfactory) · [`state:Observer(fn)`](#stateobserverfn) · [`state:Gate(setup)`](#stategatesetup) · [`q.Marker.toState(m)`](#qmarkertostatem)
+이 페이지의 심볼: [`state:Get()`](#stateget) · [`state:Compute(fn, ...deps)`](#statecomputefn-deps) · [`state:Depend(...)`](#statedepend) · [`state:Apply(factory)`](#stateapplyfactory) · [`state:Observer(fn)`](#stateobserverfn) · [`state:Gate(setup)`](#stategatesetup) · [`q.Marker.toState(m)`](#qmarkertostatem) · [`q.Marker.toSource(m)`](#qmarkertosourcem)
 
 ```luau
 -- 01장의 설정 모듈: quad_base에 quad_roblox를 설치하고 타입을 다시 내보낸다(시작하기 01 참고)
@@ -251,10 +251,11 @@ print((release :: any)()) --> true (모아둔 배치를 흘려보냄 → 구독�
 ```luau
 Marker: {
 	toState: <T>(m: StateMarker<T>) -> State<T>,
+	toSource: <T>(m: SourceMarker<T>) -> Source<T>,
 }
 ```
 
-**`q.Marker`의 계약** — 이 네임스페이스의 함수는 입력 자리에서 마커 타입(`StateMarker<T>` 등)으로 받은 값을 그 전체형으로 돌려줍니다. 같은 값을 돌려주고(새 노드도 구독도 없음), 브랜드를 검사해 아니면 던지며, 평범한 값은 감싸지 않습니다. 마커는 타입에만 있는 표기라, 런타임에는 넘겨받은 값이 처음부터 그 State입니다. 프로바이더나 플러그인이 자기 값 타입의 항목을 이 자리에 더할 수 있습니다.
+**`q.Marker`의 계약** — 이 네임스페이스의 함수는 입력 자리에서 마커 타입(`StateMarker<T>` 등)으로 받은 값을 그 전체형으로 돌려줍니다. 같은 값을 돌려주고(새 노드도 구독도 없음), 브랜드를 검사해 아니면 던지며, 평범한 값은 감싸지 않습니다. 마커는 타입에만 있는 표기라, 런타임에는 넘겨받은 값이 처음부터 그 State입니다. 프로바이더나 플러그인이 자기 값 타입의 항목을 더할 수 있습니다 — 자기 함수 안에서 `q.Marker.toTween = toTween`처럼 직접 넣고(`q.Backend`를 채우는 것과 같은 방식) 확장 타입에 그 항목을 적습니다. 확장 표에 `Marker` 필드를 담아 돌려주면 병합이 한 단계뿐이라 네임스페이스 전체가 바뀝니다.
 
 `q.Marker.toState`는 입력 자리의 마커를 **그 State 자신으로** 돌려줍니다. 컴포넌트는 반응형 prop을 `StateMarker<T>`로 받는데(메소드가 없어 props 타입이 가볍습니다 — [컴포넌트 작성 관례](../../how-to/01-component-conventions.md)), 본문에서 `:Compute`나 `:Get`을 부르려면 메소드가 있는 `State<T>`가 필요합니다. 런타임 값은 처음부터 같은 State이므로 새 노드를 만들지 않고 그대로 돌려줍니다.
 
@@ -283,4 +284,36 @@ end
 ```
 
 **관련** — [`q.isState(x)`](./11-predicates.md#술어-표) · [입력 자리는 마커](../../how-to/01-component-conventions.md)
+
+---
+
+## `q.Marker.toSource(m)`
+
+```luau
+export type SourceMarker<T> = { read __quadState: true, read __quadStateValue: T, read __quadSource: true }
+```
+
+컴포넌트가 **쓰는** 입력 자리(`Value`처럼 사용자 조작을 되쓰는 prop)는 `SourceMarker<T>`로 받고, 본문에서 `q.Marker.toSource`로 Source를 돌려받습니다. `SourceMarker`는 `StateMarker`에 Source만 가진 브랜드 필드 하나를 더한 것이라, 파생 State(`:Compute` 결과)를 넘기면 타입 에러가 납니다. 메소드가 없어 props 타입이 가볍고, 제네릭 컴포넌트에서 `T`도 추론됩니다.
+
+| 파라미터 | 타입 | 설명 |
+|---|---|---|
+| `m` | `SourceMarker<T>` | `q.Source(v)`로 만든 값 |
+
+- **반환**: `m` 자신(`Source<T>`).
+- **에러**: `m`이 Source가 아니면 [`Quad0291`](../errors/01-core-reactive.md#quad0291) — 캐스트로 타입 검사를 건너뛰고 파생 State를 넘긴 경우입니다.
+- **주의**: `SourceMarker`는 `StateMarker`처럼 공변입니다. 쓰기 자리를 받는 Source보다 넓게 선언하면(`SourceMarker<number | string>`에 `Source<number>`) 타입이 막지 못하니, 쓰기 자리는 정확한 `T`로 선언하세요.
+
+**예제**
+
+```luau
+-- QuadTypes = quad_types 패키지
+type RadioProps<T> = { read Value: QuadTypes.SourceMarker<T>, read Option: T }
+
+local function Radio<T>(props: RadioProps<T>)
+	local value = q.Marker.toSource(props.Value)
+	-- 클릭하면 value:Set(props.Option)
+end
+```
+
+**관련** — [`q.Source(v)`](./02-source.md#qsourcev) · [`q.isSource(x)`](./11-predicates.md#술어-표)
 

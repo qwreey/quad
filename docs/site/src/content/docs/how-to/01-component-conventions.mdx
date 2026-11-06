@@ -416,17 +416,14 @@ local function ValueLabel<T>(props: ValueLabelProps<T>): TextLabel
     return q.Elem "TextLabel" { Text = text }
 end
 
--- 쓰는 자리: 역시 마커로 받고 본문에서 Source로 캐스트 — 입구에서 쓸 수 있는 값인지 확인
+-- 쓰는 자리: SourceMarker로 받고(파생 State는 타입에서 거부) 본문에서 q.Marker.toSource로 Source를 돌려받는다
 type RadioButtonProps<T> = {
-    Value: QuadTypes.StateMarker<T>,
+    Value: QuadTypes.SourceMarker<T>,
     Option: T,
     Text: string,
 }
 local function RadioButton<T>(props: RadioButtonProps<T>): TextButton
-    if not q.isSource(props.Value) then
-        error("RadioButton: Value must be a Source - a derived State cannot be written", 2)
-    end
-    local value = (props.Value :: any) :: q.Source<T>
+    local value = q.Marker.toSource(props.Value)
     return q.Elem "TextButton" {
         Text = props.Text,
         Activated = function()
@@ -441,7 +438,7 @@ local linear = RadioButton { Value = style, Option = Enum.EasingStyle.Linear, Te
 -- RadioButton { Value = style, Option = 1, Text = "x" } -- 타입 에러: Option의 타입이 Value와 다르다
 ```
 
-마커는 quad의 입력 자리(`Text = props.Value`)에 그대로 넘어가고, 넓은 자리에도 들어갑니다(`QuadTypes.StateMarker<EnumItem>`에 `q.Source(Enum.EasingStyle.Quad)`). **대가가 하나 있습니다** — 쓰는 자리를 마커로 받으면 `:Compute` 결과 같은 파생 State가 들어와도 타입이 막지 못합니다. 그래서 위처럼 입구에서 `q.isSource`로 확인하거나, 적어도 문서에 "`Source`를 넘기라"고 적어 두세요.
+마커는 quad의 입력 자리(`Text = props.Value`)에 그대로 넘어가고, 넓은 자리에도 들어갑니다(`QuadTypes.StateMarker<EnumItem>`에 `q.Source(Enum.EasingStyle.Quad)`). 쓰는 자리의 `SourceMarker<T>`는 Source만 가진 브랜드 필드가 하나 더 있어 `:Compute` 결과 같은 파생 State를 타입에서 거부하고, 캐스트로 그 검사를 건너뛴 값은 `q.Marker.toSource`가 런타임에 던집니다. 두 마커 모두 공변이라 쓰기 자리는 받을 Source와 같은 `T`로 선언하세요(`SourceMarker<number | string>`에 `Source<number>`가 들어가면 문자열을 써 넣어도 타입이 막지 못합니다).
 
 같은 자리에서 자주 만나는 셋도 함께 적어 둡니다.
 

@@ -65,6 +65,8 @@ local function Init(module: any)
 
 	local Impl = setmetatable({}, { __index = StateImpl })
 	Impl.__index = Impl
+	-- the brand field `SourceMarker<T>` promises (a type promise is kept by the value, H-300)
+	Impl.__quadSource = true
 	-- `__tostring` (2026-09-08 user decision, Gemini advisory 권고 1 — `print(v)` in Studio shows
 	-- state, not `table: 0x…`; read-only, never triggers a compute). Metamethods are NOT inherited
 	-- through `__index`, so every metatable spells its own.

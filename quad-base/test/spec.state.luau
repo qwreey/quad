@@ -665,4 +665,24 @@ do
 	print("PASS")
 end
 
+print("=== q.Marker.toSource: a Source back as itself; a derived State or a plain value raises Quad0291 ===")
+do
+	local q = Quad.NewModule()
+	local src = q.Source("a")
+	local m: QuadTypes.SourceMarker<string> = src
+	local back: QuadTypes.Source<string> = q.Marker.toSource(m)
+	assert(back == src, "the same Source")
+	back:Set("b")
+	assert(src:Get() == "b", "writes reach the Source")
+	assert((src :: any).__quadSource == true, "the brand field the marker promises is on the value")
+	local derived: QuadTypes.State<string> = src:Compute(function(self): string
+		return self:Get()
+	end)
+	for _, bad in { derived, 5, {} } :: { any } do
+		local ok, err = pcall(q.Marker.toSource, bad)
+		assert(not ok and string.find(tostring(err), "Quad0291", 1, true), "a non-Source raises Quad0291")
+	end
+	print("PASS")
+end
+
 print("=== ALL PASS ===")

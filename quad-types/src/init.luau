@@ -56,6 +56,13 @@ export type StateMarker<T> = { read __quadState: true, read __quadStateValue: T 
 
 export type SlotMarker<T> = { read __quadSlot: true, read __quadSlotValue: T }
 
+-- [2026-11-06 사용자 결정] The input-slot marker for a value the component WRITES (`Source<T>` props): a `StateMarker<T>`
+-- plus one boolean brand only a Source carries, so a derived State is refused while the type stays method-free (cheap to
+-- check, T inferred in generic components). Covariant like StateMarker - a slot declared wider than the Source it gets
+-- (`SourceMarker<number | string>` taking `Source<number>`) is not refused; declare write slots with the exact T.
+-- The body takes the Source back with `q.Marker.toSource`. Ref: typing-limits 8.41
+export type SourceMarker<T> = { read __quadState: true, read __quadStateValue: T, read __quadSource: true }
+
 -- 값 모양은 `base/tag-plan.md` "값 모양" / `base/attribute-plan.md` "채택안"
 -- 절이 정본. 생성자들은 콜러블 네임스페이스(호출 = 생성, 필드 = 합성)라
 -- `setmetatable<A, B>` 표기로 선언한다(`H10-3`/`H10-4` (d) — 교집합은
@@ -222,6 +229,7 @@ export type State<T> = StateData<T> & {
 }
 -- `Source`는 `State`를 구조적으로 만족하고 동시에 `Epoch`다(다중 태깅).
 export type Source<T> = State<T> & {
+	read __quadSource: true, -- runtime `Impl.__quadSource = true` (Source.luau); input slots that write take `SourceMarker<T>`
 	read Revision: number,
 	Set: (self: Source<T>, v: T) -> Source<T>,
 	-- 2026-10-01 (사용자 결정): `v == 현재 값`(Luau `==`, 공유 `__eq`)이면 아무것도 안 함, 다르면 `Set`과 같다 — self 반환
@@ -792,9 +800,12 @@ export type Quad = {
 	isState: (x: any) -> boolean,
 	-- Marker namespace contract: each function takes a value received in an input slot under a marker type and gives
 	-- it back as its full type - the same value (no new node, no subscription), brand-checked (raises otherwise),
-	-- never wrapping a plain value. A provider or plugin may add its own marker's entry (e.g. a backend value type).
+	-- never wrapping a plain value. A provider or plugin adds its own marker's entry by assigning it inside its
+	-- function (`q.Marker.toTween = toTween`, the way it fills `q.Backend`) and declares it in its extension type; a `Marker`
+	-- field in the returned extension table would replace the whole namespace (the merge is one level, no hidden deep merge).
 	Marker: {
 		toState: <T>(m: StateMarker<T>) -> State<T>,
+		toSource: <T>(m: SourceMarker<T>) -> Source<T>,
 	},
 	isStore: (x: any) -> boolean,
 	isObserver: (x: any) -> boolean,

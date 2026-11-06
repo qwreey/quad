@@ -378,6 +378,14 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 - **고치려면**: 리터럴 갈래를 먼저 처리하고(`type(v)`로 가르고 `q.Source(v)`로 감싸기) State 갈래만 넘기세요.
 - **참고**: [`q.Marker.toState(m)`](../core/03-state.md#qmarkertostatem)
 
+### Quad0291
+
+`Marker.toSource: expected a Source (got {…}) - a slot the component writes needs a q.Source, not a :Compute result` — `quad-base/src/init.luau`
+
+- **언제**: `q.Marker.toSource(m)`에 Source가 아닌 값을 넘겼을 때. `SourceMarker<T>` 자리는 파생 State를 타입에서 거부하므로, 보통은 호출자가 캐스트로 검사를 건너뛰고 `:Compute` 결과를 넘긴 경우입니다.
+- **고치려면**: 그 prop에는 `q.Source(v)`를 넘기세요. 값을 보여 주기만 하는 자리라면 컴포넌트가 `StateMarker<T>`로 받아야 합니다.
+- **참고**: [`q.Marker.toSource(m)`](../core/03-state.md#qmarkertosourcem)
+
 ### 폐기된 번호
 
 업데이트로 폐기되어 더는 나오지 않는 에러 번호입니다. 옛 번호를 만났다면 아래 목록에서 지금 쓰는 번호를 찾으세요.

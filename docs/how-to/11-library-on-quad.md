@@ -127,6 +127,7 @@ export type Q = QuadTypes.Quad & RobloxModule.RobloxExtension
 
 export type State<T> = QuadTypes.State<T>
 export type StateMarker<T> = QuadTypes.StateMarker<T> -- props가 반응형 값을 받는 자리
+export type SourceMarker<T> = QuadTypes.SourceMarker<T> -- 컴포넌트가 쓰는(:Set) 자리
 export type SlotMarker<T> = QuadTypes.SlotMarker<T>
 export type Source<T> = QuadTypes.Source<T>
 export type Slot<T> = QuadTypes.Slot<T>
@@ -137,7 +138,7 @@ export type Props<C> = RobloxModule.Props<C>
 return table.freeze({})
 ```
 
-타입을 다시 내보내는 것은 라이브러리가 공개하는 props 타입(`read Value: Quad.StateMarker<number>`)이 이 이름을 쓰기 때문입니다. **props가 값을 받는 자리는 `StateMarker<T>`로 적습니다** — 메소드가 없는 가벼운 타입이라, props를 넘길 때마다 소비자 쪽에서 치르는 타입 검사 비용이 작습니다(`State<T>`로 적으면 메소드 시그니처까지 따라 내려가 비싸지고, 큰 킷에서는 "too complex"가 납니다). 본문에서 메소드를 부를 때는 [`q.Marker.toState`](../reference/core/03-state.md#qmarkertostatem)로 State를 돌려받습니다. 컴포넌트가 `:Set`하는 자리는 `Source<T>` 그대로 둡니다. 소비자가 얻는 곳은 이렇게 갈립니다.
+타입을 다시 내보내는 것은 라이브러리가 공개하는 props 타입(`read Value: Quad.StateMarker<number>`)이 이 이름을 쓰기 때문입니다. **props가 값을 받는 자리는 `StateMarker<T>`로 적습니다** — 메소드가 없는 가벼운 타입이라, props를 넘길 때마다 소비자 쪽에서 치르는 타입 검사 비용이 작습니다(`State<T>`로 적으면 메소드 시그니처까지 따라 내려가 비싸지고, 큰 킷에서는 "too complex"가 납니다). 본문에서 메소드를 부를 때는 [`q.Marker.toState`](../reference/core/03-state.md#qmarkertostatem)로 State를 돌려받습니다. 컴포넌트가 `:Set`하는 자리는 `SourceMarker<T>`로 받고 [`q.Marker.toSource`](../reference/core/03-state.md#qmarkertosourcem)로 돌려받습니다(파생 State는 타입에서 거부됩니다). 소비자가 얻는 곳은 이렇게 갈립니다.
 
 - **quad 타입**(`State`·`Source`·`Modifier<C>` 등)은 **게임의 설정 모듈**에서 얻습니다. 게임은 이미 `q`와 타입을 한 모듈에서 내보내고 있고([시작하기 01](../getting-started/01-setup.md)), 라이브러리는 자기 루트에서 quad 타입을 다시 내보내지 않습니다. 같은 타입이 두 문으로 나가면 어느 쪽을 써야 하는지 소비자가 매번 고민하게 됩니다.
 - **라이브러리 자기 타입**(`Style` 같은 것)은 라이브러리를 부르기 **전**의 모듈에서 얻습니다. 팩토리를 부른 결과 값이 아니라 `require`한 모듈 쪽에 타입이 있습니다.
