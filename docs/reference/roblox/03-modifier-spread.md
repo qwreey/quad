@@ -31,6 +31,7 @@ description: "q.Modifier \"Class\" — 타입드 프로퍼티 묶음(setter 체�
 ```luau
 -- 01장의 설정 모듈: quad_base에 quad_roblox를 설치하고 타입을 다시 내보낸다(시작하기 01 참고)
 local q = require("@game/ReplicatedStorage/Client/UI/Quad")
+local RobloxModule = require("@game/ReplicatedStorage/roblox_packages/quad_roblox") -- 타입 이름(`RobloxModule.Modifier<C>` 등)
 local FrameModifier = q.Modifier "Frame"
 local GuiModifier = q.Modifier "GuiObject"
 ```

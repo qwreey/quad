@@ -467,14 +467,14 @@ roblox 에 있다는 점으로 미루어 볼 때, 슈거의 실 구현체인 Twe
 - **quad-roblox**: `Tween.luau`(`install(module)` — 값 팩토리·검증·`Mapped`, `q.Tween`/`q.isTween`은
   `RobloxExtension`으로 실리고 모듈에도 직접 놓인다 — 형제 설치자와 base 진단 프로브가 본다),
   `Brand.luau`(`TweenBrand`·`isTween` — 브랜드 팩토리는 quad-types, `base/brand-plan.md`),
-  `types.luau`(`Tween<T>`/`TweenData<T>`/`TweenOptions<T>`/`TweenOverride`/`TweenConstructor` 정본 —
+  `types.luau`(**[2026-11-05]** 지금은 `quad-roblox-types/src/types.luau`; `Tween<T>`/`TweenData<T>`/`TweenOptions<T>`/`TweenOverride`/`TweenConstructor` 정본 —
   엔진 타입 필드가 **정밀**하다: `Info: TweenInfo?`, `Style: Enum.EasingStyle?`, `Direction:
   Enum.EasingDirection?`; quad-types 시절 `any`였고 round19 Q3 (a)의 정밀 별칭은 `State<X>` 불변성
   `H-326`에 막혔었는데 정의가 하나뿐이면 그 불일치가 없다), `Handlers/Property.luau`(`isTween`
   분기 + 3-상태 슬롯 + override 정책), `Animate.luau`. 테스트도 `quad-roblox/test/spec.tween.luau`.
 - **quad-types**: Tween이라는 이름이 없다. `FieldOut<X> = X | State<X> | None`만 두고 백엔드가
   `X = T | Tween<T>`를 넣는다(quad-roblox `types.luau` `FieldOut<T>`, 생성 D가 재별칭 — 전개형은
-  이동 전과 같다).
+  이동 전과 같다; **[2026-10-20·11-05]** 지금은 `quad-roblox-types/src/types.luau`의 `ModifierFieldOut<T>` = `T | TweenView<T> | StateView<T | TweenView<T>> | None`, 읽기 뷰 — `typing-limits.md` 8.39).
 - **quad-base**: Tween을 모른다. **[2026-09-08 Q27 사용자 결정]** `BRAND_PROBES`의 `"isTween"`
   문자열도 지웠다 — 프로바이더 브랜드의 계약은 **모듈 최상위 `is<Brand>` 필드**이고(`quad.isTween`),
   무매치 진단은 모듈에서 그런 필드를 스캔해 base 목록보다 먼저 시도한다(**[2026-10-01]** base 목록은 지워졌고 base 술어도 같은 등록 집합으로 닿는다 — 걸린 이름 전부·이름순, 등록된 Tween은 이제 "provider not initialized" 대신 quad 값 힌트; `brand-plan.md` Q27 절 배너)(Dispatch 등록 op 없음 — **[2026-09-28 round13 Q106 정정]** 다만 술어는 모듈 인스턴스의 `BrandPredicates`에 `:Register`해야 스캔에 든다, quad-roblox `RobloxFactory.luau`가 설치 때 `isTween`을 등록 — `brand-plan.md` Q27 절 배너; 사용자:
@@ -569,7 +569,7 @@ sentinel 상수(구현 세부는 M11 착수 시, 문자열이든 전용 테이�
 
 > **[2026-09-27 round13 E24]** 아래 블록은 2026-09-21 이전 모양이다 — `Started`/`Completed`/`Cancelled` 콜백 셋(docs-review 1-5, 2026-09-21 절)이 빠져 있다. 현재 시그니처는 `docs/reference/roblox/06-tween-animate.md`가 소스.
 
-**[2026-09-06 구현됨 — M11 단위 ①, round19]** 아래 스케치의 실물: 값 타입의
+**[2026-09-06 구현됨 — M11 단위 ①, round19]** (**[2026-09-07 역전]** 값 타입 정본은 다음 날 quad-roblox로 옮겨졌고 엔진 타입 필드는 정밀해졌다 — 위 "quad-roblox" 배치 목록, 지금 자리는 `quad-roblox-types/src/types.luau`; 아래는 그 전 서술) 아래 스케치의 실물: 값 타입의
 정본은 **quad-types**(`Tween<T>` = `TweenData<T>` & `{ Mapped }`, `TweenOptions<T>`
 — 엔진 무관이라 `Info`/`Style`/`Direction` 자리는 `any`, 옵션 필드는 전부 `read`
 `H-325`), `Override`는 문자열 싱글톤 `"Cancel" | "Finish"`(`H-343` — 처음의 frozen 마커

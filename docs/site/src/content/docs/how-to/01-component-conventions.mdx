@@ -234,7 +234,7 @@ local box = SearchBox {
 호출자가 넣을 자식은 **`Slot` 하나로 받습니다**([시작하기 11. 자식이 들어갈 자리](/getting-started/11-slot/)). 그 자리에 타입을 붙이면 이렇게 됩니다.
 
 ```luau
-local function ModalDialog(props: { read Title: string, read Children: q.Slot<Instance>? }): Frame
+local function ModalDialog(props: { read Title: string, read Children: QuadTypes.SlotMarker<Instance>? }): Frame -- QuadTypes = quad_types 패키지
     return q.Elem "Frame" {
         Size = UDim2.fromOffset(400, 300),
         BackgroundColor3 = Color3.fromRGB(25, 25, 30),
@@ -260,7 +260,7 @@ end
 부르는 쪽은 `ModalDialog { Title = "설정", Children = q.Slot<<Instance>>({ ... }) }`처럼 넘깁니다. `Slot`으로 받으면 호출자가 나중에 `:Add`/`:Remove`로 내용을 갈아 끼울 수 있고, 컴포넌트 쪽은 자리 하나만 잡아 두면 됩니다.
 
 :::caution
-옵셔널(`?`) 자리의 `Slot<T>`/`Modifier`/`Ref<T>`는 [2026-09-26 기준] 신 솔버가 타입 인자를 검사하지 않습니다 — 위 `read Children: q.Slot<Instance>?`에 `q.Slot<<TextLabel>>()`처럼 다른 `T`의 값을 넘겨도 타입 검사가 통과합니다. Luau 쪽 한계이고 런타임 가드는 그대로 돕니다(엔진에 안 맞는 값을 실제로 넣으면 그때 에러가 납니다).
+옵셔널(`?`) 자리에 **전체형** `Slot<T>`/`Modifier<C>`/`Ref<T>`를 적으면 신 솔버가 타입 인자를 검사하지 않습니다 — `read Children: q.Slot<Instance>?`에 `q.Slot<<TextLabel>>()`처럼 다른 `T`의 값을 넘겨도 타입 검사가 통과합니다. 위처럼 마커(`SlotMarker<T>`·`ModifierInto<C>`·`RefInMarker<T>`)로 받으면 옵셔널 자리에서도 검사됩니다(luau-lsp 1.70.1 [2026-11-08 실측]). Luau 쪽 한계이고 런타임 가드는 그대로 돕니다(엔진에 안 맞는 값을 실제로 넣으면 그때 에러가 납니다).
 :::
 
 ### 자식 **배열**을 그대로 넘기지 않는 이유
@@ -400,7 +400,7 @@ end
 
 ### 제네릭 컴포넌트의 타입 — 라이브러리 저자를 위한 레시피(`--!strict`)
 
-값의 타입을 제네릭으로 받는 컴포넌트(`RadioButton<T>`, `Combo<T>`, `ValueLabel<T>`)를 만들면, props를 `q.State<T>`나 `q.Source<T>`로 받는 순간 신 솔버가 `T`를 추론하지 못하고 *"No valid instantiation could be inferred for generic type parameter T … at least: number | nil, at most: number"*로 죽습니다. `q.State<EnumItem>` 자리에 `q.Source(Enum.EasingStyle.Quad)`가 안 들어가는 것도 같은 뿌리입니다. quad 탓이라기보다 Luau 타입 검사기의 한계(교집합 타입 안에서 `T`가 쓰기·인자 자리에 설 때)이고, quad가 자기 입력 자리에 쓰는 방법을 그대로 쓰면 오늘 풀립니다 — **State props는 `q.StateMarker<T>`로 받고, 메소드가 필요하면 본문에서 캐스트합니다.** 설정 모듈([시작하기 01](/getting-started/01-setup/))의 타입 재수출에 한 줄을 더하세요 — `export type StateMarker<T> = QuadTypes.StateMarker<T>`.
+값의 타입을 제네릭으로 받는 컴포넌트(`RadioButton<T>`, `Combo<T>`, `ValueLabel<T>`)를 만들면, props를 `q.State<T>`나 `q.Source<T>`로 받는 순간 신 솔버가 `T`를 추론하지 못하고 *"No valid instantiation could be inferred for generic type parameter T … at least: number | nil, at most: number"*로 죽습니다. `q.State<EnumItem>` 자리에 `q.Source(Enum.EasingStyle.Quad)`가 안 들어가는 것도 같은 뿌리입니다. quad 탓이라기보다 Luau 타입 검사기의 한계(교집합 타입 안에서 `T`가 쓰기·인자 자리에 설 때)이고, quad가 자기 입력 자리에 쓰는 방법을 그대로 쓰면 오늘 풀립니다 — **State props는 `StateMarker<T>`로 받고, 메소드가 필요하면 본문에서 `q.Marker.toState`로 돌려받습니다.** 설정 모듈([시작하기 01](/getting-started/01-setup/))의 타입 재수출에 한 줄을 더하세요 — `export type StateMarker<T> = QuadTypes.StateMarker<T>`.
 
 ```luau
 -- 읽기만 하는 자리: 마커로 받고, 메소드가 필요하면 본문에서 q.Marker.toState로 State를 돌려받는다
@@ -442,8 +442,8 @@ local linear = RadioButton { Value = style, Option = Enum.EasingStyle.Linear, Te
 
 같은 자리에서 자주 만나는 셋도 함께 적어 둡니다.
 
-- **props 자리에 인라인으로 쓴 `:Compute`** — `q.Elem "TextLabel" { Text = n:Compute(function(self) … end) }`처럼 다른 호출에 넘기는 테이블 안에 콜백을 바로 쓰면 콜백 매개변수의 타입이 정해지지 않아 에러가 납니다. `function(self: q.StateData<number>)`처럼 매개변수에 주석을 달거나, 결과를 주석 단 지역 변수로 먼저 빼세요.
-- **자식 배열 안에 인라인으로 쓴 콜백** — `q.Elem "Frame" { q.PreRef(nil :: Frame?):Callback(function(inst) … end) }`나 `count:Observer(function(t) … end)`도 같은 이유로 매개변수 주석이 필요합니다 — `function(inst: Frame?)`, `function(t: q.StateData<number>)`. 같은 콜백을 독립 문장으로 쓰면 주석 없이도 됩니다.
+- **props 자리에 인라인으로 쓴 `:Compute`** — `q.Elem "TextLabel" { Text = n:Compute(function(self) … end) }`처럼 다른 호출에 넘기는 테이블 안에 콜백을 바로 쓰면, 콜백 안은 검사되지만 **돌려주는 값의 타입이 `Text`와 대조되지 않습니다**(숫자를 돌려줘도 조용합니다 — [2026-11-08 기준, luau-lsp 1.70.1]). 결과를 `local label: q.State<string> = n:Compute(…)`처럼 주석 단 지역 변수로 먼저 빼세요.
+- **자식 배열 안에 인라인으로 쓴 콜백** — `q.Elem "Frame" { q.PreRef(nil :: Frame?):Callback(function(inst) … end) }`나 `count:Observer(function(t) … end)`는 [2026-11-08 기준, luau-lsp 1.70.1] 매개변수 타입이 추론되어 주석 없이도 검사됩니다. 예전 체커에서는 `unknown`으로 굳었으니, 그런 환경이면 `function(inst: Frame?)`, `function(t: q.StateData<number>)`처럼 적으세요.
 - **`Slot:List`에 함수 값으로 넘기는 key 함수**(제네릭 함수 안이든 아니든) — 매개변수 타입을 `(T, number) -> any`로 적으세요. 인자를 하나만 받는 함수 값(`(T) -> string`)은 인자를 둘 받는 함수 자리에 들어가지 않습니다(그 자리에 바로 쓴 람다는 괜찮습니다).
 
 

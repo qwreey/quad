@@ -8,7 +8,7 @@ description: "프로퍼티 변경 신호와 엔진 이벤트를 숫자 키 자�
 [`Tag`](../core/09-tag-attr.md)나 [생명주기 훅](../sugar/04-lifecycle-hooks.md)과 같은 자리에 놓입니다. 셋 다 클래스를 먼저 받고,
 그다음 이름, 마지막에 콜백(또는 되쓸 `Source`)을 받습니다.
 
-> **[3.4.0]** 3.3까지는 `q.OnChange "TextBox" "Text" (fn)`·`q.Out "TextBox" "Text" (src)`처럼 이름부터 받았고, 이름 집합은 생성 범위 전체를 합친
+> **[3.4.0]** 3.3까지는 `q.OnChange("Text", fn)`·`q.Out("Text", src)`처럼 이름부터 받았고, 이름 집합은 생성 범위 전체를 합친
 > 맵이었습니다(클래스마다 타입이 다른 이름은 `any`). 3.4.0부터 클래스를 먼저 받아(`q.OnChange "TextLabel" "Text" (fn)`) 그
 > 클래스의 타입으로 검사합니다. 옛 두 인자 꼴은 `Quad0281`로 거부됩니다. `q.OnEvent`는 3.4.0에 새로 생겼습니다.
 
@@ -196,7 +196,7 @@ local box = q.Elem "TextBox" {
 | 단계 | 받는 것 | 설명 |
 |---|---|---|
 | 클래스·이름 | | `OnChange`와 같은 읽기 표면 |
-| `src` | `Source` | 되쓸 곳. 값 타입은 그 프로퍼티의 읽기 타입이고, 값이 Instance인 프로퍼티는 `Source<T?>`도 받습니다(`Adornee` 등). **`:Compute` 결과 같은 파생 `State`는 안 됩니다** — Source 브랜드가 없어 주석 달린 변수(`local s: q.State<UDim2>`)면 타입 검사에서 걸리고(무주석 인라인 `:Compute` 결과는 타입이 비어 검사를 지나칩니다), 런타임이 거부합니다 |
+| `src` | `Source` | 되쓸 곳. 값 타입은 그 프로퍼티의 읽기 타입이고, 읽기 타입이 `T?`인 프로퍼티(`Adornee` 등 값이 Instance인 것)는 정확히 `Source<T?>`를 넘깁니다 — `src`는 `T`에 불변이라 `Source<T>`(nil 없음)는 거부됩니다. **`:Compute` 결과 같은 파생 `State`는 안 됩니다** — Source 브랜드가 없어 주석 달린 변수(`local s: q.State<UDim2>`)면 타입 검사에서 걸리고(무주석 인라인 `:Compute` 결과는 타입이 비어 검사를 지나칩니다), 런타임이 거부합니다 |
 
 **동작**
 

@@ -49,7 +49,7 @@ Store인가/Tag인가" 판별, 또는 PropertyHandler의 `process` 내부에서
 
 **[2026-09-08 사용자 결정 — 프로바이더 브랜드의 계약(round3 §4 Q27)]** 프로바이더·플러그인은 자기
 브랜드 술어를 **모듈 최상위 `is<Brand>` 필드**로 설치한다(`quad.isTween`, 장래 `quad.isSpring`). 그
-필드가 곧 등록이다 **[2026-09-28 Q106 정정 — 필드는 계약 그대로이되 "무엇이 브랜드 술어인가"의 표시는 아래 배너의 `BrandPredicates` 등록이 한다]** — quad-base의 무매치 진단(`Dispatch/init.luau` `brandNameOf`)은 모듈에서 `is*`
+필드가 곧 등록이다 **[2026-09-28 Q106 정정 — 필드는 계약 그대로이되 "무엇이 브랜드 술어인가"의 표시는 아래 배너의 `BrandPredicates` 등록이 한다]** — quad-base의 무매치 진단(`Dispatch/Diagnostics.luau` `brandNameOf` — **[2026-10-20 `H-902`]** 옛 자리 `Dispatch/init.luau`)은 모듈에서 `is*`
 함수 필드를 스캔해 ~~base 목록보다 먼저 시도하고~~(**[2026-10-01]** base 목록은 없어졌다 — 아래 2026-10-01 배너), 이름의 `is` 뒤를 브랜드 이름으로 쓴다. 별도 등록
 op(`Dispatch.addBrandProbe` 류 — **Dispatch** 쪽 op)는 두지 않는다(사용자: *"저런 헬퍼를 만들 이유는 못 느끼는중 …
 Dispatch 에 오는게 맞는지 모르겠음"*). 하위 모듈이 base를 require하지 못하고 런타임 주입으로 받는

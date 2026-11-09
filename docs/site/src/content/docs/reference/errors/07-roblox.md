@@ -116,7 +116,7 @@ description: "D.*/Mapper/Claim/Property/Event/OnChange/Out/숏핸드가 던지�
 
 ### Quad0278
 
-`{fn}: the first argument must be a class name string (got {typeof(name)})` — `quad-roblox/src/Surface/Runtime.luau`
+`{fn}: the first argument must be a class name string (got {typeof(name)})` — `quad-roblox/src/Surface/Runtime.luau` (`q.Modifier` 단계는 끝에 ` - base's untyped constructor is q.Raw.Modifier(...) since 3.4.0`가 붙습니다)
 
 - **언제**: 클래스를 먼저 받는 생성자(`q.Elem`·`q.Modifier`·`q.Spread`·`q.Mapper`·`q.OnChange`·`q.OnEvent`·`q.Out`, `q.ForClasses`가 돌려주는 같은 이름들)의 첫 인자가 문자열이 아니거나 빈 문자열일 때. `{fn}`은 그 생성자 이름입니다. 런타임은 문자열인지만 봅니다 — 없는 클래스 이름은 타입 검사가 먼저 잡고, 런타임에선 엔진이 그 클래스를 만나는 자리(`Instance.new`, 시그널 조회)에서 엔진 에러가 납니다.
 - **고치려면**: 클래스 이름 문자열을 먼저 넘기세요(`q.Elem "Frame" { … }`).

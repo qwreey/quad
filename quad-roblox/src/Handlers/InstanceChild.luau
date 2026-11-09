@@ -79,9 +79,9 @@ local function install(quad: any)
 			-- (never claimed: `Instance.new`, another library's tree) is rejected before any
 			-- bookkeeping — otherwise its death outside quad leaves a length-1 entry pointing at a
 			-- corpse. Ownership starts explicitly: `Claim` or `q.Elem`. errorBefore so the
-			-- blame lands on the user's `D.<Class> { … }` line (dispatch depth, `H-330`).
+			-- blame lands on the user's `q.Elem "<Class>" { … }` line (dispatch depth, `H-330`).
 			-- round13 Q90 ① (user decision 2026-09-28): subject `Dispatch:` for 0219/0220, as `Quad0076` —
-			-- the handler name is not a user surface and the entry (`D.<Class>{…}`, `drive`, `Claim`, a seat
+			-- the handler name is not a user surface and the entry (`q.Elem "<Class>" {…}`, `drive`, `Claim`, a seat
 			-- State) is unknown here; the blame line says where the user entered (round8 O-1).
 			if not quad.Backend.isClaimed(v) then
 				Err.errorBefore("Quad0219 Dispatch: this Instance is not claimed by quad - build it with q.Elem or take it over with Claim first (an Instance made by another quad module instance also counts as not claimed here, and so does a destroyed one - a destroyed Instance cannot be reused)", SURFACE) -- error-code: shared

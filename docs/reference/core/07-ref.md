@@ -79,7 +79,7 @@ type RefIn<T> = { -- 쓰기 뷰
 
 전체형 `Ref<T>`(그리고 `PreRef`·`PostRef`)는 세 마커를 모두 만족합니다. 옵셔널 자리(`Ref<Frame?>?`)에 전체형을 적으면 Luau가 타입 인자를 검사하지 않아 형제 클래스의 Ref도 조용히 통과하므로, 입력 자리에는 마커를 쓰세요.
 
-본문에서 메소드가 필요하면 `q.Marker`로 같은 값을 돌려받습니다. 전체 Ref를 쥐고 있다면 캐스트 없이 뷰 타입에 바로 대입해도 됩니다(`local o: q.RefOut<GuiObject?> = frameRef`).
+본문에서 메소드가 필요하면 `q.Marker`로 같은 값을 돌려받습니다. 전체 Ref를 쥐고 있다면 캐스트 없이 뷰 타입에 바로 대입해도 됩니다(`local o: QuadTypes.RefOut<GuiObject?> = frameRef` — QuadTypes = quad_types 패키지).
 
 ## `q.Marker.toRef(m)` · `q.Marker.toRefOut(m)` · `q.Marker.toRefIn(m)`
 

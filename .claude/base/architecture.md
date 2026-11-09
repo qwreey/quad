@@ -349,9 +349,16 @@ quad/
 │       ├── Operator.luau          # **[2026-09-08 구현]** `Operator.*` 연산자 콤비네이터(`base/operator-plan.md` 머리 배너가 범위 소스) — 전부 `factory(self)` + `:Apply`, 의존 없는 잎
 │       ├── Fallback.luau          # **[2026-09-08 구현]** `Fallback`/`Traceback` — `pcall`/`xpcall`+`debug.traceback` 위의 순수 함수 둘(`base/fallback-plan.md`), 의존 없는 잎
 │       ├── BackendStubs.luau      # **[2026-10-20 3.4.0, round15 `H-929`]** 백엔드가 깔 최상위 이름 여덟(`Elem`·`Modifier`·`Spread`·`Mapper`·`OnChange`·`OnEvent`·`Out`·`ForClasses`)의 표와 `Quad0108` 스텁 루프
+│       ├── ModuleIdentity.luau    # **[2026-10 — 위 "moduleIdentity" 문단]** 인스턴스 신원 비교 — 받는 문(숫자 키 핸들러 셋·StateHandler·`:List` 데이터)이 다른 `NewModule()` 인스턴스의 값을 거부
 │       ├── Claim.luau             # **[2026-09-02 M5 단위 ④]** `Claim(inst, desc)` + `Raw.Mapper`(**[2026-10-20 3.4.0]** 옛 `newMapperClass`)/`MapperRoot`(본체는 quad-base — 순회·부기 전반, 프로바이더는 `nativeClaim`/`nativeFindChild` 핸들만; `base/claim-plan.md` §9의 "위치 반영은 M5 착수 때" 이행)
 │       └── init.luau          # 패키지 최상위 export — `Quad` 값 테이블(`NewModule`(**[2026-10-20]** 옛 `New`)/`Raw`/`Source`/…/`None`/**`Void`**(재export — 정의는 위 `Void.luau`, `H-162`))
-├── quad-roblox-types/  # [2026-11-05] quad-roblox의 공개 타입만 — 킷은 이것과 quad-types만 런타임에 의존한다
+├── quad-roblox-types/  # [2026-11-05] quad-roblox의 공개 타입만 — 킷은 이것과 quad-types만 런타임에 의존한다(`research/kit-packaging-plan.md` 4.5절)
+│   └── src/
+│       ├── init.luau          # 패키지 진입점 — 공개 타입 재수출 + `RobloxExtension`(quad-roblox `init.luau`가 다시 내보낸다)
+│       ├── types.luau         # 공개 타입 단일 파일 — `Tween<T>`/`TweenData<T>`/`TweenView<T>`/`TweenOptions<T>`/`ModifierFieldOut<T>`/`NewChild` 등(옛 자리 quad-roblox `types.luau`)
+│       └── Surface/
+│           ├── init.luau      # 타입 함수 `Build(mode, class, policy)` + 공개 별칭(`Props<C>`·`Modifier<C>`·`ModifierInto<C>`·`Spread<C>`·`ModifierField<T>` …)·`Surface<CM,MM,P,MP>`·`BuiltinSurface`
+│           └── Data.luau      # **생성 산출물(데이터만)** — `scripts/gen-d.py emit`: 클래스 맵 둘·DenyIn·DenyWriteIn·Inject·Shorthand(타입만 — 런타임 표는 quad-roblox `Surface/Superclass.luau`)
 └── quad-roblox/
     ├── pesde.toml                 # quad-base가 아니라 quad-types에만 workspace 의존(런타임). **[2026-09-02 M5 Q3 (a)]** `[dev_dependencies]`에만 quad_base — spec 전용, 소비자 비전파(`base/project-setup-plan.md` 정정 참고)
     └── src/
@@ -371,10 +378,10 @@ quad/
         │   ├── OnEvent.luau       # **[2026-10-20 3.4.0]** `q.OnEvent "Class" "Name" (fn)` 배열부 디스크립터 핸들러(우선순위 NORMAL-2, `{ Event, Callback }`, 철거 때 Disconnect) — 문자 키 이벤트와 달리 여럿이 각각 연결
         │   └── InstanceChild.luau # k:number, v:Instance — 중첩 인스턴스 자식(예: Frame { Frame {} })
         ├── Animate.luau           # `Animate(info)` 편의 콤비네이터 — `factory(self)->State`(**[2026-09-06 M11 ③]** 선언 타입 `(self: any) -> State<Tween<any>>`, `H-334`), `:Apply`로 붙임(내부는 `:Compute`/`Tween{...}` 조합), base 프리미티브 아님(`base/tween-plan.md`)
-        ├── types.luau             # **[2026-09-02 M5]** 공개 타입 단일 파일(ROADMAP M5 배너) — `Tween<T>`/`TweenData<T>`/`TweenOptions<T>`/`TweenOverride`/`TweenConstructor`(**[2026-09-07]** 정본 — quad-types 별칭이 아니라 여기 정의, 엔진 타입 필드 정밀)·`FieldOut<T>`(quad-types `FieldOut<X>`에 `X = T | Tween<T>` — `Declaration` 밖에서 전개해야 한도 안, typing-limits 8.12)·`NewChild`·`OnChangeDescriptor`·`AnimateInfo`/`AnimateFn`(`H-334`); Roblox 전역을 쓰는 유일한 타입 파일이라 defs로 분석
+        ├── (types.luau 없음)       # **[2026-11-05 — quad-roblox-types로 이동]** 옛 설명: **[2026-09-02 M5]** 공개 타입 단일 파일(ROADMAP M5 배너) — `Tween<T>`/`TweenData<T>`/`TweenOptions<T>`/`TweenOverride`/`TweenConstructor`(**[2026-09-07]** 정본 — quad-types 별칭이 아니라 여기 정의, 엔진 타입 필드 정밀)·`FieldOut<T>`(quad-types `FieldOut<X>`에 `X = T | Tween<T>` — `Declaration` 밖에서 전개해야 한도 안, typing-limits 8.12)·`NewChild`·`OnChangeDescriptor`·`AnimateInfo`/`AnimateFn`(`H-334`); Roblox 전역을 쓰는 유일한 타입 파일이라 defs로 분석
         ├── Surface/               # **[2026-10-20 3.4.0 — 옛 생성 `Declaration/` 대체]** 클래스 먼저 표면(`base/surface-plan.md`)
-        │   ├── init.luau          # 타입 함수 `Build(mode, class, policy)` + 공개 별칭(`Props<C>`·`Modifier<C>`·`ModifierInto<C>`·`Spread<C>` …)·`Surface<CM,MM,P,MP>`·`BuiltinSurface`·`ForClasses`
-        │   ├── Data.luau          # **생성 산출물(데이터만)** — `scripts/gen-d.py emit`: 클래스 맵 둘·DenyIn·DenyWriteIn·Inject·Shorthand·런타임 `Superclass` 표
+        │   ├── (init.luau·Data.luau 없음) # **[2026-11-05 — quad-roblox-types `Surface/`로 이동]** 옛 설명: 타입 함수 `Build(mode, class, policy)` + 공개 별칭(`Props<C>`·`Modifier<C>`·`ModifierInto<C>`·`Spread<C>` …)·`Surface<CM,MM,P,MP>`·`BuiltinSurface`·`ForClasses`
+        │   ├── Superclass.luau    # **생성 산출물** — `scripts/gen-d.py emit`: 런타임 `Superclass` 표(자식 클래스 → 부모), `Runtime.luau`가 설치 때 표 전체를 `DefineSubtype`
         │   └── Runtime.luau       # 커리 런타임(`Elem`·`Modifier`·`Spread`·`Mapper`·`OnChange`·`OnEvent`·`Out`·`ForClasses`), 클래스 단계 검사 `Quad0278`·`Quad0281`
         └── init.luau
 ```

@@ -44,20 +44,22 @@ const open = q.Source(false)
 어느 쪽이든 열림 자체를 나타내는 값은 `open` 하나입니다. 이 장에서는 첫 번째(`Visible` 유지)를 기본으로 삼아 `Modal` 컴포넌트를 만듭니다 — 확인/취소 버튼을 누르면 `open:Set(false)` 뒤 그 결과를 바깥에 알리는 콜백을 부릅니다. [실전 레시피 01](/how-to/01-component-conventions/)의 경계 규약대로 자식은 `Slot`으로 받고, 숫자 키 자리는 `or None`으로 nil-hole을 막습니다.
 
 ```luau
+-- QuadTypes = quad_types 패키지 — 입력 자리는 마커로 받는다(실전 레시피 01)
 local function Modal(props: {
-    read Open: q.Source<boolean>,
+    read Open: QuadTypes.SourceMarker<boolean>,
     read Title: string,
     read OnConfirm: () -> (),
     read OnCancel: () -> (),
-    read Children: q.Slot<Instance>?,
+    read Children: QuadTypes.SlotMarker<Instance>?,
 }): Frame
+    const open = q.Marker.toSource(props.Open)
     return q.Elem "Frame" {
         Size = UDim2.fromOffset(360, 220),
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
         BackgroundColor3 = Color3.fromRGB(30, 30, 35),
 
-        Visible = props.Open,
+        Visible = open,
 
         q.Elem "TextLabel" {
             Text = props.Title,
@@ -71,7 +73,7 @@ local function Modal(props: {
             Position = UDim2.new(0, 20, 1, -48),
             Size = UDim2.fromOffset(140, 36),
             Activated = function()
-                props.Open:Set(false)
+                open:Set(false)
                 props.OnConfirm()
             end,
         },
@@ -80,7 +82,7 @@ local function Modal(props: {
             Position = UDim2.new(1, -160, 1, -48),
             Size = UDim2.fromOffset(140, 36),
             Activated = function()
-                props.Open:Set(false)
+                open:Set(false)
                 props.OnCancel()
             end,
         },
@@ -89,7 +91,7 @@ end
 ```
 
 :::caution
-`read Children: q.Slot<Instance>?`처럼 옵셔널 자리에 놓은 `Slot<T>`는 [2026-09-26 기준] 신 솔버가 타입 인자를 검사하지 않습니다 — 다른 `T`의 `Slot`도 타입 검사를 통과합니다. Luau 쪽 한계이고, 런타임 가드는 그대로 동작합니다.
+`Children`을 전체형 `q.Slot<Instance>?`로 받으면 신 솔버가 옵셔널 자리의 타입 인자를 검사하지 않아 다른 `T`의 `Slot`도 통과합니다(Luau 쪽 한계). 위처럼 `SlotMarker<Instance>?`로 받으면 검사됩니다 — 입력 자리를 마커로 받는 이유 중 하나입니다.
 :::
 
 부르는 쪽은 열림 원천과 콜백을 넘기기만 하면 됩니다.
@@ -284,15 +286,16 @@ const SafeCard = q.Fallback(Card, onError)
 
 ```luau
 local function ErrorModal(props: {
-    read Error: q.State<any>,
+    read Error: QuadTypes.StateMarker<any>,
     read OnReport: (err: any) -> (),
     read OnConfirm: () -> (),
 }): Frame
+    const errState = q.Marker.toState(props.Error)
     -- 파생 상태는 props 테이블 밖에서 만들어 둔다(아래 주의 참고)
-    const visible: q.State<boolean> = props.Error:Compute(function(e)
+    const visible: q.State<boolean> = errState:Compute(function(e)
         return e:Get() ~= nil
     end)
-    const text: q.State<string> = props.Error:Compute(function(e)
+    const text: q.State<string> = errState:Compute(function(e)
         const value = e:Get()
         return if value == nil then "" else tostring(value)
     end)
@@ -307,7 +310,7 @@ local function ErrorModal(props: {
         q.Elem "TextButton" {
             Text = "신고",
             Activated = function()
-                props.OnReport(props.Error:Get())
+                props.OnReport(errState:Get())
             end,
         },
         q.Elem "TextButton" {

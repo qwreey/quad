@@ -399,15 +399,15 @@ local function Init(module: any)
 	-- The terminal "empty slot" registration every nop/leaf handler does:
 	-- offsetSource FIRST, then length 0 — the release-order contract (`H-39`,
 	-- setLength ends in gatedRecompute). One body so the order cannot drift
-	-- between the terminal sites; on the Dispatch surface (not a quad-base
-	-- module helper) so quad-roblox handlers (`OnChange`, `InstanceChild`)
+	-- between the terminal sites; on `module.Bookkeeping` (not a private
+	-- helper) so handlers outside this file (Tag, Observer, quad-roblox's)
 	-- reach it too — post-implementation review Q3 ③, user-approved name
 	-- (2026-09-07: "setEmpty 같은걸 넣어도 큰 문제는 없어보이겠다"). `anchor`
 	-- is setLength's 4th argument (`inst`, `H-35`); NilHandler passes none.
 	local function setEmpty(ownerKey: any, i: number, anchor: any?)
 		checkOwner("setEmpty", ownerKey)
-		-- [round3 `H-434`] validate HERE: this function sits on the Dispatch table, so the
-		-- `H-242` loop tags it SURFACE — if the inner (also tagged) setOffsetSource raised,
+		-- [round3 `H-434`] validate HERE: the tag loop at the end of this Init tags every public
+		-- `module.Bookkeeping` function SURFACE — if the inner (also tagged) setOffsetSource raised,
 		-- nearest+1 would be this body, not the handler that called setEmpty.
 		checkPosition("setEmpty", i)
 		setOffsetSource(ownerKey, i, None)

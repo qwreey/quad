@@ -7,7 +7,7 @@ description: "quad가 던지는 모든 에러는 QuadNNNN 식별자로 시작합
 quad가 던지는 모든 에러 메시지는 **`QuadNNNN`** 식별자로 시작합니다 — Luau가 붙이는 `파일:줄:` 접두 바로 뒤, 첫 토큰입니다.
 
 ```
-Main.client.luau:12: Quad0042 Slot:List: duplicate key "a"
+Main.client.luau:12: Quad0145 Slot:List: duplicate key a
 ```
 
 - **번호 하나는 실수 하나입니다.** 같은 규칙을 어기면 어느 경로로 닿았든(직접 넘겼든 `State`에 담겼든, [`q.debug`](../core/01-quad-module.md#qdebug)를 켰든 껐든, `Effect`든 `Observer`든) 같은 번호이고, 어디서 났는지는 메시지의 주어가 말합니다. `Effect: fn must be a function`처럼 API가 자기 인자 모양을 검사하는 것은 API마다 다른 규칙이라 번호도 따로입니다.

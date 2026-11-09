@@ -9,7 +9,8 @@
         Parent 제외는 여기 덤프 층)
   emit
       → quad-roblox-types/src/Surface/Data.luau      ([2026-10-20 3.4.0] 타입 함수가 읽는 데이터만 — 클래스 맵 둘,
-        정의 클래스 기준 정책(normalized `policy` — 만들 수 있는 모든 클래스 사슬), Inject·Shorthand, 런타임 Superclass 표)
+        정의 클래스 기준 정책(normalized `policy` — 만들 수 있는 모든 클래스 사슬), Inject·Shorthand)
+      → quad-roblox/src/Surface/Superclass.luau      ([2026-11-05] 런타임 Superclass 표 — 타입 패키지 분리로 Data에서 떨어짐)
   check
       → emit과 같은 계산을 하고 커밋된 Data.luau와 다르면 실패(test.sh 게이트)
 
@@ -431,8 +432,8 @@ def emit_superclass(data):
         "-- GENERATED FILE — scripts/gen-d.py emit (do not edit by hand).",
         f"-- Dump {data['dumpVersion']} (API {data['apiVersion']}); normalized surface quad-roblox/dump/api-surface.json.",
         "",
-        "-- the superclass of every creatable class's chain — `q.Modifier \"<Class>\"` registers the `As<Class>`",
-        "-- edges of the class it is asked for from this (the chain ends at Instance)",
+        "-- the superclass of every creatable class's chain (the chain ends at Instance) — quad-roblox's",
+        "-- `Surface/Runtime.luau` registers every edge here with `DefineSubtype` when it is installed",
         "return {",
     ]
     L += [f"\t{luau_key(c)} = \"{s}\"," for c, s in data["policy"]["superclass"].items()]

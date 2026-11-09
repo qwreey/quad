@@ -208,7 +208,7 @@ clearTimeout (timeout: Timeout) -> ()
 -- 설치 경로는 프로젝트 구성에 따라 다르다(00-installation 참고)
 local Quad = require("@game/ReplicatedStorage/roblox_packages/quad_base")
 local QuadRoblox = require("@game/ReplicatedStorage/roblox_packages/quad_roblox").QuadRoblox
-local q = Quad:UseProvider(QuadRoblox) -- quad-roblox 백엔드 설치: D/Tween/Animate/OnChange가 생긴다
+local q = Quad:UseProvider(QuadRoblox) -- quad-roblox 백엔드 설치: Elem/Modifier/Tween/Animate/OnChange 등이 생긴다
 ```
 
 커스텀 백엔드를 쓴다면 프로바이더 함수의 모양은 이렇습니다.

@@ -836,7 +836,7 @@ export type Quad = {
 	-- Marker namespace contract: each function takes a value received in an input slot under a marker type and gives
 	-- it back as its full type - the same value (no new node, no subscription), brand-checked (raises otherwise),
 	-- never wrapping a plain value. A provider or plugin adds its own marker's entry by assigning it inside its
-	-- function (`q.Marker.toTween = toTween`, the way it fills `q.Backend`) and declares it in its extension type; a `Marker`
+	-- function (a hypothetical example: `q.Marker.toWidget = toWidget` - no such entry ships today; the way it fills `q.Backend`) and declares it in its extension type; a `Marker`
 	-- field in the returned extension table would replace the whole namespace (the merge is one level, no hidden deep merge).
 	Marker: {
 		toState: <T>(m: StateMarker<T>) -> State<T>,

@@ -104,4 +104,22 @@ local p4 = Part { bp, bs, W.OnEvent "Part" "Touched" (function(hit) local _p: Ba
 local p5 = W.Elem "Frame" -- NEG not in the user map
 local p6 = Frame { bs } -- NEG a BasePart Spread on a Frame
 
+-- Ref markers and views (typing-limits 8.42): a full Ref meets every marker without a cast; the read
+-- view and RefOutMarker are covariant, the write view and RefInMarker contravariant, RefMarker invariant.
+-- Input-slot markers are checked in an optional slot too (8.26 — the full types are not).
+local frameRef = (nil :: any) :: QuadTypes.Ref<Frame?>
+local guiRef = (nil :: any) :: QuadTypes.Ref<GuiObject?>
+local r1: QuadTypes.RefOut<GuiObject?> = frameRef -- OK
+local r2: QuadTypes.RefOut<TextLabel?> = frameRef -- NEG read view of a narrower class
+local r3: QuadTypes.RefIn<Frame?> = guiRef -- OK
+local r4: QuadTypes.RefIn<GuiObject?> = frameRef -- NEG write view of a wider class
+local r5: QuadTypes.RefMarker<Frame?> = frameRef -- OK
+local r6: QuadTypes.RefMarker<GuiObject?> = frameRef -- NEG invariant
+local r7: QuadTypes.RefOutMarker<GuiObject?> = frameRef -- OK
+local r8: QuadTypes.RefInMarker<TextLabel?> = frameRef -- NEG
+local r9: { read Handle: QuadTypes.RefInMarker<Frame?>? } = { Handle = guiRef } -- OK
+local r10: { read Handle: QuadTypes.RefInMarker<GuiObject?>? } = { Handle = frameRef } -- NEG optional slot
+local m1: QuadTypes.SourceMarker<number> = (nil :: any) :: QuadTypes.State<number> -- NEG derived State
+local m2: { read C: QuadTypes.SlotMarker<TextLabel>? } = { C = (nil :: any) :: QuadTypes.Slot<Frame> } -- NEG optional slot
+
 return {}

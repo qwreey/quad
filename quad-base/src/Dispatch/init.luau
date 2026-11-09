@@ -24,8 +24,8 @@
 	    (c) postRefList (`Dispatch/RefPrePass.luau`).
 	  - Length/Offset bookkeeping: NOT implemented here — `H-277` moved the
 	    whole subsystem to `src/Bookkeeping.luau` (its header carries those
-	    sources); this file only re-exports the same function objects on the
-	    Dispatch table (the public calling surface, H-39/H-25).
+	    sources); the functions live on `module.Bookkeeping` and this file no
+	    longer re-exports them on the Dispatch table (H-39/H-25 history).
 
 	Errors follow `architecture.md` "error 계약" via the shared error
 	namespace (`H-231`): match failure climbs to the user's entry

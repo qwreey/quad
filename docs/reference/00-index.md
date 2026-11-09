@@ -24,6 +24,8 @@ quad는 [SemVer](https://semver.org/lang/ko/)를 따릅니다 — 호환이 깨�
 - [`tween:Wrapped(wrap)`](./roblox/06-tween-animate.md#tweenwrappedwrap)와 [`tween:Mapped(fn)`](./roblox/06-tween-animate.md#tweenmappedfn)의 둘째 인자 `wrap`
 - [`q.ForClasses<<Map>>()`](./roblox/02-elem.md#qforclassesmap)와 타입 함수가 클래스 타입에서 계산하는 표면의 세부 — 런타임 동작이 아니라 타입 쪽 이야기입니다
 
+`__quad`로 시작하는 필드(타입 정의에 보이는 팬텀 필드와 값의 브랜드 필드)는 내부 표기라 공개 표면이 아닙니다 — 언제든 바뀔 수 있습니다. 타입을 직접 쓸 때는 그 필드를 적지 말고 `StateMarker<T>`·`RefInMarker<T>` 같은 공개 이름을 쓰세요.
+
 ## 에러 코드
 
 quad가 던지는 모든 에러는 `QuadNNNN`으로 시작합니다 — 번호로 찾는 설명은 [에러 코드 색인](./errors/00-index.md).
@@ -311,6 +313,6 @@ quad가 만든 인스턴스를 손에 쥐는 세 종류의 참조와, 채워질 
 
 ## 타입
 
-타입 계약의 정본은 `quad-types/src/init.luau` 한 파일입니다 — `State<T>`/`Source<T>`/`Slot<T>`/`Ref<T>`/`Store<T>`/`Handler`/`Dispatch` 같은 값 타입, 입력 자리용 마커(`StateMarker<T>`/`SlotMarker<T>`), 출력 자리의 `ModifierFieldOut<T>`, 센티널 타입(`None`/`Detach`/`KeyGone`/`MapperRoot`)이 전부 거기 선언돼 있습니다.
+타입 계약의 정본은 `quad-types/src/init.luau` 한 파일입니다 — `State<T>`/`Source<T>`/`Slot<T>`/`Ref<T>`/`Store<T>`/`Handler`/`Dispatch` 같은 값 타입, 입력 자리용 마커(`StateMarker<T>`/`SourceMarker<T>`/`SlotMarker<T>`/`RefMarker<T>`/`RefOutMarker<T>`/`RefInMarker<T>` 등)와 Ref 뷰(`RefOut<T>`/`RefIn<T>`), 출력 자리의 `ModifierFieldOut<T>`, 센티널 타입(`None`/`Detach`/`KeyGone`/`MapperRoot`)이 전부 거기 선언돼 있습니다.
 
-**예외는 백엔드가 소유한 타입입니다.** `Tween<T>`/`TweenData<T>`/`TweenOptions<T>`/`TweenOverride`/`TweenConstructor`/`AnimateInfo`/`AnimateFn`과 백엔드 확장 모양 `RobloxExtension`은 `quad-roblox-types/src/types.luau`(와 `quad-roblox/src/init.luau`)가 정본이고, 클래스를 인자로 받는 표면 타입(`Props<C>`/`Modifier<C>`/`ModifierInto<C>`/`Spread<C>`/`OnChangeDescriptor<K>` 등)은 타입 함수 모듈 `quad-roblox-types/src/Surface/init.luau`가 정본입니다 — 엔진 지식이 들어간 타입은 코어가 아니라 그 백엔드에 삽니다. 각 타입이 왜 그 모양인지는 [Quadnomicon 4권 — 공변 마커](../quadnomicon/04-covariant-markers.md)가 다룹니다.
+**예외는 백엔드가 소유한 타입입니다.** `Tween<T>`/`TweenData<T>`/`TweenOptions<T>`/`TweenOverride`/`TweenConstructor`/`AnimateInfo`/`AnimateFn`은 `quad-roblox-types/src/types.luau`가, 백엔드 확장 모양 `RobloxExtension`은 `quad-roblox-types/src/init.luau`(`quad-roblox/src/init.luau`가 재수출)가 정본이고, 클래스를 인자로 받는 표면 타입(`Props<C>`/`Modifier<C>`/`ModifierInto<C>`/`Spread<C>`/`OnChangeDescriptor<K>` 등)은 타입 함수 모듈 `quad-roblox-types/src/Surface/init.luau`가 정본입니다 — 엔진 지식이 들어간 타입은 코어가 아니라 그 백엔드에 삽니다. 각 타입이 왜 그 모양인지는 [Quadnomicon 4권 — 공변 마커](../quadnomicon/04-covariant-markers.md)가 다룹니다.

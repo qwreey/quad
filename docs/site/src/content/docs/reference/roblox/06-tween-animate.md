@@ -337,6 +337,6 @@ local box = q.Elem "Frame" { BackgroundTransparency = size }
 
 **관련**
 
-- [D — 문자 키](/reference/roblox/02-elem/#문자-키--프로퍼티와-이벤트) — Tween 팔이 있는 프로퍼티
+- [q.Elem — 문자 키](/reference/roblox/02-elem/#문자-키--프로퍼티와-이벤트) — Tween 팔이 있는 프로퍼티
 - [17. 움직이게 하기 — `Tween`과 `Animate`](/getting-started/17-animation/)
 - [05. 디자인 토큰과 테마 전환](/how-to/05-theme-and-dynamic-styling/)

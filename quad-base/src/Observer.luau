@@ -27,8 +27,9 @@
 	    too, `H-111`), `Subscribe` is INLINED (no delegation, `H-149`),
 	    `WeakUnsubscribe` is lenient (`H-133`) except when a strong keep
 	    exists, `Unsubscribe` is strict and clears both tables. Each entry
-	    point runs its own `canBound` gate exactly once and throws with
-	    `level 2` from its own body (`H-104`).
+	    point runs its own `canBound` gate exactly once and raises through the
+	    error namespace (`errorBefore`/`errorBeforeNearest`) so the blame lands
+	    on the user's call (`H-104`, later `H-231`).
 
 	An Observer is NOT an `Epoch`; it forwards the source it received. Its one
 	piece of bookkeeping is `_seenRevision` (round13 3′, Q109) — the same

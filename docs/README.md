@@ -2,7 +2,7 @@
 
 문서 사이트: <https://quad.qwreey.moe/>
 
-스니펫은 mock 백엔드 위에서 실제로 실행하고, 신 솔버 strict로 타입 검사한다.
+스니펫은 쓸 때 mock 백엔드 위에서 실행하고 신 솔버 strict로 타입 검사해 본다 — **[2026-11-08 기준] 상시 기계 검사는 아직 없다**(문서 쪽 게이트는 `doc-coverage`·`doc-check`뿐).
 
 ---
 
@@ -88,7 +88,7 @@ Diátaxis(tutorial / how-to / reference / explanation) 4분면을 따르고, **O
 전부 손으로 "관리"한다(사용자: 아키텍처가 견고해 자동화 이점이 작다). 클래스별 31개 페이지도 만들지 않는다 — 표면 한 페이지·한 예시만 두고 각 클래스의 프로퍼티·이벤트는
 Roblox 공식 레퍼런스로 유도(React가 DOM 요소를 설명하지 않듯). 빠진 심볼은 `scripts/doc-coverage.py`(test.sh 게이트)가 잡는다.
 - [`00-index.md`](./reference/00-index.md) — 심볼 → 페이지 색인.
-- `core/`(quad-base) 11편 — [모듈](./reference/core/01-quad-module.md)(New/RunInit/AddPlugin/UseProvider) · [Source](./reference/core/02-source.md) · [State](./reference/core/03-state.md) · [Store](./reference/core/04-store.md) · [Observer·Effect](./reference/core/05-observer-effect.md) · [Slot](./reference/core/06-slot.md) · [Ref](./reference/core/07-ref.md) · [Modifier](./reference/core/08-modifier.md) · [Tag·Attr](./reference/core/09-tag-attr.md) · [센티널·수명 스텁](./reference/core/10-lifetime-sentinels.md) · [술어 `is*`](./reference/core/11-predicates.md).
+- `core/`(quad-base) 11편 — [모듈](./reference/core/01-quad-module.md)(NewModule/RunInit/AddPlugin/UseProvider) · [Source](./reference/core/02-source.md) · [State](./reference/core/03-state.md) · [Store](./reference/core/04-store.md) · [Observer·Effect](./reference/core/05-observer-effect.md) · [Slot](./reference/core/06-slot.md) · [Ref](./reference/core/07-ref.md) · [Modifier](./reference/core/08-modifier.md) · [Tag·Attr](./reference/core/09-tag-attr.md) · [센티널·수명 스텁](./reference/core/10-lifetime-sentinels.md) · [술어 `is*`](./reference/core/11-predicates.md).
 - `sugar/` 6편(사이트 사이드바에서는 Core 아래 하위 그룹 — quad-base 안의 순수 슈거) — [Context](./reference/sugar/01-context.md) · [Operator](./reference/sugar/02-operator.md) · [Debounce·Throttle](./reference/sugar/03-debounce-throttle.md) · [생명주기 훅](./reference/sugar/04-lifecycle-hooks.md) · [Fallback·Traceback](./reference/sugar/05-fallback-traceback.md) · [Blocker](./reference/sugar/06-blocker.md)(`state:Gate` 위의 정책 — 2026-09-11 사용자 결정으로 core에서 이동).
 - `roblox/`(quad-roblox, 배지 Roblox) 6편 — [설치·확장 표면](./reference/roblox/01-install.md) · [`q.Elem`](./reference/roblox/02-elem.md)(표면 한 예시 + Roblox 문서 유도, 레거시 프로퍼티, 클래스 맵·`q.ForClasses`) · [`q.Modifier`·`q.Spread`](./reference/roblox/03-modifier-spread.md) · [Claim·Mapper](./reference/roblox/04-claim-mapper.md) · [OnChange·OnEvent·Out](./reference/roblox/05-onchange.md) · [Tween·Animate](./reference/roblox/06-tween-animate.md).
 - `extend/`(배지 Advanced) 2편 — [백엔드 프로바이더 규약](./reference/extend/01-backend-provider-contract.md)(옛 reference/01 에세이 그대로) · [Dispatch·Handler 계약](./reference/extend/02-dispatch-handler-contract.md).

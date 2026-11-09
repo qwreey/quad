@@ -1024,6 +1024,8 @@ D 파일 안에서 유니언을 새로 조립하거나 유니언 인자로 인�
 
 ## 8.13. 신 솔버(`luau-lsp --flag:LuauSolverV2`)는 함수 인자 테이블 리터럴 안의 인라인 무주석 `:Compute`를 못 푼다; 테이블 인덱서는 불변이라 `{ E }` 변수는 `<Class>Param<E>`가 아니다 (2026-09-08 round8 3차 M 실측)
 
+> **[2026-11-08 재측정 — luau-lsp 1.70.1, 전체 감사]** 이 절의 "파라미터가 풀리지 않는다/`unknown`으로 굳는다"는 1.70.1에서 더 나지 않는다 — 함수 인자 테이블 리터럴 안의 인라인 `:Compute`와 숫자 키 자리의 인라인 `:Observer`·`PreRef:Callback` 모두 무주석 매개변수가 추론되어 안의 오용이 잡힌다. 남는 구멍은 **인라인 `:Compute`의 반환 타입이 그 프로퍼티와 대조되지 않는 것**(숫자를 `Text`에 돌려줘도 조용하다) — 그래서 "주석 단 지역 변수로 빼라" 권고는 그대로다. 사용자 문서(시작하기 05·08, how-to 01·02)는 같은 날 고쳤다.
+
 > **[2026-10-20 — 3.4.0 실측, luau-lsp 1.70.1]** 클래스 먼저 표면의 요소 테이블에서는 이 진단이 나지 않는다(`q.Elem "Frame" { Size = n:Compute(function(h) … end) }` 깨끗). 대신 §1이 그대로 드러난다 — 인라인·파라미터 주석·바인딩 주석(`local c: State<UDim2> = n:Compute(…)`)·꺼내 둔 변수 어느 꼴이든 **틀린 반환 타입(UDim2 자리에 숫자)이 통과**하고, 평범한 `Source<number>`를 놓은 자리만 잡힌다. 사용자 문서 how-to 08 표 첫 행이 이 서술. **같은 날 갈라 잼(사용자 질문 "luau-lsp 버전을 올린 영향인가")**: 표면 둘(3.3 생성 D — 커밋 `04e5bdcd` 임시 worktree / 3.4.0) × luau-lsp 둘(1.69.0 / 1.70.1) 네 칸 모두 B·C·D(주석 있는 꼴)는 통과, E만 에러 — 구멍은 표면·버전과 무관한 §1. 갈린 것은 인라인 무주석 A 하나로, 1.69.0에서만 8.13 진단이 나고(표면 무관) 1.70.1에서 사라졌다 — 그 진단의 기대 타입도 `-> number`(소스 쪽)라 원래 프로퍼티 대조가 아니었다.
 
 - **인라인 `:Compute`**: `q.Declaration.Frame({ ZIndex = n:Compute(function(h) return h:Get() + 1 end) })`가 strict + 신 솔버에서 TypeError(*"Expected
@@ -1213,12 +1215,12 @@ indexer`; (b) `Param & { [AttrKey]: V }` 교집합은 평범한 배열 리터럴
 **quad 표면에서 걸리는 자리**(실측): [how-to 01 §4](../../docs/how-to/01-component-conventions.md#4-자식을-받는-컴포넌트에-타입-붙이기)의
 `Children: q.Slot<Instance>?`(`q.Slot<<TextLabel>>()`가 통과), [시작하기 11 §1](../../docs/getting-started/11-slot.md#1-자리-하나-잡아-두기)의
 같은 모양, [how-to 09 §2](../../docs/how-to/09-overlays-modal-toast.md#2-열림을-상태로) `Modal`의 `Children`, `read Modifier: TextButtonModifier?`
-(다른 클래스 `Modifier`가 통과), `read Ref: q.Ref<TextButton?>?`, `DebounceOptions`/`ThrottleOptions`의 `read Handle: Ref<GateHandle?>?`(**[2026-11-06]** `RefInMarker<GateHandle?>?`로 바뀌어 해소, 8.42).
+(다른 클래스 `Modifier`가 통과), `read Ref: q.Ref<TextButton?>?`, `DebounceOptions`/`ThrottleOptions`의 `read Handle: Ref<GateHandle?>?`(**[2026-11-06]** `RefInMarker<GateHandle?>?`로 바뀌어 해소, 8.42). **[2026-11-08]** 문서 쪽 자리(how-to 01 §4·09 §2의 `Children`, how-to 01의 `Modifier`·`Ref`)도 마커(`SlotMarker`·`ModifierInto`·`RefInMarker`)로 바뀌어 닫혔다 — 마커는 옵셔널 자리에서도 검사된다(전체 감사 실측). 시작하기 11은 입문이라 전체형을 두고 캐비엇에 마커를 가리킨다.
 
 **대조**(정상 거부됨): 비옵셔널 자리, 직접 매개변수, `State<number>?`/`Source<number>?`(원인은 좁히지 않았다 — `Box2<T> = { read V: T }`처럼
 자기 재귀 메소드가 아예 없는 모양과 같은 결과라는 정도만 확인).
 
-Luau 쪽 한계라 quad 결함이 아니고, 처방은 미정이다 — 상류 보고 여부는 `question.md`의 **Q86**. 지금은 위 세 문서 + 레퍼런스
+Luau 쪽 한계라 quad 결함이 아니고, 처방은 미정이다 — 상류 보고 여부는 **Q86**(`qa-request/post-implementation-review-round13.md` 표 — `question.md`에는 없다). 지금은 위 세 문서 + 레퍼런스
 `sugar/03-debounce-throttle.md`의 `Handle` 옵션에 캐비엇만 넣었다(런타임 가드는 그대로 돈다).
 
 
@@ -1243,6 +1245,8 @@ Luau 쪽 한계라 quad 결함이 아니고, 처방은 미정이다 — 상류 �
 `Apply: <U>(self: any, factory: (any) -> U) -> U`를 **타입 별칭 안에 선언된 함수 필드**로 두면, `:`로 부르든 `.`로 부르든 `U`가 결과를 제약하지 않는다 — `D.Modifier.Frame():Apply(Boldify)`(TextButton으로 주석 단 팩토리)·`local z: number = D.Modifier.TextButton():Apply(Boldify)`·`D.Frame({ D.Modifier.TextButton():Apply(Boldify) })` 전부 진단 0. 대조군: 같은 값을 `local v: R.TextButtonModifier`에 담으면 거부된다. quad 없는 최소 재현은 `audit/round13-e14-types5.luau` — 자유 함수이거나 **추론된** 테이블의 제네릭 함수는 정상적으로 잡히고, 선언된 테이블 타입의 필드만 이렇다. 8.9 처방 1의 "주석 붙인 팩토리는 그대로 타입드"·roblox/03의 "주석을 달아야 클래스 검사가 살아난다"는 이 실측으로 정정했다. 8.15 "부수"가 `state:Apply` 결과 무검사를 Compute 순환 타입 탓으로 적었는데 이쪽이 더 일반적인 원인일 수 있다 — **[P-S6b 정정]** 적어도 `Compute`에는 해당하지 않는다(비재귀 `Box<U>` 대조에서 `U`는 정상 추론 — `Compute`의 무검사는 §1의 반환 래핑이지 `U` 추론 실패가 아님; `Apply` 쪽은 미확인). 상류 보고 후보(Q86과 같은 묶음).
 
 ## 8.30. 생성자 테이블의 숫자 키 자리에 인라인으로 넣은 무주석 `state:Observer(function(t) … end)`는 `t`가 `unknown`으로 굳는다 — 8.13의 이웃, `t: StateData<T>` 주석이 처방 (2026-09-27 round13 E15 실측, luau-lsp 1.69.0 신 솔버)
+
+> **[2026-11-08 재측정 — luau-lsp 1.70.1, 전체 감사]** 이 절의 "파라미터가 풀리지 않는다/`unknown`으로 굳는다"는 1.70.1에서 더 나지 않는다 — 함수 인자 테이블 리터럴 안의 인라인 `:Compute`와 숫자 키 자리의 인라인 `:Observer`·`PreRef:Callback` 모두 무주석 매개변수가 추론되어 안의 오용이 잡힌다. 남는 구멍은 **인라인 `:Compute`의 반환 타입이 그 프로퍼티와 대조되지 않는 것**(숫자를 `Text`에 돌려줘도 조용하다) — 그래서 "주석 단 지역 변수로 빼라" 권고는 그대로다. 사용자 문서(시작하기 05·08, how-to 01·02)는 같은 날 고쳤다.
 
 같은 코드를 독립 문장으로 쓰면 `local n: number = t:Get()`(t는 `State<string>`)가 잡히는데(`audit/round13-e15-probe-types-iso2.luau` J7), `D.Frame { …, count:Observer(function(t) … end) }`처럼 **children 자리에 인라인**이면 같은 줄이 진단 없이 통과한다(J1 — 검사가 꺼진 것). 값에 `#`·산술을 쓰면 `Operator '#' could not be applied to operand of type unknown`으로 거부된다(I2~I4). Source든 주석 붙은 `q.State<string>`(Compute·Debounce 결과)든 같다. `t: q.StateData<string>` 주석이면 정상(J5); `Effect`의 클로저 읽기는 정상(J6). 8.13이 "children 배열 자리는 통과"라 적은 것은 인라인 `:Compute`에 한한 관측이었다 — Observer 콜백은 그 자리에서 파라미터 타입을 잃는다. 원인은 좁히지 않았다(그 자리의 팔 유니언(`NewChild`)에 대한 문맥 타이핑 실패로 추정 — 미확인). **[2026-10-06 원인 추정 — `audit/consumer-type-surface-2026-10-06/` A5b·F1]** 8.13과 같은 뿌리로 보인다(F1과 같은 재현 모양; Observer 자체의 순수 Luau 재현 파일은 없음) — 다른 호출(`D.Frame(...)`)의 인자인 테이블 리터럴 안에서 호출(`:Observer`·`:Callback`)에 넘긴 람다는 기대 타입으로 매개변수가 정해지지 않는 luau-lsp 1.69.0의 순수 Luau 한계(같은 람다를 독립 문장·`return`·함수 인자로 두면 통과). `PreRef:Callback`의 무주석 매개변수(소비자 킷 A5b)도 같고, `Callback`을 어떤 모양(제네릭·비제네릭·`read`+`self: any`)으로 선언해도 순수 Luau에서 똑같이 재현됐다는 조사 기록이 있어(스크래치 — 재현 파일은 남기지 않음) quad 타입 모양으로는 못 풀 것으로 본다. 8.13 F1 문단처럼 같은 순수 재현이 luau-analyze 0.734에서는 통과 — 더 새 Luau에서 고쳐졌을 가능성(quad 실물 코드로는 미확인). 처방은 그대로 매개변수 주석(아래 8.36). 문서는 이 모양을 `print`로만 써서 드러나지 않았고(core/05·GS 08·how-to 02), `H-677`로 주석을 달았다.
 
@@ -1333,6 +1337,7 @@ E56). 무주석 매개변수를 가진 함수 값은 제네릭 함수라 `any` �
 - **남은 두 자리는 마커와 무관한 통짜 연산**: material `Text.luau`의 `q:GetOrCreate(build, build)`(빌드 결과에 `Modifier` 체인 셋이 든 표를 제네릭에 맞추는 비용, 26건)와 `init.luau`의 `Util.tagSurface(Material)`(킷 표 전체를 `...: any`에 넘김, 4건). 각각 `(q :: any):GetOrCreate(...)`, `Util.tagSurface(Material :: any)`로 끊었다 — 반환 주석이 타입을 정하므로 잃는 검사가 없다. devui도 `Util.tagSurface(Devui :: any)`(여유 4%여서). 캐스트 뒤 필요 한도는 devui 13231, material 16027.
 - **소비자 비용은 쓰는 경로만큼이다**: 위젯 19개를 루트로 받아 쓰는 갤러리·스토리 파일은 한도를 1500까지 낮춰도 그 파일 자체에 too complex가 없었다(낮은 한도에서는 킷 모듈이 먼저 무너져 타입이 뭉개지므로 확정은 기본값까지). 필드 접근은 표 크기와 무관하고, 호출은 그 위젯 Props와의 비교만 소비자 예산에 잡힌다. 그래서 하위 경로 require(pesde는 지원하지 않는다)가 없어도 한도 문제는 아니다. 남는 위험은 소비자가 킷 표를 통째로 `...: any`·제네릭에 넘기는 경우뿐이다.
 - **`Style`/`Theme`를 마커로 받는 것은 효과가 없었다**(필요 한도 그대로, `Style = 1`의 에러는 원래 `'Style?'`로 짧다) — 넣지 않았다(메인 권고, 사용자가 캐스트·마커·`fromMarker`로 진행하라고 한 2026-11-05 답에 이의 없음).
+- **[2026-11-08 감사 실측 캐비엇]** `q.Marker.toSource`에 전체형 `Source<T>` 변수를 넘기면 T 추론이 실패한다(마커 타입 prop·`<<T>>` 명시는 통과, `toState`·`toRef*`는 전체형에서도 통과) — 원인은 읽기·쓰기 팬텀 `__quadSourceValue`의 불변 대조로 추정, 좁히지 않음. 레퍼런스 core/03에 캐비엇. 타입 모양을 바꾸는 처방은 사용자 결정.
 - **쓰는 자리는 `SourceMarker<T>`(2026-11-06 사용자 결정, 불변)** — 처음엔 `Source<T>` 전체형으로 남겼다가(마커로 바꿔도 material 필요 한도 48633→42423, too complex 그대로) 경위를 다시 보니 10월 6일의 정본이 "SourceMarker를 받고 Source로 캐스트"였다(그날 기각된 것은 마커에 `{ read Set }`을 붙이는 모양 — `feedback/consumer-kits-2026-10-05.md`). 그 캐스트가 `q.Marker.toSource`다. 모양 실측(quad-roblox·킷 환경, 실제 Enum):
   - **평평한 판**(`StateMarker` 필드 + `read __quadSource: true`)은 공변이라 `SourceMarker<EnumItem>`이 `Source<Enum.EasingStyle>`을 받고(쓸 수 없는 값을 `Set`할 수 있다), 킷 `RadioButton`·`SelectableOption`이 `<<T>>` 없이 `Value = q.Source("x"), Option = 1`을 통과시켰다(T가 `string | number`로 넓어짐).
   - **교집합 판**(`StateMarker<T> & { read __quadSource: true }`)은 `Source<any>`를 받지만 정상 제네릭 사용을 "No valid instantiation"으로 거부했다 — 기각.

@@ -195,7 +195,7 @@ do
 end
 
 print()
-print("=== 9. 2026-09-08 round8 H-502/K-9 — Animate의 State 옵션 오류는 drive 깊이에서도 사용자 줄(D.Frame)을 blame ===")
+print("=== 9. 2026-09-08 round8 H-502/K-9 — Animate의 State 옵션 오류는 drive 깊이에서도 사용자 줄(q.Elem 'Frame')을 blame ===")
 do
 	local src = q.Source(1)
 	local badTime = q.Source("x")

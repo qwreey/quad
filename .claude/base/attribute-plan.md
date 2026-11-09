@@ -74,7 +74,7 @@ Store 여러 개를 한 번에 attribute로 묶어 바인드하는 그룹 `Attr(
 > (`NumberAttr("X", "s")` → surface error), `State`/`None`은 통과, `nil`은
 > 거부(plain 테이블에 실을 수 없어 조용히 사라지므로 — 삭제는 `None`).
 > 타입은 quad-types `AttrSugar<T> = (name, T | State<T> | None) -> Attr`.
-> 값이 `Attr`라 `NewChild`(quad-roblox `types.luau`)에 `Tag`/`Attr`와
+> 값이 `Attr`라 `NewChild`(quad-roblox `types.luau` — **[2026-11-05]** 지금은 `quad-roblox-types/src/types.luau`)에 `Tag`/`Attr`와
 > 함께 합류해 strict `D` children에서 타입이 선다. `AttrKey`는 패밀리가
 > 못 덮는 엔진 고유 타입(Color3/UDim2/Instance…)용으로 공개 유지 — 값 검증은
 > 백엔드 `setAttr` 몫. `Color3Attr`류 백엔드 패밀리는 같은 슈가 모양으로

@@ -255,7 +255,7 @@ Marker: {
 }
 ```
 
-**`q.Marker`의 계약** — 이 네임스페이스의 함수는 입력 자리에서 마커 타입(`StateMarker<T>` 등)으로 받은 값을 그 전체형으로 돌려줍니다. 같은 값을 돌려주고(새 노드도 구독도 없음), 브랜드를 검사해 아니면 던지며, 평범한 값은 감싸지 않습니다. 마커는 타입에만 있는 표기라, 런타임에는 넘겨받은 값이 처음부터 그 State입니다. 프로바이더나 플러그인이 자기 값 타입의 항목을 더할 수 있습니다 — 자기 함수 안에서 `q.Marker.toTween = toTween`처럼 직접 넣고(`q.Backend`를 채우는 것과 같은 방식) 확장 타입에 그 항목을 적습니다. 확장 표에 `Marker` 필드를 담아 돌려주면 병합이 한 단계뿐이라 네임스페이스 전체가 바뀝니다.
+**`q.Marker`의 계약** — 이 네임스페이스의 함수는 입력 자리에서 마커 타입(`StateMarker<T>` 등)으로 받은 값을 그 전체형으로 돌려줍니다. 같은 값을 돌려주고(새 노드도 구독도 없음), 브랜드를 검사해 아니면 던지며, 평범한 값은 감싸지 않습니다. 마커는 타입에만 있는 표기라, 런타임에는 넘겨받은 값이 처음부터 그 State입니다. 프로바이더나 플러그인이 자기 값 타입의 항목을 더할 수 있습니다 — 자기 함수 안에서 `q.Marker.toWidget = toWidget`처럼 직접 넣고(가상의 예 — 지금 그런 항목은 없습니다)(`q.Backend`를 채우는 것과 같은 방식) 확장 타입에 그 항목을 적습니다. 확장 표에 `Marker` 필드를 담아 돌려주면 병합이 한 단계뿐이라 네임스페이스 전체가 바뀝니다.
 
 `q.Marker.toState`는 입력 자리의 마커를 **그 State 자신으로** 돌려줍니다. 컴포넌트는 반응형 prop을 `StateMarker<T>`로 받는데(메소드가 없어 props 타입이 가볍습니다 — [컴포넌트 작성 관례](/how-to/01-component-conventions/)), 본문에서 `:Compute`나 `:Get`을 부르려면 메소드가 있는 `State<T>`가 필요합니다. 런타임 값은 처음부터 같은 State이므로 새 노드를 만들지 않고 그대로 돌려줍니다.
 
@@ -302,6 +302,7 @@ export type SourceMarker<T> = { read __quadState: true, read __quadStateValue: T
 - **반환**: `m` 자신(`Source<T>`).
 - **에러**: `m`이 Source가 아니면 [`Quad0291`](/reference/errors/01-core-reactive/#quad0291) — 캐스트로 타입 검사를 건너뛰고 파생 State를 넘긴 경우입니다.
 - **불변**: `StateMarker`와 달리 `SourceMarker<T>`는 `T`에 불변입니다(`__quadSourceValue`가 읽기·쓰기 팬텀). 쓰는 자리에 더 좁은 Source가 들어오면 컴포넌트가 그 Source에 맞지 않는 값을 쓸 수 있기 때문입니다 — `SourceMarker<EnumItem>`은 `Source<Enum.EasingStyle>`을 거부합니다. 넓은 자리에 넘기려면 만들 때 `q.Source<<EnumItem>>(...)`처럼 경계를 적고, 제네릭 컴포넌트의 `T`가 추론되지 않으면 `RadioButton<<Enum.EasingStyle>> { ... }`처럼 적으세요. `Source<any>`도 구체 `T`의 자리에서 거부됩니다.
+- **전체형 Source를 넘길 때**: `SourceMarker<T>` 타입의 prop은 `T`가 추론되지만, 전체형 `Source<T>` 변수를 `q.Marker.toSource(src)`에 바로 넘기면 [2026-11-08 기준, luau-lsp 1.70.1] `T` 추론이 실패합니다(`toState`·`toRef*`는 됩니다). 이미 Source를 쥐고 있으면 변환할 필요가 없으니 그대로 쓰고, 꼭 거쳐야 하면 `q.Marker.toSource<<T>>(src)`처럼 적으세요.
 
 **예제**
 

@@ -32,7 +32,7 @@
 
 - **타입 함수가 검사기의 클래스 타입을 읽어 표면을 만든다**(`quad-roblox-types/src/Surface/init.luau` — `Build(mode, class, policy)` 하나에
   모드 여럿). 덤프는 체커가 갖지 않는 것만 채우는 **정책 데이터**로 남는다(`quad-roblox-types/src/Surface/Data.luau`, `scripts/gen-d.py emit`
-  — 클래스 맵 둘, 정의 클래스 기준 DenyIn·DenyWriteIn, 되살린 레거시 Inject, 숏핸드, 런타임 `Superclass` 표).
+  — 클래스 맵 둘, 정의 클래스 기준 DenyIn·DenyWriteIn, 되살린 레거시 Inject, 숏핸드 — **[2026-11-05]** 런타임 `Superclass` 표는 따로 `quad-roblox/src/Surface/Superclass.luau`로 생성된다(타입 패키지 분리).
 - **체커 차이는 흡수하지 않고 문서화한다**(사용자 2026-10-19: `p: Part`도 체커마다 다른 것 — 사용자가 인지할 부분). 예: 레포 핀 defs엔
   `UIShadow.ShowBehindParent`가 없다(material `Elevation.luau`가 생성 뒤 `:: any`로 씀).
 - **위험 하나**: 타입 함수엔 pcall이 없어 멤버 하나가 `parameters()`에서 죽으면 그 클래스 표면 전체가 `never`. 그런 멤버는
@@ -82,6 +82,6 @@
   `Raw.Mapper`를 심음.
 - quad-roblox: `Surface/Runtime.luau`(공개 단계는 태그된 테이블 필드 함수 — 태그 없는 본체만 부른다: 태그된 함수끼리 부르면 blame이
   quad 줄로 간다), `Handlers/OnEvent.luau`(우선순위 NORMAL-2, `{ Event, Callback }` 디스크립터, 철거 때 Disconnect),
-  `Handlers/OnChange.luau`의 `makeOnChange`/`makeOut`, `RobloxFactory.luau`가 표면을 돌려줌, `As` 간선은 설치 때 `Data.Superclass`
+  `Handlers/OnChange.luau`의 `makeOnChange`/`makeOut`, `RobloxFactory.luau`가 표면을 돌려줌, `As` 간선은 설치 때 `Superclass` 표(**[2026-11-05]** `quad-roblox/src/Surface/Superclass.luau`, 옛 `Data.Superclass`)
   전부 등록(만들 수 있는 모든 클래스 사슬 — ForClasses의 `BasePart → Part` 포함).
 - 옮기기: `scripts/migrate-3.4.py`(제자리, `--check`·`--report`, 다시 돌려도 무변화, 못 정한 자리·캐스트 경유 D는 목록).

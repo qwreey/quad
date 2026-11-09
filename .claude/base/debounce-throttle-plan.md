@@ -580,7 +580,7 @@ export type GateHandle = {
     Cancel: () -> (),  -- 이 인스턴스만 pending을 버림(전파 없음)
 }
 
-local h = Ref()   -- [2026-08-28 `H-168`] 실제 코드는 `Ref<<DebounceHandle?>>()`(`base/ref-plan.md` "제네릭 시그니처")
+local h = Ref()   -- [2026-08-28 `H-168`] 실제 코드는 `Ref<<GateHandle?>>(nil)`(**[2026-11-08 정정]** 옛 이름 `DebounceHandle`은 없다; 옵션 필드 타입은 `RefInMarker<GateHandle?>?`)(`base/ref-plan.md` "제네릭 시그니처")
 local debounced = state:Apply(Debounce{Time = 0.3, Handle = h})
 -- 게이트가 실제로 만들어지는 시점(:Apply 시점 — [2026-09-08 `H-516`] 옛 괄호 "팩토리 호출 시"는 틀렸다)에 h가 채워짐:
 -- h.Value == { Flush = fn, Cancel = fn }  -- 이 게이트 인스턴스 하나만 제어

@@ -95,7 +95,7 @@ local palette: q.State<ColorPalette> = isDark:Compute(function(dark)
 end)
 
 -- 토큰 하나 = "팔레트에서 키 하나를 읽는 State"에 애니메이션을 얹은 것
-local function token(key: string)
+local function token(key: string): q.State<Color3> -- 반환 타입을 적어야 토큰이 그 프로퍼티와 대조된다(없으면 Text = 토큰도 조용히 통과)
     return palette
         :Apply(q.Operator.Indexed<<Color3>>(key))
         :Apply(q.Animate({
@@ -211,7 +211,8 @@ return ThemedButton
 - props로 받은 `Modifier`는 입력 자리 마커 `ModifierInto<TextButton>`으로 받아 숫자 키 자리에 그대로
   놓습니다 — 상위 클래스 Modifier(`q.Modifier "GuiObject" ()`)도 들어오고 형제 클래스 것은 타입이
   거부합니다. 마커에는 메소드가 없으니, 컴포넌트 안에서 setter를 불러야 하면 `Modifier<TextButton>`으로
-  받으세요(그때 호출자는 상위 클래스 값을 `:AsTextButton()`으로 내려 넘깁니다). `mod:As<<T>>()`는
+  받으세요(그때 호출자는 상위 클래스 값을 `:AsTextButton()`으로 내려 넘깁니다). 단 전체형은 옵셔널 자리(`Modifier<TextButton>?`)에서
+  타입 인자가 검사되지 않아 형제 클래스 Modifier도 통과합니다 — 그 자리는 필수로 두세요([01 §4](./01-component-conventions.md#4-자식을-받는-컴포넌트에-타입-붙이기)의 주의). `mod:As<<T>>()`는
   **무검사** 캐스트이니 필요할 때만 쓰세요.
 - `Modifier`는 숫자 키 자리에 놓습니다. 선택적이면 `props.Modifier or q.None`
   관용구를 씁니다.

@@ -2,8 +2,8 @@
 -- GENERATED FILE — scripts/gen-d.py emit (do not edit by hand).
 -- Dump version-268c7d941ba34c1a (API 1); normalized surface quad-roblox/dump/api-surface.json.
 
--- the superclass of every creatable class's chain — `q.Modifier "<Class>"` registers the `As<Class>`
--- edges of the class it is asked for from this (the chain ends at Instance)
+-- the superclass of every creatable class's chain (the chain ends at Instance) — quad-roblox's
+-- `Surface/Runtime.luau` registers every edge here with `DefineSubtype` when it is installed
 return {
 	Accessory = "Accoutrement",
 	AccessoryDescription = "Instance",

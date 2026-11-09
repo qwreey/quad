@@ -38,8 +38,9 @@ local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 
 ```luau
 -- 재사용 컴포넌트(예: ReplicatedStorage/Client/UI/Checkbox)
-local function Checkbox(props: { read Value: q.Source<boolean>, read Label: string }): TextButton
-    local checked = props.Value
+-- QuadTypes = quad_types 패키지(설정 모듈이 마커 타입을 다시 내보내지 않으면 직접)
+local function Checkbox(props: { read Value: QuadTypes.SourceMarker<boolean>, read Label: string }): TextButton
+    local checked = q.Marker.toSource(props.Value) -- 읽고 되쓰는 자리: SourceMarker로 받아 본문에서 Source로
 
     -- 파생은 props 테이블 밖에서 만들어 둔다(§4의 주의 참고)
     local labelText: q.State<string> = checked:Compute(function(c)
@@ -264,12 +265,11 @@ end
 프로퍼티까지 포함한 이름 표면과 초기값 발화 계약은
 [레퍼런스: `q.OnChange`·`q.Out`](/reference/roblox/05-onchange/)이 다룹니다.
 
-> ⚠️ **`:Compute`를 props 테이블 안에 인라인으로 쓰면 에디터 타입 검사가
-> 깨집니다.** 함수 인자로 넘기는 테이블 리터럴 안에서는 무주석 콜백의
-> 파라미터가 풀리지 않습니다(런타임은 정상이지만 편집기에 빨간 줄이
-> 그어집니다). 위처럼 **별도 문장으로 빼서 타입을 붙인 지역 변수**에 담거나,
-> 콜백 파라미터에 `q.StateData<T>` 주석을 다세요. 숫자 키 자리에 놓는
-> 값은 이 문제를 겪지 않습니다.
+> ⚠️ **`:Compute`를 props 테이블 안에 인라인으로 쓰면 결과 타입이 검사되지
+> 않습니다.** 콜백 안은 검사되지만 돌려주는 값의 타입이 그 프로퍼티와 대조되지
+> 않습니다([2026-11-08 기준, luau-lsp 1.70.1] — 예전 체커에서는 무주석 콜백의
+> 파라미터가 풀리지 않아 빨간 줄이 그어졌습니다). 위처럼 **별도 문장으로 빼서
+> 타입을 붙인 지역 변수**에 담으세요.
 
 ---
 
@@ -287,7 +287,7 @@ local screen = q.Elem "ScreenGui" {
     RegistrationForm { Form = form },
 
     -- 숫자 키 자리의 Observer — 이 ScreenGui가 사는 동안만 관측한다
-    -- (파라미터 타입을 적어야 strict가 payload의 필드를 검사합니다 — 인라인 자리에선 타입이 unknown으로 굳습니다)
+    -- (파라미터 타입은 적지 않아도 추론되지만[luau-lsp 1.70.1], 적어 두면 읽는 사람에게 payload 모양이 보입니다)
     form.Submitted:Observer(function(target: q.StateData<Submission?>)
         local payload = target:Get()
         if payload == nil then

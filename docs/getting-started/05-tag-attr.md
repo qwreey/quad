@@ -92,7 +92,7 @@ const inst = q.Elem "Frame" { q.Tag("Card"), q.Tag("Card", "Panel") }
 ```luau
 const card = q.Elem "Frame" {
     q.Tag("Card"),
-    count:Compute(function(c: q.StateData<number>) -- 숫자 키 자리의 인라인 Compute도 파라미터 타입을 적어야 strict가 봅니다
+    count:Compute(function(c: q.StateData<number>) -- 파라미터 주석은 예전 체커용(luau-lsp 1.70.1은 추론한다)
         return q.Tag("Card"):Added(if c:Get() % 2 == 0 then "Even" else nil)
     end),
 

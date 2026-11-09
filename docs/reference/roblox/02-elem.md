@@ -147,7 +147,7 @@ function(x) end`이나 `MouseEnter = function() end`처럼 선언보다 **적게
 함수가 아닌 값이 오면 quad가 먼저 거부합니다.
 
 ```
-Event: handler for "{k}" must be a function (got {typeof(v)})
+Quad0218 Event: handler for "{k}" must be a function (got {typeof(v)})
 ```
 
 (엔진은 이 자리에서 던지지 않고 출력 창에만 남기기 때문에, 게이트가 quad 쪽에 있습니다.)
@@ -246,7 +246,7 @@ quad가 더하는 것은 그 위의 **값 대수**(State/Tween/None)와 숫자 �
 | 위의 것들을 담은 `State` | 발행될 때마다 그 자리를 갈아 끼운다(Spread는 제외 — 처리 전에 펼쳐지는 값이라 State에 담지 않습니다) |
 
 `Spread`·`Modifier`·`Ref`류·`Observer`·`Slot` 같은 **핸들러 층 값은 문자 키가 아니라 숫자 키 자리에** 놓습니다.
-문자 **키의 값**으로 놓는 것은 오용이라 바로 거부합니다(`Quad0068`).
+문자 **키의 값**으로 놓는 것은 오용이라 바로 거부합니다 — `PreRef`/`PostRef`·`Observer`·`Effect`·`Modifier`·`Spread`는 전용 가드의 `Quad0068`, 평범한 `Ref`·`Slot`은 일반 무매치 `Quad0076`(꼬리 " - a quad value at a string key …").
 
 **nil 구멍을 만들지 마세요 — `or q.None`**
 
