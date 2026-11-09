@@ -18,12 +18,13 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 
 ### Changed
 
-- `Ref<T>`의 타입 전용 팬텀 필드 `__quadRefAccepts`가 `__quadRefIn`으로 이름이 바뀌고 공변 팬텀 `__quadRefOut`이 더해졌습니다. 이 이름을 직접 적은 타입이 있으면 바꾸세요(`{ read __quadRefAccepts: (T) -> () }` → `RefInMarker<T>`).
-- `Ref:Unwrap`의 수신자 타입이 `self: any`가 됐습니다 — 옵셔널 매개변수에 그 자리에서 만든 Ref를 넘기면 같은 `T`인데도 거부되던 경우가 풀립니다.
 - 입력 자리를 마커로: `q.Out`의 `src`는 `SourceMarker<값>`(판정은 같고 틀린 값의 진단이 짧아짐), Operator 숫자 인자 `NumArg`는 `number | StateMarker<number>`, `Attr.Merged`·`Overridden`은 `...AttrMarker`, 커스텀 Modifier의 `ModifierField<T>`의 Tween 팔은 읽기 뷰 `TweenView<T>`.
 
 ### Fixed
 
+- `RefOut<T>?` 같은 옵셔널 매개변수에 그 자리에서 만든 Ref를 넘기면 같은 `T`인데도 타입 에러가 나던 것(`Ref:Unwrap`의 수신자 타입).
+- `Slot:Replace`가 Slot 요소를 바꿀 때, 옛 Slot이 정리되는 도중의 정리 코드가 그 안의 Slot에 요소를 더하면 번호 없는 VM 에러가 나던 것.
+- `quad_roblox` 하나를 서로 다른 `quad_base` 사본 둘에 설치하면, 나중 사본의 `q.Out`이 자기 Source를 거부하던 것(`Quad0224`).
 - `Debounce`/`Throttle`의 `Handle`이 `RefInMarker<GateHandle?>?`가 되어, 다른 클래스의 Ref(`q.Ref<<Frame?>>(nil)`)가 타입 검사를 통과하고 런타임에서야 실패하던 것이 타입에서 막힙니다.
 
 ---

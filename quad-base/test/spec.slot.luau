@@ -2859,4 +2859,35 @@ do
 	print("PASS")
 end
 
+print("=== 2026-11-08 audit — Replace unbinds the old element's Length observer first (like Remove): a cleanup that grows a Slot nested in the replaced one no longer recomputes a vacated element ===")
+do
+	for _, useReplace in { false, true } do
+		local outer = q.Slot()
+		local old = q.Slot()
+		local inner = q.Slot()
+		local x = Instance.new("Frame")
+		local y = Instance.new("Frame")
+		q.Dispatch.drive(x, {
+			q.OnDestroyed(function()
+				inner:Add(y) -- inner is still alive: old's destroy loop has not reached it yet
+			end),
+		})
+		old:Add(x)
+		old:Add(inner)
+		outer:Add(old)
+		local host = Instance.new("Folder")
+		q.Dispatch.drive(host, { outer })
+		local ok, err = pcall(function()
+			if useReplace then
+				outer:Replace(1, Instance.new("Frame"))
+			else
+				outer:Remove(1)
+			end
+		end)
+		assert(ok, (if useReplace then "Replace" else "Remove") .. ": " .. tostring(err))
+		assert(outer.Length:Get() == 1 or not useReplace, "the replacement fills the position")
+	end
+	print("PASS")
+end
+
 print("=== ALL PASS ===")

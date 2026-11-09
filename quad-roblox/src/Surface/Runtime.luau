@@ -18,12 +18,14 @@ local QuadTypes = require("../../luau_packages/quad_types")
 local Superclass = require("./Superclass")
 local SURFACE = QuadTypes.ERROR_LEVEL_SURFACE
 
--- the error namespace of the (first) installing quad — the descriptor stages below are MODULE-level like
--- `Handlers/OnChange.luau`'s factories (one function across quad instances — spec.events "module-level factory")
-local errNS: any = nil
+-- The descriptor stages below are shared by every quad made from the SAME quad-base copy (one function across quad
+-- instances — spec.events "module-level factory") and built once per copy, keyed by that copy's error namespace: a
+-- second quad-base copy installed under this quad-roblox gets its own stages, its own blame namespace and its own brand
+-- predicates (2026-11-08 user decision — the provider shape is meant to serve several quad-base copies; before this,
+-- the first installer's `isSource` made a second copy's `q.Out` refuse that copy's own Sources).
 
 -- the class stage of every curried constructor. `ns` is the error namespace the calling stage is tagged in (the
--- module-level descriptor stages: the first installer's; the per-install surface: that quad's own)
+-- descriptor stages: their quad-base copy's; the per-install surface: that quad's own)
 local function checkClass(ns: any, fn: string, name: any, hint: string?)
 	if type(name) ~= "string" or name == "" then
 		ns.errorBeforeNearest(`Quad0278 {fn}: the first argument must be a class name string (got {if name == "" then '""' else typeof(name)}){hint or ""}`, SURFACE)
@@ -33,9 +35,9 @@ end
 -- the 3.3 two-argument descriptor forms (`q.OnChange("Text", fn)`, or the same pair one stage later after a hand
 -- migration: `q.OnChange "TextLabel" ("Text", fn)`) would hand back a stage function that later fails far away in
 -- Dispatch, or drop the callback — refuse the extra argument at the call (class and member stage alike)
-local function checkOneArg(fn: string, extra: number)
+local function checkOneArg(ns: any, fn: string, extra: number)
 	if extra > 0 then
-		errNS.errorBeforeNearest(`Quad0281 {fn}: each stage takes one argument - write q.{fn} "Class" "Name" (…) (3.3's q.{fn}(name, …) form is gone)`, SURFACE)
+		ns.errorBeforeNearest(`Quad0281 {fn}: each stage takes one argument - write q.{fn} "Class" "Name" (…) (3.3's q.{fn}(name, …) form is gone)`, SURFACE)
 	end
 end
 
@@ -44,16 +46,16 @@ end
 -- The class lives only in the types, so the member stage is one function per descriptor kind and the value stage one
 -- per (kind, member name) — cached, so an inline `q.OnEvent "Frame" "MouseEnter" (fn)` in a list renderer allocates
 -- only the descriptor itself, as 3.3's module-level factories did. Ref: 3.4.0 review
-local function curried(fn: string, make: (string, any) -> any): any
+local function curried(ns: any, fn: string, make: (string, any) -> any): any
 	local values: { [any]: any } = {}
 	local function member(name: any, ...: any): any
-		checkOneArg(fn, select("#", ...))
+		checkOneArg(ns, fn, select("#", ...))
 		local value = values[name]
 		if value == nil then
 			function value(v: any): any
 				return make(name, v) -- the member name is checked here (Quad0221/0223/0279)
 			end
-			errNS.setFuncLevel(SURFACE, value)
+			ns.setFuncLevel(SURFACE, value)
 			-- only string names are cached: anything else fails in `make`, and must not grow the table
 			if type(name) == "string" then
 				values[name] = value
@@ -61,36 +63,54 @@ local function curried(fn: string, make: (string, any) -> any): any
 		end
 		return value
 	end
-	errNS.setFuncLevel(SURFACE, member)
+	ns.setFuncLevel(SURFACE, member)
 	return member
 end
 
-local descriptorStages: { [string]: any } = {}
-local members: { [string]: any } = {}
-function descriptorStages.OnChange(className: any, ...: any): any
-	checkClass(errNS, "OnChange", className)
-	checkOneArg("OnChange", select("#", ...))
-	return members.OnChange
+-- the per-copy descriptor stages (see the header note): `ctx` carries the copy's error namespace and brand predicates
+-- into the untagged `make*` bodies
+local function buildDescriptorStages(ns: any, ctx: any, makeOnChange: any, makeOut: any, makeOnEvent: any): { [string]: any }
+	local members = {
+		OnChange = curried(ns, "OnChange", function(name: any, v: any): any
+			return makeOnChange(name, v, ctx)
+		end),
+		Out = curried(ns, "Out", function(name: any, v: any): any
+			return makeOut(name, v, ctx)
+		end),
+		OnEvent = curried(ns, "OnEvent", function(name: any, v: any): any
+			return makeOnEvent(name, v, ctx)
+		end),
+	}
+	local stages: { [string]: any } = {}
+	function stages.OnChange(className: any, ...: any): any
+		checkClass(ns, "OnChange", className)
+		checkOneArg(ns, "OnChange", select("#", ...))
+		return members.OnChange
+	end
+	function stages.OnEvent(className: any, ...: any): any
+		checkClass(ns, "OnEvent", className)
+		checkOneArg(ns, "OnEvent", select("#", ...))
+		return members.OnEvent
+	end
+	function stages.Out(className: any, ...: any): any
+		checkClass(ns, "Out", className)
+		checkOneArg(ns, "Out", select("#", ...))
+		return members.Out
+	end
+	ns.setFuncLevel(SURFACE, stages.OnChange, stages.OnEvent, stages.Out)
+	return stages
 end
-function descriptorStages.OnEvent(className: any, ...: any): any
-	checkClass(errNS, "OnEvent", className)
-	checkOneArg("OnEvent", select("#", ...))
-	return members.OnEvent
-end
-function descriptorStages.Out(className: any, ...: any): any
-	checkClass(errNS, "Out", className)
-	checkOneArg("Out", select("#", ...))
-	return members.Out
-end
+local stagesByCopy: { [any]: { [string]: any } } = {}
+
 -- install(quad, makeOnChange, makeOut, makeOnEvent) -> the extension fields (merged by `UseProvider`). The three
 -- `make*` are the untagged descriptor bodies.
-local function install(quad: any, makeOnChange: (string, any) -> any, makeOut: (string, any) -> any, makeOnEvent: (string, any) -> any): { [string]: any }
-	if errNS == nil then
-		errNS = quad.errorNamespace
-		members.OnChange = curried("OnChange", makeOnChange)
-		members.Out = curried("Out", makeOut)
-		members.OnEvent = curried("OnEvent", makeOnEvent)
-		errNS.setFuncLevel(SURFACE, descriptorStages.OnChange, descriptorStages.OnEvent, descriptorStages.Out)
+local function install(quad: any, makeOnChange: (string, any, any) -> any, makeOut: (string, any, any) -> any, makeOnEvent: (string, any, any) -> any): { [string]: any }
+	local copyNs = quad.errorNamespace
+	local descriptorStages = stagesByCopy[copyNs]
+	if descriptorStages == nil then
+		local ctx = { errNS = copyNs, isSource = quad.isSource, isState = quad.isState }
+		descriptorStages = buildDescriptorStages(copyNs, ctx, makeOnChange, makeOut, makeOnEvent)
+		stagesByCopy[copyNs] = descriptorStages
 	end
 	local rawModifier = quad.Raw.Modifier
 	local rawSpread = quad.Raw.Spread

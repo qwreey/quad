@@ -51,9 +51,8 @@ local SURFACE = QuadTypes.ERROR_LEVEL_SURFACE
 -- the RUNTIME shape: frozen `{ Name, Callback }` (the checked curried factory is in quad_roblox_types `Surface/init.luau`)
 export type OnChangeDescriptor = { read Name: string, read Callback: (any) -> () }
 
--- error namespace of the (first) installing quad — the factory is
--- module-level and only reachable through an installed quad (`q.OnChange`)
-local errNS: any = nil
+-- The factories below take `ctx` (`{ errNS, isSource, isState }` of the calling quad-base copy) from the curried stages in
+-- `Surface/Runtime.luau`, which are built once per copy: brand predicates and the blame namespace differ between copies.
 
 local descriptors = setmetatable({} :: { [any]: true }, { __mode = "k" })
 
@@ -63,13 +62,13 @@ end
 
 -- untagged bodies: the 3.4.0 curried stages (`Surface/Runtime.luau` — tagged) call these; a tagged stage calling a
 -- tagged factory would blame the stage's line, not the user's
-local function makeOnChange(name: string, fn: (any) -> ()): OnChangeDescriptor
+local function makeOnChange(name: string, fn: (any) -> (), ctx: any): OnChangeDescriptor
 	if type(name) ~= "string" or name == "" then
 		-- round3 `H-440` (외부 리뷰 G-10, `H-417` 짝): "" reached `GetPropertyChangedSignal` at dispatch depth
-		errNS.errorBeforeNearest("Quad0221 OnChange: property name must be a non-empty string", SURFACE)
+		ctx.errNS.errorBeforeNearest("Quad0221 OnChange: property name must be a non-empty string", SURFACE)
 	end
 	if type(fn) ~= "function" then
-		errNS.errorBeforeNearest(`Quad0222 OnChange: callback for "{name}" must be a function (got {typeof(fn)})`, SURFACE)
+		ctx.errNS.errorBeforeNearest(`Quad0222 OnChange: callback for "{name}" must be a function (got {typeof(fn)})`, SURFACE)
 	end
 	local d = table.freeze({ Name = name, Callback = fn })
 	descriptors[d] = true
@@ -80,21 +79,19 @@ end
 -- factory over `OnChange` — no brand, no handler, nothing here changes. The downward direction stays the
 -- ordinary property key (`Text = src`); this is the explicit "out" placed next to it:
 --     TextBox { Text = textSrc, Out("Text", textSrc) }
--- `src` must be WRITABLE (a Source — a `:Compute` State has no `Set`; the type carries `Set` so strict
+-- `src` must be WRITABLE (a Source — a `:Compute` State has no `__quadSource` brand, so the `SourceMarker` type
 -- rejects it first). Same-value skip is not loop protection (the engine does not fire the changed signal
 -- on a same-value re-assignment — `audit/studio-docs-2026-09-10.md` A절) but ECHO protection: the array
 -- part connects before the hash part writes, so the initial `Text = src` write reaches this callback with
 -- the value `src` already holds, and `Source:Set` emits even for an equal value (`H-68`) — every subscriber
 -- of `src` would re-run once per bind. Hence `Source:SetIfChanged` (no write, no emit when `==`).
-local isSource: ((any) -> boolean)? = nil
-local isState: ((any) -> boolean)? = nil
-local function makeOut(name: string, src: any): OnChangeDescriptor
+local function makeOut(name: string, src: any, ctx: any): OnChangeDescriptor
 	if type(name) ~= "string" or name == "" then
-		errNS.errorBeforeNearest("Quad0223 Out: property name must be a non-empty string", SURFACE)
+		ctx.errNS.errorBeforeNearest("Quad0223 Out: property name must be a non-empty string", SURFACE)
 	end
-	if isSource == nil or not isSource(src) then
-		local got = if isState ~= nil and isState(src) then "a read-only State (a :Compute result?)" else typeof(src)
-		errNS.errorBeforeNearest(`Quad0224 Out: "{name}" needs a Source to write back into (got {got})`, SURFACE)
+	if not ctx.isSource(src) then
+		local got = if ctx.isState(src) then "a read-only State (a :Compute result?)" else typeof(src)
+		ctx.errNS.errorBeforeNearest(`Quad0224 Out: "{name}" needs a Source to write back into (got {got})`, SURFACE)
 	end
 	return makeOnChange(name, function(v: any)
 		src:SetIfChanged(v) -- the echo skip above (2026-10-01: the opt-in comparing write, same `==`)
@@ -119,11 +116,6 @@ end
 local function install(quad: any)
 	local dispatch = quad.Dispatch
 	quad._reentryFrames[Frames.fireOnChange] = true
-	if errNS == nil then
-		errNS = quad.errorNamespace
-		isSource = quad.isSource
-		isState = quad.isState
-	end
 
 	dispatch.addHandler({
 		name = "OnChange",

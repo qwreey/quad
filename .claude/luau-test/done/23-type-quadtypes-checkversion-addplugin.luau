@@ -43,9 +43,10 @@ local QuadTypes = require("../../../quad-types/src")
 type RobloxExt = { Frame: (self: any) -> string }
 
 -- quad-roblox가 실제로 쓰게 될 패턴 — 검증과 확장은 별도 스텝(합치면 3번
--- 함정에 걸림). 여기선 quad-base와 정확히 같은 버전만 허용("0.0.0" 그대로) —
--- quad-spring-roblox류 느슨한 소비자는 "0.*.*" 같은 패턴을 대신 씀.
-local function CheckQuad<T>(quad: T): QuadTypes.CheckedQuad<T, "0.0.0">
+-- 함정에 걸림). 여기선 quad-base와 정확히 같은 버전만 허용 — 패턴을 리터럴로 적지 않고 `Quad.Version`의 싱글톤
+-- 타입을 그대로 쓴다([2026-11-08] 처음엔 "0.0.0" 리터럴이라 버전이 오르자 양성 줄이 깨졌다; 메이저마다 재발하던 것).
+-- quad-spring-roblox류 느슨한 소비자는 "4.*.*" 같은 패턴을 대신 씀.
+local function CheckQuad<T>(quad: T): QuadTypes.CheckedQuad<T, index<QuadTypes.Quad, "Version">>
 	return quad :: any
 end
 

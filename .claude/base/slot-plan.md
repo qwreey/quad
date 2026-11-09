@@ -3266,6 +3266,9 @@ end
 function rawReplace(self, index, newElement, destroyOld)
     local oldElement = self._elements[index]
     claimOwner(newElement, self)              -- 새 요소 먼저 클레임(실패하면 아무것도 안 바뀜)
+    unbindObserverAt(bk, index)               -- [2026-11-08 감사 — 빠져 있었다] raw 3형제처럼 옛 요소의 Length 관찰자를 먼저 푼다
+                                              -- (안 풀면 옛 Slot이 파괴되는 도중의 정리 코드가 Length를 움직일 때 역방향 맵에서 이미
+                                              -- 빠진 요소로 재계산이 돌아 VM 에러)
     releaseOwner(oldElement, self)
     self._elements[index] = newElement         -- **시프트 없음** — 자리 수가 안 변한다
     -- [2026-08-24 `H-1`] 역방향 맵도 같이 — 자리 수는 안 변해도 **주인이 바뀐다**

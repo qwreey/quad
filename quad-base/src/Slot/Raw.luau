@@ -248,9 +248,13 @@ return function(S: Types.SlotInternal, module: any)
 	local function rawReplace(self: any, index: number, newElement: any, destroyOld: boolean)
 		local oldElement = self._elements[index]
 		S.claimOwner(newElement, self)
+		local bk = S.BK.getBookkeeping(self)
+		-- like the raw 3-family: the old element's Length observer goes first (after the claim, which may fail and must
+		-- leave everything unchanged). Kept bound, a cleanup that changes the old Slot's Length while it is destroyed below
+		-- ran a recompute for an element no longer in the reverse map (VM error in Bookkeeping, 2026-11-08 audit).
+		unbindObserverAt(bk, index)
 		S.releaseOwner(oldElement, self)
 		self._elements[index] = newElement
-		local bk = S.BK.getBookkeeping(self)
 		bk.indexOfElement[oldElement] = nil
 		bk.indexOfElement[newElement] = index
 

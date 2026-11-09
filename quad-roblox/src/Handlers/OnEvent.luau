@@ -19,8 +19,6 @@
 local QuadTypes = require("../../luau_packages/quad_types")
 local SURFACE = QuadTypes.ERROR_LEVEL_SURFACE
 
-local errNS: any = nil
-
 local descriptors = setmetatable({} :: { [any]: true }, { __mode = "k" })
 
 local function isOnEvent(x: any): boolean
@@ -29,12 +27,12 @@ end
 
 -- untagged on purpose: only the tagged curried stage in `Surface/Runtime.luau` calls it (a tagged stage calling a
 -- tagged factory would blame the stage's line)
-local function OnEvent(name: any, fn: any): any
+local function OnEvent(name: any, fn: any, ctx: any): any
 	if type(name) ~= "string" or name == "" then
-		errNS.errorBeforeNearest("Quad0279 OnEvent: event name must be a non-empty string", SURFACE)
+		ctx.errNS.errorBeforeNearest("Quad0279 OnEvent: event name must be a non-empty string", SURFACE)
 	end
 	if type(fn) ~= "function" then
-		errNS.errorBeforeNearest(`Quad0280 OnEvent: callback for "{name}" must be a function (got {typeof(fn)})`, SURFACE)
+		ctx.errNS.errorBeforeNearest(`Quad0280 OnEvent: callback for "{name}" must be a function (got {typeof(fn)})`, SURFACE)
 	end
 	local d = table.freeze({ Event = name, Callback = fn, __quadEvent = name })
 	descriptors[d] = true
@@ -43,9 +41,6 @@ end
 
 local function install(quad: any)
 	local dispatch = quad.Dispatch
-	if errNS == nil then
-		errNS = quad.errorNamespace
-	end
 	dispatch.addHandler({
 		name = "OnEvent",
 		keyType = "number",

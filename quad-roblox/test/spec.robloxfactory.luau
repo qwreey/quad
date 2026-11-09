@@ -401,4 +401,24 @@ do
 end
 
 print()
+print("=== 2026-11-08 — one quad-roblox copy on two quad-base COPIES: each copy's q.Out takes its own Sources, refuses the other's, and blames the user's line ===")
+do
+	local QuadB = require("../../quad-base/src") -- a second quad-base copy (this spec's `Quad` is the installed one)
+	assert(QuadB ~= Quad, "two distinct quad-base copies")
+	local qa = Quad.NewModule():UseProvider(QuadRoblox)
+	local qb = (QuadB :: any).NewModule():UseProvider(QuadRoblox)
+	assert(not qa.isSource(qb.Source("x")), "brands are per copy")
+	local okA = pcall(function() return qa.Out "TextBox" "Text" (qa.Source("x")) end)
+	local okB, errB = pcall(function() return qb.Out "TextBox" "Text" (qb.Source("x")) end)
+	assert(okA and okB, "each copy's Out takes its own Source: " .. tostring(errB))
+	local okX, errX = pcall(function() return qb.Out "TextBox" "Text" (qa.Source("x")) end)
+	assert(not okX and string.find(tostring(errX), "Quad0224", 1, true), "the other copy's Source is not a Source here")
+	mock.assertBlamesUser(errX, SPEC_FILE, "second copy Out blame")
+	local okN, errN = pcall(function() return qb.OnChange "TextBox" "" (function() end) end)
+	assert(not okN and string.find(tostring(errN), "Quad0221", 1, true), "second copy's OnChange checks too")
+	mock.assertBlamesUser(errN, SPEC_FILE, "second copy OnChange blame")
+	assert(qb.Out == (QuadB :: any).NewModule():UseProvider(QuadRoblox).Out, "stages shared within a copy")
+	print("PASS")
+end
+
 print("=== ALL PASS ===")
