@@ -283,7 +283,7 @@ local function castClosure(target: string): (any) -> any
 	end
 	local closure = function(selfArg: any): any
 		if not known[target] then
-			Err.errorBeforeNearest(`Quad0055 Modifier: unknown modifier class "{target}" - Modifier.TypedFactory/DefineSubtype it first (or use :As(name) for an unchecked cast)`, SURFACE)
+			Err.errorBeforeNearest(`Quad0055 Modifier: unknown modifier class "{target}" - Modifier.TypedFactory/DefineSubtype it first - :As(name) needs the same registration`, SURFACE) -- the old tail sent the user to :As(name), which raises Quad0052 for the same class. Ref: H-954
 		end
 		local tag = selfArg.__quadModifier
 		if tag ~= true and tag ~= target and not isAncestorOrSelf(tag, target) then

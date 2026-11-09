@@ -160,6 +160,11 @@ do
 	expectError(function()
 		(q.OnChange "TextLabel" :: any)("Text", function() end)
 	end, "Quad0281", "a half-migrated two-argument member stage is refused too (the callback would be dropped)")
+	for _, fn in { "Elem", "Modifier", "Spread", "Mapper" } do
+		expectError(function()
+			(q :: any)[fn]("Frame", {})
+		end, "Quad0281", `{fn}'s class stage refuses a second argument (the props would be dropped)`)
+	end
 	assert(q.OnChange "Frame" == q.OnChange "TextLabel", "the member stage does not depend on the class (one function)")
 	assert(q.OnEvent "Frame" "MouseEnter" == q.OnEvent "TextButton" "MouseEnter", "the value stage is cached per member name")
 	assert(q.Elem "Frame" == q.Elem "Frame", "the Elem stage is cached per class")

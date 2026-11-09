@@ -37,7 +37,7 @@ end
 -- Dispatch, or drop the callback — refuse the extra argument at the call (class and member stage alike)
 local function checkOneArg(ns: any, fn: string, extra: number)
 	if extra > 0 then
-		ns.errorBeforeNearest(`Quad0281 {fn}: each stage takes one argument - write q.{fn} "Class" "Name" (…) (3.3's q.{fn}(name, …) form is gone)`, SURFACE)
+		ns.errorBeforeNearest(`Quad0281 {fn}: each stage takes one argument - write q.{fn} "Class" "Name" (…) (3.3's q.{fn}(name, …) form is gone)`, SURFACE) -- error-code: shared
 	end
 end
 
@@ -144,20 +144,31 @@ local function install(quad: any, makeOnChange: (string, any, any) -> any, makeO
 	end
 
 	local surface: { [string]: any } = {}
-	function surface.Elem(className: any): any
+	-- the class stage takes the class name only: `q.Elem("Frame", props)` would hand back the stage function and
+	-- drop the props, failing far away in Dispatch — the same mistake as a second argument at a descriptor stage
+	local function checkClassStageArgs(fn: string, extra: number, shape: string)
+		if extra > 0 then
+			ns.errorBeforeNearest(`Quad0281 {fn}: each stage takes one argument - write q.{fn} "Class" {shape}`, SURFACE) -- error-code: shared
+		end
+	end
+	function surface.Elem(className: any, ...: any): any
 		checkClass(ns, "Elem", className)
+		checkClassStageArgs("Elem", select("#", ...), "{ … }")
 		return elemOf(className)
 	end
-	function surface.Modifier(className: any): any
+	function surface.Modifier(className: any, ...: any): any
 		checkClass(ns, "Modifier", className, " - base's untyped constructor is q.Raw.Modifier(...) since 3.4.0")
+		checkClassStageArgs("Modifier", select("#", ...), "(…)")
 		return rawModifier.TypedFactory(className) -- cannot fail on a non-empty string
 	end
-	function surface.Spread(className: any): any
+	function surface.Spread(className: any, ...: any): any
 		checkClass(ns, "Spread", className)
+		checkClassStageArgs("Spread", select("#", ...), "{ … }")
 		return rawSpread
 	end
-	function surface.Mapper(className: any): any
+	function surface.Mapper(className: any, ...: any): any
 		checkClass(ns, "Mapper", className)
+		checkClassStageArgs("Mapper", select("#", ...), "(root)({ … })")
 		return rawMapper(className) -- cannot fail on a non-empty string
 	end
 	surface.OnChange = descriptorStages.OnChange

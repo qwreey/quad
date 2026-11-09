@@ -25,6 +25,8 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 - `RefOut<T>?` 같은 옵셔널 매개변수에 그 자리에서 만든 Ref를 넘기면 같은 `T`인데도 타입 에러가 나던 것(`Ref:Unwrap`의 수신자 타입).
 - `Slot:Replace`가 Slot 요소를 바꿀 때, 옛 Slot이 정리되는 도중의 정리 코드가 그 안의 Slot에 요소를 더하면 번호 없는 VM 에러가 나던 것.
 - `quad_roblox` 하나를 서로 다른 `quad_base` 사본 둘에 설치하면, 나중 사본의 `q.Out`이 자기 Source를 거부하던 것(`Quad0224`).
+- `q.Elem("Frame", props)`처럼 `q.Elem`·`q.Modifier`·`q.Spread`·`q.Mapper`의 클래스 단계에 인자를 둘 넘기면 props가 조용히 버려지고 먼 곳에서 실패하던 것 — 이제 그 호출에서 `Quad0281`.
+- `Quad0055`(등록 안 된 클래스로 `mod:As<Class>()`)의 메시지가 `:As(name)`을 우회로로 안내하던 것 — `:As(name)`도 같은 등록을 요구합니다.
 - `Debounce`/`Throttle`의 `Handle`이 `RefInMarker<GateHandle?>?`가 되어, 다른 클래스의 Ref(`q.Ref<<Frame?>>(nil)`)가 타입 검사를 통과하고 런타임에서야 실패하던 것이 타입에서 막힙니다.
 
 ---

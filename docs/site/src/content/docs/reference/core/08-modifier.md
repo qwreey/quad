@@ -296,7 +296,7 @@ As<Class>: (self: Modifier<Ancestor>) -> Modifier<Class> -- 하위 클래스마�
 
 **에러**
 
-- `Quad0055 Modifier: unknown modifier class "{target}" - Modifier.TypedFactory/DefineSubtype it first (or use :As(name) for an unchecked cast)`
+- `Quad0055 Modifier: unknown modifier class "{target}" - Modifier.TypedFactory/DefineSubtype it first - :As(name) needs the same registration`
 - `Quad0056 Modifier: cannot cast a "{tag}" modifier to "{target}" - not an ancestor (use :As(name) to force)`
 
 **예제**

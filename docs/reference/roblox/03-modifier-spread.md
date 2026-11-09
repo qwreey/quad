@@ -209,7 +209,7 @@ local frame = base:AsFrame():Style(Enum.FrameStyle.Custom)
 
 ```
 Quad0056 Modifier: cannot cast a "{tag}" modifier to "{target}" - not an ancestor (use :As(name) to force)
-Quad0055 Modifier: unknown modifier class "{target}" - Modifier.TypedFactory/DefineSubtype it first (or use :As(name) for an unchecked cast)
+Quad0055 Modifier: unknown modifier class "{target}" - Modifier.TypedFactory/DefineSubtype it first - :As(name) needs the same registration
 ```
 
 `As` + 대문자로 시작하는 이름은 **전부 캐스트로 예약**돼 있어 절대 필드 setter가 되지 않습니다.

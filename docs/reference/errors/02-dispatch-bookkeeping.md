@@ -130,10 +130,10 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 
 ### Quad0055
 
-`Modifier: unknown modifier class "{target}" - Modifier.TypedFactory/DefineSubtype it first (or use :As(name) for an unchecked cast)` — `quad-base/src/Dispatch/Modifier/init.luau`
+`Modifier: unknown modifier class "{target}" - Modifier.TypedFactory/DefineSubtype it first - :As(name) needs the same registration` — `quad-base/src/Dispatch/Modifier/init.luau`
 
 - **언제**: `mod:As<Class>()` 검사형 다운캐스트의 대상 클래스가 아직 등록되지 않았을 때.
-- **고치려면**: 대상 클래스를 `TypedFactory`/`DefineSubtype`으로 먼저 등록하세요. 메시지가 안내하는 `mod:As(name)`은 조상 검사만 건너뛰고 이름이 등록됐는지는 똑같이 검사하므로, 등록되지 않은 이름에는 `:As(name)`도 Quad0052로 거부됩니다.
+- **고치려면**: 대상 클래스를 `TypedFactory`/`DefineSubtype`으로 먼저 등록하세요. `mod:As(name)`은 조상 검사만 건너뛰고 이름이 등록됐는지는 똑같이 검사하므로, 등록되지 않은 이름에는 `:As(name)`도 Quad0052로 거부됩니다(4.0.0까지의 메시지는 `:As(name)`을 우회로로 안내했습니다 — 틀린 안내라 고쳤습니다).
 - **참고**: [`mod:As<Class>()`](../core/08-modifier.md#modasclass)
 
 ### Quad0056
