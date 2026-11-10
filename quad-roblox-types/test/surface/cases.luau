@@ -120,6 +120,11 @@ local r8: QuadTypes.RefInMarker<TextLabel?> = frameRef -- NEG
 local r9: { read Handle: QuadTypes.RefInMarker<Frame?>? } = { Handle = guiRef } -- OK
 local r10: { read Handle: QuadTypes.RefInMarker<GuiObject?>? } = { Handle = frameRef } -- NEG optional slot
 local m1: QuadTypes.SourceMarker<number> = (nil :: any) :: QuadTypes.State<number> -- NEG derived State
+-- SourceMarker is invariant (write slots, 8.41): a narrower Source must not fill a wider write slot, the same T must
+local m3: QuadTypes.SourceMarker<number?> = (nil :: any) :: QuadTypes.Source<number> -- NEG narrower Source
+local m4: { read V: QuadTypes.SourceMarker<number?>? } = { V = (nil :: any) :: QuadTypes.Source<number> } -- NEG optional slot
+local m5: QuadTypes.SourceMarker<number?> = (nil :: any) :: QuadTypes.Source<number?> -- OK
+local m6: QuadTypes.StateMarker<number?> = (nil :: any) :: QuadTypes.Source<number> -- OK read slot is covariant
 local m2: { read C: QuadTypes.SlotMarker<TextLabel>? } = { C = (nil :: any) :: QuadTypes.Slot<Frame> } -- NEG optional slot
 
 return {}

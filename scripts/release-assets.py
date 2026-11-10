@@ -28,7 +28,7 @@ KEY_URL = 'https://qwreey.moe/qwreey.asc'
 KEY_FINGERPRINT = 'EB24 6184 254D 8E79 E7D9  5056 F796 91F6 1AB1 22A7'
 DIRECT = ['quad_base', 'quad_roblox', 'quad_types']
 # Every package in the closure, for the check that nothing went missing from the model.
-CLOSURE = DIRECT + ['quad_error', 'type_version_check']
+CLOSURE = DIRECT + ['quad_roblox_types', 'quad_error', 'type_version_check'] # quad_roblox requires quad_roblox_types at load
 
 
 def tool(name):

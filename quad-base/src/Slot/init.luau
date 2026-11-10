@@ -11,7 +11,7 @@
 	None), so the top-level SlotHandler and this file share one registry.
 
 	Canonical: `base/slot-plan.md`. Bookkeeping (setLength/setOffsetSource/
-	getOffsetAt/recompute/_getBlocker/getBookkeeping) is `module.Bookkeeping.*`.
+	getOffsetAt/_recompute/_getBlocker/getBookkeeping) is `module.Bookkeeping.*`.
 
 	[2026-09-07 split] What was one ~1200줄 `Slot.luau` is now this init plus five
 	siblings, installed from here as `require("@self/X")(S, module)` in this order:

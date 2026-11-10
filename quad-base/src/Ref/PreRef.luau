@@ -15,7 +15,8 @@
 	hoists every PreRef regardless of its array position (relative order among
 	PreRefs = array index order).
 	Children-array literal item ONLY — Modifier fields / Source / Store values
-	are rejected by the types and by the FALLBACK guard handler (unit ②).
+	are rejected by the types and at run time — a Modifier field when it is set (Quad0057), a string key by
+	the FALLBACK guard (Quad0068).
 ]]
 
 local Brand = require("../Brand")

@@ -426,7 +426,7 @@ local function Init(module: any)
 		setOffsetSource = setOffsetSource,
 		setEmpty = setEmpty,
 	}
-	-- the public six join the error tag layer here now that they are off the Dispatch table (its `H-242`
+	-- the public functions (five — the `_`-prefixed internals are skipped below) join the error tag layer here now that they are off the Dispatch table (its `H-242`
 	-- loop used to tag them) — handler-depth raises keep blaming the handler author's call
 	for key, v in module.Bookkeeping :: { [string]: any } do
 		if type(v) == "function" and string.sub(key, 1, 1) ~= "_" then

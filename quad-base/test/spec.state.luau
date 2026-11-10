@@ -9,6 +9,7 @@
 local Quad = require("../src")
 local Brand = require("../src/Brand")
 local QuadTypes = require("../luau_packages/quad_types")
+local mock = require("./mock") -- assertBlamesUser only (the q.Marker blame section)
 
 type State<T> = QuadTypes.State<T>
 type StateData<T> = QuadTypes.StateData<T>
@@ -716,6 +717,27 @@ do
 			local ok, err = pcall(f, bad)
 			assert(not ok and string.find(tostring(err), "Quad0292", 1, true), "a non-Ref raises Quad0292")
 		end
+	end
+	print("PASS")
+end
+
+print("=== q.Marker.*: a bad value blames the caller's line, not quad's (the five are tagged SURFACE) ===")
+do
+	local q = Quad.NewModule()
+	local calls: { [string]: (any) -> any } = {
+		toState = q.Marker.toState :: any,
+		toSource = q.Marker.toSource :: any,
+		toRef = q.Marker.toRef :: any,
+		toRefOut = q.Marker.toRefOut :: any,
+		toRefIn = q.Marker.toRefIn :: any,
+	}
+	for name, f in calls do
+		-- called from a function body here, the way a component body calls it (a bare pcall(f, bad) cannot see the line)
+		local ok, err = pcall(function()
+			return f(5)
+		end)
+		assert(not ok, `{name} rejects a plain value`)
+		mock.assertBlamesUser(err, "spec.state.luau", `Marker.{name} blame`)
 	end
 	print("PASS")
 end

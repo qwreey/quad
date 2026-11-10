@@ -8,7 +8,8 @@
 	                                            -- *after* selection, inside process)
 	  priority: number                          -- open numeric space; use the
 	                                            -- HANDLER_PRIORITY_* band constants
-	                                            -- (`Dispatch/init.luau`) ± offsets
+	                                            -- (defined in quad-types, re-exported
+	                                            -- on the module) ± offsets
 	  keyType: ("number" | "string")?           -- optional (`H-484`, round7 Q37 (a)):
 	                                            -- the only key type this handler can
 	                                            -- match — getHandler scans per-type

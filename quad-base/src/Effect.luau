@@ -15,7 +15,8 @@
 	    Epoch deps in `rawRerun`, Q109; no `_blocker`, `H-150`); `_epochs`
 	    NOT seeded (see the constructor); install = `_rerunRequired = true` +
 	    `rawRerun(self, true)`.
-	  - `_bindDestroying(inst)` (guard `isRunning`; `_unbindDestroying` first;
+	  - `_bindDestroying(inst)` (no guard of its own — the `isRunning` check is
+	    `_assertBindable`, asked by `bindLifetime` before it commits; `_unbindDestroying` first;
 	    injected `onDestroying(inst, fn)`; replay once if `_rerunRequired`),
 	    `_unbindDestroying()` (idempotent), `_consumeCleanup()` (read → clear →
 	    `_rerunRequired = true` → run under `_cleanupRunning`, `H-160`).

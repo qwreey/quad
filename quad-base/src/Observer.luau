@@ -26,10 +26,10 @@
 	    points — `WeakSubscribe` is the primitive (sets `.Subscribed = true`
 	    too, `H-111`), `Subscribe` is INLINED (no delegation, `H-149`),
 	    `WeakUnsubscribe` is lenient (`H-133`) except when a strong keep
-	    exists, `Unsubscribe` is strict and clears both tables. Each entry
-	    point runs its own `canBound` gate exactly once and raises through the
-	    error namespace (`errorBefore`/`errorBeforeNearest`) so the blame lands
-	    on the user's call (`H-104`, later `H-231`).
+	    exists, `Unsubscribe` is strict and clears both tables. The two
+	    Subscribe entries each run their own `canBound` gate once; every entry
+	    raises through the error namespace (`errorBeforeNearest`) so the blame
+	    lands on the user's call (`H-104`, later `H-231`).
 
 	An Observer is NOT an `Epoch`; it forwards the source it received. Its one
 	piece of bookkeeping is `_seenRevision` (round13 3′, Q109) — the same

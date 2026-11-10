@@ -39,6 +39,19 @@
 
 `CHANGELOG`의 `__quadRefAccepts` 이름 변경 줄은 사용자 결정으로 뺐다(아래 §3).
 
+## §1′ opus 코드 감사 (2026-11-10, 4.0.0 `0ce59408` ~ `42a1408a`)
+
+사용자 요청(*"지금 변경이 꽤나 되어서, 한번 opus 로 코드 감사를 돌리고"*)으로 opus 하나가 코드 변경만 봤다. 런타임 결함은 찾지 못했고(사본별 단계·`rawReplace` 순서·타입 표면·킷의 마커 호출 122곳 확인), 발견 넷은 모두 낮은 심각도 — 메인이 각각 대조했다.
+
+| 번호 | 무엇 | 확인 | 처리 |
+|---|---|---|---|
+| `H-958` | `SourceMarker`의 불변성(f88acf90의 핵심)을 지키는 음성 줄이 없다 — 팬텀을 `read`로 되돌려도 어떤 게이트도 안 깨진다 | 감사자 재현 | 게이트 고정물에 NEG 둘·OK 둘(더 좁은 Source, 옵셔널 자리; NEG 36/36) |
+| `H-959` | `q.Marker.*` 다섯의 blame 줄을 보는 스펙이 없다(전부 `pcall(f, bad)` 꼴) | 감사자 재현 | `spec.state`에 다섯 모두 `assertBlamesUser` 절 |
+| `H-960` | `scripts/release-assets.py`의 `CLOSURE`에 `quad_roblox_types`가 없어 모델 누락 검사가 그 패키지를 안 본다 | 메인 대조 | `CLOSURE`에 더함. 모델 최상위 노출(`DIRECT`)과 독스트링의 킷 파일 조건은 사용자 판단으로 남김 |
+| `H-961` | `rawReplace` 수정의 스펙이 공개 `Replace` 한 경로만 덮는다(`Extract(i, new)`·`:List` 재조정 교체·마운트 전 분기) | 메인 실측 | `Extract` 경로 회귀를 써 봤으나 수정 줄을 지운 사본에서도 통과해 판별력이 없어 넣지 않았다 — 그 경로에선 남은 관찰자가 관측 가능한 해를 내지 않았다. 나머지 둘은 미착수 |
+
+같은 묶음에서 `H-947`의 남은 소스 주석(원 보고서 C9)을 고쳤다 — `Bookkeeping` 공개 다섯, `Effect` 가드 위치, `Observer` 게이트, `RefPrePass`·`PreRef`·`PostRef`의 거부 자리(`Quad0057`/`Quad0068`), `Dispatch/Handler` 밴드 상수 원천, `Slot/init` `_recompute`, `Tween.luau` 설치 반환·`:Wrapped`.
+
 ## §2 킷(devui·material)
 
 원 보고서는 `session/2026-11-08-01-full-audit-reports/kits-report.md`. 사용자: *"킷은 베이스 정리 완료 이후에 작업에 들어가는게 좋겠음"*. 감사자 보고 가운데 메인이 직접 확인한 것은 다섯이다 — MenuButton이 소유자 감시를 하지 않음, Switch 취소가 값을 써 버림, `MaxLength`가 OnChange에서 다시 씀, `AssertProvider`가 아직 `4.0^.0^`, 테마 키 `"Dark"`와 `"dark"`의 어긋남. 나머지 "문서가 답을 가진" 정정과 사용자 문항 후보(시트 드래그, MaxLength 정책, CopyDialog 포커스, InputColor3 창 찾기, Snackbar 호스트, Tooltip 죽은 오버레이, Actions 순서, 아이콘 prop 통일, 순수 모듈의 `error()`, LayoutOrder/Visible, 두 킷 사이 모양 차이, KeyedSlot 사본, 머리 주석 Props 표기, README 데모 문구)는 킷 착수 때 이 절에 번호를 붙여 옮긴다 — 그 전까지는 감사자 주장이지 확인된 발견이 아니다.
@@ -63,12 +76,12 @@
 
 **Q196 — `q.Elem` 둘째 인자 검사의 번호.** **[2026-11-09 닫힘 — `Quad0281` 공유, `H-955`]** 사용자는 새 번호로 막는 데 동의했다. 그런데 `Surface/Runtime.luau`에는 이미 `Quad0281 {fn}: each stage takes one argument`가 있고, 이건 디스크립터 단계(OnChange·OnEvent·Out의 이름 단계)가 인자를 둘 받을 때 던진다. `q.Elem "Frame" (props, extra)`처럼 클래스 단계 뒤 호출에 둘째 인자를 주는 것도 "단계 하나에 인자를 둘 넘겼다"는 같은 실수로 볼 수 있다. 11-04 규칙("이미 있는 규칙을 다른 경로에서 어기면 그 번호를 쓰고 `-- error-code: shared`")을 따르면 새 번호가 아니라 `Quad0281` 공유가 맞는 모양이다. 갈래는 셋이다 — `Quad0281`을 공유한다(메시지는 그 자리에 맞게), 새 번호를 받는다(사용자 원래 동의대로 — 두 자리를 다른 실수로 보는 것), 또는 Elem·Modifier·Spread·Mapper 넷을 같이 묶어 한 번호로 두되 0281과 가른다. 메인 의견은 `Quad0281` 공유다.
 
-**Q197 — `slot:Single`의 `state` 시그니처.** **[2026-11-09 사용자 검토 중]** `H-953`. 지금 `state: Item? | StateMarker<Item?>`라 전체형 `Source<string?>`을 넘기면 첫 팔 `Item?`이 Source 자체를 `Item`으로 잡고, 콜백의 `ctx.Item`과 맞지 않아 추론이 무너진다. 명시 인스턴스화(`:Single<<string, nil>>`)로도 안 풀린다(1.70.1). `:List`의 `data: { Item } | StateMarker<{ Item }>`는 Source가 배열 모양이 아니어서 이 문제가 없다. `Alternative`·`asState<T>`와 같은 "T가 Source에 묶이는" 부류다. 갈래는, 맨 값 팔을 빼고 `StateMarker<Item?>`만 받는 것(런타임 `Slot_mt.Single`은 맨 값도 받으므로 동작은 그대로이고, 타입에서만 맨 값 호출이 막힌다 — 타입 쪽 BREAKING), 오버로드로 가르는 것(8.19가 신 솔버에서 제네릭 팔을 못 고른다고 실측했다), 또는 시그니처는 두고 문서만 "`state` 인자를 `q.Marker`… 꼴로" 우회를 싣는 것이다. 메인은 아직 의견을 정하지 않았다 — 맨 값 팔을 쓰는 호출이 킷·문서에 얼마나 있는지부터 세어 보고 다시 올리겠다.
+**Q197 — `slot:Single`의 `state` 시그니처.** **[2026-11-10 사용자 결정 — `StateMarker<Item?>`만 받게 좁히되 4.x 계약은 지키고 5.0.0에서]** 사용자: *"state를 StateMarker<Item?>만 받게 좁히는 쪽 -> 동의함. 만일 일반 값을 넣고싶다 함은 Source(Item) 을 물리는데에도 문제가 없는것 같음. 다만 4.0.0 에서 계약을 깨는건 애매한것 같기도 하고, 약속을 했던 부분이라서. 나중에 변경이 쌓이면 5.0.0 으로 배포하는게 나을 수도 있겠긴함."* → 루트 `ROADMAP.md` 백로그의 "다음 메이저(5.0.0)로 미룬 변경" 항목. 4.x 동안은 문서의 우회 꼴로 쓴다. `H-953`. 지금 `state: Item? | StateMarker<Item?>`라 전체형 `Source<string?>`을 넘기면 첫 팔 `Item?`이 Source 자체를 `Item`으로 잡고, 콜백의 `ctx.Item`과 맞지 않아 추론이 무너진다. 명시 인스턴스화(`:Single<<string, nil>>`)로도 안 풀린다(1.70.1). `:List`의 `data: { Item } | StateMarker<{ Item }>`는 Source가 배열 모양이 아니어서 이 문제가 없다. `Alternative`·`asState<T>`와 같은 "T가 Source에 묶이는" 부류다. 갈래는, 맨 값 팔을 빼고 `StateMarker<Item?>`만 받는 것(런타임 `Slot_mt.Single`은 맨 값도 받으므로 동작은 그대로이고, 타입에서만 맨 값 호출이 막힌다 — 타입 쪽 BREAKING), 오버로드로 가르는 것(8.19가 신 솔버에서 제네릭 팔을 못 고른다고 실측했다), 또는 시그니처는 두고 문서만 "`state` 인자를 `q.Marker`… 꼴로" 우회를 싣는 것이다. 메인은 아직 의견을 정하지 않았다 — 맨 값 팔을 쓰는 호출이 킷·문서에 얼마나 있는지부터 세어 보고 다시 올리겠다.
 
 **[2026-11-10 메인 실측 — luau-lsp 1.70.1, 프로브는 시그니처를 함수 값으로 흉내 낸 것]** 세 겹이 섞여 있었다.
 첫째, **`:List`·`:Single` 공통** — 주석 없는 인라인 `updateFn`은 기대 타입으로 `ctx`가 정해지지 않고 몸통 쓰임새에서 추론되며, 첫 `return nil`이 반환 팩을 `nil`로 굳힌다. 실제 `:List`도 무주석 꼴은 전부 실패했다(조기 `return nil`, `if` 식 한 번 반환, `Prev` 먼저, nil 없는 꼴 모두). 킷은 처음부터 `function(ctx: XCtx): (any, UD?)`로 주석해서 이 문제를 안 밟는다.
 둘째, **공통** — `ctx.Item == q.KeyGone` 비교는 `KeyGone`(테이블 브랜드)을 좁혀 주지 않아, 비교 뒤에도 `ctx.Item`이 `KeyGone | string`이다. 읽으려면 `ctx.Item :: string` 캐스트가 필요하다(레퍼런스 core/06의 처방이 이것).
-셋째, **`:Single`만** — 위 둘을 다 지켜도(`ctx: SlotCtx<string, nil, Instance>`, 반환 `(any, nil)`, 캐스트) 지금 시그니처는 전체형 `Source<string?>`에서 `Item` 추론이 실패하고 명시 인스턴스화(`:Single<<string, nil>>`)로도 안 풀린다 — 맨 값 팔 `Item?`이 Source 자체를 잡는다. 같은 레시피에서 `state: StateMarker<Item?>`만 받는 시그니처는 통과하고, 음성(숫자 Source에 문자열 ctx)은 잡히며, 항등 꼴(`updateFn` 생략)도 통과한다. 그래서 지금 시그니처로는 **매핑 `:Single`을 strict에서 쓸 방법이 state 캐스트 말고는 없다**.
+셋째, **`:Single`만** — 위 둘을 다 지켜도(`ctx: SlotCtx<string, nil, Instance>`, 반환 `(any, nil)`, 캐스트) 지금 시그니처는 전체형 `Source<string?>`에서 `Item` 추론이 실패하고 명시 인스턴스화(`:Single<<string, nil>>`)로도 안 풀린다 — 맨 값 팔 `Item?`이 Source 자체를 잡는다. 같은 레시피에서 `state: StateMarker<Item?>`만 받는 시그니처는 통과하고, 음성(숫자 Source에 문자열 ctx)은 잡히며, 항등 꼴(`updateFn` 생략)도 통과한다. ~~그래서 지금 시그니처로는 매핑 `:Single`을 strict에서 쓸 방법이 state 캐스트 말고는 없다.~~ **[같은 날 정정 — 메인 실측]** 통과하는 꼴이 하나 있다: 타입 인자 명시 + **주석 없는** `ctx` + 반환 팩 주석 + `ctx.Item` 캐스트(+ `ctx.Offset`은 주석 단 지역으로). 스킬 문서(`docs/skills/quad-ui-dev/SKILL.md`)가 이미 이렇게 적고 있었고, 위 "명시 인스턴스화로도 안 풀린다"는 `ctx`에 주석을 단 조합에서만 맞다. 이 꼴은 타입 인자와 `state`의 값 타입이 맞는지는 검사하지 않는다. 레퍼런스 core/06·시작하기 14를 이 꼴로 고쳤다.
 맨 값 사용: 킷 0곳, 소스는 내부 래퍼 한 곳(`Slot/Elements.luau` — State를 넘김), 스펙 몇 줄(`nil`·`q.None`·Instance 하나), 문서 0곳. 맨 값 `:Single`은 사실상 `:Add` 한 번과 같아 쓸 이유가 드물다.
 
 **Q198 — `q.Marker.toSource`에 전체형 Source.** `H-952`. 마커 타입 prop에서 꺼낼 때는 문제없고, 이미 Source를 쥐고 있으면 변환할 이유가 없어 실사용 영향은 작다. 문서 캐비엇만 두고 닫을지, `toSource`의 타입 모양을 손볼지를 묻는다. 메인 의견은 캐비엇만이다(실제로 관측된 피해가 없고 원인을 좁히지도 않았다).

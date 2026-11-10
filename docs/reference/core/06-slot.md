@@ -496,7 +496,26 @@ Single: <Item, UD>(
 ) -> Slot<T>
 ```
 
-타입 인자는 `:List`와 같은 `<Item, UD>`입니다 — `state`가 담는 것은 **데이터**(`Item`)이고, 원소 타입 `T`와 묶이지 않습니다. `Source<string?>`로 `Slot<Instance>`를 `updateFn`으로 매핑해 모는 모양은 **strict에서 타입 인자를 명시해야** 통과합니다 — `slot:Single<<string, nil>>(cur, function(ctx) … end)`처럼; 무주석 람다는 `ctx`가 `unknown`으로 굳고, `ctx: q.SingleCtx<string, nil>`처럼 정확히 주석해도 `Item`의 인스턴스를 추론하지 못합니다(`Item?` 팔이 넘긴 `State`를 `Item`의 하한으로 잡는 신 솔버 한계 — [2026-09-27 실측]; `KeyGone` 갈래에서 `return nil`을 먼저 하는 관용구는 반환 타입이 `nil`로 굳어 `:List`·`:Single<<…>>` 둘 다 반환 팩 주석(`): (TextLabel?, nil)`)까지 필요하고, `Text = ctx.Item`은 `ctx.Item :: string` 캐스트가 있어야 통과합니다; 반환이 한 갈래인 람다는 `:List`는 같은 무주석 람다로 통과합니다). `updateFn`을 생략하는 항등 사용에서는 `Item`이 곧 원소라 `T`로 두시면 됩니다(다른 것을 넘기면 타입이 아니라 런타임 가드 `Quad0240 Slot: this backend cannot mount this value`가 잡습니다).
+타입 인자는 `:List`와 같은 `<Item, UD>`입니다 — `state`가 담는 것은 **데이터**(`Item`)이고, 원소 타입 `T`와 묶이지 않습니다.
+
+:::caution[strict에서 매핑 `:Single`]
+[2026-11-10 기준, luau-lsp 1.70.1] `Source<string?>` 같은 전체형 State를 `updateFn`과 함께 넘기면 신 솔버가 `Item`을 스스로 추론하지 못합니다 — `state` 자리의 맨 값 팔(`Item?`)이 넘긴 State 자체를 `Item`으로 잡기 때문입니다. 통과하는 꼴은 하나로, 네 가지가 함께 필요합니다: 타입 인자 명시, **주석 없는** `ctx`, 반환 팩 주석, `ctx.Item` 캐스트. `ctx.Offset`을 쓰려면 주석 단 지역으로 먼저 받습니다.
+
+```luau
+slot:Single<<string, nil>>(cur, function(ctx): (TextLabel?, nil)
+    if ctx.Item == q.KeyGone then
+        return nil, nil
+    end
+    local offset: q.State<number> = ctx.Offset -- 람다 안에서 바로 ctx.Offset:Compute(...)를 부르면 실패한다
+    return q.Elem "TextLabel" {
+        Text = ctx.Item :: string, -- KeyGone 비교가 타입을 좁혀 주지 않아 캐스트가 필요하다
+        LayoutOrder = offset:Compute(function(o: q.StateData<number>) return o:Get() + 1 end),
+    }, nil
+end)
+```
+
+`ctx`에 `QuadTypes.SlotCtx<…>` 주석을 달면 타입 인자를 적어도 실패합니다. 또 타입 인자와 `state`의 값 타입이 맞는지는 검사되지 않습니다(숫자 Source에 `<<string, nil>>`을 적어도 통과). `updateFn`을 생략하는 항등 사용은 해당 없습니다 — 그때는 `Item`이 곧 원소라 `T`로 두시면 되고, 다른 것을 넘기면 타입이 아니라 런타임 가드 `Quad0240 Slot: this backend cannot mount this value`가 잡습니다. `:List`는 이 문제가 없습니다(위 `:List` 절의 `ctx`·반환 팩 주석으로 통과).
+:::
 
 **인자**
 

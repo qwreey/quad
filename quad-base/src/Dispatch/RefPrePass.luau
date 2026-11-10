@@ -18,8 +18,8 @@
 	        isPreRef(v)  → one-shot guard, `v:Set(inst)` NOW, slot := ProcessedPreRef
 	        isPostRef(v) → one-shot guard, push, slot := ProcessedPostRef
 	      (`flatten` has already run — Modifier fields are hash keys by now,
-	       so a PreRef hidden in a Modifier field never reaches here: the
-	       FALLBACK guard in Ref/init.luau catches it as a named-key misuse)
+	       so a PreRef hidden in a Modifier field never reaches here — and
+	       the Modifier already refused it when the field was set: Quad0057)
 	  firePostRefs(inst, list)
 	      `v:Set(inst)` in push (= array index) order — called by `drive` after
 	      the body loop and BEFORE the batch closes (`H-17`: the gate is still

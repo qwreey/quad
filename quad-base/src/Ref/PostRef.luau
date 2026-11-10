@@ -16,7 +16,8 @@
 	the contract either way (M8 brief §0 Q6, user) — only "all children are
 	attached".
 	Children-array literal item ONLY — Modifier fields / Source / Store values
-	are rejected by the types and by the FALLBACK guard handler (unit ②).
+	are rejected by the types and at run time — a Modifier field when it is set (Quad0057), a string key by
+	the FALLBACK guard (Quad0068).
 ]]
 
 local Brand = require("../Brand")

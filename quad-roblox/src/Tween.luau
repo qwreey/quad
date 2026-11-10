@@ -12,8 +12,9 @@
 
 	Install (RobloxFactory, FIRST — Property/InstanceShorthand/Animate read
 	`quad.Tween`/`quad.isTween` off the module at their own install):
-	  install(module) -> { Tween, isTween }   -- also set on the module directly
-	The pair is returned so RobloxFactory can carry it in the typed extension
+	  install(module) -> { Tween, isTween, … }   -- the two public ones also set on the module directly
+	(the rest of the returned table is shared helpers for the sibling installers — see the return below)
+	Tween/isTween are returned so RobloxFactory can carry them in the typed extension
 	(`RobloxExtension` — `q.Tween`/`q.isTween` through `UseProvider`'s `Self & P`);
 	the direct set is what the sibling installers and quad-base's diagnostic
 	brand probe see — `Dispatch/Diagnostics.luau` scans the module for `is<Brand>`
@@ -22,7 +23,8 @@
 	The constructor is per module instance because raises go through the
 	module's shared error namespace (`H-231`).
 
-	Value API (immutable — frozen, every operation returns a new value):
+	Value API (immutable — frozen; every operation returns a new value, except that `:Wrapped` returns
+	the same value when the wrapped callbacks come out unchanged):
 	  Tween{ Value = v, Info = ?, Time = ?, Style = ?, Direction = ?,
 	         RepeatCount = ?, Reverses = ?, DelayTime = ?, Override = ?, Dedup = ?,
 	         Started = ?, Completed = ?, Cancelled = ? } -> Tween<T>
