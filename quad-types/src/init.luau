@@ -85,6 +85,12 @@ export type ObserverMarker = { read __quadObserver: true }
 
 export type EffectMarker = { read __quadEffect: true }
 
+-- [2026-11-10 사용자 결정 — round16 H-973] a library's entry slot for the game's q (`return function(q: QuadMarker)`).
+-- The full `Quad` type is invariant in itself (`self: Quad` methods) and holds dozens of generic functions, so a
+-- `Quad` from another copy of this package fails the exact-equality check even when it reads the same; this one
+-- read field compares across copies. The entry checks the brand at run time, then casts back to its full q type.
+export type QuadMarker = { read __quadModule: true }
+
 -- 무타입 base Modifier(`q.Raw.Modifier`)의 마커(`true`). 백엔드 무관 자리(quad-base 스펙 등)에서 쓴다 — quad-roblox의
 -- 타입드 요소는 3.4.0부터 이 팔을 받지 않고 클래스 태그 마커 `{ read __quadModifier: "Frame" | "GuiObject" | … }`만
 -- 받는다(`PropsArrayItem<C>` — 조상 체인, 상위 클래스 Modifier가 하위 자식 자리에 감)
@@ -720,6 +726,7 @@ export type Backend = {
 
 export type Quad = {
 	Version: "4.0.0", -- quad-base/pesde.toml의 version과 항상 맞출 것
+	read __quadModule: true, -- the QuadMarker brand (a library entry takes the game's q as QuadMarker)
 	debug: boolean,
 	-- [2026-10-20 3.4.0] a new independent module instance (was `New` until 3.4.0 — the name says what it makes)
 	NewModule: () -> Quad,

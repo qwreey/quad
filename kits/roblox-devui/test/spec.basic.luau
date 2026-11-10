@@ -277,6 +277,13 @@ H.section("usage errors: `Devui.<Widget>: ` prefix, the caller's line is blamed 
 	blame("quad inside a widget", function()
 		Devui.Button({ Text = "x", Modifier = 5 :: any })
 	end, "Quad0076")
+	-- the entry takes a QuadMarker: anything without the brand is refused at the caller's line (round16 H-973)
+	blame("entry: not a q", function()
+		DevuiM(5 :: any)
+	end, "Devui: pass the game's q")
+	blame("entry: a table that is not a q", function()
+		DevuiM({ Version = "4.1.0" } :: any)
+	end, "got table")
 	H.assertNoDebugOutput("usage errors")
 end)
 

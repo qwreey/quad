@@ -315,6 +315,6 @@ quad가 만든 인스턴스를 손에 쥐는 세 종류의 참조와, 채워질 
 
 ## 타입
 
-타입 계약의 정본은 `quad-types/src/init.luau` 한 파일입니다 — `State<T>`/`Source<T>`/`Slot<T>`/`Ref<T>`/`Store<T>`/`Handler`/`Dispatch` 같은 값 타입, 입력 자리용 마커(`StateMarker<T>`/`SourceMarker<T>`/`SlotMarker<T>`/`RefMarker<T>`/`RefOutMarker<T>`/`RefInMarker<T>` 등)와 Ref 뷰(`RefOut<T>`/`RefIn<T>`), 출력 자리의 `ModifierFieldOut<T>`, 센티널 타입(`None`/`Detach`/`KeyGone`/`MapperRoot`)이 전부 거기 선언돼 있습니다.
+타입 계약의 정본은 `quad-types/src/init.luau` 한 파일입니다 — `State<T>`/`Source<T>`/`Slot<T>`/`Ref<T>`/`Store<T>`/`Handler`/`Dispatch` 같은 값 타입, 입력 자리용 마커(`StateMarker<T>`/`SourceMarker<T>`/`SlotMarker<T>`/`RefMarker<T>`/`RefOutMarker<T>`/`RefInMarker<T>` 등), 라이브러리 진입점이 게임의 `q`를 받는 `QuadMarker`와 Ref 뷰(`RefOut<T>`/`RefIn<T>`), 출력 자리의 `ModifierFieldOut<T>`, 센티널 타입(`None`/`Detach`/`KeyGone`/`MapperRoot`)이 전부 거기 선언돼 있습니다.
 
 **예외는 백엔드가 소유한 타입입니다.** `Tween<T>`/`TweenData<T>`/`TweenOptions<T>`/`TweenOverride`/`TweenConstructor`/`AnimateInfo`/`AnimateFn`은 `quad-roblox-types/src/types.luau`가, 백엔드 확장 모양 `RobloxExtension`은 `quad-roblox-types/src/init.luau`(`quad-roblox/src/init.luau`가 재수출)가 정본이고, 클래스를 인자로 받는 표면 타입(`Props<C>`/`Modifier<C>`/`ModifierInto<C>`/`Spread<C>`/`OnChangeDescriptor<K>` 등)은 타입 함수 모듈 `quad-roblox-types/src/Surface/init.luau`가 정본입니다 — 엔진 지식이 들어간 타입은 코어가 아니라 그 백엔드에 삽니다. 각 타입이 왜 그 모양인지는 [Quadnomicon 4권 — 공변 마커](../quadnomicon/04-covariant-markers.md)가 다룹니다.

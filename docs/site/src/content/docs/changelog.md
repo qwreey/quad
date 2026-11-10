@@ -13,6 +13,7 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 
 ### Added
 
+- `QuadTypes.QuadMarker` — 라이브러리 진입점이 게임의 `q`를 받는 자리의 타입(`read` 필드 하나). 전체 `q` 타입으로 받으면 게임과 라이브러리가 다른 `quad_types` 사본에서 타입을 얻을 때 같은 타입인데도 대입이 실패합니다. 모든 모듈 인스턴스가 그 브랜드를 런타임 필드로도 가집니다.
 - `SourceMarker<T>` 타입과 `q.Marker.toSource(m)` — 컴포넌트가 쓰는(`:Set`) 입력 자리를 메소드 없는 마커로 받습니다. `Source<T>`에 브랜드 필드 `__quadSource`가 생겨 파생 State는 이 자리에서 타입 에러입니다. 쓰는 자리라 `T`에 불변입니다 — 더 좁은 Source(`SourceMarker<EnumItem>`에 `Source<Enum.EasingStyle>`)와 `Source<any>`는 거부되니, 넓은 경계는 `q.Source<<EnumItem>>(...)`로 적으세요.
 - `q.Marker.toState(m)` — props가 `StateMarker<T>`로 받은 값을 메소드가 있는 `State<T>`로 돌려줍니다(같은 값). `(v :: any) :: q.State<T>` 캐스트와 달리 `T`를 그대로 검사하고, State가 아닌 값이면 `Quad0290`을 던집니다.
 - 새 패키지 `qwreey/quad_roblox_types` — `quad_roblox`의 공개 타입만 담은 패키지입니다. `quad_roblox`가 같은 이름으로 다시 내보내므로 게임 쪽 코드는 그대로이고, 직접 적을 필요도 없습니다. quad 위에 라이브러리를 만들 때는 이 패키지와 `quad_types`만 의존하면 런타임이 따라오지 않습니다.
@@ -25,6 +26,7 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 
 ### Fixed
 
+- props 배열 부분의 nil 구멍(`{ a, nil, b }`) 에러 `Quad0023`이 quad 내부(`Bookkeeping.luau`)가 아니라 그 props를 쓴 줄을 가리킵니다.
 - `RefOut<T>?` 같은 옵셔널 매개변수에 그 자리에서 만든 Ref를 넘기면 같은 `T`인데도 타입 에러가 나던 것(`Ref:Unwrap`의 수신자 타입).
 - `Slot:Replace`가 Slot 요소를 바꿀 때, 옛 Slot이 정리되는 도중의 정리 코드가 그 안의 Slot에 요소를 더하면 번호 없는 VM 에러가 나던 것.
 - `quad_roblox` 하나를 서로 다른 `quad_base` 사본 둘에 설치하면, 나중 사본의 `q.Out`이 자기 Source를 거부하던 것(`Quad0224`).

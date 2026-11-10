@@ -126,6 +126,9 @@ local function New(): Quad
 			Mapper = nil :: any,
 		},
 		Version = "4.0.0",
+		-- the QuadMarker brand: a library entry slot takes the game's q as `QuadMarker` and checks this field at run
+		-- time (quad-types QuadMarker). Ref: H-973
+		__quadModule = true,
 		-- [2026-09-15 공개 표면 (12)] per-instance identity token — an EMPTY table, never the module
 		-- itself (holds nothing). Subsystems store it on their per-instance impl and compare it where a
 		-- value may come from another instance (`ModuleIdentity.luau`).

@@ -548,6 +548,10 @@ H.section("usage errors: `Material.<Component>: ` prefix, the caller's line is b
 	blame("method", function()
 		drawer.SnapTo("Half" :: any)
 	end, 'Material.DrawerState.SnapTo: "Closed" or "Open"')
+	-- the entry takes a QuadMarker: anything without the brand is refused at the caller's line (round16 H-973)
+	blame("entry: not a q", function()
+		require("../src")(5 :: any)
+	end, "Material: pass the game's q")
 	H.assertNoDebugOutput("usage errors")
 end)
 

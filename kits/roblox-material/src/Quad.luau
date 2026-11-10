@@ -14,6 +14,8 @@ local RobloxModule = require("../roblox_packages/quad_roblox_types")
 local QuadTypes = require("../luau_packages/quad_types")
 
 export type Q = QuadTypes.Quad & RobloxModule.RobloxExtension
+-- the entry slot for the game's q (src/init.luau) — one read field that compares across copies of quad_types
+export type QuadMarker = QuadTypes.QuadMarker
 
 -- core value types (quad-types)
 export type State<T> = QuadTypes.State<T>

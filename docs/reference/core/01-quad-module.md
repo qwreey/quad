@@ -8,7 +8,7 @@ description: require 결과가 곧 기본 인스턴스 — NewModule/Raw/RunInit
 
 한 인스턴스는 자기만의 디스패치 핸들러 레지스트리, 부기(bookkeeping), 프로바이더 슬롯을 가집니다. `Void`/`Ref`/`Relate`/`Blocker` 같은 의존 없는 잎 모듈은 인스턴스끼리 공유되지만, `Source`/`Effect`처럼 인스턴스 상태를 닫아 쥐는 팩토리는 인스턴스마다 다른 함수입니다.
 
-이 페이지의 심볼: [q.NewModule()](#qnewmodule) · [q.Raw](#qraw) · [q:RunInit(initFn)](#qruninitinitfn) · [q:AddPlugin(pluginFn)](#qaddpluginpluginfn) · [q:UseProvider(providerFn)](#quseproviderproviderfn) · [q:GetOrCreate(key, build)](#qgetorcreatekey-build) · [q:AssertProvider(name, versionPattern)](#qassertprovidername-versionpattern) · [q.Version](#qversion) · [q.debug](#qdebug) · [q.errorNamespace](#qerrornamespace) · [q.moduleIdentity](#qmoduleidentity) · [q.Relate()](#qrelate)
+이 페이지의 심볼: [q.NewModule()](#qnewmodule) · [q.Raw](#qraw) · [q:RunInit(initFn)](#qruninitinitfn) · [q:AddPlugin(pluginFn)](#qaddpluginpluginfn) · [q:UseProvider(providerFn)](#quseproviderproviderfn) · [q:GetOrCreate(key, build)](#qgetorcreatekey-build) · [q:AssertProvider(name, versionPattern)](#qassertprovidername-versionpattern) · [q.Version](#qversion) · [q.debug](#qdebug) · [q.errorNamespace](#qerrornamespace) · [q.moduleIdentity](#qmoduleidentity) · [QuadMarker](#quadmarker-타입) · [q.Relate()](#qrelate)
 
 ```luau
 -- 설치 경로는 프로젝트 구성에 따라 다르다(00-installation 참고)
@@ -357,6 +357,22 @@ local function assertOwn(value)
 	end
 end
 ```
+
+---
+
+## `QuadMarker` (타입)
+
+**시그니처**
+
+```luau no-run
+export type QuadMarker = { read __quadModule: true } -- quad-types
+```
+
+**동작** — 라이브러리 진입점이 게임의 `q`를 받는 자리의 타입입니다. 모든 quad 모듈 인스턴스는 이 브랜드를 가지므로(4.1.0부터 런타임 필드도 있음) 전체 `q` 타입이 그대로 들어갑니다.
+
+- **왜 전체 타입으로 받지 않나** — `Quad` 타입은 `self: Quad`를 받는 메소드 때문에 자기 자신에 대해 불변이고 제네릭 함수를 많이 담고 있어서, 게임과 라이브러리가 서로 다른 `quad_types` 사본에서 타입을 얻으면 같은 타입인데도 대입이 실패합니다. `read` 필드 하나짜리 마커는 사본이 달라도 구조로 맞습니다.
+- **받은 뒤** — 런타임으로 브랜드(`__quadModule == true`)를 확인하고 전체 타입으로 한 번 캐스트한 뒤 [`q:AssertProvider`](#qassertprovidername-versionpattern)로 백엔드를 확인합니다. 모양 전체는 [실전 레시피 11](../../how-to/11-library-on-quad.md)의 "라이브러리의 진입점" 절입니다.
+- 필드 이름 `__quadModule`은 다른 `__quad*` 필드처럼 내부 표기입니다. 타입은 `QuadMarker`라는 이름으로 쓰세요.
 
 ---
 

@@ -127,4 +127,9 @@ local m5: QuadTypes.SourceMarker<number?> = (nil :: any) :: QuadTypes.Source<num
 local m6: QuadTypes.StateMarker<number?> = (nil :: any) :: QuadTypes.Source<number> -- OK read slot is covariant
 local m2: { read C: QuadTypes.SlotMarker<TextLabel>? } = { C = (nil :: any) :: QuadTypes.Slot<Frame> } -- NEG optional slot
 
+-- QuadMarker (round16 H-973): a library entry slot for the game's q — the full module type satisfies it, others do not
+local qm1: QuadTypes.QuadMarker = (nil :: any) :: QuadTypes.Quad -- OK
+local qm2: QuadTypes.QuadMarker = 5 -- NEG not a q
+local qm3: QuadTypes.QuadMarker = { Version = "4.0.0" } -- NEG a table without the brand
+
 return {}

@@ -324,7 +324,15 @@ end
 -- The kit's entry: `local Devui = require(<this folder>)(q)` with the game's q (the Roblox provider installed).
 -- Every copy of this kit with the same API generation shares one build per q (the string key — research
 -- kit-packaging-plan 3.2: the key carries the generation B of the version A.B.C).
-return function(q: Quad.Q): typeof(build(nil :: any))
+-- The entry takes the game's q as a QuadMarker, not the full `Quad.Q`: the full type is invariant in itself and
+-- full of generic functions, so a q typed from another copy of quad_types fails the check even when it is the
+-- same quad (round16 H-973). The brand is checked here at run time; `Util.fail` needs a q, so this one raise
+-- uses error level 2 — the entry is called directly by the game's code, so level 2 is that caller's line.
+return function(marker: Quad.QuadMarker): typeof(build(nil :: any))
+	if type(marker) ~= "table" or (marker :: any).__quadModule ~= true then
+		error(`Devui: pass the game's q (the quad module your setup module returns, quad 4.1.0 or later) - got {typeof(marker)}`, 2)
+	end
+	local q = (marker :: any) :: Quad.Q -- the brand and AssertProvider below are the run-time check behind this cast
 	q:AssertProvider("quad-roblox", "4.0^.0^")
 	return q:GetOrCreate("quad_kit_roblox_devui_0", build)
 end

@@ -1379,3 +1379,9 @@ E56). 무주석 매개변수를 가진 함수 값은 제네릭 함수라 `any` �
 `StateData`/`Ref`/`PreRef`/`PostRef`/`Slot`/`Modifier`/`Tween`을 더했다(`StateData<`가 `NumArg`를 놓쳤다). 킷 `src`까지
 넓히는 것은 보류 — 시험 실행에서 15건이 나왔는데 대부분 콜백 타입 별칭의 매개변수(사용자에게 건네는 값, 출력)를 입력으로
 읽는 휴리스틱 오탐이고, 콜백 반환의 전체형 State 몇 건만 진짜다. 휴리스틱을 고친 뒤에 넓힌다.
+
+## 8.43. 다른 패키지 사본의 `Quad` 타입은 대입되지 않는다 — 라이브러리 진입점은 `QuadMarker` (2026-11-10 실측·사용자 결정, luau-lsp 1.70.1)
+
+**실측**(신 솔버 strict, quad-roblox 그룹 한도 플래그): 게임 `q`(`Quad:UseProvider(QuadRoblox)`)를 `QuadTypes.Quad & RobloxExtension` 매개변수에 넘기면, 그 타입을 **같은** `quad_types`·`quad_roblox_types` 사본에서 만든 경우 진단 0이고, **다른** 사본(킷의 `luau_packages`)에서 만든 경우 *"Expected property `Fallback` of the 1st parameter of property `AssertProvider` to be exactly `<Ok, Err, A...>…` but got `<Ok, Err, A...>…`"*처럼 글자가 같은 타입끼리 실패한다. `AssertProvider`의 `self: Quad`가 `Quad`를 자기 자신에 대해 불변으로 만들어 정확한 같음을 요구하고, 서로 다른 선언에서 온 제네릭 함수는 같다고 판정되지 않는다. 사용자 진단: *"제네릭과 컴포넌트(& |) 문제일듯 … 공변/불변성으로 하한 상한 찾다가 터지는거거든"*(최소 꼴 `const t: <S>(S&S)->S = (nil :: any) :: (<S>(S&S)->S)`). `read` 필드 하나짜리 마커 매개변수엔 다른 사본 q가 진단 없이 들어간다(대조군 숫자·브랜드 없는 테이블은 에러).
+
+**결정**: 라이브러리 진입점은 `QuadTypes.QuadMarker = { read __quadModule: true }`로 받고(모듈 런타임 필드도 있음), 브랜드를 런타임으로 확인한 뒤 전체 타입으로 한 번 캐스트한다 — 경위는 `research/kit-packaging-plan.md` 4.5절 끝 문단, 문서는 `docs/how-to/11-library-on-quad.md`. 고정물은 `quad-roblox-types/test/surface/cases.luau`의 QuadMarker OK·NEG.

@@ -17,7 +17,7 @@ description: "UI 킷처럼 quad에 기대는 라이브러리를 '게임의 q를 
 
 이 문서의 답은 하나입니다. **라이브러리는 quad를 찾지도 설치하지도 않고, 게임이 가진 `q`를 받아서 쓰는 팩토리입니다.**
 
-```luau skip
+```luau no-run
 -- 게임 쪽: 설정 모듈이 q를 만들고, 그 q를 라이브러리에 넘긴다
 local q = require("@game/ReplicatedStorage/Client/UI/Quad")      -- UseProvider까지 끝난 q
 local Devui = require("@game/ReplicatedStorage/kits/roblox-devui/src")(q)
@@ -97,13 +97,18 @@ end
 -- stylua: ignore start
 end
 
-return function(q: Quad.Q): typeof(build(nil :: any))
+return function(marker: Quad.QuadMarker): typeof(build(nil :: any))
+    if type(marker) ~= "table" or (marker :: any).__quadModule ~= true then
+        error(`MyKit: pass the game's q (the quad module your setup module returns) - got {typeof(marker)}`, 2)
+    end
+    local q = (marker :: any) :: Quad.Q -- 바로 위 브랜드 검사와 아래 AssertProvider가 이 캐스트를 받친다
     q:AssertProvider("quad-roblox", "4.0^.0^")
     return q:GetOrCreate("quad_kit_my_kit_0", build)
 end
 -- stylua: ignore end
 ```
 
+- **진입점의 매개변수는 `QuadMarker`입니다** - 전체 `q` 타입(`Quad.Q`)으로 받지 않습니다. [2026-11-10 실측] `Quad` 타입은 `self: Quad`를 받는 메소드 때문에 자기 자신에 대해 불변이고 제네릭 함수를 수십 개 담고 있어서, 게임의 `q`가 라이브러리와 **다른 `quad_types` 사본**에서 타입을 얻으면 글자까지 같은 타입인데도 "정확히 같아야 한다"는 검사에서 실패합니다(사본이 갈리는 일은 게임과 라이브러리가 적은 quad 버전 범위가 어긋날 때 생깁니다). `QuadMarker`는 메소드 없는 `read` 필드 하나라 사본이 달라도 구조로 맞고 비교도 쌉니다. 안쪽에서는 브랜드를 런타임으로 확인한 뒤 전체 타입으로 한 번 캐스트합니다 - q가 아닌 값을 넘기면 그 자리에서 소비자의 줄을 짚는 에러가 나도록 레벨 2로 던집니다(진입점은 소비자가 직접 부르는 함수라 레벨 2가 그 줄입니다).
 - **`q:AssertProvider(name, versionPattern)`** - 넘겨받은 `q`에 필요한 백엔드가 깔려 있는지 확인만 합니다(설치하지 않습니다). 없으면 "게임의 설정 모듈에서 `UseProvider`를 먼저 부르고 넘기라"는 `Quad0287`을 던집니다. 비교를 프로바이더 **함수**가 아니라 프로바이더가 적어 둔 이름과 버전(`q.Backend.provider`)으로 하는 이유는, 라이브러리가 가진 `quad_roblox` 패키지 사본이 게임이 설치한 사본과 다른 사본일 수 있기 때문입니다 - 함수 비교는 그때 틀리고, 이름과 버전은 사본이 달라도 맞습니다.
 - **문자열 열쇠** - 형제 모듈은 함수 자신을 열쇠로 쓰지만(한 사본 안이라 충분합니다), 진입점은 **문자열**을 씁니다. 같은 라이브러리의 사본이 둘 설치돼도(서로 다른 패키지 경로) 같은 API 세대라면 한 `q`에서 한 벌을 나눠 쓰게 하려는 것입니다. 열쇠에 API 세대를 넣어(`_0`) API가 다른 사본끼리는 섞이지 않게 합니다. 두 킷의 버전은 `A.B.C`이고 `A`는 quad의 메이저, `B`는 그 킷 자신의 breaking 번호이므로 열쇠 끝은 `_<B>`입니다.
 
@@ -124,6 +129,8 @@ local QuadTypes = require("../roblox_packages/quad_types")
 
 -- 라이브러리의 모듈이 받는 q의 타입: quad 코어 + Roblox 백엔드가 더한 표면
 export type Q = QuadTypes.Quad & RobloxModule.RobloxExtension
+-- 진입점이 게임의 q를 받는 자리(§2 "라이브러리의 진입점") — 사본이 달라도 맞는 브랜드 하나
+export type QuadMarker = QuadTypes.QuadMarker
 
 export type State<T> = QuadTypes.State<T>
 export type StateMarker<T> = QuadTypes.StateMarker<T> -- props가 반응형 값을 받는 자리
