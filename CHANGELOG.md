@@ -23,6 +23,7 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 
 ### Fixed
 
+- props 배열 부분의 nil 구멍(`{ a, nil, b }`) 에러 `Quad0023`이 quad 내부(`Bookkeeping.luau`)가 아니라 그 props를 쓴 줄을 가리킵니다.
 - `RefOut<T>?` 같은 옵셔널 매개변수에 그 자리에서 만든 Ref를 넘기면 같은 `T`인데도 타입 에러가 나던 것(`Ref:Unwrap`의 수신자 타입).
 - `Slot:Replace`가 Slot 요소를 바꿀 때, 옛 Slot이 정리되는 도중의 정리 코드가 그 안의 Slot에 요소를 더하면 번호 없는 VM 에러가 나던 것.
 - `quad_roblox` 하나를 서로 다른 `quad_base` 사본 둘에 설치하면, 나중 사본의 `q.Out`이 자기 Source를 거부하던 것(`Quad0224`).

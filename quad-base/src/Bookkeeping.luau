@@ -250,7 +250,10 @@ local function Init(module: any)
 			-- None is truthy — must be excluded explicitly; nil means broken
 			-- bookkeeping (`C-6`: the contract says None), never skip quietly.
 			if offset == nil then
-				error(`Quad0023 Bookkeeping.recompute: sourceList[{i}] is nil - a nil hole in the numeric-key part of props (\{ a, nil, b })? fill the optional slot with q.None (the children placed before this raise stay seated in the half-built Instance, reachable as child.Parent - q.dispose that Instance to clean up; it takes those children with it, so build the retry with new ones); if you are writing a handler, bookkeeping is broken (setLength without setOffsetSource? the contract says None)`, 1) -- `H-472`: name the mirror of the lengthList check below
+				-- Blame the outermost user frame (like Quad0022 above): the common cause is a nil hole the user wrote in props,
+				-- and this runs at dispatch depth where a level-1 error named this file. The handler-author cause shares the
+				-- check (same message). Ref: H-472 H-972
+				Err.errorBefore(`Quad0023 Bookkeeping.recompute: sourceList[{i}] is nil - a nil hole in the numeric-key part of props (\{ a, nil, b })? fill the optional slot with q.None (the children placed before this raise stay seated in the half-built Instance, reachable as child.Parent - q.dispose that Instance to clean up; it takes those children with it, so build the retry with new ones); if you are writing a handler, bookkeeping is broken (setLength without setOffsetSource? the contract says None)`, SURFACE)
 			end
 			if offset == None then
 				-- No publish channel (a leaf) — nothing to Set, so no `abs` is needed and
