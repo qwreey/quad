@@ -31,10 +31,8 @@ export type Placement = {
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local Theme = ThemeM(q)
 local IconView = IconViewM(q)
 local Badge = BadgeM(q)
-local Destination = DestinationM(q)
 
 local Frame = q.Elem "Frame"
 local FrameModifier = q.Modifier "Frame"

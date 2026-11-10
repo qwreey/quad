@@ -63,7 +63,6 @@ local Theme = ThemeM(q)
 local Util = UtilM(q)
 local Elevation = ElevationM(q)
 local Body = BodyM(q)
-local Docked = DockedM(q)
 local Status = StatusM(q)
 local View = ViewM(q)
 

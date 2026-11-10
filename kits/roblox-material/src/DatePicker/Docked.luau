@@ -101,6 +101,11 @@ local function Docked(props: Props): Frame
 		Follow = value,
 		StatusFor = Status.single({ Value = value, Today = today, Selectable = selectable }),
 		OnPick = function(date: Date)
+			-- clicking the date already picked is not a change (the kit-wide OnChange meaning)
+			local current = value:Get()
+			if current ~= nil and Calendar.equals(current, date) then
+				return
+			end
 			value:Set(date)
 			if props.OnChange then
 				props.OnChange(date)

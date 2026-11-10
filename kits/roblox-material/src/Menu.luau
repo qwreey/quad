@@ -156,8 +156,9 @@ local ClosedScale = 0.9
 local Corner = Tokens.Shape.corner("ExtraSmall")
 local labelLarge = Text.Label("LabelLarge")
 
+-- the same asset-URL test as Icons.luau `isAssetUrl` (rbxthumb:// included — a thumbnail is an image, not text)
 local function isImage(s: string): boolean
-	return string.sub(s, 1, 4) == "rbxa" or string.sub(s, 1, 4) == "http"
+	return string.match(s, "^rbxasset") ~= nil or string.match(s, "^rbxthumb://") ~= nil or string.match(s, "^https?://") ~= nil
 end
 
 local GuiService = game:GetService("GuiService")

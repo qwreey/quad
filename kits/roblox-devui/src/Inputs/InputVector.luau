@@ -19,7 +19,7 @@
 		             (scale fields "%.3f" speed 0.01, offset fields "%d" speed 1)
 
 	Each field reads its component through a Compute and, on a user change, writes the WHOLE value back built from the
-	the current value of the Source (so two fields committing in turn never overwrite each other with a stale copy).
+	current value of the Source (so two fields committing in turn never overwrite each other with a stale copy).
 ]]
 
 local Quad = require("../Quad")

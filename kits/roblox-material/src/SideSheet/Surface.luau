@@ -98,7 +98,6 @@ export type Built = { Sheet: Frame, Slide: SlideM.Slide }
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local Theme = ThemeM(q)
 local Util = UtilM(q)
 local Text = TextM(q)
 local Elevation = ElevationM(q)
@@ -106,7 +105,6 @@ local GlyphButton = GlyphButtonM(q)
 local Anchored = AnchoredM(q)
 local Slide = SlideM(q)
 local Parts = PartsM(q)
-local StateModule = StateModuleM(q)
 
 local Frame = q.Elem "Frame"
 local TextLabel = q.Elem "TextLabel"

@@ -9,7 +9,7 @@
 
 	GalleryPanel props (all optional, all `read`):
 	  Theme     Theme?                the Theme every demo gets (default `Theme.default`; the Theme tab's switch flips it)
-	  Overlay   Overlay.Overlay?      the layer menus / dialogs / snackbars / tooltips open in. NOT given: the panel creates
+	  Overlay   OverlayType?          the layer menus / dialogs / snackbars / tooltips open in. NOT given: the panel creates
 	                                  its own `Overlay.new()` and seats the layer as its last child. `Gallery.mount` creates
 	                                  one for its ScreenGui and passes it. The gallery never uses `Overlay.default()`:
 	                                  it owns its layer, so the demo is independent of whatever the host app mounted as the

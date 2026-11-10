@@ -41,7 +41,6 @@ export type Options = {
 local function build(q: Quad.Q)
 -- stylua: ignore end
 local Text = TextM(q)
-local Theme = ThemeM(q)
 
 local ImageLabel = q.Elem "ImageLabel"
 local TextLabel = q.Elem "TextLabel"
@@ -61,7 +60,7 @@ local function new(o: Options): (Instance, Icons.Kind)
 		image = v
 		glyph = v
 	else
-		image = (icon :: Quad.State<string>):Compute(function(self)
+		image = q.Marker.toState(icon :: Quad.StateMarker<string>):Compute(function(self)
 			return Icons.imageOf(self:Get())
 		end)
 	end

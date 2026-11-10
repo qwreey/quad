@@ -5,7 +5,7 @@
 
 	    Switch({ Value = enabled })
 	    Switch({ Value = sound, IconOn = "rbxassetid://1", IconOff = "rbxassetid://2", OnChange = apply })
-	    Switch({ Checked = isDark, OnChange = function(v) theme:SetScheme(if v then "Dark" else "Light") end })   -- controlled
+	    Switch({ Checked = isDark, OnChange = function(v) theme:SetScheme(if v then "dark" else "light") end })   -- controlled
 
 	The M2 look (thin track, round handle that overhangs it) is `Material.M2.Switch` (`../M2/Switch.luau`) — same props,
 	same behaviour: both build on `./Behavior.luau` (on/off model, tap, handle drag), this file only draws.

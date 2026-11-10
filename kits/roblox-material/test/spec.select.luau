@@ -87,6 +87,24 @@ H.section("round trip: open, highlight, pick, value + field text, reopen highlig
 	H.assertNoDebugOutput("roundtrip")
 end)
 
+H.section("re-picking the current option calls no OnChange (kit audit 2026-11-08)", function()
+	local overlay, screen = setup()
+	local v = q.Source("Pear" :: string?)
+	local changes = 0
+	local sel = Select({ Label = "Fruit", Options = { "Apple", "Pear", "Plum" }, Value = v, Overlay = overlay, OnChange = function()
+		changes += 1
+	end })
+	sel.Parent = screen
+	local container = H.find(sel, "Container")
+	H.setAbs(container, 50, 20, 240, 56)
+	click(container)
+	H.fire(items(screen)[2], "Activated", H.input({}), 1)
+	H.advance(0.3)
+	assert(v:Get() == "Pear" and changes == 0, `same option: no change ({changes})`)
+	q.dispose(screen)
+	H.assertNoDebugOutput("repick")
+end)
+
 H.section("State options + Format on objects; second click while open is ignored", function()
 	local overlay, screen = setup()
 	type Unit = { Name: string, Id: number }

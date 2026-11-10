@@ -68,14 +68,12 @@ type Hand = { Rot: number, Len: number, Animate: boolean }
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local Theme = ThemeM(q)
 local Text = TextM(q)
 local Util = UtilM(q)
 local Interaction = InteractionM(q)
 local Interactive = InteractiveM(q)
 local KeyNav = KeyNavM(q)
 local Ripple = RippleM(q)
-local Model = ModelM(q)
 
 local CanvasGroup = q.Elem "CanvasGroup"
 local Frame = q.Elem "Frame"

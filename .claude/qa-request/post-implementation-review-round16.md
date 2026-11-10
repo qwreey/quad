@@ -58,6 +58,21 @@
 
 **부수 효과 기록**: 킷 감사자의 자식이 Studio 싱크를 `--owner main`으로 돌려 quad-test 플레이스에 `ReplicatedStorage.kits`가 생기고 SPS `DevuiDemo`/`MaterialGallery`가 HEAD로 갱신됐다(사용자에게 보고함).
 
+**[2026-11-10] 반영(메인 직접 — 감사자 주장을 코드와 대조해 확인한 뒤 고침, 행동 수정은 되돌리면 실패하는 스펙을 같이 넣음)**:
+
+- `H-962` devui A1 — `MenuButton`이 연 메뉴가 단추·창이 숨거나 파괴돼도 남음. `Visibility.whenHidden` + `q.OnDestroyed`로 닫음(Combo와 같은 꼴). 스펙 `spec.menu`.
+- `H-963` devui A2 — `OpenDialog`에 `Window`를 줬을 때 그 창이 숨지 않고 파괴되면 대화상자가 남고 `OpenConfirm`이 답하지 않음. `Destroying`에서 닫음. 스펙 `spec.dialog`.
+- `H-964` devui A4 — `OpenColorPicker` 취소가 바뀐 게 없어도 `OnChange(original)`. 바뀌었을 때만. 스펙 `spec.colorpicker`.
+- `H-965` devui A6 — `InputNum` ± 단추가 `Disabled`를 안 받음, `Combo`(검색형 포함)가 열린 동안 비활성이 돼도 고르기를 받음. 단추에 전달·고르기 거부. 스펙 `spec.combo`. InputColor3 스와치는 이미 `Disabled`면 열리지 않아(코드 확인) 손대지 않음.
+- `H-966` devui A9·A10·A11·A12 — 마커 캐스트를 `q.Marker.toState`로(Menu·Tooltip·Decoration·VirtualTable·SearchList), `MenuButton`·`PopupPanel` 호스트 이름을 기본 Modifier로(작성 규칙 2, 스펙), `VirtualTable` `error(…, 3)` → `Util.fail`, Tooltip 에러 머리를 공개 이름 `Devui.Tooltip`으로.
+- `H-967` devui A14·A16·A17·A18 문서 — README 알려진 한계에서 이미 고친 것(가장자리 보정·메뉴바 호버 전환) 지움, 옛 `require` 예제에 `/src)(q)`, 체크리스트 관측 칸을 이번 Studio 실측으로 날짜와 함께(1·2·8·9), "어디서" 칸 오기, FieldModifier 목록, 소스 주석(init "one door", "0 until the first release", setup module, 없는 `Devui.Pointer`, MenuToggle 고아 문단, 중복 줄, "the the", "starting at Min or 0").
+- `H-968` 두 킷 CHANGELOG `[4.0.0]` 사실 정정(A15·B18) — `AssertProvider` 패턴, "게시 전"과 레포 상대 require, devui의 `TitleBgCollapsed` 제거 줄(게시본에 있음 — 취소선 + 정정). 줄 끝 `[2026-11-10 정정]`.
+- `H-969` material B2·B3·B4·B7 — Switch 취소는 아무것도 안 씀, TextField 프로그램 값 메아리에 `OnChange` 안 부름(잘라 되쓰기 자체는 B3 정책 문항으로 남음), ColorPicker `Disabled`를 채널·스와치·모드 전환까지 + 덮개를 `TextButton`으로(클릭 싱크 규칙), Select·DatePicker Docked 같은 값 재선택에 `OnChange` 안 부름. 스펙 넷(되돌리면 다 실패 확인).
+- `H-970` material B5·B6·B10·B12·B13·B14 — UIScale 아래 `AbsoluteSize`를 로컬 단위로(Tabs·Sheet·NavigationBar·NavigationRail·HueSlider; `Ripple`이 공개라 새 헬퍼는 안 만들고 자리마다 `Ripple.localScale`), Menu `rbxthumb://`, Variant/Size/Color `Util.fail`, `Modal.open` 인자 생략 + `read`, 마커 캐스트, IconButton TouchTarget·Tooltip.Plain Size를 기본 Modifier로. LayoutOrder·Visible prop을 Modifier로 옮기는 것은 공개 표면이라 문항.
+- `H-971` material B18·B19 — 헤더·README(SetScheme 소문자, Ripple 인스턴스 셋, 아이콘 열셋, M2 예제 `(q)`, 장치 미검증 날짜, 체크리스트 행 3 순서, CHANGELOG `[Unreleased]`의 devui 복사 문구, init Contents·폼/핸들 목록, gallery `OverlayType`, Divider·List Hooks, Split·Color·Elevation·Text·Range 주석), 쓰지 않는 빌드 바인딩 53개와 `_proto`·`local _` 제거. Overlay 헤더의 "Parent 상실" 항목은 이미 맞게 고쳐져 있었음. Snackbar Destroy 시점·BottomSheet `settleToDismiss`·NavigationRail 등 B19의 "읽기 의심"은 손대지 않음.
+
+남은 것(사용자 문항 — 대화로 올림): A3·A5·A7·A18 데모 범위, B1·B3 정책·B8·B9·B11·B14 prop·B15·B16·B17, C1~C4, DatePicker Status에서 Selected가 Disabled보다 앞서는 것.
+
 ## §2′ 문서 스니펫 검사 시제품 (2026-11-09)
 
 원 보고서는 `session/2026-11-08-01-full-audit-reports/doc-snippet-prototype-report.md`, 시제품은 그 에이전트의 worktree(`.claude/worktrees/agent-af53f6133847979c9`, 커밋 안 함). 메인이 직접 확인한 것은 하나 — luau-lsp 1.70.1 신 솔버를 nonstrict로 돌리면 `local n = 5; n()`·`q.Elem "TextLabel" { Text = 42 }`·없는 메소드 호출 모두 진단 0이고 strict는 넷 다 잡는다. 튜토리얼(시작하기 01장)이 화면 코드를 nonstrict로 가정하므로 그 모드 그대로는 검사가 아무것도 하지 않는다. 결정 셋(표기 방식 — 펜스 정보 문자열 / 앞 줄 HTML 주석 / 무표기, 표시가 없을 때 기본 check / skip, 튜토리얼 검사 모드 — strict / 파싱·이름·실행만 / 문구만). **[2026-11-10 사용자 결정 — *"세 결정 다 의견대로 가자"*]** 펜스 정보 문자열(닫힌 어휘, doc-check 검사), 기본 check + 시그니처 꼴만 정해진 패턴으로 자동 제외(그 밖에 파싱 안 되는 무표시 블록은 실패), 튜토리얼은 파싱 + mock 실행만·how-to/레퍼런스는 strict, 음성 표기 정식화(`error=QuadNNNN`, `-- 타입 에러`), test.sh 편입, 01장 nonstrict 안내에 한 줄. 구현은 시제품 에이전트가 이어서(메인이 검토·커밋). 편입 비용은 test.sh +약 55초(보고).

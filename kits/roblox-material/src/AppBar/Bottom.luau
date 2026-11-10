@@ -69,7 +69,6 @@ local function build(q: Quad.Q)
 local Theme = ThemeM(q)
 local Util = UtilM(q)
 local FAB = FABM(q)
-local Overlay = OverlayM(q)
 local Actions = ActionsM(q)
 
 local Frame = q.Elem "Frame"

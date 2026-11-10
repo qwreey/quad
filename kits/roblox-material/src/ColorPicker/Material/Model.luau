@@ -133,7 +133,7 @@ local function new(o: Options): Model
 	elseif typeof(initialInput) == "Color3" then
 		initial = q.Source(initialInput :: Color3)
 	else
-		initial = initialInput :: Quad.State<Color3>
+		initial = q.Marker.toState(initialInput :: Quad.StateMarker<Color3>)
 	end
 	-- H alone is a number State: it dedups by value, so S/V drags do not recompute anything built on it
 	local hue: Quad.State<number> = hsv:Compute(function(self)

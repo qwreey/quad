@@ -36,9 +36,7 @@ export type Hex = { read Field: Frame, read Sync: Quad.Effect }
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local Theme = ThemeM(q)
 local TextField = TextFieldM(q)
-local Model = ModelM(q)
 
 local function HexField(props: Props): Hex
 	local model = props.Model

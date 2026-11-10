@@ -47,7 +47,6 @@ export type Options = { Scheme: SchemeName?, Overrides: Overrides? }
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local _proto = q.Source(Color3.new()):Apply(q.Animate({ Time = 0 }))
 
 
 

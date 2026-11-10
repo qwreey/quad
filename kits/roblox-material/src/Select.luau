@@ -11,7 +11,8 @@
 	Props (all `read`; generic in the option type `T`)
 	  Options    { T } | State<{ T }>     read when the menu opens (a State is read at that moment, not tracked live)
 	  Value      Source<T?>               two-way: shows `Format(value)`, an item click writes the option
-	  OnChange   ((option: T) -> ())?     after a USER pick (an item click), not on programmatic Value writes
+	  OnChange   ((option: T) -> ())?     after a USER pick that changes the value (an item click), not on programmatic
+	                                      Value writes nor on re-picking the current option
 	  Format     ((T) -> string)?         default `tostring`
 	  Label, Variant, Placeholder, SupportingText, Error, ErrorText, LeadingIcon, Disabled, Theme, Modifier, Hooks
 	             as TextField (Variant "Filled" | "Outlined")
@@ -59,10 +60,7 @@ export type Props<T> = {
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local Theme = ThemeM(q)
-local Util = UtilM(q)
 local Menu = MenuM(q)
-local Overlay = OverlayM(q)
 local Field = FieldM(q)
 
 local function Select<T>(props: Props<T>): Frame
@@ -83,7 +81,7 @@ local function Select<T>(props: Props<T>): Frame
 	local function currentOptions(): { T }
 		local opts = props.Options
 		if q.isState(opts) then
-			return (opts :: Quad.State<{ T }>):Get()
+			return q.Marker.toState(opts :: Quad.StateMarker<{ T }>):Get()
 		end
 		return opts :: { T }
 	end
@@ -117,6 +115,10 @@ local function Select<T>(props: Props<T>): Frame
 					Label = format(chosen),
 					Selected = chosen == current,
 					OnClick = function()
+						-- picking the option already shown is not a change (the kit-wide OnChange meaning)
+						if value:Get() == chosen then
+							return
+						end
 						value:Set(chosen)
 						if props.OnChange then
 							props.OnChange(chosen)

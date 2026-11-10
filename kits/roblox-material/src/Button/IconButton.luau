@@ -69,6 +69,8 @@ local TextButton = q.Elem "TextButton"
 local UIStroke = q.Elem "UIStroke"
 local TextButtonModifier = q.Modifier "TextButton"
 local iconButtonName = TextButtonModifier():Name("IconButton")
+-- the 48x48 touch-target host size sits in a base Modifier (before the caller's), so the caller's Modifier can resize it
+local touchTargetSize = TextButtonModifier():Size(UDim2.fromOffset(48, 48))
 
 
 
@@ -107,6 +109,9 @@ local function IconButton(props: Props)
 	local theme = Theme.resolve(props.Theme)
 	local variant: Variant = props.Variant or "Standard"
 	local spec = Specs[variant]
+	if spec == nil then
+		Util.fail("IconButton", `Variant must be "Standard", "Filled", "Tonal" or "Outlined", got {tostring(variant)}`)
+	end
 	local disabled = Util.asState(props.Disabled)
 	local toggle = props.Selected ~= nil
 	local selected = Util.asState(props.Selected)
@@ -129,7 +134,7 @@ local function IconButton(props: Props)
 	end)
 	local given = props.ContentColor
 	if given ~= nil then
-		local own: Quad.State<Color3> = if typeof(given) == "Color3" then q.Source(given) else given :: Quad.State<Color3>
+		local own: Quad.State<Color3> = if typeof(given) == "Color3" then q.Source(given) else q.Marker.toState(given :: Quad.StateMarker<Color3>)
 		content = if toggle then Style.choose(selected, raw(spec.Selected.Content), own) else own
 	end
 	local contentColor = Style.disabledPick(disabled, content, theme.Raw.OnSurface)
@@ -197,7 +202,7 @@ local function IconButton(props: Props)
 	if props.TouchTarget == true then
 		return TextButton {
 			iconButtonName,
-			Size = UDim2.fromOffset(48, 48),
+			touchTargetSize,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			AutoButtonColor = false,

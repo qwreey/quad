@@ -48,6 +48,7 @@ local Quad = require("./Quad")
 local Tokens = require("./Tokens")
 local ThemeM = require("./Theme")
 local UtilM = require("./Util")
+local RippleM = require("./Ripple")
 local InteractiveM = require("./Interactive")
 local TextM = require("./Text")
 local StyleM = require("./Button/Style")
@@ -74,6 +75,7 @@ local function build(q: Quad.Q)
 -- stylua: ignore end
 local Theme = ThemeM(q)
 local Util = UtilM(q)
+local Ripple = RippleM(q)
 local Interactive = InteractiveM(q)
 local Text = TextM(q)
 local Style = StyleM(q)
@@ -241,11 +243,16 @@ local function Tabs<K>(props: Props<K>): Frame
 					TextColor3 = contentColor,
 					LayoutOrder = 2,
 					if primary
-						then q.OnChange "TextLabel" "AbsoluteSize" (function(v: Vector2)
-							if labelWidths[key] ~= v.X then
-								labelWidths[key] = v.X
-								widthsVersion:Set(widthsVersion:Get() + 1)
-							end
+						then Util.preHook(function(inst: GuiObject)
+							-- screen pixels -> local units under a UIScale (Ripple.luau "OFFSETS IN LOCAL UNITS")
+							inst:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+								local k = Ripple.localScale(inst)
+								local v = if k > 0 then inst.AbsoluteSize / k else inst.AbsoluteSize
+								if labelWidths[key] ~= v.X then
+									labelWidths[key] = v.X
+									widthsVersion:Set(widthsVersion:Get() + 1)
+								end
+							end)
 						end)
 						else q.None,
 					q.OnDestroyed(function()

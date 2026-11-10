@@ -41,7 +41,6 @@ local function build(q: Quad.Q)
 local Top = TopM(q)
 local Bottom = BottomM(q)
 local Scroll = ScrollM(q)
-local Actions = ActionsM(q)
 
 return {
 	TopAppBar = Top.TopAppBar,

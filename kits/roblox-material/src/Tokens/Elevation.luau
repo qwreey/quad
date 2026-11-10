@@ -30,7 +30,7 @@ local Levels: { [number]: Level } = {
 
 local MaxLevel = 5
 
--- Clamp + floor an arbitrary number to a defined level.
+-- Round an arbitrary number to the nearest defined level (clamped).
 local function levelOf(n: number): Level
 	local i = math.clamp(math.floor(n + 0.5), 0, MaxLevel)
 	return Levels[i]

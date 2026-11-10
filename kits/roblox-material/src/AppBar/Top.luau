@@ -120,7 +120,6 @@ local Theme = ThemeM(q)
 local Util = UtilM(q)
 local Text = TextM(q)
 local Style = StyleM(q)
-local Overlay = OverlayM(q)
 local Actions = ActionsM(q)
 local Scroll = ScrollM(q)
 

@@ -41,6 +41,7 @@ local Quad = require("../Quad")
 local Tokens = require("../Tokens")
 local ThemeM = require("../Theme")
 local UtilM = require("../Util")
+local RippleM = require("../Ripple")
 local ElevationM = require("../Elevation")
 local AnchoredM = require("../Sheet/Anchored")
 local SlideM = require("../Sheet/Slide")
@@ -75,13 +76,12 @@ export type Built = {
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local Theme = ThemeM(q)
 local Util = UtilM(q)
+local Ripple = RippleM(q)
 local Elevation = ElevationM(q)
 local Anchored = AnchoredM(q)
 local Slide = SlideM(q)
 local Parts = PartsM(q)
-local StateModule = StateModuleM(q)
 
 local Frame = q.Elem "Frame"
 local UIListLayout = q.Elem "UIListLayout"
@@ -234,10 +234,15 @@ local function build(cfg: Config): Built
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				UIListLayout { FillDirection = Enum.FillDirection.Vertical, SortOrder = Enum.SortOrder.LayoutOrder },
-				q.OnChange "Frame" "AbsoluteSize" (function(v: Vector2)
-					contentMeasured = contentMeasured or v.X > 0
-					contentH = v.Y
-					relayout()
+				Util.preHook(function(inst: GuiObject)
+					-- screen pixels -> local units under a UIScale (Ripple.luau "OFFSETS IN LOCAL UNITS")
+					inst:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+						local k = Ripple.localScale(inst)
+						local v = if k > 0 then inst.AbsoluteSize / k else inst.AbsoluteSize
+						contentMeasured = contentMeasured or v.X > 0
+						contentH = v.Y
+						relayout()
+					end)
 				end),
 				cfg.Children or q.None,
 			},
@@ -248,9 +253,14 @@ local function build(cfg: Config): Built
 	} :: Frame
 
 	-- placed by the caller on its host Frame (Scaffold/Modal)
-	local hostHook = q.OnChange "Frame" "AbsoluteSize" (function(v: Vector2)
-		full = v.Y
-		relayout()
+	local hostHook = Util.preHook(function(inst: GuiObject)
+		-- screen pixels -> local units under a UIScale (Ripple.luau "OFFSETS IN LOCAL UNITS")
+		inst:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			local k = Ripple.localScale(inst)
+			local v = if k > 0 then inst.AbsoluteSize / k else inst.AbsoluteSize
+			full = v.Y
+			relayout()
+		end)
 	end)
 
 	return {

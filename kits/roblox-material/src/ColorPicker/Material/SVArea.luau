@@ -49,7 +49,6 @@ local Ripple = RippleM(q)
 local Style = StyleM(q)
 local Util = UtilM(q)
 local KeyNav = KeyNavM(q)
-local Model = ModelM(q)
 
 local Frame = q.Elem "Frame"
 local UIGradient = q.Elem "UIGradient"

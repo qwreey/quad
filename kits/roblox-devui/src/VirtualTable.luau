@@ -87,7 +87,7 @@ local function placeColumns(columns: { VirtualColumn<any> }): { { Position: UDim
 	for i, column in columns do
 		if column.Width == nil then
 			if fill ~= nil then
-				error("Devui.VirtualTable: more than one column without a Width (which one fills would be a guess)", 3)
+				Util.fail("VirtualTable", "more than one column without a Width (which one fills would be a guess)")
 			end
 			fill = i
 		end
@@ -125,11 +125,11 @@ local function VirtualTable<T>(props: VirtualTableProps<T>): Frame
 	local key: (any) -> any = props.Key or function(row: any): any
 		return row
 	end
-	local selected = props.SelectedKeys
+	local selected: State<{ [any]: boolean }>? = if props.SelectedKeys then q.Marker.toState(props.SelectedKeys) else nil
 	local onRowClick = props.OnRowClick
-	local rows: State<{ T }> = if type(props.Rows) == "table" and (props.Rows :: any).Get == nil
-		then q.Source(props.Rows :: { T })
-		else props.Rows :: State<{ T }>
+	local rows: State<{ T }> = if q.isState(props.Rows)
+		then q.Marker.toState(props.Rows :: StateMarker<{ T }>)
+		else q.Source(props.Rows :: { T })
 	local count: State<number> = rows:Compute(function(self)
 		return #self:Get()
 	end)

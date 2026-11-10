@@ -132,7 +132,6 @@ type Live = { group: Instance, held: boolean, fade: () -> (), timer: thread?, st
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local Theme = ThemeM(q)
 local Util = UtilM(q)
 
 local CanvasGroup = q.Elem "CanvasGroup"
@@ -147,7 +146,6 @@ local DISC_SIZE = 1024
 
 
 
-local _hookProto = Util.preHook(function() end)
 
 
 

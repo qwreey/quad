@@ -91,7 +91,7 @@ function Tooltip.hook(props: TooltipProps): TooltipHandle
 	local makeContent = props.Content
 	local text = props.Text
 	if makeContent == nil and text == nil then
-		Util.fail("Tooltip.hook", "give Text or Content")
+		Util.fail("Tooltip", "give Text or Content")
 	end
 	local enabledProp = props.Enabled
 	local function enabled(): boolean
@@ -100,14 +100,14 @@ function Tooltip.hook(props: TooltipProps): TooltipHandle
 		elseif type(enabledProp) == "boolean" then
 			return enabledProp
 		end
-		return (enabledProp :: State<boolean>):Get()
+		return q.Marker.toState(enabledProp :: StateMarker<boolean>):Get()
 	end
 	-- an empty Text shows nothing (a hint whose text is set later, or cleared, needs no Enabled of its own)
 	local function hasText(): boolean
 		if text == nil then
 			return true
 		end
-		local value = if type(text) == "string" then text else (text :: State<string>):Get()
+		local value = if type(text) == "string" then text else q.Marker.toState(text :: StateMarker<string>):Get()
 		return value ~= ""
 	end
 

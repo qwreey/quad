@@ -98,7 +98,6 @@ local function build(q: Quad.Q)
 -- stylua: ignore end
 local Util = UtilM(q)
 
-local _hookProto = Util.preHook(function() end)
 
 
 

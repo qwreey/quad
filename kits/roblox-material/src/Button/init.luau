@@ -166,6 +166,9 @@ local function Button(props: Props)
 	local theme = Theme.resolve(props.Theme)
 	local variant: Variant = props.Variant or "Filled"
 	local spec = Specs[variant]
+	if spec == nil then
+		Util.fail("Button", `Variant must be "Filled", "Tonal", "Elevated", "Outlined" or "Text", got {tostring(variant)}`)
+	end
 	local disabled = Util.asState(props.Disabled)
 	local corner = Tokens.Shape.corner("Full")
 	local iconValue = props.Icon

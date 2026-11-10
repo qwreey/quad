@@ -255,6 +255,12 @@ H.section("OnChange reports user picks only; Disabled blocks opening", function(
 	off:Set(true)
 	H.fire(box, "Activated", H.input({}), 1)
 	assert(o.Count:Get() == 0, "disabled: does not open")
+	-- disabled while the list is open: a row click closes it and writes nothing (kit audit 2026-11-08)
+	off:Set(false)
+	H.fire(box, "Activated", H.input({}), 1)
+	off:Set(true)
+	H.fire(options(o.Layer)[1], "Activated", H.input({}), 1)
+	assert(value:Get() == "c" and #picked == 1 and o.Count:Get() == 0, "a pick after Disabled is refused")
 	q.dispose(combo)
 
 	local idx = q.Source(1)

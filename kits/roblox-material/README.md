@@ -169,9 +169,9 @@ pesde가 놓는 링크는 심볼릭이라, rojo가 따라가지 못하는 환경
   넘기면 그 프로퍼티만 갱신됩니다.
   props 타입에는 `T | StateMarker<T>`로 적혀 있습니다(입력 자리는 마커 — 그대로 State를 넘기면 됩니다). 래퍼가 props 필드를 읽어
   메소드를 부르려면 `q.Marker.toState(props.Text)`로 State를 돌려받으세요.
-- **`Source<T>` 양방향 prop(`Value`)**: 폼 컨트롤(`Checkbox`·`Switch`·`Radio`·`Slider`·`TextField`·`Select`·`DatePicker`·
-  `ColorPicker`)은 `Value`로 `Source<T>`를 받습니다(props 타입에는 `SourceMarker<T>`로 적혀 있고, 래퍼가 그 필드로 메소드를 부르려면 `q.Marker.toSource(props.Value)`로 Source를 돌려받습니다). 컴포넌트가 읽고, 사용자가 조작하면 `:Set`합니다. `Checkbox`·`Switch`·`Slider`·`TextField`·
-  `ColorPicker`는 안 넘기면 컴포넌트가 내부 Source를 만들고, `Select`·`Radio`·`DatePicker`는 필수입니다. **`OnChange(new)`는 사용자 조작 뒤**에만 불리고 프로그램이 쓴 값에는 안 불립니다.
+- **`Source<T>` 양방향 prop(`Value`)**: 폼 컨트롤(`Checkbox`·`Switch`·`Radio`·`Slider`·`TextField`·`NumberField`·`Select`·`DatePicker`·
+  `TimePicker`·`ColorPicker`)은 `Value`로(`RangeSlider`는 `Start`·`End`로) `Source<T>`를 받습니다(props 타입에는 `SourceMarker<T>`로 적혀 있고, 래퍼가 그 필드로 메소드를 부르려면 `q.Marker.toSource(props.Value)`로 Source를 돌려받습니다). 컴포넌트가 읽고, 사용자가 조작하면 `:Set`합니다. `Checkbox`·`Switch`·`Slider`·`TextField`·
+  `ColorPicker`·`NumberField`·`RangeSlider`는 안 넘기면 컴포넌트가 내부 Source를 만들고, `Select`·`Radio`·`DatePicker`·`TimePicker.Dial`/`.Input`은 필수입니다. **`OnChange(new)`는 사용자 조작 뒤**에만 불리고 프로그램이 쓴 값에는 안 불립니다.
 - **서버가 진실인 값에는 되쓰기 패턴**: `Select`·`Radio`·`Slider`·`TextField`·`Chip.Filter` 같은 나머지 폼 부품은 지금 `Value`(칩은 `Selected`)의
   `Source`만 받고, 조작하면 **스스로 그 `Source`에 먼저 쓴 뒤** `OnChange`를 부릅니다. 요청을 보내고 서버가 승인하면 새 상태가 오는 값이라면
   `OnChange`에서 요청만 보내고, **서버 상태가 올 때마다 그 `Source`에 다시 `:Set`**하세요. 프로그램이 쓴 값에는 `OnChange`가 불리지 않으므로
@@ -193,7 +193,7 @@ pesde가 놓는 링크는 심볼릭이라, rojo가 따라가지 못하는 환경
 - **선택·표시 컴포넌트는 `Selected`**: `Chip.Filter`·`Tabs`·`ListItem`·`IconButton`(토글)·`Menu` 항목. 값 바뀜 콜백은 `Chip.Filter`/`Tabs`도 `OnChange`.
 - **글자 이름**: 버튼·행동 글자는 어디서나 `Label`(`Button`, `Chip`, `Tabs`의 탭, `Menu` 항목, `Snackbar`·`Dialog`의 액션). 스낵바 메시지만 `Text`.
 - **`Disabled`는 어디서나 `boolean | State<boolean>`**(메뉴·목록 항목, 라디오 옵션 포함).
-- **열린 것의 핸들은 하나의 모양**: `Overlay:Open`, `Menu.open`, `Dialog.open`, `DatePicker.Modal.open`, `ColorPicker.Modal.open`,
+- **열린 것의 핸들은 하나의 모양**: `Overlay:Open`, `Menu.open`, `Dialog.open`, `DatePicker.Modal.open`, `TimePicker.Modal.open`, `ColorPicker.Modal.open`,
   `ModalBottomSheet.open`, `ModalSideSheet.open`, `Snackbar` 항목, `Tooltip.hook` 모두 **self 없는 클로저** `handle.Close(result?)`와 `handle.IsOpen: State<boolean>`을 돌려줍니다
   (`Overlay` 핸들은 `Closing`, `Dialog`는 `Result`, 모달 시트는 `SheetState`, `Snackbar` 항목은 `Visible`/`Done`/별칭 `Dismiss`가 더 있음). `result`는 `unknown`.
 - **시트·드로어는 상태 객체로**: Compose처럼 `SheetState`·`DrawerState`가 움직임을 맡습니다(`CurrentValue`/`TargetValue` State와
@@ -578,7 +578,7 @@ M3 슬라이더의 변형(`Size`·`Orientation`/`TopToBottom`·`Centered`·안�
 M2 모양은 넘기지 않으므로 M2의 동작은 그대로입니다.
 
 ```luau
-local Material = require("<이 폴더>/src")
+local Material = require("<이 폴더>/src")(q)
 Material.Slider({ Value = volume, Min = 0, Max = 100 })        -- M3
 Material.M2.Slider({ Value = volume, Min = 0, Max = 100 })     -- M2, 같은 Source를 나눠 써도 됨
 Material.M2.Switch({ Value = wifi })
@@ -660,8 +660,9 @@ Lune mock은 레이아웃·렌더·엔진 입력 순서를 흉내 내지 못한�
 |---|---|---|---|---|
 | 1 | UIShadow 렌더(엘리베이션 0~5) | 스토리 Card·Button(Elevated)·Menu / 플레이 | 레벨별로 그림자가 보이고 UICorner를 따라 둥글다 |  |
 | 2 | UIShadow가 CanvasGroup 안에서 잘리는지 | Dialog·Snackbar·DatePicker 모달 | 그림자 없음(의도) — 다른 곳은 보임 |  |
+| 3 | CanvasGroup + UICorner 리플 클리핑 | Button·Chip·ListItem을 누름 | 리플 원이 둥근 모서리 밖으로 안 나감 |  |
 | 4 | Roboto 글꼴·굵기(Medium 500) | Theme 스토리·Gallery | LabelLarge/TitleMedium이 Medium으로 보임 |  |
-| 5 | 내장 아이콘 이미지(Material Design Icons — `Icons.luau` 머리의 id 열둘)와 남은 글리프(TextField 에러 !) | Select 화살표·DatePicker ‹ ›·머리의 연도 메뉴 화살표(▼/▲ 이미지)·모달 모드 전환(연필 ↔ 달력)·시간 선택기 모달 전환(키보드 ↔ 시계)·Chip 체크·제거·Snackbar 닫기·색상 선택기 스와치 체크·분할 버튼 화살표 | 이미지가 뜨고(물음표 상자·빈칸 아님) 테마 색으로 물듦, 크기가 글자 자리와 어울림; !는 두부(□)로 안 나옴 |  |
+| 5 | 내장 아이콘 이미지(Material Design Icons — `Icons.luau` 머리의 id 열셋)와 남은 글리프(TextField 에러 !) | Select 화살표·DatePicker ‹ ›·머리의 연도 메뉴 화살표(▼/▲ 이미지)·모달 모드 전환(연필 ↔ 달력)·시간 선택기 모달 전환(키보드 ↔ 시계)·Chip 체크·제거·Snackbar 닫기·색상 선택기 스와치 체크·분할 버튼 화살표 | 이미지가 뜨고(물음표 상자·빈칸 아님) 테마 색으로 물듦, 크기가 글자 자리와 어울림; !는 두부(□)로 안 나옴 |  |
 | 6 | UICorner 0.5 스케일 = 완전한 알약 | Button·Chip·Switch | 양 끝이 반원 |  |
 | 7 | Filled TextField 위쪽만 둥근 모서리 | TextField(Filled) | 아래 모서리는 각지고 표시선이 안 삐져나옴 |  |
 | 8 | 버튼 폭 — 기본(글자에 맞춤)은 처음부터 맞는 폭이고 호버·클릭에 폭이 안 바뀜, `Width` 지정은 라벨이 가운데 | Button 스토리·갤러리 Buttons(고정 폭 묶음)·Theme(Brand outlined) | 글자가 안 삐져나오고 상호작용 뒤에도 폭 그대로 |  |
@@ -726,7 +727,6 @@ Lune mock은 레이아웃·렌더·엔진 입력 순서를 흉내 내지 못한�
 | 67 | 앱 바 모양·액션 | 같은 곳·"Top app bars at rest" | 내비게이션 아이콘 왼쪽 4, 제목 56에서 시작(TitleLarge), 가운데 정렬 제목이 바 가운데, 두 줄 바 큰 제목의 기준선이 아래에서 24/28 근처(글자 아래가 잘리지 않음), 액션 아이콘 onSurfaceVariant·내비게이션 아이콘 onSurface, 마우스를 올리면 툴팁, ⋮이 남은 액션을 메뉴로 열고 다시 누르면 닫힘, Favorite 토글이 primary로 |  |
 | 68 | 하단 앱 바 | 갤러리 "Bottom app bars" | FlexibleBottomAppBar(64) 다섯 아이콘이 양 끝 16 안에서 고르게 벌어짐; BottomAppBar(80) 아이콘이 왼쪽 4부터, FAB(secondaryContainer)가 위 12·오른쪽 16 |  |
 | 69 | 떠 있는 툴바 | 갤러리 "Floating toolbars"·Toolbar 스토리 | Expanded 스위치로 앞·뒤 내용이 0.15 s에 줄었다 펼쳐짐(앞은 왼쪽부터, 뒤는 오른쪽부터 드러남), 알약 모양 유지; FAB 형은 접으면 툴바가 FAB 쪽으로 사라지고 FAB이 56 → 80, 펼치면 툴바 그림자; Vibrant는 primaryContainer 위 onPrimaryContainer 아이콘 |  |
-| 3 | CanvasGroup + UICorner 리플 클리핑 | Button·Chip·ListItem을 누름 | 리플 원이 둥근 모서리 밖으로 안 나감 |  |
 | 70 | 앱 바 스크롤 — 스크롤바 | 갤러리 "Top app bars that scroll" 세 화면·AppBar 스토리 | 세 화면 모두 스크롤바가 바 아래 끝에서 시작해 바에 가리지 않음(오른쪽 exitUntilCollapsed는 맨 위에서도 136 바로 아래에 보임); 바가 접히고 펼쳐지는 동안 스크롤바 위 끝이 바 아래 끝을 따라감; 행 움직임은 66과 같음(튀거나 두 배로 움직이지 않음) | Studio 2026-10-08 확인(휠) |
 | 71 | 앱 바 스크롤 — 정착 틈 | 갤러리 "Top app bars that scroll" 세 화면 | 스크롤바 엄지를 잡고 애매한 곳(enterAlways 0~64, exitUntilCollapsed 0~72)까지 끌어 잡은 채로 두면 바가 붙지 않고, 놓으면 0.2 s에 바와 목록이 함께 가까운 끝으로 움직여 첫 행이 바 아래 끝에 붙음(바와 1행 사이 빈 띠 없음); 목록 깊은 곳에서 enterAlways 바가 반쯤 돌아온 채 멈춰도 바와 목록이 같이 움직임; 정착 도중 휠·끌기를 하면 정착이 바로 멈추고 휠을 따름(되돌아가며 싸우지 않음); pinned는 그대로 | Studio 2026-10-08 확인(엄지 끌기·놓기, 정착 도중 휠) |
 | 72 | Scaffold — 내용 영역·FAB·스낵바 | 갤러리 "Top app bars that scroll" 세 화면·"Navigation bar" 폰 화면·"Bottom app bars"·Scaffold 스토리 | 세 앱 바 화면의 스크롤바가 바 아래 끝 밑에 온전히 보이고 바가 접히고 펼치는 동안 따라감(70·71과 같은 움직임, 휠·엄지 끌기·정착 뒤 틈 없음); 폰 화면 FAB이 오른쪽 16·내비게이션 바 위 16, FAB을 누르면 스낵바가 FAB 위 16에 가운데로; 하단 앱 바 화면의 내용이 바 위 끝에서 끝남; 스토리에서 FabPosition Start / Center / EndOverlay(바 위에 겹침)와 아래 바 없음 | Studio 2026-10-08 확인(갤러리 — 휠·엄지 끌기 정착·FAB 클릭 스낵바; 스토리는 미확인) |
@@ -755,9 +755,9 @@ Lune mock은 레이아웃·렌더·엔진 입력 순서를 흉내 내지 못한�
 
 ## 알려진 한계
 
-- **장치 미검증**: 이 키트는 목 백엔드에서만 검증됐습니다. 실제 `AbsolutePosition`/`AbsoluteSize` 위의 포인터 지오메트리
-  (Slider 드래그, 색상 SV 영역, Menu·Tooltip 위치 보정과 GUI inset), 모양, `UIShadow` 렌더링은 실기기에서 보지 못했습니다.
-  `TextField`는 편집 가능한 TextBox 위에서 엔진이 `MouseEnter`를 유지하는지(hover 표시) 확인하지 못했습니다.
+- **[2026-11-08 기준] 실기기 확인은 일부만**: 스펙은 목 백엔드 위에서 돕니다. Studio에서 본 것은 아래 체크리스트의 관측 칸과
+  본문에 날짜와 함께 적힌 것뿐이고, 나머지(실제 `AbsolutePosition`/`AbsoluteSize` 위의 포인터 지오메트리 전반, 모양, `UIShadow`
+  렌더링, 편집 가능한 TextBox 위의 `MouseEnter` 유지)는 아직 실기기에서 보지 못했습니다.
 - **외부 이미지 에셋 넷**: `Radio`는 qwreey MaterialUI의 라디오 스프라이트 시트(`rbxassetid://4667411351`)를 그대로
   참조합니다(키트가 올린 것이 아니라 원본 키트의 공개 에셋). 그 에셋을 못 불러오는 환경에서는 라디오가 비어 보입니다.
   `WavyProgress`의 물결은 이 키트의 진폭 스프라이트 시트 `assets/wavy-progress-sheet-1024.png`(1024×1024, 한 파장 480×64 24칸에 이웃 번짐 방지 여백, 최대 진폭 →

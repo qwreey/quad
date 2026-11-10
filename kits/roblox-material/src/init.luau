@@ -9,7 +9,7 @@
 	    Theme         `Theme.new{ Scheme, Overrides }` / `Theme.default`: animated reactive color roles
 	    Text          type-scale text Modifiers (`Text.Label("BodyLarge")`)
 	    Interaction   hover/pressed/focused States + drag tracker (hook-based)
-	    Ripple        CanvasGroup-clipped pressed ripple (4 transient instances per press)
+	    Ripple        CanvasGroup-clipped pressed ripple (3 transient instances per press)
 	    StateLayer    the hover/focus/pressed overlay Frame
 	    Interactive   Interaction + StateLayer + Ripple + focus ring in one call (what components use)
 	    Elevation     `Elevation.Shadow{ Level }` (UIShadow) + `Elevation.Backdrop` (9-slice image fallback)
@@ -17,6 +17,8 @@
 	    Icons         the built-in icon images (Material Design Icons) with glyph fallbacks + `Icons.override`
 	    GlyphButton   the small round glyph / image button (date picker, Snackbar close, Chip remove)
 	    KeyNav        key / D-pad delivery for focusable controls (Slider, day cells, hue slider, SV area)
+	    Input         the one place the kit reads UserInputService (`Input.use(listener)` for UI Labs stories)
+	    Unit          how a stored number is shown and read back (`Slider` / `NumberField`'s `Unit`)
 	    Util          asState / negate / interactable / visible / hooks / preHook / postHook helpers, the `Hooks` type
 	  Components
 	    Button, IconButton, FAB, SplitButton          actions
@@ -26,7 +28,7 @@
 	    Checkbox, Radio, RadioGroup, Switch, Slider, RangeSlider   selection controls (Switch / Slider / RangeSlider are
 	                                                 the M3 look; `M2.Switch` / `M2.Slider` / `M2.RangeSlider` the M2
 	                                                 look with the same props and behaviour — `M2/init.luau`)
-	    TextField, Select, Menu                       text input and menus
+	    TextField, NumberField, Select, Menu          text input (NumberField: a number through a `Unit`) and menus
 	    Card, Divider, List, ListItem, ListData       surfaces (`ListData` with `OnReorder` is the drag-to-reorder list:
 	                                                 a handle per row, the owner edits `Items` — ListReorder/)
 	    Dialog, Snackbar, Tooltip                     things that float (opened through an Overlay)
@@ -377,7 +379,6 @@ local SheetStateModule = SheetStateModuleM(q)
 local BottomSheet = BottomSheetM(q)
 local SideSheetModule = SideSheetModuleM(q)
 local NavigationDrawer = NavigationDrawerM(q)
-local Destination = DestinationM(q)
 local NavigationBar = NavigationBarM(q)
 local NavigationRail = NavigationRailM(q)
 local BadgeModule = BadgeModuleM(q)

@@ -345,6 +345,48 @@ H.section("MenuButton: split (body runs OnClick, the arrow opens, a disabled bod
 	H.assertNoDebugOutput("menu button")
 end)
 
+H.section("MenuButton: its open menu follows the button — hiding or destroying the button closes it (kit audit 2026-11-08)", function()
+	local o = Overlay.new()
+	local fired = 0
+	local function items(scope: any): any
+		return q.Slot<<Instance>>({ MenuModule.MenuItem({ Text = "One", Scope = scope, OnClick = function()
+			fired += 1
+		end }) })
+	end
+	local b = MenuModule.MenuButton({ Text = "Filter", Overlay = o, Children = items })
+	H.setAbs(b, 20, 30, 80, 19)
+	click(get(b, "MenuButtonBody"))
+	assert(o.Count:Get() == 1, "open")
+	b.Visible = false
+	assert(o.Count:Get() == 0, "hiding the button closes its menu")
+	b.Visible = true
+	click(get(b, "MenuButtonBody"))
+	assert(o.Count:Get() == 1, "reopened")
+	q.dispose(b)
+	assert(o.Count:Get() == 0 and fired == 0, "destroying the button closes its menu; nothing ran")
+	q.dispose(o.Layer)
+	H.assertNoDebugOutput("menu button owner")
+end)
+
+H.section("MenuButton / PopupPanel: the host name comes from a base Modifier, so the caller's :Name() wins (rule 2)", function()
+	local o = Overlay.new()
+	local b = MenuModule.MenuButton({ Text = "Filter", Overlay = o, Children = function(_scope: any): any
+		return q.Slot<<Instance>>({})
+	end, Modifier = q.Modifier "Frame" ():Name("MyFilter") })
+	assert(b.Name == "MyFilter", `caller's name ({b.Name})`)
+	local plain = MenuModule.MenuButton({ Text = "Filter", Overlay = o, Children = function(_scope: any): any
+		return q.Slot<<Instance>>({})
+	end })
+	assert(plain.Name == "MenuButton", "default name")
+	local panel = MenuModule.PopupPanel({ Modifier = q.Modifier "Frame" ():Name("MyPanel") })
+	assert(panel.Name == "MyPanel", `panel caller's name ({panel.Name})`)
+	for _, x in { b, plain, panel } do
+		q.dispose(x)
+	end
+	q.dispose(o.Layer)
+	H.assertNoDebugOutput("menu names")
+end)
+
 H.section("PopupPanel: the menu's popup body for app-made popups", function()
 	local body = MenuModule.PopupPanel({ Children = q.Slot<<Instance>>({ Frame({ Name = "Row" }) }) })
 	assert(body.Name == "MenuPanel" and body.AutomaticSize == Enum.AutomaticSize.XY and H.find(body, "Row") ~= nil)

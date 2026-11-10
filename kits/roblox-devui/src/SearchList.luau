@@ -139,9 +139,9 @@ function SearchList.open(props: OpenSearchListProps<any>, onClosed: (() -> ())?)
 	end
 	local maxHeight = props.MaxHeight or 320
 
-	local items: State<{ any }> = if type(props.Items) == "table" and (props.Items :: any).Get == nil
-		then q.Source(props.Items :: { any })
-		else props.Items :: State<{ any }>
+	local items: State<{ any }> = if q.isState(props.Items)
+		then q.Marker.toState(props.Items :: StateMarker<{ any }>)
+		else q.Source(props.Items :: { any })
 	local query: Source<string> = q.Source("")
 	local results: State<{ Result }> = items:Compute(function(self, _prev, text)
 		return SearchList.filter(self:Get(), text:Get(), format, props.DisabledReason)

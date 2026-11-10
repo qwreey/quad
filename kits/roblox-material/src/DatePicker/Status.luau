@@ -44,8 +44,6 @@ export type BandEnds = { Start: CellPos?, End: CellPos? }
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local Chip = ChipM(q)
-local View = ViewM(q)
 
 local function selectable(min: Date?, max: Date?, isDisabled: ((Date) -> boolean)?): (Date) -> boolean
 	return function(d: Date): boolean

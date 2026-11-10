@@ -71,7 +71,6 @@ export type Switch = {
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local Theme = ThemeM(q)
 local Util = UtilM(q)
 local Interaction = InteractionM(q)
 
@@ -123,15 +122,15 @@ local function new(props: Props, look: Look): Switch
 				return
 			end
 			suppressUntil = os.clock() + SUPPRESS
-			local target = startOn
-			-- Disabled set while the drag was under way: the release writes nothing (as a cancelled drag)
+			-- a cancelled drag (or Disabled set while it was under way) writes nothing: the handle springs back to
+			-- whatever the value is NOW — a program :Set during the drag must not be overwritten with the start value
 			if not cancelled and not disabled:Get() then
 				local f = fracAt(x)
-				target = if startOn then f >= 0.5 else f > 0.5
-			end
-			-- write first (the handle still shows the pointer), then hand the handle back to the animated end position
-			if target ~= on:Get() then
-				write(target)
+				local target = if startOn then f >= 0.5 else f > 0.5
+				-- write first (the handle still shows the pointer), then hand the handle back to the animated end position
+				if target ~= on:Get() then
+					write(target)
+				end
 			end
 			dragFrac:Set(nil)
 		end,

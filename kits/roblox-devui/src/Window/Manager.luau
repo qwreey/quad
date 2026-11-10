@@ -1927,7 +1927,6 @@ function Manager.new(): Manager
 		focusedId:Set(0)
 	end
 
-	-- the window whose root or decoration instance is `inst`
 	-- the window `inst` is (its surface root) or a decoration part of
 	local function ownerOf(inst: Instance): Entry?
 		for _, entry in order do

@@ -70,7 +70,6 @@ export type InputMode = {
 local function build(q: Quad.Q)
 -- stylua: ignore end
 local Util = UtilM(q)
-local Theme = ThemeM(q)
 local TextField = TextFieldM(q)
 local Strings = StringsM(q)
 

@@ -43,11 +43,11 @@
 	Text-column layout needs the engine UIFlexItem (`Fill`) so long text truncates instead of pushing the trailing
 	element out; the mock has no layout so specs only check the properties.
 
-	List props: `Children: Slot<Instance>?`, `Gap: number?` (default 0), `Theme`, `Modifier`, `LayoutOrder`. The host
+	List props: `Children: Slot<Instance>?`, `Gap: number?` (default 0), `Theme`, `Modifier`, `LayoutOrder`, `Hooks`. The host
 	is a Frame with a vertical UIListLayout, full width, AutomaticSize Y — put it in a ScrollingFrame for long lists.
 	ListData props: Items State<{T}>, Key (item -> string | number, unique and stable — duplicate keys error, see
 	`Slot:List`), Render (item State, index State -> Instance), Gap, Theme, Modifier. Rows are keyed and recycled: the
-	row is built once per key (Render runs once); data edits update the `item` State, reorders update `index`.
+	row is built once per key (Render runs once); data edits update the `item` State, reorders update `index`. (+ `Hooks`)
 	  OnReorder  ((from: number, to: number) -> ())?   presence (at construction) makes the list DRAG-TO-REORDER: every
 	             row gets a drag handle at its end (and is wrapped — the rendered instance is no longer the List's direct
 	             child, its own `LayoutOrder` is not needed); dragging a handle moves that row with the pointer while the
@@ -354,7 +354,6 @@ local function container(
 	hooks: UtilM.Hooks?,
 	content: Quad.SlotMarker<Instance>
 ): Frame
-	local _ = Theme.resolve(theme)
 	return Frame {
 		listName,
 		listBase,

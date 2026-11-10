@@ -23,7 +23,7 @@
 	ModalDrawerSheet / DismissibleDrawerSheet / PermanentDrawerSheet (Sheet.luau). Content: NavigationDrawerItem (one row,
 	`Selected` per item — Compose's form), NavigationDrawerItems (data + ONE `Selected: Source<K>`, the Tabs form),
 	NavigationDrawerHeadline, NavigationDrawerDivider (Item.luau). State: DrawerState (State.luau). The destination item
-	model is shared with the coming navigation bar / rail (Navigation/Destination.luau).
+	model is shared with the navigation bar / rail (Navigation/Destination.luau).
 ]]
 
 local DrawerM = require("@self/Drawer")

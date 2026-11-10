@@ -55,8 +55,6 @@ export type Options = {
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local Ripple = RippleM(q)
-local Theme = ThemeM(q)
 local Util = UtilM(q)
 
 local Frame = q.Elem "Frame"

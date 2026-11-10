@@ -98,6 +98,17 @@ H.section("OpenColorPicker: live; Cancel / Escape put the opening colour back; O
 	click(H.find(o.Layer, "OkButton"))
 	assert(value:Get() == Color3.new(0, 1, 0) and #results == 3 and results[3][1] == true and results[3][2] == Color3.new(0, 1, 0), "OK keeps")
 	assert(o.Count:Get() == 0)
+	-- a cancel with no change says nothing through OnChange (kit audit 2026-11-08)
+	local changes = 0
+	Devui.OpenColorPicker({
+		Value = value,
+		Overlay = o,
+		OnChange = function(_c)
+			changes += 1
+		end,
+	})
+	click(H.find(o.Layer, "CancelButton"))
+	assert(changes == 0, `an untouched cancel reports no change ({changes})`)
 	q.dispose(o.Layer)
 	H.assertNoDebugOutput("open picker")
 end)

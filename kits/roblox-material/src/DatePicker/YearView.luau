@@ -62,7 +62,6 @@ local function build(q: Quad.Q)
 local Theme = ThemeM(q)
 local Util = UtilM(q)
 local Chip = ChipM(q)
-local View = ViewM(q)
 
 local ScrollingFrame = q.Elem "ScrollingFrame"
 

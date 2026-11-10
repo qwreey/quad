@@ -67,20 +67,20 @@ type Date = Calendar.Date
 type State<T> = Quad.State<T>
 type Mode = "Calendar" | "Input"
 export type OpenOptions = {
-	Value: Quad.SourceMarker<Date?>?,
-	Initial: Date?,
-	Min: Date?,
-	Max: Date?,
-	IsDisabled: ((date: Date) -> boolean)?,
-	FirstDayOfWeek: number?,
-	Locale: ("en" | "ko")?,
-	Today: Date?,
-	UtcOffset: number?,
-	StartInInput: boolean?,
-	OnConfirm: ((date: Date) -> ())?,
-	OnCancel: (() -> ())?,
-	Theme: ThemeM.Theme?,
-	Overlay: OverlayM.Overlay?,
+	read Value: Quad.SourceMarker<Date?>?,
+	read Initial: Date?,
+	read Min: Date?,
+	read Max: Date?,
+	read IsDisabled: ((date: Date) -> boolean)?,
+	read FirstDayOfWeek: number?,
+	read Locale: ("en" | "ko")?,
+	read Today: Date?,
+	read UtcOffset: number?,
+	read StartInInput: boolean?,
+	read OnConfirm: ((date: Date) -> ())?,
+	read OnCancel: (() -> ())?,
+	read Theme: ThemeM.Theme?,
+	read Overlay: OverlayM.Overlay?,
 }
 
 -- stylua: ignore start
@@ -322,7 +322,8 @@ local function card(o: OpenOptions, valueSource: Quad.Source<Date?>?, handle: Ov
 	}
 end
 
-local function open(o: OpenOptions): OverlayM.Handle
+local function open(options: OpenOptions?): OverlayM.Handle
+	local o: OpenOptions = options or {} -- every option is optional (header), so is the table
 	-- taken back once here, so a bad `Value` raises from open() itself rather than later inside the Content callback
 	local valueSource = if o.Value then q.Marker.toSource(o.Value) else nil
 	local overlay = o.Overlay or Overlay.default()

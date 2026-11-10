@@ -277,7 +277,10 @@ local function build(props: Props): Parts
 	-- engine -> Source: user edits only (see the header); the plain `q.Out` form when nothing needs the callback / clip
 	local function writeBack(v: string)
 		local clipped = if maxLength ~= nil then clip(v, maxLength) else v
-		local userEdit = clipped ~= value:Get()
+		-- the engine reporting exactly what the Source holds is the echo of a program :Set (even one over MaxLength,
+		-- which is still clipped below) — not a user edit, so no OnChange
+		local current = value:Get()
+		local userEdit = v ~= current and clipped ~= current
 		if clipped ~= v then
 			value:Set(clipped) -- republish even if equal to the source: rewrites the TextBox (see header)
 		else

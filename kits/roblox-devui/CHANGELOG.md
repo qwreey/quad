@@ -14,6 +14,16 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 - **BREAKING** (타입만): props가 반응형 값을 받는 자리가 `T | State<T>`에서 `T | StateMarker<T>`로 바뀌었습니다. 넘기는 쪽은 그대로이고(State·Source를 그대로 넘기면 됩니다), 큰 화면에서 나던 "too complex"와 긴 타입 에러가 줄어듭니다. `Devui.ButtonProps` 같은 공개 props 타입의 필드를 읽어 메소드를 부르던 래퍼는 타입 에러가 납니다 — 옮기는 법: `props.Text:Get()` 대신 `q.Marker.toState(props.Text):Get()`(리터럴일 수 있는 필드는 `type(v)`로 먼저 가르기). 이 킷은 quad 4.1.0 이상을 요구합니다.
 - **BREAKING** (타입만): 위젯이 쓰는 prop(`Value`, `Open`, `Selected` …)이 `Source<T>`에서 `SourceMarker<T>`로 바뀌었습니다. `q.Source(...)`를 넘기는 쪽은 그대로입니다. `T`에 불변이라, 넓은 타입의 Source(`Source<any>` 포함)나 더 좁은 Source를 넘기던 자리는 타입 에러가 납니다 — 옮기는 법: Source를 받는 쪽 타입 그대로 만들기(`q.Source<<EnumItem>>(...)`), 제네릭 위젯의 타입이 추론되지 않으면 `RadioButton<<T>> { ... }`. 래퍼가 그 prop으로 메소드를 부르려면 `q.Marker.toSource(props.Value)`.
 
+### Fixed
+
+- `MenuButton`이 연 메뉴가 단추(또는 그 위의 창)가 숨겨지거나 파괴돼도 남던 것 — 이제 같이 닫힙니다.
+- `OpenDialog`·`OpenConfirm`·`OpenColorPicker`가 `Window`를 받은 경우, 그 창이 숨겨지지 않고 곧장 파괴되면 대화상자가 남던 것 — 이제 닫히고 `OpenConfirm`의 `OnResult(false)`도 옵니다.
+- `OpenColorPicker`를 아무 색도 바꾸지 않고 취소하면 `OnChange`가 원래 색으로 한 번 불리던 것 — 바뀐 게 있을 때만 부릅니다.
+- `InputNum`의 −/+ 단추가 `Disabled`에도 활성으로 보이던 것 — 필드와 같이 흐려집니다.
+- `Combo`(`SearchCombo` 포함): 목록이 열린 동안 `Disabled`가 되면 그 뒤의 고르기를 거부하고 목록만 닫습니다.
+- `MenuButton`·`PopupPanel`의 기본 이름이 인라인이라 넘긴 `Modifier`의 `:Name(...)`이 지던 것 — 이제 넘긴 이름이 이깁니다(다른 위젯과 같음).
+- `VirtualTable`에서 너비 없는 열이 둘 이상일 때의 에러가 다른 위젯처럼 호출한 줄을 가리킵니다. `Tooltip`의 사용 에러 머리가 공개 이름 `Devui.Tooltip:`입니다.
+
 ---
 
 ## [4.0.0] - 2026-11-04
@@ -62,8 +72,8 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 
 ### Changed
 
-- **BREAKING** 킷이 게임의 q를 받는 팩토리가 됐습니다 — `local Devui = require(<킷>/src)(q)`. 킷은 quad를 스스로 찾지도 설치하지도 않고(전엔 `src/Quad.luau`가 quad_base를 직접 잡아 `UseProvider`를 불렀습니다), 처음 만들어질 때 `q:AssertProvider("quad-roblox", "3.5^.0^")`로 확인만 합니다(quad 3.5.0 이상). 같은 q면 몇 번을 불러도 한 벌입니다. 옮기는 법: 게임의 설정 모듈이 `UseProvider`를 마친 q를 `require(<킷>/src)(q)`에 넘기고, `require(<킷>/src/Quad)`를 q로 쓰던 자리는 게임의 q로, 안쪽 모듈을 직접 쓰던 자리는 `require(<킷>/src/Overlay)(q)`처럼 바꾸세요. 킷 타입은 `require(<킷>/src)`의 결과(호출 전)에서 얻습니다.
-- 레포 안 폴더가 `quad-roblox-devui/`에서 `kits/roblox-devui/`로 옮겨졌습니다(패키지 이름은 `qwreey/quad_kit_roblox_devui` — 게시 전). 폴더째 가져다 쓰는(vendor) 프로젝트는 경로를 바꾸고, DataModel 배치도 `ReplicatedStorage/kits/roblox-devui/src`처럼 한 단계 깊게 두세요 — 킷의 상대 `require`가 `quad-roblox`까지 세 단계를 올라갑니다(`../../../quad-roblox/…`).
+- **BREAKING** 킷이 게임의 q를 받는 팩토리가 됐습니다 — `local Devui = require(<킷>/src)(q)`. 킷은 quad를 스스로 찾지도 설치하지도 않고(전엔 `src/Quad.luau`가 quad_base를 직접 잡아 `UseProvider`를 불렀습니다), 처음 만들어질 때 `q:AssertProvider("quad-roblox", "4.0^.0^")`로 확인만 합니다(quad 4.0.0 이상 — 게시본의 패턴; 이 절은 처음에 개발 중 값 `3.5^.0^`을 적었습니다). 같은 q면 몇 번을 불러도 한 벌입니다. 옮기는 법: 게임의 설정 모듈이 `UseProvider`를 마친 q를 `require(<킷>/src)(q)`에 넘기고, `require(<킷>/src/Quad)`를 q로 쓰던 자리는 게임의 q로, 안쪽 모듈을 직접 쓰던 자리는 `require(<킷>/src/Overlay)(q)`처럼 바꾸세요. 킷 타입은 `require(<킷>/src)`의 결과(호출 전)에서 얻습니다. [2026-11-10 정정]
+- 레포 안 폴더가 `quad-roblox-devui/`에서 `kits/roblox-devui/`로 옮겨졌습니다(패키지 이름은 `qwreey/quad_kit_roblox_devui`). 폴더째 가져다 쓰는(vendor) 프로젝트는 경로를 바꾸고, DataModel 배치도 `ReplicatedStorage/kits/roblox-devui/src`처럼 한 단계 깊게 두세요 — 게시본의 타입 모듈(`src/Quad.luau`)은 패키지 설치 자리(`../roblox_packages/…`)를 `require`합니다(이 절은 처음에 레포 안 경로 `../../../quad-roblox/…`를 적었습니다). [2026-11-10 정정]
 - 아이콘만 있는 `Button`: 단추 높이는 그대로 두고 아이콘 쪽 여백을 한쪽 1px 줄여 아이콘이 커졌습니다(기본 13 → 15px). `MenuButton`의 ▾는 작은 그림(글 크기의 0.45)이 되었고, 분할형의 ▾ 부분은 정사각 단추가 아니라 좁은 칸(높이의 14/24)입니다 — 옆 단추와 같은 단추로 보이지 않게.
 - `Tooltip`: `Text`가 빈 문자열이면 아무것도 띄우지 않습니다(나중에 글이 채워지면 그때부터 뜸).
 - 팝업이 화면 안에 머뭅니다: 내용 크기가 정해진 뒤(그리고 내용·층 크기가 바뀔 때마다) 층 밖으로 넘치면 `AnchorRect` 반대쪽으로 뒤집고, 그래도 넘치면 안으로 밉니다. 메뉴·하위 메뉴·Combo 목록·툴팁이 모두 따릅니다(지금까지는 여는 쪽 몫이라 메뉴·툴팁이 화면 밖으로 나갔습니다).
@@ -84,7 +94,7 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 
 ### Removed
 
-- **BREAKING** `Style`의 `TitleBgCollapsed` 색·투명도 토큰(어두운·밝은 테마 둘 다) — 접힌 창이 제목줄 대신 아이콘이 되면서 쓰는 곳이 없어졌습니다. 옮기는 법: `Style.new`의 덮어쓰기와 `ColorOf("TitleBgCollapsed")`·`AlphaOf("TitleBgCollapsed")`에서 이 이름을 지우세요(남아 있으면 모르는 토큰 에러).
+- ~~**BREAKING** `Style`의 `TitleBgCollapsed` 색·투명도 토큰 제거~~ — 사실과 다릅니다: 개발 중 한때 지웠다가 위 Added가 다시 더해 4.0.0에 그대로 있습니다(쓰는 곳은 접힌 가장자리 띠). 지울 필요가 없습니다. [2026-11-10 정정]
 
 ### Fixed
 

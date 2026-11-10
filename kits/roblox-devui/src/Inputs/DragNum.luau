@@ -4,7 +4,7 @@
 
 		DragNum {
 			Text: string | State<string>?,         trailing label
-			Value: Source<number>?,                two-way; an internal Source (starting at Min or 0) when omitted
+			Value: Source<number>?,                two-way; an internal Source (starting at 0 clamped into Min..Max) when omitted
 			Speed: number?,                        value units per pixel (default: Step, else 1)
 			Min: number?, Max: number?, Step: number?,
 			Format: string?,                       default "%d" for an integral Step, else "%.3f"

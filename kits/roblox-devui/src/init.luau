@@ -195,7 +195,8 @@ export type TooltipProps = TooltipM.TooltipProps
 export type TooltipHandle = TooltipM.TooltipHandle
 export type VirtualRowsProps = VirtualRowsModuleM.VirtualRowsProps
 -- [2026-10-20 user decision] every devui type is reachable from this module; quad's own types (State, Source, Ref,
--- Slot, ...) are NOT re-exported here — they come from the kit's Quad module (`src/Quad.luau`), the one door to quad
+-- Slot, ...) are NOT re-exported here — the game takes them from its own setup module (README); inside the kit they
+-- come from the kit's type module (`src/Quad.luau`)
 export type HoverHandle = InteractionM.HoverHandle
 export type DragOptions = InteractionM.DragOptions
 export type DragHandle = InteractionM.DragHandle
@@ -322,7 +323,7 @@ end
 
 -- The kit's entry: `local Devui = require(<this folder>)(q)` with the game's q (the Roblox provider installed).
 -- Every copy of this kit with the same API generation shares one build per q (the string key — research
--- kit-packaging-plan 3.2: the key carries the generation B of the version A.B.C, 0 until the first release).
+-- kit-packaging-plan 3.2: the key carries the generation B of the version A.B.C).
 return function(q: Quad.Q): typeof(build(nil :: any))
 	q:AssertProvider("quad-roblox", "4.0^.0^")
 	return q:GetOrCreate("quad_kit_roblox_devui_0", build)

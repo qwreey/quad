@@ -207,7 +207,7 @@ DEVUI WIDGET"입니다.
   라벨이 `Label`입니다(Dear ImGui의 `LabelText` 순서).
 - `Value` = 위젯이 읽고 쓰는 `Source`, `Option` = 선택 위젯이 고르는 값(`RadioButton`/`SelectableOption`: `Value: Source<T>` + `Option: T`),
   `Disabled` = 회색 처리(`boolean | State<boolean>`), `Modifier` = 그 위젯 루트 요소의 Modifier(`LabelText`는 가로 줄 Frame).
-- **호스트 `Name`은 소비자가 `Modifier`로 바꿀 수 있습니다** — `Devui.Button { Modifier = q.Modifier "TextButton" ():Name("Save") }`. 킷은 기본 이름(`Button` 등)을 기본 Modifier에 두므로 소비자의 `:Name(...)`이 이깁니다(`InputText`의 `FieldModifier` 필드·`SliderNum`의 `TrackModifier` 트랙도 같음). 안쪽 상자에 Ref·OnEvent·키 묶음을 넘기는 자리는 짝인 `FieldSpread`·`TrackSpread`(`q.Spread "TextBox" {…}` 등)입니다. 안쪽 자식 이름(`Track`·`Arrow` 등)은 고정입니다.
+- **호스트 `Name`은 소비자가 `Modifier`로 바꿀 수 있습니다** — `Devui.Button { Modifier = q.Modifier "TextButton" ():Name("Save") }`. 킷은 기본 이름(`Button` 등)을 기본 Modifier에 두므로 소비자의 `:Name(...)`이 이깁니다(`InputText`·`InputNum`·`DragNum`의 `FieldModifier` 필드·`SliderNum`의 `TrackModifier` 트랙도 같음). 안쪽 상자에 Ref·OnEvent·키 묶음을 넘기는 자리는 짝인 `FieldSpread`·`TrackSpread`(`q.Spread "TextBox" {…}` 등)입니다. 안쪽 자식 이름(`Track`·`Arrow` 등)은 고정입니다.
 - **`Hooks: { any }?`** — 리프 위젯(`Button`/`SmallButton`/`Selectable`/`SelectableOption`/`Checkbox`/`RadioButton`/`Text` 계열)이 가진 탈출구입니다.
   리스트의 훅 값(`Tooltip` 핸들의 `.Hook`, `Interaction.pointerDown(fn)`, `q.OnRendered(...)` …)이 요소 배열 부분의 **끝**에 붙습니다:
   `Devui.Button { Text = "Save", Hooks = { tip.Hook } }`.
@@ -570,7 +570,7 @@ UI Labs(Studio 플러그인)는 스토리를 플러그인 DockWidget 안에 그�
 (드래그, Combo/Menu의 Escape, Tooltip 위치). 기본값은 엔진 서비스이고, 스토리에서만 바꾼다.
 
 ```luau
-local Devui = require("<이 폴더>")
+local Devui = require("<이 폴더>/src")(q)
 Devui.Input.use(Environment.InputListener)   -- 스토리 모드: 드래그·Escape가 리스너로 흐른다
 -- ... 스토리가 끝날 때
 Devui.Input.use(nil)                          -- 엔진 서비스로 복원
@@ -607,21 +607,21 @@ UI Labs 안에서는 `UserInputService`가 입력을 받지 못한다. StoryKit�
 전역(`__hotreload_env_global_injection__`)을 StoryKit이 직접 읽는다. 고급 컨트롤(`StoryKit.Slider`/`Choose`)도 ui-labs-utils가
 만드는 데이터 모양을 그대로 만든 평범한 테이블이다(문서화된 API가 아니라 UI Labs 업데이트 때 깨질 수 있는 유일한 자리).
 
-### 실기기 체크리스트 (관측 칸은 비워 둠 — Studio에서 채울 것)
+### 실기기 체크리스트 (관측 칸은 Studio에서 본 것만 날짜와 함께 — 빈 칸은 아직 안 봄)
 
 Lune mock은 레이아웃·렌더·엔진 입력 순서를 흉내 내지 못한다. 아래는 스펙으로는 확인할 수 없어 Studio에서 봐야 하는 것들이다.
 
 | # | 볼 것 | 어디서 | 기대 | 관측 |
 |---|---|---|---|---|
-| 1 | 창 드래그·크기조절·접기·닫기 | Window 스토리 / 플레이 | 타이틀바 드래그로 이동, 우하단 그립으로 크기 조절, 접으면 아이콘(누르면 펼침·끌면 이동) |  |
-| 2 | z-순서 — 클릭한 창이 위로, 팝업은 항상 창 위 | 플레이: 데모의 창 셋 | 클릭한 창이 맨 위, Combo/Menu 목록은 창 위 |  |
+| 1 | 창 드래그·크기조절·접기·닫기 | Window 스토리 / 플레이 | 타이틀바 드래그로 이동, 우하단 그립으로 크기 조절, 접으면 아이콘(누르면 펼침·끌면 이동) | [2026-11-08] 드래그(+400,+100 정확)·그립 크기(460×560→360×460)·접기 아이콘과 펼치기 확인, 닫기는 안 봄 |
+| 2 | z-순서 — 클릭한 창이 위로, 팝업은 항상 창 위 | 플레이: 데모의 창 셋 | 클릭한 창이 맨 위, Combo/Menu 목록은 창 위 | [2026-11-08] 클릭한 창이 앞으로, 메뉴·Combo 목록이 창 위 |
 | 3 | UIFlexItem Fill(SeparatorText·입력 필드 폭) | Layout·Inputs 스토리 | 선이 남은 폭을 채우고 필드가 행을 채움 |  |
-| 4 | Iris 아이콘 에셋(화살표·체크·닫기) | Tree·Checkbox·Window | 아이콘이 보임 |  |
+| 4 | Iris 아이콘 에셋(화살표·체크·닫기) | Tree·Choices 스토리·Window | 아이콘이 보임 |  |
 | 5 | Table 구분선(Borders) | Table 스토리 | 행·열 선이 끊기지 않음 |  |
-| 6 | PlotLines 선분 기하 | Plot 스토리 | 점들이 끊김 없이 이어짐 |  |
+| 6 | PlotLines 선분 기하 | Plots 스토리 | 점들이 끊김 없이 이어짐 |  |
 | 7 | DragNum·SliderNum 드래그(UI Labs InputListener 경유) | Inputs 스토리 | 드래그로 값이 바뀜(위젯 안 입력 주입 확인) |  |
-| 8 | Tooltip 위치(GUI inset 보정) | Tooltip 스토리 / 플레이 | 커서 근처(위아래로 36px 어긋나지 않음) |  |
-| 9 | Combo 목록 화면 가장자리 | 플레이: 창을 화면 아래로 | 목록이 화면 밖으로 나감(한계 — 뒤집기·클램프 없음) |  |
+| 8 | Tooltip 위치(GUI inset 보정) | Tooltip 스토리 / 플레이 | 커서 근처(위아래로 36px 어긋나지 않음) | [2026-11-08] 0.5초 뒤 커서 (+12,+16) |
+| 9 | 팝업 화면 가장자리 | 플레이: 창을 화면 아래로 | 넘치면 위로 뒤집고, 그래도 넘치면 안으로 밈(4.0.0) | [2026-11-08] 메뉴가 아래 공간이 모자라면 위로 뒤집힘, Combo는 안 봄 |
 | 10 | Escape로 Combo/Menu 닫기 | 플레이 | 열린 목록만 닫힘 |  |
 | 11 | 숨긴 창의 hover 잔상 | 플레이: 닫기 버튼 위에서 닫고 다시 열기 | Active 색이 남지 않음 |  |
 | 12 | Deferred 시그널 파괴 순서 | 플레이: ScreenGui를 지우고 같은 프레임에 다시 만듦 | 에러 없음, 팝업 고아 없음 |  |
@@ -651,15 +651,12 @@ Lune으로. 종료 코드가 판정입니다.
 
 ## 알려진 한계
 
-- **[미검증] 실기기 확인은 아직 안 했습니다.** 모든 스펙은 mock 위에서만 돌았습니다. 레이아웃(AutomaticSize·UIFlexItem 조합),
-  아이콘 에셋, 폰트, 터치 입력은 Studio/실기기 확인이 필요합니다.
-- **화면 가장자리 보정 없음.** `Overlay`는 팝업을 요청한 위치에 그대로 둡니다(내용의 크기는 레이아웃 뒤에야 알 수 있음).
-  화면 밖으로 나갈 위치면 호출하는 쪽이 `Anchor`로 방향을 정해야 합니다.
-- **Menu**: Dear ImGui의 "열린 메뉴 위에서 다른 최상위 메뉴로 호버 전환"은 없습니다(열린 동안 바깥 클릭 포획 층이 막대를
-  덮음). 메뉴 항목은 열 때마다 만들어지고 닫으면 파괴됩니다.
+- **[2026-11-08 기준] 실기기 확인은 일부만 했습니다** — 아래 체크리스트의 관측 칸이 채워진 것만 Studio에서 봤습니다. 스펙은 mock 위에서
+  돕니다. 레이아웃(AutomaticSize·UIFlexItem 조합), 아이콘 에셋, 폰트, 터치 입력은 아직 Studio/실기기 확인이 필요합니다.
+- **Menu**: 메뉴 항목은 열 때마다 만들어지고 닫으면 파괴됩니다.
 - **Tooltip**은 보일 때의 마우스 위치에 뜨고 따라다니지 않습니다. 리프 위젯에는 `Hooks = { tip.Hook }`로, 그 밖의 요소에는 배열 부분에
   `tip.Hook`을 놓습니다. 위치는 `GetMouseLocation() - GuiService:GetGuiInset()`(`GetMouseLocation`은 상단바 인셋을 반영하지 않고 `AbsolutePosition`은 반영한 공간)을
-  `Overlay`에 넘기고 `Overlay`가 층의 `AbsolutePosition`을 빼는 방식입니다 — **기기 미검증**이라 세로로 어긋나면 이 읽기가 틀린 것입니다.
+  `Overlay`에 넘기고 `Overlay`가 층의 `AbsolutePosition`을 빼는 방식입니다 — [2026-11-08 Studio] 지연 뒤 커서 (+12, +16)에 뜨는 것을 확인했습니다(체크리스트 8).
   `Enabled = boolean | State<boolean>`(기본 `true`)가 `false`면 뜨지 않습니다 — 마우스가 들어올 때와 지연 뒤 뜨려 할 때 읽고, 떠 있는 동안
   `false`가 되어도 닫지 않습니다(마우스가 나가면 닫힘).
 - **Tree / Tab**: 닫힌 트리의 자식은 `Visible = false`로 **계속 마운트**됩니다(위젯 상태가 보존되는 대신 인스턴스는 유지).
@@ -668,11 +665,9 @@ Lune으로. 종료 코드가 판정입니다.
   새 테이블로 교체하세요. 열 너비는 픽셀 또는 균등 분할만 지원합니다.
 - **PlotLines**는 위젯의 픽셀 크기를 알아야 해서 레이아웃이 한 번 돈 뒤에야 선이 보입니다. 마지막 200점만 그립니다.
 - **Style**: 토큰 단위 실시간 setter 없음(위 참고). **Window**는 닫아도 인스턴스(표면 루트와 장식)가 남고 `Visible = false`가 됩니다.
-- **Combo·Menu·Tooltip은 화면 가장자리에서 뒤집히거나 밀려 들어오지 않습니다** — 화면 아래쪽의 콤보 목록, 오른쪽 끝의 메뉴, 커서 옆 툴팁은
-  화면 밖으로 나갈 수 있습니다.
 - **Combo**: 옵션 값은 서로 달라야 합니다(리스트 키). 중복이 필요하면 `ComboArray`. **가상화가 없습니다** — 열 때마다 옵션 수만큼 행을
   만들므로(`MaxHeight`로 높이만 자르는 스크롤 목록) 수십~수백 개까지가 현실적입니다. 수천 개면 `Options` State를 검색어로 거르거나 직접
-  쪼개세요. `Disabled`면 열리지 않고(열려 있는 동안 비활성이 되어도 목록은 남습니다), 사용자가 고른 경우에만 `OnChange`가 불립니다.
+  쪼개세요. `Disabled`면 열리지 않고(열려 있는 동안 비활성이 되면 목록은 남지만 고르기는 거부되고 목록만 닫힙니다), 사용자가 고른 경우에만 `OnChange`가 불립니다.
   열린 목록(그리고 Menu의 열린 메뉴)은 콤보가 든 창을 닫으면(조상이 숨으면) 같이 닫힙니다.
 - **Hover/Pressed 초기화**는 요소 **자신의** `Visible`이 꺼질 때와 `AncestryChanged`(부모 변경·제거)에서 합니다. 조상이 `Visible = false`가
   되면 요소에는 아무 신호도 오지 않으므로, 그런 소유자가 직접 `hover.Reset()`을 불러야 합니다 — `Window`는 `Open`이 꺼질 때 제목줄 버튼에 그렇게 합니다.

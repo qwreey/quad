@@ -35,6 +35,8 @@ export type Props = {
 	read Model: ModelM.Model,
 	read Theme: ThemeM.Theme?,
 	read LayoutOrder: number?,
+	-- the picker's Disabled: no mode switch, typing or wheel nudge while true (the veil above only sinks clicks)
+	read Disabled: Quad.State<boolean>?,
 }
 
 -- stylua: ignore start
@@ -44,7 +46,6 @@ local Theme = ThemeM(q)
 local Interaction = InteractionM(q)
 local Style = StyleM(q)
 local Text = TextM(q)
-local Model = ModelM(q)
 
 local Frame = q.Elem "Frame"
 local TextBox = q.Elem "TextBox"
@@ -59,7 +60,7 @@ local labelStyle = Text.Label("LabelMedium")
 local toggleStyle = Text.Button("LabelLarge")
 local boxStyle = Text.Box("BodyMedium")
 
-local function Segment(model: ModelM.Model, theme: ThemeM.Theme, mode: ModelM.Mode, position: number)
+local function Segment(model: ModelM.Model, theme: ThemeM.Theme, mode: ModelM.Mode, position: number, off: Quad.State<boolean>)
 	local R = theme.Raw
 	local selected: Quad.State<boolean> = model.mode:Compute(function(self)
 		return self:Get() == mode
@@ -93,12 +94,14 @@ local function Segment(model: ModelM.Model, theme: ThemeM.Theme, mode: ModelM.Mo
 		BackgroundTransparency = fillTransparency:Apply(Style.animation()),
 		UICorner = Tokens.Shape.corner("Full"),
 		Activated = function()
-			model.mode:SetIfChanged(mode)
+			if not off:Get() then
+				model.mode:SetIfChanged(mode)
+			end
 		end,
 	}
 end
 
-local function Toggle(model: ModelM.Model, theme: ThemeM.Theme)
+local function Toggle(model: ModelM.Model, theme: ThemeM.Theme, off: Quad.State<boolean>)
 	return Frame {
 		Name = "ModeToggle",
 		Size = UDim2.new(1, 0, 0, 40),
@@ -112,12 +115,12 @@ local function Toggle(model: ModelM.Model, theme: ThemeM.Theme)
 			Color = theme.Color.Outline,
 			Thickness = 1,
 		},
-		Segment(model, theme, "RGB", 0),
-		Segment(model, theme, "HSV", 1),
+		Segment(model, theme, "RGB", 0, off),
+		Segment(model, theme, "HSV", 1, off),
 	}
 end
 
-local function NumberBox(model: ModelM.Model, theme: ThemeM.Theme, i: number, refs: { Quad.PreRef<TextBox?> })
+local function NumberBox(model: ModelM.Model, theme: ThemeM.Theme, i: number, refs: { Quad.PreRef<TextBox?> }, off: Quad.State<boolean>)
 	local R = theme.Raw
 	local modelText = model.fieldText(i)
 	local focused = q.Source(false)
@@ -178,7 +181,7 @@ local function NumberBox(model: ModelM.Model, theme: ThemeM.Theme, i: number, re
 					return
 				end
 				buffer:SetIfChanged(v)
-				if focused:Get() and v ~= modelText:Get() and model.typeField(i, v) then
+				if focused:Get() and not off:Get() and v ~= modelText:Get() and model.typeField(i, v) then
 					committed = true
 				end
 			end),
@@ -195,7 +198,7 @@ local function NumberBox(model: ModelM.Model, theme: ThemeM.Theme, i: number, re
 			end,
 			FocusLost = function()
 				local b = buffer:Get()
-				if b ~= modelText:Get() and model.typeField(i, b) then
+				if not off:Get() and b ~= modelText:Get() and model.typeField(i, b) then
 					committed = true
 				end
 				if committed then
@@ -205,16 +208,20 @@ local function NumberBox(model: ModelM.Model, theme: ThemeM.Theme, i: number, re
 				focused:SetIfChanged(false)
 			end,
 			MouseWheelForward = function()
-				model.nudgeField(i, 1)
+				if not off:Get() then
+					model.nudgeField(i, 1)
+				end
 			end,
 			MouseWheelBackward = function()
-				model.nudgeField(i, -1)
+				if not off:Get() then
+					model.nudgeField(i, -1)
+				end
 			end,
 		},
 	}
 end
 
-local function Row(model: ModelM.Model, theme: ThemeM.Theme)
+local function Row(model: ModelM.Model, theme: ThemeM.Theme, off: Quad.State<boolean>)
 	local refs: { Quad.PreRef<TextBox?> } = {
 		q.PreRef(nil :: TextBox?),
 		q.PreRef(nil :: TextBox?),
@@ -231,14 +238,15 @@ local function Row(model: ModelM.Model, theme: ThemeM.Theme)
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			Padding = UDim.new(0, 8),
 		},
-		NumberBox(model, theme, 1, refs),
-		NumberBox(model, theme, 2, refs),
-		NumberBox(model, theme, 3, refs),
+		NumberBox(model, theme, 1, refs, off),
+		NumberBox(model, theme, 2, refs, off),
+		NumberBox(model, theme, 3, refs, off),
 	}
 end
 
 local function Fields(props: Props)
 	local theme = Theme.resolve(props.Theme)
+	local off: Quad.State<boolean> = props.Disabled or q.Source(false)
 	return Frame {
 		Name = "Channels",
 		LayoutOrder = props.LayoutOrder or 0,
@@ -250,8 +258,8 @@ local function Fields(props: Props)
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			Padding = UDim.new(0, 8),
 		},
-		Toggle(props.Model, theme),
-		Row(props.Model, theme),
+		Toggle(props.Model, theme, off),
+		Row(props.Model, theme, off),
 	}
 end
 

@@ -508,6 +508,12 @@ H.section("disabled: veil shown, pointer on the SV area / hue does nothing", fun
 	press(r.area, 200, 100)
 	assert(r.value:Get() == before and dragConns() == baseDrag, "no drag while disabled")
 	assert(r.area.Selectable == false and r.hue.Selectable == false)
+	-- the veil is a GuiButton (only those sink a GUI click on Roblox), and the swatches / channel wheel / mode toggle
+	-- refuse input themselves (kit audit 2026-11-08: they wrote through the veil)
+	assert(veil.ClassName == "TextButton", "a click-sinking veil")
+	H.fire(named(r.root, "Swatch")[2], "Activated", H.input({}), 1)
+	H.fire(H.find(r.root, "Channel1"), "MouseWheelForward", 0, 0)
+	assert(r.value:Get() == before and #r.changes == 0, "swatch / wheel: nothing written while disabled")
 	off:Set(false)
 	assert(veil.Visible == false and r.area.Selectable == true)
 	press(r.area, 200, 100)

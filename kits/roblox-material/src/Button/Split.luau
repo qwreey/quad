@@ -104,7 +104,7 @@ export type Props = {
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,
 }
--- `Disabled`: the disabled container's transparency — canon per variant (`Button/StyleM.luau`, token audit 2026-10-13)
+-- `Disabled`: the disabled container's transparency — canon per variant (`Button/Style.luau`, token audit 2026-10-13)
 type Spec = { Container: ColorTokens.Role?, Content: ColorTokens.Role, Stroke: boolean, Shadow: number?, Disabled: number }
 type HalfOptions = {
 	Side: "Leading" | "Trailing",

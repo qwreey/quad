@@ -975,7 +975,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 	local title = hints.Title
 	local letter: string | StateMarker<string> = if type(title) == "string"
 		then firstLetter(title)
-		else (title :: State<string>):Compute(function(self)
+		else q.Marker.toState(title :: StateMarker<string>):Compute(function(self)
 			return firstLetter(self:Get())
 		end)
 	local iconImage = hints.Icon

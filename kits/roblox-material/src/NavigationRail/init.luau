@@ -62,6 +62,7 @@ local Quad = require("./Quad")
 local Tokens = require("./Tokens")
 local ThemeM = require("./Theme")
 local UtilM = require("./Util")
+local RippleM = require("./Ripple")
 local Typography = require("./Tokens/Typography")
 local InteractiveM = require("./Interactive")
 local StyleM = require("./Button/Style")
@@ -106,6 +107,7 @@ local function build(q: Quad.Q)
 -- stylua: ignore end
 local Theme = ThemeM(q)
 local Util = UtilM(q)
+local Ripple = RippleM(q)
 local Interactive = InteractiveM(q)
 local Style = StyleM(q)
 local Destination = DestinationM(q)
@@ -236,12 +238,17 @@ local function WideNavigationRail<K>(props: Props<K>): Frame
 		local isSel = Destination.isSelected(selected, key)
 		local sel, selMotion = Motion.progress(isSel, duration)
 		local labelWidth = q.Source(0)
-		local measure = q.OnChange "TextLabel" "AbsoluteSize" (function(v: Vector2)
-			if labelWidth:Get() ~= v.X then
-				labelWidth:Set(v.X)
-				labelWidths[index] = v.X
-				widths:Set(widths:Get() + 1)
-			end
+		local measure = Util.preHook(function(inst: GuiObject)
+			-- screen pixels -> local units under a UIScale (Ripple.luau "OFFSETS IN LOCAL UNITS")
+			inst:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+				local k = Ripple.localScale(inst)
+				local v = if k > 0 then inst.AbsoluteSize / k else inst.AbsoluteSize
+				if labelWidth:Get() ~= v.X then
+					labelWidth:Set(v.X)
+					labelWidths[index] = v.X
+					widths:Set(widths:Get() + 1)
+				end
+			end)
 		end)
 		local geo: Quad.State<Geo> = p:Compute(function(self, _prev, w, target)
 			return geometry(self:Get(), w:Get(), target:Get())

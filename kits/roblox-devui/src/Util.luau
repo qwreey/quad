@@ -8,8 +8,6 @@
 		Util.pxY(state)       State<Vector2> -> State<UDim>   (.Y as offset)
 		Util.offset2(state)   State<Vector2> -> State<UDim2>  (fromOffset)
 
-No Compute node:
-
 	Usage errors (no Compute node):
 		Util.fail(component, msg)   raise "Devui.<component>: <msg>" blaming the caller of the nearest public kit function
 		Util.tagSurface(...)        mark functions (and every function reachable through plain tables given) as public
@@ -60,7 +58,7 @@ end
 -- check and the widget silently moves the blame onto a kit line. Here every public kit function is TAGGED once, and
 -- `fail` blames whoever called the nearest tagged frame — however deep the check sits.
 --
--- The layer number is quad-types' `ERROR_LEVEL_SURFACE`. The setup module (`q.luau`) hands out only `q`, and a
+-- The layer number is quad-types' `ERROR_LEVEL_SURFACE`. The kit receives only `q` (the factory argument), and a
 -- require of quad_types here would add a second place that knows where quad lives, so the value is mirrored and
 -- spec.basic pins it to quad-types.
 local SURFACE = 1

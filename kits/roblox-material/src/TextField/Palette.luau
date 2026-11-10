@@ -20,7 +20,6 @@ type Palette = {
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local Theme = ThemeM(q)
 local Style = StyleM(q)
 
 local function byStatus(status: Quad.State<Ctx.Status>, p: Palette): ThemeM.Animated

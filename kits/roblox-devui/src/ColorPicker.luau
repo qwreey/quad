@@ -344,7 +344,9 @@ function ColorPicker.OpenColorPicker(props: OpenColorPickerProps): DialogM.Dialo
 			return
 		end
 		answered = true
-		if not ok then
+		-- a cancel restores the opening colour; OnChange only reports a change, so nothing is said when the user
+		-- never moved off it
+		if not ok and value:Get() ~= original then
 			value:Set(original)
 			if props.OnChange then
 				props.OnChange(original)

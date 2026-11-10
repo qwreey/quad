@@ -44,7 +44,6 @@ local Interaction = InteractionM(q)
 local Interactive = InteractiveM(q)
 local Ripple = RippleM(q)
 local KeyNav = KeyNavM(q)
-local Model = ModelM(q)
 
 local Frame = q.Elem "Frame"
 local UIGradient = q.Elem "UIGradient"
@@ -79,11 +78,14 @@ local function HueSlider(props: Props)
 		if h == nil or disabled:Get() then
 			return
 		end
-		local width = h.AbsoluteSize.X - 2 * INSET
+		-- INSET is a local offset: in screen pixels it is INSET times the UIScale product above the track
+		local k = Ripple.localScale(h)
+		local inset = INSET * (if k > 0 then k else 1)
+		local width = h.AbsoluteSize.X - 2 * inset
 		if width <= 0 then
 			return
 		end
-		local f = (x - Ripple.Config.PointerInset.X - h.AbsolutePosition.X - INSET) / width
+		local f = (x - Ripple.Config.PointerInset.X - h.AbsolutePosition.X - inset) / width
 		model.setHue(math.clamp(f, 0, 1))
 	end
 	local function endGesture()

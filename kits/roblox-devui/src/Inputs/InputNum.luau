@@ -4,7 +4,7 @@
 
 		InputNum {
 			Text: string | State<string>?,         trailing label
-			Value: Source<number>?,                two-way; an internal Source (starting at Min or 0) when omitted
+			Value: Source<number>?,                two-way; an internal Source (starting at 0 clamped into Min..Max) when omitted
 			Min: number?, Max: number?,            clamp range (plain numbers)
 			Step: number?,                         button step (default 1) AND snapping of typed values when given
 			Format: string?,                       string.format pattern; default "%d" for an integral Step, else "%.3f"
@@ -95,6 +95,7 @@ local function InputNum(props: InputNumProps): Frame
 		}),
 		Button.SmallButton({
 			Text = "-",
+			Disabled = props.Disabled, -- the steppers dim and stop with the field (nudge also checks)
 			OnClick = function()
 				nudge(-1)
 			end,
@@ -103,6 +104,7 @@ local function InputNum(props: InputNumProps): Frame
 		}),
 		Button.SmallButton({
 			Text = "+",
+			Disabled = props.Disabled, -- the steppers dim and stop with the field (nudge also checks)
 			OnClick = function()
 				nudge(1)
 			end,

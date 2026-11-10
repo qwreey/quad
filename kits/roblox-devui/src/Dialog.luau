@@ -260,8 +260,15 @@ function Dialog.OpenDialog(props: OpenDialogProps): DialogHandle
 			b:Disconnect()
 		end)
 	end
-	-- Escape closes it; so does hiding the window it was opened from
+	-- Escape closes it; so does hiding the window it was opened from, or destroying it (a rebuilt UI or a Slot removal
+	-- destroys without hiding — the dialog must not outlive its window, and OpenConfirm's OnResult must still come)
 	table.insert(cleanups, if window ~= nil then PopupParts.whileOpen(window, close) else PopupParts.onEscape(close))
+	if window ~= nil then
+		local gone = window.Destroying:Connect(close)
+		table.insert(cleanups, function()
+			gone:Disconnect()
+		end)
+	end
 	return handle
 end
 

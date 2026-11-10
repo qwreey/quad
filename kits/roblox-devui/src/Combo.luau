@@ -203,6 +203,9 @@ local function core(spec: CoreSpec): Frame
 					-- close first (as Menu's closeThen): an OnPick that throws must not leave the list — and its
 					-- full-screen click catcher — open
 					close()
+					if not enabled:Get() then
+						return -- disabled while the list was open: the pick is refused like a click on the box
+					end
 					spec.OnPick(key)
 				end,
 			})
@@ -255,7 +258,9 @@ local function core(spec: CoreSpec): Frame
 					return entry.Label
 				end,
 				OnPick = function(entry: Entry)
-					spec.OnPick(entry.Key)
+					if enabled:Get() then -- disabled while the list was open: refuse the pick (as the plain list does)
+						spec.OnPick(entry.Key)
+					end
 				end,
 				Placeholder = search.Placeholder,
 				MaxHeight = spec.MaxHeight,

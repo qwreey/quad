@@ -70,13 +70,11 @@ export type ToggleOptions = {
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local Theme = ThemeM(q)
 local Text = TextM(q)
 local Interactive = InteractiveM(q)
 local Interaction = InteractionM(q)
 local StateLayer = StateLayerM(q)
 local Ripple = RippleM(q)
-local Model = ModelM(q)
 local Strings = StringsM(q)
 
 local Frame = q.Elem "Frame"

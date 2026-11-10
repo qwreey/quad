@@ -128,7 +128,6 @@ local function build(q: Quad.Q)
 local Theme = ThemeM(q)
 local Util = UtilM(q)
 local Dialog = DialogM(q)
-local Overlay = OverlayM(q)
 local Model = ModelM(q)
 local SVArea = SVAreaM(q)
 local HueSlider = HueSliderM(q)
@@ -138,6 +137,7 @@ local Fields = FieldsM(q)
 local SwatchesModule = SwatchesModuleM(q)
 
 local Frame = q.Elem "Frame"
+local TextButton = q.Elem "TextButton"
 local UIListLayout = q.Elem "UIListLayout"
 local FrameModifier = q.Modifier "Frame"
 local pickerName = FrameModifier():Name("ColorPicker")
@@ -209,15 +209,20 @@ local function Panel(props: PanelProps)
 				Preview({ Model = model, Theme = theme }),
 				hex.Field,
 			},
-			if props.ShowChannels == false then q.None else Fields({ Model = model, Theme = theme, LayoutOrder = 4 }),
-			SwatchesModule.Swatches({ Model = model, Theme = theme, Swatches = props.Swatches, LayoutOrder = 5 }),
+			if props.ShowChannels == false then q.None else Fields({ Model = model, Theme = theme, Disabled = disabled, LayoutOrder = 4 }),
+			SwatchesModule.Swatches({ Model = model, Theme = theme, Swatches = props.Swatches, Disabled = disabled, LayoutOrder = 5 }),
 		},
-		Frame {
+		-- a TextButton, not a Frame: on Roblox only a GuiButton sinks a GUI click (Util.luau clickSink, Studio 2026-10-08) —
+		-- a Frame veil let presses through to the swatches and the mode toggle below it
+		TextButton {
 			Name = "DisabledVeil",
 			Size = UDim2.fromScale(1, 1),
 			BackgroundColor3 = surface,
 			BackgroundTransparency = veil,
 			BorderSizePixel = 0,
+			Text = "",
+			AutoButtonColor = false,
+			Selectable = false,
 			Active = true,
 			Visible = disabled,
 		},

@@ -25,7 +25,6 @@ export type Options = {
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local Theme = ThemeM(q)
 
 local Frame = q.Elem "Frame"
 

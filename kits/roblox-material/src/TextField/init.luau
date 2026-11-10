@@ -88,8 +88,6 @@ export type Props = {
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local Theme = ThemeM(q)
-local Util = UtilM(q)
 local Field = FieldM(q)
 
 local function TextField(props: Props): Frame

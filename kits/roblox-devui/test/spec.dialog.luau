@@ -113,6 +113,26 @@ H.section("OpenConfirm: OnResult once — true from the confirm button, false fr
 	H.assertNoDebugOutput("confirm")
 end)
 
+H.section("OpenConfirm: destroying (not hiding) the window it was opened from closes it and still answers false (kit audit 2026-11-08)", function()
+	local o = Overlay.new()
+	local win = Frame({ Name = "Window" })
+	local results: { boolean } = {}
+	local d = Devui.OpenConfirm({
+		Title = "Delete",
+		Text = "Delete Part?",
+		Window = win,
+		Overlay = o,
+		OnResult = function(ok)
+			table.insert(results, ok)
+		end,
+	})
+	assert(d.IsOpen:Get(), "open")
+	q.dispose(win)
+	assert(not d.IsOpen:Get() and #results == 1 and results[1] == false, `closed with one false ({#results})`)
+	q.dispose(o.Layer)
+	H.assertNoDebugOutput("confirm destroyed window")
+end)
+
 H.section("OpenCopyDialog: read-only box focused with all selected; text put back; focus taken back; one at a time; Close", function()
 	local o = Overlay.new()
 	local d = Devui.OpenCopyDialog({ Title = "Log", Text = "line 1\nline 2", Overlay = o })

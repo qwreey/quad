@@ -28,7 +28,7 @@
 	new end; scrolling up stops it, scrolling back to the end resumes it.
 
 	ROW AT A POINT: `Devui.RowIndexAt(list, y) -> number?` — the row index under screen Y (AbsolutePosition space, as
-	`Devui.Pointer.mouse()`), for drag-select and drop targets; nil outside 1..Count or for an Instance VirtualRows did
+	the mouse is `UserInputService:GetMouseLocation() - GuiService:GetGuiInset()`), for drag-select and drop targets; nil outside 1..Count or for an Instance VirtualRows did
 	not build. Rows above or below the viewport count (a drag past the edge).
 
 	THE POOL. Only as many slots as the viewport needs (RowWindow.poolSize, at most Count) are made, and the pool never

@@ -119,7 +119,6 @@ local Theme = ThemeM(q)
 local Util = UtilM(q)
 local Elevation = ElevationM(q)
 local FAB = FABM(q)
-local Overlay = OverlayM(q)
 local Actions = ActionsM(q)
 local Motion = MotionM(q)
 

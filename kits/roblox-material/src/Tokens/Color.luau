@@ -173,7 +173,7 @@ local Dark: Scheme = {
 	OnTertiaryFixedVariant = hex("#633B48"),
 }
 
--- Every role name, in declaration order of the baseline table above (stable iteration for Theme).
+-- Every role name, sorted by name (a stable iteration order for Theme).
 local Roles: { Role } = {}
 for role in Light do
 	table.insert(Roles, role)

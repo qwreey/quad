@@ -77,17 +77,17 @@ local UISizeConstraint = q.Elem "UISizeConstraint"
 local TextLabelModifier = q.Modifier "TextLabel"
 local tooltipName = TextLabelModifier():Name("Tooltip")
 
-local _hookProto = Util.preHook(function() end)
 
 
 
 
 local labelStyle = Text.Label("BodySmall")
-local baseModifier = TextLabelModifier():AutomaticSize(Enum.AutomaticSize.XY):BorderSizePixel(0):TextWrapped(true)
+-- Size is here (not inline) so the caller's Modifier can change it
+local baseModifier = TextLabelModifier():AutomaticSize(Enum.AutomaticSize.XY):BorderSizePixel(0):TextWrapped(true):Size(UDim2.fromOffset(0, 24))
 
 local function Plain(props: PlainProps): TextLabel
 	local theme = Theme.resolve(props.Theme)
-	local closing = props.Closing or q.Source(false)
+	local closing: Quad.State<boolean> = if props.Closing then q.Marker.toState(props.Closing) else q.Source(false)
 	local entered = q.Source(false)
 	local shown: Quad.State<boolean> = entered:Compute(function(self, _prev, c)
 		return self:Get() and not c:Get()
@@ -101,7 +101,6 @@ local function Plain(props: PlainProps): TextLabel
 		baseModifier,
 		labelStyle,
 		props.Modifier or q.None,
-		Size = UDim2.fromOffset(0, 24),
 		Text = props.Text,
 		BackgroundColor3 = theme.Color.InverseSurface,
 		BackgroundTransparency = fade,

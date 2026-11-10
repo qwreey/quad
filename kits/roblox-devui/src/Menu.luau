@@ -6,6 +6,9 @@
 		Menu       { Text, Children: (scope: MenuScope) -> Slot<Instance>, Scope: MenuScope?, Disabled?, Overlay?, Style? }
 		MenuItem   { Text, OnClick: () -> (), Shortcut: string?, Disabled?, Scope: MenuScope?, KeepOpen: boolean?, Hooks: { any }?, Style? }
 		MenuToggle { Text, Value: Source<boolean>? | Checked: State<boolean>? + OnToggle?, Shortcut?, Disabled?, Scope?, KeepOpen?, Hooks?, Style? }
+		           an item with a check mark. Two forms: `Value = source` (the item flips the Source, then calls OnToggle),
+		           or CONTROLLED `Checked = state` + `OnToggle = function(new) ... end` (the item only reports; the caller
+		           decides, e.g. maps it onto an enum Source). Neither given: an internal Source. Both given: an error.
 		OpenMenu   { At: Vector2 | Rect, Children: (scope: MenuScope) -> Slot<Instance>, Overlay?, Style? } -> MenuHandle
 		           opens a menu NOW at a screen point (a right-click menu) or under a rectangle — the same factory,
 		           items and nested menus as `Menu`; MenuHandle = { IsOpen: State<boolean>, Close: (self) -> () }
@@ -22,9 +25,6 @@
 	[2026-10-21 user decisions — research/devui-popup-model-plan.md; names `PopupPanel` `OpenMenu` `MenuButton` (`Children`)
 	`KeepOpen` by a three-model review, audit/naming-devui-2026-10-21b/] `KeepOpen = true` on an item or a toggle: clicking it
 	runs it and leaves the menu open (several toggles in a row — Dear ImGui's DontClosePopups).
-		           an item with a check mark. Two forms: `Value = source` (the item flips the Source, then calls OnToggle),
-		           or CONTROLLED `Checked = state` + `OnToggle = function(new) ... end` (the item only reports; the caller
-		           decides, e.g. maps it onto an enum Source). Neither given: an internal Source. Both given: an error.
 
 	THE SCOPE (decision): a menu's items are built LAZILY — `Children` is a factory called every time the menu opens, and
 	the Overlay owns (and destroys) what it returns when the menu closes. So a closed menu costs one bar item, and
@@ -164,6 +164,10 @@ local UIListLayout = q.Elem "UIListLayout"
 local UIPadding = q.Elem "UIPadding"
 local FrameModifier = q.Modifier "Frame"
 local menuBarName = FrameModifier():Name("MenuBar")
+-- host names (rule 2): a base Modifier before the caller's, so the caller's `:Name()` wins
+local menuPanelName = FrameModifier():Name("MenuPanel")
+local menuButtonName = FrameModifier():Name("MenuButton")
+local menuButtonBodyName = q.Modifier "TextButton" ():Name("MenuButtonBody")
 
 
 
@@ -215,7 +219,7 @@ local function disabledState(d: (boolean | StateMarker<boolean>)?): State<boolea
 	elseif type(d) == "boolean" then
 		return q.Source(d)
 	end
-	return d :: State<boolean>
+	return q.Marker.toState(d)
 end
 
 function Menu.MenuBar(props: MenuBarProps): Frame
@@ -273,8 +277,8 @@ local function panel(style: Style, children: SlotMarker<Instance> | typeof(q.Non
 		})
 	end
 	return Frame({
+		menuPanelName,
 		modifier or q.None,
-		Name = "MenuPanel",
 		AutomaticSize = Enum.AutomaticSize.XY,
 		Size = UDim2.fromOffset(0, 0),
 		BackgroundColor3 = style.Color.PopupBg,
@@ -382,6 +386,20 @@ function Menu.MenuButton(props: MenuButtonProps): Frame
 	local disabled = Common.enabled(props.Disabled)
 	local root: Frame? = nil
 	local open: MenuHandle? = nil
+	-- the open menu follows its owner like Combo's list does: hiding the button (or a window above it) closes it,
+	-- and so does destroying it (below) — OpenMenu itself only watches Escape
+	local offHidden: (() -> ())? = nil
+	local function closeOpen()
+		local off = offHidden
+		if off ~= nil then
+			offHidden = nil
+			off()
+		end
+		local o = open
+		if o ~= nil then
+			o:Close()
+		end
+	end
 	local function openMenu()
 		local r = root
 		if r == nil or (not split and not disabled:Get()) then
@@ -399,6 +417,11 @@ function Menu.MenuButton(props: MenuButtonProps): Frame
 			Overlay = props.Overlay,
 			Style = style,
 		})
+		local previous = offHidden
+		if previous ~= nil then
+			previous()
+		end
+		offHidden = Visibility.whenHidden(r, closeOpen)
 	end
 	-- a right-click anywhere on it opens the menu
 	local placed = q.PostRef(nil :: Frame?)
@@ -440,7 +463,7 @@ function Menu.MenuButton(props: MenuButtonProps): Frame
 				Disabled = props.Disabled,
 				Hooks = props.Hooks,
 				Style = style,
-				Modifier = q.Modifier "TextButton"():Name("MenuButtonBody"),
+				Modifier = menuButtonBodyName,
 			}),
 			Button.arrowPart(style, openMenu, arrowGlyph(nil)),
 		}
@@ -453,14 +476,15 @@ function Menu.MenuButton(props: MenuButtonProps): Frame
 				Disabled = props.Disabled,
 				Hooks = props.Hooks,
 				Style = style,
-				Modifier = q.Modifier "TextButton"():Name("MenuButtonBody"),
+				Modifier = menuButtonBodyName,
 			}, false, arrowGlyph(3)),
 		}
 	end
 	return Frame({
+		menuButtonName,
 		props.Modifier or q.None,
 		placed,
-		Name = "MenuButton",
+		q.OnDestroyed(closeOpen),
 		AutomaticSize = Enum.AutomaticSize.XY,
 		Size = UDim2.fromOffset(0, 0),
 		BackgroundTransparency = 1,

@@ -27,7 +27,6 @@ local function build(q: Quad.Q)
 -- stylua: ignore end
 local Standard = StandardM(q)
 local Modal = ModalM(q)
-local Surface = SurfaceM(q)
 
 return {
 	SideSheet = Standard,

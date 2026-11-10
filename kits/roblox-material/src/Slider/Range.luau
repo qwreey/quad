@@ -10,7 +10,7 @@
 	    RangeSlider({ Start = lo, End = hi, Min = 0, Max = 10, Step = 1, OnChangeEnd = save })  -- discrete, ticks
 
 	Props: `Behavior.RangeSliderProps` (`./Behavior.luau`: Start, End, Min, Max, Step, ShowTicks, KeyStep, Format,
-	ShowLabel, Disabled, OnChange(start, end), OnChangeEnd(start, end), Theme, Modifier, Hooks) and the M3 variants
+	ShowLabel, Unit, Disabled, OnChange(start, end), OnChangeEnd(start, end), Theme, Modifier, Hooks) and the M3 variants
 	`Size`, `Orientation`, `TopToBottom` exactly as Slider (`./init.luau`; sizes `./Track.luau`). A vertical range slider is
 	in the canon through MDC: `RangeSlider` extends `BaseSlider`, whose `android:orientation` it shares (Compose has no
 	vertical RangeSlider). No `Centered` (not a range configuration in either) and no track icons (MDC: "Track icons can

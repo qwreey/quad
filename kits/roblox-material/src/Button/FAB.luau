@@ -89,6 +89,12 @@ local function FAB(props: Props)
 	local colorName: ColorName = props.Color or "Primary"
 	local sz = Sizes[sizeName]
 	local col = Colors[colorName]
+	if sz == nil then
+		Util.fail("FAB", `Size must be "Small", "Regular" or "Large", got {tostring(sizeName)}`)
+	end
+	if col == nil then
+		Util.fail("FAB", `Color must be "Surface", "Primary", "Secondary" or "Tertiary", got {tostring(colorName)}`)
+	end
 	local extended = props.Label ~= nil
 	local disabled = Util.asState(props.Disabled)
 	local radius: ShapeTokens.Role = if extended then "Large" else sz.Radius

@@ -67,17 +67,17 @@ type Time = Clock.Time
 type State<T> = Quad.State<T>
 export type DisplayMode = "Picker" | "Input"
 export type OpenOptions = {
-	Value: Quad.SourceMarker<Time>?,
-	Initial: Time?,
-	UtcOffset: number?,
-	Is24Hour: boolean?,
-	Locale: DialM.Locale?,
-	DisplayMode: DisplayMode?,
-	LayoutType: DialM.LayoutType?,
-	OnConfirm: ((time: Time) -> ())?,
-	OnCancel: (() -> ())?,
-	Theme: ThemeM.Theme?,
-	Overlay: OverlayM.Overlay?,
+	read Value: Quad.SourceMarker<Time>?,
+	read Initial: Time?,
+	read UtcOffset: number?,
+	read Is24Hour: boolean?,
+	read Locale: DialM.Locale?,
+	read DisplayMode: DisplayMode?,
+	read LayoutType: DialM.LayoutType?,
+	read OnConfirm: ((time: Time) -> ())?,
+	read OnCancel: (() -> ())?,
+	read Theme: ThemeM.Theme?,
+	read Overlay: OverlayM.Overlay?,
 }
 type Geometry = {
 	Card: Vector2,
@@ -330,7 +330,8 @@ local function card(o: OpenOptions, valueSource: Quad.Source<Time>?, handle: Ove
 	}
 end
 
-local function open(o: OpenOptions): OverlayM.Handle
+local function open(options: OpenOptions?): OverlayM.Handle
+	local o: OpenOptions = options or {} -- every option is optional (header), so is the table
 	-- taken back once here, so a bad `Value` raises from open() itself rather than later inside the Content callback
 	local valueSource = if o.Value then q.Marker.toSource(o.Value) else nil
 	local overlay = o.Overlay or Overlay.default()

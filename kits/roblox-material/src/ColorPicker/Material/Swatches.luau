@@ -37,6 +37,7 @@ export type Props = {
 	read Theme: ThemeM.Theme?,
 	read Swatches: { Color3 }?,
 	read LayoutOrder: number?,
+	read Disabled: Quad.State<boolean>?, -- the picker's Disabled: a click picks nothing while true
 }
 type RecentCtx = {
 	Item: Color3 | Quad.KeyGone,
@@ -85,7 +86,7 @@ local function hexKey(c: Color3): string
 	return ColorModel.rgbToHex(c.R, c.G, c.B, true)
 end
 
-local function swatch(model: ModelM.Model, theme: ThemeM.Theme, color: Color3, order: Quad.State<number>?): GuiButton
+local function swatch(model: ModelM.Model, theme: ThemeM.Theme, color: Color3, order: Quad.State<number>?, off: Quad.State<boolean>): GuiButton
 	local R = theme.Raw
 	local bytes = Color3.fromRGB(ColorModel.toByte(color.R), ColorModel.toByte(color.G), ColorModel.toByte(color.B))
 	local selected: Quad.State<boolean> = model.color:Compute(function(self)
@@ -112,6 +113,9 @@ local function swatch(model: ModelM.Model, theme: ThemeM.Theme, color: Color3, o
 	-- selection is not carried by the ring color alone; the check contrasts with the swatch (luminance split)
 	local contrast = if 0.299 * color.R + 0.587 * color.G + 0.114 * color.B > 0.55 then BLACK else WHITE
 	local function activated()
+		if off:Get() then
+			return
+		end
 		model.setColor(color)
 		model.remember()
 	end
@@ -171,10 +175,11 @@ local function Swatches(props: Props)
 	local model = props.Model
 	local theme = Theme.resolve(props.Theme)
 	local presets = props.Swatches or Defaults
+	local off: Quad.State<boolean> = props.Disabled or q.Source(false)
 
 	local presetSwatches: { Instance } = {}
 	for _, c in presets do
-		table.insert(presetSwatches, swatch(model, theme, c))
+		table.insert(presetSwatches, swatch(model, theme, c, nil, off))
 	end
 
 	local recentSlot = q.Slot<<Instance>>()
@@ -188,7 +193,7 @@ local function Swatches(props: Props)
 			return prev, order
 		end
 		local orderSrc = q.Source(ctx.Index)
-		return swatch(model, theme, ctx.Item :: Color3, orderSrc), orderSrc
+		return swatch(model, theme, ctx.Item :: Color3, orderSrc, off), orderSrc
 	end, function(c: Color3): string
 		return hexKey(c)
 	end)
