@@ -182,7 +182,7 @@ screen.Parent = playerGui
 그럴 때는 방향을 뒤집습니다. **부르는 쪽이 `q.Source`를 만들어 props로 넘기고**, 컴포넌트는 그것을 읽어 그린 뒤 눌리면 `:Set`으로 되돌려 씁니다. 상태를 만들지 않는다는 것만 다르고 나머지는 지금까지와 같습니다.
 
 ```luau
--- 새 예시: 별도 스크립트(ReplicatedStorage/Client/UI/Checkbox)
+-- 새 파일: ReplicatedStorage/Client/UI/Checkbox — 별도 모듈(카운터와 무관)
 const q = require("./Quad")     -- 같은 폴더의 설정 모듈
 
 return function(props)
@@ -247,7 +247,7 @@ panel.Parent = screen
 
 다른 것은 되돌려 쓰는 쪽입니다. **`State`에는 `:Set`이 없습니다.** 읽기만 되는 파생 노드라 넘겨받은 컴포넌트가 값을 바꿀 길이 없습니다. 그래서 "이 컴포넌트는 읽기만 한다"를 넘기는 것의 종류로 말할 수 있습니다 — 읽기만 하는 뱃지에는 `State`를, 값을 되돌려 쓰는 체크박스에는 `Source`를 넘기세요.
 
-```luau
+```luau continue
 -- 읽기 전용으로 넘기면 컴포넌트 쪽에서 :Set을 부를 수 없다
 const readOnly = agreed:Compute(function(c) return c:Get() end)
 -- readOnly:Set(true) → attempt to call missing method 'Set' of table
@@ -263,7 +263,7 @@ const readOnly = agreed:Compute(function(c) return c:Get() end)
 
 부르는 쪽이 카운터 안에 무언가를 더 넣고 싶다면, [11장](/getting-started/11-slot/)에서 만든 `Slot`을 props로 받으면 됩니다. `Counter`가 돌려주는 `q.Elem "Frame"`의 **마지막 원소**로 한 줄을 더합니다.
 
-```luau
+```luau skip
 -- … (Counter.luau 계속) 돌려주는 q.Elem "Frame의" 마지막 원소로
         -- …버튼 생략…
 
@@ -274,7 +274,7 @@ end
 
 부르는 쪽은 그 자리에 넣을 것을 `q.Slot { ... }`으로 싸서 넘깁니다.
 
-```luau
+```luau skip
 -- … (Main.client.luau) 부르는 쪽에서
 Counter {
     Label = "오른쪽",
@@ -289,7 +289,7 @@ Counter {
 
 **`or q.None`은 생략하면 안 됩니다.** 숫자 키 자리의 표현식이 `nil`로 평가되면 그 자리가 [02장](/getting-started/02-first-screen/)에서 본 **구멍**이 됩니다. 지금은 마지막 자리라 우연히 넘어가지만, 뒤에 원소를 하나라도 더 붙이는 순간 그 자리에서 에러가 납니다. 02장에서 예고했던 그 값이 여기서 처음 필요해집니다.
 
-```luau
+```luau skip
 -- ❌ props.Children이 없으면 이 자리가 구멍이 된다(뒤에 원소가 오면 에러)
 q.Elem "Frame" { q.Elem "TextLabel" { … }, props.Children }
 

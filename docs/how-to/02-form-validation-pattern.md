@@ -62,7 +62,7 @@ end
 
 컴포넌트가 하는 일은 둘뿐입니다 — 받은 원천을 **읽어 그리고**, 눌리면 그 자리에 **되돌려 씁니다**. 값을 어떻게 쓸지는 전부 바깥의 몫이라, 바깥은 같은 원천에 파이프를 붙여 자기 판정을 만듭니다. 아래 폼에서 실제로 필요한 판정 하나를 미리 만들어 보면 이렇습니다.
 
-```luau
+```luau continue
 -- 부르는 쪽 — 원천을 만들고, 그 위에 판정을 얹는다
 local agreed = q.Source(false)
 
@@ -176,7 +176,7 @@ state:Compute(function(self, previous, ...deps) ... end, ...deps)
 `:Depend(other)`로 구독만 넓히고 클로저로 직접 읽는 방법도 있습니다. 노드가
 하나 더 생길 뿐 금지된 방법은 아닙니다.
 
-```luau
+```luau skip
 -- makeFormState 안에서, [3] 대신
 local canSubmit = isUsernameValid:Depend(isPasswordValid):Compute(function(validUser)
     return validUser:Get() and isPasswordValid:Get()   -- :Depend한 값은 클로저로 읽는다
@@ -193,7 +193,7 @@ end)
 컴포넌트가 하는 일은 **받은 상태를 화면에 잇는 것**뿐입니다. 상태를 만들지도,
 결과를 어디로 보낼지 정하지도 않습니다.
 
-```luau
+```luau continue
 local function RegistrationForm(props: { read Form: FormState }): Frame
     local form = props.Form
     local store = form.Store
@@ -279,7 +279,7 @@ end
 상태와 컴포넌트를 각각 모듈로 빼 두었다면(`makeFormState`를 내보내는 모듈과
 `return RegistrationForm`하는 모듈), 진입점은 그 둘을 `require`합니다.
 
-```luau
+```luau continue
 -- 진입점(예: Main.client.luau)
 local form = makeFormState()
 
@@ -320,7 +320,7 @@ local screen = q.Elem "ScreenGui" {
 둘을 같이 두는 것이 아닙니다 — 출구가 둘이면 어느 쪽이 정본인지 부르는 쪽이
 알 수 없습니다.
 
-```luau
+```luau continue
 -- props에 콜백이 하나 늘고, makeFormState의 [4] Submitted 필드는 사라집니다
 type Props = { read Form: FormState, read OnSubmit: (Submission) -> () }
 
@@ -352,7 +352,7 @@ end
 
 지금까지의 폼은 입력을 받은 그대로 판정합니다. 아이디 칸에 `abc `(끝에 공백)를 넣으면 네 글자로 세어 통과하고, 제출 payload에도 공백이 그대로 실립니다. 판정과 제출에는 앞뒤 공백을 깎은 값을 쓰고 싶을 때가 많습니다. 깎는 함수는 평범한 Luau입니다.
 
-```luau
+```luau continue
 local function trim(s: string): string
     return (string.gsub(s, "^%s*(.-)%s*$", "%1"))
 end
@@ -362,7 +362,7 @@ end
 
 다듬은 값을 파생으로 만들고, 그걸 입력창의 `Text`에 꽂고, 되쓰기는 원본으로 받는 모양입니다.
 
-```luau
+```luau skip
 -- 권하지 않는 모양
 local trimmedUsername: q.State<string> = store.Username:Compute(function(self)
     return trim(self:Get())
@@ -386,7 +386,7 @@ q.Elem "TextBox" {
 
 입력창은 **원본 `Source` 하나와 양방향**으로 둡니다(§4 그대로). 다듬은 값은 파생으로 만들고, 그 값이 필요한 쪽 — 판정과 제출 — 이 파생을 읽습니다.
 
-```luau
+```luau skip
 -- makeFormState 안에서, [2]의 아이디 판정을 다듬은 값 위로 옮긴다
 local username: q.State<string> = store.Username:Compute(function(self)
     return trim(self:Get())
@@ -401,7 +401,7 @@ end)
 
 입력창에 보이는 값까지 다듬어야 하면, 사용자가 입력을 **마친 시점**의 이벤트에서 한 번 적습니다. `TextBox`의 `FocusLost`는 포커스를 잃을 때 오고, Enter로 끝낸 경우도 여기 포함됩니다(첫 인자 `enterPressed`가 `true`). 이벤트는 프로퍼티와 같은 **문자 키**에 함수로 놓습니다([레퍼런스: 문자 키 — 프로퍼티와 이벤트](../reference/roblox/02-elem.md#문자-키--프로퍼티와-이벤트)).
 
-```luau
+```luau skip
 -- RegistrationForm 안의 아이디 입력창
 q.Elem "TextBox" {
     PlaceholderText = "아이디 (4자 이상)",
@@ -426,7 +426,7 @@ q.Elem "TextBox" {
 
 다듬기와 달리 **최대 길이**는 치는 순간 막아야 합니다. 넘친 글자가 입력창에 보이면 안 되기 때문입니다. 그래서 확정 이벤트가 아니라 되쓰기 자리에서 자르는데, 이때는 `q.Out` 대신 `OnChange` 콜백을 직접 쓰고, 잘린 값을 **`:Set`** 으로 적습니다.
 
-```luau
+```luau skip
 local MAX = 12
 
 local function clip(s: string, max: number): string

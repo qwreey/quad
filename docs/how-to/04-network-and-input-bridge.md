@@ -145,7 +145,7 @@ end
 걸린 **다른** `Source`에 둡니다(같은 `Source`에 둘 다 걸면 트윈 중간값이 `q.Out`으로 되쓰여 애니메이션이 첫
 프레임에 멈춥니다 — [`q.Out`](../reference/roblox/05-onchange.md)의 주의).
 
-```luau
+```luau continue
 local HOME = UDim2.fromScale(0.5, 0.5)
 local home = q.Source(HOME)        -- 놓으면 돌아갈 목표 — 애니메이션이 걸린 원천
 local dragged = q.Source(HOME)     -- 드래그 중 위치 — 읽기 전용으로 받아 둠
@@ -178,7 +178,7 @@ local card = q.Elem "Frame" {
 안에서 만들고 **cleanup 함수로 돌려주면** 됩니다. quad가 그 `Effect`를
 인스턴스 수명에 묶고, 인스턴스가 파괴될 때 cleanup을 부릅니다.
 
-```luau
+```luau continue
 local function CrosshairOverlay()
     local mousePos = q.Source(Vector2.zero)
     local dotPosition: q.State<UDim2> = mousePos:Compute(function(pos)
@@ -224,7 +224,7 @@ end
 | `q.OnRendered<<I>>(fn)` | 이 인스턴스의 처리가 끝난 뒤 | 인스턴스 |
 | `q.OnDestroyed(fn)` | 인스턴스가 파괴될 때 | — |
 
-```luau
+```luau skip
 local function StatusPanel()
     -- 컴포넌트를 만들 때 연결하고, 파괴될 때 끊는다
     local conn = SomeSignal:Connect(function(...) --[[ … ]] end)

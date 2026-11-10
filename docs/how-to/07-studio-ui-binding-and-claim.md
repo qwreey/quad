@@ -21,7 +21,7 @@ local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 낭비이자 디자인 싱크가 깨지는 원인입니다. `q.Claim`은 **이미 존재하는
 Instance 트리를 quad 소유로 가져와, quad가 만든 트리와 똑같이 구동**합니다.
 
-```luau
+```luau skip
 local template = script.Parent:WaitForChild("ItemCard")
 local clicks = q.Source(0)
 local clickText: q.State<string> = clicks:Compute(function(c)
@@ -70,7 +70,8 @@ props에 안 쓴 프로퍼티는 quad가 건드리지 않습니다.
 
 `Claim`이 Instance를 돌려주므로, 사본은 그대로 `Slot`의 요소가 됩니다.
 
-```luau
+```luau no-run
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ItemTemplate = ReplicatedStorage:WaitForChild("Templates"):WaitForChild("ItemCard")
 
 local function ItemCard(item: { id: string, label: string }, label: q.Source<string>)
@@ -116,7 +117,7 @@ end) -- 생성자의 제네릭은 추론되지 않는다 — `q.Slot<<Instance>>
 사본을 뜨는 쪽이 훨씬 싸고, 사본은 정적 프로퍼티가 엔진 쪽에서 이미 다 들어간
 채로 나옵니다. 템플릿이 코드에 있어 리뷰와 diff가 된다는 것도 이 방식의 이유입니다.
 
-```luau
+```luau continue
 -- Templates.luau — 정적인 것만. 자식의 `Name`이 나중에 Claim이 찾을 열쇠다
 local ItemTemplate = q.Elem "Frame" {
     Name = "ItemCard",
@@ -133,7 +134,7 @@ local ItemTemplate = q.Elem "Frame" {
 이 절 첫머리의 `ItemCard`를 그대로 대체합니다 — 시그니처가 같으니 위의 `Slot:List`
 코드는 손댈 것이 없습니다.
 
-```luau
+```luau continue
 local function ItemCard(item: { id: string, label: string }, label: q.Source<string>)
     local card = ItemTemplate:Clone()          -- 정적 프로퍼티는 이미 들어가 있다
     return q.Claim(card, q.Mapper "Frame" (q.MapperRoot)({     -- 디스크립터는 사본마다 새로 만든다
@@ -196,7 +197,7 @@ quad는 claim한 Instance의 자식 자리를 부기(bookkeeping)합니다. 그�
 아래로 더 바인딩할 것도, 넣고 뺄 `Slot`도 없는 자식이라면 **props를 비워** 적고
 거기서 멈추면 됩니다.
 
-```luau
+```luau continue
 q.Mapper "Frame" ("Footer")({})   -- 자리는 채우되, 이 아래로는 내려가지 않는다
 ```
 
@@ -223,7 +224,7 @@ q.Mapper "Frame" ("Footer")({})   -- 자리는 채우되, 이 아래로는 내�
 트리의 **루트는 `.Parent`를 밖에서 설정해도 됩니다**(루트의 부모는 어떤
 부기에도 속하지 않습니다).
 
-```luau
+```luau skip
 local screen = q.Claim(existingScreenGui, q.Mapper "ScreenGui" (q.MapperRoot)({ rows }))
 screen.Parent = player:WaitForChild("PlayerGui") -- 허용: 루트의 Parent는 부기 밖
 ```
@@ -243,7 +244,7 @@ claim하고 `Slot`을 숫자 키 자리에 넣으면 됩니다(`Slot`의 기본�
 [시작하기 11. 자식이 들어갈 자리](../getting-started/11-slot.md), 전체 표면은
 [레퍼런스: `Slot`](../reference/core/06-slot.md)).
 
-```luau
+```luau continue no-run
 local function ShopWindow(isOpen: q.Source<boolean>, rows: q.Slot<Instance>)
     local window = ReplicatedStorage:WaitForChild("Templates"):WaitForChild("ShopWindow"):Clone()
 

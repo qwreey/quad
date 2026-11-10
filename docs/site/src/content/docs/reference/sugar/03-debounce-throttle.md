@@ -137,7 +137,7 @@ Quad0018 Debounce: Apply target must be a State (got table)
 
 `Handle`에 `q.Ref<<QuadTypes.GateHandle?>>(nil)`를 넘기면 **`:Apply` 시점에** 그 Ref가 제어 핸들로 채워집니다(마운트 시점이 아닙니다).
 
-```luau
+```luau continue
 export type GateHandle = {
     Flush: (self: GateHandle) -> (),
     Cancel: (self: GateHandle) -> (),
@@ -170,7 +170,7 @@ Quad0044 Debounce: Handle is already filled - one Handle Ref per :Apply (make a 
 
 ## 팩토리 브로드캐스트 (`TimedGate`)
 
-```luau
+```luau continue
 export type TimedGate = {
     Flush: (self: TimedGate) -> (),
     Cancel: (self: TimedGate) -> (),
@@ -190,7 +190,7 @@ export type TimedGate = {
 
 ## 예제
 
-```luau
+```luau continue
 -- 검색창 디바운스(0.3초, 1초마다는 강제 통과) + 수동 제어 핸들
 local searchInput = q.Source("")
 local handle = q.Ref<<QuadTypes.GateHandle?>>(nil)
@@ -214,7 +214,7 @@ handle:Unwrap():Flush() -- 기다리지 않고 지금 내보낸다(보류분이 
 handle:Unwrap():Cancel() -- 보류분을 버린다(통지 없음)
 ```
 
-```luau
+```luau continue
 -- 스크롤 위치 스로틀(0.1초 고정 창) — 팩토리 브로드캐스트로 한꺼번에 제어
 local scrollGate = q.Throttle { Time = 0.1 }
 local scrollRaw = q.Source(0)

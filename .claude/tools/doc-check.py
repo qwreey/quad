@@ -26,6 +26,7 @@
      묶여 있었다. 의역 인용을 규약으로 금지하고 불일치를 78→0으로 정리한
      뒤 ERROR로 승격함.
   3-1. [ERROR] 깨진 마크다운 링크 — `](./x.md)` 상대 링크의 대상이 없음(`docs/` + 라이브 `.claude`, [2026-09-21])
+  3-2. [ERROR] ```luau 펜스 표시가 닫힌 어휘 밖 — continue·skip·no-run·error=QuadNNNN만([2026-11-10], 판정은 scripts/doc-snippets.py)
   3. [ERROR] 색인 누락 — base/research/archive/reference 파일이 README(루트 + 폴더별 README.md)에 없음
   4. [WARN]  날짜 없는 시한부 주장 — "아직 안 돌려봄", "열린 질문 없음" 등
      시간이 지나면 거짓이 되는데 언제 기준인지 안 적힌 문장
@@ -399,6 +400,35 @@ def check_md_links(docs):
                 errors.append(f"{rel(d)}:{ln}  깨진 마크다운 링크 → {m.group(1)}")
 
 
+LUAU_FENCE = re.compile(r'^\s*`{3,}luau(?:[ \t]+(.*?))?[ \t]*$')
+LUAU_MARK = re.compile(r'^(continue|skip|no-run|error=Quad\d{4})$')
+
+
+def check_luau_fences():
+    """[2026-11-10 신설 — 사용자 결정, round16 §2′] ```luau 펜스 정보 문자열의 표시는 닫힌 어휘
+    (`continue`·`skip`·`no-run`·`error=QuadNNNN`)만 — 뜻과 판정은 `scripts/doc-snippets.py`(test.sh 게이트)가 소스.
+    오타 난 표시(`no_run`)를 그 게이트는 실패로, 여기서는 커밋 전에 잡는다. `skip`은 다른 표시와 같이 쓰지 않는다."""
+    for dp, dn, fn in os.walk(os.path.join(ROOT, 'docs')):
+        relp = os.path.relpath(dp, ROOT)
+        if relp.startswith(os.path.join('docs', 'site')) or 'node_modules' in relp.split(os.sep):
+            dn[:] = []
+            continue
+        for f in fn:
+            if not f.endswith('.md'):
+                continue
+            path = os.path.join(dp, f)
+            for ln, line in enumerate(open(path, encoding='utf-8').read().split('\n'), 1):
+                m = LUAU_FENCE.match(line)
+                if not m or not m.group(1):
+                    continue
+                marks = m.group(1).split()
+                for mk in marks:
+                    if not LUAU_MARK.match(mk):
+                        errors.append(f"{rel(path)}:{ln}  luau 펜스 표시 {mk!r}는 어휘 밖 (continue·skip·no-run·error=QuadNNNN)")
+                if 'skip' in marks and len(marks) > 1:
+                    errors.append(f"{rel(path)}:{ln}  luau 펜스 `skip`은 다른 표시와 같이 쓰지 않는다")
+
+
 def check_index():
     readme = os.path.join(CLAUDE, 'README.md')
     if not os.path.exists(readme):
@@ -473,6 +503,7 @@ def main():
     docs = live_docs()
     check_refs(docs)
     check_md_links(docs)
+    check_luau_fences()
     check_index()
     check_temporal(docs)
     check_banner(docs)

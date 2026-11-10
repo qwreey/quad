@@ -82,7 +82,12 @@ for f in "${files[@]}"; do
 	echo "=== $f"
 	luau "$f" || fail=1
 done
-# [2026-09-09] docs/reference 커버리지 — 공개 표면 심볼이 레퍼런스 헤딩에 전부 있어야 한다(손으로 관리하는 레퍼런스의 유일한 기계 검사)
+# [2026-11-10 사용자 결정 — round16 §2′] 문서 스니펫 게이트 — docs/{getting-started,how-to,reference}의 ```luau 블록 전부:
+# 시작하기는 파싱 + mock 실행, how-to·레퍼런스는 신 솔버 strict(위 quad-roblox 그룹과 같은 플래그) + mock 실행.
+# 블록 표시(continue·skip·no-run·error=QuadNNNN)의 뜻은 scripts/doc-snippets.py 머리 주석이 소스, 어휘는 doc-check가 검사.
+echo "=== doc-snippets (docs luau blocks: parse/strict check + mock run)"
+python3 scripts/doc-snippets.py || fail=1
+# [2026-09-09] docs/reference 커버리지 — 공개 표면 심볼이 레퍼런스 헤딩에 전부 있어야 한다(헤딩 쪽 기계 검사 — 예제 블록은 위 doc-snippets가 본다)
 echo "=== doc-coverage (docs/reference)"
 python3 scripts/doc-coverage.py || fail=1
 # [2026-09-15 사용자 결정] 입력 자리 = 마커 규칙(typing-limits 8.11) — 공개 타입의 입력 극성 자리에 전체형 State/Source가 오면 실패

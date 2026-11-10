@@ -50,7 +50,7 @@ Elem: <K>(name: K & keyof<CreatableMap>) -> ElemCtor<Class>
 
 **예제**
 
-```luau
+```luau continue no-run
 local hovered = q.Source(false)
 local label = q.Source("확인")
 local ref = q.PreRef<<TextButton?>>(nil)
@@ -127,7 +127,7 @@ button.Parent = script.Parent -- 붙이는 것은 props가 아니라 밖의 한 
 이벤트 이름을 키로 쓰면 그 신호에 연결됩니다. 콜백은 **엔진 인자만** 받습니다 — `self`도, Instance도
 앞에 붙지 않습니다.
 
-```luau
+```luau continue no-run
 TextButton { Activated = function(inputObject: InputObject, clickCount: number) end }
 ```
 
@@ -253,7 +253,7 @@ quad가 더하는 것은 그 위의 **값 대수**(State/Tween/None)와 숫자 �
 배열 리터럴 중간에 `nil`이 들어가면 배열 순회가 끊겨 부기(bookkeeping)가 깨집니다. 조건부 자리는
 [`q.None`](../core/10-lifetime-sentinels.md#qnone)으로 메꾸는 것이 관용구입니다.
 
-```luau
+```luau skip
 Frame {
 	props.Modifier or q.None,
 	props.Spread or q.None,
@@ -282,7 +282,7 @@ Spread의 "먼저가 이긴다"는 JavaScript의 객체 펼치기(`{...a, ...b}`
 숫자 키 자리의 타입은 클래스마다 다릅니다. `Ref`는 **그 클래스(또는 조상)의 Ref만** 받고, `Modifier`와 `Spread`도
 자기 클래스와 조상 클래스의 것만 받습니다.
 
-```luau
+```luau continue no-run
 local frameRef = q.Ref<<Frame?>>(nil)
 local labelRef = q.Ref<<TextLabel?>>(nil)
 
@@ -307,7 +307,7 @@ GuiObject 계열 클래스에는 자주 쓰는 UI 자식을 문자 키로 줄여
 | `UIPaddingOffset` | `number` | 같은 자식의 네 방향 패딩을 offset UDim으로 |
 | `UIScale` | `number` | 관리되는 `UIScale` 자식의 `Scale` |
 
-```luau
+```luau continue no-run
 Frame { UICorner = 8, UIPaddingOffset = 12 }
 ```
 

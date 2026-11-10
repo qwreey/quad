@@ -135,7 +135,7 @@ nativeFindChild (inst: any, key: any, className: string?) -> any
 - 멤버 집합은 **약한 키**입니다 — 값이 GC되면 항목도 사라지고, 등록 해제 op는 없습니다. 역조회(어느 브랜드인가)도 없습니다.
 - 브랜드를 붙였으면 **모듈 표면에 `is<Brand>` 술어를 얹고, 그 술어를 설치 때 받은 모듈의 `quad.BrandPredicates`에 등록**하세요(`q.isTween`이 그 예) — 디스패치가 매치 실패 진단과 props 검사에서 값의 브랜드 이름을 찾을 때 모듈의 `is*` 필드 중 등록된 함수만 봅니다(사용자가 붙인 `is*` 헬퍼를 브랜드 술어로 오인하지 않기 위해서입니다). quad-base의 `q.isX` 술어도 같은 경로입니다 — `q.NewModule()`가 같은 집합에 등록하고, 디스패치는 base 브랜드를 따로 이름으로 알지 않습니다. 등록됐다는 것은 그 브랜드의 주인이 설치됐다는 뜻이라, 등록된 술어에 걸린 값은 매치 실패 메시지에 걸린 브랜드 이름이 전부 실리고 "프로바이더가 설치됐는지 확인하라"는 꼬리 대신 quad 값용 꼬리를 받습니다. 등록을 빠뜨려도 동작은 그대로이고, 그 브랜드의 값이 매치 실패 메시지에 브랜드 이름 없이(그리고 프로바이더 미설치 꼬리로) 찍히고 `q.Elem "Frame" (yourValue)`처럼 중괄호를 빠뜨린 호출을 못 막을 뿐입니다([술어 레퍼런스](../core/11-predicates.md), [`Quad0076`](../errors/02-dispatch-bookkeeping.md#quad0076)).
 
-  ```luau
+  ```luau skip
   local SpringBrand = QuadTypes.Brand()
   local function isSpring(x: any): boolean return SpringBrand:Is(x) end
   -- 설치 함수 안에서(모듈 인스턴스를 받는 자리):
@@ -213,7 +213,7 @@ local q = Quad:UseProvider(QuadRoblox) -- quad-roblox 백엔드 설치: Elem/Mod
 
 커스텀 백엔드를 쓴다면 프로바이더 함수의 모양은 이렇습니다.
 
-```luau
+```luau continue
 -- `Quad`는 위 프롤로그에서 require한 quad-base 모듈
 local customWidgetNamespace = { -- 이 백엔드가 얹는 고유 표면
     Button = function(props: any): any
@@ -278,7 +278,7 @@ provider: { read name: string, read version: string }?
 - 다른 op처럼 프로바이더 본문에서 적습니다. 설치가 성공한 경우에만 남도록 확장을 다 만든 뒤에 적으세요. quad-roblox는 `{ name = "quad-roblox", version = <자기 버전> }`을 얼려서 적습니다.
 - `version`은 SemVer 문자열이고, `AssertProvider`는 위 패턴 문법으로 대조합니다.
 
-```luau
+```luau continue
 local function CustomProvider(quad: any)
 	-- ... 슬롯을 채우고 확장 표를 만든다 ...
 	local extension = { Widget = customWidgetNamespace }

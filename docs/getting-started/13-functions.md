@@ -22,7 +22,7 @@ Lua의 함수는 숫자나 테이블과 똑같은 **값**입니다. 변수에 �
 
 가장 많이 한 것입니다. **어떻게 할지를 함수로 적어 넘기면, 언제 부를지는 받는 쪽이 정합니다.**
 
-```luau
+```luau no-run
 -- 지금까지 세 번 했습니다
 count:Compute(function(c) return `카운트: {c:Get()}` end)   -- 값이 필요할 때 quad가 부른다
 count:Observer(function(t) print(t:Get()) end)              -- 값이 바뀔 때 quad가 부른다
@@ -77,7 +77,7 @@ end
 
 돌려주는 것이 `State`이므로, 쓰는 쪽은 **그 호출을 문자 키의 값 자리에 놓습니다.** 12장으로 옮겨 오면서 색 리터럴로 돌아가 있던 버튼을 다시 파이프로 바꿉니다.
 
-```luau
+```luau skip
 -- … (Counter.luau) 버튼의 BackgroundColor3을 이렇게 고칩니다
         q.Elem "TextButton" {
             -- …나머지 프로퍼티 생략…
@@ -96,7 +96,7 @@ end
 
 이럴 때 상태를 밖으로 내주는 대신 **팩토리를 받습니다.** 컴포넌트가 자기 `count`를 그 함수에 건네고, 돌려받은 것을 자기 숫자 키 자리에 놓습니다.
 
-```luau
+```luau skip
 -- … (Counter.luau) 돌려주는 q.Elem "Frame의" 끝, props.Children 뒤에 한 줄을 더합니다
         props.Children or q.None,
 
@@ -107,7 +107,7 @@ end
 
 부르는 쪽은 그 자리에서 `count`를 받아 **무언가를 만들어 돌려줍니다.** 로그처럼 뒤처리가 따라오는 일이면 `Effect`가 됩니다.
 
-```luau
+```luau skip
 -- … (Main.client.luau) 부르는 쪽
 Counter {
     Label = "왼쪽",
@@ -184,7 +184,7 @@ const label = q.Elem "TextLabel" {
 
 방금 손으로 만든 `Sum` 같은 것은 quad에 이미 들어 있습니다. `q.Operator`가 그 모음이고, 붙이는 자리는 `:Compute`가 아니라 **`:Apply`**입니다.
 
-```luau
+```luau continue
 -- … 이 절 첫 조각(Sum/plusTen을 만든 별도 스크립트)에 이어집니다
 const plusTenOp = count:Apply(q.Operator.Sum(10))   -- 앞서 손으로 만든 Sum(10)과 같은 결과
 ```
@@ -237,7 +237,7 @@ const total: q.State<number> = count:Apply(q.Operator.Sum(10))
 
 `q.Operator.Sum(10)`이 그랬듯 `:Apply`에 넘기는 것은 대개 함수입니다. 그런데 받는 모양이 하나 더 있습니다 — **`__apply` 메소드를 가진 테이블**도 받습니다. 함수를 넘기면 `factory(state)`로 불리고, 테이블을 넘기면 `factory:__apply(state)`로 불립니다.
 
-```luau
+```luau continue
 -- … 위쪽 코드에 이어집니다 — __apply 하나면 :Apply에 들어간다
 const Doubled = {
     __apply = function(self, state)
@@ -264,7 +264,7 @@ React를 써 봤다면 여기서 한 번 멈칫하게 됩니다. Hook은 컴포�
 
 **quad의 이 함수들에는 그런 규칙이 없습니다.** 조건문 안에서도, 루프 안에서도, 이름이 `use`로 시작하지 않아도 됩니다.
 
-```luau
+```luau continue no-run
 -- (컴포넌트 안이라면 이런 것도 됩니다 — 조건식 안에서 만들어도, 이름이 use로 시작하지 않아도 됩니다)
 const extra = if props.Verbose
     then q.Effect(function() print(count:Get()) end, count)

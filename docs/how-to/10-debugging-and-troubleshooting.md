@@ -69,7 +69,7 @@ ReplicatedStorage.Client.UI.UserProfile:42: Quad0218 Event: handler for "Activat
   꼬리 구멍은 우연히 통과합니다 — 선택적 값이 **전부** 빠져 `{ nil, nil, Text = "x" }`가 되면 숫자 부분이 비어 있어 잡을 것이 없으므로 에러 없이 지나갑니다(그래도 계약 밖 — [2026-09-27 mock 실측]).
 - **해결책**: 선택적 값 뒤에는 **`or None`**을 붙입니다.
 
-```luau
+```luau skip
 -- ❌ props.Modifier가 nil이면 배열에 구멍이 생긴다
 q.Elem "Frame" { props.Modifier, props.Ref, Size = UDim2.new() }
 
@@ -87,7 +87,7 @@ q.Elem "Frame" { props.Modifier or q.None, props.Ref or q.None, Size = UDim2.new
   때문입니다. 이미 채워진 Ref에 걸면 새 `:Set`이 없는 한 깨어나지 않습니다.
 - **해결책**: 채워졌는지를 먼저 직접 확인합니다.
 
-```luau
+```luau skip
 -- ✅ 이미 있으면 즉시, 없으면 다음 채워짐을 대기
 local inst = if myRef.Value then myRef.Value else myRef:Wait().Value
 ```
@@ -227,7 +227,7 @@ end, small, big)
   있다면 처음부터 `:List`/`:Single`을 쓰고, 손으로 넣고 뺄 자리라면 끝까지
   수동 CRUD만 쓰세요.
 
-```luau
+```luau skip
 -- ❌ 수동으로 시작했다가 나중에 :List로 갈아타기
 local s = q.Slot()
 s:Add(q.Elem "Frame" {})

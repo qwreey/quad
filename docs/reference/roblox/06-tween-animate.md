@@ -31,7 +31,7 @@ local RobloxModule = require("@game/ReplicatedStorage/roblox_packages/quad_roblo
 
 **시그니처**
 
-```luau
+```luau skip
 export type TweenConstructor = <T>(opts: TweenOptions<T>) -> Tween<T>
 
 export type TweenOverride = "Cancel" | "Finish"
@@ -160,7 +160,7 @@ export type TweenCallbackHandle = TweenCallbacks & {
 
 같은 Tween을 여러 자리에 걸면 콜백도 자리마다 불립니다. 한 번만 반응하려면 `prop`으로 거르세요.
 
-```luau
+```luau skip
 local fade = q.Tween({
 	Value = 0,
 	Time = 0.2,
@@ -198,7 +198,7 @@ isTween: (x: any) -> boolean
 
 **시그니처**
 
-```luau
+```luau skip
 export type AnimateFn = (info: AnimateInfo) -> (self: any) -> State<Tween<any>>
 
 export type AnimateInfo = {

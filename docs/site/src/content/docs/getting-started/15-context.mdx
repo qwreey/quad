@@ -33,7 +33,7 @@ return {
 
 진입점에서 가방을 만들어 값을 담고, 화면에 같이 넘깁니다.
 
-```luau
+```luau no-run
 -- (Main.client.luau 계속 — 14장의 board 두 줄은 아래 두 줄로 갈아 끼웁니다)
 const Theme = require("@game/ReplicatedStorage/Client/UI/Theme")
 
@@ -51,7 +51,7 @@ board.Parent = screen
 
 `CounterBoard`가 바꿀 곳은 **한 줄**입니다. `props.Ctx`를 읽지도, 열지도 않고 `Counter`에 그대로 건네기만 합니다.
 
-```luau
+```luau continue no-run
 -- … (CounterBoard.luau) updateFn의 마지막 갈래를 이렇게 고칩니다
         return Counter {
             Label = ctx.Item.Label,
@@ -68,7 +68,7 @@ board.Parent = screen
 
 `Counter`에서 색을 꺼내 씁니다. 여기서 바뀌는 것은 세 줄입니다 — 열쇠를 가져오는 `require` 한 줄, 가방을 여는 한 줄, 그리고 색을 쓰는 한 줄. 13장에서 얹은 강조 파이프(`highlightColor`)는 여기서 테마 색에 자리를 내줍니다.
 
-```luau
+```luau skip
 -- … (Counter.luau) 파일 머리에 한 줄
 const Theme = require("./Theme")
 

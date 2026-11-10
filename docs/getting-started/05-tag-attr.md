@@ -50,7 +50,7 @@ const card = q.Elem "Frame" {
 **실행하면** 이 `Frame`이 `CollectionService`에 태그 `Card`로 잡힙니다.
 <!-- 2026-09-10 Studio 실측 -->
 
-```luau
+```luau no-run
 -- (확인용 — 화면 밖 아무 스크립트에서)
 const CollectionService = game:GetService("CollectionService")
 print(#CollectionService:GetTagged("Card"))  --> 1
@@ -89,7 +89,7 @@ const inst = q.Elem "Frame" { q.Tag("Card"), q.Tag("Card", "Panel") }
 것 하나 — **`Tag`는 불변**이라 `:Added`/`:Removed`는 원본을 고치는 게 아니라 **새 `Tag`를
 돌려줍니다.** 그래서 조건은 `if`문으로 감싸는 게 아니라 인자 **안**에 씁니다.
 
-```luau
+```luau continue no-run
 const card = q.Elem "Frame" {
     q.Tag("Card"),
     count:Compute(function(c: q.StateData<number>) -- 파라미터 주석은 예전 체커용(luau-lsp 1.70.1은 추론한다)
@@ -119,7 +119,7 @@ const card = q.Elem "Frame" {
 **옛 이름 집합과 새 이름 집합을 대 보는 것**입니다 — 빠진 이름만 떼고, 생긴 이름만 붙입니다.
 그래서 두 집합이 같으면 엔진으로 나가는 호출이 **하나도 없습니다.**
 
-```luau
+```luau continue no-run
 -- (확인용 — 카드가 막 만들어진 참이라 count는 0, 이름표는 {Card, Even}. 확인이 끝나면 아래 두 줄은 지웁니다)
 count:Set(2)   -- 짝수 → 짝수: 집합이 {Card, Even} 그대로라 엔진 호출 0
 count:Set(3)   -- 짝수 → 홀수: 집합이 {Card}가 되어 removeTag:Even 하나
@@ -172,7 +172,7 @@ const card = q.Elem "Frame" {
 값 타입도 그대로 보존됩니다 — 문자열은 문자열로, 숫자는 숫자로, 불리언은 불리언으로 — 그리고
 `Count`는 `count`가 바뀔 때마다 **따로 심을 필요 없이** 따라갑니다.
 
-```luau
+```luau continue
 -- (확인용 — 화살표 뒤는 실제 출력이 아니라 그 시점의 Attribute 상태입니다. 확인이 끝나면 active:Set 두 줄은 지웁니다)
 card:GetAttributes()         --> {Active = true, Kind = "counter", Count = 0}
 
@@ -209,7 +209,7 @@ active:Set(q.None)           -- 이제 {Kind = "counter", Count = 2}   — Activ
 
 **이기는 쪽이 없습니다 — 그 자리에서 에러가 납니다.**
 
-```luau
+```luau error=Quad0002
 q.Elem "Frame" { q.Attr { Kind = "counter" }, q.Attr { Kind = "other" } }
 -- Quad0002 AttrKey: attribute "Kind" is already bound by another owner
 ```
@@ -228,7 +228,7 @@ q.Elem "Frame" { q.Attr { Kind = "counter" }, q.Attr { Kind = "other" } }
 `Instance:QueryDescendants(selector)`는 선택자에 맞는 **자손 전부**를 배열로 돌려줍니다.
 01장에서 만든 `screen`(ScreenGui)에 대고 부릅니다.
 
-```luau
+```luau continue no-run
 print(#screen:QueryDescendants(".Card"))            --> 1   태그가 Card인 것
 print(#screen:QueryDescendants("[$Kind=counter]"))  --> 1   Attribute Kind가 counter인 것
 ```

@@ -30,7 +30,7 @@ local RobloxModule = require("@game/ReplicatedStorage/roblox_packages/quad_roblo
 
 `q.Elem "Frame" { ... }`에 넘기는 테이블은 단순한 설정 딕셔너리가 아닙니다. **문자 키**와 **숫자 키**가 각각 다른 뜻을 갖습니다.
 
-```luau
+```luau continue
 local isHovered = q.Source(false)
 local CommonButtonModifier = q.Modifier "Frame" {
     BorderSizePixel = 0,
@@ -70,7 +70,7 @@ q.Elem "Frame" {
 
 `Ref`는 `q.Ref<<TextButton?>>(nil)`처럼 담길 타입을 적어 만들어 숫자 키 자리에 놓아 두면 **quad가 만들어진 인스턴스를 채워 주는 빈 상자**입니다 — 나중에 `ref.Value`로 꺼내 씁니다(타입 인자를 빼면 `Ref<nil>`이 되어 그 자리에서 막힙니다 — [시작하기 07](../getting-started/07-ref.md)).
 
-```luau
+```luau continue
 local function MaterialButton(props: { read Text: string?, read Modifier: RobloxModule.ModifierInto<TextButton>?, read Ref: QuadTypes.RefInMarker<TextButton?>? }): TextButton
     return q.Elem "TextButton" {
         props.Modifier or None, -- ⭐ 숫자 키 자리에서만 의미가 있는 관용구
@@ -89,7 +89,7 @@ end
 
 그래서 구멍 있는 props 테이블은 **계약 밖**입니다 — 꼬리 구멍이 통과하는 것은 우연이지 보장이 아닙니다. 증상과 에러 메시지는 [10. 부록 — quad 에러 읽는 법](./10-debugging-and-troubleshooting.md)의 함정 1에 정리돼 있습니다.
 
-```luau
+```luau skip
 -- ❌ props.Modifier가 없으면 1번 자리가 구멍이 된다 — 뒤에 값(props.Ref)이 오면 그 자리에서 에러, 둘 다 없으면 꼬리 구멍이라 우연히 통과(어느 쪽도 계약 밖)
 q.Elem "TextButton" { props.Modifier, props.Ref, Text = "x" }
 
@@ -122,7 +122,7 @@ q.Elem "TextButton" { props.Modifier or None, props.Ref or None, Text = "x" }
 
 > **타입 이름 하나만 먼저**: 아래 `props`처럼 반응형 값을 **받는 입력 자리**에는 `StateMarker<T>`를, 컴포넌트 안에서 만든 지역 변수나 반환 타입처럼 메소드를 실제로 부르는 자리는 `State<T>`를 씁니다. 둘은 같은 `quad-types`에서 오지만, 설정 모듈이 다시 내보내는 아홉에 `State`는 있고 `StateMarker`는 없어서 이 문서에서는 각각 `q.State<T>`·`QuadTypes.StateMarker<T>`로 적힙니다.
 
-```luau
+```luau continue
 type ButtonProps = {
     read Text: string | QuadTypes.StateMarker<string>,
     read OnClick: () -> (),
@@ -157,7 +157,7 @@ end
 
 ### 사용하는 쪽에서의 유연성
 
-```luau
+```luau continue
 -- 기본 스타일 그대로
 local btn1 = CustomButton { Text = "확인", OnClick = function() print("기본 버튼") end }
 
@@ -180,7 +180,7 @@ local btn2 = CustomButton {
 
 `Modifier`는 **프로퍼티 필드만** 담습니다. 컴포넌트 안쪽 요소에 호출자가 이벤트 핸들러·`Ref`·`q.OnChange` 디스크립터·자식까지 더 꽂게 하려면 [`Spread`](../reference/roblox/03-modifier-spread.md#qspread-class-props)를 받습니다. Spread는 요소 테이블과 같은 모양으로 적은 조각이고, 숫자 키 자리에 놓으면 그 자리에 펼쳐집니다.
 
-```luau
+```luau continue
 local function SearchBox(props: { read Placeholder: string?, read FieldSpread: RobloxModule.SpreadInto<TextBox>? })
     return q.Elem "Frame" {
         Size = UDim2.fromOffset(240, 32),
@@ -232,7 +232,7 @@ local box = SearchBox {
 
 호출자가 넣을 자식은 **`Slot` 하나로 받습니다**([시작하기 11. 자식이 들어갈 자리](../getting-started/11-slot.md)). 그 자리에 타입을 붙이면 이렇게 됩니다.
 
-```luau
+```luau continue
 local function ModalDialog(props: { read Title: string, read Children: QuadTypes.SlotMarker<Instance>? }): Frame -- QuadTypes = quad_types 패키지
     return q.Elem "Frame" {
         Size = UDim2.fromOffset(400, 300),
@@ -435,7 +435,7 @@ end
 local style = q.Source(Enum.EasingStyle.Quad)
 local label = ValueLabel { Value = style, Format = function(s: Enum.EasingStyle) return s.Name end }
 local linear = RadioButton { Value = style, Option = Enum.EasingStyle.Linear, Text = "Linear" } -- T = Enum.EasingStyle
--- RadioButton { Value = style, Option = 1, Text = "x" } -- 타입 에러: Option의 타입이 Value와 다르다
+RadioButton { Value = style, Option = 1, Text = "x" } -- 타입 에러: Option의 타입이 Value와 다르다
 ```
 
 마커는 quad의 입력 자리(`Text = props.Value`)에 그대로 넘어가고, 넓은 자리에도 들어갑니다(`QuadTypes.StateMarker<EnumItem>`에 `q.Source(Enum.EasingStyle.Quad)`). 쓰는 자리의 `SourceMarker<T>`는 Source만 가진 브랜드 필드가 하나 더 있어 `:Compute` 결과 같은 파생 State를 타입에서 거부하고, 캐스트로 그 검사를 건너뛴 값은 `q.Marker.toSource`가 런타임에 던집니다. 읽기 마커와 달리 `SourceMarker`는 `T`에 불변입니다 — 쓰는 자리에 더 좁은 Source가 들어오면 그 Source에 맞지 않는 값을 쓰게 되기 때문입니다. 그래서 `T`는 받는 쪽이 정하고, 넓은 경계가 필요한 호출자는 `q.Source<<EnumItem>>(...)`처럼 만들 때 적습니다. 추론이 안 되는 호출에는 `RadioButton<<T>> { ... }`처럼 타입 인자를 줍니다.

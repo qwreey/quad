@@ -27,7 +27,7 @@ local QuadTypes = require("@game/ReplicatedStorage/roblox_packages/quad_types") 
 
 `Tag`는 **이름의 집합**입니다. 순서가 없고 중복이 없습니다.
 
-```luau
+```luau skip
 type TagNames = string | { read [number]: TagNames } | TagMarker
 
 type Tag = {
@@ -106,7 +106,7 @@ Added: (self: Tag, names: TagNames?) -> Tag
 
 **예제**
 
-```luau
+```luau skip
 local base = q.Tag("card")
 local selected = base:Added("selected")
 local both = base:Added({ "selected", "hovered" })
@@ -158,7 +158,7 @@ print(tag:Contains("card", "missing"))    -- false
 
 **시그니처**
 
-```luau
+```luau skip
 export type Tag = setmetatable<{ …메소드… }, { __iter: TagIter }>
 ```
 
@@ -217,7 +217,7 @@ local same = q.Tag(a, b)           -- 같은 결과, 느슨한 철자
 
 `Attr`은 **이름 → 값 맵**입니다. 값은 원시 값이거나 `State`/`Source`이거나 `q.None`입니다. 함수와 (State·`None`이 아닌) 테이블은 만들 때 거부합니다(`Quad0007`/`Quad0008`) — `Store`를 넘길 때도 같아서, Store 필드에 직접 넣은 함수·테이블 값도 `q.Attr(store)` 줄에서 걸립니다. 다만 필드가 `State`이고 그 **현재 값**이 테이블(예: `Store`를 담은 `Source`)이면 만들 때는 모르고, 적용할 때 번호 없는 에러로 죽습니다 — 속성에 묶을 State에는 원시 값만 담으세요([2026-09-27 mock 실측]).
 
-```luau
+```luau skip
 type Attr = {
     read __quadAttr: true,
     NameMap: (self: Attr) -> { [string]: any },
@@ -383,9 +383,9 @@ type AttrKeyObject = { read Name: string }
 
 **예제**
 
-```luau
+```luau no-run
 local marker = q.Elem "Frame" {
-    [q.AttrKey("SpawnColor")] = Color3.new(1, 0, 0), -- 패밀리가 못 덮는 엔진 타입
+    [q.AttrKey("SpawnColor")] = Color3.new(1, 0, 0), -- 타입 에러(strict, 위 caution) — 패밀리가 못 덮는 엔진 타입
 }
 ```
 

@@ -35,7 +35,7 @@ NewModule: () -> Quad
 
 **예제**
 
-```luau
+```luau continue
 local isolated = Quad.NewModule() -- 테스트나 격리된 서브시스템용
 ```
 
@@ -77,7 +77,7 @@ RunInit: (self: Quad, initFn: (Quad) -> any) -> ()
 
 **예제**
 
-```luau
+```luau continue
 local runs = 0
 local function InitCounter(_module)
 	runs += 1
@@ -117,7 +117,7 @@ AddPlugin: <Self, P>(self: Self, pluginFn: (Self) -> P) -> Self & P
 
 **예제**
 
-```luau
+```luau continue
 local function doublePlugin(_self)
 	return {
 		Double = function(_selfArg, v: number)
@@ -167,7 +167,7 @@ Quad0228 quad-roblox: requires a quad-base matching version pattern '{VERSION_PA
 
 **예제**
 
-```luau
+```luau continue
 local q = Quad:UseProvider(QuadRoblox)
 local q2 = q:UseProvider(QuadRoblox) -- 같은 함수 — 멱등 no-op
 print(q2 == q) --> true
@@ -237,7 +237,7 @@ AssertProvider: (self: Quad, name: string, versionPattern: string) -> ()
 
 **예제**
 
-```luau
+```luau skip
 -- 킷의 진입 함수
 return function(q)
 	q:AssertProvider("quad-roblox", "4.0^.0^")

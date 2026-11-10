@@ -50,7 +50,7 @@ OnChange: <C>(class: C & keyof<ModClassMap>) -> <K>(name: K & keyof<읽기 표�
 
 **예제**
 
-```luau
+```luau continue
 local size = q.Source(UDim2.fromScale(1, 0))
 
 local box = Frame {
@@ -73,7 +73,7 @@ local box = Frame {
   적은 프로퍼티 쓰기가 이미 연결된 바인딩에 도착합니다. 값이 기본값과 같으면(`Frame { Visible = true }`) 엔진이 동일값 대입에 시그널을 쏘지 않아 발화가 없습니다(엔진 0회 — 테스트용 mock 백엔드는 값 비교 없이 쏘므로 1회).
   <!-- 2026-09-10 Studio 실측: 엔진 0회 / mock 1회 -->
 
-  ```luau
+  ```luau continue
   local seen = {}
   q.Elem "TextLabel" {
   	Text = "a", -- 문자 키: 아래 바인딩이 연결된 뒤에 쓰인다
@@ -88,7 +88,7 @@ local box = Frame {
   않습니다.
 - [`State`](../core/03-state.md)에 담아 반응형으로 바꿔 끼울 수 있습니다.
 
-  ```luau
+  ```luau continue
   local desc = q.Source(OnFrameChange "Visible" (function(v: boolean) end))
   local box = Frame { desc }
   ```
@@ -105,7 +105,7 @@ local box = Frame {
 `OnChange`가 받는 이름 집합은 그 클래스의 **읽기 표면**입니다. 그래서 props의 문자 키로는 쓸 수 없는
 읽기 전용 프로퍼티도 여기서는 유효합니다.
 
-```luau
+```luau continue
 q.OnChange "Frame" "AbsoluteSize" (function(v: Vector2) end)    -- OK
 q.OnChange "Frame" "AbsolutePosition" (function(v: Vector2) end) -- OK
 q.OnChange "TextLabel" "TextBounds" (function(v: Vector2) end)   -- OK
@@ -140,7 +140,7 @@ OnEvent: <C>(class: C & keyof<ModClassMap>) -> <K>(name: K & keyof<이벤트>) -
 콜백 하나인 데 비해 디스크립터는 **몇 개든** 놓을 수 있습니다 — 훅 둘이 각자 `MouseLeave`를 거는 경우, 또는
 [Spread](./03-modifier-spread.md#qspread-class-props)로 묶어 넘기는 핸들러가 요소의 자기 핸들러와 겹치는 경우에 씁니다.
 
-```luau
+```luau continue
 local hovered = q.Source(false)
 local OnGui = q.OnEvent "GuiObject"
 

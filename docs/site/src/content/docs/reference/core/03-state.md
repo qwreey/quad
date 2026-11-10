@@ -13,7 +13,7 @@ local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 
 **타입 표기** — 타입의 출처는 `quad-types` 패키지이고, [01장의 설정 모듈](/getting-started/01-setup/)이 자주 쓰는 아홉을 다시 내보내므로 이 문서는 `q.State<T>`처럼 적습니다. `quad-base`를 직접 require한 모듈에는 `State`라는 값도, `State<T>`라는 타입도 없습니다 — 설정 모듈을 안 거친다면 `QuadTypes.State<T>`로 적으세요.
 
-```luau
+```luau skip
 export type StateData<T> = { read __quadState: true, read __quadStateValue: T, Get: (self: StateData<T>) -> T }
 
 export type State<T> = StateData<T> & {

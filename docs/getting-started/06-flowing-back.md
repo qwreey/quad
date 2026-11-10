@@ -37,7 +37,7 @@ const card = q.Elem "Frame" {
 
 카드 옆에 이름을 적을 입력창과, 그 이름을 보여줄 라벨을 하나씩 놓습니다.
 
-```luau
+```luau continue
 -- … 위쪽 코드에 이어집니다
 const name = q.Source("quad")
 
@@ -71,7 +71,7 @@ nameBox.Parent = screen
 
 숫자 키 자리에 한 줄을 더합니다.
 
-```luau
+```luau continue
 -- … 위쪽 코드에 이어집니다(nameBox를 이렇게 고칩니다)
 const nameBox = q.Elem "TextBox" {
     q.Out "TextBox" "Text" (name),   -- ← 숫자 키: 엔진이 바꾼 Text를 name으로 되쓴다
@@ -87,7 +87,7 @@ nameBox.Parent = screen
 
 되돌리는 버튼도 하나 답니다.
 
-```luau
+```luau continue
 -- (Main.client.luau 계속 — nameBox 뒤에)
 const resetButton = q.Elem "TextButton" {
     Size = UDim2.fromOffset(120, 28),
@@ -107,7 +107,7 @@ resetButton.Parent = screen
 `q.Out`은 사실 `q.OnChange "TextBox" "Text" (fn)` 위에 얹은 슈거일 뿐이라, 뒤에서 직접
 `OnChange`를 쓰는 것도 봅니다.
 
-```luau
+```luau continue
 -- (확인용 — Observer로 name이 몇 번 emit하는지 셉니다. nameBox를 만들기 *전에* 등록해야
 --  초기 바인딩의 메아리까지 볼 수 있습니다. 확인이 끝나면 이 블록은 지웁니다)
 local emits = 0
@@ -149,7 +149,7 @@ print(emits)          --> 1   (등록 즉시 한 번)
 값을 그대로 되쓰는 게 아니라 가공하거나 다른 상태를 같이 바꾸고 싶다면 `q.Out`이 감싸고 있는
 `q.OnChange`를 직접 씁니다.
 
-```luau
+```luau continue
 const shout = q.Source("")
 
 q.Elem "TextBox" {
@@ -177,7 +177,7 @@ q.Elem "TextBox" {
 검사가 먼저 막고(아래처럼 주석 없이 받은 `:Compute` 결과는 타입이 비어 있어 검사에 걸리지 않습니다),
 타입을 지나쳐 넘기면 런타임이 거부합니다.
 
-```luau
+```luau continue error=Quad0224
 const derived = name:Compute(function(n) return n:Get() end)
 q.Elem "TextBox" { q.Out "TextBox" "Text" (derived) }
 -- Quad0224 Out: "Text" needs a Source to write back into (got a read-only State (a :Compute result?))

@@ -18,7 +18,7 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 `:Observer(fn)`은 **한 노드를 관측**합니다. 라벨의 숫자 키 자리에 한 덩이를 더합니다.
 
-```luau
+```luau skip
     -- … card 안의 라벨에 이어집니다
     q.Elem "TextLabel" {
         -- …프로퍼티 생략…
@@ -49,7 +49,7 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 어느 쪽도 하지 않으면 등록 시 한 번이 전부입니다.
 
-```luau
+```luau no-run
 -- 어디에도 묶지 않으면 등록 시 한 번뿐이다
 const lonely = count:Observer(function(target)
     print("이건 한 번만 찍힙니다", target:Get())
@@ -69,7 +69,7 @@ count:Set(99) -- lonely는 발화하지 않는다(보류)
 
 인스턴스를 파괴하지 않고 관측만 떼고 싶을 때가 있습니다. 숫자 키 자리에는 자식 인스턴스만 오는 게 아니라 **그 자리를 State로 잡아 둘 수도** 있어서, 관측 핸들 자체를 `Source`에 담아 놓으면 그 자리를 갈아 끼우는 것으로 끄고 켤 수 있습니다.
 
-```luau
+```luau continue
 -- 관측 핸들을 State에 담아 자리에 놓는다
 const logger = q.Source<<q.Observer?>>(count:Observer(function(t)
     print("카운트", t:Get())
@@ -99,7 +99,7 @@ logger:Set(nil)     -- 이 시점부터 위 print는 더 이상 돌지 않는다
 
 `card`의 숫자 키 자리에 한 덩이를 더합니다.
 
-```luau
+```luau skip
     -- … card의 숫자 키 자리에 이어집니다
     q.Effect(function()
         const n = count:Get()
@@ -135,7 +135,7 @@ logger:Set(nil)     -- 이 시점부터 위 print는 더 이상 돌지 않는다
 
 버튼의 `BackgroundColor3`에 색 리터럴 대신 파이프를 꽂습니다.
 
-```luau
+```luau skip
 -- … card 안의 버튼에 한 줄을 더합니다
     q.Elem "TextButton" {
         -- …buttonRef·Text·BackgroundTransparency = 0·Activated(07장 2절 그대로)…
@@ -172,7 +172,7 @@ logger:Set(nil)     -- 이 시점부터 위 print는 더 이상 돌지 않는다
 
 바깥으로 나가는 일 하나를 붙여 보겠습니다 — 카운트가 10 이상인 동안 **게임패드 선택**(`GuiService.SelectedObject`)을 이 버튼에 두는 것입니다. 선택을 걸었으면 조건이 풀릴 때 **풀어 줘야** 하므로 cleanup이 필요한 일이고, 대상이 인스턴스라 `Ref`가 필요합니다. 상자는 07장 3절에서 만든 `buttonRef`를 그대로 씁니다 — 평범한 `Ref`입니다.
 
-```luau
+```luau continue
 -- … 위쪽 코드에 이어집니다(buttonRef는 07장 3절에서 만든 그 상자 그대로)
 const GuiService = game:GetService("GuiService")
 const isBig: q.State<boolean> = count:Compute(function(c) return c:Get() >= 10 end)
