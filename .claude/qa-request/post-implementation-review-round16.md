@@ -47,7 +47,7 @@
 |---|---|---|---|
 | `H-958` | `SourceMarker`의 불변성(f88acf90의 핵심)을 지키는 음성 줄이 없다 — 팬텀을 `read`로 되돌려도 어떤 게이트도 안 깨진다 | 감사자 재현 | 게이트 고정물에 NEG 둘·OK 둘(더 좁은 Source, 옵셔널 자리; NEG 36/36) |
 | `H-959` | `q.Marker.*` 다섯의 blame 줄을 보는 스펙이 없다(전부 `pcall(f, bad)` 꼴) | 감사자 재현 | `spec.state`에 다섯 모두 `assertBlamesUser` 절 |
-| `H-960` | `scripts/release-assets.py`의 `CLOSURE`에 `quad_roblox_types`가 없어 모델 누락 검사가 그 패키지를 안 본다 | 메인 대조 | `CLOSURE`에 더함. 모델 최상위 노출(`DIRECT`)과 독스트링의 킷 파일 조건은 사용자 판단으로 남김 |
+| `H-960` | `scripts/release-assets.py`의 `CLOSURE`에 `quad_roblox_types`가 없어 모델 누락 검사가 그 패키지를 안 본다 | 메인 대조 | `CLOSURE`에 더함 → **[2026-11-10 사용자 결정]** 최상위 노출도(*"roblox_types도 노출해줘"*) — `DIRECT`에 더하고 CHANGELOG Added. 실제 모델 확인은 4.1.0 게시 뒤 `release-assets.py --check` 때. 독스트링의 킷 파일 조건은 그대로 |
 | `H-961` | `rawReplace` 수정의 스펙이 공개 `Replace` 한 경로만 덮는다(`Extract(i, new)`·`:List` 재조정 교체·마운트 전 분기) | 메인 실측 | `Extract` 경로 회귀를 써 봤으나 수정 줄을 지운 사본에서도 통과해 판별력이 없어 넣지 않았다 — 그 경로에선 남은 관찰자가 관측 가능한 해를 내지 않았다. 나머지 둘은 미착수 |
 
 같은 묶음에서 `H-947`의 남은 소스 주석(원 보고서 C9)을 고쳤다 — `Bookkeeping` 공개 다섯, `Effect` 가드 위치, `Observer` 게이트, `RefPrePass`·`PreRef`·`PostRef`의 거부 자리(`Quad0057`/`Quad0068`), `Dispatch/Handler` 밴드 상수 원천, `Slot/init` `_recompute`, `Tween.luau` 설치 반환·`:Wrapped`.
@@ -60,7 +60,7 @@
 
 ## §2′ 문서 스니펫 검사 시제품 (2026-11-09)
 
-원 보고서는 `session/2026-11-08-01-full-audit-reports/doc-snippet-prototype-report.md`, 시제품은 그 에이전트의 worktree(`.claude/worktrees/agent-af53f6133847979c9`, 커밋 안 함). 메인이 직접 확인한 것은 하나 — luau-lsp 1.70.1 신 솔버를 nonstrict로 돌리면 `local n = 5; n()`·`q.Elem "TextLabel" { Text = 42 }`·없는 메소드 호출 모두 진단 0이고 strict는 넷 다 잡는다. 튜토리얼(시작하기 01장)이 화면 코드를 nonstrict로 가정하므로 그 모드 그대로는 검사가 아무것도 하지 않는다. 결정 셋(표기 방식 — 펜스 정보 문자열 / 앞 줄 HTML 주석 / 무표기, 표시가 없을 때 기본 check / skip, 튜토리얼 검사 모드 — strict / 파싱·이름·실행만 / 문구만)은 사용자 회신 대기, 메인 의견은 펜스 정보 문자열·기본 check·튜토리얼은 파싱·이름·실행만. 음성 표기(`-- QuadNNNN`, `-- 타입 에러`) 정식화는 메인 찬성. 편입 비용은 test.sh +약 55초(보고).
+원 보고서는 `session/2026-11-08-01-full-audit-reports/doc-snippet-prototype-report.md`, 시제품은 그 에이전트의 worktree(`.claude/worktrees/agent-af53f6133847979c9`, 커밋 안 함). 메인이 직접 확인한 것은 하나 — luau-lsp 1.70.1 신 솔버를 nonstrict로 돌리면 `local n = 5; n()`·`q.Elem "TextLabel" { Text = 42 }`·없는 메소드 호출 모두 진단 0이고 strict는 넷 다 잡는다. 튜토리얼(시작하기 01장)이 화면 코드를 nonstrict로 가정하므로 그 모드 그대로는 검사가 아무것도 하지 않는다. 결정 셋(표기 방식 — 펜스 정보 문자열 / 앞 줄 HTML 주석 / 무표기, 표시가 없을 때 기본 check / skip, 튜토리얼 검사 모드 — strict / 파싱·이름·실행만 / 문구만). **[2026-11-10 사용자 결정 — *"세 결정 다 의견대로 가자"*]** 펜스 정보 문자열(닫힌 어휘, doc-check 검사), 기본 check + 시그니처 꼴만 정해진 패턴으로 자동 제외(그 밖에 파싱 안 되는 무표시 블록은 실패), 튜토리얼은 파싱 + mock 실행만·how-to/레퍼런스는 strict, 음성 표기 정식화(`error=QuadNNNN`, `-- 타입 에러`), test.sh 편입, 01장 nonstrict 안내에 한 줄. 구현은 시제품 에이전트가 이어서(메인이 검토·커밋). 편입 비용은 test.sh +약 55초(보고).
 
 ## §3 사용자 결정 (2026-11-08)
 

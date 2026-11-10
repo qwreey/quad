@@ -17,6 +17,7 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 - `q.Marker.toState(m)` — props가 `StateMarker<T>`로 받은 값을 메소드가 있는 `State<T>`로 돌려줍니다(같은 값). `(v :: any) :: q.State<T>` 캐스트와 달리 `T`를 그대로 검사하고, State가 아닌 값이면 `Quad0290`을 던집니다.
 - 새 패키지 `qwreey/quad_roblox_types` — `quad_roblox`의 공개 타입만 담은 패키지입니다. `quad_roblox`가 같은 이름으로 다시 내보내므로 게임 쪽 코드는 그대로이고, 직접 적을 필요도 없습니다. quad 위에 라이브러리를 만들 때는 이 패키지와 `quad_types`만 의존하면 런타임이 따라오지 않습니다.
 - Ref 입력 마커 `RefMarker<T>`(읽고 쓰는 자리, 불변)·`RefOutMarker<T>`(읽기만, 공변)·`RefInMarker<T>`(넣어 주기만, 반공변)와 뷰 `RefOut<T>`·`RefIn<T>`, 그리고 `q.Marker.toRef`·`toRefOut`·`toRefIn`(같은 Ref를 돌려줌, Ref가 아니면 `Quad0292`). 전체 `Ref<T>`는 세 마커를 모두 만족하고 뷰 타입에 캐스트 없이 대입됩니다. 컴포넌트가 Ref를 받는 자리는 전체형 `Ref<T>?` 대신 이 마커를 쓰세요 — 옵셔널 전체형 자리는 다른 클래스의 Ref를 검사하지 못했습니다.
+- GitHub Release의 `quad.rbxmx` 모델 맨 위에 `quad_roblox_types`도 놓입니다 — Studio에서 quad 위에 라이브러리를 짤 때 런타임 없이 타입 패키지만 `require`할 수 있습니다(공식 킷과 같은 모양).
 
 ### Changed
 
