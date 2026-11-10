@@ -77,6 +77,13 @@
 
 원 보고서는 `session/2026-11-08-01-full-audit-reports/doc-snippet-prototype-report.md`, 시제품은 그 에이전트의 worktree(`.claude/worktrees/agent-af53f6133847979c9`, 커밋 안 함). 메인이 직접 확인한 것은 하나 — luau-lsp 1.70.1 신 솔버를 nonstrict로 돌리면 `local n = 5; n()`·`q.Elem "TextLabel" { Text = 42 }`·없는 메소드 호출 모두 진단 0이고 strict는 넷 다 잡는다. 튜토리얼(시작하기 01장)이 화면 코드를 nonstrict로 가정하므로 그 모드 그대로는 검사가 아무것도 하지 않는다. 결정 셋(표기 방식 — 펜스 정보 문자열 / 앞 줄 HTML 주석 / 무표기, 표시가 없을 때 기본 check / skip, 튜토리얼 검사 모드 — strict / 파싱·이름·실행만 / 문구만). **[2026-11-10 사용자 결정 — *"세 결정 다 의견대로 가자"*]** 펜스 정보 문자열(닫힌 어휘, doc-check 검사), 기본 check + 시그니처 꼴만 정해진 패턴으로 자동 제외(그 밖에 파싱 안 되는 무표시 블록은 실패), 튜토리얼은 파싱 + mock 실행만·how-to/레퍼런스는 strict, 음성 표기 정식화(`error=QuadNNNN`, `-- 타입 에러`), test.sh 편입, 01장 nonstrict 안내에 한 줄. 구현은 시제품 에이전트가 이어서(메인이 검토·커밋). 편입 비용은 test.sh +약 55초(보고).
 
+**[2026-11-10] 본구현 병합**(위임 에이전트 브랜치 `50ba185e`, 병합 `57cb7471`): 블록 561개 — 검사+실행 293(전부 통과), 검사만 30, 시그니처 자동 제외 165, skip 72; test.sh 23초 중 게이트 12.6초. 규약은 `conventions.md`의 "문서 luau 블록은 test.sh 게이트가 검사한다" 항목. 에이전트가 낸 quad 이상 동작 후보 둘(메인 판정):
+
+- `H-972` Quad0023(props의 nil 구멍)이 사용자 줄이 아니라 `Bookkeeping.luau:253`을 위치로 단다 — 메인이 재현해 확인(`error(…, 1)`). 같은 검사가 "핸들러가 bookkeeping을 깨뜨림"도 잡는 두 뜻이라 어디를 짚을지는 문항.
+- `H-973` 게임 `q`를 devui 팩토리에 넘기면 신 솔버 strict에서 `Quad & RobloxExtension` 불일치 — 이 레포 배치(킷과 quad-roblox가 `quad_types` 사본을 따로 가짐)에서만 재현, 실제 pesde 설치(사본 하나)에서 나는지는 미확인. how-to 11의 세 블록이 그 때문에 임시 skip.
+
+에이전트 미완(그대로 남김): no-run 25개 중 시작하기 18개는 장 사이 상태 때문(어휘 제안 1), `reference/roblox/02-elem.md` 넷의 `index nil with 'Parent'` 원인 미확인, 자동 skip의 줄 단위 검토 안 함, how-to 07:24 `script.Parent` strict 꼴은 문서 판단.
+
 ## §3 사용자 결정 (2026-11-08)
 
 - **quad-base 사본 둘 + quad-roblox 하나 구성을 지원한다** — 사용자: *"원래 구조 자체가 그런 식으로 구현하도록 만드니까"*. → `H-941`.
