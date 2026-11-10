@@ -146,7 +146,7 @@ export type RobloxExtension = {
 `Tween`/`isTween`은 모듈에도 직접 놓입니다 — 형제 설치자(Property 핸들러, 숏핸드 핸들러, `Animate`)와
 `quad-base`의 브랜드 진단 프로브가 그 자리를 보기 때문입니다. 사용자 입장에서는 `q.Tween` 하나로 같습니다.
 
-**타입 이름** — `quad-roblox` 모듈은 값 표면 외에 타입도 내보냅니다.
+**타입 이름** — `quad-roblox` 모듈은 값 표면 외에 타입도 내보냅니다. 정의는 별도 패키지 `quad_roblox_types`에 있고 `quad_roblox`가 그대로 다시 내보냅니다 — 런타임 없이 타입만 필요한 라이브러리(킷 등)는 `quad_roblox_types`를 직접 의존하면 됩니다([설치](/getting-started/00-installation/)).
 
 - 클래스를 인자로 받는 이름: `Props<C>` / `PropsHashPart<C>` / `PropsArrayItem<C>` / `MapperProps<C>` / `ElemCtor<C>` /
   `PropertyMap<C>`([02-elem](/reference/roblox/02-elem/#타입-이름--propsc--elemctorc--propertymapc)), `Modifier<C>` / `ModifierInto<C>` /

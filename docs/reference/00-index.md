@@ -227,6 +227,8 @@ quad가 만든 인스턴스를 손에 쥐는 세 종류의 참조와, 채워질 
 | `q.Backend.isInst(value)` | [core/11](./core/11-predicates.md) · [extend/01](./extend/01-backend-provider-contract.md) |
 | `q.Backend.provider` | [extend/01](./extend/01-backend-provider-contract.md#qbackendprovider) · [core/01](./core/01-quad-module.md#qassertprovidername-versionpattern) |
 | `q.isTween(x)` | [core/11](./core/11-predicates.md) · [roblox/06](./roblox/06-tween-animate.md) |
+| `q.BrandPredicates` | [core/11](./core/11-predicates.md#qbrandpredicates) |
+| `q.Protocols.DispatchHint` | [extend/02](./extend/02-dispatch-handler-contract.md#qprotocolsdispatchhint) |
 
 ## 슈거
 

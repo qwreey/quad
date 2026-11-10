@@ -900,7 +900,7 @@ Slot의 좀비 배열이 조용히 자란다(아래 "파괴된 Slot은 재사용
   - **[2026-09-08 `H-500`]** element가 **이 Slot 자신이거나 이 Slot의 조상**이면 에러(`s:Add(s)`,
     `a:Add(b); b:Add(a)`) — 선행 패스가 이 Slot의 owner 체인을 걸어 올라가며 후보와 대조한다.
     옛 게이트는 조상이 루트라 "마운트 안 됨"으로 통과시켰고 다음 CRUD가 `teardownTree`에서
-    무한 재귀하거나 `releaseOwner` 불변식으로 죽었다(2차 감사 G-1). `Splice`/`Insert`도 같은 패스.
+    무한 재귀하거나 `releaseOwner` 불변식으로 죽었다(2차 감사 G-1). `Splice`도 같은 패스(**[2026-11-10 정정]** 옛 서술의 `Insert`는 Slot에 없다 — 위치 삽입은 `:Add(el, index)`).
     **[2026-10-01 사용자 결정 — "순환 가드는 … 같은 결정을 따라가자. debug 로 내리기에 동의해"] 이 owner 체인 걷기는
     `module.debug`일 때만 돈다**(`Slot/init.luau` 머리의 `checkNotOwnAncestor` — 넣는 Slot마다 깊이만큼의 비용, debug 층의
     "깊은 검사"). 꺼 두면 넣는 줄은 통과하고 위의 옛 증상(다음 CRUD의 무한 재귀·`releaseOwner` 불변식)이 그대로 난다 —

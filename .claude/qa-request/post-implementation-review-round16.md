@@ -4,7 +4,7 @@
 
 **⚠️ 읽는 법 — 사용자 경고 그대로**: *"서브에이전트는 내가 한 말을 하는게 아니라서, 그쪽 서브에이전트가 하는 말을 과신하지 않게 조심하면 좋겠어. quad가 이전에 서브에이전트가 제안한 것을 사용자 말로 알고 적용하여 나중에 전부 문제가 생겨 걷어낸 적 있거든."* 그래서 이 원장은 **감사자가 주장한 것**, **메인이 직접 재현·대조한 것**, **사용자가 결정한 것**을 칸으로 가른다. 감사자 제안 중 새 이름·필드·번호·메커니즘은 §4 문항으로만 올라가 있고 결정이 아니다.
 
-발견 번호는 `H-940`부터, 문항은 `Q195`부터.
+발견 번호는 `H-940`부터, 문항은 `Q195`부터. **[2026-11-10]** 세 감사자의 원 보고서는 `session/2026-11-08-01-full-audit-reports/`에 그대로 있다(base·roblox, 킷, 문서 스니펫 시제품) — 아래 표의 근거 원문.
 
 ## §0 요약
 
@@ -24,8 +24,8 @@
 | `H-944` | how-to 레시피가 입력 자리에 전체형을 쓴다(02 `Checkbox`, 09 `Modal`·`ErrorModal`, 01 §4 `Children`) — 옵셔널 자리의 전체형은 타입 인자가 검사되지 않는다 | 메인 실측(마커로 바꾸면 양성 통과, 음성 잡힘) | 고침. 시작하기 11은 입문이라 전체형을 두고 캐비엇에서 마커를 가리킨다. how-to 07의 위치 인자 `q.Source<string>`·시작하기 13의 `q.State<number>` 팩토리 인자는 옵셔널이 아니라 그대로 |
 | `H-945` | 레퍼런스 자잘한 것 — 07-ref `q.RefOut`(그런 이름 없음), 05-onchange `Source<T?>` 서술과 3.3 배너 꼴, errors/00 예시 번호, 02-elem 문자 키 거부 번호(`Quad0068`/`Quad0076` 갈림), 00-index 마커 목록·`RobloxExtension` 자리, how-to 06 mock 주석, 번호 빠진 메시지 블록 셋(`Quad0228`·`Quad0213`·`Quad0218`), `Quad0278`의 Modifier 꼬리, roblox/03 프롤로그의 `RobloxModule`, docs/README의 `New` | 메인 대조 | 고침 |
 | `H-946` | 옛 `D` 표기 잔여(InstanceChild 주석, 백엔드 계약 예제, 06-tween 링크 라벨, spec 출력 줄) | 메인 대조 | 고침 |
-| `H-947` | 소스 주석 — `Dispatch/init`·`Bookkeeping`이 함수들이 Dispatch 표에 있다고 서술, `Observer`가 `level 2`로 던진다고 서술, `Tween.luau`가 브랜드 스캔 자리를 옛 파일로 서술, quad-types `Marker` 주석의 `toTween` 예(없는 항목) | 메인 대조(감사자가 함께 든 Effect·RefPrePass/PreRef/PostRef 머리·`Slot/init` 14는 지금 코드와 맞아 그대로) | 고침 |
-| `H-948` | `ui-shorthand-plan.md`가 관리 자식 이름을 `_quad_corner`로 서술 — 실제는 `_quad_round` | 메인 대조(감사자가 같이 든 slot-plan 902·architecture 494는 맞아 그대로) | 고침 |
+| `H-947` | 소스 주석 — `Dispatch/init`·`Bookkeeping`이 함수들이 Dispatch 표에 있다고 서술, `Observer`가 `level 2`로 던진다고 서술, `Tween.luau`가 브랜드 스캔 자리를 옛 파일로 서술, quad-types `Marker` 주석의 `toTween` 예(없는 항목) | 메인 대조 | 고침(`d1f16ace`). **[2026-11-10 정정]** 원 보고서(C9)를 되찾아 보니 메인이 "맞아 그대로"라 판정한 자리 몇은 감사자가 다른 것을 지적했었다 — `Bookkeeping` 429 "public six"(지금 다섯), `Effect` 18(가드가 `_assertBindable`로 이동), `Observer` 29-31(게이트는 Subscribe 둘에만), `RefPrePass`·`PreRef`·`PostRef` 머리(Modifier 필드의 PreRef는 지금 생성 시점 `Quad0057`), `Slot/init` 14(`_recompute`), `Tween.luau` 15·25(설치 반환 여섯, `Wrapped`는 같은 셋이면 self), Handler 290(밴드 상수 원천). 소스 주석이라 진행 중인 opus 코드 감사 뒤에 메인이 대조해 고친다 |
+| `H-948` | `ui-shorthand-plan.md`가 관리 자식 이름을 `_quad_corner`로 서술 — 실제는 `_quad_round` | 메인 대조 | 고침. **[2026-11-10 정정]** 같은 항목(C12)의 slot-plan 902(`Insert`는 Slot에 없다)·architecture 494(`0123`은 4.0.0에서 `Quad0018`로 합쳐짐)도 감사자 지적이 맞았다 — 아래 `H-956` |
 | `H-949` | 타입 게이트 고정물에 Ref 마커·뷰와 옵셔널 자리 마커의 음성 줄이 없다 | — | `quad-roblox-types/test/surface/cases.luau`에 일곱 NEG·다섯 OK 추가(NEG 34/34) |
 | `H-950` | docs/README의 "스니펫은 실제로 실행하고 타입 검사한다"는 상시 게이트가 없는데 현재형 | 메인 대조 | 문장을 사실대로("쓸 때 해 본다, 상시 검사는 아직 없다"); 게이트 시제품은 사용자 지시로 서브에이전트가 만드는 중 |
 | `H-951` | `luau-test/done/23`이 버전 리터럴에 묶여 있었다 | 메인 실측 | 사용자 동의로 버전 무관하게 고침(`3ed2eb49` 앞 묶음) |
@@ -34,13 +34,20 @@
 | `H-954` | `Quad0055` 메시지 꼬리가 `:As(name)`을 우회로로 안내하지만 그것도 같은 등록을 요구한다(Q195) | 메인 대조 | 사용자 결정(2026-11-09 *"문구 고치는것 동의. 합칠 필요는 없는것 같아"*) — 꼬리만 고침 |
 | `H-955` | `q.Elem`·`Modifier`·`Spread`·`Mapper` 클래스 단계가 둘째 인자를 조용히 버린다(Q196) | 메인 대조 | 사용자 결정(2026-11-09 *"Elem 쪽은 공유하여 사용 동의"*) — `Quad0281` 공유(`-- error-code: shared`), 넷 모두에 같은 검사 |
 
+| `H-956` | 남은 정리 — slot-plan 902 `Insert`, architecture 494 `0123`, 레퍼런스 00-index에 `q.BrandPredicates`·`q.Protocols.DispatchHint` 행 없음, roblox/01-install이 `quad_roblox_types`를 언급하지 않음 | 감사자 보고(C8·C12), 메인 대조 | 고침(2026-11-10) |
+| `H-957` | 테스트 공백 — 살아 있는 에러 번호 208개 중 스펙에 번호로 나오는 것 70개(4.0.0부터 번호 대응이 계약이라 가장 큰 공백), mock으로 밟을 수 있는데 안 밟는 번호 열(0012·0024·0045·0134·0157·0159·0161·0190·0213·0229), 동작 규칙 공백(`effect:Rerun` 바깥 호출, `RunInit` 전 표시, `UseProvider` 재시도, `slot:Lazy`의 State 반환, OnEvent 디스크립터의 State 교체·None, `q.debug` 진단 줄 다섯 — `expectLog`로 단언 가능) | 감사자 보고(원 보고서 "테스트 공백" 절), 메인은 셈 방법만 확인 | 미착수 — 범위가 커서 사용자와 순서를 정한다 |
+
 `CHANGELOG`의 `__quadRefAccepts` 이름 변경 줄은 사용자 결정으로 뺐다(아래 §3).
 
 ## §2 킷(devui·material)
 
-사용자: *"킷은 베이스 정리 완료 이후에 작업에 들어가는게 좋겠음"*. 감사자 보고 가운데 메인이 직접 확인한 것은 다섯이다 — MenuButton이 소유자 감시를 하지 않음, Switch 취소가 값을 써 버림, `MaxLength`가 OnChange에서 다시 씀, `AssertProvider`가 아직 `4.0^.0^`, 테마 키 `"Dark"`와 `"dark"`의 어긋남. 나머지 "문서가 답을 가진" 정정과 사용자 문항 후보(시트 드래그, MaxLength 정책, CopyDialog 포커스, InputColor3 창 찾기, Snackbar 호스트, Tooltip 죽은 오버레이, Actions 순서, 아이콘 prop 통일, 순수 모듈의 `error()`, LayoutOrder/Visible, 두 킷 사이 모양 차이, KeyedSlot 사본, 머리 주석 Props 표기, README 데모 문구)는 킷 착수 때 이 절에 번호를 붙여 옮긴다 — 그 전까지는 감사자 주장이지 확인된 발견이 아니다.
+원 보고서는 `session/2026-11-08-01-full-audit-reports/kits-report.md`. 사용자: *"킷은 베이스 정리 완료 이후에 작업에 들어가는게 좋겠음"*. 감사자 보고 가운데 메인이 직접 확인한 것은 다섯이다 — MenuButton이 소유자 감시를 하지 않음, Switch 취소가 값을 써 버림, `MaxLength`가 OnChange에서 다시 씀, `AssertProvider`가 아직 `4.0^.0^`, 테마 키 `"Dark"`와 `"dark"`의 어긋남. 나머지 "문서가 답을 가진" 정정과 사용자 문항 후보(시트 드래그, MaxLength 정책, CopyDialog 포커스, InputColor3 창 찾기, Snackbar 호스트, Tooltip 죽은 오버레이, Actions 순서, 아이콘 prop 통일, 순수 모듈의 `error()`, LayoutOrder/Visible, 두 킷 사이 모양 차이, KeyedSlot 사본, 머리 주석 Props 표기, README 데모 문구)는 킷 착수 때 이 절에 번호를 붙여 옮긴다 — 그 전까지는 감사자 주장이지 확인된 발견이 아니다.
 
 **부수 효과 기록**: 킷 감사자의 자식이 Studio 싱크를 `--owner main`으로 돌려 quad-test 플레이스에 `ReplicatedStorage.kits`가 생기고 SPS `DevuiDemo`/`MaterialGallery`가 HEAD로 갱신됐다(사용자에게 보고함).
+
+## §2′ 문서 스니펫 검사 시제품 (2026-11-09)
+
+원 보고서는 `session/2026-11-08-01-full-audit-reports/doc-snippet-prototype-report.md`, 시제품은 그 에이전트의 worktree(`.claude/worktrees/agent-af53f6133847979c9`, 커밋 안 함). 메인이 직접 확인한 것은 하나 — luau-lsp 1.70.1 신 솔버를 nonstrict로 돌리면 `local n = 5; n()`·`q.Elem "TextLabel" { Text = 42 }`·없는 메소드 호출 모두 진단 0이고 strict는 넷 다 잡는다. 튜토리얼(시작하기 01장)이 화면 코드를 nonstrict로 가정하므로 그 모드 그대로는 검사가 아무것도 하지 않는다. 결정 셋(표기 방식 — 펜스 정보 문자열 / 앞 줄 HTML 주석 / 무표기, 표시가 없을 때 기본 check / skip, 튜토리얼 검사 모드 — strict / 파싱·이름·실행만 / 문구만)은 사용자 회신 대기, 메인 의견은 펜스 정보 문자열·기본 check·튜토리얼은 파싱·이름·실행만. 음성 표기(`-- QuadNNNN`, `-- 타입 에러`) 정식화는 메인 찬성. 편입 비용은 test.sh +약 55초(보고).
 
 ## §3 사용자 결정 (2026-11-08)
 
@@ -57,5 +64,11 @@
 **Q196 — `q.Elem` 둘째 인자 검사의 번호.** **[2026-11-09 닫힘 — `Quad0281` 공유, `H-955`]** 사용자는 새 번호로 막는 데 동의했다. 그런데 `Surface/Runtime.luau`에는 이미 `Quad0281 {fn}: each stage takes one argument`가 있고, 이건 디스크립터 단계(OnChange·OnEvent·Out의 이름 단계)가 인자를 둘 받을 때 던진다. `q.Elem "Frame" (props, extra)`처럼 클래스 단계 뒤 호출에 둘째 인자를 주는 것도 "단계 하나에 인자를 둘 넘겼다"는 같은 실수로 볼 수 있다. 11-04 규칙("이미 있는 규칙을 다른 경로에서 어기면 그 번호를 쓰고 `-- error-code: shared`")을 따르면 새 번호가 아니라 `Quad0281` 공유가 맞는 모양이다. 갈래는 셋이다 — `Quad0281`을 공유한다(메시지는 그 자리에 맞게), 새 번호를 받는다(사용자 원래 동의대로 — 두 자리를 다른 실수로 보는 것), 또는 Elem·Modifier·Spread·Mapper 넷을 같이 묶어 한 번호로 두되 0281과 가른다. 메인 의견은 `Quad0281` 공유다.
 
 **Q197 — `slot:Single`의 `state` 시그니처.** **[2026-11-09 사용자 검토 중]** `H-953`. 지금 `state: Item? | StateMarker<Item?>`라 전체형 `Source<string?>`을 넘기면 첫 팔 `Item?`이 Source 자체를 `Item`으로 잡고, 콜백의 `ctx.Item`과 맞지 않아 추론이 무너진다. 명시 인스턴스화(`:Single<<string, nil>>`)로도 안 풀린다(1.70.1). `:List`의 `data: { Item } | StateMarker<{ Item }>`는 Source가 배열 모양이 아니어서 이 문제가 없다. `Alternative`·`asState<T>`와 같은 "T가 Source에 묶이는" 부류다. 갈래는, 맨 값 팔을 빼고 `StateMarker<Item?>`만 받는 것(런타임 `Slot_mt.Single`은 맨 값도 받으므로 동작은 그대로이고, 타입에서만 맨 값 호출이 막힌다 — 타입 쪽 BREAKING), 오버로드로 가르는 것(8.19가 신 솔버에서 제네릭 팔을 못 고른다고 실측했다), 또는 시그니처는 두고 문서만 "`state` 인자를 `q.Marker`… 꼴로" 우회를 싣는 것이다. 메인은 아직 의견을 정하지 않았다 — 맨 값 팔을 쓰는 호출이 킷·문서에 얼마나 있는지부터 세어 보고 다시 올리겠다.
+
+**[2026-11-10 메인 실측 — luau-lsp 1.70.1, 프로브는 시그니처를 함수 값으로 흉내 낸 것]** 세 겹이 섞여 있었다.
+첫째, **`:List`·`:Single` 공통** — 주석 없는 인라인 `updateFn`은 기대 타입으로 `ctx`가 정해지지 않고 몸통 쓰임새에서 추론되며, 첫 `return nil`이 반환 팩을 `nil`로 굳힌다. 실제 `:List`도 무주석 꼴은 전부 실패했다(조기 `return nil`, `if` 식 한 번 반환, `Prev` 먼저, nil 없는 꼴 모두). 킷은 처음부터 `function(ctx: XCtx): (any, UD?)`로 주석해서 이 문제를 안 밟는다.
+둘째, **공통** — `ctx.Item == q.KeyGone` 비교는 `KeyGone`(테이블 브랜드)을 좁혀 주지 않아, 비교 뒤에도 `ctx.Item`이 `KeyGone | string`이다. 읽으려면 `ctx.Item :: string` 캐스트가 필요하다(레퍼런스 core/06의 처방이 이것).
+셋째, **`:Single`만** — 위 둘을 다 지켜도(`ctx: SlotCtx<string, nil, Instance>`, 반환 `(any, nil)`, 캐스트) 지금 시그니처는 전체형 `Source<string?>`에서 `Item` 추론이 실패하고 명시 인스턴스화(`:Single<<string, nil>>`)로도 안 풀린다 — 맨 값 팔 `Item?`이 Source 자체를 잡는다. 같은 레시피에서 `state: StateMarker<Item?>`만 받는 시그니처는 통과하고, 음성(숫자 Source에 문자열 ctx)은 잡히며, 항등 꼴(`updateFn` 생략)도 통과한다. 그래서 지금 시그니처로는 **매핑 `:Single`을 strict에서 쓸 방법이 state 캐스트 말고는 없다**.
+맨 값 사용: 킷 0곳, 소스는 내부 래퍼 한 곳(`Slot/Elements.luau` — State를 넘김), 스펙 몇 줄(`nil`·`q.None`·Instance 하나), 문서 0곳. 맨 값 `:Single`은 사실상 `:Add` 한 번과 같아 쓸 이유가 드물다.
 
 **Q198 — `q.Marker.toSource`에 전체형 Source.** `H-952`. 마커 타입 prop에서 꺼낼 때는 문제없고, 이미 Source를 쥐고 있으면 변환할 이유가 없어 실사용 영향은 작다. 문서 캐비엇만 두고 닫을지, `toSource`의 타입 모양을 손볼지를 묻는다. 메인 의견은 캐비엇만이다(실제로 관측된 피해가 없고 원인을 좁히지도 않았다).
