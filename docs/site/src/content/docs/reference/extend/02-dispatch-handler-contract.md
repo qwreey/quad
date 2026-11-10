@@ -239,7 +239,7 @@ Protocols: { [string]: Brand? } -- 지금 키는 DispatchHint 하나 — QuadTyp
 
 **예제**
 
-```luau
+```luau skip
 local SpringImpl = {}
 SpringImpl.__index = SpringImpl
 function SpringImpl:__dispatchHint(key)

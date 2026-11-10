@@ -32,7 +32,7 @@ type State<T> = q.State<T>
 
 **왜 `:Compute`가 아니라 `:Apply`인가.** 팩토리가 자기 deps를 직접 `:Compute`에 넘기므로, 한 번 이름 붙인 연산자를 여러 State에 `:Apply`해도 deps가 따라갑니다 — 이름과 의존성이 갈라질 수 없습니다.
 
-```luau
+```luau continue
 local tax, shipping = q.Source(2), q.Source(3)
 local basePrice, otherPrice = q.Source(10), q.Source(100)
 
@@ -44,7 +44,7 @@ tax:Set(5) -- 재사용한 쪽까지 같이 갱신된다: 18 / 108
 
 **숫자 인자는 plain 숫자든 `State<number>`든 됩니다.** plain 값은 상수로 캡처되고, State는 의존성으로 등록돼 바뀌면 결과가 갱신됩니다. 보조 타입 별칭 둘이 그 계약입니다(입력 자리라 State 쪽은 마커입니다).
 
-```luau
+```luau skip
 export type NumArg = number | StateMarker<number>
 export type NumOp = (self: StateData<number>) -> State<number>
 ```
@@ -102,7 +102,7 @@ Not: (self: any) -> State<boolean>
 
 단항이라 **팩토리 자체를 넘깁니다**. 값 타입을 가리지 않습니다 — 무엇이 오든 Luau의 `not`을 적용해 `State<boolean>`을 냅니다.
 
-```luau
+```luau continue
 local isVisible = q.Source(true)
 local isHidden: State<boolean> = isVisible:Apply(Op.Not) -- false
 ```
@@ -117,7 +117,7 @@ Sum: (...NumArg) -> NumOp
 
 self를 시작값으로 인자들을 순서대로 더합니다. 인자 개수 제한은 없습니다.
 
-```luau
+```luau continue
 local basePrice, tax, shipping = q.Source(1000), q.Source(100), q.Source(50)
 local total: State<number> = basePrice:Apply(Op.Sum(tax, shipping, 500)) -- 1650
 tax:Set(200) -- total:Get() == 1750
@@ -163,7 +163,7 @@ Clamp: (lo: NumArg, hi: NumArg) -> NumOp
 
 `math.clamp(self, lo, hi)`. 인자가 정확히 둘이라 하나만 주면 `Quad0118 Operator.Clamp: argument #2 is nil`입니다(셋째부터는 다른 Lua 함수처럼 무시합니다 — `Shl`·`Shr`의 둘째부터도 같고, strict 타입 검사는 넘친 인자를 잡습니다). 읽는 시점에 `lo > hi`이면(반응형 경계가 한 프레임 엇갈림) 그 `:Get()` 줄에서 `Quad0124 Operator.Clamp: min must be <= max and neither NaN (got min 0, max -5)`로 던집니다. 관측(계약 아님): 지금은 경계가 돌아오면 다음 세대에 다시 계산됩니다(노드만 — 던질 때 읽던 `Effect`는 죽은 채, 그 사이 재읽기는 `Quad0184`). 경계가 `NaN`(`0/0` — 나누기 결과가 흔한 원인)이어도 같은 문구입니다.
 
-```luau
+```luau continue
 local posX, maxX = q.Source(150), q.Source(100)
 local boundX: State<number> = posX:Apply(Op.Clamp(0, maxX)) -- 100
 ```
@@ -180,7 +180,7 @@ Band: (...NumArg) -> NumOp
 
 비트 계열 여섯(`Band`/`Bor`/`Bxor`/`Bnot`/`Shl`/`Shr`)은 `bit32` 계약을 그대로 물려받고 게이트를 두지 않습니다 — 소수는 잘리고(`1.5` → `1`), 음수는 2^32 모듈로(`-1` → `4294967295`), 2^32 이상은 **2^63 미만까지만** 접히며(`2^53+2` → `2`; Luau VM이 `(unsigned)(long long)n` C 캐스트로 변환하므로(`luau-lang/luau@3fc82b1:VM/src/lnumutils.h`·`VM/src/lapi.cpp`) 절댓값 2^63 이상·`NaN`·`±inf`는 C에서 정의되지 않은 변환이라 **플랫폼에 달립니다** — x86에선 `0`(`Bnot(NaN)`은 `4294967295`), ARM64는 포화 변환이라 `+inf`가 `4294967295`가 될 수 있음, 미실측), 이동량도 같은 캐스트를 거쳐 32 이상이면 `0`(`NaN`·`inf`·2^31 이상은 플랫폼 의존), 음수 이동량은 방향이 뒤집힙니다. 수치 계열의 `NaN`도 검사하지 않습니다 — `Clamp`는 **경계**의 NaN만 거부하고 대상이 NaN이면 NaN을 그대로 돌려주며, `Min`/`Max`는 어느 쪽이 NaN이냐에 따라 결과가 갈립니다(대상이 NaN이면 NaN, 인자가 NaN이면 대상 값).
 
-```luau
+```luau continue
 local flags = q.Source(0b1100)
 local masked: State<number> = flags:Apply(Op.Band(0b1010)) -- 8
 ```
@@ -225,7 +225,7 @@ Shl: (n: NumArg) -> NumOp
 
 `bit32.lshift(self, n)`. `n`은 plain 숫자든 `State<number>`든 됩니다.
 
-```luau
+```luau continue
 local flags = q.Source(0b1100)
 local shifted: State<number> = flags:Apply(Op.Shl(2)) -- 0b110000
 ```
@@ -254,7 +254,7 @@ Alternative: <T>(default: T | StateData<T>) -> (self: StateData<T?>) -> State<T>
 
 `q.None`은 `nil`이 아닙니다 — self가 `None`이면 기본값으로 바뀌지 않고 `None`이 그대로 내려갑니다(프로퍼티 자리에서는 프로퍼티 핸들러가 `nil`을 **씁니다** — `nil`을 못 받는 프로퍼티(`Text` 등)면 엔진이 던집니다, [`q.Elem`](../roblox/02-elem.md)의 값 대수 표). `Indexed`도 `None`을 테이블로 보고 조용히 `nil`을 돌려주며(예외 하나 — 센티널의 표시 필드 이름 `"__quadNone"`을 키로 주면 `true`), 산술·비트 연산자는 `None`을 `must be a number (got table)`로 거부합니다.
 
-```luau
+```luau continue
 local optionalName = q.Source<<string?>>(nil)
 local safeName: State<string> = optionalName:Apply(Op.Alternative("Guest")) -- "Guest"
 ```
@@ -271,7 +271,7 @@ Indexed: <V>(key: any) -> (self: any) -> State<V>
 
 런타임은 상류 값에 `[key]`를 한 번 읽는 것입니다. 상류 State 전체가 바뀔 때 갱신되고, 없는 키는 `nil`입니다 — 게이트가 없습니다(타입을 적은 사람이 책임집니다).
 
-```luau
+```luau continue
 type Palette = { Primary: string, Size: number }
 local palette = q.Source<<Palette>>({ Primary = "red", Size = 10 })
 

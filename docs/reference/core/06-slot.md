@@ -21,7 +21,7 @@ local QuadTypes = require("@game/ReplicatedStorage/roblox_packages/quad_types") 
 
 ## 원소 대수 — 넣는 자리와 꺼내는 자리의 타입이 다르다
 
-```luau
+```luau skip
 -- 입력 자리(생성자 initial, Add/Replace/Extract의 새 원소, Splice, IndexOf)
 type SlotElement<T> = T | StateMarker<(T | None)?> | SlotMarker<T> -- State가 nil/None을 내놓으면 그 원소를 내린다
 -- 출력 자리(Get/Extract/ExtractAll/Splice의 반환, updateFn의 ctx.Prev)
@@ -343,7 +343,7 @@ WhenIdle: (self: Slot<T>, fn: (slot: Slot<T>) -> ()) -> ()
 
 **동작** — 이 Slot이 **연산 한가운데가 아니면 `fn(slot)`을 바로 실행하고**(반환 전에), 연산 한가운데면 **그 연산이 끝난 직후에** 실행합니다. "연산 한가운데"는 [`Quad0167`](../errors/03-slot.md#quad0167)이 CRUD를 거부하는 바로 그 구간입니다 — 이 Slot(또는 그 안의 Slot)이 마운트되는 중, 이 Slot이나 **그 안의 Slot**에서 원소를 붙이거나 떼는 엔진 호출이 도는 중, 파괴되는 중. 그래서 자식 Slot의 연산 도중 조상 Slot에 건 요청은 자식의 연산이 끝난 직후(자식의 `Length`가 갱신된 뒤)에 실행됩니다. 그 구간 안에서 불린 콜백(`q.OnDestroyed`, `q.OnChange "Frame" "Parent" (…)`, 마운트 중에 발화한 `Observer`)이 이 Slot을 고쳐야 할 때 쓰는 문입니다.
 
-```luau
+```luau skip
 -- 팝업 하나가 닫힐 때 딸린 팝업도 같은 Slot에서 뺀다
 q.OnDestroyed(function()
     overlaySlot:WhenIdle(function(slot)
@@ -502,6 +502,8 @@ Single: <Item, UD>(
 [2026-11-10 기준, luau-lsp 1.70.1] `Source<string?>` 같은 전체형 State를 `updateFn`과 함께 넘기면 신 솔버가 `Item`을 스스로 추론하지 못합니다 — `state` 자리의 맨 값 팔(`Item?`)이 넘긴 State 자체를 `Item`으로 잡기 때문입니다. 통과하는 꼴은 하나로, 네 가지가 함께 필요합니다: 타입 인자 명시, **주석 없는** `ctx`, 반환 팩 주석, `ctx.Item` 캐스트. `ctx.Offset`을 쓰려면 주석 단 지역으로 먼저 받습니다.
 
 ```luau
+local cur = q.Source<<string?>>(nil)
+local slot = q.Slot<<Instance>>()
 slot:Single<<string, nil>>(cur, function(ctx): (TextLabel?, nil)
     if ctx.Item == q.KeyGone then
         return nil, nil
@@ -565,7 +567,7 @@ Lazy: (self: Slot<T>, fn: () -> (SlotElement<T> | None)?) -> Slot<T>
 
 **언제 쓰나** — Luau는 인자를 먼저 평가하므로 `Window({ Children = q.Slot{ Button{…} } })`에서 버튼은 창보다 **먼저** 지어집니다. 창이 자기 본문에서 무언가(예: [`q.Context`](../sugar/01-context.md) 가방에 넣는 값)를 채운 **뒤에** 내용을 짓고 싶을 때 내용을 `q.Slot():Lazy(fn)`으로 넘기세요. 받는 컴포넌트는 이것을 모릅니다 — 평범한 `Slot`으로 받아 자기 자리에 꽂을 뿐이고, 꽂히는 순간(그 부모가 자기 자리를 처리할 때) `fn`이 돕니다.
 
-```luau
+```luau skip
 local ctx = q.Context()
 local Handle = q.Context.Provider("WindowHandle")
 
@@ -611,7 +613,7 @@ Detach: Detach -- { read __quadDetach: true }
 
 **예제**
 
-```luau
+```luau continue
 type Row = { Id: string }
 type RowCtx = {
     Item: Row | QuadTypes.KeyGone,
@@ -649,7 +651,7 @@ KeyGone: KeyGone -- { read __quadKeyGone: true }
 
 이 호출에서 허용되는 반환은 `nil`/`q.None`(버림)과 `q.Detach`(보관) 둘뿐입니다. `updateFn`의 첫 줄에서 신원 비교로 갈라내는 것이 관용구입니다.
 
-```luau
+```luau skip
 if ctx.Item == q.KeyGone then
     return nil -- 이 키의 원소를 파괴한다
 end

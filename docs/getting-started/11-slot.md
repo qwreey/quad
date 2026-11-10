@@ -48,7 +48,7 @@ print(#box:GetChildren())   --> 2
 
 `Slot`은 타입 인자를 **명시**해야 합니다. `q.Slot()`은 `Slot<unknown>`으로 추론되기 때문입니다.
 
-```luau
+```luau skip
 const items = q.Slot<<Instance>>({
     q.Elem "TextLabel" { Text = "첫째" },
 })
@@ -69,7 +69,7 @@ const items = q.Slot<<Instance>>({
 
 `items`에 손을 대면 그 결과가 **그대로 화면에 반영됩니다.** `box`를 다시 만들지도, 어떤 렌더 함수를 다시 돌리지도 않습니다.
 
-```luau
+```luau continue
 -- … 위쪽 코드에 이어집니다
 items:Add(q.Elem "TextLabel" { Text = "셋째" })
 print(#box:GetChildren())   --> 3
@@ -93,7 +93,7 @@ print(#box:GetChildren())   --> 0
 
 살려서 꺼내는 짝이 따로 있습니다(위 코드는 `:Clear()`로 끝나 `items`가 비어 있으니, 이 둘은 라벨을 다시 넣은 뒤에 쳐 보세요 — 빈 채로 치면 `Quad0236 Slot:Extract: index out of range (got 1, limit 0)`가 납니다).
 
-```luau
+```luau continue no-run
 const taken = items:Extract(1)     -- 그 자리에서 살린 채로 꺼낸다
 const rest = items:ExtractAll()    -- 전부 살린 채로 비운다(배열로 받는다)
 ```
@@ -146,7 +146,7 @@ print(slotB.Offset:Get(), slotB.Length:Get())   --> 3  1
 
 앞이 자라면 뒤가 따라 밀립니다.
 
-```luau
+```luau continue
 -- … 위쪽 코드에 이어집니다
 slotA:Add(q.Elem "TextLabel" { Text = "A3" })
 
@@ -191,7 +191,7 @@ print(innerB.Offset:Get(), innerB.Length:Get())                      --> 3  1
 
 안쪽에 하나를 더 넣으면 위로 전파됩니다.
 
-```luau
+```luau continue
 -- … 위쪽 코드에 이어집니다
 innerA:Add(q.Elem "TextLabel" { Text = "Inner4" })
 
@@ -211,7 +211,7 @@ print(innerB.Offset:Get(), innerB.Length:Get())  --> 4  1
 
 `Offset`과 `Length`는 둘 다 읽기 전용 `State`라 **그대로 구독할 수 있습니다**(값을 채우는 건 quad라 `:Set`은 없습니다). `LayoutOrder`처럼 "내가 부모 전체에서 몇 번째인가"를 요구하는 프로퍼티가 있으면, 그 값을 계산해 꽂아 두면 됩니다.
 
-```luau
+```luau continue no-run
 -- … 3절의 panel 예시에 이어집니다(slotA에 A3를 넣은 뒤라 slotB.Offset은 4입니다)
 slotB:Add(q.Elem "TextLabel" {
     Text = "B2",

@@ -32,7 +32,7 @@ const None = q.None
 
 열림 여부는 컴포넌트 안이 아니라 **밖에서 만든 `Source`**에 둡니다([실전 레시피 02](/how-to/02-form-validation-pattern/)의 체크박스와 같은 이유입니다 — 안에서 만들면 바깥이 열고 닫을 길이 없습니다).
 
-```luau
+```luau continue
 const open = q.Source(false)
 ```
 
@@ -43,7 +43,7 @@ const open = q.Source(false)
 
 어느 쪽이든 열림 자체를 나타내는 값은 `open` 하나입니다. 이 장에서는 첫 번째(`Visible` 유지)를 기본으로 삼아 `Modal` 컴포넌트를 만듭니다 — 확인/취소 버튼을 누르면 `open:Set(false)` 뒤 그 결과를 바깥에 알리는 콜백을 부릅니다. [실전 레시피 01](/how-to/01-component-conventions/)의 경계 규약대로 자식은 `Slot`으로 받고, 숫자 키 자리는 `or None`으로 nil-hole을 막습니다.
 
-```luau
+```luau continue
 -- QuadTypes = quad_types 패키지 — 입력 자리는 마커로 받는다(실전 레시피 01)
 local function Modal(props: {
     read Open: QuadTypes.SourceMarker<boolean>,
@@ -96,7 +96,7 @@ end
 
 부르는 쪽은 열림 원천과 콜백을 넘기기만 하면 됩니다.
 
-```luau
+```luau continue
 const open = q.Source(false)
 
 const confirmDialog = Modal {
@@ -112,7 +112,7 @@ const confirmDialog = Modal {
 
 `Visible` 자리를 없애고, 화면의 숫자 키 자리에 `State<Instance?>`를 직접 놓는 모양입니다.
 
-```luau
+```luau continue
 const activeModal = q.Source<<Instance?>>(nil)
 
 local function openConfirmDialog()
@@ -154,7 +154,7 @@ return {
 
 진입점에서 가방을 만들어 `open`을 담고, 화면과 함께 내려보냅니다.
 
-```luau
+```luau skip
 const ModalContext = require("@game/ReplicatedStorage/Client/UI/ModalContext")
 
 const open = q.Source(false)
@@ -176,6 +176,8 @@ const screen = q.Elem "ScreenGui" {
 
 ```luau
 -- 트리 몇 층 아래의 버튼 — 자기 열쇠로 가방을 연다
+const ModalContext = require("@game/ReplicatedStorage/Client/UI/ModalContext")
+
 local function DeleteButton(props: { read Ctx: q.Context }): TextButton
     const modal = props.Ctx:Get(ModalContext.Provider)
 
@@ -284,7 +286,7 @@ const SafeCard = q.Fallback(Card, onError)
 
 `errorState`를 받아 여는 재사용 컴포넌트가 `ErrorModal`입니다.
 
-```luau
+```luau continue
 local function ErrorModal(props: {
     read Error: QuadTypes.StateMarker<any>,
     read OnReport: (err: any) -> (),
@@ -327,7 +329,7 @@ end
 
 부르는 쪽에서 `SafeCard`와 `ErrorModal`을 같은 화면에 놓고, `errorState`를 지우는 쪽(`OnConfirm`)만 정해 주면 됩니다.
 
-```luau
+```luau skip
 const screen = q.Elem "ScreenGui" {
     SafeCard { Text = someUnsafeText }, -- 던지면 자리표시 값이 대신 앉는다
 
@@ -469,7 +471,7 @@ return { new = new, get = get, open = open }
 
 화면을 짓는 쪽은 레이어를 **짓는 함수 안에서** 받아 붙입니다. 다시 지을 때마다 `get()`이 살아 있는 레이어를 주므로 `Quad0219`가 나지 않습니다.
 
-```luau
+```luau skip
 const OverlayLayer = require("@game/ReplicatedStorage/Client/UI/OverlayLayer")
 
 local function buildUi(): ScreenGui
@@ -655,6 +657,7 @@ return { push = push }
 팝업 쪽에서는 `q.Effect` 안에서 스택에 올리고, `push`가 돌려준 함수를 cleanup에서 부릅니다 — 만들 때 올리고, 그 팝업 Instance가 파괴될 때 내립니다([실전 레시피 04 §4](/how-to/04-network-and-input-bridge/#4-컴포넌트-수명에-리스너-묶기)의 관용구). `q.Effect`는 만드는 그 자리에서 한 번 도는데 그때 호스트가 아직 없어도 상관없습니다 — 스택에 올리는 데는 Instance가 필요 없으니까요.
 
 ```luau
+const OverlayLayer = require("@game/ReplicatedStorage/Client/UI/OverlayLayer")
 const EscapeStack = require("@game/ReplicatedStorage/Client/UI/EscapeStack")
 
 local function openConfirm()

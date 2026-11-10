@@ -57,7 +57,7 @@ Modifier: <K>(name: K & keyof<ModClassMap>) -> (...any) -> Modifier<Class>
 
 **예제**
 
-```luau
+```luau continue
 -- 빌더 체인
 local base = GuiModifier()
 	:Size(UDim2.fromOffset(160, 40))
@@ -132,7 +132,7 @@ export type ModifierFieldOut<T> = T | TweenView<T> | StateView<T | TweenView<T>>
 - 저장된 값이 평범한 값이면 **지금 바로** 불립니다.
 - 저장된 값이 `State`이면 `old:Compute(fn)`이 되어 **반응성이 유지된** 파생 State가 들어갑니다.
 
-```luau
+```luau continue
 local bumped = FrameModifier():ZIndex(2):ZIndex(function(old)
 	if type(old) == "number" then
 		return old + 1
@@ -193,7 +193,7 @@ AsGuiObject: (self: Modifier<GuiObject>) -> Modifier<GuiObject>
 **검사형 하강**입니다. 조상 클래스의 Modifier를 구체 클래스로 내려 그 클래스의 setter를 쓰게 합니다.
 **자동완성에 뜨는 목록이 곧 갈 수 있는 곳의 목록**입니다.
 
-```luau
+```luau continue
 local base = GuiModifier():Visible(true)
 local label = base:AsTextLabel():Text("제목"):TextSize(20)
 local frame = base:AsFrame():Style(Enum.FrameStyle.Custom)
@@ -229,7 +229,7 @@ class" 에러를 냅니다.
 타입 인자 없는 `mod:As(name)`·`mod:As()`의 결과 타입은 `unknown`이라 strict에서 그 값을 배열부에 두면 거부됩니다 —
 타입이 따라오게 하려면 `mod:As<<RobloxModule.Modifier<TextButton>>>("TextButton")`처럼 타입 인자를 같이 주세요.
 
-```luau
+```luau continue
 local forced: RobloxModule.Modifier<TextLabel> = GuiModifier():As<<RobloxModule.Modifier<TextLabel>>>()
 local retagged = q.Modifier "TextLabel" ():As("Frame") -- 태그만 Frame으로(조상 검사 없음)
 ```
@@ -282,7 +282,7 @@ Roblox 요소에는 이 생성자를 쓰세요. base의 `q.Raw.Spread {…}`는 
 `__quadSpread: true`) `q.Elem` 배열부의 `SpreadInto<C>` 자리에 들어가지 않습니다 — 클래스 검사를 끄는 자리를 열지 않으려고
 일부러 받지 않습니다. `q.Raw.Spread`는 백엔드를 짓는 쪽의 원재료입니다.
 
-```luau
+```luau skip
 local hoverHook = q.Spread "GuiObject" {
 	q.OnEvent "GuiObject" "MouseEnter" (function() hovered:Set(true) end),
 	q.OnEvent "GuiObject" "MouseLeave" (function() hovered:Set(false) end),
@@ -328,7 +328,7 @@ Append: (self: Spread<C>, other: SpreadInto<C>) -> ()
 체인으로 쓰는 불변 값은 Modifier입니다. 넣은 쪽의 키는 비어 있는 키만 채우고(먼저 자리 잡은 것이 이김), 배열 값은 뒤에
 붙습니다. 넣은 Spread는 잠깁니다.
 
-```luau
+```luau skip
 local function Field(props: { Spread: RobloxModule.SpreadInto<TextBox>? })
 	local own = q.Spread "TextBox" { focusHook, ClearTextOnFocus = false }
 	if props.Spread then
@@ -361,7 +361,7 @@ quad-roblox 루트가 내보내는 타입 이름입니다. 클래스를 타입 �
 컴포넌트가 밖에서 받을 때는 **마커를 받으세요**. 마커는 값의 클래스 태그만 보므로 그 클래스의 것도, 조상 클래스의 것도
 들어오고, 형제 클래스의 것은 거부됩니다. 받은 값은 그대로 안쪽 요소의 숫자 키 자리에 놓습니다.
 
-```luau
+```luau continue
 type ThemedProps = {
 	read Modifier: RobloxModule.ModifierInto<TextButton>?,
 	read Spread: RobloxModule.SpreadInto<TextButton>?,

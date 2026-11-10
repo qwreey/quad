@@ -49,7 +49,7 @@ Claim: <T>(inst: T, desc: MapperDescriptor) -> T
 
 **예제**
 
-```luau
+```luau continue
 -- template: Studio에서 만들어 둔(또는 Clone한) 트리
 local function bindCard(template: Frame): Frame
 	local title = q.Source("안녕")
@@ -80,7 +80,7 @@ end
 props 테이블은 **제자리에서** 바뀝니다(사본을 만들지 않습니다). `q.Elem`의 생성자가 쓰는 것과 같은
 props 처리 경로를 타므로 Spread 펼치기, `Modifier` 소진, 숫자 키/문자 키 순서, `q.None` 메꾸기가 전부 동일하게 동작합니다.
 
-```luau
+```luau continue
 -- 새로 만든 자식과 매핑 자식을 한 배열에 섞어도 된다
 local function bindMixed(template: Frame)
 	return q.Claim(template, MapFrame(Root)({
@@ -130,7 +130,7 @@ end
    걸지 마세요. 대신 quad 트리의 **루트는 밖에서 `.Parent`를 설정해도 됩니다**(루트의 부모는 어떤
    부기에도 속하지 않습니다).
 
-   ```luau
+   ```luau continue
    local function mount(existingScreenGui: ScreenGui, playerGui: Instance)
    	local screen = q.Claim(existingScreenGui, q.Mapper "ScreenGui" (q.MapperRoot)({}))
    	screen.Parent = playerGui -- 허용: 루트의 Parent는 부기 밖
@@ -166,7 +166,7 @@ Mapper: <K>(name: K & keyof<CreatableMap>) -> (key: string | MapperRoot) -> (pro
 
 디스크립터를 재사용하려면 값을 저장하지 말고 **호출을 팩토리로 감싸세요**.
 
-```luau
+```luau continue
 local function CardDescriptor(text: string)
 	return MapFrame(Root)({ MapLabel("Title")({ Text = text }) })
 end
@@ -194,7 +194,7 @@ MapperRoot: MapperRoot -- export type MapperRoot = { read __quadMapperRoot: true
 `Claim`의 인자로 넘기는 **루트 디스크립터의 키** 자리에 쓰는 센티널입니다([`quad-base` 소유](../core/10-lifetime-sentinels.md)).
 "이 자리는 이름으로 찾지 말고 `Claim`이 받은 Instance 자신"이라는 뜻입니다. `tostring`은 `MapperRoot`입니다.
 
-```luau
+```luau skip
 q.Claim(template, q.Mapper "Frame" (q.MapperRoot)({ … }))
 ```
 

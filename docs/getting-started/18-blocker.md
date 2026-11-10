@@ -31,7 +31,7 @@ description: "값 여럿을 한 번에 바꿀 때 중간 상태가 새지 않도
 
 단위를 바꾸는 버튼을 답니다. 10점은 100포인트라 **값과 단위를 같이** 바꿔야 합니다.
 
-```luau
+```luau skip
 -- … (Counter.luau) 카드의 숫자 키 자리에 이어집니다
         q.Elem "TextButton" {
             Text = "단위 바꾸기",
@@ -59,7 +59,7 @@ unit:Set 뒤        Text = "100 포인트"
 
 `Blocker`는 **전파를 잠시 붙잡아 두는 스위치**입니다. 파이프 끝에 게이트를 하나 끼워 두고 그 스위치로 여닫습니다.
 
-```luau
+```luau continue
 -- … (Counter.luau) 위 §1의 파이프 끝에 한 토막을 덧붙입니다
     const blocker = q.Blocker()
 
@@ -107,7 +107,7 @@ flowchart LR
 
 버튼은 바꾸는 구간을 `:On()`과 `:Off()`로 감쌉니다.
 
-```luau
+```luau skip
 -- … (Counter.luau) 단위 바꾸기 버튼의 Activated
             Activated = function()
                 blocker:On()
@@ -124,7 +124,7 @@ flowchart LR
 
 같은 스위치를 켜 둔 채로 둘 수도 있습니다. §2의 상태와 파이프는 그대로 두고, 버튼 하나만 더해 그 버튼이 스위치를 토글하게 합니다.
 
-```luau
+```luau skip
 -- … (Counter.luau) 카드의 숫자 키 자리에 버튼 하나 더
         q.Elem "TextButton" {
             Text = "일시정지",
@@ -138,7 +138,7 @@ flowchart LR
 
 **막는 것은 통지지 값이 아닙니다.** 멈춰 있는 동안에도 값은 최신입니다.
 
-```luau
+```luau continue
 -- (확인용 — 일시정지를 켜 두고 + 1을 세 번 누른 뒤. 화면의 라벨은 아직 "10 점")
 print(countText:Get())   --> "13 점"   (값은 이미 최신이다)
 ```

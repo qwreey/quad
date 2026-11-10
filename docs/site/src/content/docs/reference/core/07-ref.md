@@ -18,7 +18,7 @@ local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 
 ## 공통 타입
 
-```luau
+```luau skip
 type RefCallback<T> = (value: T, ref: Ref<T>) -> ()
 
 type Ref<T> = {
@@ -48,7 +48,7 @@ type PostRef<T> = Ref<T> & { read __quadPostRef: true }
 
 ## Ref를 받는 자리 — 마커와 뷰
 
-```luau
+```luau skip
 type RefOutMarker<T> = { read __quadRefOut: () -> T } -- 읽기만 하는 자리: T에 공변
 type RefInMarker<T> = { read __quadRefIn: (T) -> () }  -- 넣어 주기만 하는 자리: T에 반공변
 type RefMarker<T> = RefOutMarker<T> & RefInMarker<T>  -- 읽고 쓰는 자리: T에 불변

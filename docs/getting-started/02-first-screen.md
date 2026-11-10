@@ -50,7 +50,7 @@ card.Parent = screen
 
 **부른 그 순간 만들어진 진짜 Roblox Instance입니다.** 나중에 렌더러가 만들어 줄 "설계도"를 받은 게 아닙니다. 그래서 이렇게 바로 읽힙니다.
 
-```luau
+```luau continue
 print(card.ClassName) --> "Frame"
 ```
 
@@ -117,7 +117,7 @@ const card = q.Elem "Frame" {
 
 Lua 테이블 리터럴에서 `{ a, nil, b }`처럼 중간 원소가 `nil`이면 그 자리는 **구멍**입니다. quad는 숫자 키 자리를 1번부터 순서대로 세다가 구멍을 만나면 그 자리에서 에러를 냅니다.
 
-```luau
+```luau error=Quad0023
 -- 새 예시: 별도 스크립트
 const maybe = nil
 const card = q.Elem "Frame" {

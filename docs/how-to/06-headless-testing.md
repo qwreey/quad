@@ -93,7 +93,7 @@ assert(count:Get() == 1 and isEven:Get() == false, "파생 상태가 따라온�
 노드만 게이트한다**는 점에 주의하세요 — 그냥 만들어 두기만 하면 아무것도
 막히지 않습니다. 그리고 막히는 것은 **전파**이지 값이 아닙니다.
 
-```luau
+```luau continue
 local raw = Quad.Source(0)
 local gate = Quad.Blocker()
 local gated = raw:Apply(gate)
@@ -133,7 +133,7 @@ gate:Off()          -- 여기서 밀린 전파가 정확히 한 번
 
 > **strict 한 줄** — 자기 프로바이더 함수의 **반환 타입을 `any`나 인덱서 테이블(`{ [any]: any }`)로 주석하지 마세요.** `:UseProvider`는 `Self & P`를 돌려주므로(`P`가 프로바이더 반환 타입) 그 뒤 모든 `q.<멤버>` 호출이 strict에서 `Cannot call a value of type *error-type* in union`으로 죽습니다(`{}`·구체 필드 테이블·실 프로바이더는 문제없음 — [2026-09-27 실측]). 이 저장소의 `mock.luau` 프로바이더(`mockProvider`)는 `{}`로 주석돼 있어 본보기로 그대로 옮겨도 됩니다.
 
-```luau
+```luau skip
 local q = Quad.NewModule():UseProvider(myProvider)
 ```
 
@@ -150,7 +150,7 @@ local q = Quad.NewModule():UseProvider(myProvider)
 
 프로바이더가 있는 채로도 헤드리스 테스트에서 가장 자주 걸리는 함정입니다.
 
-```luau
+```luau skip
 local hp = q.Source(100)
 local runs = 0
 local observer = hp:Observer(function()
@@ -181,7 +181,7 @@ assert(runs == 3, "인스턴스가 죽으면 더 이상 발화하지 않는다")
 백엔드가 설치된 인스턴스라면 `Slot`의 재조정을 물리 자식 수로 직접 검증할 수
 있습니다.
 
-```luau
+```luau skip
 local data = q.Source({ { id = "a" }, { id = "b" } })
 -- makeElement()는 이 백엔드가 만드는 요소, parent는 이 백엔드가 소유한 부모 인스턴스
 local slot = q.Slot<<Instance>>():List(data, function(ctx: any): (any, any)

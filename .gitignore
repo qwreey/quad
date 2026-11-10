@@ -31,3 +31,6 @@ docs/site/.astro/
 # [2026-09-10] wrangler 로컬 캐시(docs/site)
 docs/site/.wrangler
 quad-roblox-types/test/surface/_brief.luau
+
+# docs snippet gate work files (scripts/doc-snippets.py rewrites them every run, 2026-11-10)
+.doc-snippets/

@@ -17,7 +17,7 @@ description: "UI 킷처럼 quad에 기대는 라이브러리를 '게임의 q를 
 
 이 문서의 답은 하나입니다. **라이브러리는 quad를 찾지도 설치하지도 않고, 게임이 가진 `q`를 받아서 쓰는 팩토리입니다.**
 
-```luau
+```luau skip
 -- 게임 쪽: 설정 모듈이 q를 만들고, 그 q를 라이브러리에 넘긴다
 local q = require("@game/ReplicatedStorage/Client/UI/Quad")      -- UseProvider까지 끝난 q
 local Devui = require("@game/ReplicatedStorage/kits/roblox-devui/src")(q)
@@ -37,7 +37,7 @@ local Devui = require("@game/ReplicatedStorage/kits/roblox-devui/src")(q)
 
 quad를 쓰는 라이브러리 모듈은 전부 같은 모양입니다. 모듈의 본문을 `build(q)` 함수에 담고, 모듈이 돌려주는 것은 "q를 받아 `build`의 결과를 캐시해 돌려주는 함수"입니다. `Button`이 `Style`을 쓰는 것처럼 형제 모듈도 `StyleM(q)`로 부르는데, 같은 `q`에서는 몇 번을 불러도 같은 결과입니다([`q:GetOrCreate`](../reference/core/01-quad-module.md#qgetorcreatekey-build) - 열쇠로 함수 자신을 넘기면 모듈마다 열쇠가 따로입니다).
 
-```luau
+```luau skip
 --!strict
 -- MyKit/src/Button.luau
 local Quad = require("./Quad")          -- 킷의 타입 모듈(§3) - 값은 없고 타입만 있다
@@ -92,7 +92,7 @@ end
 
 진입점(루트 모듈)은 백엔드를 확인하고, 문자열 열쇠로 한 벌을 만듭니다.
 
-```luau
+```luau skip
 -- MyKit/src/init.luau 의 꼬리
 -- stylua: ignore start
 end
@@ -143,7 +143,7 @@ return table.freeze({})
 - **quad 타입**(`State`·`Source`·`Modifier<C>` 등)은 **게임의 설정 모듈**에서 얻습니다. 게임은 이미 `q`와 타입을 한 모듈에서 내보내고 있고([시작하기 01](../getting-started/01-setup.md)), 라이브러리는 자기 루트에서 quad 타입을 다시 내보내지 않습니다. 같은 타입이 두 문으로 나가면 어느 쪽을 써야 하는지 소비자가 매번 고민하게 됩니다.
 - **라이브러리 자기 타입**(`Style` 같은 것)은 라이브러리를 부르기 **전**의 모듈에서 얻습니다. 팩토리를 부른 결과 값이 아니라 `require`한 모듈 쪽에 타입이 있습니다.
 
-  ```luau
+  ```luau skip
   local DevuiM = require("@game/ReplicatedStorage/kits/roblox-devui/src")
   local Devui = DevuiM(q)
   local style: DevuiM.Style = Devui.Style.new()
@@ -169,7 +169,7 @@ quad 에러는 스택을 훑어 "quad 기계"와 "사용자 코드"의 경계를
 1. **quad의 네임스페이스를 받아 쓴다.** 태그는 [`q.errorNamespace`](../reference/core/01-quad-module.md#qerrornamespace) 하나에 붙입니다 — 라이브러리가 자기 `quad_error` 사본으로 새 네임스페이스를 만들면 태그 맵이 갈려 경계 탐색이 끊깁니다.
 2. **공개 함수를 표면으로 태그한다.** 소비자가 부르는 함수들을 `setFuncLevel`로 한 번 등록합니다. 층 번호는 `quad_types`의 `ERROR_LEVEL_SURFACE`(값 `1`)입니다 — quad-roblox도 자기 프로바이더 함수를 이렇게 등록합니다. 함수를 손으로 나열하지 말고 **다 지은 내보내기 테이블을 한 번 순회**하세요 — 새로 더한 함수가 빠지는 일이 없습니다. 내보내기 순회 뒤에 생기는 함수(생성자가 만들어 돌려주는 객체의 메소드)는 그 생성자가 만들 때 태깅합니다.
 
-```luau
+```luau skip
 -- MyKit/src/init의 build 안 — 내보내기 테이블을 다 지은 뒤 한 번
 -- quad_types의 ERROR_LEVEL_SURFACE와 같은 값. 라이브러리의 src는 quad 패키지를 직접 부르지 않으므로(§2)
 -- 여기서는 값을 옮겨 적고, 라이브러리 테스트가 둘이 같은지 고정한다

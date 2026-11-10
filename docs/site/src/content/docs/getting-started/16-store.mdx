@@ -25,7 +25,7 @@ const settings = q.Store({
 
 `settings.Step`은 **넣은 그 `Source` 객체 자신**입니다 — 래퍼가 아니라서 지금까지 배운 `:Get`/`:Set`/`:Compute`가 그대로 통합니다.
 
-```luau
+```luau continue
 print(settings.Step:Get())   --> 1
 settings.Step:Set(5)         -- 확인용 — 확인했으면 이 줄은 지웁니다(남겨 두면 §3의 보폭 버튼이 5부터 돕니다)
 ```
@@ -49,7 +49,7 @@ return {
 
 진입점에서 `ctx`를 만들던 줄에 `:Set`을 하나 이어 붙입니다.
 
-```luau
+```luau continue no-run
 -- (Main.client.luau 계속 — 15장에서 만든 ctx 줄을 이렇게 고칩니다)
 const Settings = require("@game/ReplicatedStorage/Client/UI/Settings")
 
@@ -66,7 +66,7 @@ const ctx = q.Context()
 
 `Counter`에서 `Theme`을 꺼내던 것과 똑같은 방식으로 `Settings`도 꺼냅니다 — **같은 `ctx`, 다른 열쇠**입니다.
 
-```luau
+```luau skip
 -- … (Counter.luau) 파일 머리에 한 줄 더
 const Settings = require("./Settings")
 
@@ -80,7 +80,7 @@ return function(props)
 
 버튼의 `Activated`에서 고정돼 있던 `+ 1`을 `settings.Step`으로 바꿉니다.
 
-```luau
+```luau skip
 -- … (Counter.luau) 버튼의 Activated를 이렇게 고칩니다
             Activated = function()
                 count:Set(count:Get() + settings.Step:Get())
@@ -89,7 +89,7 @@ return function(props)
 
 마지막으로 그 보폭을 바꿀 수 있는 버튼을 진입점에 하나 답니다. `settings`는 진입점이 직접 만든 값이니 `Context` 없이 바로 씁니다.
 
-```luau
+```luau continue no-run
 -- (Main.client.luau 계속 — board 뒤에)
 const stepButton = q.Elem "TextButton" {
     Size = UDim2.fromOffset(120, 32),

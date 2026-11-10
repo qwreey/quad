@@ -112,7 +112,7 @@ print(#log, log[2])  --> 2   60   (보류분 1회 재생, 최신값)
 
 재조정은 **마운트되는 시점**과 그 뒤로 **데이터가 바뀔 때마다** 돕니다. 14장의 목록에 `updateFn` 호출 수를 세는 카운터를 넣어 보면 이렇습니다.
 
-```luau
+```luau continue no-run
 -- (14장의 목록을 한 파일로 줄이고 updateFn 안에 updates += 1을 넣은 조각)
 print(updates)   --> 0   (:List를 걸어만 뒀을 때 — 아직 마운트 전)
 
@@ -136,7 +136,7 @@ print(updates)   --> 5   (a·b·c 세 번 — a·b는 prev를 돌려받는 싼 �
 
 `:Apply(q.Animate { Time = someState })`처럼 옵션 자리에 State를 넣을 수 있습니다. 그런데 **그 옵션이 바뀐 것만으로는 아무 일도 일어나지 않습니다** — 애니메이션을 다시 돌릴 이유가 없기 때문입니다. 최신 옵션은 **다음번 값 변경** 때 반영됩니다.
 
-```luau
+```luau continue no-run
 -- (17장 §2의 numberColor에 Animate를 얹되, 옵션 Time만 State로 둔 경우)
 const time = q.Source(0.3)
 const animated = numberColor:Apply(q.Animate { Time = time })

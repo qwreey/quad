@@ -161,7 +161,7 @@ end)
 
 `Blocker`는 `__apply`를 가진 애플리커티브 팩토리이므로 [`state:Apply`](/reference/core/03-state/#stateapplyfactory)의 객체 팔로 붙습니다(대상이 `State`가 아니면 `Quad0018 Blocker: Apply target must be a State (got {typeof(state)})`). 정확히 다음과 같습니다:
 
-```luau
+```luau skip
 state:Apply(blocker)
 -- ≡
 state:Gate(function(emit)
@@ -171,7 +171,7 @@ end)
 
 **반환** — 같은 `T`의 게이트된 `State<T>`. 객체 팔의 반환 타입이 `any`이므로 **결과 타입은 호출부에서 명시**하세요:
 
-```luau
+```luau continue
 local gated: q.State<number> = hp:Apply(blocker)
 ```
 

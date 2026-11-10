@@ -92,7 +92,7 @@ UseProvider: <Self, P>(self: Self, providerFn: (Self) -> P) -> Self & P
 **반환** — 같은 모듈 인스턴스. 다만 타입은 `Self & P` 교집합이라, 반환값을 받아 쓰면 `q.Elem`이 캐스트
 없이 그대로 타입드입니다.
 
-```luau
+```luau continue
 local q = Quad:UseProvider(QuadRoblox)
 local Frame = q.Elem "Frame" -- 병합된 확장. `Quad.Elem`으로도 같은 값에 닿는다(타입은 반환값 쪽에만 붙는다)
 ```
@@ -122,7 +122,7 @@ local Frame = q.Elem "Frame" -- 병합된 확장. `Quad.Elem`으로도 같은 �
 
 `QuadRoblox`가 돌려주고 `UseProvider`가 모듈에 병합하는 확장 표면입니다.
 
-```luau
+```luau skip
 export type RobloxExtension = {
 	Elem: …, Modifier: …, Spread: …, Mapper: …,       -- 클래스를 먼저 받는 생성자(타입 함수가 계산)
 	OnChange: …, OnEvent: …, Out: …,                 -- 숫자 키 자리 디스크립터
@@ -158,7 +158,7 @@ export type RobloxExtension = {
 - 값 층: `Tween<T>` / `TweenData<T>` / `TweenOptions<T>` / `TweenOverride` / `TweenConstructor` / `AnimateInfo` / `AnimateFn`
 - 위 키들의 모양인 `RobloxExtension`
 
-```luau
+```luau skip
 local RobloxModule = require("@game/ReplicatedStorage/roblox_packages/quad_roblox")
 local fade: RobloxModule.Tween<number> = q.Tween({ Value = 0, Time = 0.2 })
 local function Button(props: { read Modifier: RobloxModule.ModifierInto<TextButton>? }): TextButton

@@ -20,7 +20,7 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 `Counter` 안, 숫자 라벨의 `TextColor3` 한 줄을 이렇게 바꿉니다.
 
-```luau
+```luau skip
 -- … (Counter.luau) 숫자 라벨의 TextColor3 한 줄을 이렇게 바꿉니다
         TextColor3 = count:Compute(function(c: q.StateData<number>) -- 테이블 안 인라인 Compute는 파라미터 타입을 적습니다
             const n = c:Get()
@@ -56,7 +56,7 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 트윈이 끝난 뒤에 무언가를 하고 싶을 때가 있습니다 — 닫는 애니메이션이 다 돈 뒤에야 `Visible`을 내리는 것처럼. `Tween`에는 콜백 셋을 넣을 수 있습니다(인자로 인스턴스·프로퍼티 이름·목표 값을 받지만, 여기서는 쓰지 않으니 인자 없이 적습니다). 카운터에서는 금색으로 넘어가는 **동안만** 버튼 글자를 바꿔 봅니다.
 
-```luau
+```luau skip
 -- … (Counter.luau) 버튼 글자가 따를 원천을 하나 두고
 const flash = q.Source(false)
 
@@ -89,7 +89,7 @@ const flash = q.Source(false)
 
 **하나.** `Counter` 안, `countText` 바로 아래에 목표 색 State를 하나 만듭니다. **여기에는 `Tween`이 없습니다** — 그냥 색을 계산할 뿐입니다.
 
-```luau
+```luau no-run
 -- … (Counter.luau) countText 바로 아래에 이어집니다
     -- 짝수일 때 하늘색, 홀수일 때 흰색
     const numberColor = count:Compute(function(c)
@@ -101,7 +101,7 @@ const flash = q.Source(false)
 
 **둘.** §1에서 `q.Tween`으로 고쳤던 라벨의 `TextColor3` 한 줄을 다시 이렇게 바꿉니다 — 그 State를 꽂되, `:Apply`로 애니메이션을 얹습니다.
 
-```luau
+```luau skip
 -- … (Counter.luau) 숫자 라벨의 TextColor3 자리
         TextColor3 = numberColor:Apply(q.Animate { Time = 0.3, Style = Enum.EasingStyle.Quad }),
 ```
