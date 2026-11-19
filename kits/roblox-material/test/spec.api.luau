@@ -84,7 +84,7 @@ local ScaffoldModule = ScaffoldModuleM(q)
 
 local Calendar = DatePicker.Calendar
 
--- ── controlled Checked form ─────────────────────────────────────────────────
+-- controlled Checked form -------------------------------------------------
 H.section("Checkbox / Switch `Checked`: displayed only, a click calls OnChange and writes nothing; Value + Checked errors", function()
 	for _, which in { "Checkbox", "Switch" } do
 		local make = function(props: any): any
@@ -124,7 +124,7 @@ H.section("Checkbox / Switch `Checked`: displayed only, a click calls OnChange a
 	H.assertNoDebugOutput("controlled")
 end)
 
--- ── Hooks on every host ─────────────────────────────────────────────────────
+-- Hooks on every host -----------------------------------------------------
 H.section("every host component takes `Hooks` (array-part values) and the hook sees the returned host", function()
 	local checked = 0
 	local function probe(name: string, build: (hooks: UtilM.Hooks) -> any)
@@ -242,7 +242,7 @@ H.section("every host component takes `Hooks` (array-part values) and the hook s
 	H.assertNoDebugOutput("hooks")
 end)
 
--- ── one handle shape ────────────────────────────────────────────────────────
+-- one handle shape --------------------------------------------------------
 H.section("every opened thing returns closures without self: Close(result?) + IsOpen State", function()
 	local overlay = Overlay.new()
 	local screen = Frame { overlay.Layer }
@@ -317,7 +317,7 @@ H.section("Dialog.Close(result) reports the result (unknown) and the Overlay han
 	H.assertNoDebugOutput("dialog result")
 end)
 
--- ── naming ──────────────────────────────────────────────────────────────────
+-- naming ------------------------------------------------------------------
 H.section("MenuM.Item: `Label`, `Disabled` as a State (skipped by keyboard navigation, no-op on activate)", function()
 	local overlay = Overlay.new()
 	local screen = Frame { overlay.Layer }
@@ -556,7 +556,8 @@ H.section("usage errors: `Material.<Component>: ` prefix, the caller's line is b
 		errLine = (debug.info(1, "l") :: any) + 1
 		drawer.SnapTo("Half" :: any)
 	end, 'Material.DrawerState.SnapTo: "Closed" or "Open"')
-	-- the entry takes a QuadMarker: anything without the brand is refused at the caller's line (round16 H-973)
+	-- the entry takes a QuadMarker: anything without the brand is refused at the caller's line
+	-- Ref: H-973 round16
 	blame("entry: not a q", function()
 		errLine = (debug.info(1, "l") :: any) + 1
 		require("../src")(5 :: any)

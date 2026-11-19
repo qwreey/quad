@@ -366,7 +366,7 @@ H.section("shared behaviour: the same input sequence gives the same values in M3
 	H.assertNoDebugOutput("range shared")
 end)
 
--- ── end pieces shrink instead of popping (user, Studio 2026-10-08) ──────────
+-- end pieces shrink instead of popping ----------
 
 local function pieceLength(s: any, name: string, host: number, vertical: boolean): number
 	local cap, body = H.find(s, name .. "Cap"), H.find(s, name .. "Body")

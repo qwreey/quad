@@ -43,7 +43,7 @@ end
 
 -- the circle's box in host local units (= screen pixels here: no UIScale). Ripple writes whole Offsets while the disc
 -- grows; once the box covers the host the disc hides and its group paints the whole host (FULL COVER) - never any Scale
--- below the group (an AutomaticSize ancestor: Studio QA 2026-10-08, 9th and 10th follow-up - Ripple.luau "NOT SCALE")
+-- below the group (an AutomaticSize ancestor; Ripple.luau "NOT SCALE")
 local function box(circle: any, w: number, h: number): (number, number, number, number)
 	local p, z = circle.Position, circle.Size
 	assert(p.X.Scale == 0 and p.Y.Scale == 0 and z.X.Scale == 0 and z.Y.Scale == 0, "no Scale: " .. tostring(p) .. " " .. tostring(z))
@@ -254,7 +254,7 @@ H.section("Ripple.new standalone: Press/Release/Count with a host that has no si
 end)
 
 H.section("wide host (160x48, pressed in the middle): the box stays inside the host and is a part of one circle", function()
-	-- Studio QA 2026-10-07 (tab bar): a UICorner could not draw the arcs of a circle cut top and bottom
+	-- (tab bar) a UICorner could not draw the arcs of a circle cut top and bottom
 	local r = Ripple.new({ Color = Color3.new(1, 1, 1), Corner = UDim.new(0, 8) })
 	local host = Frame { r.Hook, r.Slot }
 	H.setAbs(host, 10.4, 10.7, 160, 48) -- fractional position
@@ -308,7 +308,7 @@ H.section("a press adds 3 instances (CanvasGroup, UICorner, disc)", function()
 	q.dispose(host)
 end)
 
--- Studio QA 2026-10-08, 9th: with the ripple written as partial Scale fractions of the host (the 8th fix), an auto-width
+-- With the ripple written as partial Scale fractions of the host (the 8th fix), an auto-width
 -- Button / Chip grew to the full width of its row while a ripple ran and the row wrapped - the engine's AutomaticSize
 -- cannot resolve a descendant sized by a partial Scale of the auto-sized ancestor. 10th follow-up: the 9th fix still put
 -- Position 0 / Size Scale 1 on the disc at full cover, and an auto-width button held until the ripple filled it jumped to

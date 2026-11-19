@@ -140,7 +140,7 @@ H.section("dispose", function()
 	H.assertNoDebugOutput("switch dispose")
 end)
 
--- ── M2 look ──────────────────────────────────────────────────────────────
+-- M2 look --------------------------------------------------------------
 
 H.section("M2 mount: 56x40 host, 36x14 track, 20 px thumb overhanging it, everything inside the host", function()
 	local v = q.Source(false)
@@ -174,7 +174,7 @@ H.section("M2 mount: 56x40 host, 36x14 track, 20 px thumb overhanging it, everyt
 	H.assertNoDebugOutput("m2 switch mount")
 end)
 
--- ── drag (shared behaviour, both looks) ──────────────────────────────────
+-- drag (shared behaviour, both looks) ----------------------------------
 
 type SwitchCase = { Name: string, Make: (props: any) -> any, Off: number, On: number, Y: number }
 local cases: { SwitchCase } = {
@@ -195,7 +195,7 @@ local function click(sw: any)
 	H.fire(sw, "Activated", H.input({}), 1)
 end
 -- press at `x` and move `dir` * SLOP: the first move that crosses the slop - the drag's ORIGIN (returned) is that pointer
--- position, not the press point (Studio QA 2026-10-08: measured from the press point the handle jumped by the slop)
+-- position, not the press point (measured from the press point the handle jumped by the slop)
 local function startDrag(sw: any, x: number, dir: number): number
 	pressAt(sw, x)
 	moveTo(x + dir * SLOP)
@@ -281,8 +281,9 @@ for _, c in cases do
 		assert(v:Get() == true and changes == 0 and uisConns() == baseConns, "cancelled: no change")
 		H.finishTweens()
 		assert(halo.Position == UDim2.fromOffset(c.On, c.Y), "sprang back")
-		-- a program write during a drag that is then cancelled is kept (kit audit 2026-11-08: the cancel wrote the start
-		-- value back and reported it)
+		-- a program write during a drag that is then cancelled is kept (the cancel used to write the start
+		-- value back and report it)
+		-- Ref: 2026-11-08 kit audit
 		v:Set(false)
 		H.finishTweens()
 		o = startDrag(sw, 100, 1)

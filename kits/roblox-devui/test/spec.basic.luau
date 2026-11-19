@@ -286,7 +286,8 @@ H.section("usage errors: `Devui.<Widget>: ` prefix, the caller's line is blamed 
 		errLine = (debug.info(1, "l") :: any) + 1
 		Devui.Button({ Text = "x", Modifier = 5 :: any })
 	end, "Quad0076")
-	-- the entry takes a QuadMarker: anything without the brand is refused at the caller's line (round16 H-973)
+	-- the entry takes a QuadMarker: anything without the brand is refused at the caller's line
+	-- Ref: H-973 round16
 	blame("entry: not a q", function()
 		errLine = (debug.info(1, "l") :: any) + 1
 		DevuiM(5 :: any)

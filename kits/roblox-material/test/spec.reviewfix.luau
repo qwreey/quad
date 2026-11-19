@@ -1,5 +1,6 @@
 --!strict
--- Review 2026-10-12 (triage): one section per class-A fix. Each section FAILS on the unpatched source.
+-- Review triage: one section per class-A fix. Each section FAILS on the unpatched source.
+-- Ref: 2026-10-12 review triage
 local H = require("./support/harness")
 local q = H.attach(require("./support/Quad"))
 q.debug = true
@@ -215,7 +216,8 @@ H.section("C1 SplitButton: the first layout places the content without a tween; 
 	H.advance(1)
 end)
 
--- Review 2026-10-13 (triage 2): one section per class-A fix. Each section FAILS on the unpatched source.
+-- Review triage 2: one section per class-A fix. Each section FAILS on the unpatched source.
+-- Ref: 2026-10-13 review triage 2
 local OverlayM = require("../src/Overlay")
 local Overlay = OverlayM(q)
 local MenuM = require("../src/Menu")

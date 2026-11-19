@@ -14,7 +14,7 @@
 	The selected destination of every drawer is ONE Memo Source (`nav.page`), so the three drawers show the same choice and
 	it survives leaving the tab; the bar and the rail share another (`nav.barPage`). The icons are Material Design Icons
 	image ids from the kit's icon dump (qwreey/qwreey.roblox.plugins@7b6552a:IconPack.Plugin/res/IconDump.lua, baseline -
-	each checked as an image asset, AssetTypeId 1, creator qwreey74_icon, through economy.roblox.com on 2026-10-08); the
+	each checked as an image asset, AssetTypeId 1, creator qwreey74_icon, through economy.roblox.com); the
 	menu button uses `Icons` "menu", the overflow button `Icons` "moreVert".
 ]]
 
@@ -329,7 +329,7 @@ return function(ctx: Ctx): Instance
 	})
 
 
-	-- ── navigation bar ──
+	-- navigation bar --
 	local barPage = ctx.Memo("nav.barPage", function()
 		return q.Source("home")
 	end)
@@ -365,7 +365,7 @@ return function(ctx: Ctx): Instance
 		}),
 	})
 
-	-- ── navigation rail ──
+	-- navigation rail --
 	local railState = Material.WideNavigationRailState()
 	local rail = Common.Screen(ctx, "NavigationRailScreen", 640, 440, {
 		Frame {
@@ -400,7 +400,7 @@ return function(ctx: Ctx): Instance
 		},
 	})
 
-	-- ── app bars ──
+	-- app bars --
 	local barAction = ctx.Memo("nav.barAction", function()
 		return q.Source("none")
 	end)
@@ -514,7 +514,7 @@ return function(ctx: Ctx): Instance
 		}),
 	})
 
-	-- ── toolbars ──
+	-- toolbars --
 	local toolbarExpanded = ctx.Memo("nav.toolbarExpanded", function()
 		return q.Source(true)
 	end)

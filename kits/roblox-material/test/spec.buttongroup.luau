@@ -182,8 +182,9 @@ H.section("shape: pressed inner corners 8 -> 4 (outer stays Full), pressed wins 
 	assert(lead.ZIndex == 1 and mid.ZIndex == 1 and trail.ZIndex == 1, "at rest the cells share a ZIndex")
 	H.fire(mid, "SelectionGained")
 	assert(ringStroke.Enabled == true and ringStroke.Thickness == 3, "each cell is its own selection stop with the kit ring")
-	-- Studio 2026-10-13: the ring reaches 5 px out, the next cell is 2 px away and - a later sibling - painted over the
+	-- the ring reaches 5 px out, the next cell is 2 px away and - a later sibling - painted over the
 	-- ring's right side. The focused cell is raised above its neighbours (Segment.luau "FOCUS RING").
+	-- Ref: 2026-10-13 Studio
 	assert(mid.ZIndex == 2 and lead.ZIndex == 1 and trail.ZIndex == 1, "the focused cell alone is raised: " .. mid.ZIndex)
 	H.fire(mid, "SelectionLost")
 	assert(ringStroke.Enabled == false and mid.ZIndex == 1, "and lowered again")

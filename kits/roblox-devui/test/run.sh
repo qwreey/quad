@@ -11,7 +11,8 @@ KITNAME="$(basename "$(pwd)")"
 KIT="kits/$KITNAME"
 cd ../..
 fail=0
-# the kit reaches quad only through its public package entry points (official-kit condition, 2026-10-22)
+# the kit reaches quad only through its public package entry points (official-kit condition)
+# Ref: 2026-10-22 kit-packaging-plan 4
 echo "=== kit surface ($KIT)"
 python3 scripts/check-kit-surface.py "$KIT" || fail=1
 echo "=== luau-lsp strict ($KIT)"

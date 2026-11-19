@@ -11,7 +11,7 @@
 	each module under `stories/` is compiled from source and run in its OWN environment whose `require` is the
 	loader's and whose globals fall back to an injection table holding `__hotreload_env_global_injection__` - the
 	injection is NOT a real global, so a lookup that reads the thread's globals instead of the module's environment
-	(`pcall(getfenv, 1)`, the 2026-10-08 bug) misses it, as it did in UI Labs. Paths outside `stories/` ("../src", quad)
+	(`pcall(getfenv, 1)`, an earlier bug) misses it, as it did in UI Labs. Paths outside `stories/` ("../src", quad)
 	are ordinary requires. Last section: the Style story's SliderNum dragged through the fake listener only.
 ]]
 

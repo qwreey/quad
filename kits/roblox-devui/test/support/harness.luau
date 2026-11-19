@@ -41,7 +41,7 @@ local function setGlobal(name: string, value: any)
 	G[name] = value
 end
 
--- ── datatypes ──────────────────────────────────────────────────────────────
+-- datatypes --------------------------------------------------------------
 for _, name in
 	{
 		"Color3",
@@ -95,7 +95,7 @@ setGlobal("Instance", {
 	end,
 })
 
--- ── reflection (props/events) ─────────────────────────────────────────────
+-- reflection (props/events) ---------------------------------------------
 local W = { Write = "" }
 local REFLECTED: { [string]: { any } } = {}
 for className, entry in reflection :: any do
@@ -108,7 +108,7 @@ for className, entry in reflection :: any do
 end
 local baseGame = mock.gameShim(REFLECTED)
 
--- ── fake services ─────────────────────────────────────────────────────────
+-- fake services ---------------------------------------------------------
 local mouse = Vector2.new(0, 0)
 
 local UserInputService = {
@@ -181,7 +181,7 @@ function game.GetService(self: any, name: string): any
 end
 setGlobal("game", game)
 
--- ── task on a virtual clock ───────────────────────────────────────────────
+-- task on a virtual clock -----------------------------------------------
 type Timer = { at: number, thread: thread, args: { any }, seq: number }
 local clock = 0
 local seq = 0
@@ -252,7 +252,7 @@ local function flushDeferred()
 	end
 end
 
--- ── print capture ─────────────────────────────────────────────────────────
+-- print capture ---------------------------------------------------------
 local realPrint = print
 local captured: { string } = {}
 local echo = true

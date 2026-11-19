@@ -255,7 +255,8 @@ H.section("OnChange reports user picks only; Disabled blocks opening", function(
 	off:Set(true)
 	H.fire(box, "Activated", H.input({}), 1)
 	assert(o.Count:Get() == 0, "disabled: does not open")
-	-- disabled while the list is open: a row click closes it and writes nothing (kit audit 2026-11-08)
+	-- disabled while the list is open: a row click closes it and writes nothing
+	-- Ref: 2026-11-08 kit audit
 	off:Set(false)
 	H.fire(box, "Activated", H.input({}), 1)
 	off:Set(true)

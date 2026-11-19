@@ -931,7 +931,7 @@ H.section("rebuilding the UI: a destroyed keyed tab waits in its group and comes
 	H.resetOutput()
 end)
 
--- ── review fixes (each section fails without its fix) ───────────────────────────────────────────────────────────
+-- review fixes (each section fails without its fix) -----------------------------------------------------------
 
 local function floatNode(tabs: { string }, x: number, w: number): any
 	return { Position = { 0, x, 0, 50 }, Size = { w, 150 }, Collapsed = false, Node = { Tabs = tabs, Selected = tabs[1] } }

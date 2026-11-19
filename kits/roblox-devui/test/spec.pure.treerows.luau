@@ -1,5 +1,5 @@
 --!strict
--- TreeRows (tree flattening), ported from devplorer `Rows/Flatten` with its spec (2026-10-21); comments kept as written there.
+-- TreeRows (tree flattening), ported from devplorer `Rows/Flatten` with its spec; comments kept as written there.
 local TreeRows = require("../src/TreeRows")
 
 type Node = { Name: string, Kids: { Node }? }

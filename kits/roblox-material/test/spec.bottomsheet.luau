@@ -43,8 +43,8 @@ local function own(inst: any, className: string): any
 	return nil
 end
 
--- the surface's ClickSink: a press on the sheet stops at this GuiButton (the Frame under it never gets InputBegan - Studio
--- 2026-10-08, Util.luau "INPUT RULE"), so the drag hook lives here
+-- the surface's ClickSink: a press on the sheet stops at this GuiButton (the Frame under it never gets InputBegan, measured in Studio; Util.luau
+-- "INPUT RULE"), so the drag hook lives here
 local function sinkOf(sheet: any): any
 	for _, c in sheet:GetChildren() do
 		if c.Name == "ClickSink" then
@@ -54,7 +54,7 @@ local function sinkOf(sheet: any): any
 	error("no ClickSink")
 end
 
--- a real click on the handle, in the engine's order (Studio 2026-10-08): InputBegan, Activated, the element's InputEnded,
+-- a real click on the handle, in the engine's order (measured in Studio): InputBegan, Activated, the element's InputEnded,
 -- then UserInputService.InputEnded
 local function clickHandle(handle: any)
 	local i = H.input({ Position = Vector3.new(200, 10, 0) })
@@ -98,7 +98,7 @@ local function scaffold(props: any): (any, any, any)
 	return screen, host, sheet
 end
 
--- ── standard ────────────────────────────────────────────────────────────────
+-- standard ----------------------------------------------------------------
 
 H.section("scaffold: structure, tokens, instance count", function()
 	local host = Scaffold({ SheetContent = q.Slot<<Instance>>({ Frame { Name = "Row" } }), Content = q.Slot<<Instance>>({ Frame { Name = "Page" } }) })
@@ -288,7 +288,7 @@ H.section("press hooks where the engine delivers the press; the handle's canon r
 	H.advance(0.3)
 	assert(state.CurrentValue:Get() == "Expanded", "no click from a press the drag took over")
 	-- the engine fires Activated on mouse-up over a button that kept an unfinished earlier press, even when this press
-	-- began elsewhere (Studio 2026-10-08): a pointer Activated without a live press on the handle is ignored
+	-- began elsewhere (measured in Studio): a pointer Activated without a live press on the handle is ignored
 	H.fire(handle, "Activated", H.input({}), 1)
 	H.advance(0.3)
 	assert(state.CurrentValue:Get() == "Expanded", "no click without a press that began on the handle")
@@ -347,7 +347,7 @@ H.section("SheetState: options are checked; without a component a request settle
 	H.assertNoDebugOutput("state")
 end)
 
--- ── modal ───────────────────────────────────────────────────────────────────
+-- modal -------------------------------------------------------------------
 
 local function setup(): (OverlayM.Overlay, any)
 	local overlay = Overlay.new()

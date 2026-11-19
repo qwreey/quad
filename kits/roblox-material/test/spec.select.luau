@@ -37,7 +37,7 @@ H.section("mount: read-only field showing the formatted value, arrow, label", fu
 	assert(sel.Name == "TextField")
 	local box = H.find(sel, "Input")
 	assert(box.Text == "" and box.Interactable == false and box.TextEditable == false)
-	-- the Material arrow_drop_down image (Icons default; the "▼" glyph fallback is in spec.icons)
+	-- the Material arrow_drop_down image (Icons default; the down-triangle glyph fallback is in spec.icons)
 	assert(H.find(sel, "TrailingGlyph") == nil and H.find(sel, "TrailingIcon").Image == "rbxassetid://6031091004", "dropdown arrow image")
 	assert(H.find(sel, "Label").TextSize == 16, "empty: label at rest")
 	local count = H.countDescendants(sel)

@@ -1,5 +1,6 @@
 --!strict
--- Selection (multi-selection rules), ported from devplorer `Rows/Select` with its spec (2026-10-21).
+-- Selection (multi-selection rules), ported from devplorer `Rows/Select` with its spec.
+-- Ref: 2026-10-21 devplorer port
 local Selection = require("../src/Selection")
 
 local function join(list: { any }): string

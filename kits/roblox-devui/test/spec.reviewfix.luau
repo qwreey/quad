@@ -1,5 +1,6 @@
 --!strict
--- Review 2026-10-13 (triage): one section per class-A fix. Each section FAILS on the unpatched source.
+-- Review triage: one section per class-A fix. Each section FAILS on the unpatched source.
+-- Ref: 2026-10-13 review triage
 local H = require("./support/harness")
 local q = H.attach(require("./support/Quad"))
 q.debug = true
