@@ -1,9 +1,9 @@
 --!strict
 --[[
 	ColorPicker3 / OpenColorPicker - the full colour picker (Dear ImGui's ColorPicker3; `InputColor3` is its ColorEdit3).
-	[2026-10-21 user decisions with the devplorer candidate list: live apply while dragging, Cancel restores the colour
-	it had when opened, the dialog is a public surface of its own besides InputColor3's swatch; names by a three-model
-	review, audit/naming-devui-2026-10-21d/.]
+	It applies live while dragging, Cancel restores the colour it had when opened, and the dialog is a public surface
+	of its own besides InputColor3's swatch.
+	Ref: 2026-10-21 audit/naming-devui-2026-10-21d/
 
 		ColorPicker3 {
 			Value: Source<Color3>?,                 two-way; an internal Source (white) when omitted

@@ -1,7 +1,7 @@
 --!strict
 --[[
-	Dialogs [2026-10-21 user decisions - research/devui-popup-model-plan.md 3.2 / 3.3; names by a three-model review,
-	audit/naming-devui-2026-10-21c/].
+	Dialogs: a panel opened over a window or the whole screen that waits for an answer.
+	Ref: 2026-10-21 research/devui-popup-model-plan.md 3.2 3.3 audit/naming-devui-2026-10-21c/
 
 		OpenDialog  { Title: string | State<string>, Children: Slot<Instance>?, Window: Instance?,
 		              Modal: ("None" | "Window" | "Global")?, OnClose: (() -> ())?, Overlay?, Style? } -> DialogHandle

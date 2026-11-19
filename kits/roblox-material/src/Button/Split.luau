@@ -56,12 +56,12 @@
 	by the shadow's reach (2 x blur + spread + y-offset of the hovered level = 15) above, below and on the half's outer
 	side, and by the 2 px gap on its inner side (further in, the trailing half's shadow would be drawn over the leading
 	half's container - it is the later sibling); the faces sit at the same place as before. The other variants keep the
-	clips at the half's rectangle. (Before 2026-10-13 one ShadowCaster Frame per half - the half's rectangle rounded 20
-	on all four corners - carried the shadow: it curled in at the gap and left the middle of the button without a
-	shadow. An Elevated split button is 2 instances SMALLER now: 4 UIShadow instead of 2 x (Frame + UICorner +
-	UIShadow). Engine facts, Studio 2026-10-13: a UIShadow is drawn for a transparent parent too, as a FILLED shape -
-	one transparent caster across both halves shows through the gap as a dark line; ClipsDescendants of an ancestor
-	cuts a UIShadow.)
+	clips at the half's rectangle. (One ShadowCaster Frame per half - the half's rectangle rounded 20 on all four
+	corners - would curl in at the gap and leave the middle of the button without a shadow, and costs more: 4 UIShadow
+	here instead of 2 x (Frame + UICorner + UIShadow). Engine facts measured in Studio: a UIShadow is drawn for a
+	transparent parent too, as a FILLED shape - one transparent caster across both halves shows through the gap as a
+	dark line; ClipsDescendants of an ancestor cuts a UIShadow.)
+	Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md 9
 	Every size that feeds the layout below the host is Offset (no Scale fraction under an auto-sized ancestor -
 	`Ripple.luau` "NOT SCALE"; the Selected overlay is a full-cover Scale leaf under an Offset-sized face, which is fine):
 	a half's width W = max(48, its content's width), read from the content frame's AbsoluteSize in local units (divided
@@ -104,7 +104,7 @@ export type Props = {
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,
 }
--- `Disabled`: the disabled container's transparency - canon per variant (`Button/Style.luau`, token audit 2026-10-13)
+-- `Disabled`: the disabled container's transparency - canon per variant (`Button/Style.luau`)
 type Spec = { Container: ColorTokens.Role?, Content: ColorTokens.Role, Stroke: boolean, Shadow: number?, Disabled: number }
 type HalfOptions = {
 	Side: "Leading" | "Trailing",

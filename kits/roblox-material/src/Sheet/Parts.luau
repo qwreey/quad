@@ -40,9 +40,10 @@
 	    release). `opts.Dragging` (the slide's Dragging State) does that here: when it turns true the handle's press is
 	    cancelled (`fx.CancelPress`). And a pointer click counts only for a press that BEGAN on the handle and was not
 	    cancelled: the engine fires `Activated` on mouse-up over a GuiButton that still holds an unfinished earlier press -
-	    pressed there, released elsewhere - even when the current press began somewhere else (Studio 2026-10-08, Util.luau
-	    "INPUT RULE" and the QA file), so a drag released off the handle would otherwise leave a click armed for a later
+	    pressed there, released elsewhere - even when the current press began somewhere else (measured in Studio,
+	    Util.luau "INPUT RULE"), so a drag released off the handle would otherwise leave a click armed for a later
 	    unrelated release over it. Gamepad / keyboard activation is not filtered.
+	    Ref: 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md (bottom sheet handle)
 	Parts.scrim(opts) -> TextButton   a full-size Scrim (Scrim.kt 50-79: the scrim color, a tap dismisses), not Selectable.
 ]]
 

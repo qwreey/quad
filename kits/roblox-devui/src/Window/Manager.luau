@@ -39,8 +39,8 @@
 
 	A newly registered window starts on top but does NOT steal focus (the first press focuses it).
 
-	LAYOUT [2026-10-20 user decision - devui does not store anything: it hands out and takes back plain JSON-ready
-	tables, the app keeps them; format in Window/Layout.luau]. A window with a `Key` (its IDENTITY, unique among this
+	LAYOUT (devui does not store anything: it hands out and takes back plain JSON-ready
+	tables, the app keeps them; format in Window/Layout.luau). A window with a `Key` (its IDENTITY, unique among this
 	manager's live windows - a second one raises) is part of the layout; its `Kind` (its TYPE, default = the Key) is
 	saved with it so a loader can make it again. A window without a Key behaves the same and is only left out of the
 	layout (with `q.debug`, one notice per manager once the app uses the layout API). What is saved per window: Open,
@@ -68,22 +68,24 @@
 	window of this identity exist" (the app builds it and puts it where it wants; devui never parents a root): it is
 	called once per key that was OPEN when saved and is not registered yet; a Kind missing from the map stays pending.
 	A keyed window that is destroyed leaves its last state pending (an app rebuilding its UI gets its windows back,
-	and the Layout output does not change). `ForgetWindow(key)` [2026-10-20 user decision - an app that really closes a
-	window (a File > Exit item) must be able to say so] drops a pending key at once, and a live one the moment its
+	and the Layout output does not change). `ForgetWindow(key)` (an app that really closes a
+	window, a File > Exit item, must be able to say so) drops a pending key at once, and a live one the moment its
 	window goes away (so "forget, then destroy" and "destroy, then forget" are the same); importing that key again
 	before then cancels it. An unknown key is a no-op.
-	STACKING [2026-10-20 user decision - a small window restored under a big one would have to be dug out]: the keys are
+	Ref: 2026-10-20 research/devui-docking-plan.md 8
+	STACKING (a small window restored under a big one would have to be dug out): the keys are
 	kept bottom first (`known`); raising a keyed window moves its key to the top, and a keyed window that registers
 	takes its place among the other keyed windows by that order (an app that imports first and then builds its windows
 	in any order gets them stacked as saved). Windows without a Key keep their own slots. An import restacks the
 	windows it names into the layout's order - its docked keys first, then the `Floating` order, so the docked windows
-	start UNDER the floating ones [2026-10-20 user decision - their strip is never covered, so the docked windows'
-	stacking is not saved]; a known key it does not name rides with the named key it was above (or stays at the bottom).
+	start UNDER the floating ones (their strip is never covered, so the docked windows'
+	stacking is not saved); a known key it does not name rides with the named key it was above (or stays at the bottom).
 	A docked window raised at run time still moves its key to the top of `known`; that place only ever orders `Floating`
 	(where a docked key is not). The focus is not saved: an import moves nothing to the front by itself.
+	Ref: 2026-10-20 research/devui-docking-plan.md 8
 
-	DOCK [2026-10-20 user decisions - docking stage 2, edge docking; the look and the drag rules are in
-	Window/Decoration.luau header "DOCKED"]. A docked window is still one window of `order`: the same ZIndex chunk, the
+	DOCK (edge docking; the look and the drag rules are in
+	Window/Decoration.luau header "DOCKED"). A docked window is still one window of `order`: the same ZIndex chunk, the
 	same raise / focus / succession rules (expanding it raises and focuses it, a press brings it to the front, a press on
 	another window brings that one up - a panel covers floating windows, nothing is pushed aside). Only its placement
 	differs. Per window the manager keeps the edge (`Side`, nil = floating) and the dock width; one OPEN window - or
@@ -101,9 +103,10 @@
 	Key docks the same and is only left out of the layout. Strip press rule: the strip asks whether its window had the
 	focus BEFORE the press - the manager's global press (PRESS TO FRONT) focuses first and records that (`lastPress`,
 	read once by the strip's Activated); a gamepad / keyboard activation (no global press) reads the current focus.
+	Ref: 2026-10-20 2026-10-21 research/devui-docking-plan.md 8 (stage 2)
 
-	TABS [2026-10-21 user decisions - docking stage 3, tab groups; the look and the drags are in Window/Decoration.luau
-	header "TABS"]. A GROUP is several windows sharing one rectangle and one decoration, only the selected one's surface
+	TABS (tab groups; the look and the drags are in Window/Decoration.luau
+	header "TABS"). A GROUP is several windows sharing one rectangle and one decoration, only the selected one's surface
 	shown. Nothing is reparented: the manager keeps a `Unit` per group (the floating rectangle, Collapsed, the edge and
 	dock width, and a tree of `Leaf` tab sets - one leaf for a tab group, more in a split, header SPLITS; a leaf holds
 	its members in tab order - a live window or a pending key - and the selected one) and tells each window's
@@ -113,11 +116,10 @@
 	- Forming: a drag of a window (or of a whole group, by its strip's empty area, all its tabs in order, or of a tab
 	  torn out of one) released over another window's / group's title-bar row or centre, or over a held edge's band,
 	  joins its group (made when it is a plain window: its rectangle, edge and Collapsed become the group's) - the
-	  four 20% bands around the centre split instead [2026-10-21 user decision - docking stage 4, header SPLITS; they
-	  were left empty in stage 3]. Eligible:
+	  four 20% bands around the centre split instead (header SPLITS). Eligible:
 	  the same manager and the same container (the surface roots' parent), both with a title bar (NoTitleBar never joins
 	  nor is joined), the target open and expanded (an icon is no target; a dragged icon never joins), the dragged one
-	  movable. NoDock does not stop joining [2026-10-21 user decision - it is edge docking only]. The window on top
+	  movable. NoDock does not stop joining (it is edge docking only). The window on top
 	  under the pointer decides: when it cannot be joined (a NoTitleBar window, an icon, a hand-made root) it covers
 	  what is beneath and nothing joins. The joined window is selected and the group raised and focused.
 	- The rectangle is the group's: while grouped nothing writes a window's Position / Size Sources, which keep the
@@ -152,9 +154,10 @@
 	  another container than the group's, is placed as a plain window as if alone in its node (its own rectangle, else
 	  the node's) and leaves the group; with fewer than two windows left there is no group. An import opens windows
 	  without selecting or focusing them (header STACKING).
+	Ref: 2026-10-21 research/devui-docking-plan.md 8 (stage 3)
 
-	SPLITS [2026-10-21 user decisions - docking stage 4, Dear ImGui's shape; the look and the drags are in
-	Window/Decoration.luau header "SPLITS"]. A unit's tree is binary: a node is a LEAF (a tab set, as above) or a SPLIT
+	SPLITS (Dear ImGui's shape; the look and the drags are in
+	Window/Decoration.luau header "SPLITS"). A unit's tree is binary: a node is a LEAF (a tab set, as above) or a SPLIT
 	(`Axis` "LeftRight" | "TopBottom", `Ratio` = the first child's share, two children), nested to any depth. The unit
 	keeps one rectangle (floating, or the docked panel); each leaf's window draws its own frame and strip at its box in
 	it (`GroupView.Box`).
@@ -175,21 +178,18 @@
 	- Splitters: one per split (the `WindowSplitter` of its second side's first visible leaf); dragging it sets Ratio,
 	  kept so neither side goes below its floor - a leaf's floor is its windows' largest MinSize (a folded one: its row
 	  along the fold); along a split's axis its floor is the sum of its sides', across it the larger. The unit's resize
-	  floor is its tree's. [2026-10-21 user decision] Floors that cannot both fit in a split give way: both sides may
+	  floor is its tree's. Floors that cannot both fit in a split give way: both sides may
 	  then shrink to the plain floor (2 x FrameHeight), so the seam always moves; a docked split panel whose tree floor
 	  is over half its container has the same plain floor for its width handle. A floating unit's and a docked panel's width are pixels (the seam is kept inside the floors
 	  and rounded as it is drawn); a docked panel's height is the container's (the ratio is a share of it; at the panel's
 	  current height a seam that would cross a floor stops at it, the saved Ratio unchanged - relaid on every container
 	  size change through `Control.Resized`). Hidden while either side is a folded leaf, or with an open NoResize window in
 	  the unit.
-	- SMALL SIDE [2026-10-21 user decision - VS Code / One UI style, asked for devplorer on a short mobile screen]: a
+	- SMALL SIDE (VS Code / One UI style, for a short mobile screen): a
 	  seam nearing a side's floor fades that side's veil in (from 3 FrameHeights before it to AT_FLOOR = 80 % at it),
 	  stops at the floor, and pushing on toward the far end adds the last 20 % (full within half a FrameHeight of the
 	  end); a RELEASE at the floor - up to SNAP_SLACK (6 px) short of it - or past it makes that side the split's small
-	  one [same day, two rounds after use: the first cut went small half a FrameHeight past the floor mid-drag and a
-	  small side gave no answer until its threshold; the second asked for the far end and the veil showed long before
-	  a release would do anything - user: "그 멈추는 지점보다 6px 정도까지는 접히게 ... 넘기 전 80% 넘은 후 20%"]
-	  (`Split.Small`, saved as the node's `Small = 1 | 2`; the preview is `Split.Pending`, never saved): it shrinks to a peek of PEEK x FrameHeight (never wider than its floor) and its
+	  one (`Split.Small`, saved as the node's `Small = 1 | 2`; the preview is `Split.Pending`, never saved): it shrinks to a peek of PEEK x FrameHeight (never wider than its floor) and its
 	  leaves' surfaces are veiled (`WindowDim`, inside each Window root so every part - the splitter above all - stays on
 	  top). The veil eats the press (nothing unseen under it is clicked); a press on a small side's window (veil, tab,
 	  strip) focuses it and every split whose small child holds it makes the other child small - the sides swap (an
@@ -200,7 +200,7 @@
 	  within one leaf; this switches between two areas of windows.
 	- Folding: a leaf's collapse arrow folds only that leaf and its sibling takes the space - along a top / bottom
 	  split it keeps its strip row, along a left | right split it is a bar FrameHeight wide holding the arrow. THE FOLD
-	  RULE [2026-10-21 user decision, after review]: a leaf may be folded only while its sibling subtree (the other side
+	  RULE: a leaf may be folded only while its sibling subtree (the other side
 	  of its nearest split with a side still there) holds a visible UNFOLDED leaf to take the room - a pending key saved
 	  open counts as there, so a load whose windows register one by one keeps its folds. Where the rule refuses, the
 	  arrow is not offered and an app's true is written back to false; when it stops holding (the sibling closes, a
@@ -225,6 +225,7 @@
 	  Loading builds the tree of the windows that may be tabs (the eligibility of TABS; the others are placed plainly
 	  and the rest of the tree still builds); a pending key joins its leaf at its saved slot. `ImportWindow` takes a
 	  window out first; `ExportWindow` carries no tree.
+	Ref: 2026-10-21 research/devui-docking-plan.md 8 (stage 4, small side, floors)
 
 	PRESS TO FRONT. A press stops at the first GuiButton / TextBox under the pointer (engine rule): the window frame
 	behind a button, a checkbox or a text box never sees an InputBegan. So the manager listens to ONE global press
@@ -252,9 +253,10 @@
 	that must not pass the focus on. Still open = open AND its container on screen (shown, ancestors shown, in a
 	placed LayerCollector). An undecorated window (a hand-made root) keeps the older rule: its root's `Visible` going
 	false is a close, and "still open" = its root on screen. A closed window keeps its slot; when it is opened again
-	it comes to the front WITH the focus (Dear ImGui focuses an appearing window - user decision 2026-10-15), except
+	it comes to the front WITH the focus (Dear ImGui focuses an appearing window), except
 	when a layout import opens it (header STACKING: an import moves nothing to the front). A window
 	that is open from the start does not steal the focus (the line above).
+	Ref: 2026-10-15 session/2026-10-15-01-release-recheck-kits-list-lazy.md
 ]]
 
 local GlobalInput = require("../GlobalInput")
@@ -589,7 +591,7 @@ function Manager.new(): Manager
 	-- the press the strip rule asks about (header DOCK); nil = the last press went to no window
 	local lastPress: PressRecord? = nil
 
-	-- ── units (headers TABS, SPLITS) ──────────────────────────────────────────────────────────────────────────────
+	-- -- units (headers TABS, SPLITS) ------------------------------------------------------------------------------
 
 	local function isOpenWindow(e: Entry?): boolean
 		local h = if e ~= nil then e.Hints else nil
@@ -686,7 +688,7 @@ function Manager.new(): Manager
 		return Vector2.new(x, y)
 	end
 
-	-- ── the split layout (header SPLITS) ──────────────────────────────────────────────────────────────────────────
+	-- -- the split layout (header SPLITS) --------------------------------------------------------------------------
 
 	local function hasOpen(leaf: Leaf): boolean
 		for _, m in leaf.Members do
@@ -860,10 +862,11 @@ function Manager.new(): Manager
 			local m1, m2 = minOf(c1, node.Axis), minOf(c2, node.Axis)
 			local min1: number = if alongX then m1.X else m1.Y
 			local min2: number = if alongX then m2.X else m2.Y
-			-- [2026-10-21 user decision] floors that cannot both fit give way: both sides may then shrink to the plain
+			-- Floors that cannot both fit give way: both sides may then shrink to the plain
 			-- floor (2 x FrameHeight), so the seam (and the panel's width handle) always moves - a window narrower than
-			-- its MinSize is then the user's own choice. Ref: devplorer Output (MinSize 560) beside the 300-wide main
-			-- window on a docked panel pinned both handles
+			-- its MinSize is then the user's own choice. Without it, devplorer's Output (MinSize 560) beside the
+			-- 300-wide main window on a docked panel pinned both handles
+			-- Ref: 2026-10-21 research/devui-docking-plan.md 8
 			local span: number = if pixel
 				then iv[4] - iv[2]
 				elseif panelH > 0 then (iv[3] - iv[1]) * panelH + (iv[4] - iv[2])
@@ -2080,7 +2083,7 @@ function Manager.new(): Manager
 		end
 	end
 
-	-- ── joining and splitting (headers TABS, SPLITS) ──────────────────────────────────────────────────────────────
+	-- -- joining and splitting (headers TABS, SPLITS) --------------------------------------------------------------
 
 	-- `e` may be joined by a drag from `container`: a decorated window with a title bar there, open, expanded (a
 	-- folded leaf of a split counts: only a collapsed panel or an icon does not), its leaf's drawn one
@@ -2484,11 +2487,12 @@ function Manager.new(): Manager
 		end
 		local hi = d.Length - d.Min2
 		local raw = d.Start + delta
-		-- [2026-10-21 user decisions, after using two cuts] (header SPLITS "SMALL SIDE"): nearing a side's floor fades
+		-- Header SPLITS "SMALL SIDE": nearing a side's floor fades
 		-- its veil in (to AT_FLOOR at the floor), the seam stops at the floor and pushing on toward the far end adds the
 		-- rest; a release at the floor (up to SNAP_SLACK short of it) or past it makes that side small. A side that was
 		-- small fades its veil out as it is dragged open and is an ordinary seam past its floor (no closing preview on
 		-- the way back out).
+		-- Ref: 2026-10-21 research/devui-docking-plan.md 8
 		local mid = if hi < d.Min1 then d.Length / 2 else nil
 		local side: number? = nil
 		if raw < d.Min1 and (mid == nil or raw < mid) then

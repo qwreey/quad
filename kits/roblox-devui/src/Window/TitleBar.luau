@@ -4,16 +4,17 @@
 	button. One Frame + three children (ImageButton / TextLabel / ImageButton). Drag and focus are wired by the caller
 	(`Drag` handle).
 
-	TAB STRIP [2026-10-21 user decision - docking stage 3]: a tab group with two or more open windows shows a tab strip
+	TAB STRIP: a tab group with two or more open windows shows a tab strip
 	in the title bar's place. The strip IS the drawn window's title bar with its title and close button hidden
 	(`Tabbed`): the same background colours by focus, the collapse arrow at the left (hidden by `CanCollapse` when a
 	window of the group has NoCollapse), and its empty area drags the group. The tabs themselves are decoration parts of
 	each window, laid over this row by Window/Decoration.luau ("TABS"). In a split every leaf shows its strip, even with
 	one window.
 
-	FOLDED [2026-10-21 user decision - docking stage 4]: a leaf of a split folded along a top / bottom split keeps just
+	FOLDED: a leaf of a split folded along a top / bottom split keeps just
 	this row, its arrow pointing right (Dear ImGui's collapsed arrow); folded along a left | right split it is a bar the
 	decoration draws instead, and this row hides (`Shown`).
+	Ref: 2026-10-21 research/devui-docking-plan.md 8 (stages 3 and 4)
 ]]
 
 local Quad = require("../Quad")
@@ -135,11 +136,12 @@ function TitleBar.close(open: Source<boolean>, request: (() -> ())?)
 end
 
 -- the round button's side for a title bar of this style (TextSize + the frame padding's vertical part, minus a pixel each)
--- [2026-10-21 user decision] the full title as a hover tooltip while the label cuts it off (Dear ImGui shows a clipped
+-- The full title as a hover tooltip while the label cuts it off (Dear ImGui shows a clipped
 -- tab's name the same way): the three array-part entries for a title TextLabel. `TextFits` is false exactly while the
--- truncated text does not fit the padded label (Studio-confirmed 2026-10-21, padding included). It shows on the default
+-- truncated text does not fit the padded label (measured in Studio, padding included). It shows on the default
 -- Overlay only while that layer is mounted (re-read on every enter): a hint the app never asked for must not make the
 -- overlay warn in a host that shows no popups (a UI Labs story)
+-- Ref: 2026-10-21
 function TitleBar.fullTitleTip(style: Style, title: string | StateMarker<string>): (any, any, any)
 	local fits: Source<boolean> = q.Source(true)
 	local mounted: Source<boolean> = q.Source(true)

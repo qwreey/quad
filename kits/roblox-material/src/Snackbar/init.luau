@@ -25,9 +25,9 @@
 	  Width     number?                                default 344 (M3)
 	Host options: Overlay (default `Overlay.default()`), Theme, Position ("Bottom" | "Top", default "Bottom"), Offset
 	                    (default 16: the gap between the snackbar and the edge it sits at - the layer's bottom edge, or its
-	                    top edge with Position = "Top"; named `BottomOffset` until 2026-10-13), Clock (() -> seconds, default `os.clock`:
+	                    top edge with Position = "Top"), Clock (() -> seconds, default `os.clock`:
 	                    only used to measure how much of a paused countdown is left; inject one to replay/test with a virtual clock).
-	POSITION (user decision 2026-10-13): M3 shows the snackbar at the bottom, but where it sits is the caller's in canon -
+	POSITION: M3 shows the snackbar at the bottom, but where it sits is the caller's in canon -
 	Compose's Snackbar is drawn wherever its `SnackbarHost` composable is placed (androidx/androidx@40ff481 compose/
 	material3/.../SnackbarHost.kt 215-239: the host takes a `modifier` and draws its current snackbar in place; Scaffold.kt
 	246-254 is what puts a Scaffold's host at the bottom) - so a host may be placed at the top: Position = "Top" is the "Bottom" host
@@ -37,6 +37,7 @@
 	(`IgnoreGuiInset = false` / ScreenInsets CoreUISafeInsets); with the inset ignored the snackbar is under the top bar's
 	icons - raise Offset. `Scaffold` is not adapted: it places its SnackbarHost layer for the bottom (above the FAB /
 	bottom bar) and that layer starts at the scaffold's top, so a "Top" host in it draws over the top app bar.
+	Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md 10
 	Item (the kit-wide handle shape - closures WITHOUT self): Close(result?) (the result is ignored: a snackbar has none;
 	`Dismiss()` is an alias), IsOpen State<boolean> (queued or on screen; false once dismissed), Visible State<boolean>
 	(currently on screen, including the exit), Done State<boolean> (the inverse of IsOpen).

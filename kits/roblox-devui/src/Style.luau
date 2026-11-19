@@ -194,7 +194,7 @@ local function build(q: Quad.Q)
 -- stylua: ignore end
 local Util = UtilM(q)
 
--- ── data ───────────────────────────────────────────────────────────────────
+-- -- data -------------------------------------------------------------------
 
 local DARK_COLORS: { [string]: Color3 } = {
 	Text = Color3.fromRGB(255, 255, 255),
@@ -398,7 +398,7 @@ local DEFAULT_METRICS: { [string]: MetricValue } = {
 	TextSize = 13,
 	FrameBorderSize = 0,
 	FrameRounding = 0,
-	TabRounding = 0, -- [2026-10-20] tab buttons (ImGui TabRounding); same as FrameRounding
+	TabRounding = 0, -- tab buttons (ImGui TabRounding); same as FrameRounding
 	GrabRounding = 0,
 	WindowRounding = 0,
 	WindowBorderSize = 1,
@@ -428,7 +428,7 @@ local CLEAR_METRICS: { [string]: MetricValue } = {
 	TextSize = 15,
 	FrameBorderSize = 1,
 	FrameRounding = 4,
-	TabRounding = 4, -- [2026-10-20] tab buttons (ImGui TabRounding); same as FrameRounding
+	TabRounding = 4, -- tab buttons (ImGui TabRounding); same as FrameRounding
 	GrabRounding = 4,
 	WindowRounding = 4,
 	WindowBorderSize = 1,
@@ -450,7 +450,7 @@ local DEFAULT_ICONS: Icons = {
 	BlankSquare = "rbxassetid://83265623867126",
 }
 
--- ── helpers ────────────────────────────────────────────────────────────────
+-- -- helpers ----------------------------------------------------------------
 
 local function copyMap<V>(src: { [string]: V }): { [string]: V }
 	local out: { [string]: V } = {}

@@ -5,10 +5,10 @@
 	The kit's `IconButton` is the public 40 px Material icon button; this one takes either form and covers the three
 	shapes the kit needs:
 
-	    GlyphButton.new({ Glyph = "‹", Position = UDim2.fromOffset(8, 8), OnClick = prev })            -- 40 px, state layer
+	    GlyphButton.new({ Glyph = Icons.glyph("chevronLeft"), Position = UDim2.fromOffset(8, 8), OnClick = prev })            -- 40 px, state layer
 	    GlyphButton.new({ Asset = Icons.asset("close"), Glyph = Icons.glyph("close"), Size = 36, Hit = 48,
 	                      ColorRole = "InverseOnSurface", OnClick = close })                           -- 36 px visual in a 48 px hit
-	    GlyphButton.new({ Glyph = "×", Hit = 48, Layer = false, Color = c, Transparency = t, OnClick = remove })  -- bare hit target
+	    GlyphButton.new({ Glyph = Icons.glyph("close"), Hit = 48, Layer = false, Color = c, Transparency = t, OnClick = remove })  -- bare hit target
 
 	Options (`Options` below)
 	  Glyph        string | State<string>?   text glyph (a TextButton / TextLabel); ignored when `Asset` is given
@@ -35,13 +35,14 @@
 	host + its UICorner + state layer + Icon = 6; wrapper: host + Visual (+ UICorner) + state layer + glyph label = 7; no
 	layer = the host alone (text) / host + Icon (image).
 
-	Glyph clipping (Studio QA 2026-10-08, the date picker modal's mode toggle): a `UICorner` rounds its parent's OWN
+	Glyph clipping (seen in Studio QA on the date picker modal's mode toggle): a `UICorner` rounds its parent's OWN
 	drawing - background, image AND text - so a glyph drawn by a round (corner Full) host was cut by the circle wherever
 	the glyph's ink reached past it: an engine fallback glyph (edit U+270E / calendar U+25A6 have no Roboto glyph) is
 	drawn with another font's metrics, and the role's LineHeight (TitleLarge 28/22) moved it down inside the 40 px circle.
 	So the text-glyph host carries NO UICorner (its background is transparent; the state layer has its own corner - the
 	visible round shape), and every glyph is set with `LineHeight = 1` (one glyph, no lines to space: its em box is the
 	centered box). The wrapped path's label is a child, which a parent's UICorner never clips.
+	Ref: 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md
 ]]
 
 local Quad = require("./Quad")

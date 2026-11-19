@@ -14,10 +14,10 @@
 	    on a 1024 x 1024 canvas, radius 511.5 around (512, 512), transparent outside, 1 px antialiased edge
 	    (`assets/ripple-disc-1024.png`, generator `assets/gen-disc.py`).
 	  - BOUNDED: the disc never reaches outside the host rectangle. `AutomaticSize` measures ALL descendants,
-	    clipped ones included (an engine behavior, DevForum "AutomaticSize does not consider ClipDescendants"), so the
-	    first version's circle - grown to the farthest corner, i.e. past the host's edges - made every auto-sized
-	    ancestor grow while a press lasted: an auto-width Button / Chip widened, a RadioGroup row or a story holder grew
-	    taller and its centered children jumped, a dialog's actions row pushed the card (Studio QA 2026-10-07, 2nd).
+	    clipped ones included (an engine behavior, DevForum "AutomaticSize does not consider ClipDescendants"), so a
+	    circle grown to the farthest corner, i.e. past the host's edges, makes every auto-sized
+	    ancestor grow while a press lasts: an auto-width Button / Chip widens, a RadioGroup row or a story holder grows
+	    taller and its centered children jump, a dialog's actions row pushes the card (seen in Studio QA).
 	    So each frame of the expand shows only the PART of the disc that lies inside the host: the circle's bounding box
 	    (whole local units, rounded outward: R = ceil(r) around the whole-unit press point) intersected with the host's
 	    last whole unit is the label's Position/Size (Offsets - OFFSETS IN LOCAL UNITS below), and `ImageRectSize` /
@@ -25,42 +25,44 @@
 	    unit): the cut circle is exact - chords cut by the edges, arcs at their ends - and nothing is drawn outside the host.
 	    When the box covers the whole host (the end of every expand) the disc hides and the group paints its own
 	    background instead (FULL COVER below).
-	    History: until 2026-10-07 the circle was a Frame cut to the host + ONE `UICorner` radius imitating "circle cut by
-	    the host edges". A UICorner has one radius, so on a wide host (tab bar) the sliced circle showed as "a rectangle
-	    with rounded corners" (Studio QA 2026-10-07, tab bar) - the disc image replaced it.
+	    Not a Frame cut to the host + ONE `UICorner` radius imitating "circle cut by the host edges": a UICorner has
+	    one radius, so on a wide host (tab bar) the sliced circle shows as "a rectangle with rounded corners" (seen in
+	    Studio QA).
+	    Ref: 2026-10-07 feedback/consumer-kits-studio-qa-2026-10-07.md (2nd round, tab bar)
 	  - OFFSETS IN LOCAL UNITS (an ancestor UIScale): the press point and `AbsoluteSize` are screen pixels; they are divided
 	    by `k`, the product of every `UIScale` that applies to the host (`localScale` below: the host and each ancestor, its
 	    first `UIScale` child), and the shape is computed and written in those local units.
 	    Offsets are the host's LOCAL units: under a UIScale s an Offset of n draws n * s screen pixels, so absolute pixels
-	    written as Offsets were shrunk a second time - the date picker modal card (UIScale .92 -> 1 on enter, times a fitting
-	    factor < 1 in a small layer) drew the ripple in the top-left part of the button, cut in a straight line short of the
-	    right and bottom edges (Studio QA 2026-10-08, 8th). The engine has no API for a GuiObject's effective scale, hence
+	    written as Offsets are shrunk a second time - in the date picker modal card (UIScale .92 -> 1 on enter, times a fitting
+	    factor < 1 in a small layer) the ripple would be drawn in the top-left part of the button, cut in a straight line
+	    short of the right and bottom edges (seen in Studio QA). The engine has no API for a GuiObject's effective scale, hence
 	    the walk. `k` and `AbsoluteSize` are read together at press, inside input handling: the last layout used the current
 	    UIScale values (tweens step before layout), so they agree; a UIScale that animates AFTER the press scales the whole
 	    ripple with the host, which is right in local units.
+	    Ref: 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md (8th round)
 	    NOT SCALE: nothing below the group ever has a Scale component in its Size or Position - not a partial one, not even
-	    the full-cover Scale 1 (test/spec.ripple.luau "no Scale", test/support/bounded.luau). The 8th fix wrote the box as
+	    the full-cover Scale 1 (test/spec.ripple.luau "no Scale", test/support/bounded.luau). Not the box as
 	    `UDim2.fromScale` fractions of the host: a descendant whose Size or Position is a partial Scale of an `AutomaticSize`
 	    ancestor is a size loop the engine does not resolve (staff, DevForum "AutomaticSize is influenced by scaled UI
 	    elements", 2024-04-29: "not a valid usage for AutomaticSize and is a known issue" - use a fixed offset; the
 	    AutomaticSize beta notes list "scaled children ... scale based on parent's updated/automatic size ...
 	    (double-accounting)", and the max extent of an auto-sized element is "the nearest ancestor ... with [a size] that
-	    isn't determined by AutomaticSize"): an auto-width Button / Chip grew GRADUALLY to the full width of its row while
-	    a ripple ran and the row wrapped (Studio QA 2026-10-08, 9th). The 9th fix went back to Offsets but kept, at full
-	    cover only, Position 0 / Size Scale 1 on the disc (to reach the host's fractional far edge): an auto-width button
-	    held until the ripple filled it then jumped INSTANTLY to the full available width (the date picker's month-year
-	    button, Studio QA 2026-10-08, 10th follow-up - a press shorter than ~0.2 s is dropped before full cover, which is
-	    why only a long hold showed it). The state layer and this group (Position 0, Size Scale 1, levels 1 and 2 below the
-	    host) have always been there and never did that. MEASURED (Studio 2026-10-08, .claude/feedback/
-	    consumer-kits-studio-qa-2026-10-07.md "Studio 실측 - 바텀 시트 핸들"): under an AutomaticSize host in a 600 px row, a
+	    isn't determined by AutomaticSize"): an auto-width Button / Chip grows GRADUALLY to the full width of its row while
+	    a ripple runs and the row wraps (seen in Studio QA). Nor Offsets with Position 0 / Size Scale 1 on the disc at full
+	    cover only (to reach the host's fractional far edge): an auto-width button
+	    holds until the ripple fills it then jumps INSTANTLY to the full available width (the date picker's month-year
+	    button, seen in Studio QA - a press shorter than ~0.2 s is dropped before full cover, so
+	    only a long hold shows it). The state layer and this group (Position 0, Size Scale 1, levels 1 and 2 below the
+	    host) never do that. MEASURED in Studio: under an AutomaticSize host in a 600 px row, a
 	    VISIBLE Scale-sized element at depth >= 2 that has NO GuiObject child - a Scale LEAF whose ancestors up to the host
 	    are Scale-sized too - is resolved against the space AVAILABLE to the host, not the host's own size, and pushes the
 	    host to it (Scale 1 -> 600, Scale 0.5 -> 300; under an ancestor UIScale 0.92, 552). The same element with any child
 	    (an Offset 10 x 10, even 0 x 0, even an invisible one) is measured by that child and the host keeps its size; so is
 	    a Scale leaf under an Offset-sized parent, a hidden Scale leaf and a level-1 Scale child. CanvasGroup or Frame makes
 	    no difference. So the group (a Scale element that always holds the disc) is safe, and the disc must never be a
-	    Scale leaf: the 9th fix's full-cover disc was one (instant jump to the row width), the 8th fix's partial-Scale disc
-	    too (grew with the fraction - GRADUALLY). The rule stays: nothing below the group has a Scale component.
+	    Scale leaf: a full-cover Scale disc is one (instant jump to the row width), a partial-Scale disc
+	    too (grows with the fraction - GRADUALLY). The rule: nothing below the group has a Scale component.
+	    Ref: 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md (9th round, 10th follow-up, the Studio measure of the bottom sheet handle and ripple Scale)
 	  - FULL COVER: once the clamped box is the whole host's last whole unit on both axes, the disc's job is done - it is
 	    hidden (`Visible = false`, its last whole-unit Offsets kept) and the group's own background, already the host's
 	    exact size and rounded by the group's `UICorner`, is painted in the ripple color at the ripple opacity. The switch
@@ -254,8 +256,9 @@ local function new(opts: Options): Ripple
 		local wLocal, hLocal = size.X / k, size.Y / k
 		-- the last whole unit inside the host (the 1e-4 absorbs float noise from the division)
 		local wMax, hMax = math.floor(wLocal + 1e-4), math.floor(hLocal + 1e-4)
-		-- snap the center to a whole unit: a center with different fractions on the two axes made an uncut circle's box
-		-- 1-2 px wider than tall (or the reverse) - an oval (Studio QA 2026-10-07, 3rd)
+		-- snap the center to a whole unit: a center with different fractions on the two axes makes an uncut circle's box
+		-- 1-2 px wider than tall (or the reverse) - an oval (seen in Studio QA)
+		-- Ref: 2026-10-07 feedback/consumer-kits-studio-qa-2026-10-07.md (3rd round)
 		local px: number = math.clamp(math.round(rx / k), 0, wMax)
 		local py: number = math.clamp(math.round(ry / k), 0, hMax)
 		-- radius = distance to the farthest corner (M3), so the circle just covers the host

@@ -11,14 +11,16 @@
 	appended at the END of the element's array part - the escape hatch for what a leaf widget has no prop for:
 		Devui.Button { Text = "Save", Hooks = { saveTip.Hook } }
 	`Disabled`: no `OnClick`, resting colours whatever the pointer does, dimmed text.
-	`Toggled` [2026-10-20 user decision; name chosen over `Checked`/`Active`/`Selected` by a three-model review -
-	`GuiObject.Active` and `GuiButton.Selected` are engine properties]: while true the button shows its pressed look
+	`Toggled` (not `Checked`, `Active` or `Selected`: `GuiObject.Active` and `GuiButton.Selected` are engine
+	properties): while true the button shows its pressed look
 	(the `ButtonActive` tokens) - a toggle button or filter chip. The button never writes it: `OnClick` flips your Source.
 	A disabled button shows its resting look either way.
-	`Icon` [2026-10-21 user decision - devplorer U22; name by a three-model review]: an image id drawn TextSize square in
+	Ref: 2026-10-20 feedback/devplorer-2026-10-20.md audit/naming-devui-2026-10-20/
+	`Icon`: an image id drawn TextSize square in
 	the text colour (dimmed with it); with `Text` the icon comes first, then the text; alone it is a square icon button
 	(even padding on every side). The icon is an ImageLabel inside the button, not the button's own image - a
-	button's image fills the whole button and ignores its UIPadding (devplorer, Studio). Give `Text`, `Icon` or both.
+	button's image fills the whole button and ignores its UIPadding (measured in Studio). Give `Text`, `Icon` or both.
+	Ref: 2026-10-21 U22 feedback/devplorer-2026-10-21.md audit/naming-devui-2026-10-21/
 
 	One TextButton (+ UICorner / UIStroke / UIPadding helpers). Background colour/transparency follow
 	Button / ButtonHovered / ButtonActive tokens via Interaction.hover(); size defaults to auto (text + FramePadding).
@@ -65,7 +67,7 @@ local smallButtonName = TextButtonModifier():Name("SmallButton")
 
 
 
--- `trailing`: an element after the text (MenuButton's ▾ - internal, not a prop)
+-- `trailing`: an element after the text (MenuButton's down arrow - internal, not a prop)
 local function button(props: ButtonProps, small: boolean, trailing: Instance?): TextButton
 	local style = props.Style or Style.default
 	local hover = Interaction.hover()
@@ -104,10 +106,10 @@ local function button(props: ButtonProps, small: boolean, trailing: Instance?): 
 			})
 		)
 	end
-	-- [2026-10-21 user, after using it in devplorer: "아이콘 버튼이 padding 이 커서 너무 작게 나오더라"] a button
-	-- with an icon and no text keeps the frame height but gives the icon one pixel more on every side (FramePadding.Y
-	-- - 1, at least 1): icon images carry their own margin (Material glyphs fill about 20 of 24), so at TextSize the
-	-- glyph read smaller than the text beside other buttons
+	-- A button with an icon and no text keeps the frame height but gives the icon one pixel more on every side
+	-- (FramePadding.Y - 1, at least 1): icon images carry their own margin (Material glyphs fill about 20 of 24), so at
+	-- TextSize the glyph reads smaller than the text beside other buttons
+	-- Ref: 2026-10-21 U22 feedback/devplorer-2026-10-21.md
 	local iconOnly = not small and text == nil and icon ~= nil
 	local inset: State<UDim>? = nil
 	if iconOnly then
@@ -204,7 +206,7 @@ end
 -- (internal: MenuButton's one-piece form - a button with a trailing element)
 Button.withTrailing = button
 
--- (internal: MenuButton's split form - the narrow ▾ column: the button look, FrameHeight tall, 0.58 of it wide)
+-- (internal: MenuButton's split form - the narrow arrow column: the button look, FrameHeight tall, 0.58 of it wide)
 function Button.arrowPart(style: Style, onClick: () -> (), glyph: Instance): TextButton
 	local hover = Interaction.hover()
 	local look = Common.look(style, "Button", hover, q.Source(true))

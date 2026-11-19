@@ -14,17 +14,18 @@
 		           items and nested menus as `Menu`; MenuHandle = { IsOpen: State<boolean>, Close: (self) -> () }
 		MenuButton { Text?, Icon?, OnClick: (() -> ())?, Children: (scope) -> Slot<Instance>, Disabled?, Hooks?, Overlay?, Style?, Modifier? }
 		           a button with a menu. With `OnClick` a split button: the body runs it (its `Disabled` is the body's -
-		           the menu still opens) and a ▾ part (its own hover) opens the menu; without, the whole button
-		           (text / icon + ▾) opens it. A right-click anywhere on it opens the menu too. The menu opens under it.
-		           [2026-10-21 user, after devplorer: "V모양이 너무 커 ... 다른 아이콘 버튼 처럼 보이더라"] the ▾ is a small
-		           glyph (0.45 TextSize) and the split form's ▾ part is a narrow column (0.58 FrameHeight wide - devplorer's
-		           measured 14 of 24), not a second square button.
+		           the menu still opens) and a down-arrow part (its own hover) opens the menu; without, the whole button
+		           (text / icon + arrow) opens it. A right-click anywhere on it opens the menu too. The menu opens under it.
+		           The arrow is a small glyph (0.45 TextSize) so it does not read as another icon button, and the split
+		           form's arrow part is a narrow column (0.58 FrameHeight wide - devplorer's measured 14 of 24), not a
+		           second square button.
+		           Ref: 2026-10-21 feedback/devplorer-2026-10-21.md
 		PopupPanel { Children: Slot<Instance>?, Style?, Modifier? }   the popup body a menu draws (PopupBg, corner, border,
 		           padding, a vertical list sized to its widest row) - for popups an app opens itself with `Overlay:Open`
 
-	[2026-10-21 user decisions - research/devui-popup-model-plan.md; names `PopupPanel` `OpenMenu` `MenuButton` (`Children`)
-	`KeepOpen` by a three-model review, audit/naming-devui-2026-10-21b/] `KeepOpen = true` on an item or a toggle: clicking it
+	`KeepOpen = true` on an item or a toggle: clicking it
 	runs it and leaves the menu open (several toggles in a row - Dear ImGui's DontClosePopups).
+	Ref: 2026-10-21 U26 research/devui-popup-model-plan.md audit/naming-devui-2026-10-21b/
 
 	THE SCOPE (decision): a menu's items are built LAZILY -`Children` is a factory called every time the menu opens, and
 	the Overlay owns (and destroys) what it returns when the menu closes. So a closed menu costs one bar item, and
@@ -47,11 +48,12 @@
 
 	Open behaviour: a bar item opens its popup under itself on click (toggle). The root popup has the Overlay's
 	click-outside catcher, so any click outside the chain closes it (the click does not reach the UI underneath);
-	Escape closes the whole chain. HOVER TO SWITCH [2026-10-21 - devplorer U27, Dear ImGui's behaviour]: while a bar's
+	Escape closes the whole chain. HOVER TO SWITCH (Dear ImGui's behaviour): while a bar's
 	menu is open, the pointer entering another title of the same bar closes the open menu and opens that one. The
-	catcher covers the bar then, but the engine still sends MouseEnter to covered elements (Studio-confirmed
-	2026-10-20), and a bar item's hover is that raw MouseEnter. `Hooks` on MenuItem / MenuToggle (as on Button - a
-	tooltip's `.Hook`, devplorer U25) are appended to the row.
+	catcher covers the bar then, but the engine still sends MouseEnter to covered elements (measured in Studio), and a
+	bar item's hover is that raw MouseEnter. `Hooks` on MenuItem / MenuToggle (as on Button - a
+	tooltip's `.Hook`) are appended to the row.
+	Ref: 2026-10-20 2026-10-21 U25 U27 feedback/devplorer-2026-10-21.md
 
 	Escape is listened for only while a root menu is open (one UserInputService.InputBegan connection). The Overlay is
 	resolved when a menu OPENS (`Scope.Overlay`, else `props.Overlay`, else `Overlay.getDefault()`), and the scope handed to

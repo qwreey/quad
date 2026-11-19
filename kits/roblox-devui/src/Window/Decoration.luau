@@ -30,7 +30,7 @@
 	(`GroupView.TabZ`, the grip rank of the unit's highest window); the preview takes the one above the higher of the
 	two (the drag raised the window first, so it draws over every window).
 
-	COLLAPSED = ICON [2026-10-20 user decision - one `Collapsed`, its look decided by where the window is]: a collapsed
+	COLLAPSED = ICON (one `Collapsed`, its look decided by where the window is): a collapsed
 	floating window shows only a small square icon (2 x FrameHeight) at its `Position` (the outer rectangle's top-left,
 	so expanding opens the window right where the icon was). Its picture is the `Icon` hint (an image id), else the first
 	letter of the title on a rounded square - no uploaded image needed. Pressing the icon expands the window
@@ -38,8 +38,9 @@
 	the icon as the window). Press and drag are told apart by a few pixels of movement (Window/PressOrDrag.luau). A
 	gamepad / keyboard activation of the selected icon expands too. There is no "title bar only" collapsed look.
 	Dragging the icon never docks.
+	Ref: 2026-10-20 research/devui-docking-plan.md 2.7 8
 
-	DOCKED [2026-10-20 user decisions - docking stage 2, edge docking]: the manager says which screen edge the window is
+	DOCKED (edge docking): the manager says which screen edge the window is
 	docked on (`Control.Side`, nil = floating) and how wide its panel is (`Control.DockWidth`). A docked window is laid
 	out from the edge of its container (the surface root's parent): a strip `FrameHeight` wide over the container's
 	full height at the edge, then the panel (frame, title bar, surface) right inside it -`|strip|panel|` on the left,
@@ -56,8 +57,8 @@
 	(also when the container shrinks).
 	Docking: while the title bar (or a tab - TABS) is dragged, a pointer within the strip width of the container's left
 	or right edge shows a preview of the strip and panel (a decoration part in the window's container, input-less - drawn by the
-	compositor like the strip, so it shows whichever Overlay the app mounts, or none [2026-10-21 user decision; it
-	was a popup of the default Overlay and did not show where that layer was not mounted, e.g. a UI Labs story]),
+	compositor like the strip, so it shows whichever Overlay the app mounts, or none - a popup of the default Overlay
+	would not show where that layer is not mounted, e.g. a UI Labs story),
 	and releasing there docks the window (its Position goes back to
 	where the drag began - the floating rectangle it keeps). The first dock width is the window's Size.X in the range
 	above; docking again uses the dock width it keeps. Not offered when that edge is held by another open window or
@@ -65,8 +66,9 @@
 	from the icon; NoMove has no drag at all.
 	Undocking: dragging a docked window's title bar past the press-or-drag threshold makes it float again, at its kept
 	Size, placed so the pointer holds the same spot of its title bar, and the drag goes on (NoMove: no undock).
+	Ref: 2026-10-20 2026-10-21 research/devui-docking-plan.md 8 (stage 2)
 
-	TABS [2026-10-21 user decisions - docking stage 3, tab groups]: the manager may put several windows in one GROUP -
+	TABS (tab groups): the manager may put several windows in one GROUP -
 	one rectangle, one decoration, one surface shown at a time. Nothing is reparented: every window of a group keeps
 	its own decoration, and the manager tells each one through `Control.Group` (a `GroupView`, nil = a plain window)
 	where the group is and whether it is the one DRAWN (the selected window: its frame, title bar / strip, grip, dock
@@ -91,16 +93,17 @@
 	eligibility rules let it join is judged - anything else on top (a NoTitleBar window, an icon, a window of another
 	container is not in the walk) covers what is beneath and nothing happens. On a joinable one:
 	its title-bar / strip row -> joins as a tab where the pointer is among the tabs (`InsertAt`); else its centre
-	(x and y in [0.2, 0.8] of its outer rectangle) -> joins as the last tab; the four 20% bands split it (SPLITS -
-	[2026-10-21 user decision, docking stage 4]; they were empty in stage 3). The row wins over the top band. A
+	(x and y in [0.2, 0.8] of its outer rectangle) -> joins as the last tab; the four 20% bands split it (SPLITS).
+	The row wins over the top band. A
 	screen-edge band held by an open group joins that group (`Control.EdgeJoin`). The preview then covers the target's
 	whole outer rectangle (a leaf's, in a split); releasing there joins (`Control.Join` - the dragged window's Position
 	goes back to where the drag began, its kept rectangle). A tab torn out and joined elsewhere in the same drag keeps
 	the tear-off point as its kept Position (the drag began there - the same as a window undocked and docked again in
 	one drag).
+	Ref: 2026-10-21 research/devui-docking-plan.md 8 (stages 3 and 4)
 
-	SPLITS [2026-10-21 user decisions - docking stage 4, Dear ImGui's shape; the tree and its rules are Window/Manager
-	header SPLITS]: in a split unit `GroupView.Box` places this window's leaf inside the unit's rectangle (each boundary
+	SPLITS (Dear ImGui's shape; the tree and its rules are Window/Manager
+	header SPLITS): in a split unit `GroupView.Box` places this window's leaf inside the unit's rectangle (each boundary
 	a fraction of the unit's length plus pixels: a docked panel's height is the container's), and the frame, strip,
 	tabs and surface follow that box; the unit's own rectangle (`UnitRect`) still holds the grip, and only the LEAD
 	window (`GroupView.Lead`, the bottom-right leaf's) draws the grip, the dock strip and the width handle. Every leaf
@@ -118,6 +121,7 @@
 	(`Control.CollapseUnit`; `GroupView.PanelCollapsed`). Dragging the strip's empty area moves the whole unit; off a
 	docked panel the whole unit floats, the pointer keeping its share of the unit's width and its place in the pressed
 	leaf.
+	Ref: 2026-10-21 research/devui-docking-plan.md 8 (stage 4)
 
 	Why the background and border are decoration, not surface: they enclose the whole outer rectangle (title bar
 	included), which only the compositor knows; a collapsed window swaps the whole frame for its icon, which only the
@@ -134,13 +138,14 @@
 	max(FrameHeight, DisplaySafeAreaPadding) - FrameHeight is 19 at the default size like ImGui's padding and scales
 	with the style; band = the title bar height, or the window height without a title bar). With the title bar that
 	is: at least `pad` pixels of the title bar stay inside horizontally and the whole title bar vertically (its top
-	never goes above the container). A dock strip of another open window in the same container is a wall [2026-10-20
-	user decision - floating windows never enter the strip]: on that side the window's edge stops at the strip
+	never goes above the container). A dock strip of another open window in the same container is a wall (floating
+	windows never enter the strip): on that side the window's edge stops at the strip
 	(`Control.Insets`), the panel itself is not a wall (it covers). Applied (1) while dragging the title bar, (2) when
 	the container SHRINKS (its AbsoluteSize gets smaller in either axis, not to zero) and (3) when a strip appears
 	(`Reclamp`, called by the manager) - then an out-of-bounds window is brought back in by writing the Position
 	Source. A position the program sets is otherwise left alone (also one outside the container), and a container
 	that grows clamps nothing. A docked window is not clamped (it is laid out from the edge).
+	Ref: 2026-10-20 research/devui-docking-plan.md 8
 ]]
 
 local Quad = require("../Quad")
@@ -370,8 +375,9 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 	local titleHeight: State<number> = if hints.NoTitleBar then noHeight else style.FrameHeight
 
 	-- how far the Roblox top bar reaches into the container (window units): a docked panel starts below it, the strip
-	-- keeps the full height [2026-10-20 user decision - the top bar's buttons sit there]. 0 for a container already
+	-- keeps the full height (the top bar's buttons sit there). 0 for a container already
 	-- under the bar (a ScreenGui without IgnoreGuiInset)
+	-- Ref: 2026-10-20 research/devui-docking-plan.md 8
 	local panelTop: Source<number> = q.Source(0)
 
 	-- the floating outer rectangle the decoration is drawn at: the window's own, or its group's (header TABS)
@@ -670,7 +676,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 	end
 	local offTopbar = Input.onTopbarChanged(measureTop)
 
-	-- ── the tab strip (header TABS): where the strip's tabs sit - the ONE place that lays the strip out ──────────
+	-- -- the tab strip (header TABS): where the strip's tabs sit - the ONE place that lays the strip out ----------
 	local buttonSize: State<number> = TitleBar.buttonSize(style)
 	-- (lead = where the first tab starts, after the frame padding and the collapse arrow; width = each tab's; window
 	-- units, from the frame's left edge; the strip is the title-bar row at the top of the frame)
@@ -736,7 +742,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 		return math.clamp(math.floor((stripX(x) - lead) / math.max(1, w)), 0, count - 1)
 	end
 
-	-- ── the drop preview (headers DOCKED and TABS): an edge's strip + panel, or the outer rectangle of a target ────
+	-- -- the drop preview (headers DOCKED and TABS): an edge's strip + panel, or the outer rectangle of a target ----
 	local previewShown: Source<boolean> = q.Source(false)
 	local previewAnchor: Source<Vector2> = q.Source(Vector2.zero)
 	local previewPosition: Source<UDim2> = q.Source(UDim2.new())
@@ -982,8 +988,9 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 
 	-- the dock strip (header DOCKED)
 	local stripHover = Interaction.hover()
-	-- [2026-10-21 user decision] a collapsed panel's strip rests in TitleBgCollapsed (see-through by default, like Dear
+	-- A collapsed panel's strip rests in TitleBgCollapsed (see-through by default, like Dear
 	-- ImGui's collapsed title bar): a strip left at the screen edge should not block the game behind it
+	-- Ref: 2026-10-21 research/devui-docking-plan.md 8
 	local function stripLook(pick: (token: string) -> State<any>): State<any>
 		return iconic:Compute(function(self, _prev, open, hovered, isPressed, collapsedLook)
 			if self:Get() and not hovered:Get() and not isPressed:Get() then
@@ -1150,7 +1157,8 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 		-- a press on the window's empty area must not fall through to a window beneath: a plain Frame / ScrollingFrame
 		-- passes a click on to the GuiButton under it (`Active` does not stop it), only a GuiButton sinks it. Direct
 		-- child at ZIndex 0 (the frame lays nothing out), so the title bar stays above it; the surface, one rank
-		-- above the frame, passes a press on its empty area down to this sink (user decision 2026-10-15).
+		-- above the frame, passes a press on its empty area down to this sink.
+		-- Ref: 2026-10-15 session/2026-10-15-01-release-recheck-kits-list-lazy.md
 		TextButton({
 			Name = "ClickSink",
 			Size = UDim2.fromScale(1, 1),

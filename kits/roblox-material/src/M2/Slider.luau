@@ -2,9 +2,10 @@
 --[[
 	M2 slider (`Material.M2.Slider`) - the thin-track look: 4 px active/inactive track, 20 px round handle with a 40 px
 	halo (state layer), a 28 px value-label pill above the handle while dragging or focused, 2 px tick marks for discrete
-	sliders. Until 2026-10-07 this was the kit's `Slider` (the 2022 "classic" M3 form); the default `Slider` is now the M3
+	sliders: the 2022 "classic" M3 form. The kit's default `Slider` is the M3
 	look (`../Slider/init.luau`). Same props and behaviour - both build on `../Slider/Behavior.luau` (value, pointer,
 	keys, callbacks); this file only draws.
+	Ref: 2026-10-07 feedback/consumer-kits-studio-qa-2026-10-07.md (sliders M3 / M2)
 
 	    M2.Slider({ Value = volume, Min = 0, Max = 100 })
 	    M2.Slider({ Value = level, Min = 0, Max = 10, Step = 1 })

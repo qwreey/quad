@@ -111,14 +111,14 @@ end
 --[[
 	NAME: the child is "ClickSink", not "InputSink" - Roblox 0.742 added a GuiObject PROPERTY `InputSink` (Enum None/Activate/All),
 	so `surface.InputSink` would return the property instead of the child. The engine property showed no effect in 0.742 Play
-	(measured 2026-10-08), which is why the kit sinks clicks with a GuiButton child.
+	(measured in Studio), which is why the kit sinks clicks with a GuiButton child.
 	clickSink(hooks?) -> TextButton. On Roblox a click goes THROUGH a plain Frame / CanvasGroup (`Active = true` only keeps
 	3D / camera input out) to a GuiButton beneath, so a modal surface above a dismissing scrim (Overlay scrim, a sheet's own
 	scrim) closes when it is clicked inside. Only a GuiButton sinks a GUI click. Put ONE of these as a DIRECT child of the
 	surface (Size Scale 1,1 is only safe at that depth, see Ripple.luau "NOT SCALE"); ZIndex 0 keeps every other child above
 	it, Selectable false keeps gamepad focus off it. The surface must not lay its children out with a UIListLayout/UIPadding
 	(the sink would become a row / shrink): wrap that content in an inner Frame instead.
-	INPUT RULE (Studio, 2026-10-08 - .claude/feedback/consumer-kits-studio-qa-2026-10-07.md "Studio 실측 - 바텀 시트 핸들"):
+	INPUT RULE (measured in Studio):
 	a press is delivered as `InputBegan` to every GuiObject under the pointer from the top down, and the walk STOPS after
 	the first GuiButton. Plain Frames / ScrollingFrames on the way get it and pass it on; the GuiButton gets it (and its
 	MouseButton1Down / Activated); nothing below it does - not the scrim, and not the sink's own PARENT (a parent draws
@@ -126,6 +126,7 @@ end
 	inside it: a press hook that must see presses on the surface (a sheet's drag) goes on the SINK - pass it in `hooks`
 	(array-part values, like a component's `Hooks`). A press on a GuiButton child (a list item) stops at that child and
 	reaches neither the sink nor the surface.
+	Ref: 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md (Studio measures of the bottom sheet handle and the input rule)
 ]]
 local EMPTY_HOOKS: Hooks = table.freeze({} :: Hooks)
 local function clickSink(hooks: Hooks?): TextButton
@@ -164,7 +165,7 @@ local function fitScale(layer: Vector2, content: Vector2, margin: number): numbe
 	return math.max(FIT_MIN, math.min(1, (layer.X - margin) / content.X, (layer.Y - margin) / content.Y))
 end
 
--- ── usage errors ────────────────────────────────────────────────────────────────────────────────────────────────────
+-- -- usage errors ----------------------------------------------------------------------------------------------------
 -- Errors go through quad's shared error namespace (`q.errorNamespace`, the one quad tags its own public functions in)
 -- instead of `error(msg, n)`: a hand-counted level is right only for one call depth, and a helper frame between the
 -- check and the component (Slider -> Behavior -> config) silently moved the blame onto a kit line. Here every public

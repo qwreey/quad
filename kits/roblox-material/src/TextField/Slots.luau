@@ -89,8 +89,9 @@ local function trailing(c: Ctx.Ctx): (Instance?, Instance?)
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			Text = props.TrailingGlyph,
-			-- Select's dropdown arrow: "▼" fills its whole em box, so at 20 px it drew a triangle twice M3's
-			-- arrow_drop_down (a 10 x 5 triangle in the 24 px icon) - Studio QA 2026-10-07; 12 px is about that size
+			-- Select's dropdown arrow: the U+25BC glyph fills its whole em box, so at 20 px it draws a triangle twice
+			-- M3's arrow_drop_down (a 10 x 5 triangle in the 24 px icon, seen in Studio QA); 12 px is about that size
+			-- Ref: 2026-10-07 feedback/consumer-kits-studio-qa-2026-10-07.md
 			TextSize = 12,
 			TextColor3 = c.Colors.Trailing,
 			TextTransparency = c.ContentTransparency,

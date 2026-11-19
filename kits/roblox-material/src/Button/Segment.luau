@@ -43,7 +43,7 @@
 	(2 x blur + spread + y-offset of the hovered level = 15) above, below and on an outer side, and by the `Between` gap
 	on a side that faces a neighbour (further in, the shadow would be drawn over the neighbour's container); the faces
 	sit at the same place as before. A shadowed Middle cell gets one such clip (open by the gap on both sides). Cells
-	without a shadow keep the clips at the cell's rectangle. (Engine facts, Studio 2026-10-13: a UIShadow is drawn for a
+	without a shadow keep the clips at the cell's rectangle. (Engine facts measured in Studio: a UIShadow is drawn for a
 	transparent parent too, as a FILLED shape; ClipsDescendants of an ancestor cuts a UIShadow.)
 	Every size that feeds the layout below the row is Offset (no Scale fraction under an auto-sized ancestor -
 	`Ripple.luau` "NOT SCALE"; the overlay is a full-cover Scale leaf under an Offset-sized face, which is fine): the
@@ -55,10 +55,11 @@
 	FOCUS RING: one rounded rectangle, at `Outer` for a Leading / Trailing cell (its inner corners are rounder in the
 	ring than in the shape), at the animated inner radius for a Middle cell. It reaches 5 px outside the cell (2 px
 	offset + 3 px stroke) and a neighbour is 2 px away, so the cell that holds the selection takes `ZIndex = 2` (the others
-	1): siblings draw in ZIndex order, then child order, and without it the next cell - a later sibling - painted over the
-	ring's side (Studio 2026-10-13: a middle cell's ring showed on the left and was missing on the right; a split
-	button's leading ring was cut by the trailing half). Needs `ZIndexBehavior = Sibling` on the ScreenGui, as the kit
+	1): siblings draw in ZIndex order, then child order, and without it the next cell - a later sibling - paints over the
+	ring's side (measured in Studio: a middle cell's ring shows on the left and is missing on the right; a split
+	button's leading ring is cut by the trailing half). Needs `ZIndexBehavior = Sibling` on the ScreenGui, as the kit
 	does everywhere.
+	Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md 9 11
 ]]
 
 local Quad = require("../Quad")

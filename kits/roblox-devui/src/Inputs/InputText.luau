@@ -16,13 +16,14 @@
 			Style: Style?, Modifier: ModifierInto<Frame>?, FieldModifier: ModifierInto<TextBox>?, FieldSpread: SpreadInto<TextBox>?,
 		}
 
-	`Focused` [2026-10-20 user decision, a consumer focused nine boxes by hand after mount]: `CaptureFocus` does nothing
+	`Focused`: `CaptureFocus` does nothing
 	on a box that is not on screen yet (no LayerCollector above it, or one that is not placed itself - a capture there is
-	lost at once, Studio 2026-10-20), so a `true` set before that is kept and taken when the box gets there (its own
+	lost at once, measured in Studio), so a `true` set before that is kept and taken when the box gets there (its own
 	AncestryChanged, which the engine fires on descendants: a box mounted with `Focused` already true takes the focus
 	once its ScreenGui is placed - one task.defer after it, because a capture inside that signal is lost at once).
 	A box hidden by an ANCESTOR fires nothing - set `Focused` again after showing it. A disabled box does not take the
 	focus. Clicking elsewhere writes `false`, clicking the box writes `true`.
+	Ref: 2026-10-20 feedback/devplorer-2026-10-20.md
 
 	"change" mode is the plain `Text = value` + `q.Out "TextBox" "Text" (value)` pair (with an `OnChange` callback it is the
 	equivalent `q.OnChange` write-back that only calls back for changes the user made - an echo of a programmatic
@@ -132,7 +133,8 @@ local function InputText(props: InputTextProps): Frame
 		then q.PostRef(nil :: TextBox?):Callback(function(box: TextBox?)
 			if box ~= nil then
 				-- deferred: a CaptureFocus inside AncestryChanged (the engine is mid-reparent) is lost in the same frame -
-				-- Focused then FocusLost at once; one task.defer later it holds (Studio 2026-10-20)
+				-- Focused then FocusLost at once; one task.defer later it holds (measured in Studio)
+				-- Ref: 2026-10-20 feedback/devplorer-2026-10-20.md
 				box.AncestryChanged:Connect(function()
 					task.defer(takeFocus)
 				end)
@@ -154,7 +156,8 @@ local function InputText(props: InputTextProps): Frame
 			props.FieldSpread or q.None,
 			boxRef,
 			hover.Hook,
-			-- clip the text: a long text would run out of the box's left edge, a placeholder out of a narrow box. Ref: devplorer U29
+			-- clip the text: a long text would run out of the box's left edge, a placeholder out of a narrow box
+			-- Ref: 2026-10-21 U29 feedback/devplorer-2026-10-21.md
 			ClipsDescendants = true,
 			writeBack,
 			focusFollow,

@@ -43,7 +43,7 @@
 	under the bar) constant - exitUntilCollapsed near the top lands on 0 or the collapse range, enterAlways keeps the first
 	row on the bar's bottom. If the canvas cannot scroll far enough for a collapse (a list shorter than the collapse range)
 	the settle expands instead. A canvas move that is not the settle's own (wheel, drag, scrollbar) cancels it at once
-	(Studio-measured 2026-10-08 on the gallery: a scrollbar drag released part way and a wheel during the settle).
+	(measured in Studio on the gallery: a scrollbar drag released part way and a wheel during the settle).
 	ROBLOX DIFFERENCE: a ScrollingFrame cannot hand its scroll to a parent (no nested scrolling), so the bar does not CONSUME
 	the scroll as Compose's onPreScroll does - the content scrolls by the full distance while the bar collapses alongside.
 	USE `Material.Scaffold` (Scaffold.luau): it lays the screen out so the rows move the way Compose's Scaffold places them
@@ -55,10 +55,11 @@
 	`top = max(0, round(expanded + State.HeightOffset))` (the bar's current height):
 	    ScrollingFrame Position = (0, top), Size = (1, 0, 1, -top), UIPadding.PaddingTop = expanded - top
 	The canvas grows by exactly what the frame grows, so the furthest scroll stays content - screen + expanded and the
-	CanvasPosition never clamps (Studio-measured 2026-10-08: wheel scrolls, settle and scrolling up at the bottom move the
+	CanvasPosition never clamps (measured in Studio: wheel scrolls, settle and scrolling up at the bottom move the
 	frame with no extra CanvasPosition change; the same through the Scaffold). A wheel over the bar does not reach the list
 	(it is not under the bar). The fling decay (flingAnimationSpec) and
 	dragging the bar itself (Compose's draggable on the bar) are not reproduced.
+	Ref: 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md
 ]]
 
 local Quad = require("../Quad")

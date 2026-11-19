@@ -156,11 +156,12 @@ function Layout.Indent(props: IndentProps): Frame
 	})
 end
 
--- [2026-10-21 user decision - devplorer U28] a scale width under a parent that sizes its width to its children makes
--- that parent grow to ITS parent's width (a menu panel became a screen-wide band, Studio-confirmed). Under such a
+-- A scale width under a parent that sizes its width to its children makes
+-- that parent grow to ITS parent's width (a menu panel became a screen-wide band, measured in Studio). Under such a
 -- parent the rule is 0 wide and stretched to the widest sibling instead (the menu rows' way); everywhere else it is
 -- the parent's width - the stretch alone gives 0 in a fixed-width list (it follows the widest item, not the
--- container), and the two together still grow the panel (Studio 2026-10-21). The UIFlexItem is harmless in both
+-- container), and the two together still grow the panel (measured in Studio). The UIFlexItem is harmless in both
+-- Ref: 2026-10-21 U28 feedback/devplorer-2026-10-21.md
 local function separatorSize(parent: Instance?): UDim2
 	local auto = if parent ~= nil and Visibility.isGuiObject(parent) then (parent :: GuiObject).AutomaticSize else nil
 	if auto == Enum.AutomaticSize.X or auto == Enum.AutomaticSize.XY then

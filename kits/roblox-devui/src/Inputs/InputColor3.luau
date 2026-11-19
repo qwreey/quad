@@ -12,10 +12,11 @@
 		}
 
 	Swatch | R | G | B (DragNum fields: drag, or click to type, 0-255 integers) | hex box ("#rrggbb"; also accepts "rgb" /
-	"rrggbb" / "#rgb"; invalid text reverts on Enter / focus loss). Returns a row Frame. [2026-10-21] Clicking the swatch
+	"rrggbb" / "#rgb"; invalid text reverts on Enter / focus loss). Returns a row Frame. Clicking the swatch
 	opens `OpenColorPicker` on the same Value (live; Cancel puts the colour back) over the window the row is in - that
 	window is blocked while it is open (Modal "Window"), or the whole screen outside a devui window. `NoPicker = true`
 	keeps the swatch a plain swatch (the picker's own row uses it).
+	Ref: 2026-10-21 audit/naming-devui-2026-10-21d/
 ]]
 
 local Quad = require("../Quad")
@@ -77,7 +78,8 @@ local function hexField(style: Style, value: Source<Color3>, enabled: State<bool
 	return TextBox({
 		boxRef,
 		hover.Hook,
-		-- clip the text: a long text would run out of the box's left edge, a placeholder out of a narrow box. Ref: devplorer U29
+		-- clip the text: a long text would run out of the box's left edge, a placeholder out of a narrow box
+		-- Ref: 2026-10-21 U29 feedback/devplorer-2026-10-21.md
 		ClipsDescendants = true,
 		Name = "Hex",
 		LayoutOrder = 5,

@@ -2,9 +2,9 @@
 --[[
 ColorModel -- pure color math + the state model of the color picker.
 
-[2026-10-21] A COPY of kits/roblox-material/src/ColorPicker/ColorModel.luau, public in devui as `Devui.ColorModel` (user
-decision with the devplorer candidate list; name by a three-model review, audit/naming-devui-2026-10-21d/). devui does
+A COPY of kits/roblox-material/src/ColorPicker/ColorModel.luau, public in devui as `Devui.ColorModel`. devui does
 not depend on the material kit, so the file is copied rather than required; a fix in one belongs in both.
+Ref: 2026-10-21 audit/naming-devui-2026-10-21d/
 
 The core works on plain numbers only, so the whole file runs (and is tested) under the plain `luau` CLI.
 Roblox datatypes are touched in exactly two thin adapters at the bottom (`toColor3` / `fromColor3`).

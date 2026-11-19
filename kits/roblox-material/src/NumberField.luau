@@ -2,7 +2,8 @@
 --[[
 	NumberField - a `TextField` whose value is a NUMBER. Not a Material 3 component (Compose gets there with keyboard
 	options and input transformations, MDC with `inputType` - neither exists on Roblox): a kit addition on top of
-	`TextField` and `Unit` (user decision 2026-10-13).
+	`TextField` and `Unit`.
+	Ref: 2026-10-13
 
 	    local price = q.Source(1999)                                             -- cents, an integer
 	    NumberField({ Label = "Price", Value = price, Unit = { Scale = 0.01, Prefix = "$" }, Min = 0, Step = 1 })

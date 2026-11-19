@@ -11,7 +11,7 @@
 	90 degrees clockwise with the view, which lands it on the left).
 	Styles (`Bubble.M3`, `Bubble.M2`):
 	  M3  32 px tall pill (corner Full), 10 px side padding, `InverseSurface` / `InverseOnSurface`, text = `LabelLarge` size /
-	      line height at the BodyLarge weight (Regular). Sources (2026-10-08, "follow the canonical spec"): the M3 token set
+	      line height at the BodyLarge weight (Regular). Sources: the M3 token set
 	      md.comp.slider value-indicator.* (material-web tokens/versions/latest/sass/_md-comp-slider.scss, Material 3
 	      v34.0.21; androidx compose material3 SliderTokens.kt ValueIndicator*) gives the colors, the LabelLarge font /
 	      size / line height with label-text.weight = body-large-weight, and active.bottom-space 12 (the gap above the
@@ -22,7 +22,7 @@
 	      Not taken: that style's paddingTop/Bottom 12dp and the drawable's 4dp `android:padding` / 28dp minWidth (the
 	      Tooltip styleable reads only `android:padding`, so on Android the stated 10dp side padding is not what draws),
 	      and its BodySmall text appearance (inherited from the plain tooltip; the slider token says LabelLarge).
-	      Until 2026-10-08 this was 44 px / 16 px from memory of a spec drawing - no source.
+	      Ref: 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md (slider label)
 	  M2  28 px tall, 12 px side padding, `Primary` / `OnPrimary`, `LabelMedium` (the 2022 classic form)
 ]]
 

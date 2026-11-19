@@ -12,15 +12,16 @@
 	Look: Start/End are filled primary circles; days between are a secondaryContainer band built from the day
 	chips themselves (an in-range chip widens to the full 48 px slot and squares its corners - still 3 instances per
 	cell), joined to the start/end circles by two half-band Frames per month grid (`BandStart` from the start circle's
-	center to its slot's right edge, `BandEnd` from the left edge to the end circle's center - MonthView `BandEnds`; the
-	first version had none and the circles floated 4 px apart from the strip, Studio QA 2026-10-07 2nd).
+	center to its slot's right edge, `BandEnd` from the left edge to the end circle's center - MonthView `BandEnds`; without
+	them the circles float 4 px apart from the strip, seen in Studio QA).
 	Deviation from M3: no rounded caps at the ends of a week row.
 	Motion (Compose): the band and the END circle appear / clear at once, only the start circle fades in (Chip `snaps` -
 	androidx/androidx@40ff481 DatePicker.kt:2063-2066 `animateChecked = startDateSelected`, :976-977 in-range content color
-	not animated, DateRangePicker.kt:1039 `drawRangeBackground` unanimated); tweening them was the Studio QA 2026-10-08
-	dark flicker (the idle chip's color is onSurface at transparency 1).
+	not animated, DateRangePicker.kt:1039 `drawRangeBackground` unanimated); tweening them flickers dark (seen in
+	Studio QA: the idle chip's color is onSurface at transparency 1).
 	Known canon difference, kept: with only Start set, tapping an EARLIER day swaps (`normalizeRange`) - Compose makes that
-	day the new Start instead (user 2026-10-08: out of scope for now).
+	day the new Start instead (out of scope for now).
+	Ref: 2026-10-07 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md
 
 	Props: Start, End (Source<Date?>), Min, Max, IsDisabled, FirstDayOfWeek, Locale, Today, UtcOffset, Theme, Modifier
 	as Docked, plus `OnChange: ((start: Date, end: Date?) -> ())?` after each click (End is nil after the first).

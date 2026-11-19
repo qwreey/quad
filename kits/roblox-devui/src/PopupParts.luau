@@ -180,10 +180,11 @@ function PopupParts.row(spec: RowSpec): TextButton
 			LayoutOrder = 2,
 		})
 	end
-	-- [2026-10-21 - devplorer, Studio] the label is NOT a Fill flex item: an automatically sized row does not count a
-	-- Fill item's text, so a menu of only toggle rows was as wide as the check column and its text spilled out of the
-	-- panel (off the screen at its edge). An empty Fill spacer before a shortcut / submenu arrow pushes it to the
-	-- right end when the row is stretched to the widest sibling.
+	-- The label is NOT a Fill flex item: an automatically sized row does not count a Fill item's text, so a menu of
+	-- only toggle rows would be as wide as the check column and its text would spill out of the panel (off the screen
+	-- at its edge; measured in Studio by devplorer). An empty Fill spacer before a shortcut / submenu arrow pushes it
+	-- to the right end when the row is stretched to the widest sibling.
+	-- Ref: 2026-10-21 feedback/devplorer-handover-2026-10-21.md
 	local spacer = if spec.Shortcut ~= nil or spec.Arrow
 		then Frame({
 			Name = "Spacer",

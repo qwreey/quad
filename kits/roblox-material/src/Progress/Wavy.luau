@@ -36,7 +36,7 @@
 	periods move with it, so the wave travels. It sits in a plain `ClipsDescendants` frame (`Clip`, inside `Wave` whose
 	size = Value, tweened Medium1 / Standard - "ROUND ENDS" below): nothing is rotated, so ordinary clipping works - no
 	CanvasGroup (no offscreen texture, nothing reallocated on resize).
-	Why an image (2026-10-07, replaced a polyline of 8 rotated Frames per wavelength + a CanvasGroup clip, 87 instances
+	Why an image, not a polyline of 8 rotated Frames per wavelength + a CanvasGroup clip (87 instances
 	at 300 px): Roblox does not anti-alias the edges of rotated GuiObjects (DevForum "GUI Anti-Aliasing for Rotation",
 	"Rotation causes frames' edges to be pixelated"), and a CanvasGroup renders through a texture whose resolution the
 	engine lowers with the graphics level and memory (DevForum "CanvasGroups content is blurred!", "Is there anyway to
@@ -48,7 +48,7 @@
 	horizontally: away from 4 x the height (40 for Thickness 4) the slopes steepen or flatten and a steep stroke looks
 	a little thinner.
 
-	ROUND ENDS (2026-10-07): the clip cuts the stroke square, so two round caps (`Start`, `End`: Frames of diameter
+	ROUND ENDS: the clip cuts the stroke square, so two round caps (`Start`, `End`: Frames of diameter
 	`Thickness`, UICorner 0.5, Primary like the periods' ImageColor3) sit ON the sine curve at the clip's two ends and
 	follow it every frame - the phase travels, so `Start` bobs up and down too. Layout: `Wave` (no clip, size = Value x
 	a FIXED height, tweened) holds `Clip` (inset by the cap radius r = Thickness / 2 at BOTH ends: x from r to L - r,
@@ -137,8 +137,9 @@ local FrameModifier = q.Modifier "Frame"
 local wavyName = FrameModifier():Name("WavyProgress")
 
 
--- The amplitude sprite sheet: assets/wavy-progress-sheet-1024.png, uploaded by the kit author (2026-10-07). The
+-- The amplitude sprite sheet: assets/wavy-progress-sheet-1024.png, uploaded by the kit author. The
 -- IMAGE id (what the uploaded Decal resolves to - a Decal / classic T-shirt id is the parent asset, not usable here).
+-- Ref: 2026-10-07
 local SHEET_IMAGE = "rbxassetid://96568777229073"
 local FRAME_W, FRAME_H, ROWS = 480, 64, 12
 local COL_STRIDE, ROW_STRIDE, PAD_X, PAD_Y = 512, 85, 16, 10 -- the sheet's cell pitch and the gutter before each cell

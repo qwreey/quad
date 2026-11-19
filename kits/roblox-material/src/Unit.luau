@@ -2,7 +2,8 @@
 --[[
 	Unit - how a stored number is SHOWN, and read back from text. Not part of Material 3 (MDC has a label formatter, the
 	`Format` prop; Compose has no value text at all): a kit addition for the Luau habit of keeping values as INTEGERS
-	and scaling only for display - the value runs 0..10000 and reads "100.00" (user decision 2026-10-13).
+	and scaling only for display - the value runs 0..10000 and reads "100.00".
+	Ref: 2026-10-13
 
 	    local Percent: Unit.Unit = { Scale = 0.01, Suffix = "%" }       -- 2 decimals, from the scale
 	    Slider({ Value = ratio, Min = 0, Max = 10000, Step = 1, KeyStep = 100, Unit = Percent })   -- label "37.25%"

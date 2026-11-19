@@ -30,7 +30,7 @@
 	                VerticalThumbSize = (HandleHeight, HandleWidth)), Min at the BOTTOM (MDC's vertical slider); the
 	                value label sits LEFT of the handle; Up/Down move it (Left/Right walk the selection on).
 	  TopToBottom   boolean?   Vertical only: Min at the TOP instead (Compose `VerticalSlider(topToBottom = true)`, its
-	                default - this kit defaults to the bottom, user decision 2026-10-08); an error on a horizontal slider
+	                default - this kit defaults to the bottom); an error on a horizontal slider
 	  Centered      boolean?   the centered slider (MDC `app:centered` / `setCentered`, Compose `SliderDefaults.CenteredTrack`):
 	                the active track runs from the middle of the track - (Min + Max) / 2, fixed, there is no API for
 	                another origin - to the handle, on either side; an own `Value` starts at the middle. Stop dots at
