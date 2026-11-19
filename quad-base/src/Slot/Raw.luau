@@ -7,7 +7,7 @@
 	getDetached, leaveAsElement).
 
 	Installed by `Slot/init.luau` with `(S, module)` (see its header for the split
-	and the `S` protocol). Behaviour and comments are the moved originals.
+	and the `S` protocol).
 ]]
 
 local Types = require("./types")
@@ -22,10 +22,10 @@ return function(S: Types.SlotInternal, module: any)
 			bk.indexOfElement[self._elements[i]] = i
 		end
 	end
-	-- reindexRange: a rotation only disturbs [lo, hi] -`H-505` (2026-09-08 round8 L-4):
-	-- rawMove used reindexFrom(lo) to the END, so List's "delete one in the middle"
-	-- (settle -> rawMove of every following key by one slot) was O(N) per key, O(N²)
-	-- per cycle (4000 rows: 39 ms for one deletion).
+	-- reindexRange: a rotation only disturbs [lo, hi]. reindexFrom(lo) to the END would make
+	-- List's "delete one in the middle" (settle -> rawMove of every following key by one slot)
+	-- O(N) per key, O(N^2) per cycle (4000 rows: 39 ms for one deletion).
+	-- Ref: 2026-09-08 H-505 L-4 round8
 	local function reindexRange(self: any, lo: number, hi: number)
 		local bk = S.BK.getBookkeeping(self)
 		local els = self._elements
@@ -34,9 +34,10 @@ return function(S: Types.SlotInternal, module: any)
 		end
 	end
 
-	-- invalidateFrom - raw* regulation 3 (`H-3`/`H-113`): after a splice or a
+	-- invalidateFrom - raw* regulation 3: after a splice or a
 	-- permutation, pull BOTH cursors to one before the lowest touched position -`math.min`
-	-- with the position itself is exactly the formula `H-113` disproved.
+	-- with the position itself is wrong.
+	-- Ref: H-3 H-113
 	local function invalidateFrom(bk: any, lowest: number)
 		bk.offsetCacheValidUpTo = math.min(bk.offsetCacheValidUpTo, lowest - 1)
 		bk.offsetSetUpTo = math.min(bk.offsetSetUpTo, lowest - 1)
@@ -72,12 +73,12 @@ return function(S: Types.SlotInternal, module: any)
 		invalidateFrom(bk, index)
 	end
 
-	-- maybeRecompute - THE recompute gate for explicit calls (`H-119`): the
+	-- maybeRecompute - THE recompute gate for explicit calls: the
 	-- owner's batch Blocker and the reentry blocker are both honored; whatever
 	-- a skipped call would have done is recovered by the outer pass's rewind
-	-- through the cursors the caller already pulled (`dispatch-core-plan.md`).
-	-- Extracted 2026-09-03 (user-approved) - it was copy-pasted at every
+	-- through the cursors the caller already pulled. One body for every
 	-- raw* tail and the reconcile/List tails.
+	-- Ref: 2026-09-03 H-119 dispatch-core-plan.md
 	local function maybeRecompute(self: any, bk: any)
 		if S.BK._getBlocker(self).Blocking or bk.recomputeBlocker.Blocking then return end
 		S.BK._recompute(self, bk)
@@ -91,12 +92,12 @@ return function(S: Types.SlotInternal, module: any)
 	end
 
 	-- vacate - the shared tail of the raw 3-family (rawRemove/rawUnmount/
-	-- rawDetach; extraction user-approved 2026-09-03, `slot-plan.md` "raw
-	-- 3형제"). The three differ ONLY in what happens before this call
+	-- rawDetach). The three differ ONLY in what happens before this call
 	-- (destroy? release ownership?); what is identical is that the position
 	-- ceases to exist: array + reverse map always, bookkeeping splice + gated
-	-- recompute only once materialized (`H-12`: bookkeeping is unconditional
+	-- recompute only once materialized (bookkeeping is unconditional
 	-- after materialization, physical ops are what `_mounted` gates).
+	-- Ref: 2026-09-03 H-12 slot-plan.md raw 3-family
 	local function vacate(self: any, index: number, element: any, bk: any)
 		table.remove(self._elements, index)
 		reindexFrom(self, index)
@@ -107,14 +108,15 @@ return function(S: Types.SlotInternal, module: any)
 		end
 	end
 
-	-- round13 Q74 (a) (user decision 2026-10-01): the Q52 attach window covers the WHOLE owner chain -
+	-- The attach window covers the WHOLE owner chain -
 	-- `_materializing` goes up on `self` and every Slot owner above it (up to the first non-Slot owner),
 	-- each saved value restored afterwards (save/restore: `_activateList` calls rawAdd while `self` is
-	-- already on a mount walk). Q52 meant "no CRUD on an ancestor from inside the mount" - guarding only
-	-- the direct parent let a runtime-added `:List`'s first `updateFn` (or an Observer firing in that
-	-- window) Remove/Clear a grandparent and leave a ghost. Temp locals, no new field; ~0.14 µs per
-	-- chain link (round13 bench). Accepted consequence (contract, no pcall): a throw inside the window
+	-- already on a mount walk). The rule is "no CRUD on an ancestor from inside the mount" - guarding only
+	-- the direct parent would let a runtime-added `:List`'s first `updateFn` (or an Observer firing in that
+	-- window) Remove/Clear a grandparent and leave a ghost. Temp locals, no new field; ~0.14 us per
+	-- chain link (benchmarked). Accepted consequence (contract, no pcall): a throw inside the window
 	-- leaves the flag up on the whole chain, so `Quad0167` then refuses CRUD on every Slot of it.
+	-- Ref: 2026-10-01 Q52 Q74 round13
 	local function raiseChain(self: any): ({ any }, { any })
 		local slots, olds = {}, {}
 		local cur = self
@@ -132,22 +134,23 @@ return function(S: Types.SlotInternal, module: any)
 		end
 	end
 
-	-- ── raw layer ──────────────────────────────────────────────────────
+	-- Raw layer
 	-- `deferPhysical` (rawAdd/rawUnmount): bookkeeping only - the caller
 	-- (rawSplice) issues the ONE physical op for the whole batch itself.
-	-- round14 Q185 (d) (user decision 2026-10-12) - the "backend-call window" marked below in rawAdd /
+	-- The "backend-call window" marked below in rawAdd /
 	-- rawRemove / rawUnmount / rawReplace / rawSplice: `_materializing` is raised (saved, restored) around
 	-- the backend call of the operation, so a backend signal delivered synchronously from inside it cannot
 	-- CRUD the Slot while an index captured before the call is still to be used after it (`Quad0167`, the
-	-- Q52 rule one window wider - see `assertNotMounting` in `Slot/init.luau`).
-	-- [2026-10-13 user decision - round14 Q186] on the WHOLE owner chain (`raiseChain`), not `self` alone:
+	-- attach-window rule one window wider - see `assertNotMounting` in `Slot/init.luau`).
+	-- It is raised on the WHOLE owner chain (`raiseChain`), not `self` alone:
 	-- a child's `Length` is only updated after its backend call, and an ancestor computes the offsets
-	-- behind that child from it - an ancestor CRUD from inside the call handed the backend an offset off
+	-- behind that child from it - an ancestor CRUD from inside the call would hand the backend an offset off
 	-- by the operation's delta (records `x,r,y,pz,tail`, screen `x,r,pz,y,tail` on a backend that honours
-	-- offsets), and an ancestor's `WhenIdle` ran at once on the stale Length. Now it is refused, and the
+	-- offsets), and an ancestor's `WhenIdle` would run at once on the stale Length. So it is refused, and the
 	-- ancestor's `WhenIdle` request runs when the child's operation has finished (its entry point settles).
 	-- No pcall (contract): a backend call that throws leaves the flag up on the chain, like a throw
-	-- inside the Q52 window.
+	-- inside the attach window.
+	-- Ref: 2026-10-12 2026-10-13 Q52 Q185 Q186 round14
 	local function rawAdd(self: any, element: any, index: number?, fromDetached: boolean?, deferPhysical: boolean?): number
 		S.claimOwner(element, self, fromDetached)
 		index = index or (#self._elements + 1)
@@ -161,18 +164,20 @@ return function(S: Types.SlotInternal, module: any)
 		spliceArraysUp(self, index)
 		local physical = self._mounted and not deferPhysical
 		if S.isSlot(element) then
-			-- Q52 guard on THIS Slot too (checkpoint code-review): a `:List` element added at runtime
+			-- Attach-window guard on THIS Slot too: a `:List` element added at runtime
 			-- runs its first `updateFn` inside attachSlot, between spliceArraysUp and the length
-			-- registration - a CRUD on `self` from there shifted the array under the captured
-			-- position and left Length short for good. The whole owner chain since round13 Q74 (a) -
-			-- `raiseChain` above.
+			-- registration - a CRUD on `self` from there would shift the array under the captured
+			-- position and leave Length short for good. The whole owner chain - `raiseChain` above.
+			-- Ref: Q52 Q74 round13
 			local chainSlots, chainOlds = raiseChain(self)
 			S.attachSlot(element, self._physicalTarget, self, index, physical)
 			restoreChain(chainSlots, chainOlds)
 		else
 			S.BK.setOffsetSource(self, index, S.None)
 			if physical then
-				local chainSlots, chainOlds = raiseChain(self) -- Q185 (d) / Q186 backend-call window
+				-- Backend-call window (see the raw layer note above)
+				-- Ref: Q185 Q186
+				local chainSlots, chainOlds = raiseChain(self)
 				module.Backend.nativeInsert(self._mountedInst, S.BK.getOffsetAt(self, index), { element })
 				restoreChain(chainSlots, chainOlds)
 			end
@@ -199,7 +204,9 @@ return function(S: Types.SlotInternal, module: any)
 		local bk = S.BK.getBookkeeping(self)
 		unbindObserverAt(bk, index)
 		S.releaseOwner(element, self)
-		local chainSlots, chainOlds = raiseChain(self) -- Q185 (d) / Q186 backend-call window
+		-- Backend-call window (see the raw layer note above)
+		-- Ref: Q185 Q186
+		local chainSlots, chainOlds = raiseChain(self)
 		if S.isSlot(element) then S.destroySlotTree(element)
 		elseif self._mounted then
 			module.Backend.nativeRemove(self._mountedInst, S.BK.getOffsetAt(self, index), { element })
@@ -215,11 +222,12 @@ return function(S: Types.SlotInternal, module: any)
 		local bk = S.BK.getBookkeeping(self)
 		unbindObserverAt(bk, index)
 		S.releaseOwner(element, self)
-		-- Q185 (d) / Q186 backend-call window. Raised on the deferPhysical path too, where no backend call is made:
+		-- Backend-call window. Raised on the deferPhysical path too, where no backend call is made:
 		-- `teardownTree` unbinds lifetimes (user cleanups run), and mid-`rawSplice` the bookkeeping already
 		-- disagrees with the physical layout until the batch below - an ancestor CRUD from a cleanup would
-		-- compute its offset from that. (code-review 2026-10-15: costs ~2 table allocs + a chain walk per
-		-- element on ExtractAll/Splice - 3000 elements at depth 20, 5.7 -> 18 ms in mock; kept.)
+		-- compute its offset from that. (Costs ~2 table allocs + a chain walk per element on
+		-- ExtractAll/Splice - 3000 elements at depth 20, 5.7 -> 18 ms in mock; accepted.)
+		-- Ref: 2026-10-15 Q185 Q186
 		local chainSlots, chainOlds = raiseChain(self)
 		if S.isSlot(element) then leaveAsElement(element, deferPhysical)
 		elseif self._mounted and not deferPhysical then
@@ -235,8 +243,9 @@ return function(S: Types.SlotInternal, module: any)
 		unbindObserverAt(bk, index)
 		-- releaseOwner NOT called - the one difference from rawUnmount: releasing
 		-- would let someone else claim what slot._detached still holds.
-		-- (no Q185 (d) window here: rawDetach is reached only from a `:List` reconcile, and a `:List`
+		-- (no backend-call window here: rawDetach is reached only from a `:List` reconcile, and a `:List`
 		-- Slot refuses every public CRUD already -`assertManual`.)
+		-- Ref: Q185
 		if S.isSlot(element) then S.unmountSlotTree(element)
 		elseif self._mounted then
 			module.Backend.nativeExtract(self._mountedInst, S.BK.getOffsetAt(self, index), { element })
@@ -244,31 +253,35 @@ return function(S: Types.SlotInternal, module: any)
 		vacate(self, index, element, bk)
 	end
 
-	-- rawReplace: keep the array position, swap the occupant (H-1/B-5).
+	-- rawReplace: keep the array position, swap the occupant.
+	-- Ref: H-1 B-5
 	local function rawReplace(self: any, index: number, newElement: any, destroyOld: boolean)
 		local oldElement = self._elements[index]
 		S.claimOwner(newElement, self)
 		local bk = S.BK.getBookkeeping(self)
-		-- like the raw 3-family: the old element's Length observer goes first (after the claim, which may fail and must
+		-- Like the raw 3-family: the old element's Length observer goes first (after the claim, which may fail and must
 		-- leave everything unchanged). Kept bound, a cleanup that changes the old Slot's Length while it is destroyed below
-		-- ran a recompute for an element no longer in the reverse map (VM error in Bookkeeping, 2026-11-08 audit).
+		-- would run a recompute for an element no longer in the reverse map (VM error in Bookkeeping).
+		-- Ref: 2026-11-08
 		unbindObserverAt(bk, index)
 		S.releaseOwner(oldElement, self)
 		self._elements[index] = newElement
 		bk.indexOfElement[oldElement] = nil
 		bk.indexOfElement[newElement] = index
 
-		-- Q185 (d) / Q186 backend-call window, and the Q52 attach window of a Slot arriving (see rawAdd) -
+		-- Backend-call window, and the attach window of a Slot arriving (see rawAdd) -
 		-- one raise for both: the chain stays up from the old occupant's teardown through the new one's attach.
+		-- Ref: Q52 Q185 Q186
 		local chainSlots, chainOlds = raiseChain(self)
 		if not self._mounted then
 			if destroyOld then
 				S.destroyElement(oldElement)
 			elseif S.isSlot(oldElement) then
 				-- materialized but unmounted: the old subtree still has its
-				-- observers bound to the target - logical teardown (`H6-23`).
+				-- observers bound to the target - logical teardown.
 				-- Unmaterialized: nothing to tear down, but a sugar wrapper that
-				-- was mounted earlier still holds its claim (`H6-24`) - release.
+				-- was mounted earlier still holds its claim - release.
+				-- Ref: H6-23 H6-24
 				if self._physicalTarget ~= nil then S.teardownTree(oldElement) end
 				if oldElement._wrapped ~= nil then S.releaseSugarWrapper(oldElement) end
 			end
@@ -308,7 +321,8 @@ return function(S: Types.SlotInternal, module: any)
 
 	-- rawMove: reorder within _elements (no Parent op on Roblox - LayoutOrder-
 	-- based). Bookkeeping arrays move with the permutation; recompute re-runs
-	-- the affected positions' setLength so offsets follow (H-19).
+	-- the affected positions' setLength so offsets follow.
+	-- Ref: H-19
 	-- rotate one array's [from..to] span exactly as table.remove(from)+insert(to)
 	-- does - but by index assignment so nil holes (bk.observers is sparse)
 	-- survive. `#`-based table.remove/insert would corrupt a hole-laden array.
@@ -342,14 +356,17 @@ return function(S: Types.SlotInternal, module: any)
 		end
 		rotateInPlace(els, fromIndex, toIndex)
 		local lo = math.min(fromIndex, toIndex)
-		reindexRange(self, lo, math.max(fromIndex, toIndex)) -- `H-505`
+		-- Only the rotated span, not the tail
+		-- Ref: H-505
+		reindexRange(self, lo, math.max(fromIndex, toIndex))
 		if self._physicalTarget == nil then return end
-		-- H6-6: raw* regulation 1 - lengthList/sourceList/observers move with the
+		-- raw* regulation 1 - lengthList/sourceList/observers move with the
 		-- SAME permutation as _elements. sourceList especially is ELEMENT-bound
 		-- (a nested Slot's own .Offset), not position-bound; permuting only
 		-- _elements + indexOfElement leaves recompute writing offsets to the old
 		-- occupant's Source. (Roblox nativeMove is a no-op - correctness is
 		-- entirely this bookkeeping permutation + recompute.)
+		-- Ref: H6-6
 		local bk = S.BK.getBookkeeping(self)
 		rotateInPlace(bk.lengthList, fromIndex, toIndex)
 		rotateInPlace(bk.sourceList, fromIndex, toIndex)
@@ -384,14 +401,14 @@ return function(S: Types.SlotInternal, module: any)
 
 	-- rawSplice: remove `removeCount` positions at `index` (alive - returned)
 	-- and insert `newElements` there - ONE recompute and ONE physical op
-	-- (`H6-9` (b), user decision 2026-09-03: `nativeExtract(target, offset,
-	-- removedLeaves, newLeaves)` - the reflow-window rationale in slot-plan's
-	-- native* section). Bookkeeping goes through rawUnmount/rawAdd with
+	-- (`nativeExtract(target, offset, removedLeaves, newLeaves)` - the reflow-window
+	-- rationale in slot-plan's native* section). Bookkeeping goes through rawUnmount/rawAdd with
 	-- `deferPhysical` under this Slot's batch Blocker; the physical halves are
 	-- gathered with collectLeaves before (removed) and after (new - nested
 	-- Slots are materialized but not yet marked mounted) the array mutation,
 	-- then the new subtrees get the flag walk. Elements are already
-	-- wrapped/validated by the caller (`H-30`/`H-31` pre-pass).
+	-- wrapped/validated by the caller (pre-pass).
+	-- Ref: 2026-09-03 H-30 H-31 H6-9 slot-plan.md
 	local function rawSplice(self: any, index: number, removeCount: number, newElements: { any }): { any }
 		local removed = table.create(removeCount)
 		for i = index, index + removeCount - 1 do
@@ -422,7 +439,9 @@ return function(S: Types.SlotInternal, module: any)
 				if S.isSlot(element) then S.collectLeaves(element, newLeaves)
 				else table.insert(newLeaves, element) end
 			end
-			local chainSlots, chainOlds = raiseChain(self) -- Q185 (d) / Q186 backend-call window - the owner chain and the arriving subtrees
+			-- Backend-call window - the owner chain and the arriving subtrees
+			-- Ref: Q185 Q186
+			local chainSlots, chainOlds = raiseChain(self)
 			local raised = {}
 			for _, element in ipairs(newElements) do
 				if S.isSlot(element) then S.raiseTree(element, raised) end
@@ -449,12 +468,13 @@ return function(S: Types.SlotInternal, module: any)
 	-- releaseElement: disposition of a pushed-out/removed element - OwnsElements decides.
 	local function releaseElement(self: any, index: number?, element: any, wasDetached: boolean)
 		if wasDetached then
-			-- 5순회 `H-393`: release ownership FIRST, both arms - an `OwnsElements = false`
-			-- element Slot outlives its parent, and without this it kept a dead
+			-- Release ownership FIRST, both arms - an `OwnsElements = false`
+			-- element Slot outlives its parent, and without this it would keep a dead
 			-- `elementOwner` forever ("already mounted elsewhere" on the next
 			-- Add, "still requires its tree" on dispose - both counterfactual).
-			-- `slot-plan.md` `_detachCleanup` 의사코드 "`releaseOwner`를 먼저, 두 분기
-			-- 공통으로". The two `destroySlotTree` loops got the same line - Q14 (a).
+			-- This follows slot-plan's `_detachCleanup` pseudocode (releaseOwner first, in
+			-- both branches); the two `destroySlotTree` loops do the same.
+			-- Ref: H-393 Q14 slot-plan.md
 			S.releaseOwner(element, self)
 			if self._owned ~= false then
 				S.destroyElement(element)
