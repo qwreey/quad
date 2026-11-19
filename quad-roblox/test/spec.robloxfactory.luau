@@ -38,12 +38,14 @@ do
 	local foreignProvider = function(_quad: any)
 		return {}
 	end
+	local errLine = 0
 	local ok, err = pcall(function()
-		(q :: any):UseProvider(foreignProvider)
+		errLine = (debug.info(1, "l") :: any) + 1
+		;(q :: any):UseProvider(foreignProvider)
 	end)
 	assert(not ok, "a second, different-identity provider must be rejected")
 	assert(string.find(tostring(err), "already has a provider", 1, true) ~= nil, "message states the one-slot contract: " .. tostring(err))
-	mock.assertBlamesUser(err, SPEC_FILE, "foreign provider")
+	mock.assertBlamesUser(err, SPEC_FILE, "foreign provider", errLine)
 
 	-- `H-294` (a): mock도 백엔드다 — 양방향 점유가 전부 시끄럽게 거부된다
 	-- (q :: any — 교집합 타입을 mock의 any 파라미터로 흘리면 새 솔버가
@@ -81,13 +83,15 @@ do
 	-- 이 음성 대조군이 spike 29의 커버리지 구멍(버전 음성 부재)을 메운다.
 	local wrongVersion = Quad.NewModule()
 	;(wrongVersion :: any).Version = "9.9.9"
+	local errVerLine = 0
 	local okVer, errVer = pcall(function()
-		(wrongVersion :: any):UseProvider(QuadRoblox)
+		errVerLine = (debug.info(1, "l") :: any) + 1
+		;(wrongVersion :: any):UseProvider(QuadRoblox)
 	end)
 	assert(not okVer, "a version-mismatched quad must be rejected at install")
 	assert(string.find(tostring(errVer), "version pattern '4.0^.0^'", 1, true) ~= nil, "message names the pattern: " .. tostring(errVer))
 	assert(string.find(tostring(errVer), "got '9.9.9'", 1, true) ~= nil, "message names the actual version")
-	mock.assertBlamesUser(errVer, SPEC_FILE, "version mismatch")
+	mock.assertBlamesUser(errVer, SPEC_FILE, "version mismatch", errVerLine)
 	-- H-307과의 합류 확인 — 실패한 설치가 슬롯을 안 잡았으니 정정 후 재시도 완주
 	;(wrongVersion :: any).Version = "4.0.0"
 	local fixed = (wrongVersion :: any):UseProvider(QuadRoblox)
@@ -104,12 +108,14 @@ print("=== 2. nativeClaim — 1회 셋업, 이중 claim은 셋업 유무만으�
 do
 	local inst = Instance.new("Folder")
 	q.Backend.nativeClaim(inst)
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Backend.nativeClaim(inst)
 	end)
 	assert(not ok, "double claim must error (claim-plan §7-10)")
 	assert(string.find(tostring(err), "already claimed", 1, true) ~= nil, "message: " .. tostring(err))
-	mock.assertBlamesUser(err, SPEC_FILE, "double claim")
+	mock.assertBlamesUser(err, SPEC_FILE, "double claim", errLine)
 	inst:Destroy()
 	print("PASS")
 end
@@ -118,12 +124,14 @@ print()
 print("=== 3. bindLifetime — 미claim inst는 error(H-290), claim 후 정상 경로 ===")
 do
 	local unclaimed = Instance.new("Folder")
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Backend.bindLifetime(unclaimed, {})
 	end)
 	assert(not ok, "binding to an unclaimed inst must error")
 	assert(string.find(tostring(err), "must be an Instance claimed by quad", 1, true) ~= nil, "message: " .. tostring(err))
-	mock.assertBlamesUser(err, SPEC_FILE, "unclaimed bind")
+	mock.assertBlamesUser(err, SPEC_FILE, "unclaimed bind", errLine)
 
 	local inst = Instance.new("Folder")
 	q.Backend.nativeClaim(inst)
@@ -411,12 +419,14 @@ do
 	local okA = pcall(function() return qa.Out "TextBox" "Text" (qa.Source("x")) end)
 	local okB, errB = pcall(function() return qb.Out "TextBox" "Text" (qb.Source("x")) end)
 	assert(okA and okB, "each copy's Out takes its own Source: " .. tostring(errB))
+	local errXLine = (debug.info(1, "l") :: any) + 1
 	local okX, errX = pcall(function() return qb.Out "TextBox" "Text" (qa.Source("x")) end)
 	assert(not okX and string.find(tostring(errX), "Quad0224", 1, true), "the other copy's Source is not a Source here")
-	mock.assertBlamesUser(errX, SPEC_FILE, "second copy Out blame")
+	mock.assertBlamesUser(errX, SPEC_FILE, "second copy Out blame", errXLine)
+	local errNLine = (debug.info(1, "l") :: any) + 1
 	local okN, errN = pcall(function() return qb.OnChange "TextBox" "" (function() end) end)
 	assert(not okN and string.find(tostring(errN), "Quad0221", 1, true), "second copy's OnChange checks too")
-	mock.assertBlamesUser(errN, SPEC_FILE, "second copy OnChange blame")
+	mock.assertBlamesUser(errN, SPEC_FILE, "second copy OnChange blame", errNLine)
 	assert(qb.Out == (QuadB :: any).NewModule():UseProvider(QuadRoblox).Out, "stages shared within a copy")
 	print("PASS")
 end

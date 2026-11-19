@@ -105,12 +105,14 @@ do
 	local inst = Instance.new("Frame")
 	local mod = Modifier():Size(1)
 	local props = { mod, Size = Modifier():X(1) }
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(inst, props)
 	end)
 	assert(not ok, "Modifier at a hash key must error")
 	assert(string.find(tostring(err), "array part", 1, true) ~= nil, "message names the rule: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.flatten.luau", "hash-key Modifier")
+	mock.assertBlamesUser(err, "spec.flatten.luau", "hash-key Modifier", errLine)
 	assert(props[1] == mod, "rejected before any array slot was consumed")
 	-- 희소 숫자 키(배열부 밖)도 해시 파트라 같이 잡힌다(리뷰 반영)
 	local ok2, err2 = pcall(function()

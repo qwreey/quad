@@ -68,11 +68,13 @@ end
 print()
 print("=== 2. 클래스별 판별 — 다른 클래스의 이벤트 이름은 매치 안 됨(no-match error, 사용자 blame) ===")
 do
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Elem "Frame"({ MouseButton1Click = function() end })
 	end)
 	assert(not ok, "MouseButton1Click is not a Frame event")
-	mock.assertBlamesUser(err, SPEC_FILE, "foreign event key")
+	mock.assertBlamesUser(err, SPEC_FILE, "foreign event key", errLine)
 	print("PASS")
 end
 
@@ -141,16 +143,20 @@ do
 	local d = OnChange "Text" (function() end)
 	assert(d.Name == "Text" and type(d.Callback) == "function", "descriptor shape { Name, Callback }")
 	assert(OnChange "Text" (function() end) ~= d, "no cache — every call is a fresh value")
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		return OnChange (42)(function() end)
 	end)
 	assert(not ok, "non-string name rejected")
-	mock.assertBlamesUser(err, SPEC_FILE, "OnChange(42)")
+	mock.assertBlamesUser(err, SPEC_FILE, "OnChange(42)", errLine)
+	local err2Line = 0
 	local ok2, err2 = pcall(function()
+		err2Line = (debug.info(1, "l") :: any) + 1
 		return OnChange "Text" ("nope")
 	end)
 	assert(not ok2, "non-function callback rejected")
-	mock.assertBlamesUser(err2, SPEC_FILE, "OnChange (name)(non-fn)")
+	mock.assertBlamesUser(err2, SPEC_FILE, "OnChange (name)(non-fn)", err2Line)
 	print("PASS")
 end
 
@@ -176,12 +182,14 @@ do
 	assert(b.Text == "ext" and emits == 3, "no echo emit on the way back")
 	local d = q.Out "TextButton" "Text" (src)
 	assert(d.Name == "Text" and type(d.Callback) == "function", "an OnChange descriptor — no new brand")
+	local errNLine = (debug.info(1, "l") :: any) + 1
 	local okN, errN = pcall(function() return q.Out "TextButton" (42)(src) end)
 	assert(not okN, "non-string name rejected")
-	mock.assertBlamesUser(errN, SPEC_FILE, "Out(42)")
+	mock.assertBlamesUser(errN, SPEC_FILE, "Out(42)", errNLine)
+	local errVLine = (debug.info(1, "l") :: any) + 1
 	local okV, errV = pcall(function() return q.Out "TextButton" "Text" (5) end)
 	assert(not okV and string.find(errV, "needs a Source", 1, true) ~= nil, "non-Source rejected: " .. tostring(errV))
-	mock.assertBlamesUser(errV, SPEC_FILE, "Out(name, 5)")
+	mock.assertBlamesUser(errV, SPEC_FILE, "Out(name, 5)", errVLine)
 	local okS, errS = pcall(function() return q.Out "TextButton" "Text" (src:Compute(function(s) return s:Get() end)) end)
 	assert(not okS and string.find(errS, "read-only State", 1, true) ~= nil, "a :Compute State is named as read-only: " .. tostring(errS))
 	-- 2026-10-01: the write is `src:SetIfChanged(v)` now (was a hand-written `if v ~= src:Get() then src:Set(v) end`).
@@ -247,11 +255,13 @@ end
 
 print("=== 7. round3 H-440 (외부 리뷰 G-10, H-417 짝) — OnChange (\"\")(fn)은 생성자에서 거부(엔진 GetPropertyChangedSignal에 디스패치 깊이로 닿던 것) ===")
 do
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		return q.OnChange "TextButton" "" (function() end)
 	end)
 	assert(not ok and string.find(tostring(err), "must be a non-empty string", 1, true) ~= nil, "empty name rejected: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.events.luau", "OnChange empty-name blame")
+	mock.assertBlamesUser(err, "spec.events.luau", "OnChange empty-name blame", errLine)
 	print("PASS")
 end
 
@@ -260,9 +270,10 @@ print()
 print("=== 8. round8 H-507 (Studio 실측 2026-09-08) — 비함수 핸들러는 quad가 거부(엔진은 던지지 않고 콘솔에만 남긴다) ===")
 do
 	for label, v in { number = 5, str = "str", tbl = {} } :: { [string]: any } do
+		local errLine = (debug.info(1, "l") :: any) + 1
 		local ok, err = pcall(function() return q.Elem "TextButton"({ MouseButton1Click = v }) end)
 		assert(not ok and string.find(tostring(err), 'Event: handler for "MouseButton1Click" must be a function (got', 1, true) ~= nil, label .. ": " .. tostring(err))
-		mock.assertBlamesUser(err, SPEC_FILE, "Event value gate (" .. label .. ")")
+		mock.assertBlamesUser(err, SPEC_FILE, "Event value gate (" .. label .. ")", errLine)
 	end
 	-- a State that later carries a non-function: the gate fires at that Set (StateHandler re-dispatch)
 	local st = q.Source(function() end)

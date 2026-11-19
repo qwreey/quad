@@ -85,9 +85,10 @@ print()
 print("=== 4. 실물 계약 경계 — 태그 이름은 문자열만 (CollectionService가 거부하는 값은 base 검증이 먼저 막는다) ===")
 do
 	local q = newQuad()
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local ok, err = pcall(function() q.Tag(42) end)
 	assert(not ok, "non-string tag name rejected at the constructor")
-	mock.assertBlamesUser(err, SPEC_FILE, "Tag constructor blame")
+	mock.assertBlamesUser(err, SPEC_FILE, "Tag constructor blame", errLine)
 	print("PASS")
 end
 

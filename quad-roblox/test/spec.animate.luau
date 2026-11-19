@@ -75,18 +75,22 @@ end
 print()
 print("=== 4. 검증 — info가 테이블이 아니면 error(blame은 사용자 줄); Tween 검증도 그대로 산다 ===")
 do
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		return Animate(5)
 	end)
 	assert(not ok and string.find(tostring(err), "Animate: options must be a table", 1, true) ~= nil, "non-table info: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.animate.luau", "Animate blame")
+	mock.assertBlamesUser(err, "spec.animate.luau", "Animate blame", errLine)
 	-- `H-464`: literal options are validated at `Animate(info)` (the user's line is on the stack) —
 	-- lazily, inside Compute, the raise blamed `Animate.luau`
+	local err2Line = 0
 	local ok2, err2 = pcall(function()
+		err2Line = (debug.info(1, "l") :: any) + 1
 		return Animate({ Time = "x" })
 	end)
 	assert(not ok2 and string.find(tostring(err2), "Time must be a number", 1, true) ~= nil, "literal option validated eagerly: " .. tostring(err2))
-	mock.assertBlamesUser(err2, "spec.animate.luau", "Animate literal option blame")
+	mock.assertBlamesUser(err2, "spec.animate.luau", "Animate literal option blame", err2Line)
 	local ok3, err3 = pcall(function()
 		return Animate({ Override = "Nope" })
 	end)
@@ -96,11 +100,13 @@ do
 	local bad = q.Source("x")
 	local combinator = Animate({ Time = bad }) -- no raise here
 	local src = q.Source(1)
+	local err4Line = 0
 	local ok4, err4 = pcall(function()
+		err4Line = (debug.info(1, "l") :: any) + 1
 		return src:Apply(combinator):Get()
 	end)
 	assert(not ok4 and string.find(tostring(err4), "Time must be a number", 1, true) ~= nil, "State option validated at run: " .. tostring(err4))
-	mock.assertBlamesUser(err4, "spec.animate.luau", "State option blame (H-502 — was Animate.luau:96)")
+	mock.assertBlamesUser(err4, "spec.animate.luau", "State option blame (H-502 — was Animate.luau:96)", err4Line)
 	print("PASS")
 end
 
@@ -181,13 +187,15 @@ print("=== 7. round10 G-1 — Animate가 건 State에 Tween/State를 넣으면 T
 do
 	local s = q.Source(0 :: any)
 	local g = s:Apply(Animate({ Time = 0.1 }))
+	local errLine = 0
 	local ok, err = pcall(function()
 		s:Set(q.Tween({ Value = 5 }))
+		errLine = (debug.info(1, "l") :: any) + 1
 		return g:Get()
 	end)
 	assert(not ok and string.find(tostring(err), "Tween: Value must be a plain value, not None or another Tween", 1, true) ~= nil, "nested Tween rejected: " .. tostring(err))
 	assert(string.find(tostring(err), "Animate.luau", 1, true) == nil, "no quad file on the blame line: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.animate.luau", "Tween validation inside Animate's Compute blames the user's line")
+	mock.assertBlamesUser(err, "spec.animate.luau", "Tween validation inside Animate's Compute blames the user's line", errLine)
 	print("PASS")
 end
 
@@ -195,11 +203,13 @@ print()
 print("=== round13 Q104·Q115·Q116 (a) (user decision 2026-09-28) — Animate gates: non-State target, State callbacks, non-boolean CanAnimate ===")
 do
 	-- Q104: a State-only factory; on a Modifier / Tag it used to die inside quad (VM error)
+	local errMLine = 0
 	local okM, errM = pcall(function()
+		errMLine = (debug.info(1, "l") :: any) + 1
 		return q.Raw.Modifier():Apply(Animate({ Time = 0.2 }))
 	end)
 	assert(not okM and string.find(tostring(errM), "Quad0018 Animate: Apply target must be a State (got Modifier)", 1, true) ~= nil, "Modifier target: " .. tostring(errM))
-	mock.assertBlamesUser(errM, "spec.animate.luau", "Modifier:Apply(Animate) blames the user's :Apply line")
+	mock.assertBlamesUser(errM, "spec.animate.luau", "Modifier:Apply(Animate) blames the user's :Apply line", errMLine)
 	local okT, errT = pcall(function()
 		return q.Tag("a"):Apply(Animate({ Time = 0.2 }))
 	end)
@@ -209,21 +219,25 @@ do
 
 	-- Q115: a State callback is refused on the user's Animate{} line, whatever CanAnimate says
 	for _, canAnimate in { true, false } do
+		local errLine = 0
 		local ok, err = pcall(function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			return Animate({ Time = 0.2, CanAnimate = canAnimate, Started = q.Source(function() end) })
 		end)
 		assert(not ok and string.find(tostring(err), "Quad0246 Tween: Started must be a function (got table)", 1, true) ~= nil, "State callback refused (CanAnimate=" .. tostring(canAnimate) .. "): " .. tostring(err))
-		mock.assertBlamesUser(err, "spec.animate.luau", "State callback blame")
+		mock.assertBlamesUser(err, "spec.animate.luau", "State callback blame", errLine)
 	end
 
 	-- Q116: CanAnimate must be a boolean or a State; a State must hold a boolean or nil
 	local bads: { any } = { "no", 0, function(): boolean return false end }
 	for _, bad in bads do
+		local errLine = 0
 		local ok, err = pcall(function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			return Animate({ Time = 0.2, CanAnimate = bad })
 		end)
 		assert(not ok and string.find(tostring(err), "Quad0253 Animate: CanAnimate must be a boolean or a State<boolean> (got " .. typeof(bad) .. ")", 1, true) ~= nil, "literal CanAnimate: " .. tostring(err))
-		mock.assertBlamesUser(err, "spec.animate.luau", "literal CanAnimate blame")
+		mock.assertBlamesUser(err, "spec.animate.luau", "literal CanAnimate blame", errLine)
 	end
 	local flag = q.Source("yes")
 	local src = q.Source(1)

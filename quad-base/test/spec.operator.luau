@@ -107,11 +107,13 @@ end
 print()
 print("=== 5. 게이트 — 인자 타입·nil 인자(H-199 관용구)는 팩토리 호출 즉시 에러(blame은 그 줄), Apply 대상 State(직접 호출 폴백), Alternative nil default ===")
 do
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		return Operator.Sum("3" :: any)
 	end)
 	assert(not ok and string.find(tostring(err), "Operator.Sum: argument #1 must be a number or a State<number>", 1, true), tostring(err))
-	mock.assertBlamesUser(err, SPEC_FILE, "arg blame")
+	mock.assertBlamesUser(err, SPEC_FILE, "arg blame", errLine)
 	ok, err = pcall(function()
 		return (Operator.Sum :: any)(1, nil, 2)
 	end)
@@ -139,10 +141,11 @@ do
 	local total = price:Apply(Operator.Sum(tax, ship))
 	assert(total:Get() == 1150, "sanity")
 	tax:Set(nil)
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local ok, err = pcall(function() return total:Get() end)
 	assert(not ok and string.find(tostring(err), "Operator.Sum: argument #1 is a State whose current value is nil", 1, true) ~= nil, "nil current value is an error, not a skipped term: " .. tostring(err))
 	assert(string.find(tostring(err), "Operator.luau", 1, true) == nil, "no quad file on the blame line: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.operator.luau", "nil-value error blames the reading line")
+	mock.assertBlamesUser(err, "spec.operator.luau", "nil-value error blames the reading line", errLine)
 	tax:Set("x")
 	local ok2, err2 = pcall(function() return total:Get() end)
 	assert(not ok2 and string.find(tostring(err2), "current value must be a number (got string)", 1, true) ~= nil, "wrong-type current value: " .. tostring(err2))
@@ -176,17 +179,21 @@ do
 	local c = v:Apply(Operator.Clamp(0, hi))
 	assert(c:Get() == 5)
 	hi:Set(-5)
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		return c:Get()
 	end)
 	assert(not ok and string.find(tostring(err), "Operator.Clamp: min must be <= max", 1, true) ~= nil, tostring(err))
-	mock.assertBlamesUser(err, SPEC_FILE, "crossed bounds blame the user's :Get line")
+	mock.assertBlamesUser(err, SPEC_FILE, "crossed bounds blame the user's :Get line", errLine)
 	hi:Set(0 / 0)
+	local errnLine = 0
 	local okn, errn = pcall(function()
+		errnLine = (debug.info(1, "l") :: any) + 1
 		return c:Get()
 	end)
 	assert(not okn and string.find(tostring(errn), "Operator.Clamp: min must be <= max and neither NaN", 1, true) ~= nil, "NaN bound: " .. tostring(errn))
-	mock.assertBlamesUser(errn, SPEC_FILE, "NaN bound blames the user's :Get line")
+	mock.assertBlamesUser(errn, SPEC_FILE, "NaN bound blames the user's :Get line", errnLine)
 	hi:Set(3)
 	assert(c:Get() == 3, "recovers on the next generation (observation, not a contract — round14 Q160)")
 	local ok2, err2 = pcall(function()

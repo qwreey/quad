@@ -27,17 +27,21 @@ do
 		(a :: any).x = 1
 	end), "frozen")
 	-- 통합 감사 2라운드: 생성자·합성 검증의 blame(H-238 태깅)
+	local errKLine = 0
 	local okK, errK = pcall(function()
+		errKLine = (debug.info(1, "l") :: any) + 1
 		q.AttrKey(123)
 	end)
 	assert(not okK, "AttrKey validates")
-	mock.assertBlamesUser(errK, "spec.attribute.luau", "AttrKey blame")
+	mock.assertBlamesUser(errK, "spec.attribute.luau", "AttrKey blame", errKLine)
 	assert(not pcall(function() q.AttrKey("") end), "an empty attribute name is rejected (`H-417`)")
+	local errMLine = 0
 	local okM, errM = pcall(function()
+		errMLine = (debug.info(1, "l") :: any) + 1
 		q.Attr.Merged(7)
 	end)
 	assert(not okM, "Merged validates")
-	mock.assertBlamesUser(errM, "spec.attribute.luau", "Merged blame")
+	mock.assertBlamesUser(errM, "spec.attribute.luau", "Merged blame", errMLine)
 	print("PASS")
 end
 
@@ -45,30 +49,36 @@ print()
 print("=== 1b. 생성자 — plain 테이블만 (핸드오버 리뷰 `H-345`, Modifier `H-310`의 거울) ===")
 do
 	local q = newAttrQuad()
+	local errSLine = 0
 	local okS, errS = pcall(function()
+		errSLine = (debug.info(1, "l") :: any) + 1
 		q.Attr(q.Source(1))
 	end)
 	assert(not okS and string.find(tostring(errS), "plain tables", 1, true) ~= nil, "a Source is not a plain table: " .. tostring(errS))
-	mock.assertBlamesUser(errS, "spec.attribute.luau", "constructor blame")
+	mock.assertBlamesUser(errS, "spec.attribute.luau", "constructor blame", errSLine)
 	local okR, errR = pcall(function()
 		q.Attr(q.Ref(1))
 	end)
 	assert(not okR and string.find(tostring(errR), "plain tables", 1, true) ~= nil, "a Ref (metatable) is not flattened field by field: " .. tostring(errR))
 	-- 1순회 `H-368`: brands are not metatables — the metatable-less quad values
 	-- (AttrKey — a frozen `{ Name }`) were still flattened into `{ Name = "…" }`
+	local errKLine = 0
 	local okK, errK = pcall(function()
+		errKLine = (debug.info(1, "l") :: any) + 1
 		q.Attr(q.AttrKey("Selected"))
 	end)
 	assert(not okK and string.find(tostring(errK), "plain tables", 1, true) ~= nil, "an AttrKey (brand, no metatable) is not a plain table: " .. tostring(errK))
-	mock.assertBlamesUser(errK, "spec.attribute.luau", "AttrKey-arg blame")
+	mock.assertBlamesUser(errK, "spec.attribute.luau", "AttrKey-arg blame", errKLine)
 	-- function values: the engine cannot store one — raise at construction, not
 	-- inside setAttr at dispatch depth (quad-roblox's OnChange descriptor
 	-- `{ Name, Callback }` lands here too)
+	local errFLine = 0
 	local okF, errF = pcall(function()
+		errFLine = (debug.info(1, "l") :: any) + 1
 		q.Attr({ Foo = function() end })
 	end)
 	assert(not okF and string.find(tostring(errF), 'attribute "Foo" cannot be a function', 1, true) ~= nil, "function value rejected: " .. tostring(errF))
-	mock.assertBlamesUser(errF, "spec.attribute.luau", "function-value blame")
+	mock.assertBlamesUser(errF, "spec.attribute.luau", "function-value blame", errFLine)
 	-- 7순회 `H-421`: the empty-name gate covers the group constructor and the scalar sugar too
 	assert(not pcall(function() q.Attr({ [""] = 5 }) end), "group: empty attribute name rejected")
 	assert(not pcall(function() q.NumberAttr("", 5) end), "sugar: empty attribute name rejected")
@@ -163,12 +173,14 @@ do
 	local q = newAttrQuad()
 	local inst = Instance.new("Frame")
 	q.Dispatch.drive(inst, { q.Attr({ Hp = 5 }) })
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(inst, { [q.AttrKey("Hp")] = 9 })
 	end)
 	assert(not ok, "cross-owner claim must error")
 	assert(string.find(tostring(err), 'attribute "Hp" is already bound by another owner', 1, true) ~= nil, "domain message: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.attribute.luau", "claim blame")
+	mock.assertBlamesUser(err, "spec.attribute.luau", "claim blame", errLine)
 	-- [2026-09-06] 그룹↔그룹 같은 이름 — 스파이크 19 B 섹션의 재작성 지침이 요구한
 	-- 음성 대조군(0-Z 확정 내용): 다른 그룹 객체가 같은 이름을 노려도 즉시 error
 	local inst2 = Instance.new("Frame")
@@ -212,11 +224,13 @@ do
 	mock.installLifetime(bare)
 	bare.Backend.setAttr = stub
 	local inst2 = Instance.new("Frame")
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		bare.Dispatch.drive(inst2, { [bare.AttrKey("Hp")] = 5 })
 	end)
 	assert(not ok and string.find(tostring(err), "setAttr is not available", 1, true) ~= nil, "guidance: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.attribute.luau", "stub blame")
+	mock.assertBlamesUser(err, "spec.attribute.luau", "stub blame", errLine)
 	print("PASS")
 end
 
@@ -270,16 +284,18 @@ do
 	src:Set(q.None)
 	assert(mock.getAttributes(inst2).Label == nil, "None deletes")
 	-- 검증: 이름·nil·raw 타입 불일치(State/None은 통과)
+	-- each case records its own line just before the call it expects to raise
+	local errLine = 0
 	local cases: { [string]: () -> () } = {
-		["name"] = function() q.StringAttr(1, "x") end,
-		["nil value"] = function() q.StringAttr("X", nil) end,
-		["type"] = function() q.NumberAttr("X", "not a number") end,
-		["type2"] = function() q.BooleanAttr("X", 1) end,
+		["name"] = function() errLine = (debug.info(1, "l") :: any); q.StringAttr(1, "x") end,
+		["nil value"] = function() errLine = (debug.info(1, "l") :: any); q.StringAttr("X", nil) end,
+		["type"] = function() errLine = (debug.info(1, "l") :: any); q.NumberAttr("X", "not a number") end,
+		["type2"] = function() errLine = (debug.info(1, "l") :: any); q.BooleanAttr("X", 1) end,
 	}
 	for label, fn in cases do
 		local ok, err = pcall(fn)
 		assert(not ok, "sugar validates: " .. label)
-		mock.assertBlamesUser(err, "spec.attribute.luau", "sugar blame " .. label)
+		mock.assertBlamesUser(err, "spec.attribute.luau", "sugar blame " .. label, errLine)
 	end
 	assert(q.isAttr(q.StringAttr("X", q.Source("s"))) and q.isAttr(q.StringAttr("X", q.None)), "State/None pass the check")
 	-- 이름 claim: 슈가가 잡은 이름을 직접 키가 노리면 error(그룹과 동일), 같은 이름 슈가 둘도 error
@@ -310,9 +326,10 @@ print("=== 11. 2026-09-08 2차 감사 H-498 — 그룹 값이 테이블(Slot/Ref
 do
 	local q = newQuad()
 	for label, v in { slot = q.Slot(), ref = q.Ref(), mt = setmetatable({}, {}), plain = {} } :: { [string]: any } do
+		local errLine = (debug.info(1, "l") :: any) + 1
 		local ok, err = pcall(function() return q.Attr({ X = v }) end)
 		assert(not ok and string.find(tostring(err), 'attribute "X" cannot be a table', 1, true) ~= nil, label .. ": " .. tostring(err))
-		mock.assertBlamesUser(err, "spec.attribute.luau", "Attr table value gate (" .. label .. ")")
+		mock.assertBlamesUser(err, "spec.attribute.luau", "Attr table value gate (" .. label .. ")", errLine)
 	end
 	local ok = q.Attr({ A = 1, B = q.Source("x"), C = q.None, D = true })
 	assert(ok:NameMap().C == q.None and ok:NameMap().D == true, "None/State/raw untouched")
@@ -324,9 +341,10 @@ do
 	local q = newAttrQuad()
 	local storeF = q.Store({ Hp = q.Source(5) })
 	;(storeF :: any).Hp = function() end
+	local errFLine = (debug.info(1, "l") :: any) + 1
 	local okF, errF = pcall(function() return q.Attr(storeF) end)
 	assert(not okF and string.find(tostring(errF), "Quad0007", 1, true) ~= nil, "a function assigned into a Store field is refused at Attr: " .. tostring(errF))
-	mock.assertBlamesUser(errF, "spec.attribute.luau", "Quad0007 via Store blame")
+	mock.assertBlamesUser(errF, "spec.attribute.luau", "Quad0007 via Store blame", errFLine)
 	local storeT = q.Store({ Hp = q.Source(5) })
 	;(storeT :: any).Hp = {}
 	local okT, errT = pcall(function() return q.Attr(storeT) end)

@@ -252,7 +252,9 @@ do
 	local owner = Instance.new("Frame")
 	local bads: { any } = { 1.5, -1, 0, "1", 0 / 0 }
 	for _, bad in bads do
+		local errLine = 0
 		local ok, err = pcall(function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			q.Bookkeeping.setLength(owner, bad :: any, 1)
 		end)
 		assert(
@@ -260,7 +262,7 @@ do
 			`setLength rejects {tostring(bad)}: {tostring(err)}`
 		)
 		-- errorBeforeNearest(사용자 입력) — 부른 쪽(이 파일)을 blame
-		mock.assertBlamesUser(err, "spec.lengthoffset.luau", "gate blame") -- `H-282`: 내부-제외까지
+		mock.assertBlamesUser(err, "spec.lengthoffset.luau", "gate blame", errLine) -- `H-282`: 내부-제외까지
 		local ok2, err2 = pcall(function()
 			q.Bookkeeping.setOffsetSource(owner, bad :: any, q.None)
 		end)
@@ -270,14 +272,16 @@ do
 		)
 		-- round3 `H-434`: setEmpty는 Dispatch 표면(H-242 태그)이라 자기 앞에서 검증한다 — 안쪽 setOffsetSource가
 		-- 던지면 nearest+1이 setEmpty 본문(quad 내부)을 blame했다
+		local err4Line = 0
 		local ok4, err4 = pcall(function()
+			err4Line = (debug.info(1, "l") :: any) + 1
 			q.Bookkeeping.setEmpty(owner, bad :: any)
 		end)
 		assert(
 			not ok4 and string.find(tostring(err4), "setEmpty: position must be a positive integer", 1, true) ~= nil,
 			`setEmpty rejects {tostring(bad)}: {tostring(err4)}`
 		)
-		mock.assertBlamesUser(err4, "spec.lengthoffset.luau", "setEmpty gate blame")
+		mock.assertBlamesUser(err4, "spec.lengthoffset.luau", "setEmpty gate blame", err4Line)
 	end
 	-- 오염이 전혀 안 남았는지 — 검증이 부기 변형 전에 있다
 	local bk = q.Bookkeeping.getBookkeeping(owner)
@@ -352,18 +356,22 @@ do
 	assert(s:Get() == 0, "a real Source still gets its offset")
 	-- N+1 is the last legal query; past it is user input, blamed here — not "bookkeeping is broken"
 	assert(q.Bookkeeping.getOffsetAt(inst, 2) == 5, "N+1 legal")
+	local errFarLine = 0
 	local okFar, errFar = pcall(function()
+		errFarLine = (debug.info(1, "l") :: any) + 1
 		q.Bookkeeping.getOffsetAt(inst, 3)
 	end)
 	assert(not okFar and string.find(tostring(errFar), "past N+1", 1, true) ~= nil and string.find(tostring(errFar), "skipped its position registration", 1, true) ~= nil, "past N+1 names both causes (range / missing registration): " .. tostring(errFar))
 	-- 6순회 `H-408`: the same range fault through the sibling surface `setOffsetSource`
 	-- blames the caller too (nearest used to land on Bookkeeping.luau itself)
+	local errViaLine = 0
 	local okVia, errVia = pcall(function()
+		errViaLine = (debug.info(1, "l") :: any) + 1
 		q.Bookkeeping.setOffsetSource(inst, 5, q.Source(0))
 	end)
 	assert(not okVia and string.find(tostring(errVia), "past N+1", 1, true) ~= nil, "setOffsetSource past N+1 errors with the range message: " .. tostring(errVia))
-	mock.assertBlamesUser(errVia, "spec.lengthoffset.luau", "range error via setOffsetSource blames the caller")
-	mock.assertBlamesUser(errFar, "spec.lengthoffset.luau", "getOffsetAt range blame")
+	mock.assertBlamesUser(errVia, "spec.lengthoffset.luau", "range error via setOffsetSource blames the caller", errViaLine)
+	mock.assertBlamesUser(errFar, "spec.lengthoffset.luau", "getOffsetAt range blame", errFarLine)
 	print("PASS")
 end
 
@@ -371,17 +379,21 @@ print("=== 12. 회신 3차(2026-09-07) — Q13 (b) setOffsetSource의 source 게
 do
 	local q = newQuad()
 	local inst = mock.Instance.new("Frame")
+	local errSLine = 0
 	local okS, errS = pcall(function()
+		errSLine = (debug.info(1, "l") :: any) + 1
 		q.Bookkeeping.setOffsetSource(inst, 1, { Get = function() return 0 end } :: any)
 	end)
 	assert(not okS and string.find(tostring(errS), "source must be a Source<number> or None", 1, true) ~= nil, "plain table rejected: " .. tostring(errS))
-	mock.assertBlamesUser(errS, "spec.lengthoffset.luau", "setOffsetSource gate blame")
+	mock.assertBlamesUser(errS, "spec.lengthoffset.luau", "setOffsetSource gate blame", errSLine)
 	for _, bad in { -1, 1.5, "3" } :: { any } do
+		local errLine = 0
 		local ok, err = pcall(function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			q.Bookkeeping.setLength(inst, 1, bad)
 		end)
 		assert(not ok and string.find(tostring(err), "length must be a non-negative integer", 1, true) ~= nil, `setLength rejects {tostring(bad)}: {tostring(err)}`)
-		mock.assertBlamesUser(err, "spec.lengthoffset.luau", "setLength domain blame")
+		mock.assertBlamesUser(err, "spec.lengthoffset.luau", "setLength domain blame", errLine)
 	end
 	q.Bookkeeping.setOffsetSource(inst, 1, q.None)
 	q.Bookkeeping.setLength(inst, 1, 0) -- zero is legal
@@ -389,11 +401,13 @@ do
 	q.Bookkeeping.setOffsetSource(inst, 2, q.None)
 	q.Bookkeeping.setLength(inst, 2, len)
 	assert(q.Bookkeeping.getOffsetAt(inst, 3) == 2, "State length contributes")
+	local errRLine = 0
 	local okR, errR = pcall(function()
+		errRLine = (debug.info(1, "l") :: any) + 1
 		len:Set(-4) -- the length observer validates BEFORE recomputing (round3 `H-445`)
 	end)
 	assert(not okR and string.find(tostring(errR), "length must be a non-negative integer", 1, true) ~= nil, "State length checked in its observer: " .. tostring(errR))
-	mock.assertBlamesUser(errR, "spec.lengthoffset.luau", "State length blame is the :Set line")
+	mock.assertBlamesUser(errR, "spec.lengthoffset.luau", "State length blame is the :Set line", errRLine)
 	-- `H-445`: the throw happened outside the recomputeBlocker window — the owner is NOT frozen
 	len:Set(3)
 	assert(q.Bookkeeping.getOffsetAt(inst, 3) == 3, "offsets keep flowing after the rejected value")
@@ -460,11 +474,13 @@ do
 	end
 	q.Bookkeeping.setLength(inst, 1, 1)
 	local bad = q.Source(-1)
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Bookkeeping.setLength(inst, 2, bad)
 	end)
 	assert(not ok and string.find(tostring(err), "Quad0021 Bookkeeping.setLength: length must be a non-negative integer (got -1)", 1, true) ~= nil, tostring(err))
-	mock.assertBlamesUser(err, "spec.lengthoffset.luau", "blames the setLength line")
+	mock.assertBlamesUser(err, "spec.lengthoffset.luau", "blames the setLength line", errLine)
 	local bk = q.Bookkeeping.getBookkeeping(inst)
 	assert(bk.lengthList[2] == nil and bk.N == 1 and bk.observers[2] == nil, "no bookkeeping written for the rejected registration")
 	local good = q.Source(2)
@@ -501,11 +517,13 @@ do
 	end):Subscribe()
 	local _ = obs
 	armed = true
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Bookkeeping.setLength(inst, 1, 2) -- the user line that starts the pass
 	end)
 	assert(not ok and string.find(tostring(err), "Quad0267 Bookkeeping.recompute: rewound 10000 times in one pass", 1, true) ~= nil, tostring(err))
-	mock.assertBlamesUser(err, "spec.lengthoffset.luau", "blames the line that started the pass")
+	mock.assertBlamesUser(err, "spec.lengthoffset.luau", "blames the line that started the pass", errLine)
 	-- negative control on the count: the subscriber ran past the limit, not earlier
 	assert(runs > 10000 and runs <= 10002, `stopped at the limit (subscriber runs: {runs})`)
 end
@@ -567,11 +585,13 @@ do
 	end):Subscribe()
 	local _ = obs
 	armed = true
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		a:Add(Instance.new("Frame")) -- the user's CRUD line
 	end)
 	assert(not ok and string.find(tostring(err), "Quad0267", 1, true) ~= nil, tostring(err))
-	mock.assertBlamesUser(err, "spec.lengthoffset.luau", "Slot Offset flip blames the CRUD line")
+	mock.assertBlamesUser(err, "spec.lengthoffset.luau", "Slot Offset flip blames the CRUD line", errLine)
 	print("PASS")
 end
 

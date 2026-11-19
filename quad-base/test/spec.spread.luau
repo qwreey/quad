@@ -25,11 +25,15 @@ end
 local function arrayOf(s: any): { any }
 	return s[StateKey].array
 end
+-- each expectError closure records its line just before the call it expects to raise; the
+-- helper reads it (a closure that skips the capture fails on line 0 instead of passing silently)
+local errLine = 0
 local function expectError(f: () -> (), code: string, label: string)
 	local ok, err = pcall(f)
 	assert(not ok, label .. ": expected " .. code)
 	assert(string.find(tostring(err), code, 1, true) ~= nil, label .. ": wrong error " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.spread.luau", label)
+	mock.assertBlamesUser(err, "spec.spread.luau", label, errLine)
+	errLine = 0
 end
 -- a hash handler that records what each key received, and the spec leaf for array values
 local hashLog: { [string]: any } = {}
@@ -78,15 +82,19 @@ do
 	assert(table.concat(arrayOf(s), ",") == "a,b,c", "array values append in order")
 	assert(add1[StateKey].locked and add2[StateKey].locked, "an appended Spread is locked")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		add1:Append(Spread {})
 	end, "Quad0275", "a locked Spread refuses :Append")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		s:Append(s)
 	end, "Quad0275", "a Spread cannot be appended to itself")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		s:Append({ X = 1 })
 	end, "Quad0276", ":Append takes a Spread, not a plain table")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		s:Append(Modifier():X(1))
 	end, "Quad0276", ":Append takes a Spread, not a Modifier")
 	print("PASS")
@@ -115,6 +123,7 @@ do
 	q.Dispatch.drive(Instance.new("Frame"), { s2 })
 	assert(hashLog.Name == "s2", "a locked Spread is still readable / placeable")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		s1:Append(Spread {})
 	end, "Quad0275", ":Append after placement")
 	-- a Modifier inside a Spread goes to the Modifier stage at the Spread's position
@@ -131,23 +140,29 @@ print()
 print("=== 4. 자리 에러 — 평범한 테이블만, 문자 키 자리의 Spread는 생성·drive 양쪽에서 거부(사용자 줄 blame) ===")
 do
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		Spread(nil)
 	end, "Quad0273", "Spread(nil)")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		Spread(Modifier():X(1))
 	end, "Quad0273", "Spread(a Modifier)")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		Spread { Hooks = Spread {} }
 	end, "Quad0068", "a Spread at a key in the constructor")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(Instance.new("Frame"), { Hooks = Spread {} })
 	end, "Quad0068", "a Spread at a key in an element")
 	-- a Modifier field also lands at a string key — refused when the Modifier is built (drive's Quad0068
 	-- check runs before the fields are merged, so it would not see it)
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		Modifier { Hooks = Spread {} }
 	end, "Quad0057", "a Spread as a Modifier field (initial table)")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		Modifier():Hooks(Spread {})
 	end, "Quad0057", "a Spread as a Modifier field (setter)")
 	print("PASS")

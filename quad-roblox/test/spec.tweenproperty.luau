@@ -199,11 +199,13 @@ print("=== 9. 2026-09-08 round8 H-502/K-9 — Animate의 State 옵션 오류는 
 do
 	local src = q.Source(1)
 	local badTime = q.Source("x")
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		return q.Elem "Frame"({ Size = src:Apply(q.Animate({ Time = badTime })) })
 	end)
 	assert(not ok and string.find(tostring(err), "Time must be a number", 1, true) ~= nil, "State option validated at drive: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.tweenproperty.luau", "drive-path blame")
+	mock.assertBlamesUser(err, "spec.tweenproperty.luau", "drive-path blame", errLine)
 	print("PASS")
 end
 

@@ -344,9 +344,10 @@ do
 	local r = Ref(nil :: any)
 	for _, name in { "Callback", "WeakCallback", "Uncallback" } do
 		for _, bad in { nil, 123, "f" } :: { any } do
+			local errLine = (debug.info(1, "l") :: any) + 1
 			local ok, err = pcall(function() return (r :: any)[name](r, bad) end)
 			assert(not ok and string.find(tostring(err), `Ref:{name}: callback must be a function`, 1, true) ~= nil, name .. " rejects non-function: " .. tostring(err))
-			mock.assertBlamesUser(err, "spec.ref.luau", name .. " blame")
+			mock.assertBlamesUser(err, "spec.ref.luau", name .. " blame", errLine)
 		end
 	end
 	local calls = 0

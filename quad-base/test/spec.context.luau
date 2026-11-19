@@ -46,11 +46,13 @@ do
 	assert(n == 7, "plain values too")
 	local Missing = Context.Provider("Theme") :: QuadTypes.Provider<string>
 	assert(ctx:Peek(Missing) == nil and ctx:Peek(CountProvider) == 7, "Peek: nil when absent")
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		return ctx:Get(Missing)
 	end)
 	assert(not ok and string.find(tostring(err), "no value for Provider(Theme)", 1, true), tostring(err))
-	mock.assertBlamesUser(err, SPEC_FILE, "Get blame")
+	mock.assertBlamesUser(err, SPEC_FILE, "Get blame", errLine)
 	assert(tostring(ctx) == "Context(2)", "count")
 	print("PASS")
 end
@@ -98,11 +100,13 @@ print()
 print("=== round13 Q102 (a) (user decision 2026-09-28) - Context() takes no arguments; an initial table used to be dropped silently ===")
 do
 	local P = Context.Provider()
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		return (Context :: any)({ [P] = 1 })
 	end)
 	assert(not ok and string.find(tostring(err), "Quad0255 Context: takes no arguments (got 1 argument)", 1, true) ~= nil, "initial table refused: " .. tostring(err))
-	mock.assertBlamesUser(err, SPEC_FILE, "Context(args) blames the user's call line")
+	mock.assertBlamesUser(err, SPEC_FILE, "Context(args) blames the user's call line", errLine)
 	local ok2, err2 = pcall(function()
 		return (Context :: any)(nil)
 	end)

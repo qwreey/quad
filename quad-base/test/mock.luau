@@ -853,6 +853,8 @@ end
 -- 헬퍼로. `/src/`는 quad-base/src·quad-error/src 둘 다 걸린다(테스트 경로엔 없음).
 -- `wantLine` pins the exact line: the file name alone also passes when a wrong error level points at
 -- another line of the same file (which is what -O2 inlining does to a hand-counted level).
+-- Callers read it at the use site, `(debug.info(1, "l") :: any) + 1` on the line before the call that
+-- should be blamed, never through a local helper (-O2 inlines it and debug.info(2) names another frame).
 local function assertBlamesUser(err: any, wantFile: string, label: string?, wantLine: number?)
 	local msg = tostring(err)
 	assert(string.find(msg, wantFile, 1, true) ~= nil, `{label or "blame"}: expected {wantFile} in: {msg}`)

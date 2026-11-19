@@ -21,8 +21,9 @@ do
 	local q = mock.newQuad()
 	local inst = mock.Instance.new("Frame")
 	q.Dispatch.drive(inst, { q.Slot() }) -- the mock has no Property handler; a numeric-key Slot chain is enough
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local err = failsWith(function() q.Dispatch.process(inst, 1, q.Slot(), 1.5) end, "Dispatch.process: index must be a positive integer (got 1.5)", "fractional depth")
-	mock.assertBlamesUser(err, "spec.inputgates.luau", "process index gate blames the caller")
+	mock.assertBlamesUser(err, "spec.inputgates.luau", "process index gate blames the caller", errLine)
 	failsWith(function() q.Dispatch.retractFrom(inst, 1, 0) end, "Dispatch.retractFrom: index must be a positive integer (got 0)", "zero depth")
 	failsWith(function() q.Dispatch.retractFrom(inst, 1, "1") end, "index must be a positive integer (got 1)", "string depth")
 	-- a legal depth still works after the rejects (nothing parked at list[1.5])
@@ -35,8 +36,9 @@ print("=== 2. Modifier:Apply — factory는 함수(hunt F 2, H-497 형제) ===")
 do
 	local q = mock.newQuad()
 	local mod = q.Raw.Modifier({ Visible = true })
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local err = failsWith(function() return mod:Apply(nil) end, "Modifier:Apply: factory must be a function (got nil)", "nil factory")
-	mock.assertBlamesUser(err, "spec.inputgates.luau", "Apply gate blames the caller")
+	mock.assertBlamesUser(err, "spec.inputgates.luau", "Apply gate blames the caller", errLine)
 	failsWith(function() return mod:Apply(5) end, "factory must be a function (got number)", "number factory")
 	print("PASS")
 end
@@ -48,8 +50,9 @@ do
 	local s = q.Slot()
 	failsWith(function() s:List(q.Source({}), function() return nil end, nil, 5) end, "Slot:List: opts must be a table (got number)", "number opts")
 	local s2 = q.Slot()
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local err = failsWith(function() s2:Single(q.Source(nil), nil, "x") end, "Slot:Single: opts must be a table (got string)", "string opts")
-	mock.assertBlamesUser(err, "spec.inputgates.luau", "opts gate blames the caller")
+	mock.assertBlamesUser(err, "spec.inputgates.luau", "opts gate blames the caller", errLine)
 	-- a rejected install must not half-install (code-review): the same Slot installs fine afterwards
 	s:List(q.Source({}), function() return nil end)
 	s2:Single(q.Source(nil))
@@ -60,8 +63,9 @@ print()
 print("=== 4. AddPlugin/UseProvider — 함수가 아니면 거부, 확장 테이블을 안 돌려주면 거부(hunt F 4) ===")
 do
 	local q = Quad.NewModule()
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local err = failsWith(function() q:AddPlugin(nil) end, "AddPlugin: plugin must be a function (got nil)", "AddPlugin(nil)")
-	mock.assertBlamesUser(err, "spec.inputgates.luau", "AddPlugin gate blames the caller")
+	mock.assertBlamesUser(err, "spec.inputgates.luau", "AddPlugin gate blames the caller", errLine)
 	failsWith(function() q:UseProvider(nil) end, "UseProvider: provider must be a function (got nil)", "UseProvider(nil) used to be a silent no-op")
 	failsWith(function() q:AddPlugin(function(m) m.X = 1 end) end, "AddPlugin: the function must return its extension table (got nil", "plugin forgot to return")
 	q.debug = true -- code-review: the debug overwrite loop used to iterate the nil before the gate
