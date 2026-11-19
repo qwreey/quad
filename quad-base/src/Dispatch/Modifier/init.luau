@@ -1,12 +1,11 @@
 --!strict
 --[[
-	Modifier - the immutable, clone-chained property bag (M7 단위 1)). Canon:
-	`.claude/base/modifier-plan.md` 3, 4, 4-1, 8, 9, 2-1절, as-is; Luau mechanics
+	Modifier - the immutable, clone-chained property bag. Luau mechanics
 	measured by `luau-test/done/17` (generic `__index` + `table.clone`,
 	private `FieldsKey` store, sibling branches never cross-contaminate).
+	Ref: 2026-09-04 H-310 M7 modifier-plan 2-1 3 4 4-1 8 9
 
-	  Modifier(...) -> mod                    -- [H-310, 사용자 확정 2026-09-04]
-	                                          --   each arg: a Modifier or a plain
+	  Modifier(...) -> mod                    -- each arg: a Modifier or a plain
 	                                          --   { field = value } table; later
 	                                          --   args override field-wise
 	                                          --   (Overridden semantics); no args
@@ -14,7 +13,7 @@
 	  mod:AnyField(value) -> mod'             -- literal: clone + overwrite
 	  mod:AnyField(function(old) ... end)       -- transform: plain -> old raw;
 	                                          --   State -> old:Compute(fn) (4-1)
-	  mod:AnyField(nil)                       -- field ABSENT in mod' (2-1 M-5)
+	  mod:AnyField(nil)                       -- field ABSENT in mod' (2-1)
 	  mod:AnyField(None)                      -- field = None (the only unsetter)
 	  mod:Peek(key) -> FieldOut<T>?                -- raw, never :Get() (quad-types: T | State<T> | None | nil - T is the
 	                                          --   field's whole value algebra; quad-roblox puts X | Tween<X> there)
@@ -24,8 +23,8 @@
 	                                          --   State/function branching
 	                                          --   (values are already baked)
 
-	Class tags + casts (M7 단위 4), 2026-09-04 - modifier-plan 11절, user design;
-	one job per function - user rule):
+	Class tags + casts (one job per function):
+	Ref: 2026-09-04 M-5 M7 modifier-plan 11
 	  Modifier.TypedFactory(name) -> ctor     -- name a modifier CLASS (any engine
 	                                          --   class, component, or virtual
 	                                          --   object - base owns the registry,
@@ -35,7 +34,7 @@
 	                                          --   Modifier(...), tag = name). Knows
 	                                          --   nothing about relations. Dedup:
 	                                          --   same name -> same ctor
-	  Modifier.DefineSubtype(parent, subtype) -- register ONE edge subtype ⊂ parent
+	  Modifier.DefineSubtype(parent, subtype) -- register ONE edge subtype < parent
 	                                          --   (both names become known). A
 	                                          --   subtype may get several parents
 	                                          --   (interfaces / multiple parents -
@@ -53,35 +52,38 @@
 	                                          --   with existence check only
 	Every `As%u` key is reserved for casts - it can never become a field setter
 	(a typo `AsTextLabl` errors instead of silently minting a field). Tags live
-	in the `__quadModifier` literal (H-300 marker): `true` for untyped, the
+	in the `__quadModifier` literal (the marker): `true` for untyped, the
 	class name for tagged values - the backend's per-class types (quad-roblox `Modifier<C>`) declare the
 	same literal, so the tag the type promises IS the tag the value carries.
+	Ref: H-300
 
 	Runtime is ONE generic `__index` (no per-class code): reserved methods
 	(`Apply`/`Peek`/`Overridden`/`As`) -> cast prefix -> any other key yields a
 	setter closure. Field values live in a private table under the `FieldsKey`
 	identity - NEVER as literal keys of self (a stored raw value would shadow
 	`__index` on the next `mod:X(fn)` call and blow up with "attempt to call a
-	number value" - the canon ⚠️ block). Every setter clones BOTH the outer
+	number value"). Every setter clones BOTH the outer
 	table and the fields table (shallow `table.clone`).
 
-	Handler-layer values (Ref/PreRef/PostRef/Observer/Effect/Slot/Modifier, and
-	since round13 Q85 (a′) a mapper descriptor) reaching a field - literal or
-	returned by a transform - raise immediately (4절 정정, 2026-08-09); so does a
-	FUNCTION returned by a transform (round13 Q79 (a), `Quad0063`). State/Source pass (4-1). `State<Ref>`-style inner
+	Handler-layer values (Ref/PreRef/PostRef/Observer/Effect/Slot/Modifier, a
+	mapper descriptor) reaching a field - literal or
+	returned by a transform - raise immediately; so does a
+	FUNCTION returned by a transform (`Quad0063`). State/Source pass (4-1). `State<Ref>`-style inner
 	contents are documented UB, not inspected. The mirror guard (a Modifier as
-	a State/Source VALUE) lives in Source.luau/State.luau since M2 (7절).
+	a State/Source VALUE) lives in Source.luau/State.luau.
+	Ref: 2026-08-09 Q79 Q85 round13 modifier-plan 4 4-1 7
 
-	flatten (단위 2), "flatten의 정확한 형태" 절 as-is; `H-312`: a Modifier at a
+	flatten (a Modifier at a
 	hash key is rejected first): in-place, reverse
 	`for` over the array part (later modifier wins because "already set ->
 	skip" is first-writer-wins), inline hash keys - including inline `None` -
 	always win, each consumed slot becomes the `ProcessedModifier` sentinel
 	(no holes -> array order kept). `Dispatch.drive` owns the call as its
-	first pre-pass (round17 0 Q4 (a)) -`New` 3) and `Claim` both get it
-	through drive. `ProcessedModifierHandler` (registered by `Dispatch/init.luau`;
-	옛 `Dispatch/Modifier/Handler.luau`) catches the sentinel and registers None/0 bookkeeping. flatten never
+	first pre-pass -`New` 3) and `Claim` both get it
+	through drive. `ProcessedModifierHandler` (registered by `Dispatch/init.luau`)
+	catches the sentinel and registers None/0 bookkeeping. flatten never
 	looks at tags - a tag only ever gates `As<Name>()`.
+	Ref: H-312 Q4 round17 modifier-plan.md exact form of flatten
 ]]
 
 local Brand = require("../Brand")
@@ -96,23 +98,26 @@ local isState = Brand.isState
 local isRef = Brand.isRef -- covers PreRef/PostRef (Brand.luau predicate)
 local isObserver = Brand.isObserver
 local isEffect = Brand.isEffect
-local isPlainBranded = Brand.isPlainBranded -- `H-377`: AttrKey/MapperDescriptor carry no metatable
+-- AttrKey/MapperDescriptor carry no metatable
+-- Ref: H-377
+local isPlainBranded = Brand.isPlainBranded
 
 -- private field store key - a unique table identity, can never collide with a
 -- user field name (spike 17 / spike 11 idiom)
 local FieldsKey = table.freeze({})
 
--- round13 Q85 (a′) (user decision 2026-10-01 - cheap check): a mapper descriptor in a field is always
--- misuse - a field lands at a STRING key after flatten, and a descriptor resolves only at a numeric key of
--- mapper props (Claim), so it died in the drive with `Quad0076 … brand: MapperDescriptor` after the Claim
--- root was claimed. Refused at Modifier creation instead (the Slot `Quad0240` shape); Claim's pass 1 still
--- skips fields (`H-303` unchanged). A State that HOLDS a descriptor is not read here (no `:Get` at creation).
--- round14 (user decision 2026-10-02): `type` first - every handler-layer value is a table, so the six
+-- A mapper descriptor in a field is always misuse (a cheap check) - a field lands at a STRING key after
+-- flatten, and a descriptor resolves only at a numeric key of mapper props (Claim), so it would die in the
+-- drive with `Quad0076 ... brand: MapperDescriptor` after the Claim root was claimed. Refused at Modifier
+-- creation instead (the Slot `Quad0240` shape); Claim's pass 1 still skips fields. A State that HOLDS a
+-- descriptor is not read here (no `:Get` at creation).
+-- `type` first - every handler-layer value is a table, so the six
 -- brand lookups run only for tables; numbers/strings/booleans/userdata (most field values) skip them.
 -- Both callers (the setter and the initial-field table) go through here.
--- A Spread joins the list (3.4.0): a field lands at a string key, and a Spread at a string key is always an
+-- A Spread is on the list too: a field lands at a string key, and a Spread at a string key is always an
 -- error (Quad0068, at creation and in drive) - but drive's check runs before the Modifier fields are
--- merged in, so a Spread reaching a field would slip past it into the Property handler. Ref: 3.4.0 review
+-- merged in, so a Spread reaching a field would slip past it into the Property handler.
+-- Ref: 2026-10-01 2026-10-02 H-303 Q85 round13 round14 3.4.0 review
 local function isHandlerLayerValue(v: any): boolean
 	return type(v) == "table"
 		and (
@@ -127,8 +132,9 @@ local function isHandlerLayerValue(v: any): boolean
 end
 
 local ModifierMT = {}
--- `__tostring` (2026-09-08, advisory 권고 1): class tag + field count. `rawget` - ModifierMT.__index
+-- `__tostring`: class tag + field count. `rawget` - ModifierMT.__index
 -- is the setter/gate metamethod, and a print must not go through it.
+-- Ref: 2026-09-08 advisory 1
 function ModifierMT.__tostring(self: any): string
 	local tag = rawget(self, "__quadModifier")
 	local n = 0
@@ -144,16 +150,17 @@ local function newModifier(fields: { [any]: any }, tag: any): any
 	if not table.isfrozen(fields) then
 		table.freeze(fields)
 	end
-	-- `__quadModifier`: type MARKER (H-300 idiom) - the backend children union
-	-- admits a class-tagged marker `{ read __quadModifier: "<Class>" | … }` per
-	-- class (unit 4); the recursive per-class table types themselves blow the
-	-- solver - unit 3)). A literal key, so it never reaches `__index`.
+	-- `__quadModifier`: type MARKER - the backend children union
+	-- admits a class-tagged marker `{ read __quadModifier: "<Class>" | ... }` per
+	-- class; the recursive per-class table types themselves blow the
+	-- solver. A literal key, so it never reaches `__index`.
+	-- Ref: H-300 M7 3) 4
 	local mod = setmetatable({ [FieldsKey] = fields, __quadModifier = tag }, ModifierMT)
 	ModifierBrand:Register(mod)
 	return table.freeze(mod)
 end
 
--- ── class registry (TypedFactory / DefineSubtype / As) ─────────────────────
+-- Class registry (TypedFactory / DefineSubtype / As)
 -- known names + parent SETS (a subtype may have several parents). Module-level
 -- like Brand/None: two coexisting quad-base copies get separate registries
 -- (documented copy-split).
@@ -161,10 +168,11 @@ local known: { [string]: true } = {}
 local parents: { [string]: { [string]: true } } = {}
 local constructors: { [string]: any } = {}
 
--- round14 (user decision 2026-10-02): a POSITIVE-result cache for the walk below -`name -> { ancestor }`.
+-- A POSITIVE-result cache for the walk below -`name -> { ancestor }`.
 -- `DefineSubtype` only ever adds edges, so "ancestor is reachable from name" once true stays true; a
 -- negative answer is not cached (a later DefineSubtype may make it true). Module-level like the registry
--- it summarizes. The checked cast `mod:As<Class>()` asks the same pair on every call (컴포넌트마다).
+-- it summarizes. The checked cast `mod:As<Class>()` asks the same pair on every call (per component).
+-- Ref: 2026-10-02 round14
 local ancestorHits: { [string]: { [string]: true } } = {}
 local NO_PARENTS: { [string]: true } = table.freeze({} :: { [string]: true }) -- shared empty set (no per-node allocation)
 
@@ -205,29 +213,31 @@ local function retag(mod: any, tag: any): any
 	return newModifier(mod[FieldsKey], tag)
 end
 
--- reserved methods (checked before the cast prefix and the generic setter -
--- 8절 "구현 시 주의")
+-- reserved methods (checked before the cast prefix and the generic setter)
+-- Ref: modifier-plan 8
 local methods = {}
 
 function methods.Peek(self: any, key: any): any
 	if type(key) ~= "string" or key == "" then
-		-- `H-469` (Gemini 5차 G-21, 사용자 Q32): the setter path refuses these keys (`H-448`) -
-		-- Peek used to answer nil for them as if the field were absent
+		-- The setter path refuses these keys, so Peek must not answer nil for them as if the
+		-- field were absent
+		-- Ref: H-448 H-469 G-21 Q32
 		Err.errorBeforeNearest(`Quad0049 Modifier:Peek: key must be a non-empty string (got {if key == "" then '""' else typeof(key)})`, SURFACE)
 	end
 	return self[FieldsKey][key] -- raw: State handle stays a handle, None stays None
 end
 
 function methods.Apply(self: any, factory: (any) -> any): any
-	-- [2026-09-16 hunt F] the sibling `State:Apply`/`Tag:Apply` (`H-497`) gate a non-function;
-	-- here it died at the call with this file on the blame line
+	-- The sibling `State:Apply`/`Tag:Apply` gate a non-function too; without it a non-function
+	-- dies at the call with this file on the blame line
+	-- Ref: 2026-09-16 H-497
 	if type(factory) ~= "function" then
 		Err.errorBeforeNearest(`Quad0050 Modifier:Apply: factory must be a function (got {typeof(factory)})`, SURFACE)
 	end
-	return factory(self) -- nothing more, nothing less (8절)
+	return factory(self) -- nothing more, nothing less (modifier-plan 8)
 end
 
--- mod:As() - unchecked cast (11절): the "go somewhere the backend's class map does not know" path.
+-- mod:As() - unchecked cast (modifier-plan 11): the "go somewhere the backend's class map does not know" path.
 -- No name: the value itself (a type-level cast only, tag untouched - nothing
 -- to retag to). A name: retag after an EXISTENCE check (typo guard), no
 -- ancestry check - that is what the checked `As<Name>()` is for.
@@ -260,7 +270,7 @@ local function Overridden(...: any): any
 			Err.errorBeforeNearest(`Quad0054 Modifier.Overridden: argument #{i} is not a Modifier (got {typeof(arg)})`, SURFACE)
 		end
 		for k, v in arg[FieldsKey] do
-			merged[k] = v -- baked values only - no State/function branching (9절)
+			merged[k] = v -- baked values only - no State/function branching (modifier-plan 9)
 		end
 	end
 	return newModifier(merged, true)
@@ -268,12 +278,13 @@ end
 methods.Overridden = Overridden
 
 -- checked downcast -`mod:As<Name>()`. Cast closures are CACHED per target name
--- (the setters are too, since `H-482` - see `setterClosure` below) and, unlike the
--- setters (`H-250`), tagged SURFACE, so the error contract is the stack worker (`errorBeforeNearest` -
--- the destination, not a hand-counted level, `H-231`; review finding). The
+-- (the setters are too - see `setterClosure` below) and, unlike the
+-- setters, tagged SURFACE, so the error contract is the stack worker (`errorBeforeNearest` -
+-- the destination, not a hand-counted level). The
 -- cache is bounded by the distinct `As<Name>` keys the code base spells - UNLESS the name is
 -- computed (`mod["As"..x]`): then it grows forever, and a cast that raises (unknown class)
--- is cached too (round11 L′ 4: 20,000 failing casts -> +5.9MB). ROADMAP backlog.
+-- is cached too (20,000 failing casts -> +5.9MB). ROADMAP backlog.
+-- Ref: H-231 H-250 H-482 round11 L 4
 local castClosures: { [string]: (any) -> any } = {}
 
 local function castClosure(target: string): (any) -> any
@@ -283,7 +294,9 @@ local function castClosure(target: string): (any) -> any
 	end
 	local closure = function(selfArg: any): any
 		if not known[target] then
-			Err.errorBeforeNearest(`Quad0055 Modifier: unknown modifier class "{target}" - Modifier.TypedFactory/DefineSubtype it first - :As(name) needs the same registration`, SURFACE) -- the old tail sent the user to :As(name), which raises Quad0052 for the same class. Ref: H-954
+			-- Do not send the user to :As(name): it raises Quad0052 for the same class
+			-- Ref: H-954
+			Err.errorBeforeNearest(`Quad0055 Modifier: unknown modifier class "{target}" - Modifier.TypedFactory/DefineSubtype it first - :As(name) needs the same registration`, SURFACE)
 		end
 		local tag = selfArg.__quadModifier
 		if tag ~= true and tag ~= target and not isAncestorOrSelf(tag, target) then
@@ -296,14 +309,14 @@ local function castClosure(target: string): (any) -> any
 	return closure
 end
 
--- generic setter synthesis - the whole per-field runtime (4절). Setter closures
--- are CACHED per field name like the cast closures above (`H-482`, 2026-09-08
--- advisory RFC): the only thing a setter captures is `key`, so one closure per
--- distinct name serves every Modifier - a chain `mod:Size(a):Position(b)` used
--- to allocate and drop one closure per step. Bounded by the field names the (static) code
--- spells - a computed name (`m["Prop"..i]`) grows it without bound (round11 L′ 4, `H-331`
--- shape; ROADMAP backlog). They stay untagged: `error(..., 2)` inside blames the
--- user's `mod:Field(...)` line directly (`H-250` - not table-reached).
+-- generic setter synthesis - the whole per-field runtime (modifier-plan 4). Setter closures
+-- are CACHED per field name like the cast closures above: the only thing a setter captures
+-- is `key`, so one closure per distinct name serves every Modifier, and a chain
+-- `mod:Size(a):Position(b)` does not allocate and drop one closure per step. Bounded by the
+-- field names the (static) code spells - a computed name (`m["Prop"..i]`) grows it without
+-- bound (ROADMAP backlog). They stay untagged: `error(..., 2)` inside blames the
+-- user's `mod:Field(...)` line directly (not table-reached).
+-- Ref: 2026-09-08 H-250 H-331 H-482 round11 L 4 advisory RFC
 local setterClosures: { [string]: (any, any) -> any } = {}
 
 local function setterClosure(key: string): (any, any) -> any
@@ -327,15 +340,17 @@ local function setterClosure(key: string): (any, any) -> any
 		end
 		if isHandlerLayerValue(value) then
 			-- level 2 = the user's `mod:Field(...)` line (the closure is not
-			-- table-reached, so no tag -`H-250`)
+			-- table-reached, so no tag)
+			-- Ref: H-250
 			error(`Quad0057 Modifier: field "{key}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)`, 2) -- error-code: shared
 		end
 		if type(value) == "function" then
-			-- round13 Q79 (a) (user decision 2026-10-01): a transform that RETURNS a function stored a raw
-			-- function in the field, which the Event handler then connected - the initial-field table
-			-- refuses the same value (`Quad0063`), and `modifier-plan.md` 3절 refuses functions so the
-			-- two construction paths agree. Only the plain-field branch can get here (a State field's
-			-- transform makes a State; a literal function is always a transform).
+			-- A transform that RETURNS a function would store a raw function in the field, which the
+			-- Event handler would then connect - the initial-field table refuses the same value
+			-- (`Quad0063`), and functions are refused so the two construction paths agree. Only the
+			-- plain-field branch can get here (a State field's transform makes a State; a literal
+			-- function is always a transform).
+			-- Ref: 2026-10-01 Q79 round13 modifier-plan 3
 			error(`Quad0063 Modifier: the transform for field "{key}" returned a function - a field cannot hold a function (an event handler does not belong in a Modifier; put it as an inline key on the element, or wrap it in a State)`, 2) -- error-code: shared
 		end
 		local newFields = table.clone(oldFields)
@@ -352,48 +367,52 @@ function ModifierMT.__index(_self: any, key: any): any
 		return method
 	end
 	if type(key) == "string" and string.match(key, "^As%u") ~= nil then
-		-- reserved cast prefix (11절): `As` + UpperCamel is never a field.
+		-- reserved cast prefix (modifier-plan 11): `As` + UpperCamel is never a field.
 		-- `AspectRatio`-style names (lowercase after `As`) stay setters; the
 		-- generator refuses to emit a property that matches the prefix.
 		return castClosure(string.sub(key, 3))
 	end
 	if type(key) == "string" and string.sub(key, 1, 2) == "__" then
-		-- round11 `H-552` (탐사 C″ 1): a `__`-prefixed name is never a property - serving a setter
-		-- for `__apply` made `state:Apply(modifier)` pass State's duck-typed factory check and mint
-		-- a Modifier with an `__apply = <State>` field that died much later in Dispatch with
+		-- A `__`-prefixed name is never a property - serving a setter
+		-- for `__apply` would make `state:Apply(modifier)` pass State's duck-typed factory check and mint
+		-- a Modifier with an `__apply = <State>` field that dies much later in Dispatch with
 		-- "no handler matched key __apply". nil here -> Apply's own "must be a function or an
 		-- object with an __apply method" raise, like every other non-factory value.
+		-- Ref: H-552 round11 C 1
 		return nil
 	end
 	if type(key) ~= "string" then
-		-- Q11 (a) (사용자 결정 2026-09-07): the generic setter mirrors `construct`'s key rule
-		-- (`H-310` - the two creation paths must not drift): only string keys become setters;
-		-- `construct` in turn refuses the keys this path can never make into setters (`H-448`).
+		-- The generic setter mirrors `construct`'s key rule
+		-- (the two creation paths must not drift): only string keys become setters;
+		-- `construct` in turn refuses the keys this path can never make into setters.
 		-- Non-string keys (AttrKey/MapperDescriptor) go in the props table directly.
+		-- Ref: 2026-09-07 H-310 H-448 Q11
 		Err.errorBeforeNearest("Quad0058 Modifier: setter keys must be strings (got " .. typeof(key) .. ") - put a non-string key in the props table itself (Frame { [key] = value })", SURFACE)
 	end
 	return setterClosure(key)
 end
 
--- Modifier(a, b, ...) -`H-310` (사용자 확정: the SHAPE - each argument is a
+-- Modifier(a, b, ...) - the SHAPE: each argument is a
 -- Modifier or a plain `{ field = value }` table, fields merge in order, later
--- wins like Overridden, `Modifier()` == `Modifier({})`). The validation
--- rules below are AGENT additions (round17 `H-310` row, vetoable):
+-- wins like Overridden, `Modifier()` == `Modifier({})`. The validation
+-- rules below are implementation choices (vetoable):
 --   - a "field table" is a metatable-less plain table - any other quad
 --     object (Source/State/Ref/None ...) is rejected instead of having its
---     internals merged as fields (review finding); 3순회 `H-377`: brands are
+--     internals merged as fields; brands are
 --     not metatables, so the plain-branded values (AttrKey - its `Name`
---     merged as a field and silently RENAMED the instance; MapperDescriptor)
+--     would merge as a field and silently RENAME the instance; MapperDescriptor)
 --     are excluded by `Brand.isPlainBranded` (shared with Attr/Tag);
 --   - keys must be field names (strings);
 --   - values take the setter's handler-layer check, and a FUNCTION value is
---     rejected: the setter reads a function as a transform (4절), and
+--     rejected: the setter reads a function as a transform (modifier-plan 4), and
 --     storing it raw here would make the two construction paths diverge
 --     silently - use `mod:Field(fn)` for transforms.
+-- Ref: H-310 H-377 round17
 local function isPlainFieldTable(arg: any): boolean
-	-- 4순회 `H-390`: `not isState / not isHandlerLayerValue` were dead after the
+	-- No `not isState / not isHandlerLayerValue` here: they would be dead after the
 	-- metatable check (every one of those values carries a metatable) - the same
-	-- shape as Attr's gate now
+	-- shape as Attr's gate
+	-- Ref: H-390
 	return type(arg) == "table" and getmetatable(arg) == nil and not isPlainBranded(arg)
 end
 
@@ -412,9 +431,10 @@ local function construct(tag: any, ...: any): any
 				if type(k) ~= "string" or k == "" then
 					Err.errorBeforeNearest(`Quad0059 Modifier: initial-field table keys must be non-empty field names (got {if k == "" then '""' else typeof(k)} at argument #{i})`, SURFACE)
 				end
-				-- round3 `H-448`: the same keys the setter path can never produce - a cast-prefix
+				-- The same keys the setter path can never produce - a cast-prefix
 				-- name (`AsTextLabl` - the header's typo case) or a reserved method name would land
 				-- as a field here and be unreachable through `mod:X(...)`
+				-- Ref: H-448 round3
 				if methods[k] ~= nil then
 					Err.errorBeforeNearest(`Quad0060 Modifier: field "{k}" collides with a reserved Modifier method`, SURFACE)
 				end
@@ -422,15 +442,17 @@ local function construct(tag: any, ...: any): any
 					Err.errorBeforeNearest(`Quad0061 Modifier: field "{k}" matches the reserved cast prefix As<Class> - casts are methods, not fields`, SURFACE)
 				end
 				if string.sub(k, 1, 2) == "__" then
-					-- round11 code-review (`H-561`): the `__index` twin of this gate (`H-552`) - both
-					-- creation paths must refuse the same keys (`H-310`); a `__apply` field here died
-					-- much later in Dispatch with "no handler matched key __apply"
+					-- The `__index` twin of this gate - both creation paths must refuse the same keys;
+					-- a `__apply` field here would die much later in Dispatch with "no handler matched
+					-- key __apply"
+					-- Ref: H-310 H-552 H-561 round11
 					Err.errorBeforeNearest(`Quad0062 Modifier: field "{k}" starts with "__" - metamethod-looking names are never properties`, SURFACE)
 				end
 				if type(v) == "function" then
-					-- [2026-09-16 hunt C] the old hint "use mod:{k}(fn)" pointed an EVENT handler at the
-					-- transform-function arm (the setter would call it once with old=nil and store nil).
-					-- Modifiers carry no events (modifier-plan: the backend's `Modifier<C>` type omits them).
+					-- A bare "use mod:{k}(fn)" hint would point an EVENT handler at the transform-function
+					-- arm (the setter would call it once with old=nil and store nil), so the message says
+					-- Modifiers carry no events (the backend's `Modifier<C>` type omits them).
+					-- Ref: 2026-09-16 modifier-plan.md
 					Err.errorBeforeNearest(`Quad0063 Modifier: field "{k}" in an initial-field table cannot be a function - a transform goes through mod:{k}(fn); an event handler does not belong in a Modifier (put it as an inline key on the element, or wrap it in a State)`, SURFACE) -- error-code: shared
 				end
 				if isHandlerLayerValue(v) then
@@ -451,12 +473,13 @@ local function checkName(fn: string, what: string, name: any)
 	end
 end
 
--- Modifier.TypedFactory(name) -> ctor (11절, user design 2026-09-04): ONE job -
+-- Modifier.TypedFactory(name) -> ctor (modifier-plan 11): ONE job -
 -- make `name` known and return its tagged constructor. A PUBLIC base API: the
 -- provider registers its engine classes through it at UseProvider and
 -- component authors register theirs the same way (a `MaterialButtonModifier`
 -- with custom fields is as first-class as `FrameModifier`). Dedup: the same
 -- name always returns the same constructor (two modules may both ask).
+-- Ref: 2026-09-04
 local function TypedFactory(name: any): any
 	checkName("TypedFactory", "name", name)
 	local existing = constructors[name]
@@ -467,13 +490,15 @@ local function TypedFactory(name: any): any
 	local ctor = function(...: any): any
 		return construct(name, ...)
 	end
-	Err.setFuncLevel(SURFACE, ctor) -- `H-238`: the user's `q.Modifier "Frame" (...)` line is blamed
+	-- The user's `q.Modifier "Frame" (...)` line is blamed
+	-- Ref: H-238
+	Err.setFuncLevel(SURFACE, ctor)
 	constructors[name] = ctor
 	return ctor
 end
 
--- Modifier.DefineSubtype(parent, subtype) (11절): ONE job - register the edge
--- `subtype ⊂ parent`. Both names become known (so order of registration is
+-- Modifier.DefineSubtype(parent, subtype) (modifier-plan 11): ONE job - register the edge
+-- `subtype < parent`. Both names become known (so order of registration is
 -- free), a subtype may collect several parents (interfaces / multiple
 -- inheritance - modifier fields are present-or-absent, nothing conflicts),
 -- the same edge twice is a no-op, and only a cycle is refused.
@@ -500,8 +525,9 @@ local Modifier = setmetatable({ Overridden = Overridden, TypedFactory = TypedFac
 })
 table.freeze(Modifier)
 
--- `H-238`: public surface tagged (Overridden is reached both as
+-- Public surface tagged (Overridden is reached both as
 -- Modifier.Overridden and as the colon method - same function object)
+-- Ref: H-238
 Err.setFuncLevel(
 	SURFACE,
 	getmetatable(Modifier).__call,
@@ -509,37 +535,42 @@ Err.setFuncLevel(
 	TypedFactory,
 	DefineSubtype,
 	methods.As,
-	methods.Apply, -- 6순회 `H-410`: list drift - every public method
+	-- Every public method, so the list does not drift
+	-- Ref: H-410
+	methods.Apply,
 	methods.Peek,
-	ModifierMT.__index -- Q11: the non-string-key error is raised from the metamethod itself
+	-- The non-string-key error is raised from the metamethod itself
+	-- Ref: Q11
+	ModifierMT.__index
 )
 
 -- internal sentinel that fills a consumed array slot (never user-facing -
 -- `Processed*` idiom, same frozen+named shape as `None` - one constructor in `Dispatch/Handler.luau`)
 local ProcessedModifier = require("./Handler").sentinel("ProcessedModifier")
 
--- flatten(input) -> input - canon pseudocode 1:1 (modifier-plan "flatten의
--- 정확한 형태"). Mutates and returns the same table.
+-- flatten(input) -> input - the plan's pseudocode 1:1. Mutates and returns the same table.
+-- Ref: modifier-plan.md exact form of flatten
 local function flatten(input: { [any]: any }): { [any]: any }
-	-- `H-312` (사용자 확정 2026-09-04): a Modifier at a HASH key is a misuse -
+	-- A Modifier at a HASH key is a misuse -
 	-- there is nothing to merge it into, and letting it through hands the
 	-- key's handler a raw table (engine error blamed inside quad). Reject
 	-- here, before any slot is consumed. errorBefore: flatten runs inside
 	-- the tagged `drive`, so the OUTERMOST tagged frame's caller (the
-	-- user's `q.Elem "Frame" {}` / `drive` line) is charged (`H-272` reasoning).
-	-- Walk the HASH part only (review: a full pass would visit the array part
+	-- user's `q.Elem "Frame" {}` / `drive` line) is charged.
+	-- Ref: 2026-09-04 H-272 H-312
+	-- Walk the HASH part only (a full pass would visit the array part
 	-- twice on every drive): `next` continued from the last array key skips
 	-- the hole-free array part; sparse numeric keys live in the hash part and
 	-- are caught too (a Modifier at `[5]` beyond `#input` is not consumed).
-	-- The same walk carries `drive`'s array-key domain check (`Quad0085`,
-	-- `H-495`; moved here from a separate `pairs` pass in `drive` - 2026-10-02
-	-- 사용자 *"검사를 이미 있는 for 루프, flatten 에 실어준다"*): array-part keys
+	-- The same walk carries `drive`'s array-key domain check (`Quad0085`), so it costs no
+	-- separate `pairs` pass: array-part keys
 	-- are positive integers by definition, so a `[0]`/`[-1]`/`[1.5]` key can only
 	-- sit in the hash part. It must fire BEFORE any handler touches bookkeeping
-	-- (`H-256` (a)) - such keys used to die in the leaf handler's
+	-- - such keys would otherwise die in the leaf handler's
 	-- `setOffsetSource`/`setEmpty` with an internal line. Positive integer keys
-	-- past a hole stay as before (sparse holes are UB; no `Quad0085`). The
+	-- past a hole are not checked (sparse holes are UB; no `Quad0085`). The
 	-- message keeps its `Dispatch.drive:` prefix - flatten has one caller, `drive`.
+	-- Ref: 2026-10-02 H-256 H-495
 	local n = #input
 	local k: any = if n > 0 then n else nil
 	while true do
@@ -551,17 +582,19 @@ local function flatten(input: { [any]: any }): { [any]: any }
 		if type(k) == "number" and (k < 1 or k % 1 ~= 0) then
 			Err.errorBefore(`Quad0085 Dispatch.drive: array keys must be positive integers (got {k})`, SURFACE)
 		end
-		-- round14 Q167 (a) (user decision 2026-10-06): normal path, `type` first - a Modifier is a table,
+		-- Normal path, `type` first - a Modifier is a table,
 		-- so most prop values (numbers, strings, userdata) skip the brand lookup
+		-- Ref: 2026-10-06 Q167 round14
 		if type(v) == "table" and isModifier(v) then
 			Err.errorBefore(`Quad0068 Modifier: a Modifier cannot be a value of key "{tostring(k)}" - place it in the array part`, SURFACE) -- error-code: shared
 		end
-		-- [2026-10-20 3.4.0] the Spread twin of Quad0068 (the array-part Spreads were expanded just before - Dispatch drive)
+		-- The Spread twin of Quad0068 (the array-part Spreads were expanded just before - Dispatch drive)
+		-- Ref: 2026-10-20 3.4.0
 		if type(v) == "table" and isSpread(v) then
 			Err.errorBefore(`Quad0068 Dispatch.drive: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part`, SURFACE) -- error-code: shared
 		end
 	end
-	for i = n, 1, -1 do -- ⚠️ reverse: the LAST modifier must write first
+	for i = n, 1, -1 do -- NOTE: reverse - the LAST modifier must write first
 		local value = input[i]
 		if not isModifier(value) then
 			continue

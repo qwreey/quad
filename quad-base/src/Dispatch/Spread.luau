@@ -1,8 +1,7 @@
 --!strict
 --[[
-	Spread - the one-shot, mutable bag of anything an element table can hold (3.4.0). Canon:
-	`.claude/research/component-flatten-sugar-plan.md` 5절 (2026-10-16 회신 + 2026-10-20 Add, CRUD 정의);
-	runtime plan `.claude/research/release-3.4.0-plan.md` 단위 3.
+	Spread - the one-shot, mutable bag of anything an element table can hold.
+	Ref: 2026-10-16 2026-10-20 component-flatten-sugar-plan 5 release-3.4.0-plan 3
 
 	  Spread(t) -> spread            -- t is written like an element table: hash keys + array values.
 	                                 --   Spreads met in t's array part are flattened HERE (a Spread is
@@ -14,17 +13,18 @@
 
 	Precedence everywhere is "the first one in place wins": inline keys are the first layer (a Luau table
 	constructor keeps no order between hash keys and array values, so inline keys can only consistently be
-	the top layer - user, 2026-10-20), then the Spreads in order. Array values always append. A locked Spread
+	the top layer), then the Spreads in order. Array values always append. A locked Spread
 	refuses `:Append` (it was already copied somewhere - a later Append would not show there); reading,
 	nesting and placing it again stay allowed (reuse is not refused here: a Ref inside refuses itself).
-	No read/remove methods (user, 2026-10-20: add only when a need shows - adding a method later is not
+	No read/remove methods (add only when a need shows - adding a method later is not
 	BREAKING because a Spread has no `__index` setters).
+	Ref: 2026-10-20
 
 	A function value dropped because an EARLIER Spread already set the key is the silent hazard (two hooks
 	both writing `MouseLeave`): `q.debug` reports it when the losing Spread is placed in an element. A key the
 	element (or the Spread's own constructor) wrote inline wins silently - that is an explicit override.
 
-	Runtime tag `__quadSpread = true` only - the class name lives in the type (user: not needed at runtime).
+	Runtime tag `__quadSpread = true` only - the class name lives in the type (not needed at runtime).
 ]]
 
 local Brand = require("../Brand")

@@ -4,25 +4,25 @@
 	releaseOwner): who holds a given element, and the "already mounted" raises.
 
 	Installed by `Slot/init.luau` with `(S, module)` (see its header for the split
-	and the `S` protocol). Behaviour and comments are the moved originals.
+	and the `S` protocol).
 
-	[2026-09-17 round10 Q48 (a) - user decision] ONE registry for every mount site.
+	ONE registry for every mount site.
 	`claimOwnerAt`/`releaseOwner` are published on `module.Bookkeeping` so quad-roblox's
 	static-child and shorthand-managed-child handlers register their `(inst, k)` seats in
 	the same `elementOwner` the Slot paths use - a value can be held by exactly one seat
 	(Slot element, top-level Slot mount, static child, managed child) and `dispose`
-	refuses it while held. Before, only the Slot paths were inside the single-mount
-	invariant and a static child could be silently double-mounted (round10 4). The
-	messages below are prefixed `Bookkeeping.<op>:` because they now raise from any of
+	refuses it while held, so a static child cannot be silently double-mounted. The
+	messages below are prefixed `Bookkeeping.<op>:` because they raise from any of
 	those seats, not from Slot alone.
+	Ref: 2026-09-17 Q48 round10 4
 ]]
 
 local Types = require("./types")
 
 return function(S: Types.SlotInternal, module: any)
 
-	-- [2026-10-06 user decision, round14 Q170 (최종)] the ONE "already held" check for Slot elements.
-	-- The CRUD pre-pass no longer scans the Slot's existing elements nor reads a State element's
+	-- The ONE "already held" check for Slot elements.
+	-- The CRUD pre-pass neither scans the Slot's existing elements nor reads a State element's
 	-- current value (lazy model - State/:List elements are settled when the Slot mounts or the value
 	-- changes), so this claim (made by rawAdd/rawReplace even before mount) is where a duplicate
 	-- surfaces, and `Add(A); Add(A)` and `Slot{ A, A }` meet at the same raise. The message says
@@ -31,6 +31,7 @@ return function(S: Types.SlotInternal, module: any)
 	--   a manual Slot, held elsewhere           -> Quad0156 (CRUD line - nearest blame)
 	--   a :List/:Single Slot (incl. the wrapper a State element becomes) -> Quad0156, which names the
 	--     mount-time cause: two elements that became the same Instance (reconcile depth - outermost)
+	-- Ref: 2026-10-06 Q170 round14
 	local function claimOwner(element: any, ownerKey: any, fromDetached: boolean?)
 		local cur = S.elementOwner:GetWeak(element, S.OWNER)
 		if cur ~= nil then
@@ -51,17 +52,21 @@ return function(S: Types.SlotInternal, module: any)
 	end
 
 	local function claimOwnerAt(element: any, inst: any, k: any): boolean
-		-- round11 `H-546` (탐사 A′, `H-504` family): public since Q48 - a nil element died as
-		-- `Relate:GetWeak: inst must not be nil` (leaf blame), and a nil inst "succeeded" (OWNER
+		-- This is public, so check the arguments: a nil element would die as
+		-- `Relate:GetWeak: inst must not be nil` (leaf blame), and a nil inst would "succeed" (OWNER
 		-- nil, OWNER_POS k -> the caller attaches under nobody). Same fail-fast as the six
 		-- `Bookkeeping.<op>` siblings.
+		-- Ref: H-504 H-546 Q48 round11
 		if element == nil then
 			S.Err.errorBeforeNearest("Quad0157 Bookkeeping.claimOwnerAt: element must not be nil", S.SURFACE)
 		end
 		if inst == nil then
 			S.Err.errorBeforeNearest("Quad0020 Bookkeeping.claimOwnerAt: inst (ownerKey) must not be nil", S.SURFACE) -- error-code: shared
 		end
-		if k == nil then -- 탐사 A″ 5: a nil position wrote OWNER_POS = nil and returned true - a seat nobody could re-confirm or release from the handler side
+		-- A nil position would write OWNER_POS = nil and return true - a seat nobody could re-confirm
+		-- or release from the handler side
+		-- Ref: round11 A 5
+		if k == nil then
 			S.Err.errorBeforeNearest("Quad0159 Bookkeeping.claimOwnerAt: k (seat key - a position or a shorthand child name) must not be nil", S.SURFACE)
 		end
 		local current = S.elementOwner:GetWeak(element, S.OWNER)
@@ -78,15 +83,18 @@ return function(S: Types.SlotInternal, module: any)
 
 	local function releaseOwner(element: any, ownerKey: any)
 		if element == nil then
-			S.Err.errorBeforeNearest("Quad0161 Bookkeeping.releaseOwner: element must not be nil", S.SURFACE) -- `H-546`
+			-- Same nil-element fail-fast as claimOwnerAt
+			-- Ref: H-546
+			S.Err.errorBeforeNearest("Quad0161 Bookkeeping.releaseOwner: element must not be nil", S.SURFACE)
 		end
 		if ownerKey == nil then
 			S.Err.errorBeforeNearest("Quad0020 Bookkeeping.releaseOwner: ownerKey must not be nil", S.SURFACE) -- error-code: shared
 		end
 		local current = S.elementOwner:GetWeak(element, S.OWNER)
 		if current ~= ownerKey then
-			-- public since Q48 (a): a handler author releasing what they never claimed lands here
+			-- This is public: a handler author releasing what they never claimed lands here
 			-- with the same tracking-broken meaning - nearest blame (their retractor line)
+			-- Ref: Q48
 			S.Err.errorBeforeNearest("Quad0163 Bookkeeping.releaseOwner: this element is not owned by this ownerKey - ownership tracking is broken", S.SURFACE)
 		end
 		S.elementOwner:SetWeak(element, S.OWNER, nil)
