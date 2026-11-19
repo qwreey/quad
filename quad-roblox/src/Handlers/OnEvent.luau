@@ -3,17 +3,17 @@
 	OnEvent - an engine event binding as an ARRAY-PART VALUE (3.4.0): `q.OnEvent "Frame" "MouseEnter" (fn)` returns a
 	descriptor the children array carries, the event twin of `OnChange` (same shape, same handler idiom - this file
 	mirrors `Handlers/OnChange.luau`; the hash-key form `MouseEnter = fn` stays and is `Handlers/Event.luau`).
-	Canon: `.claude/research/declaration-surface-plan.md` 5절 (OnEvent 디스크립터); plan `release-3.4.0-plan.md` 단위 4.
+	Ref: research/declaration-surface-plan.md 5 (OnEvent descriptor), release-3.4.0-plan.md unit 4
 
 	Why a descriptor beside the hash key: several bindings of the same event in one element (a hook's `MouseLeave`
 	and the element's own) - hash keys collide (a Spread keeps the first one in place), descriptors never do: every
 	call is a fresh value and binds once per array slot.
 
 	Descriptor = frozen `{ Event, Callback }` in a module-local weak-key set (quad-roblox never requires quad-base).
-	Handler ("OnEvent", `NORMAL - 2` - below OnChange's `NORMAL - 1`, disjoint predicates, own slot instead of a tie;
-	round10 Q58 (나) idiom): number key ∧ descriptor -> `inst[event]:Connect(callback)`, retractor disconnects. Terminal,
-	`setEmpty` like OnChange. An unknown event name raises the engine's own error inside process (the typed surface
-	rejects it first).
+	Handler ("OnEvent", `NORMAL - 2` - below OnChange's `NORMAL - 1`, disjoint predicates, own slot instead of a tie):
+	number key and descriptor -> `inst[event]:Connect(callback)`, retractor disconnects. Terminal, `setEmpty` like
+	OnChange. An unknown event name raises the engine's own error inside process (the typed surface rejects it first).
+	Ref: round10 Q58 (나) (the priority idiom)
 ]]
 
 local QuadTypes = require("../../luau_packages/quad_types")
@@ -49,7 +49,9 @@ local function install(quad: any)
 		end,
 		priority = dispatch.HANDLER_PRIORITY_NORMAL - 2,
 		process = function(inst: any, k: any, v: any, _index: number): (any?, boolean) -> ()
-			quad.Bookkeeping.setEmpty(inst, k, inst) -- terminal: no physical element (`H-39`)
+			-- terminal: no physical element
+			-- Ref: H-39
+			quad.Bookkeeping.setEmpty(inst, k, inst)
 			local connection = inst[v.Event]:Connect(v.Callback)
 			return function(_nextValue: any?, _retracting: boolean)
 				connection:Disconnect()

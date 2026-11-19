@@ -1,14 +1,15 @@
 --!strict
 --[[
 	The value side of the 3.4.0 typed surface (`Surface/init.luau` holds the types): the class-first curried
-	constructors `q.Elem "Frame" {…}`, `q.Modifier "Frame" (…)`, `q.Spread "Frame" {…}`, `q.Mapper "Frame" (key) {…}`,
+	constructors `q.Elem "Frame" {...}`, `q.Modifier "Frame" (...)`, `q.Spread "Frame" {...}`, `q.Mapper "Frame" (key) {...}`,
 	`q.OnChange "Frame" "Text" (fn)`, `q.OnEvent "Frame" "MouseEnter" (fn)`, `q.Out "Frame" "Text" (src)`, and
 	`q.ForClasses<<Map>>()` returning the same functions (only the types differ - the class map is the user's).
-	Canon: `.claude/research/declaration-surface-plan.md` 5절; plan `.claude/research/release-3.4.0-plan.md` 단위 4.
+	Ref: research/declaration-surface-plan.md 5, research/release-3.4.0-plan.md unit 4
 
-	The class name is checked to be a string and nothing more (사용자 2026-10-20: "커리 첫 인자 런타임 검사 = 문자열만") -
-	an unknown class fails where the engine meets it (`Instance.new`, the signal lookup). The class never reaches the
-	Spread/Mapper runtime: it lives in the types.
+	The run-time check on the curried first argument is "a string" and nothing more - an unknown class fails where the
+	engine meets it (`Instance.new`, the signal lookup). The class never reaches the Spread/Mapper runtime: it lives in
+	the types.
+	Ref: 2026-10-20
 
 	3.4.0 removed the 3.3 forms (`q.Declaration`, `q.OnChange(name, fn)`, `q.Out(name, src)`, base's `q.Modifier(...)` -
 	now `q.Raw.Modifier(...)`); `scripts/migrate-3.4.py` rewrites them.
@@ -21,8 +22,9 @@ local SURFACE = QuadTypes.ERROR_LEVEL_SURFACE
 -- The descriptor stages below are shared by every quad made from the SAME quad-base copy (one function across quad
 -- instances - spec.events "module-level factory") and built once per copy, keyed by that copy's error namespace: a
 -- second quad-base copy installed under this quad-roblox gets its own stages, its own blame namespace and its own brand
--- predicates (2026-11-08 user decision - the provider shape is meant to serve several quad-base copies; before this,
--- the first installer's `isSource` made a second copy's `q.Out` refuse that copy's own Sources).
+-- predicates. The provider shape is meant to serve several quad-base copies; sharing one set of stages would let the
+-- first installer's `isSource` make a second copy's `q.Out` refuse that copy's own Sources.
+-- Ref: 2026-11-08
 
 -- the class stage of every curried constructor. `ns` is the error namespace the calling stage is tagged in (the
 -- descriptor stages: their quad-base copy's; the per-install surface: that quad's own)
@@ -125,7 +127,7 @@ local function install(quad: any, makeOnChange: (string, any, any) -> any, makeO
 	-- quad keeps the blame on the user's line - 3.3's `Declaration.New` tagged the same way)
 	local ns = quad.errorNamespace
 
-	-- one stage per class name, made on first use (an inline `q.Elem "TextLabel" {…}` in a renderer must not allocate
+	-- one stage per class name, made on first use (an inline `q.Elem "TextLabel" {...}` in a renderer must not allocate
 	-- and tag a closure per call - 3.3's `D.TextLabel` was made once)
 	local elemStages: { [string]: any } = {}
 	local function elemOf(className: string): any
