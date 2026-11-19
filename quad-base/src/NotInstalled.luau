@@ -3,20 +3,19 @@
 	`notInstalled(name, what, hint?)` - the loud stub a quad-base module puts on
 	its public surface for an op a backend has to install (`Tag.luau` tag ops,
 	`Attr/Key.luau` attribute op, `LifetimeHandle.luau` lifetime primitives
-	/ engine ops). One factory for the three byte-identical copies
-	(post-implementation review Q3 2), user-approved 2026-09-07 - "raw*에서도
-	했던 행위"). Message shape is the one the specs match on
+	/ engine ops). One factory instead of three byte-identical
+	copies. Message shape is the one the specs match on
 	(`"<name> is not available"`).
 
 	errorBefore (outermost), not Nearest: these stubs are reached from dispatch
 	depth (handler process) AND from quad internals (`Observer.luau` `Subscribe`
-	-> `canBound`, `Slot/Elements.luau` -> `isInst`); the stub tags ITSELF (`H-231`), so
-	"nearest" would always be the stub's direct caller and blame quad internals
-	(`H-272` reasoning, restored by 3순회 `H-378` after `H-370`/`H-373`).
+	-> `canBound`, `Slot/Elements.luau` -> `isInst`); the stub tags ITSELF, so
+	"nearest" would always be the stub's direct caller and blame quad internals.
 	Outermost reaches the user's line from both; what it does not serve is a
-	USER CALLBACK running inside a tagged public method - 4 Q7 (untagged stubs).
-	`H-231`: the stubs sit on the public surface until a backend overwrites them
+	USER CALLBACK running inside a tagged public method (untagged stubs).
+	The stubs sit on the public surface until a backend overwrites them
 	(the backend tags its own replacements via `Quad.errorNamespace`).
+	Ref: 2026-09-07 H-231 H-272 H-370 H-373 H-378 post-implementation review Q3 2, 4 Q7
 ]]
 
 local QuadTypes = require("../luau_packages/quad_types")

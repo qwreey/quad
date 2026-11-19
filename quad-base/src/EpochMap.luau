@@ -1,29 +1,29 @@
 --!strict
 --[[
-	EpochMap - reusable epoch bookkeeping object.
-	`.claude/base/state-epoch-plan.md` 3 "`EpochMap` - 컴포지션 가능한 부기 객체",
-	as-is. `State` composes two of these (`valueEpochMap` / `emitEpochMap`),
-	`GateNode` and `Effect` use the same object (6) - so it lives in its own
+	EpochMap - reusable, composable epoch bookkeeping object.
+	`State` composes two of these (`valueEpochMap` / `emitEpochMap`),
+	`GateNode` and `Effect` use the same object - so it lives in its own
 	leaf module, not inside `State.luau`. `Observer` keeps the same record for
-	its single node as one number (`_seenRevision`, round13 3′ - Q109): an
+	its single node as one number (`_seenRevision`): an
 	entry of this map specialised to one key, never a second meaning.
 
 	  EpochMap:Update(Epoch | EpochSet) -> boolean  -- "does this need to propagate?"
 	                                                --   read, compare, overwrite; true if any differed
-	  EpochMap:Peek(Epoch | EpochSet) -> boolean    -- same comparison, no write (`H-72`)
+	  EpochMap:Peek(Epoch | EpochSet) -> boolean    -- same comparison, no write
 	  EpochMap:Refresh() -> boolean                 -- re-read every key it already tracks (= Update with no args)
 	  EpochMap:Sync(Epoch | EpochSet)               -- write only, no read, no return
 	  EpochMap:TrackFrom(other: EpochMap)           -- take over other's keys, filled with LIVE revisions
 	                                                --   (not other's stored values; other is untouched)
 
 	`EpochSet = {[Epoch]: true}` is a SET, not an array - a gate batch is
-	exactly the swapped-out `withheld` table (`base/gate-plan.md` 4번), and
+	exactly the swapped-out `withheld` table, and
 	iterating it with `ipairs` would see zero elements. Single-vs-set is
-	decided at runtime with `isEpoch` (5 "런타임 분기는 `isEpoch`로").
+	decided at runtime with `isEpoch`.
 
 	Keys are weak: when an `Epoch` dies its entry goes with it. Values are
 	plain numbers, so the weak-table hazard relate-plan.md warns about (a
 	value that refers back to its key keeps the key alive) cannot arise here.
+	Ref: H-72 Q109 round13 3' state-epoch-plan.md 3 5 6, gate-plan.md 4
 ]]
 
 local Brand = require("./Brand")
@@ -48,7 +48,7 @@ EpochMapImpl.__index = EpochMapImpl
 
 -- Read-compare-write over one epoch. Returns whether it differed. Once a
 -- caller already knows the answer is `true` it can keep writing without
--- reading (the "내부 최적화" in 3) -`Update` below does exactly that.
+-- reading (the internal optimisation in state-epoch-plan 3) - `Update` below does exactly that.
 local function updateOne(map: { [Epoch]: number }, epoch: Epoch): boolean
 	local revision = epoch.Revision
 	if map[epoch] ~= revision then

@@ -1,23 +1,20 @@
 --!strict
 --[[
-	The `None` sentinel + its handler (`.claude/base/dispatch-core-plan.md`
-	"`None` 센티널" section, as-is; M3 unit 3).
+	The `None` sentinel + its handler.
 
 	`None` is a real value meaning "explicitly nothing" (`modifier-plan.md`
 	2-1): ordered arrays (`flattened`, `bk.sourceList`) stay hole-free with it -
 	`nil` would be indistinguishable from "not filled yet". `isNone` is
 	`v == None` (identity - no Brand, `Brand.luau` header). Frozen so nothing
 	can mutate the shared sentinel; the metatable names it for diagnostics.
-	The top-level `init.luau` re-exports the value (`H-233` - the value itself
-	arrived one unit early for `setOffsetSource`).
+	The top-level `init.luau` re-exports the value.
 
-	[2026-10-01 user decision] a top-level module beside `Void.luau` (옛 `Dispatch/None.luau`):
-	None is a value, so its handler is registered by THIS module's `Init` - the `H-278`
-	rule ("각 객체를 아는 곳은 각 객체가 선언된 곳"; Effect.luau/Observer.luau shape:
-	pull `InitDispatch` via `RunInit`, then `addHandler`). The user: *"Dispatch 가 코어
-	객체들을 아는 방향이 되지 않아야하니까"*. What stays in Dispatch: `NilHandler` (a
-	number-key real `nil` is an empty seat, not an object - the drive's own terminal) and
-	the `Processed*` nop terminals.
+	A top-level module beside `Void.luau`: None is a value, so its handler is
+	registered by THIS module's `Init` - each object is known where it is declared
+	(Effect.luau/Observer.luau shape: pull `InitDispatch` via `RunInit`, then
+	`addHandler`), so Dispatch does not depend on the core objects. What stays in
+	Dispatch: `NilHandler` (a number-key real `nil` is an empty seat, not an object -
+	the drive's own terminal) and the `Processed*` nop terminals.
 
 	  - `NoneHandler` - recursion ONLY: matches `v == None` anywhere (array or
 	    hash -`drive` has no None skip branch) and hands `nil` down with
@@ -29,6 +26,7 @@
 	The frozen marker-sentinel constructor (`sentinel`) is NOT here: the `Processed*`
 	sentinels in `Dispatch/` need it and this module requires `Dispatch` for its
 	registration, so it sits in the Dispatch leaf `Dispatch/Handler.luau` (no cycle).
+	Ref: 2026-10-01 H-233 H-278 dispatch-core-plan.md (None sentinel), modifier-plan.md 2-1
 ]]
 
 local Void = require("./Void")
@@ -36,19 +34,21 @@ local InitDispatch = require("./Dispatch")
 local sentinel = require("./Dispatch/Handler").sentinel
 local QuadTypes = require("../luau_packages/quad_types")
 
--- `H-300` (a, 사용자 확정 2026-09-02): the sentinel carries one MARKER field so
+-- The sentinel carries one MARKER field so
 -- its TYPE becomes structurally expressible (`QuadTypes.None`; the
 -- backend prop/children unions need it; an empty table type would match every
 -- table; "marker" on purpose - NOT a `Brand.luau` Brand, which this value
 -- deliberately has none of). Runtime judgement is STILL identity (`v == None`) - the field is
 -- advisory typing only, and freezing keeps it untouchable.
+-- Ref: 2026-09-02 H-300 (a)
 local None = sentinel("None")
 
 -- Called once per module instance (top-level `init.luau` -`module:RunInit(None.Init)`).
--- The handler closes over that instance's dispatch (the factory pattern, `H-174`);
+-- The handler closes over that instance's dispatch (the factory pattern);
 -- addHandler tags the received functions into the shared error namespace itself.
+-- Ref: H-174
 local function Init(module: any)
-	module:RunInit(InitDispatch) -- idempotent pull (the `H-174` idiom)
+	module:RunInit(InitDispatch) -- idempotent pull
 	local dispatch: QuadTypes.Dispatch = module.Dispatch
 	dispatch.addHandler({
 		name = "NoneHandler",

@@ -1,24 +1,27 @@
 --!strict
 --[[
-	Ref - general value box. Minimal M2 form (`ROADMAP.md` M2 "공통 기반",
-	9라운드 `H-128`): `.Value` / `.Revision` / `:Set` / `:Callback` /
-	`:WeakCallback` / `:Uncallback` + `isRef`, and `EpochBrand` membership.
-	M8 단위 1) adds `:Wait(thread?)` (below); `PreRef`/`PostRef` live in their
-	own files (same runtime, brand + `_fired`), the dispatch handlers in unit 2).
+	Ref - general value box: `.Value` / `.Revision` / `:Set` / `:Callback` /
+	`:WeakCallback` / `:Uncallback` / `:Wait(thread?)` / `:Unwrap()` + `isRef`,
+	and `EpochBrand` membership. `PreRef`/`PostRef` live in their own files
+	(same runtime, brand + `_fired`); the dispatch handlers are at the bottom.
+	Ref: H-128 ROADMAP.md M2, M8 unit 1
 
-	Sources, as-is:
-	  - `.claude/base/ref-plan.md` "API 모양" (surface, self-returning
-	    mutations, "already filled -> call once on registration"),
-	    "`.Callbacks`는 배열이 아니라" (dedup contract, snapshot before
-	    iterating), "`:WeakCallback(fn)`" (weak-key table `.WeakCallbacks`,
-	    Weak is the primitive and `:Callback` only adds the GC keep),
-	    "`:Set(value)`의 순서" (value -> revision -> callbacks; the code below
-	    is that block), "`Ref`는 `Epoch`를 만족한다" (`.Revision`, brand).
-	  - `.claude/base/state-epoch-plan.md` 2: revision bump is the uint32
-	    wrap-around decrement `bit32.bnot(-rev)`; only `==`/`~=` are contract.
+	The contract:
+	  - the surface returns self from mutations; an already filled Ref calls
+	    a new callback once on registration;
+	  - `.Callbacks` is a set, not an array (dedup contract), snapshotted
+	    before iterating;
+	  - `:WeakCallback(fn)` uses the weak-key table `.WeakCallbacks` - Weak is
+	    the primitive and `:Callback` only adds the GC keep;
+	  - `:Set(value)` order is value -> revision -> callbacks (the code below
+	    is that block);
+	  - a Ref satisfies `Epoch` (`.Revision`, brand); the revision bump is the
+	    uint32 wrap-around decrement `bit32.bnot(-rev)`; only `==`/`~=` are contract.
+	Ref: ref-plan.md (API shape, Callbacks is a set, WeakCallback, Set order, Ref satisfies Epoch), state-epoch-plan.md 2
 
-	Single type parameter, `Ref<T>(T) -> Ref<T>` (`ref-plan.md` "제네릭
-	시그니처"): a nil-able slot is widened by the caller, `Ref<<T?>>(nil)`.
+	Single type parameter, `Ref<T>(T) -> Ref<T>`: a nil-able slot is widened
+	by the caller, `Ref<<T?>>(nil)`.
+	Ref: ref-plan.md (generic signature)
 
 	Callback signature is `fn(value, ref)` - the second argument is the Ref
 	itself, i.e. the `Epoch` a consumer (`Effect`) feeds to `EpochMap:Update`.
@@ -47,32 +50,35 @@ local WEAK_KEY_MT = { __mode = "k" }
 
 local RefImpl = {}
 RefImpl.__index = RefImpl
--- phantom type fields (`H-321`; renamed and paired 2026-11-06): never called - the TYPE carries T in a
+-- phantom type fields: never called - the TYPE carries T in a
 -- contravariant slot (`__quadRefIn`, so class-checked children admit ancestor boxes) and in a covariant one
 -- (`__quadRefOut`, for `RefOutMarker`). They live on the metatable (one slot each, `__index`-resolved) rather
--- than per instance: the value is identical for every Ref and H-300 only asks that the fields read as the type
--- promises (review, M8 3)).
+-- than per instance: the value is identical for every Ref and the type marker rule only asks that the fields
+-- read as the type promises.
+-- Ref: 2026-11-06 H-300 H-321 M8 3)
 RefImpl.__quadRefIn = Void
 RefImpl.__quadRefOut = Void
--- `__tostring` (2026-09-08, advisory 권고 1): the nominal kind (PreRef/PostRef carry their H-300
--- marker on the instance) + the current value
+-- `__tostring`: the nominal kind (PreRef/PostRef carry their type marker on the instance) + the
+-- current value
+-- Ref: 2026-09-08 H-300 advisory recommendation 1
 function RefImpl.__tostring(self: any): string
 	local kind = if rawget(self, "__quadPreRef") then "PreRef" elseif rawget(self, "__quadPostRef") then "PostRef" else "Ref"
 	return `{kind}({tostring(self.Value)})`
 end
 
 function RefImpl.Set<T>(self: Ref<T>, value: T): Ref<T>
-	-- the public `Ref<T>` declares these `read` (2026-09-15) - only the owner writes, through the impl view
+	-- the public `Ref<T>` declares these `read` - only the owner writes, through the impl view
 	local w = self :: any
 	w.Value = value -- (1) settle the value first
-	w.Revision = bit32.bnot(-self.Revision) -- (2) before callbacks (`H-108`)
+	w.Revision = bit32.bnot(-self.Revision) -- (2) before callbacks
 
-	-- (3) snapshot before iterating (`H-23`): registering/unregistering during
-	-- the walk must not disturb the iteration. `H-208` (user, 2026-08-31):
+	-- (3) snapshot before iterating: registering/unregistering during
+	-- the walk must not disturb the iteration.
 	-- `table.clone` + set-merge - cheaper than rebuilding an array, and the
 	-- strong plain clone keeps weak-registered callbacks alive for the walk.
-	-- Both-table dedup is free (set semantics); `:Wait()` (M8) puts its thread
+	-- Both-table dedup is free (set semantics); `:Wait()` puts its thread
 	-- waiters in `.Callbacks` only, so draining below stays right.
+	-- Ref: 2026-08-31 2026-09-15 H-23 H-108 H-208
 	local callbacks = self.Callbacks
 	local weakCallbacks = self.WeakCallbacks
 	local snapshot: { [any]: true } = table.clone(callbacks)
@@ -82,9 +88,10 @@ function RefImpl.Set<T>(self: Ref<T>, value: T): Ref<T>
 	local revision = self.Revision
 	for k in snapshot do
 		if self.Revision ~= revision then
-			-- [`H-169`, user-confirmed 2026-08-28] a callback re-entered `:Set`: that
-			-- inner walk already delivered the newer value to everyone, so this
-			-- walk drops the rest - a callback never receives a stale value.
+			-- a callback re-entered `:Set`: that inner walk already delivered the
+			-- newer value to everyone, so this walk drops the rest - a callback
+			-- never receives a stale value.
+			-- Ref: 2026-08-28 H-169
 			break
 		end
 		if callbacks[k] == nil and weakCallbacks[k] == nil then
@@ -92,21 +99,25 @@ function RefImpl.Set<T>(self: Ref<T>, value: T): Ref<T>
 		end
 		if type(k) == "thread" then
 			callbacks[k] = nil -- waiters are consumed
-			-- the Ref itself, not the value. [`H-170`, user-confirmed] `resume` never
-			-- raises; the immediately returned failure is re-raised here (a later
-			-- yield's fate is out of our hands), per the "no pcall" contract.
-			-- 6순회 `H-411`: `Wait(thread)` may have registered the CURRENT coroutine,
+			-- the Ref itself, not the value. `resume` never raises; the immediately
+			-- returned failure is re-raised here (a later yield's fate is out of our
+			-- hands), per the "no pcall" contract.
+			-- `Wait(thread)` may have registered the CURRENT coroutine,
 			-- and resuming a running coroutine is a raw VM error with no position -
 			-- say what happened instead
+			-- Ref: H-170 H-411
 			local status = coroutine.status(k)
 			if status == "dead" then
-				-- round13 Q136 1) (user decision 2026-09-30): the thread finished or was
-				-- `coroutine.close`d since it registered - e.g. a `co` also registered on another Ref
-				-- that woke it first (coordinating one thread across Refs is not defined by quad - 2026-10-01). The registration is simply spent (consumed above);
-				-- resuming raised an id-less "cannot resume dead coroutine" and cut this walk short.
+				-- the thread finished or was `coroutine.close`d since it registered - e.g. a `co`
+				-- also registered on another Ref that woke it first (coordinating one thread across
+				-- Refs is not defined by quad). The registration is simply spent (consumed above);
+				-- resuming would raise an id-less "cannot resume dead coroutine" and cut this walk short.
+				-- Ref: 2026-09-30 2026-10-01 Q136 1) round13
 				continue
 			end
-			if status == "running" or status == "normal" then -- 7순회 `H-426`: "normal" = the waiter resumed us
+			-- "normal" = the waiter resumed us
+			-- Ref: H-426
+			if status == "running" or status == "normal" then
 				Err.errorBeforeNearest(`Quad0130 Ref: cannot :Set from the coroutine that is waiting on this Ref, nor from one it resumed (Wait(thread) registered a {status} coroutine)`, SURFACE)
 			end
 			local ok, err = coroutine.resume(k, self)
@@ -124,10 +135,11 @@ end
 
 -- "Weak" is the primitive: same behaviour, same guards, only the GC keep
 -- removed. Registration calls the callback once right away with whatever
--- is there - nil/unset included (`H-120`; the nil guard is the caller's,
--- `base/lifecycle-hooks-plan.md`).
--- `H-473` (Gemini 5차 G-22): nil died at `WeakCallbacks[nil]`, a non-function at the call -
+-- is there - nil/unset included (the nil guard is the caller's, see
+-- lifecycle-hooks-plan).
+-- Without the gate nil would die at `WeakCallbacks[nil]`, a non-function at the call -
 -- both VM lines inside this file. One gate, three doors.
+-- Ref: H-120 H-473 G-22 (Gemini review 5)
 local function checkCallback(fn: any, surface: string)
 	if type(fn) ~= "function" then
 		Err.errorBeforeNearest(`Quad0132 {surface}: callback must be a function (got {typeof(fn)})`, SURFACE)
@@ -152,12 +164,13 @@ end
 -- No argument: capture the running coroutine, register it as a waiter and
 -- yield here; `:Set` consumes the key and resumes it with the Ref itself, so
 -- `ref:Wait().Value` reads the fresh value. ALWAYS waits for the NEXT `:Set`,
--- filled or not (M8 brief 0 Q5 (a), user: "항상 기다리면 돼" -`nil` is a
--- legitimate value in `Ref<<T?>>`, so "filled" is not decidable here; the
--- `if ref.Value then … else ref:Wait().Value` idiom does the pre-check).
+-- filled or not (`nil` is a legitimate value in `Ref<<T?>>`, so "filled" is
+-- not decidable here; the `if ref.Value then ... else ref:Wait().Value` idiom
+-- does the pre-check).
 -- An explicit thread: register only and return at once - a coroutine can
--- only suspend itself, never someone else's already-suspended thread
--- (`ref-plan.md` "API 모양"). Dedup is free (set semantics).
+-- only suspend itself, never someone else's already-suspended thread.
+-- Dedup is free (set semantics).
+-- Ref: M8 brief 0 Q5 (a), ref-plan.md (API shape)
 function RefImpl.Wait<T>(self: Ref<T>, thread: thread?): Ref<T>
 	if thread ~= nil then
 		if type(thread) ~= "thread" then
@@ -188,11 +201,12 @@ function RefImpl.Uncallback<T>(self: Ref<T>, fn: Callback<T>): Ref<T>
 	return self
 end
 
--- `:Unwrap()` (2026-09-08, `ref-plan.md` "`:Unwrap()`" 절): the runtime guarantee a `PreRef`
+-- `:Unwrap()`: the runtime guarantee a `PreRef`
 -- placed in a children array is filled before any event callback can run has no
 -- type-level counterpart (`Ref<Frame?>`), so every callback needed an `if v then`.
 -- Returns the value or raises at the caller's line; the TYPE strips nil
--- (`QuadTypes.StripNil<T>` type function - spike 2026-09-08, both solvers).
+-- (`QuadTypes.StripNil<T>` type function - measured on both solvers).
+-- Ref: 2026-09-08 ref-plan.md (Unwrap)
 function RefImpl.Unwrap<T>(self: Ref<T>): any
 	local value = self.Value
 	if value == nil then
@@ -213,27 +227,28 @@ local function Ref<T>(default: T): Ref<T>
 	return (self :: any) :: Ref<T>
 end
 
--- `H-231`: public surface joins the shared error-namespace tag layer
+-- public surface joins the shared error-namespace tag layer
+-- Ref: H-231
 Err.setFuncLevel(SURFACE, RefImpl.Set, RefImpl.Callback, RefImpl.WeakCallback, RefImpl.Uncallback, RefImpl.Wait, RefImpl.Unwrap, Ref)
 
--- ── dispatch handlers (M8 단위 2), `H-278`: the module that declares the value
--- registers its leaf handler + guards) ─────────────────────────────────────
--- Canon: ref-plan "`Ref`의 retract" 절 pseudocode as-is (with the round18 Q4
--- order: bindLifetime -> relate:SetWeak -> v:Set), "이중 배치 방지" 절, "동적
--- 경로 가드 Handler도 거울상으로 하나 더" 절. `Processed*Ref` handlers and the
--- pre-pass are Dispatch's (Dispatch/RefPrePass.luau).
+-- dispatch handlers: the module that declares the value registers its leaf handler + guards.
+-- The retract follows the plan's pseudocode (order: bindLifetime -> relate:SetWeak -> v:Set),
+-- with double-placement prevention and the mirrored dynamic path guard. `Processed*Ref`
+-- handlers and the pre-pass are Dispatch's (Dispatch/RefPrePass.luau).
+-- Ref: H-278 M8 unit 2, round18 Q4, ref-plan.md (Ref retract, double placement, dynamic path guard)
 local function registerDispatchHandlers(module: any)
-	module:RunInit(InitDispatch) -- idempotent pull (the `H-174` idiom)
+	module:RunInit(InitDispatch) -- idempotent pull
 	local dispatch: QuadTypes.Dispatch = module.Dispatch
 	-- (inst, k) -> last bound Ref - spurious re-emit dedup only (closure
-	-- capture cannot see across process calls). Weak (`H-71`): `v:Set(inst)`
+	-- capture cannot see across process calls). Weak: `v:Set(inst)`
 	-- makes the value reference its own key; v is strongly held by gchold
-	-- while bound, so the entry cannot fall out early (`H-266`).
+	-- while bound, so the entry cannot fall out early.
+	-- Ref: H-71 H-174 H-266
 	local relate = Relate()
 
 	dispatch.addHandler({
 		name = "RefLeafHandler",
-		keyType = "number", -- `H-484`: only number keys can match (isHandlable checks it too)
+		keyType = "number", -- only number keys can match (isHandlable checks it too)
 		isHandlable = function(_inst: any, k: any, v: any): boolean
 			-- array-only leaf; the most specific brands win the other two kinds.
 			-- `RefBrand:Is` (not `isRef`, which is the union of all three) - the
@@ -242,11 +257,12 @@ local function registerDispatchHandlers(module: any)
 		end,
 		priority = dispatch.HANDLER_PRIORITY_HIGH,
 		process = function(inst: any, k: any, v: any, _index: number): (any?, boolean) -> ()
-			-- `H-39`: terminal handlers register their array position - no
+			-- terminal handlers register their array position - no
 			-- physical element, so None/0 (shared body: offsetSource -> length)
+			-- Ref: H-39 H-484
 			module.Bookkeeping.setEmpty(inst, k, inst)
 
-			local old = relate:GetWeak(inst, k) -- read Weak to match the SetWeak write (`H-71`)
+			local old = relate:GetWeak(inst, k) -- read Weak to match the SetWeak write
 			if old ~= v then -- same Ref already here -> spurious re-emit, skip both
 				module.Backend.bindLifetime(inst, v) -- alive elsewhere -> error here (double placement)
 				relate:SetWeak(inst, k, v) -- BEFORE Set (Q4): a callback re-driving this slot dedups
@@ -256,10 +272,11 @@ local function registerDispatchHandlers(module: any)
 				-- nextValue is nil or a new Ref this same handler is about to bind
 				if nextValue ~= v then
 					module.Backend.unbindLifetime(v) -- v may be placed elsewhere afterwards
-					-- clear only when actually standing down (checklist 4) - BEFORE the Set (round11
-					-- `H-569`, 탐사 K′ 3, `H-256` read-then-write): `Set(nil)` wakes `ref:Wait()` waiters
-					-- inline and a throwing one (`:Unwrap()` on nil) used to leave this record, so
-					-- re-placing the same Ref hit the `old == v` dedup and never filled it again
+					-- clear only when actually standing down (checklist 4) - BEFORE the Set (read, then
+					-- write): `Set(nil)` wakes `ref:Wait()` waiters inline and a throwing one (`:Unwrap()`
+					-- on nil) would leave this record, so re-placing the same Ref would hit the
+					-- `old == v` dedup and never fill it again
+					-- Ref: H-256 H-569 round11 (probe K' 3)
 					if relate:GetWeak(inst, k) == v then
 						relate:SetWeak(inst, k, nil)
 					end
@@ -280,7 +297,7 @@ local function registerDispatchHandlers(module: any)
 				if type(k) == "number" then
 					-- an array slot the pre-pass could not see: the value arrived
 					-- through a State/Store (StateHandler unwrap) - say so instead of
-					-- blaming the key type (review finding, M8 2))
+					-- blaming the key type
 					Err.errorBefore(`Quad0136 {kind}: must be a literal array item - it reached array index {k} through a State/Store value, which the pre-pass cannot see`, SURFACE)
 				end
 				Err.errorBefore(`Quad0068 {kind}: must be an array item, not the value of a {typeof(k)} key`, SURFACE) -- error-code: shared
@@ -290,13 +307,13 @@ local function registerDispatchHandlers(module: any)
 	end
 	addGuard("PreRefDynamicPathGuard", Brand.isPreRef, "PreRef")
 	addGuard("PostRefDynamicPathGuard", Brand.isPostRef, "PostRef")
-	-- No guard for the plain Ref (2026-10-02 사용자 *"중복은 그냥 덜어내는게 맞는것 같음"*): round11
-	-- `H-567`'s `RefDynamicPathGuard` repeated what Dispatch's no-match message already says for a
+	-- No guard for the plain Ref: it would repeat what Dispatch's no-match message already says for a
 	-- branded value at a string key (`Quad0076` "a quad value at a string key: it belongs in a numeric
-	-- (array) slot"); `RefLeafHandler` takes every number key, so its `Quad0136` branch was unreachable.
-	-- The PreRef/PostRef guards above predate it and stay - their literal-array-only rule (the pre-pass
+	-- (array) slot"), and `RefLeafHandler` takes every number key, so a `Quad0136` branch would be
+	-- unreachable. The PreRef/PostRef guards above stay - their literal-array-only rule (the pre-pass
 	-- cannot see a State/Store-delivered PreRef/PostRef) is not something the no-match message knows.
-	-- round13 Q135 (debug layer): one string-key filter for the family (the two guards above stay as they are)
+	-- The debug layer adds one string-key filter for the family (the two guards above stay as they are)
+	-- Ref: 2026-10-02 H-567 Q135 round11 round13
 	DebugKeyFilter.register(dispatch, "RefStringKeyDebugFilter", function(v: any): string?
 		if not Brand.isRef(v) then
 			return nil
@@ -305,13 +322,14 @@ local function registerDispatchHandlers(module: any)
 	end)
 end
 
--- PreRef/PostRef share this body by canon ("Ref 런타임 그대로 재사용, 브랜드
--- 태그만 다름") - one factory so the marker/_fired conventions cannot drift
--- between the two files (review, M8 2)). Not a public surface.
+-- PreRef/PostRef share this body (the Ref runtime as is, only the brand tag
+-- differs) - one factory so the marker/_fired conventions cannot drift
+-- between the two files. Not a public surface.
+-- Ref: M8 2) review, ref-plan.md
 local function tagged<T>(default: T, brand: any, markerKey: string): any
 	local self: any = Ref(default)
 	brand:Register(self)
-	self[markerKey] = true -- H-300 marker for the nominal type
+	self[markerKey] = true -- type marker for the nominal type
 	self._fired = false -- one-shot guard the pre-pass flips at consume time
 	return self
 end

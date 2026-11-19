@@ -1,10 +1,9 @@
 --!strict
 --[[
 	Operator - named combinators over `:Compute`, applied with `state:Apply`
-	(`base/operator-plan.md` "메커니즘", "왜 `:Apply`인가"; scope fixed by the
-	user 2026-09-08: arithmetic, bitwise, unary `Not`, plus the strong-precedent
+	(scope: arithmetic, bitwise, unary `Not`, plus the strong-precedent
 	`Min`/`Max`/`Clamp` and nil-coalescing `Alternative`. NOT included on purpose:
-	`And`/`Or` (user: "결합은 비추 - if/else를 쓰던 이유와 부딪힘"), comparisons
+	`And`/`Or` (combining them clashes with the reason to write if/else), comparisons
 	(`Eq`/`Lt`/... - meaningless without a branch to feed; an `IfElse` is an open
 	item), `Sub`/`Div`/`Xor` (no precedent as named combinators)).
 
@@ -17,6 +16,7 @@
 	- that is the whole reason for `:Apply` over `:Compute` (a reusable name can
 	never drift from its deps). Plain (non-State) arguments are captured as
 	constants. Dependency-free leaf, shared across quad instances.
+	Ref: 2026-09-08 operator-plan.md (mechanism, why :Apply, scope)
 ]]
 
 local Brand = require("./Brand")
@@ -31,7 +31,7 @@ local isState = Brand.isState
 local function splitArgs(name: string, args: { any }, n: number, kind: string): ({ any }, (...any) -> { any })
 	local deps = {}
 	local isDep = {}
-	for i = 1, n do -- `n` from select("#") - a nil argument must error, not vanish and shift the rest (`H-199` idiom)
+	for i = 1, n do -- `n` from select("#") - a nil argument must error, not vanish and shift the rest
 		local a = args[i]
 		if a == nil then
 			Err.errorBeforeNearest(`Quad0118 Operator.{name}: argument #{i} is nil`, SURFACE)
@@ -51,11 +51,12 @@ local function splitArgs(name: string, args: { any }, n: number, kind: string): 
 			if isDep[i] then
 				d += 1
 				local v = handles[d]:Get()
-				-- round10 H-1: the factory checks each ARGUMENT for nil (`H-199`), but a State whose
-				-- CURRENT VALUE is nil (fresh `store:Of`, `Indexed` miss, `Source<number?>`) left a
-				-- hole here, and `fold`'s generalized `for` skipped it -`Sum(price, nil, ship)` quietly
-				-- returned `price + ship` while `Clamp`/`Shl` died with a raw VM error. Outermost blame:
+				-- The factory checks each ARGUMENT for nil, but a State whose CURRENT VALUE is nil
+				-- (fresh `store:Of`, `Indexed` miss, `Source<number?>`) would leave a hole here that
+				-- `fold`'s generalized `for` skips - `Sum(price, nil, ship)` would quietly return
+				-- `price + ship` while `Clamp`/`Shl` die with a raw VM error. Outermost blame:
 				-- this runs inside Compute, so the user's `:Get()`/`:Set` line is the frame that matters.
+				-- Ref: H-1 H-199 round10
 				if v == nil then
 					Err.errorBefore(`Quad0120 Operator.{name}: argument #{i} is a State whose current value is nil`, SURFACE)
 				elseif type(v) ~= kind then
@@ -71,8 +72,9 @@ local function splitArgs(name: string, args: { any }, n: number, kind: string): 
 	return deps, read
 end
 
--- round10 H-535 (code-review 보강): every operator reads the target's value inside Compute - the
--- check lives here so fold/unary/withArg/Clamp share it (outermost blame: the user's :Get/:Set line)
+-- every operator reads the target's value inside Compute - the check lives here so
+-- fold/unary/withArg/Clamp share it (outermost blame: the user's :Get/:Set line)
+-- Ref: H-535 round10
 local function checkTarget(name: string, v: any, kind: string)
 	if type(v) ~= kind then
 		Err.errorBefore(`Quad0122 Operator.{name}: the Apply target's current value must be a {kind} (got {typeof(v)})`, SURFACE)
@@ -87,9 +89,10 @@ local function checkSelf(name: string, self: any)
 end
 
 -- N-ary numeric fold: self first, then the args in order.
--- `normalize` (round13 Q141 1), user decision 2026-09-30): the bitwise folds start from the target,
--- so with NO arguments `Band()` returned it untouched (-1 -> -1) while one argument and `Bnot` gave
--- the `bit32` result (-1 -> 4294967295); normalizing the start makes zero arguments agree
+-- `normalize`: the bitwise folds start from the target, so with NO arguments `Band()` would return
+-- it untouched (-1 -> -1) while one argument and `Bnot` give the `bit32` result (-1 -> 4294967295);
+-- normalizing the start makes zero arguments agree
+-- Ref: 2026-09-30 Q141 1) round13
 local function fold(name: string, op: (number, number) -> number, normalize: ((number) -> number)?): (...any) -> (any) -> any
 	return function(...: any)
 		local deps, read = splitArgs(name, { ... }, select("#", ...), "number")
@@ -121,8 +124,8 @@ end
 
 -- unary with one numeric argument (shift amounts): `Shl(n)`
 -- Fixed-arity factories (`Clamp`, `Shl`, `Shr`) ignore extra arguments, as Lua functions do - strict
--- catches them. (round13 Q141 2) briefly rejected them as `Quad0261`; reverted 2026-10-01 by user
--- decision - the id stays retired.)
+-- catches them. `Quad0261` (a run-time rejection of extra arguments) is a retired id.
+-- Ref: 2026-10-01 Q141 2) round13
 local function withArg(name: string, op: (number, number) -> number): (any) -> (any) -> any
 	return function(n: any)
 		local deps, read = splitArgs(name, { n }, 1, "number")
@@ -167,9 +170,10 @@ function Operator.Clamp(lo: any, hi: any): (any) -> any
 		checkSelf("Clamp", self)
 		return self:Compute(function(h: any, _prev: any, ...: any)
 			local r = read(...)
-			if r[1] ~= r[1] or r[2] ~= r[2] or r[1] > r[2] then -- NaN too (round11 code-review): `>` is false on NaN and math.clamp raised with this file's blame
-				-- round11 `H-553` (탐사 C″ 2): `math.clamp` raises its own "max must be greater than or
-				-- equal to min" blaming this file - reactive bounds crossing for a frame is ordinary
+			if r[1] ~= r[1] or r[2] ~= r[2] or r[1] > r[2] then -- NaN too: `>` is false on NaN and math.clamp would raise with this file's blame
+				-- `math.clamp` raises its own "max must be greater than or equal to min" blaming
+				-- this file - reactive bounds crossing for a frame is ordinary
+				-- Ref: H-553 round11 (probe C'' 2)
 				Err.errorBefore(`Quad0124 Operator.Clamp: min must be <= max and neither NaN (got min {r[1]}, max {r[2]})`, SURFACE)
 			end
 			return math.clamp(checkTarget("Clamp", h:Get(), "number"), r[1], r[2])
@@ -178,17 +182,18 @@ function Operator.Clamp(lo: any, hi: any): (any) -> any
 end
 
 -- Indexed<<V>>(key): reactive field read -`theme:Apply(Operator.Indexed<<string>>("Primary"))`.
--- The VALUE type is given explicitly (user, 2026-09-08: "실제 인덱스 결과에 해당하는걸
--- Index<T>(k) 에 넣게" - inference from the key is out of reach for now, `typing-limits.md`
--- 8.15; revisit when unannotated inference works). Runtime is `h:Get()[key]`; a non-table
--- value is the user's error (raised at emit depth -> outermost).
+-- The VALUE type is given explicitly (the type of the indexed result goes in the type argument) -
+-- inference from the key is out of reach for now; revisit when unannotated inference works.
+-- Runtime is `h:Get()[key]`; a non-table value is the user's error (raised at emit depth -> outermost).
+-- Ref: 2026-09-08 typing-limits 8.15
 function Operator.Indexed(key: any): (any) -> any
 	if key == nil then
 		Err.errorBeforeNearest("Quad0125 Operator.Indexed: key must not be nil", SURFACE)
 	end
 	if isState(key) then
-		-- round11 `H-553` (탐사 C″ 5): every sibling takes `T | State<T>`, so a State key is a natural
-		-- guess - it silently read `t[<State object>]` (always nil) forever
+		-- every sibling takes `T | State<T>`, so a State key is a natural guess - it would
+		-- silently read `t[<State object>]` (always nil) forever
+		-- Ref: H-553 round11 (probe C'' 5)
 		Err.errorBeforeNearest("Quad0126 Operator.Indexed: key must be a plain value, not a State (the key is not reactive)", SURFACE)
 	end
 	return function(self: any): any
@@ -218,7 +223,7 @@ function Operator.Alternative(default: any): (any) -> any
 			end
 			if d ~= nil then
 				local dv = d:Get()
-				if dv == nil then -- code-review: a plain nil default is refused at the factory; a State default whose value is nil slipped through
+				if dv == nil then -- a plain nil default is refused at the factory; a State default whose value is nil gets here
 					Err.errorBefore("Quad0129 Operator.Alternative: the default State's current value is nil", SURFACE)
 				end
 				return dv
@@ -228,6 +233,10 @@ function Operator.Alternative(default: any): (any) -> any
 	end
 end
 
-Err.setFuncLevel(SURFACE, Operator.Not, Operator.Sum, Operator.Product, Operator.Min, Operator.Max, Operator.Band, Operator.Bor, Operator.Bxor, Operator.Bnot, Operator.Shl, Operator.Shr, Operator.Clamp, Operator.Indexed, Operator.Alternative) -- `H-231`: the curried entries (`Sum`...`Clamp`, `Alternative`) tag the OUTER call - their inner `factory(self)` runs inside `State.Apply`, itself tagged; the unary entries (`Not`/`Bnot`) ARE the factory, so the tag lands on the factory itself (a direct `Operator.Not(x)` call blames the caller)
+-- The curried entries (`Sum`...`Clamp`, `Alternative`) tag the OUTER call - their inner `factory(self)` runs
+-- inside `State.Apply`, itself tagged; the unary entries (`Not`/`Bnot`) ARE the factory, so the tag lands on
+-- the factory itself (a direct `Operator.Not(x)` call blames the caller)
+-- Ref: H-231
+Err.setFuncLevel(SURFACE, Operator.Not, Operator.Sum, Operator.Product, Operator.Min, Operator.Max, Operator.Band, Operator.Bor, Operator.Bxor, Operator.Bnot, Operator.Shl, Operator.Shr, Operator.Clamp, Operator.Indexed, Operator.Alternative)
 
 return { Operator = Operator }
