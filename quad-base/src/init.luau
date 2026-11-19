@@ -1,25 +1,28 @@
 --!strict
 --[[
-	quad-base 최상위 진입점.
-	`.claude/base/architecture.md` 확정 결정 13 / `.claude/base/module-lifecycle-plan.md`
-	"New()의 내부 구성 - InitXxx 팩토리 체이닝" / "RunInit - 함수 자체를
-	릴레이션 키로 쓰는 멱등 가드" / "AddPlugin" 절 그대로.
+	The quad-base top-level entry point: `New()` assembles a module from InitXxx
+	factories, `RunInit` is the idempotent guard keyed by the init function itself,
+	and `AddPlugin` merges a plugin's extension.
+	Ref: architecture.md 13, module-lifecycle-plan.md (New() internals, RunInit idempotence guard, AddPlugin)
 
-	`require(quad-base)`는 이미 만들어진 기본 인스턴스 자체다 - 다중
-	인스턴스화가 필요한 드문 경우에만 반환값의 `.NewModule()`(3.3까지 `.New()`)을 명시적으로 호출.
+	`require(quad-base)` is the already-made default instance itself - call the
+	returned value's `.NewModule()` (`.New()` up to 3.3) explicitly only in the rare case
+	that needs several instances.
 
-	`Quad` 타입 자체는 여기서 선언하지 않고 `quad-types`(워크스페이스
-	패키지, 구현 없이 타입 계약만)에서 그대로 가져와 씀 - quad-roblox 같은
-	백엔드 패키지가 이 무거운 quad-base 전체 대신 `quad-types`만 의존할 수
-	있게 하기 위함(`.claude/base/project-setup-plan.md` "quad-types" 절).
+	The `Quad` type itself is not declared here but taken as is from `quad-types` (a
+	workspace package with type contracts and no implementation), so a backend package
+	like quad-roblox can depend on `quad-types` alone instead of all of the heavy quad-base.
+	Ref: project-setup-plan.md (quad-types)
 ]]
 
 local Relate = require("@self/Relate")
 local Err = require("@self/ErrorNamespace")
 local Brand = require("@self/Brand")
-local RefModule = require("@self/Ref") -- M8 단위 2) 부터 { Ref, Init } - Init이 leaf 핸들러, 가드 등록(H-278)
+-- { Ref, Init } - Init registers the leaf handler and guards
+-- Ref: H-278 M8 unit 2
+local RefModule = require("@self/Ref")
 local Ref = RefModule.Ref
-local PreRef = require("@self/Ref/PreRef") -- M8 단위 1)
+local PreRef = require("@self/Ref/PreRef")
 local PostRef = require("@self/Ref/PostRef")
 local Void = require("@self/Void")
 local QuadTypes = require("./luau_packages/quad_types")
@@ -34,34 +37,37 @@ local Effect = require("@self/Effect")
 local Blocker = require("@self/Blocker")
 local InitDispatch = require("@self/Dispatch")
 local InitClaim = require("@self/Claim")
-local SlotInit = require("@self/Slot") -- M6(탐사 구현 편입)
-local NoneModule = require("@self/None") -- 2026-10-01: top-level value module (옛 `Dispatch/None.luau`) - Init registers NoneHandler
+local SlotInit = require("@self/Slot")
+local NoneModule = require("@self/None") -- top-level value module - Init registers NoneHandler
 local None = NoneModule.None
 local TagModule = require("@self/Tag")
 local AttrKeyModule = require("@self/Attr/Key")
 local AttrModule = require("@self/Attr")
-local ModifierModule = require("@self/Dispatch/Modifier") -- M7 단위 1) (값 런타임 - 핸들러는 단위 2))
-local SpreadModule = require("@self/Dispatch/Spread") -- [2026-10-20 3.4.0] untyped Spread (q.Raw.Spread)
-local InitBackendStubs = require("@self/BackendStubs") -- [2026-10-20 3.4.0, round15 H-929] top-level backend-contract stubs
--- 2026-09-08 순수 슈거 셋(사용자 결정 "간단히 만들어 놓고 다듬기" - 문서화 전에 표면부터)
-local DebounceModule = require("@self/Debounce") -- `Debounce`/`Throttle`(base/debounce-throttle-plan) - 인스턴스별(주입 시간 op를 읽는다)
-local LifecycleHooks = require("@self/LifecycleHooks") -- `OnCreated`/`OnRendered`/`OnDestroyed`(base/lifecycle-hooks-plan) - 인스턴스별(`Effect`)
-local FallbackModule = require("@self/Fallback") -- `Fallback`/`Traceback`(base/fallback-plan) - 의존 없는 잎
-local ContextModule = require("@self/Context") -- 2026-09-08 `Context`/`Provider`(base/context-plan) - 의존 없는 잎
-local OperatorModule = require("@self/Operator") -- 2026-09-08 `Operator.*`(base/operator-plan) - 의존 없는 잎
+local ModifierModule = require("@self/Dispatch/Modifier") -- the value runtime (the handlers live in Dispatch)
+local SpreadModule = require("@self/Dispatch/Spread") -- untyped Spread (q.Raw.Spread)
+local InitBackendStubs = require("@self/BackendStubs") -- top-level backend-contract stubs
+-- Pure sugar on top of the core primitives
+-- Ref: 2026-09-08
+local DebounceModule = require("@self/Debounce") -- `Debounce`/`Throttle` - per instance (reads the injected time ops)
+local LifecycleHooks = require("@self/LifecycleHooks") -- `OnCreated`/`OnRendered`/`OnDestroyed` - per instance (`Effect`)
+local FallbackModule = require("@self/Fallback") -- `Fallback`/`Traceback` - dependency-free leaf
+local ContextModule = require("@self/Context") -- `Context`/`Provider` - dependency-free leaf
+local OperatorModule = require("@self/Operator") -- `Operator.*` - dependency-free leaf
 local debugPrint = require("@self/DebugPrint") -- `q.debug` diagnostics (prefix + one channel)
 
 type Quad = QuadTypes.Quad
 
--- (module, initFn) -> 이미 실행됐는가. New()가 몇 번 불려도 module마다
--- weak-키잉되므로 별도 정리 불필요(module이 GC되면 이 기록도 같이 사라짐).
+-- (module, initFn) -> has it run already. However often New() is called, entries are
+-- weak-keyed per module, so no cleanup is needed (the record goes when the module is collected).
 local runInitRelate = Relate()
 
--- (module, "provider") -> 설치된 프로바이더 fn. `UseProvider`의 1슬롯
--- identity 락(`H-305` (d′), 사용자 확정 2026-09-02) - RunInit 멱등 가드의
--- 공개판. runInitRelate와 같은 이유로 weak-키잉.
+-- (module, "provider") -> the installed provider fn. `UseProvider`'s one-slot
+-- identity lock - the public counterpart of the RunInit idempotence guard.
+-- Weak-keyed for the same reason as runInitRelate.
+-- Ref: 2026-09-02 H-305 (d')
 local providerRelate = Relate()
--- [2026-09-15] AddPlugin identity dedup - same weak-keying reason as runInitRelate
+-- AddPlugin identity dedup - same weak-keying reason as runInitRelate
+-- Ref: 2026-09-15
 local pluginRelate = Relate()
 
 -- A component takes reactive props as `StateMarker<T>` (no methods, so a props type stays cheap to check) and
@@ -84,9 +90,10 @@ local function markerToSource(m: any): any
 	return m
 end
 
--- Ref markers (`RefMarker` / `RefOutMarker` / `RefInMarker` props, 2026-11-06): a full Ref satisfies all three, so
+-- Ref markers (`RefMarker` / `RefOutMarker` / `RefInMarker` props): a full Ref satisfies all three, so
 -- these take a Ref or a marker and give back the same box under the full type or a one-way view. One mistake (the
 -- value is not a Ref), one check, one id shared by the three.
+-- Ref: 2026-11-06
 local function markerToRef(m: any): any
 	if not Brand.isRef(m) then
 		Err.errorBeforeNearest(`Quad0292 Marker.toRef: expected a Ref (got {typeof(m)}) - pass a q.Ref, q.PreRef or q.PostRef`, QuadTypes.ERROR_LEVEL_SURFACE) -- error-code: shared
@@ -107,19 +114,22 @@ local function markerToRefIn(m: any): any
 end
 
 local function New(): Quad
-	-- [2026-10-01 user decision] base brand predicates take the provider path: every `is*` field below is
+	-- base brand predicates take the provider path: every `is*` field below is
 	-- registered in this instance's `BrandPredicates` right where it is set - a public `is*` predicate IS a
 	-- registered brand predicate, and Dispatch's diagnostics scan (`brandNameOf`) needs no base list.
+	-- Ref: 2026-10-01
 	local brandPredicates = QuadTypes.Brand()
 	local function brandPredicate(predicate: (any) -> boolean): (any) -> boolean
 		brandPredicates:Register(predicate)
 		return predicate
 	end
 	local module = {
-		-- [2026-10-20 3.4.0] a new independent instance - named `New` until 3.4.0 (declaration-surface-plan 5절, 사용자 동의 2026-10-16)
+		-- a new independent instance (named `New` up to 3.3)
+		-- Ref: 2026-10-16 2026-10-20 declaration-surface-plan.md 5
 		NewModule = New,
-		-- [2026-10-20 3.4.0] base raw materials - the untyped constructors a backend builds its typed surface on
-		-- (declaration-surface-plan 5절 `q.Raw`, 사용자 2026-10-16). `Mapper` is filled by Claim's Init (per instance).
+		-- base raw materials - the untyped constructors a backend builds its typed surface on.
+		-- `Mapper` is filled by Claim's Init (per instance).
+		-- Ref: 2026-10-16 2026-10-20 declaration-surface-plan.md 5 (q.Raw)
 		Raw = {
 			Modifier = ModifierModule.Modifier,
 			Spread = SpreadModule.Spread,
@@ -127,24 +137,31 @@ local function New(): Quad
 		},
 		Version = "4.0.0",
 		-- the QuadMarker brand: a library entry slot takes the game's q as `QuadMarker` and checks this field at run
-		-- time (quad-types QuadMarker). Ref: H-973
+		-- time (quad-types QuadMarker).
+		-- Ref: H-973
 		__quadModule = true,
-		-- [2026-09-15 공개 표면 (12)] per-instance identity token - an EMPTY table, never the module
+		-- per-instance identity token - an EMPTY table, never the module
 		-- itself (holds nothing). Subsystems store it on their per-instance impl and compare it where a
 		-- value may come from another instance (`ModuleIdentity.luau`).
+		-- Ref: 2026-09-15 public surface (12)
 		moduleIdentity = {},
-		-- [2026-09-15 공개 표면 (30) 사용자 결정] 백엔드가 심는 계약 op(생명주기, 엔진, 태그/속성, 시간)의
-		-- 네임스페이스 - 스텁은 각 Init이 채우고 프로바이더가 덮는다(멤버 이름은 옛 평평한 이름 그대로).
+		-- the namespace of contract ops a backend installs (lifetime, engine, tag/attribute, time) -
+		-- each Init fills in stubs and the provider overwrites them (member names are the old flat names).
+		-- Ref: 2026-09-15 public surface (30)
 		Backend = {} :: any,
-		-- [2026-09-28 round13 Q106 - 사용자 결정] 브랜드 술어 등록 집합 - 프로바이더가 설치 때 자기 `is<Brand>`
-		-- 술어를 등록하고 Dispatch의 진단 스캔(`brandNameOf`)은 등록된 `is*` 필드만 본다. 모듈 인스턴스가 원천
-		-- (quad-types 전역이면 사본마다 집합이 갈린다 - 사용자: "런타임 모듈 하나가 원천이다로 보면 깔끔하게 떨어져").
-		-- [2026-10-01] base 브랜드도 같은 경로 - 아래 `is*` 필드가 달리는 자리에서 `brandPredicate`로 등록된다.
+		-- the registered brand-predicate set - a provider registers its own `is<Brand>` predicate at
+		-- install, and Dispatch's diagnostics scan (`brandNameOf`) looks only at registered `is*` fields. The
+		-- module instance is the source (a quad-types global would split the set per copy - one runtime
+		-- module as the source keeps it clean). Base brands take the same path - the `is*` fields below
+		-- are registered with `brandPredicate` where they are set.
+		-- Ref: 2026-09-28 2026-10-01 Q106 round13
 		BrandPredicates = brandPredicates,
-		-- [2026-10-06 round14 Q161 - 사용자 결정] 능력(프로토콜) 브랜드의 공개 집합 - 이번엔 `DispatchHint` 하나
-		-- (Dispatch 매치 실패 안내 훅 `__dispatchHint(key) -> string?`; `Brand.luau`의 `DispatchHintBrand` 머리 주석).
-		-- `BrandPredicates`(이름 붙이기용 술어 등록부)와는 종류가 달라 그 안에 넣지 않는다. 키 추가는 BREAKING 아님
-		-- (Bindable, Epoch는 계약으로 낼 준비가 될 때).
+		-- the public set of capability (protocol) brands - for now just `DispatchHint`
+		-- (the Dispatch match-failure hint hook `__dispatchHint(key) -> string?`; see the `DispatchHintBrand`
+		-- header comment in `Brand.luau`). It is a different kind from `BrandPredicates` (the predicate
+		-- registry for naming), so it does not go in there. Adding a key is not BREAKING (Bindable and
+		-- Epoch, when they are ready to be published as contracts).
+		-- Ref: 2026-10-06 Q161 round14
 		Protocols = { DispatchHint = Brand.DispatchHintBrand },
 		-- Marker namespace (contract in quad-types `Quad.Marker`): a fresh table per instance, so an entry a
 		-- provider or plugin adds (`q.Marker.toTween`) stays on the module it was installed on.
@@ -156,17 +173,19 @@ local function New(): Quad
 			toRefIn = markerToRefIn,
 		},
 
-		-- M2 공통 기반 - 의존 없는 잎 모듈 재export(`ROADMAP.md` M2 `H-80`)
+		-- re-exports of dependency-free leaf modules
+		-- Ref: H-80 ROADMAP.md M2
 		Relate = Relate,
 		Void = Void,
-		-- `H-231`: 공유 에러 네임스페이스 - 백엔드, 플러그인은 자기 quad-error
-		-- 사본으로 네임스페이스를 만들지 말고 이걸 받아 태깅/raise할 것
+		-- the shared error namespace - backends and plugins must not build a namespace from their
+		-- own quad-error copy; take this one to tag and raise
+		-- Ref: H-231
 		errorNamespace = Err,
-		None = None, -- M3 단위 2 - 센티널(`architecture.md` 최상위 export)
+		None = None, -- the sentinel (a top-level export)
 		Ref = Ref,
-		PreRef = PreRef, -- M8 단위 1) - 런타임은 Ref, 브랜드, _fired만 다름
+		PreRef = PreRef, -- the Ref runtime; only the brand and _fired differ
 		PostRef = PostRef,
-		Blocker = Blocker, -- 단위 4 - 게이트 정책 잎 모듈(인스턴스 간 공유)
+		Blocker = Blocker, -- gate-policy leaf module (shared across instances)
 		isEpoch = brandPredicate(Brand.isEpoch),
 		isSource = brandPredicate(Brand.isSource),
 		isState = brandPredicate(Brand.isState),
@@ -180,52 +199,56 @@ local function New(): Quad
 		isRef = brandPredicate(Brand.isRef),
 		isPreRef = brandPredicate(Brand.isPreRef),
 		isPostRef = brandPredicate(Brand.isPostRef),
-		isMapperDescriptor = brandPredicate(Brand.isMapperDescriptor), -- M5 단위 4) (Claim)
-		isSlot = brandPredicate(Brand.isSlot), -- `H-403` (was installed by Slot.Init - still is, same function)
-		isTag = brandPredicate(Brand.isTag), -- M10 (round16)
+		isMapperDescriptor = brandPredicate(Brand.isMapperDescriptor), -- Claim
+		isSlot = brandPredicate(Brand.isSlot), -- also installed by Slot.Init (same function)
+		isTag = brandPredicate(Brand.isTag),
 		isAttr = brandPredicate(Brand.isAttr),
 		isAttrKey = brandPredicate(Brand.isAttrKey),
-		-- M10 값 네임스페이스 - 리터럴 모양이 곧 `Quad` 타입이라 여기 직접
-		-- 싣는다(핸들러, 스텁 설치는 아래 RunInit들이 함).
-		-- [H10-3/H10-4 (d), 2026-09-02 사용자 확정] 콜러블 테이블은
-		-- setmetatable<A,B> 타입 표기로 리터럴 `:: Quad`를 그대로 통과한다 -
-		-- fork의 잠정 `:: any` 캐스트는 통합에서 제거(typing-limits 8.6절)
+		-- value namespaces - the literal's shape is the `Quad` type itself, so they go here
+		-- directly (the RunInits below install the handlers and stubs).
+		-- Callable tables pass the literal `:: Quad` as is through the setmetatable<A,B> type
+		-- notation, with no `:: any` cast (typing-limits 8.6).
+		-- Ref: 2026-09-02 H-403 H10-3 H10-4 (d) M10 round16
 		Tag = TagModule.Tag,
 		-- `q.Modifier` is the backend's typed constructor since 3.4.0 (a stub until a provider installs it - BackendStubs)
 		Attr = AttrModule.Attr,
 		AttrKey = AttrKeyModule.AttrKey,
-		-- [2026-09-03 사용자 확정] 스칼라 패밀리는 그룹 위의 타입드 슈가
-		-- (`Attr({ [name] = value })`) - AttrKey는 무타입 프리미티브
+		-- the scalar family is typed sugar over the group
+		-- (`Attr({ [name] = value })`) - AttrKey is the untyped primitive
+		-- Ref: 2026-09-03
 		StringAttr = AttrModule.StringAttr,
 		NumberAttr = AttrModule.NumberAttr,
 		BooleanAttr = AttrModule.BooleanAttr,
-		-- 컴포넌트 에러 격리 슈거(잎 모듈 재export, `base/fallback-plan.md`)
+		-- component error isolation sugar (leaf module re-export, fallback-plan)
 		Fallback = FallbackModule.Fallback,
 		Traceback = FallbackModule.Traceback,
-		-- 2026-09-08: 명시적 값 컨테이너(`Context()`/`Context.Provider()`)와 연산자 콤비네이터 네임스페이스
+		-- the explicit value container (`Context()`/`Context.Provider()`) and the operator combinator namespace
+		-- Ref: 2026-09-08
 		Context = ContextModule.Context,
 		Operator = OperatorModule.Operator,
 	} :: Quad
 
 	function module.RunInit(self, initFn)
 		if type(initFn) ~= "function" then
-			-- round11 `H-566` (탐사 G′ 4): the siblings got this gate on 2026-09-16 (hunt F); nil died
-			-- in Relate ("key must not be nil", leaf blame), a number as "attempt to call"
+			-- without this gate nil would die in Relate ("key must not be nil", leaf blame), a number
+			-- as "attempt to call"; the sibling entries have the same gate
+			-- Ref: 2026-09-16 H-566 round11 (probe G' 4), hunt F
 			Err.errorBeforeNearest(`Quad0208 RunInit: initFn must be a function (got {typeof(initFn)})`, QuadTypes.ERROR_LEVEL_SURFACE)
 		end
 		if runInitRelate:GetStrong(self, initFn) then
-			return -- 이 module 인스턴스에 이 initFn은 이미 실행됨, no-op
+			return -- this initFn already ran on this module instance, no-op
 		end
-		runInitRelate:SetStrong(self, initFn, true) -- 실제 실행 전에 먼저 표시(순환 의존 대비)
+		runInitRelate:SetStrong(self, initFn, true) -- marked before the real run (guards against circular dependencies)
 		initFn(self)
 	end
 
-	-- AddPlugin/UseProvider 공용 병합(리뷰 `H-308` - 복사 2벌은 `H-261`
-	-- 선례의 드리프트 자리; 순수 데이터 병합이라 본문 공유 금지 원칙의
-	-- "데이터, 순수 술어" 예외에 해당)
+	-- the merge shared by AddPlugin/UseProvider (two copies would drift apart; a pure data
+	-- merge falls under the "data, pure predicates" exception to the no-shared-bodies principle)
+	-- Ref: H-261 H-308 conventions.md design principles
 	local function mergeExtension(self: any, extension: any, who: string)
-		-- [2026-09-16 hunt F] a plugin/provider that mutates the module and forgets to return its
-		-- extension table died in this loop ("attempt to iterate over a nil value", this file blamed)
+		-- a plugin/provider that mutates the module and forgets to return its extension table
+		-- would die in this loop ("attempt to iterate over a nil value", this file blamed)
+		-- Ref: 2026-09-16 hunt F
 		if type(extension) ~= "table" then
 			Err.errorBeforeNearest(`Quad0209 {who}: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)`, QuadTypes.ERROR_LEVEL_SURFACE) -- Nearest like the sibling gates -- error-code: shared
 		end
@@ -235,23 +258,25 @@ local function New(): Quad
 	end
 
 	function module.AddPlugin(self, pluginFn)
-		if type(pluginFn) ~= "function" then -- [2026-09-16 hunt F] nil reached Relate ("key must not be nil", leaf file blamed)
+		if type(pluginFn) ~= "function" then -- nil would reach Relate ("key must not be nil", leaf file blamed)
 			Err.errorBeforeNearest(`Quad0210 AddPlugin: plugin must be a function (got {typeof(pluginFn)})`, QuadTypes.ERROR_LEVEL_SURFACE)
 		end
-		-- [2026-09-15 사용자 결정] RunInit처럼 identity dedup - 여러 스크립트가 같은 모듈을 require한 뒤
-		-- 각자 `:AddPlugin(spring)`을 불러도 한 번만 설치된다. 표시는 성공 후(UseProvider `H-307`과 같은
-		-- 이유 - 도중에 던진 플러그인의 재시도가 no-op로 삼켜지지 않게).
+		-- identity dedup like RunInit - when several scripts require the same module and each
+		-- calls `:AddPlugin(spring)`, it installs once. Marked after success (same reason as
+		-- UseProvider - a retry of a plugin that threw midway must not be swallowed as a no-op).
+		-- Ref: 2026-09-15 H-307
 		if pluginRelate:GetStrong(self, pluginFn) then
 			return self :: any
 		end
 		local extension = pluginFn(self)
-		if type(extension) ~= "table" then -- before the debug loop below iterates it (code-review: debug mode skipped the gate)
+		if type(extension) ~= "table" then -- before the debug loop below iterates it (the debug path must not skip the gate)
 			Err.errorBeforeNearest(`Quad0209 AddPlugin: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)`, QuadTypes.ERROR_LEVEL_SURFACE) -- error-code: shared
 		end
-		-- [2026-09-15 사용자 결정] 기존 필드 덮어쓰기는 막지 않는다(코어를 의도적으로
-		-- 확장하는 플러그인을 닫을 이유가 없음) - 다만 위험한 표면이라 debug일 때
-		-- 눈에 띄게 알린다. 설치 시점에 한 번만 도는 검사라 hot path 비용이 없다.
-		-- UseProvider는 제외: 프로바이더는 수명 스텁 등 기존 슬롯을 덮는 게 계약이다.
+		-- overwriting an existing field is not blocked (no reason to close off plugins that
+		-- extend the core on purpose) - but it is a risky surface, so under debug it is reported
+		-- visibly. The check runs once at install time, so the hot path pays nothing.
+		-- Not for UseProvider: a provider overwriting existing slots (lifetime stubs etc.) is the contract.
+		-- Ref: 2026-09-15
 		if module.debug then
 			for k, v in extension do
 				local existing = self[k]
@@ -268,17 +293,16 @@ local function New(): Quad
 		return self :: any
 	end
 
-	-- `UseProvider` - 백엔드(프로바이더) 설치 전용, AddPlugin과 병합
-	-- 동작은 같지만 계약이 다르다: **모듈당 1슬롯, fn identity 락**
-	-- (`H-305` (d′)). 같은 fn 재호출은 no-op(멱등 - require 캐시가 같은
-	-- 모듈이면 같은 identity를 주므로 일반 케이스는 자연 통과, 사용자
-	-- 확정), 다른 identity(다른 프로바이더든 같은 백엔드의 **다른
-	-- 사본/버전**이든)는 error - 옛 `_initializedBy` 문자열 마커는 사본을
-	-- 구분 못 해 조용히 묵인했던 것(사용자 진단)을 이 락이 대체한다.
-	-- 락이 base에 사는 이유: 프로바이더 작성자가 가드를 빠뜨리는
-	-- `H-294`류 실수를 구조적으로 차단.
+	-- `UseProvider` - for installing a backend (provider) only; it merges like AddPlugin but
+	-- the contract differs: **one slot per module, fn identity lock**. Calling the same fn
+	-- again is a no-op (idempotent - the require cache hands out the same identity for the
+	-- same module, so the common case passes naturally); a different identity (another
+	-- provider, or a **different copy/version** of the same backend) is an error - a string
+	-- marker cannot tell copies apart and would silently let them through.
+	-- The lock lives in base so a provider author cannot forget the guard.
+	-- Ref: H-294 H-305 (d')
 	function module.UseProvider(self, providerFn)
-		if type(providerFn) ~= "function" then -- [2026-09-16 hunt F] `UseProvider(nil)` was a silent no-op (nil == nil hit the idempotent branch)
+		if type(providerFn) ~= "function" then -- `UseProvider(nil)` would be a silent no-op (nil == nil hits the idempotent branch)
 			Err.errorBeforeNearest(`Quad0212 UseProvider: provider must be a function (got {typeof(providerFn)})`, QuadTypes.ERROR_LEVEL_SURFACE)
 		end
 		local current = providerRelate:GetStrong(self, "provider")
@@ -286,19 +310,20 @@ local function New(): Quad
 			return self :: any -- same provider again - idempotent no-op
 		end
 		if current ~= nil then
-			-- 점유자를 이름으로 못 짚는다(identity 락엔 문자열 이름이 없고,
-			-- 소스 경로를 메시지에 실으면 "내부 경로 blame 금지" spec 규약에
-			-- 걸린다) - 메시지는 계약만 말한다
-			Err.errorBeforeNearest( -- direct-call surface (checklist 0, `H-349`)
+			-- the occupant cannot be named (the identity lock has no string name, and putting a
+			-- source path in the message would break the spec rule against blaming internal
+			-- paths) - the message states only the contract
+			Err.errorBeforeNearest( -- direct-call surface (checklist 0)
 				"Quad0213 UseProvider: this Quad module already has a provider - a module cannot serve two backends",
 				QuadTypes.ERROR_LEVEL_SURFACE
 			)
 		end
-		-- 마킹은 성공 후(리뷰 `H-307`) - RunInit의 실행-전 표시는 순환
-		-- 의존 대비인데 프로바이더 설치엔 그 계약이 없고(설치 중 자기
-		-- UseProvider 재호출은 계약 밖), 실행-전 표시는 providerFn이 도중
-		-- 던졌을 때 슬롯만 점유된 채 확장이 영영 병합되지 않는 좀비를
-		-- 만든다(재시도가 멱등 no-op로 삼켜짐).
+		-- marked after success - RunInit's mark-before-run guards against circular
+		-- dependencies, but provider installs have no such contract (re-calling UseProvider
+		-- during the install is outside the contract), and marking before the run would leave a
+		-- zombie when providerFn throws midway: the slot taken, the extension never merged
+		-- (the retry swallowed as an idempotent no-op).
+		-- Ref: H-307 H-349
 		local extension = providerFn(self)
 		mergeExtension(self, extension, "UseProvider")
 		providerRelate:SetStrong(self, "provider", providerFn)
@@ -310,7 +335,7 @@ local function New(): Quad
 	-- value. The store is a plain local table held by this instance's closures - strong key, strong value,
 	-- gone with the instance. A weak side table keyed by the instance would leak: the cached value (a kit
 	-- module table) holds the instance through its closures, and Luau has no ephemerons.
-	-- Ref: research/kit-packaging-plan.md 3.7 (user decision 2026-10-22)
+	-- Ref: 2026-10-22 kit-packaging-plan.md 3.7
 	local created: { [any]: any } = {}
 	local building: { [any]: true } = {}
 	function module.GetOrCreate(self, key, build)
@@ -332,7 +357,8 @@ local function New(): Quad
 			)
 		end
 		-- marked during the build only, cleared on failure: a build that threw can be retried (the lesson of
-		-- UseProvider's mark-after-success, `H-307`)
+		-- UseProvider's mark-after-success)
+		-- Ref: H-307
 		building[key] = true
 		local ok, result = pcall(build, self)
 		building[key] = nil
@@ -353,7 +379,7 @@ local function New(): Quad
 	-- installing anything itself. It compares the record the provider wrote in `Backend.provider`
 	-- (name + version) instead of the provider function: the kit's copy of the provider package may be a
 	-- different copy than the one the game installed.
-	-- Ref: research/kit-packaging-plan.md 3.7 (user decision 2026-10-22)
+	-- Ref: 2026-10-22 kit-packaging-plan.md 3.7
 	function module.AssertProvider(self, name, versionPattern)
 		if type(name) ~= "string" or type(versionPattern) ~= "string" then
 			Err.errorBeforeNearest(
@@ -383,30 +409,34 @@ local function New(): Quad
 	end
 
 	module:RunInit(InitDebug)
-	module:RunInit(InitLifetimeHandle) -- 생명주기 4종은 여기서 구현(round11 Q59); hold op 넷 등 엔진 op 에러 스텁 - 백엔드가 덮어씀
-	-- 반응형 코어(M2 단위 2) -`H-174`: 인스턴스별 팩토리. 각 Init이 자기 의존성을
-	-- `module:RunInit(...)`로 직접 당겨오므로(멱등) 여기 순서는 무관하다.
+	module:RunInit(InitLifetimeHandle) -- implements the four lifetime primitives; error stubs for the engine ops (the four hold ops etc.) that the backend overwrites
+	-- the reactive core - per-instance factories. Each Init pulls its own dependencies in with
+	-- `module:RunInit(...)` (idempotent), so the order here does not matter.
+	-- Ref: H-99 H-174 Q59 round11
 	module:RunInit(State.Init)
 	module:RunInit(InitSource)
 	module:RunInit(InitStore)
-	module:RunInit(Observer.Init) -- 단위 3 - 레지스트리 둘의 소유 모듈(`H-99`)
+	module:RunInit(Observer.Init) -- owns the two registries
 	module:RunInit(Effect.Init)
-	module:RunInit(InitDispatch) -- M3 단위 1 - 인스턴스별 레지스트리 + chains(+ NilHandler, Processed* 자기 말단)
-	module:RunInit(NoneModule.Init) -- M3 단위 3 - NoneHandler(값 모듈이 자기 등록, `H-278` - 2026-10-01 Dispatch에서 이동)
-	module:RunInit(RefModule.Init) -- M8 단위 2) - RefLeafHandler + PreRef/PostRef 가드(자기 등록)
-	module:RunInit(InitClaim) -- M5 단위 4) - Claim + 매퍼 디스크립터(claim-plan)
-	module:RunInit(SlotInit) -- M6 - top-level Slot 값 타입 + SlotHandler(자기 등록)
-	-- M10 (round16 spike) - Tag/Attr 값 + 핸들러(자기 등록, `H-278` 관례)
+	module:RunInit(InitDispatch) -- per-instance registry + chains (+ NilHandler, the Processed* terminals of its own)
+	module:RunInit(NoneModule.Init) -- NoneHandler (the value module registers its own)
+	module:RunInit(RefModule.Init) -- RefLeafHandler + PreRef/PostRef guards (registers its own)
+	module:RunInit(InitClaim) -- Claim + mapper descriptors (claim-plan)
+	module:RunInit(SlotInit) -- top-level Slot value type + SlotHandler (registers its own)
+	-- Tag/Attr values + handlers (each registers its own)
+	-- Ref: H-278
 	module:RunInit(TagModule.Init)
 	module:RunInit(AttrKeyModule.Init)
 	module:RunInit(AttrModule.Init)
-	-- 2026-09-08 슈거 - 시간 게이트(주입 `setTimeout`/`clearTimeout` 위)와 생명주기 훅(`Effect` 위)
+	-- sugar - time gates (over the injected `setTimeout`/`clearTimeout`) and lifecycle hooks (over `Effect`)
 	module:RunInit(DebounceModule.Init)
 	module:RunInit(LifecycleHooks.Init)
-	module:RunInit(InitBackendStubs) -- [2026-10-20 3.4.0, round15 H-929] after every Init: a name a subsystem set is not stubbed
-	-- 서브시스템이 늘어날 때마다 이 자리에 module:RunInit(InitXxx)를 순서 무관하게 추가
+	module:RunInit(InitBackendStubs) -- after every Init: a name a subsystem set is not stubbed
+	-- each new subsystem adds its module:RunInit(InitXxx) here, in any order
+	-- Ref: 2026-10-20 H-929 round15
 
-	-- `H-231`: 모듈 표면도 태그 레이어에 - 인스턴스별 클로저라 여기서
+	-- the module surface joins the tag layer too - per-instance closures, so it is done here
+	-- Ref: H-231
 	Err.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, module.RunInit, module.AddPlugin, module.UseProvider, module.GetOrCreate, module.AssertProvider)
 	Err.setFuncLevel(
 		QuadTypes.ERROR_LEVEL_SURFACE,

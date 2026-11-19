@@ -1,21 +1,19 @@
 --!strict
 --[[
 	Blocker - value-based emit deferral, as a POLICY on top of `state:Gate`.
-	`.claude/base/blocker-plan.md` "메커니즘 (확정)", `.claude/base/gate-plan.md`
-	5번 (`blocker:Policy(emit)`), as-is.
 
 	  Blocker() -> blocker
 	  blocker:On()              -- Blocking = true, nothing else
 	  blocker:Off()             -- Blocking = false FIRST, then every registered handle with emit=true
 	  blocker:OffWithoutEmit()  -- same path with emit=false: the withheld batch is DISCARDED
-	  blocker.Blocking          -- read-only boolean (2026-09-15: one field replaces the old flag + accessor pair)
+	  blocker.Blocking          -- read-only boolean (one field, no accessor pair)
 	  blocker:Policy(emit) -> onUpstreamEmit
 	                            -- this blocker's gate policy as a value; registers the
 	                            -- onunblock handle at THIS call (weak-key set)
 	  state:Apply(blocker)      -- == state:Gate(function(emit) return blocker:Policy(emit) end)
-	                            -- via the method-form `__apply` (`H-158`; old `state:Block` is gone)
+	                            -- via the method-form `__apply` (there is no `state:Block`)
 
-	Ownership (`H-63`): the handle set is weak-key; the strong owner of a handle
+	Ownership: the handle set is weak-key; the strong owner of a handle
 	is the `onUpstreamEmit` closure the policy returns (upvalue), so a handle
 	lives exactly as long as its GateNode. A Blocker holding handles strongly
 	was rejected - it would pin every gated state and its upstream chain.
@@ -27,6 +25,7 @@
 
 	Dependency-free leaf (`Brand` only) - it never touches lifetime gates, so it
 	is shared across quad instances like `Ref`.
+	Ref: 2026-09-15 H-63 H-158 blocker-plan.md (mechanism), gate-plan.md 5
 ]]
 
 local Brand = require("./Brand")
@@ -37,19 +36,20 @@ local SURFACE = QuadTypes.ERROR_LEVEL_SURFACE
 export type Blocker = QuadTypes.Blocker
 
 local BlockerBrand = Brand.BlockerBrand
-local DispatchHintBrand = Brand.DispatchHintBrand -- `q.Protocols.DispatchHint` (round14 Q161)
+local DispatchHintBrand = Brand.DispatchHintBrand -- `q.Protocols.DispatchHint`
 
 local WEAK_KEY_MT = { __mode = "k" }
 
 local BlockerImpl = {}
 BlockerImpl.__index = BlockerImpl
--- `__tostring` (2026-09-08, advisory 권고 1)
+-- `__tostring` for diagnostics
+-- Ref: 2026-09-08 advisory recommendation 1
 function BlockerImpl.__tostring(self: any): string
 	return `Blocker({if self.Blocking then "on" else "off"})`
 end
--- round14 Q161, Q182 (a) (user decision 2026-10-06): the `q.Protocols.DispatchHint` hook - a Blocker is a
--- gate policy applied to a State, never a prop value (it used to get the "belongs in a numeric slot" hint,
--- which raised again there)
+-- the `q.Protocols.DispatchHint` hook - a Blocker is a gate policy applied to a State, never a prop value
+-- (the generic "belongs in a numeric slot" hint would raise again there)
+-- Ref: 2026-10-06 Q161 Q182 (a) round14
 function BlockerImpl.__dispatchHint(_self: any, _key: any): string?
 	return "a Blocker is not a value for any key: apply it to a State (state:Apply(blocker)) and place that State"
 end
@@ -63,15 +63,16 @@ end
 -- Shared by Off/OffWithoutEmit - the only difference is the flag passed on.
 local function runHandles(self: any, doEmit: boolean)
 	local snapshot: { (boolean) -> () } = {}
-	for handle in self._handles do -- `H-63` (3): snapshot, then walk
+	for handle in self._handles do -- snapshot, then walk
 		snapshot[#snapshot + 1] = handle
 	end
 	for _, handle in snapshot do
 		if self.Blocking then
-			-- `H-203` (a): a downstream fired by an earlier handle's flush re-blocked
+			-- a downstream fired by an earlier handle's flush re-blocked
 			-- this blocker - stop; the remaining handles keep their withheld batches
 			-- for the next Off. A half-flushed stop is fine by quad's contract
-			-- (user, 2026-08-31: "중간에서 멈춰도 quad 정의 상 문제는 없는 상태").
+			-- (stopping midway leaves no state quad defines as broken).
+			-- Ref: 2026-08-31 H-203 (a)
 			return
 		end
 		handle(doEmit)
@@ -92,12 +93,12 @@ end
 
 -- The gate policy, as a value. `emit` is the gate's flush: `emit()` propagates
 -- the withheld batch, `emit(false)` discards it, both no-ops on an empty batch
--- (so the handle is idempotent for free - gate-plan 8번).
+-- (so the handle is idempotent for free - gate-plan 8).
 function BlockerImpl.Policy(self: any, emit: (boolean?) -> boolean): () -> ()
 	if type(emit) ~= "function" then
-		-- `H-492` (2026-09-08 2차 감사 F-1/I-2): the only gate-policy surface without an
-		-- argument gate - a non-function sat in `_handles` until `Off()` called it,
+		-- without this gate a non-function would sit in `_handles` until `Off()` called it,
 		-- blaming `Blocker.luau` with a raw VM error. Siblings `State:Gate`/`State:Apply` gate here.
+		-- Ref: 2026-09-08 H-492 F-1 I-2
 		Err.errorBeforeNearest(`Quad0017 Blocker: Policy emit must be a function (got {typeof(emit)})`, SURFACE)
 	end
 	local function handle(doEmit: boolean)
@@ -107,8 +108,8 @@ function BlockerImpl.Policy(self: any, emit: (boolean?) -> boolean): () -> ()
 			emit(false)
 		end
 	end
-	self._handles[handle] = true -- `H-63` (1): weak-key set
-	return function() -- onUpstreamEmit -`H-63` (2): THIS closure is the handle's strong owner
+	self._handles[handle] = true -- weak-key set
+	return function() -- onUpstreamEmit - THIS closure is the handle's strong owner
 		if self.Blocking then
 			return -- the gate already put the source into its withheld set; nothing to do
 		end
@@ -116,11 +117,12 @@ function BlockerImpl.Policy(self: any, emit: (boolean?) -> boolean): () -> ()
 	end
 end
 
--- Applicative factory, method form (`H-158`): `state:Apply(blocker)`.
+-- Applicative factory, method form: `state:Apply(blocker)`.
+-- Ref: H-158
 function BlockerImpl.__apply(self: any, state: any): any
-	-- round10 H-2: the one gate-policy entry without an argument gate (`H-492` closed `Policy`'s `emit`;
-	-- `TimedGate:__apply` and every sibling `Apply` check the target) -`__apply(5)` died on `.Gate`
-	if not Brand.isState(state) then -- code-review: `{ Gate = f }` passed the duck check
+	-- check the target like `TimedGate:__apply` and every sibling `Apply` - `__apply(5)` would die on `.Gate`
+	-- Ref: H-2 H-492 round10
+	if not Brand.isState(state) then -- a brand check, since `{ Gate = f }` would pass a duck check
 		Err.errorBeforeNearest(`Quad0018 Blocker: Apply target must be a State (got {typeof(state)})`, SURFACE) -- error-code: shared
 	end
 	return state:Gate(function(emit)
@@ -138,7 +140,8 @@ local function Blocker(): Blocker
 	return (self :: any) :: Blocker
 end
 
--- `H-231`: public surface joins the shared error-namespace tag layer
+-- public surface joins the shared error-namespace tag layer
+-- Ref: H-231
 Err.setFuncLevel(SURFACE, BlockerImpl.On, BlockerImpl.Off, BlockerImpl.OffWithoutEmit, BlockerImpl.Policy, BlockerImpl.__apply, Blocker)
 
 return Blocker

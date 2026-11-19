@@ -1,12 +1,12 @@
 --!strict
 --[[
-	Relate - inst를 weak 키로 하는 범용 릴레이션 프리미티브.
-	`.claude/base/relate-plan.md` "API"/"실제 구조" 절 그대로 구현.
+	Relate - a general relation primitive keyed weakly by inst.
+	Ref: relate-plan.md (API, actual structure)
 ]]
 
 local QuadTypes = require("../luau_packages/quad_types")
 
--- 타입의 소스는 `quad-types`(`Quad.Relate` 필드가 같은 타입을 써야 함) - 여기선 재export만.
+-- The type's source is `quad-types` (the `Quad.Relate` field must use the same type); this only re-exports it.
 export type Relate = QuadTypes.Relate
 
 type Bucket = {
@@ -14,20 +14,19 @@ type Bucket = {
 	WeakMap: { [any]: any }?,
 }
 
--- 모든 WeakMap이 공유하는 단일 메타테이블 - 매번 새로 만들 이유가 없음
+-- One metatable shared by every WeakMap - no reason to make a new one each time
 local WEAK_VALUE_MT = { __mode = "v" }
 
 local RelateImpl = {}
 RelateImpl.__index = RelateImpl
 
--- `H-499` (2026-09-08 2차 감사 I-6): the one public surface without tags - a nil inst/key
--- died as `table index is nil` on a Relate.luau line. Relate is a dependency-free leaf
--- (architecture "잎 모듈"), so no quad-error tag: a plain level-2 error blames the caller,
+-- The one public surface without tags: a nil inst/key would die as `table index is nil` on a
+-- Relate.luau line. Relate is a dependency-free leaf, so no quad-error tag: a plain level-2 error blames the caller,
 -- which is the user's line for direct use and an already-gated quad frame otherwise.
 -- The helper only builds the message; each method raises it at level 2 itself. A level-3 raise
 -- inside a local helper breaks under -O2: the helper is inlined into the method and level 3
 -- then skips past the user's frame.
--- Ref: 2026-11-19 quadnomicon 11
+-- Ref: 2026-09-08 H-499 I-6 architecture.md leaf modules; 2026-11-19 quadnomicon 11
 local function argError(method: string, inst: any): string
 	if inst == nil then return `Quad0138 Relate:{method}: inst must not be nil` end
 	return `Quad0139 Relate:{method}: key must not be nil`
@@ -78,7 +77,8 @@ function RelateImpl:SetWeak(inst: any, key: any, value: any)
 	local weakMap = bucket.WeakMap
 	if weakMap == nil then
 		-- `:: any` detour: the metatable-carrying type `{ @metatable WEAK_VALUE_MT, {} }`
-		-- is not a subtype of the plain indexer `Bucket.WeakMap` expects (`H-211`).
+		-- is not a subtype of the plain indexer `Bucket.WeakMap` expects.
+		-- Ref: H-211
 		local newMap: { [any]: any } = setmetatable({}, WEAK_VALUE_MT) :: any
 		bucket.WeakMap = newMap
 		newMap[key] = value
