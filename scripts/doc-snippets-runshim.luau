@@ -66,6 +66,7 @@ local Enum = setmetatable({}, {
 -- task: spawn runs now; defer / delay queue and run at flush() (virtual clock — no real waiting)
 local queue: { { any } } = {}
 local clock = 0
+local seq = 0 -- insertion counter: tie-break for equal times
 local task = {
 	spawn = function(f: any, ...: any): any
 		local co = if type(f) == "thread" then f else coroutine.create(f)
@@ -73,12 +74,14 @@ local task = {
 		return co
 	end,
 	defer = function(f: any, ...: any): any
-		local entry = { at = clock, f = f, args = table.pack(...) }
+		seq += 1
+		local entry = { at = clock, seq = seq, f = f, args = table.pack(...) }
 		table.insert(queue, entry)
 		return entry
 	end,
 	delay = function(t: number, f: any, ...: any): any
-		local entry = { at = clock + (t or 0), f = f, args = table.pack(...) }
+		seq += 1
+		local entry = { at = clock + (t or 0), seq = seq, f = f, args = table.pack(...) }
 		table.insert(queue, entry)
 		return entry
 	end,
@@ -96,7 +99,8 @@ local function flush()
 	while #queue > 0 do
 		guard += 1
 		if guard > 10000 then error("docsnip shim: task queue did not drain") end
-		table.sort(queue, function(a, b) return a.at < b.at end)
+		-- table.sort is not stable: equal times are ordered by insertion (FIFO) through seq
+		table.sort(queue, function(a, b) return if a.at == b.at then a.seq < b.seq else a.at < b.at end)
 		local e = table.remove(queue, 1) :: any
 		clock = math.max(clock, e.at)
 		if type(e.f) == "function" then
