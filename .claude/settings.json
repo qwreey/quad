@@ -12,5 +12,8 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "luau-kb@qwreey-harness": true
   }
 }

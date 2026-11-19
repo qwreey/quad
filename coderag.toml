@@ -1,0 +1,3 @@
+# coderag 프로젝트 설정. [[packs]] 는 이 저장소가 쓰는 도메인 팩 목록이고 팩 rule 주입과 enabledPlugins(coderag adapt)의 스위치다.
+[[packs]]
+name = "luau-kb"
