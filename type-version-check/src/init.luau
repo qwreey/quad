@@ -2,16 +2,16 @@
 --[[
 	컴파일 타임 버전 패턴 매칭 -`quad`에 종속되지 않은 범용 유틸.
 
-	**[2026-08-19 신설, quad 저장소 안에 임시로 둠]** 지금은 quad
-	워크스페이스의 네 번째 멤버로 두지만, 사용자가 나중에 독립 저장소로
-	직접 분리할 예정(`HUMAN_TODO.md` 참고) - 그래서 이 파일 안에 `Quad`류
-	quad 전용 이름/타입을 절대 안 섞는다. `quad-types`의
-	`CheckedQuad<T, Pattern>`이 이 위에 얹히는 소비자 중 하나일 뿐.
+	지금은 quad 워크스페이스의 멤버로 두지만 나중에 독립 저장소로 분리할
+	예정이다 - 그래서 이 파일 안에 `Quad`류 quad 전용 이름/타입을 절대 안
+	섞는다. `quad-types`의 `CheckedQuad<T, Pattern>`이 이 위에 얹히는 소비자
+	중 하나일 뿐.
+	Ref: 2026-08-19 HUMAN_TODO.md
 
-	**패턴 문법 - [2026-09-15 사용자 설계로 재정의]**:
+	**패턴 문법**:
 	1. **`|`로 먼저 나눈다** - 대안(OR). 하나라도 맞으면 통과. 메이저 여럿과
 	   호환되는 소비자용: `"3.2^.0^|4.0^.0^"`(3.2.0 이상의 3.x, 또는 4.x).
-	   `|`를 맨 앞에 두는 이유(사용자): 뒤에 두면 `3|4.0^.0^`의 `0^`가
+	   `|`를 맨 앞에 두는 이유: 뒤에 두면 `3|4.0^.0^`의 `0^`가
 	   어느 메이저에 걸리는지 안 읽힌다. `|`가 없으면 대안 하나 - 옛 패턴은
 	   전부 그대로 문법상 유효하다.
 	2. 대안마다(그리고 actual도) SemVer 2.0.0 `<core>[-<prerelease>][+<build>]`로
@@ -21,11 +21,9 @@
 	   `rc-1`). 꼬리가 없으면 `nil`, 빈 꼬리(`"3.0.0-"`)는 `""`.
 	3. **프리릴리즈 꼬리의 있고 없음은 양쪽이 같아야 한다** - 꼬리 없는
 	   패턴(`"3.*.*"` 포함)은 rc 빌드를 받지 않고, 꼬리 있는 패턴은 릴리즈를
-	   받지 않는다. 사용자: *"프리릴리즈와 릴리즈 요소를 섞는건 안 되도록"*,
-	   *"beta 든 rc 든 처리 도구는 한 곳에 있고, 그걸 쓸지 말지가 처리자
-	   측"* - rc도 받고 싶은 쪽은 `|`로 꼬리 달린 대안을 더한다
-	   (`"3.3.0|3.3.0-rc.1^"`). **옛 규칙(2026-09-10 "패턴에 꼬리가 없으면
-	   actual 꼬리는 무시")을 되돌린 유일한 좁힘.**
+	   받지 않는다. 프리릴리즈와 릴리즈는 섞지 않는다 - beta든 rc든 처리
+	   도구는 한 곳에 있고, 그걸 받을지는 패턴을 쓰는 쪽이 정한다. rc도 받고
+	   싶은 쪽은 `|`로 꼬리 달린 대안을 더한다(`"3.3.0|3.3.0-rc.1^"`).
 	4. core와 prerelease를 각각 `.`로 나눠 **따로** 판정한다(자리 개수가
 	   다르면 불일치). 자리마다:
 	   - `"*"` - 뭐든 통과
@@ -34,9 +32,10 @@
 	     자리로(`"3.3^.4^"`는 3.4.0을 받는다). 숫자가 아닌 자리엔 안 먹는다.
 	   - 그 외 - 정확히 같은 문자열(프리릴리즈의 `rc`/`beta` 같은 글자 자리가
 	     여기 해당 - 크고 작음을 따지지 않는다)
-	   core에서 넘었다고 prerelease를 건너뛰지 않는다 - 사용자: *"rc 를 적을
-	   땐 기본적으로 선행 부분이 확정 버전인걸 아는 경우"*. 그래서
-	   `"3.3^.0^-rc.1^"`은 `3.4.0-rc.0`을 받지 않는다(구간을 가르려면 `|`).
+	   core에서 넘었다고 prerelease를 건너뛰지 않는다 - rc를 적는 쪽은 앞부분이
+	   확정 버전임을 알고 적는다고 본다. 그래서 `"3.3^.0^-rc.1^"`은
+	   `3.4.0-rc.0`을 받지 않는다(구간을 가르려면 `|`).
+	Ref: 2026-09-15 (문법 재정의), 2026-09-10 (3번 항목이 좁힌 옛 규칙: 패턴에 꼬리가 없으면 actual 꼬리 무시)
 
 	예: `"3.*.*"`(메이저 3의 릴리즈), `"3.2^.0^"`(메이저 3 안에서 3.2.0
 	이상), `"3.2^.0^|4.0^.0^"`(두 메이저), `"3.3.0-rc.2"`(그 rc만),
@@ -44,7 +43,7 @@
 	`CheckedQuad`가 지금 쓰는 방식). 깨진 입력(`""`, `"-"`, 빈 대안)에 별도
 	방어는 없다 - 자리 개수, 꼬리 유무가 어긋나 자연히 false로 떨어진다.
 
-	**⚠️ 판정 로직은 아래 `type function` 안에 통째로 다시 적혀 있다(중복) -
+	**판정 로직은 아래 `type function` 안에 통째로 다시 적혀 있다(중복) -
 	실측 확인된 제약**: `type function`은 같은 파일의 바깥 스코프 로컬 함수를
 	아예 참조 못 한다(`Type function cannot reference outer local 'X'`로
 	컴파일 자체가 실패함). 그래서 런타임 유틸과 `type function` 내부 구현은
@@ -128,7 +127,7 @@ end
 	`typing-limits.md` 6/`quad-types-plan.md` 참고, type function 안에서 `error()`를
 	쓰면 "type function 자체가 실패함"으로 판정돼 버려짐).
 
-	**⚠️ 이 type function이 반환하는 값은 절대 원본 타입을 담지 않는다** -
+	**이 type function이 반환하는 값은 절대 원본 타입을 담지 않는다** -
 	`Actual`/`Pattern`을 그대로도, 재구성해서도 반환하지 않고 트리비얼한
 	`true`만 반환한다. 소비자는 이 결과를 원본과 절대 안 섞이는 별도
 	필드로만 노출할 것 -`type function`을 거친 값에 제네릭 self
@@ -227,12 +226,13 @@ export type function CheckVersion(actual: type, pattern: type): type
 	return types.singleton(true)
 end
 
--- [2026-09-16] Priming: an exported type function that its own module never instantiates is not
+-- Priming: an exported type function that its own module never instantiates is not
 -- exported when `LuauDoNotExportBrokenTypeFunction` is on (luau-lsp `analyze` enables every FFlag by
 -- default; the flag is off in Luau's defaults and in Roblox's synced values today, so editors were
 -- fine - but it may ship). One instantiation here opens the function for consumers with any
--- arguments (`typing-limits.md` 8.18 정정, 8.22). Not exported on purpose - a local alias primes
--- just as well (measured), and an exported one would become a public name.
+-- arguments. Not exported on purpose - a local alias primes just as well (measured), and an
+-- exported one would become a public name.
+-- Ref: 2026-09-16 typing-limits 8.18 (correction), 8.22
 type _Prime = CheckVersion<"0.0.0", "0.*.*">
 
 return {

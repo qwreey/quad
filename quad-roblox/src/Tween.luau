@@ -1,14 +1,13 @@
 --!strict
 --[[
-	Tween - the value-level wrapper, a quad-roblox VALUE since 2026-09-07 (user
-	decision, `base/tween-plan.md` "패키지 경계" 절: the option vocabulary -
+	Tween - the value-level wrapper, a quad-roblox VALUE: the option vocabulary -
 	`Time`/`Style`/`Direction`/`RepeatCount`/`Reverses`/`DelayTime` - is Roblox's
 	`TweenInfo`, a web backend would have a different name and shape
-	(`Transition`), and `Animate` already lived here; user: *"Tween 자체가 워낙
-	엔진의 지식인지라, 엔진 자체로 옮기고 싶어"*). Canonical shape:
-	"확정: `Tween{...}` 최종 모양" (`Info` first, convenience fields as fallback;
-	`Override` two-valued), "`Tween<T>:Mapped(fn)`" (clone + swap `Value`). The
+	(`Transition`), and `Animate` lives here too; a Tween is engine knowledge.
+	Canonical shape: `Info` first, convenience fields as fallback; `Override`
+	two-valued; `Tween<T>:Mapped(fn)` clones and swaps `Value`. The
 	animation itself is the `isTween(realv)` branch of `Handlers/Property.luau`.
+	Ref: 2026-09-07 tween-plan.md (package boundary; final `Tween{...}` shape; `Tween<T>:Mapped(fn)`)
 
 	Install (RobloxFactory, FIRST - Property/InstanceShorthand/Animate read
 	`quad.Tween`/`quad.isTween` off the module at their own install):
@@ -18,10 +17,11 @@
 	(`RobloxExtension` -`q.Tween`/`q.isTween` through `UseProvider`'s `Self & P`);
 	the direct set is what the sibling installers and quad-base's diagnostic
 	brand probe see -`Dispatch/Diagnostics.luau` scans the module for `is<Brand>`
-	fields (the provider-brand CONTRACT, round3 4 Q27, 2026-09-08) that are registered in
-	the module's `BrandPredicates` (round13 Q106 -`RobloxFactory.luau` registers `isTween` at install).
+	fields (the provider-brand CONTRACT) that are registered in
+	the module's `BrandPredicates` (`RobloxFactory.luau` registers `isTween` at install).
 	The constructor is per module instance because raises go through the
-	module's shared error namespace (`H-231`).
+	module's shared error namespace.
+	Ref: 2026-09-08 round3 Q27, round13 Q106, H-231
 
 	Value API (immutable - frozen; every operation returns a new value, except that `:Wrapped` returns
 	the same value when the wrapped callbacks come out unchanged):
@@ -29,39 +29,42 @@
 	         RepeatCount = ?, Reverses = ?, DelayTime = ?, Override = ?, Dedup = ?,
 	         Started = ?, Completed = ?, Cancelled = ? } -> Tween<T>
 	  tween:Mapped(fn, wrap?) -> Tween<U> -- opts cloned, Value replaced by fn(Value); with `wrap`, the
-	                                   -- callbacks too (round13 묶음 1 2026-09-28 - one copy for both)
-	  tween:Wrapped(wrap) -> Tween<T>  -- round13 묶음 1: same Value, callbacks replaced by wrap(cb)'s set
+	                                   -- callbacks too (one copy for both)
+	  tween:Wrapped(wrap) -> Tween<T>  -- same Value, callbacks replaced by wrap(cb)'s set
 	    wrap(cb) -> { Started?, Completed?, Cancelled? }  -- called once per call; the returned set is the
 	                                   -- copy's WHOLE callback set. `cb` = the source's three callbacks
 	                                   -- (function or nil) + `cb:Map(g)` (g applied to each present one)
 	  Override = "Cancel" | "Finish"   -- override policy as a string singleton (default "Cancel")
-	  Dedup = true | false             -- [2026-09-08 user decision, round3 Q25] default true: the
+	  Dedup = true | false             -- default true: the
 	                                   -- CONSUMER (Property handler) compares the incoming
 	                                   -- `Value` with the slot's recorded target and does nothing
 	                                   -- when equal - options (Time/Style/...) are not compared.
 	                                   -- false = always (re)start. The one dedup mechanism;
 	                                   -- `Animate` just forwards its option here.
+	Ref: 2026-09-28 round13 bundle 1 (Mapped wrap, Wrapped), 2026-09-08 round3 Q25 (Dedup)
 
 	Not a dispatch participant: no handler, no Length/Offset bookkeeping -
 	`StateHandler` unwraps State layers and the branded table arrives at
-	PropertyHandler as `realv` ("타입 대수" 절).
+	PropertyHandler as `realv` (tween-plan.md, the type algebra section).
 
-	Validation (round19 0 Q5 (a), unchanged by the move): `opts` is a table,
-	`Value` present and not a State (Q16 (b)), the scalars typed (`Time`/
+	Validation: `opts` is a table,
+	`Value` present and not a State, the scalars typed (`Time`/
 	`RepeatCount`/`DelayTime` number, `Reverses` boolean), `Override` one of the
 	two sentinels. `Info`/`Style`/`Direction` still pass through unchecked -
 	the CLI specs run with a `TweenInfo` shim (mock.luau), and a wrong value
 	raises the engine's own error inside PropertyHandler's `process` (same
-	class as `inst[k] = wrongValue`; `dispatch-core-plan.md` "`None` 센티널" 절의
-	NOOP-marker caveat). The TYPE side is now precise (types.luau -
+	class as `inst[k] = wrongValue`; the NOOP-marker caveat of the `None`
+	sentinel section in `dispatch-core-plan.md`). The TYPE side is precise (types.luau -
 	`Info: TweenInfo?`, `Style: Enum.EasingStyle?`, `Direction: Enum.EasingDirection?`),
-	which the quad-types placement could not be (engine-free `any`).
+	which an engine-free placement in quad-types could not be (`any`).
+	Ref: round19 0 Q5 (a), Q16 (b)
 
-	`Override` is a STRING SINGLETON (`H-343`, user decision 2026-09-06 - *"Numeric
-	enum 아니고서야 보통 루아우는 singleton string"*): `"Cancel" | "Finish"` types
+	`Override` is a STRING SINGLETON (Luau's usual choice short of a numeric
+	enum): `"Cancel" | "Finish"` types
 	itself, autocompletes, and needs no marker value. That also makes `Tween` a
 	PLAIN generic function - no callable namespace, so the 8.6 exception of
-	`H-324` (generic `__call` losing `T`) disappears with it.
+	generic `__call` losing `T` does not apply.
+	Ref: 2026-09-06 H-343, H-324
 ]]
 
 local Brand = require("./Brand")
@@ -73,35 +76,39 @@ local TweenBrand = Brand.TweenBrand
 local isTween = Brand.isTween
 
 -- the `q.debug` diagnostic channel of quad-roblox: the same `[quad debug] ` prefix as quad-base's `DebugPrint.luau`
--- (a separate package - this file cannot require it). `Animate.luau` gets it from `install` below. Ref: H-915 Q190
+-- (a separate package - this file cannot require it). `Animate.luau` gets it from `install` below.
+-- Ref: H-915 Q190
 local function debugPrint(line: string)
 	print("[quad debug] " .. line)
 end
 
 local NUMBER_FIELDS = { "Time", "RepeatCount", "DelayTime" }
--- [2026-09-21 사용자 결정 - docs-review 1-5] three optional callbacks (round13 묶음 1 2026-09-28: called `(inst, prop, value)`,
+-- three optional callbacks (called `(inst, prop, value)`,
 -- a zero-argument function still fits), plain fields of the value
 -- (bare names, not `On*` - the `On*` prefix means "a factory called to fill a numeric-key slot" in this
 -- library). WHEN they fire is the consumer's contract: `Handlers/Property.luau` header. `Mapped(fn)` carries them
 -- unchanged (the copy's value arg is then the MAPPED value); `Mapped(fn, wrap)`/`Wrapped(wrap)` rewrite them.
+-- Ref: 2026-09-21 docs-review 1-5, 2026-09-28 round13 bundle 1 (the arguments)
 local CALLBACK_FIELDS = TweenOptions.CALLBACK_FIELDS
 
--- ── debug layer: unknown option keys ──
--- [2026-09-15 사용자 결정] unknown keys (typos) are reported only under `q.debug`, execution continues.
+-- debug layer: unknown option keys
+-- Unknown keys (typos) are reported only under `q.debug`, execution continues.
 -- Checked on the user's constructor call (`Tween(opts)`), not in `validate` -`Mapped` re-validates per emit.
--- Body kept out of the constructor (`architecture.md` "debug 층": the logic carries one line).
+-- Body kept out of the constructor (the logic carries one line).
+-- Ref: 2026-09-15, architecture.md (debug layer)
 local KNOWN_OPTIONS: { [string]: boolean } = { Value = true }
 for _, name in TweenOptions.OPTION_FIELDS do
 	KNOWN_OPTIONS[name] = true
 end
 local KNOWN_LIST = "Value, " .. table.concat(TweenOptions.OPTION_FIELDS, ", ")
--- [2026-10-06 user decision, round14 Q179] the same pass names the convenience fields an `Info` overrides:
--- `Info` wins (`Handlers/Property.luau` `buildInfo`), so `Time`/`Style`/... given next to it are ignored - a
--- `Time` State fed through `Animate` that "does not follow" was the case the user named.
--- [2026-10-06 round14 확인 패스 code-review 4, 5] One helper for both constructors -`Animate.luau` receives it
--- through `RobloxFactory` with the validator (the field list and the line were copied there before). `who` is the
+-- The same pass names the convenience fields an `Info` overrides:
+-- `Info` wins (`Handlers/Property.luau` `buildInfo`), so `Time`/`Style`/... given next to it are ignored - for
+-- example a `Time` State fed through `Animate` that "does not follow".
+-- One helper for both constructors -`Animate.luau` receives it
+-- through `RobloxFactory` with the validator (so the field list and the line exist once). `who` is the
 -- caller's name; `infoIsState` is Animate's case: an `Info` State that holds nil leaves the tween Info-less, so the
 -- convenience fields DO apply then - the line says "while Info holds a value" instead of "ignored".
+-- Ref: 2026-10-06 round14 Q179, round14 check pass code-review 4 and 5
 local INFO_FIELDS = { "Time", "Style", "Direction", "RepeatCount", "Reverses", "DelayTime" }
 local function warnInfoOverlap(who: string, opts: { [any]: any }, infoIsState: boolean)
 	if opts.Info == nil then
@@ -136,20 +143,23 @@ local function warnUnknownOptions(opts: any)
 end
 
 local function install(quad: any): any
-	-- shared error namespace (`H-231`) - never a private quad-error copy
+	-- shared error namespace - never a private quad-error copy
+	-- Ref: H-231
 	local Err = quad.errorNamespace
-	-- `isState` from the module instance (Q16 (b) gate below)
+	-- `isState` from the module instance (for the plain-Value gate below)
 	local isState = quad.isState
 	local None = quad.None
 
 	local TweenImpl = {}
 	TweenImpl.__index = TweenImpl
-	-- `H-300`: the type promises the marker, so the value carries it - read
+	-- the type promises the marker, so the value carries it - read
 	-- through `__index` (zero per-instance slots, like `RefImpl.__quadRefIn`)
+	-- Ref: H-300
 	TweenImpl.__quadTween = true
-	-- `__tostring` (2026-09-08, advisory 권고 1): target value + Time when given as the convenience field.
-	-- [2026-10-06 user decision, round14 Q179] `Info` first: with an `Info` the second part is `Info` (it wins
+	-- `__tostring`: target value + Time when given as the convenience field.
+	-- `Info` first: with an `Info` the second part is `Info` (it wins
 	-- over `Time` -`Tween(1, Info)`), so the string never shows a Time the tween does not use.
+	-- Ref: 2026-09-08 (advisory item 1), 2026-10-06 round14 Q179
 	function TweenImpl.__tostring(self: any): string
 		local value = tostring(rawget(self, "Value"))
 		if rawget(self, "Info") ~= nil then
@@ -158,10 +168,11 @@ local function install(quad: any): any
 		local t = rawget(self, "Time")
 		return `Tween({value}{if type(t) == "number" then `, {t}s` else ""})`
 	end
-	-- round14 Q161, Q182 (a) (user decision 2026-10-06): the `q.Protocols.DispatchHint` hook - a Tween at a
+	-- The `q.Protocols.DispatchHint` hook - a Tween at a
 	-- string key no handler takes is almost always a key that is not a writable property of this element
-	-- (the 10-01 "belongs in a numeric slot" hint sent it to an array slot, where it raised again). At a
+	-- (a "belongs in a numeric slot" hint would send it to an array slot, where it raises again). At a
 	-- numeric key: nil -> the generic tail.
+	-- Ref: 2026-10-06 round14 Q161 Q182 (a)
 	function TweenImpl.__dispatchHint(_self: any, key: any): string?
 		if type(key) == "string" then
 			return "this key may not be a field of this element (a typo, a read-only field, or one from another class)"
@@ -172,12 +183,13 @@ local function install(quad: any): any
 
 	-- Option fields only (everything but Value). Shared with `Animate.luau`, which runs it
 	-- EAGERLY on the literal (non-State) options at `Animate(info)` time - the lazy Compute
-	-- builds the Tween far from the user's line, so a raise there blamed `Animate.luau`
-	-- (`H-464`). Raises `errorBeforeNearest(SURFACE)`: the nearest tagged frame is whichever
+	-- builds the Tween far from the user's line, so a raise there would blame `Animate.luau`.
+	-- Raises `errorBeforeNearest(SURFACE)`: the nearest tagged frame is whichever
 	-- public factory (Tween or Animate) the user called.
-	-- `raise` (`H-502`, 2026-09-08 2차 감사 I-1): `Animate`'s lazy Compute re-validates the
+	-- `raise`: `Animate`'s lazy Compute re-validates the
 	-- State-resolved options per run at EMIT depth, where nearest is `Animate.luau` itself -
 	-- it passes `errorBefore` (outermost = the user's Get/Set line); everyone else takes the default.
+	-- Ref: H-464, H-502 (2026-09-08 second audit I-1)
 	local function validateFields(opts: any, raise: ((string, number) -> ())?)
 		local fail = raise or Err.errorBeforeNearest
 		for _, name in NUMBER_FIELDS do
@@ -205,9 +217,9 @@ local function install(quad: any): any
 	end
 
 	-- `raise` - nearest by default (direct `q.Tween{}` call); `Animate` passes outermost because its
-	-- lazy Compute's nearest tagged frame is `Tween` itself, which blamed `Animate.luau` (round10 G-1 -
-	-- the third layer of the `H-464`/`H-502` residue: literals were hoisted, State fields were routed,
-	-- but the four `Value` checks here still blamed nearest)
+	-- lazy Compute's nearest tagged frame is `Tween` itself, which would blame `Animate.luau` (the four
+	-- `Value` checks here need it as well as the option fields)
+	-- Ref: round10 G-1, H-464 H-502
 	local function validate(opts: any, raise: ((string, number) -> ())?)
 		local fail = raise or Err.errorBeforeNearest
 		if type(opts) ~= "table" then
@@ -217,15 +229,17 @@ local function install(quad: any): any
 			fail("Quad0249 Tween: Value is required", SURFACE)
 		end
 		if isState(opts.Value) then
-			-- Q16 (b) (사용자 결정 2026-09-07): every Tween field is a plain value (tween-plan 불변식) -
-			-- a State here reached the engine as a table (`H-398`). Put the Tween in the State instead.
+			-- every Tween field is a plain value (the tween-plan invariant) -
+			-- a State here would reach the engine as a table. Put the Tween in the State instead.
+			-- Ref: 2026-09-07 Q16 (b), H-398
 			fail("Quad0250 Tween: Value must be a plain value, not a State (animate the State instead - state:Apply(Animate{...}) or state:Compute(function() return Tween{...} end))", SURFACE)
 		end
 		if opts.Value == None or isTween(opts.Value) then
-			-- `H-463`: the same invariant, the other two non-plain quad values - None (the frozen
-			-- sentinel) and a nested Tween both reached the engine as a table through
+			-- the same invariant, the other two non-plain quad values - None (the frozen
+			-- sentinel) and a nested Tween would both reach the engine as a table through
 			-- `Property.process`'s Tween branch. To release a property, emit None ITSELF
 			-- (`Animate` passes nil/None through untouched - Q8 (a)).
+			-- Ref: H-463
 			fail("Quad0251 Tween: Value must be a plain value, not None or another Tween (emit None itself to release the property)", SURFACE)
 		end
 		validateFields(opts, raise)
@@ -241,9 +255,10 @@ local function install(quad: any): any
 		return table.freeze(self)
 	end
 
-	-- round13 묶음 1 (research/tween-callback-structure 8-1, user decision 2026-09-28): the callback handle `wrap`
+	-- The callback handle `wrap`
 	-- receives - the source Tween's three callbacks as fields (function or nil) plus `cb:Map(g)`, which
 	-- returns a new set with `g(f)` applied to each present one. Frozen: it is a read-only view.
+	-- Ref: 2026-09-28 round13 bundle 1, research/tween-callback-structure 8-1
 	local CallbackHandleImpl = {}
 	CallbackHandleImpl.__index = CallbackHandleImpl
 	local EMPTY_HANDLE: any, EMPTY_SET: any
@@ -252,7 +267,9 @@ local function install(quad: any): any
 			Err.errorBeforeNearest(`Quad0258 Tween callbacks:Map: g must be a function (got {typeof(g)})`, SURFACE)
 		end
 		if self == EMPTY_HANDLE then
-			return EMPTY_SET -- code-review (2026-09-28): no callbacks, nothing to map - no allocation
+			-- no callbacks, nothing to map - no allocation
+			-- Ref: 2026-09-28 code-review
+			return EMPTY_SET
 		end
 		local out = {}
 		for _, name in CALLBACK_FIELDS do
@@ -305,17 +322,18 @@ local function install(quad: any): any
 		local opts = table.clone(self)
 		opts.Value = fn(self.Value)
 		if set ~= nil then
-			applySet(opts, set) -- one copy for both (the fast path the user asked for)
+			applySet(opts, set) -- one copy for both (the fast path)
 		end
 		return newTween(opts) -- re-validates: fn returning nil is "Value is required"
 	end
 
-	-- round13 묶음 1 (user decision 2026-09-28): `tween:Wrapped(wrap)` - same value, callbacks replaced by
+	-- `tween:Wrapped(wrap)` - same value, callbacks replaced by
 	-- `wrap(cb)`'s set. When the set is exactly the source's (the same three functions, e.g. a Tween with no
 	-- callbacks through the shorthand's filtering wrap), the frozen source itself is returned - no copy. Nothing
-	-- keys on a Tween's identity (the Property dedup compares the target `Value`, round3 Q25), and before this
-	-- method the shorthand's identity path passed the source through unchanged anyway. `wrap` is still called:
+	-- keys on a Tween's identity (the Property dedup compares the target `Value`), and the shorthand's
+	-- identity path passes the source through unchanged anyway. `wrap` is still called:
 	-- it may ADD callbacks to a Tween that had none.
+	-- Ref: 2026-09-28 round13 bundle 1, round3 Q25
 	function TweenImpl.Wrapped(self: any, wrap: any): any
 		local set = callWrap("Wrapped", self, wrap)
 		if rawequal(set.Started, self.Started) and rawequal(set.Completed, self.Completed) and rawequal(set.Cancelled, self.Cancelled) then
@@ -326,8 +344,9 @@ local function install(quad: any): any
 		return newTween(opts)
 	end
 
-	-- Plain generic function (`H-343`): `Tween{...}` constructs, nothing else lives
-	-- on it. `H-238`: surface-tagged so validation raises blame the user's line.
+	-- Plain generic function: `Tween{...}` constructs, nothing else lives
+	-- on it. Surface-tagged so validation raises blame the user's line.
+	-- Ref: H-343, H-238
 	local function Tween(opts: any): any
 		if quad.debug then
 			warnUnknownOptions(opts) -- debug layer (top of file)

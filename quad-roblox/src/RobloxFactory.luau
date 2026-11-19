@@ -7,51 +7,63 @@
 	`UseProvider` merge.
 
 	Passing this factory to `AddPlugin` (instead of `UseProvider`) is UB - the
-	lock lives in `UseProvider` only (round1 Q10 (c), user decision 2026-09-07).
+	lock lives in `UseProvider` only.
+	Ref: 2026-09-07 round1 Q10 (c)
 
-	No guard here (`H-305` (d′), 2026-09-02): the old `_initializedBy`
-	string marker could not tell two COPIES of quad-roblox apart (a second
-	copy - even a different version - read "roblox" and silently no-op'd;
-	user diagnosis). The one-slot contract now lives in quad-base's
-	`UseProvider` as an fn-identity lock - same fn re-install is an
+	No guard here: a string marker set by the factory cannot tell two COPIES
+	of quad-roblox apart (a second copy - even a different version - would
+	read the same marker and silently no-op). The one-slot contract lives in
+	quad-base's `UseProvider` as an fn-identity lock - same fn re-install is an
 	idempotent no-op (require caching gives the same identity in the normal
 	case), any different identity errors loudly. Install ONLY through
 	`quad:UseProvider(QuadRoblox)`; a direct `RobloxFactory(module)` call
 	bypasses the lock and the extension merge (unsupported).
+	Ref: 2026-09-02 H-305 (d') (replaced the `_initializedBy` marker)
 ]]
 
-local installTween = require("./Tween") -- 2026-09-07: Tween is a quad-roblox value (tween-plan "패키지 경계")
+-- Tween is a quad-roblox value: its option vocabulary is Roblox's
+-- Ref: 2026-09-07 tween-plan.md (package boundary)
+local installTween = require("./Tween")
 local installLifetime = require("./LifetimeHandle")
 local installEngineOps = require("./EngineOps")
 local installPropertyHandler = require("./Handlers/Property")
 local installInstanceChildHandler = require("./Handlers/InstanceChild")
 local installEventHandler = require("./Handlers/Event")
-local installInstanceShorthandHandler = require("./Handlers/InstanceShorthand") -- M10 잔여(round20)
+-- the UI shorthand keys (UICorner and friends)
+-- Ref: M10 round20
+local installInstanceShorthandHandler = require("./Handlers/InstanceShorthand")
 local OnChangeModule = require("./Handlers/OnChange")
-local OnEventModule = require("./Handlers/OnEvent") -- [2026-10-20 3.4.0] event descriptors (array part)
-local SurfaceRuntime = require("./Surface/Runtime") -- [2026-10-20 3.4.0] the class-first curried surface
-local installAnimate = require("./Animate") -- M11 단위 3) - :Apply 콤비네이터(모듈 인스턴스의 Tween/isState 위)
+local OnEventModule = require("./Handlers/OnEvent") -- event descriptors (array part)
+local SurfaceRuntime = require("./Surface/Runtime") -- the class-first curried surface
+-- the :Apply combinator, built on the module instance's Tween/isState
+-- Ref: M11 unit 3)
+local installAnimate = require("./Animate")
 
 local function RobloxFactory(module: any): any
 	-- FIRST: Property/InstanceShorthand read `quad.Tween`/`quad.isTween` off the module at their
 	-- own install (Animate gets Tween's validator/constructor passed in below) (Tween.luau sets both directly and returns the pair)
 	local tween = installTween(module)
-	-- round13 Q106 (user decision 2026-09-28): register the provider brand predicate in the module
+	-- register the provider brand predicate in the module
 	-- instance's set - quad-base's diagnostic scan trusts only registered `is*` fields
+	-- Ref: 2026-09-28 round13 Q106
 	module.BrandPredicates:Register(tween.isTween)
 	installLifetime(module)
 	installEngineOps(module)
-	-- backend-owned handlers (M5 단위 3) - Property/InstanceChild; M10 -
-	-- Event/OnChange; Slot의 핸들러는 quad-base 소유라 여기 없다)
+	-- backend-owned handlers: Property/InstanceChild, Event/OnChange. Slot's
+	-- handler belongs to quad-base, so it is not here.
+	-- Ref: M5 unit 3), M10
 	installPropertyHandler(module)
 	installInstanceChildHandler(module)
 	installEventHandler(module)
-	installInstanceShorthandHandler(module) -- UICorner/UIPadding/UIPaddingOffset/UIScale - PropertyHandler보다 높은 우선순위(H-138)
+	-- UICorner/UIPadding/UIPaddingOffset/UIScale - a higher priority than PropertyHandler
+	-- Ref: H-138
+	installInstanceShorthandHandler(module)
 	OnChangeModule.install(module)
 	OnEventModule.install(module)
-	-- `H-299` -> `H-305` (d′): the surface rides `UseProvider`'s extension merge (not direct module writes) - the returned
-	-- table is that extension and `RobloxExtension` (init.luau) types it. [2026-10-20 3.4.0] the class-first curried
-	-- surface (`Surface/Runtime.luau`) replaced the generated `Declaration`; the descriptor stages are module-level.
+	-- The surface rides `UseProvider`'s extension merge (not direct module writes) - the returned
+	-- table is that extension and `RobloxExtension` (init.luau) types it. The class-first curried
+	-- surface lives in `Surface/Runtime.luau`; the descriptor stages are module-level.
+	-- Ref: H-299 H-305 (d'), 2026-10-20 (replaced the generated `Declaration`)
 	local surface = SurfaceRuntime.install(module, OnChangeModule.makeOnChange, OnChangeModule.makeOut, OnEventModule.OnEvent)
 	return {
 		Elem = surface.Elem,
@@ -61,8 +73,12 @@ local function RobloxFactory(module: any): any
 		OnEvent = surface.OnEvent,
 		ForClasses = surface.ForClasses,
 		OnChange = surface.OnChange,
-		Out = surface.Out, -- write-back sugar over OnChange (2026-09-21, `archive/surveys/2026-09-21-upward-flow-plan.md` 8절)
-		Animate = installAnimate(module, tween.validateFields, tween.tweenOutermost, tween.warnInfoOverlap, tween.debugPrint), -- `H-464`: eager literal-option check shares Tween's validator (and its debug Info-overlap line)
+		-- write-back sugar over OnChange
+		-- Ref: 2026-09-21 archive/surveys/2026-09-21-upward-flow-plan.md 8
+		Out = surface.Out,
+		-- eager literal-option check shares Tween's validator (and its debug Info-overlap line)
+		-- Ref: H-464
+		Animate = installAnimate(module, tween.validateFields, tween.tweenOutermost, tween.warnInfoOverlap, tween.debugPrint),
 		Tween = tween.Tween, -- already on the module (install) - listed so the typed extension is honest
 		isTween = tween.isTween,
 	}

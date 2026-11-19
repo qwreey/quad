@@ -15,7 +15,6 @@
 	Layout (one file on purpose - fewer ModuleScripts to ship, less work for the language server): input-slot
 	markers and sentinels first, then value and handle types, then the `Quad` surface, `CheckedQuad` and the
 	runtime values. Each region below folds in editors that understand `--#region`.
-
 	Ref: 2026-09-07 H-230 project-setup-plan.md, typing-limits.md
 ]]
 
@@ -26,7 +25,8 @@ local QuadError = require("./luau_packages/quad_error")
 -- Input-slot markers: method-free types an input slot takes instead of the full type. A real value fits by width
 -- subtyping; a marker whose phantom field holds `T` read-only is covariant in `T`. The runtime side of each brand
 -- (`Impl.__quadX = true`) is set by the module that implements the type. Slots that need methods (outputs, `self`,
--- `Peek` results, a transform's `old`) keep the full type. Ref: 2026-09-07 H-300 typing-limits 8.11
+-- `Peek` results, a transform's `old`) keep the full type.
+-- Ref: 2026-09-07 H-300 typing-limits 8.11
 
 -- Ref: 2026-09-07 H-326 H-327 H-353 typing-limits 8.11 luau-test/done/34 luau-test/done/35
 --- Read slots for a State (children, backend prop values, Modifier setters, Slot elements, ...). The full `State<T>` is
@@ -67,7 +67,7 @@ export type EffectMarker = { read __quadEffect: true }
 export type QuadMarker = { read __quadModule: true }
 
 --- The untyped base Modifier (`q.Raw.Modifier`) marker, for backend-neutral slots (quad-base specs). quad-roblox's typed
---- elements take only the class-tag marker `{ read __quadModifier: "Frame" | "GuiObject" | … }` since 3.4.0
+--- elements take only the class-tag marker `{ read __quadModifier: "Frame" | "GuiObject" | ... }` since 3.4.0
 --- (`PropsArrayItem<C>` - the ancestor chain, so a superclass Modifier fits a subclass child slot).
 export type ModifierMarker = { read __quadModifier: true }
 --#endregion Marker
@@ -75,7 +75,8 @@ export type ModifierMarker = { read __quadModifier: true }
 --#region Sentinel
 -- Sentinels are identity values; the decision is always identity or brand (`v == None`). The marker field on each type
 -- is an advisory layer for narrowing only - identity comparison does not narrow (truthiness does), so user code may
--- still need a cast on `Item`. Ref: 2026-09-03 H6-16 H-300
+-- still need a cast on `Item`.
+-- Ref: 2026-09-03 H6-16 H-300
 
 export type Detach = { read __quadDetach: true }
 export type KeyGone = { read __quadKeyGone: true }
@@ -221,14 +222,15 @@ export type StateData<T> = { read __quadState: true, read __quadStateValue: T, G
 -- ORDER MATTERS: State/Source (and ModifierFieldOut) come right after StateData. A non-generic alias declared BEFORE the
 -- non-uniform recursive generic (`Compute: <U> -> State<U>`) that instantiates it turns the reference into the error type
 -- (any) in both solvers - options like `Time` and Operator results went unchecked. Aliases that name State/Source go
--- below this point. Ref: 2026-09-15
+-- below this point.
+-- Ref: 2026-09-15
 
 -- Ref: H-459 Q23 round3 declaration-naming-table 5절
 --- A Modifier field's value "as stored" - the output type shared by `Peek` and a setter transform's `old` (quad-roblox
 --- `ModifierField<T>`): a literal | the State handle itself (not its value - it stays reactive) | None (explicit unset).
 --- One State arm (the upper bound of what is stored); input arms are markers (8.11). quad-base does not know the engine's
 --- value vocabulary - a backend aliases it with its own algebra in `T`: quad-roblox's
---- `FieldOut<T> = QuadTypes.ModifierFieldOut<T | Tween<T>>`. ⚠️ Under a provider, base `Raw.Modifier()`'s `Peek` still
+--- `FieldOut<T> = QuadTypes.ModifierFieldOut<T | Tween<T>>`. NOTE: under a provider, base `Raw.Modifier()`'s `Peek` still
 --- uses this definition, so `Peek<<UDim2>>` has no Tween arm - call `Peek<<UDim2 | Tween<UDim2>>>` when the field can hold
 --- a Tween (T = the whole value algebra). Named `FieldOut` until 3.4.0.
 export type ModifierFieldOut<T> = T | State<T> | None
@@ -243,8 +245,8 @@ export type State<T> = StateData<T> & {
 	-- Ref: 2026-10-12 H-94 H-158 Q144 round13 round14 typing-limits 8.14 luau-test/done/26
 	--- An applicative factory is a function or an object with a method-style `__apply` (a public protocol hook). Declared
 	--- as an OVERLOAD INTERSECTION: as one union, an object with more fields (`Blocker`) could not width-subtype into the
-	--- generic `U` and `state:Apply(blocker)` failed in strict. The object arm's `__apply` is `read … : any` - typed as
-	--- `(self: any, state: any) -> any`, a user's `{ __apply = function(self, state) … end }` was refused ("None of the
+	--- generic `U` and `state:Apply(blocker)` failed in strict. The object arm's `__apply` is `read ... : any` - typed as
+	--- `(self: any, state: any) -> any`, a user's `{ __apply = function(self, state) ... end }` was refused ("None of the
 	--- overloads") whether annotated or not (8.14); the arm only widens, so it was not breaking. The object arm returns
 	--- `any`, so annotate the result (`local g: State<number> = s:Apply(b)`, as for any derived State).
 	Apply: (<U>(self: StateData<T>, factory: (State<T>) -> U) -> U) & ((self: StateData<T>, factory: { read __apply: any }) -> any),
@@ -277,7 +279,8 @@ export type function CheckReservedKeys(keys: type)
 	for _, k in list do
 		if k:is("singleton") then
 			local v = k:value()
-			-- [2026-09-15] plus the whole "__" prefix (Store.luau `isReserved` - keep the two in step)
+			-- plus the whole "__" prefix (Store.luau `isReserved` - keep the two in step)
+			-- Ref: 2026-09-15
 			if v == "Of" or v == "Names" or (type(v) == "string" and string.sub(v, 1, 2) == "__") then
 				print(`quad.Store: "{v}" is a reserved key`)
 				return types.never
@@ -286,7 +289,7 @@ export type function CheckReservedKeys(keys: type)
 	end
 	return types.singleton(true)
 end
---- `Store<T>`: `T` is the plain record (`{ hp: Source<number>, … }`), no type function on it. `__reservedCheck` is a
+--- `Store<T>`: `T` is the plain record (`{ hp: Source<number>, ... }`), no type function on it. `__reservedCheck` is a
 --- phantom (nil at run time, never read, not in `Names()`).
 export type Store<T> = T & {
 	Of: <U>(self: any, name: string) -> Source<U>,
@@ -326,7 +329,7 @@ export type Effect = {
 	WeakUnsubscribe: (self: Effect) -> Effect,
 }
 -- Ref: 2026-09-17 H-95 H-185 Q57 round10
---- ⚠️ The pack only means "returning nothing is fine": the runtime takes the FIRST returned cleanup only (combine several
+--- The pack only means "returning nothing is fine": the runtime takes the FIRST returned cleanup only (combine several
 --- as `function() a() b() end`). The cleanup's `dying` is true only when the bound instance died; any other drain (before
 --- a re-run, Unsubscribe, slot replaced) passes false. A no-argument `() -> ()` still fits.
 export type EffectFn = (self: Effect) -> ...((dying: boolean) -> ())
@@ -430,7 +433,7 @@ export type Operator = {
 	Shl: (n: NumArg) -> NumOp,
 	Shr: (n: NumArg) -> NumOp,
 	Clamp: (lo: NumArg, hi: NumArg) -> NumOp,
-	Alternative: <T>(default: T | StateData<T>) -> (self: StateData<T?>) -> State<T>, -- type-surface: allow - with `T | StateMarker<T>` the solver binds T to the Source itself and a normal call fails (2026-11-06)
+	Alternative: <T>(default: T | StateData<T>) -> (self: StateData<T?>) -> State<T>, -- type-surface: allow - with `T | StateMarker<T>` the solver binds T to the Source itself and a normal call fails
 	-- Ref: 2026-09-08 typing-limits 8.15
 	--- The caller gives the result type: `theme:Apply(Operator.Indexed<<string>>("Primary"))`. Inferring it from the key is
 	--- not possible with the current solver; move to that when unannotated inference works.
@@ -441,7 +444,8 @@ export type Operator = {
 --#region Tag, Attr
 -- Value shapes: tag-plan.md "값 모양", attribute-plan.md "채택안". The constructors are callable namespaces (call =
 -- construct, fields = compose), declared with `setmetatable<A, B>`: an intersection is uninhabited and breaks value
--- casts and generic flow. Ref: H10-3 H10-4 typing-limits 8.6
+-- casts and generic flow.
+-- Ref: H10-3 H10-4 typing-limits 8.6
 
 -- Ref: 2026-09-15 typing-limits 8.6
 --- A Tag lists its names by generalized iteration (`for name, _ in tag do`), not a `:Names()` method - iteration makes no
@@ -450,23 +454,30 @@ export type Operator = {
 --- internal fields - unsupported (Luau replaced `__pairs` with `__iter`).
 export type TagIter = (self: any) -> (({ [string]: true }, string?) -> (string?, true?), { [string]: true })
 export type Tag = setmetatable<{
-	read __quadTag: true, -- runtime `TagImpl.__quadTag = true` (H-300)
-	Added: (self: Tag, names: TagNames?) -> Tag, -- nil = nothing to add (2026-09-21) -`tag:Added(if cond then "x" else nil)`
+	-- runtime `TagImpl.__quadTag = true`
+	-- Ref: H-300
+	read __quadTag: true,
+	Added: (self: Tag, names: TagNames?) -> Tag, -- nil = nothing to add -`tag:Added(if cond then "x" else nil)`
 	Removed: (self: Tag, names: TagNames?) -> Tag,
-	Contains: (self: Tag, ...string) -> boolean, -- all present; vararg (`H-468`)
+	-- true when all are present; vararg
+	-- Ref: H-468
+	Contains: (self: Tag, ...string) -> boolean,
 	Apply: <U>(self: Tag, factory: (Tag) -> U) -> U,
 }, { __iter: TagIter }>
 -- Ref: H10-3 H10-4 typing-limits 8.6
---- The callable-table form, not an intersection (function ∩ table is uninhabited: value casts collapse, generics get
+--- The callable-table form, not an intersection (an intersection of a function and a table is uninhabited: value casts collapse, generics get
 --- polluted). The remaining hole -`__call` arguments unchecked - closed in luau-lsp 1.70.1. `Merged` is the strict form
 --- that takes only Tags (same result as `Tag(a, b)`).
-export type TagConstructor = setmetatable<{ Merged: (...TagMarker?) -> Tag }, { __call: (self: any, ...TagNames?) -> Tag }> -- nil slots = nothing (2026-09-21)
+export type TagConstructor = setmetatable<{ Merged: (...TagMarker?) -> Tag }, { __call: (self: any, ...TagNames?) -> Tag }> -- nil slots = nothing
 
 -- (`Tween<T>` lives in quad-roblox `types.luau`: its option vocabulary is Roblox `TweenInfo`'s, and a web backend would
--- name and shape it differently. quad-types has no Tween. Ref: 2026-09-07 tween-plan.md "패키지 경계")
+-- name and shape it differently. quad-types has no Tween.)
+-- Ref: 2026-09-07 tween-plan.md (package boundary)
 
 export type Attr = {
-	read __quadAttr: true, -- runtime `AttrImpl.__quadAttr = true` (H-300; input slots take `AttrMarker`)
+	-- runtime `AttrImpl.__quadAttr = true`; input slots take `AttrMarker`
+	-- Ref: H-300
+	read __quadAttr: true,
 	NameMap: (self: Attr) -> { [string]: any },
 }
 export type AttrConstructor = setmetatable<{
@@ -500,7 +511,7 @@ export type Modifier = {
 	--- under quad-roblox); a generated `<Class>Modifier`'s `Peek` overrides it with that alias.
 	Peek: <T>(self: Modifier, key: string) -> ModifierFieldOut<T>?,
 	-- Ref: 2026-09-04 typing-limits 8.9
-	--- ⚠️ self and factory are `any`: a function field that names its own type, meeting a same-name method of a union
+	--- self and factory are `any`: a function field that names its own type, meeting a same-name method of a union
 	--- member (`Tag`/`State`), makes the solver's union check pass silently - recursion was given up to keep the class
 	--- check in children. An annotated factory stays typed; an unannotated one is `any`.
 	Apply: <U>(self: any, factory: (any) -> U) -> U,
@@ -577,7 +588,9 @@ export type Dispatch = {
 --- `Slot<Instance>` element slot covariantly. Outputs (`Get`/`Extract`/`ExtractAll`/`Splice` results, `updateFn`'s `prev`)
 --- are the unwrapped original value, so the full `SlotItem<T>` - two roles of one value, two aliases. Self-reference with
 --- the SAME argument is safe like `Ref<T>` (the 1 limit is returning itself with a DIFFERENT argument).
-export type SlotElement<T> = T | StateMarker<(T | None)?> | SlotMarker<T> -- a State holding nil/None takes the element down (Q126)
+-- a State holding nil/None takes the element down
+-- Ref: Q126
+export type SlotElement<T> = T | StateMarker<(T | None)?> | SlotMarker<T>
 export type SlotItem<T> = T | State<T> | Slot<T>
 export type SlotListOpts = { read OwnsElements: boolean? }
 -- Ref: 2026-09-15
@@ -590,7 +603,7 @@ export type SlotListOpts = { read OwnsElements: boolean? }
 export type Slot<T> = {
 	read __quadSlot: true, -- runtime `Slot_mt.__quadSlot = true`
 	read __quadSlotValue: T, -- pure phantom (like StateMarker's)
-	read Length: State<number>, -- read-only - only the bookkeeping writes it (internals cast). Ref: 2026-09-15
+	read Length: State<number>, -- read-only - only the bookkeeping writes it (internals cast)
 	read Offset: State<number>,
 	Add: (self: Slot<T>, element: SlotElement<T>, index: number?) -> number,
 	Remove: (self: Slot<T>, index: number) -> (),
@@ -746,7 +759,7 @@ export type Quad = {
 	--- A new independent module instance (named `New` until 3.4.0).
 	NewModule: () -> Quad,
 	-- Ref: 2026-10-20
-	--- Base raw materials (untyped) - a backend builds its typed `q.Modifier "Frame"` / `q.Spread "Frame" {…}` /
+	--- Base raw materials (untyped) - a backend builds its typed `q.Modifier "Frame"` / `q.Spread "Frame" {...}` /
 	--- `q.Mapper "Frame"` on these. The Spread result type is deliberately unnamed (typed code uses the backend's
 	--- `Spread<C>`).
 	Raw: {
@@ -794,7 +807,7 @@ export type Quad = {
 	-- Ref: 2026-09-09 H-120 lifecycle-hooks-plan.md typing-limits 8.16
 	--- Lifecycle hook sugar - pure factories returning a `PreRef`/`PostRef`/`Effect`. The nil-guard wrapper means `fn` gets
 	--- a non-nil `inst`. quad-base does not know the backend's element type, hence the generic `I` - filled only by an
-	--- explicit type argument (`q.OnCreated<<Frame>>(function(inst) … end)`); annotating the callback parameter
+	--- explicit type argument (`q.OnCreated<<Frame>>(function(inst) ... end)`); annotating the callback parameter
 	--- (`function(inst: Frame)`) dies in the new solver ("Type functions do not currently support types of the form
 	--- '*error-type*'").
 	OnCreated: <I>(fn: (inst: I, ref: PreRef<I?>) -> ()) -> PreRef<I?>,
@@ -914,7 +927,7 @@ export type Quad = {
 	(`"4.0^.0^"`), but an independently published backend plugin (quad-spring-roblox, ...) can choose a looser pattern such
 	as `"4.*.*"` - so the pattern is a parameter.
 
-	⚠️ Use it as a VIRTUAL FIELD only - never pass `T` through. `TypeVersionCheck.CheckVersion<Actual, Pattern>` is built
+	NOTE: use it as a VIRTUAL FIELD only - never pass `T` through. `TypeVersionCheck.CheckVersion<Actual, Pattern>` is built
 	for that (it returns a trivial `true` and never references or rebuilds `T`): a value that went through a
 	`type function`, even as a pass-through, silently breaks later generic self-method chaining such as `AddPlugin`
 	(measured - typing-limits.md 6, `type-version-check/src/init.luau`).
@@ -922,10 +935,11 @@ export type Quad = {
 	Usage:
 	```lua
 	local checked: QuadTypes.CheckedQuad<typeof(injectedQuad), "4.*.*"> = injectedQuad :: any
-	local _ = checked.__versionCheck -- pins the diagnostic to this line (the annotation alone already evaluates the check - measured 2026-09-26, luau-analyze 0.734 and luau-lsp 1.69.0 alike)
+	local _ = checked.__versionCheck -- pins the diagnostic to this line (the annotation alone already evaluates the check - measured with luau-analyze 0.734 and luau-lsp 1.69.0 alike)
 	-- from here `checked` has exactly injectedQuad's type (unchanged) - AddPlugin chaining and later generic
 	-- operations all work
 	```
+	Ref: 2026-09-26 (the measurement in the usage example)
 ]]
 export type CheckedQuad<T, Pattern> = T & { __versionCheck: TypeVersionCheck.CheckVersion<index<T, "Version">, Pattern> }
 
@@ -954,10 +968,11 @@ local function Brand(): Brand
 end
 
 -- Shared constants - here for the same reason as the types: values a backend must reach without the heavy quad-base.
--- `HANDLER_PRIORITY_*` are band constants (the names, order and ± offset space are the contract; quad-base `Dispatch`
+-- `HANDLER_PRIORITY_*` are band constants (the names, order and plus/minus offset space are the contract; quad-base `Dispatch`
 -- re-exposes them). `ERROR_LEVEL_SURFACE` is the quad-error tag layer (only "public surface" for now): every public
 -- surface function and every handler function `addHandler` receives is tagged at this layer, and errors for user input
--- and provider contract violations aim at it. Ref: 2026-08-31 H-213 H-230 H-231
+-- and provider contract violations aim at it.
+-- Ref: 2026-08-31 H-213 H-230 H-231
 --#endregion Version check, Brand
 
 return {
