@@ -1,11 +1,12 @@
 --!nocheck
 --[[
-	Modifier 값 런타임 계약 (M7 단위 1), round17) -`base/modifier-plan.md`
+	Modifier 값 런타임 계약 -`base/modifier-plan.md`
 	3(immutable clone 체이닝, `Modifier()`), 4(setter 리터럴/함수, 내부 저장소,
 	핸들러 계층 값 error), 4-1(4분기), 8(`Apply`), 9(`Overridden`-`Peek`), 2-1(`None`
 	실재값 vs `nil` 부재)절 + M2가 심은 `isModifier` 가드(7절)의 실물 재확인.
 	flatten/`ProcessedModifier`는 단위 2) (`spec.flatten`). 이 spec의 9~12번 블록은 단위 4) (modifier-plan 11절 -
 	클래스 태그,`TypedFactory`/`DefineSubtype`- 검사형 `As<Class>()`- 무검사 `As(name)`- 예약 캐스트 접두).
+	Ref: M7 unit 1 round17
 ]]
 
 local mock = require("./mock")
@@ -327,8 +328,9 @@ do
 		assert(not ok, "rejected: " .. label)
 		mock.assertBlamesUser(err, SPEC_FILE, "As<Class> " .. label, errLine)
 	end
-	-- round14 (2026-10-02): the ancestry walk caches POSITIVE answers only - a cast refused before an edge
+	-- The ancestry walk caches POSITIVE answers only - a cast refused before an edge
 	-- exists passes once DefineSubtype adds it (a cached "no" would refuse it forever); a repeated pass stays a pass
+	-- Ref: 2026-10-02 round14
 	local Late = Modifier.TypedFactory("SpecLateChild")
 	assert(not pcall(function() return R.Gui():AsSpecLateChild() end), "no edge yet: refused")
 	Modifier.DefineSubtype("SpecGuiObject", "SpecLateChild")
@@ -409,7 +411,8 @@ do
 	assert(not okK and string.find(tostring(errK), "setter keys must be strings", 1, true) ~= nil, "non-string setter key: " .. tostring(errK))
 	mock.assertBlamesUser(errK, "spec.modifier.luau", "setter key blame", errKLine)
 	assert(q.Raw.Modifier({}):Name("x"):Peek("Name") == "x", "string setters untouched")
-	-- round3 `H-448`: construct refuses the keys the setter path can never produce
+	-- construct refuses the keys the setter path can never produce
+	-- Ref: H-448 round3
 	for _, bad in { { AsTextLabl = 1 }, { Apply = 1 }, { [""] = 1 } } :: { any } do
 		local errBLine = (debug.info(1, "l") :: any) + 1
 		local okB, errB = pcall(function() return q.Raw.Modifier(bad) end)

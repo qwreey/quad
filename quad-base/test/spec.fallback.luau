@@ -1,7 +1,7 @@
 --[[
-	Fallback / Traceback 계약 -`.claude/base/fallback-plan.md` "API - 왜 둘로 나뉘는가"(pcall vs
-	xpcall+traceback, `err: any` 무가공, trace는 항상 string), "메커니즘 스케치" 그대로. 배선 실측은
-	`audit/fallback-xpcall-verification.md`.
+	Fallback / Traceback 계약 - 둘로 나뉘는 API(pcall vs
+	xpcall+traceback, `err: any` 무가공, trace는 항상 string)와 메커니즘 스케치 그대로.
+	Ref: fallback-plan, audit/fallback-xpcall-verification.md
 ]]
 
 local Quad = require("../src")

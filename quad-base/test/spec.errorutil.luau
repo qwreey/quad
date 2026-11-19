@@ -1,18 +1,20 @@
 --[[
-	quad-error contract - the user's experiment file assertions, kept as a
-	standing spec (round12 `H-231`; design/API are the user's own).
+	quad-error contract - the assertions of the original experiment file, kept as a
+	standing spec.
 	Level tags are layer numbers; errorAt blames the line *inside* the
 	outermost frame tagged with the layer, errorBefore blames that frame's
 	caller. Untagged functions are layer 0; no match falls back to the raise
 	site. The tag map is weak-keyed.
+	Ref: H-231 round12
 ]]
 
 local QuadError = require("../luau_packages/quad_error")
 local mock = require("./mock")
-local assertBlamesUser = mock.assertBlamesUser -- `H-282`
+local assertBlamesUser = mock.assertBlamesUser
 
--- 네임스페이스 형태(사용자 결정 - 사본 분리 문제): 유틸은 상태 없는 생성자,
+-- 네임스페이스 형태(사본 분리 문제): 유틸은 상태 없는 생성자,
 -- 태그 맵은 네임스페이스 인스턴스에 산다. 여기선 자체 네임스페이스로 계약만 검증.
+-- Ref: H-231
 local Err = QuadError.new()
 
 -- strict 모드에서 `collectgarbage`는 선언 안 된 전역 - 표준 luau CLI엔 있다(Roblox엔 없음)
@@ -122,7 +124,8 @@ do
 	end)
 	assert(not ok, "no matching layer still raises")
 	assert(string.find(tostring(err), "boom-nomatch", 1, true) ~= nil, "message survives the fallback")
-	-- `H-269`: 폴백은 raise 자리를 blame한다 - quad-error 내부 줄이 아니라
+	-- 폴백은 raise 자리를 blame한다 - quad-error 내부 줄이 아니라
+	-- Ref: H-269
 	assertBlamesUser(err, "spec.errorutil.luau", "errorAt fallback", errLine)
 	local err2Line = 0
 	local ok2, err2 = pcall(function()
@@ -131,8 +134,9 @@ do
 	end)
 	assert(not ok2, "nearest raises")
 	assertBlamesUser(err2, "spec.errorutil.luau", "errorAtNearest fallback", err2Line)
-	-- `H-283`: Before 쌍의 폴백도 raise 자리 - 4/4 전부 커버(센티널 번역이
+	-- Before 쌍의 폴백도 raise 자리 - 4/4 전부 커버(센티널 번역이
 	-- 4벌 복사인 채 유지되는 이유는 quad-error 본문 주석 참고: 프레임 산술)
+	-- Ref: H-283
 	local errBLine = 0
 	local okB, errB = pcall(function()
 		errBLine = (debug.info(1, "l") :: any) + 1
@@ -147,8 +151,9 @@ do
 	end)
 	assert(not okBN, "beforeNearest raises")
 	assertBlamesUser(errBN, "spec.errorutil.luau", "errorBeforeNearest fallback", errBNLine)
-	-- `H-270`: layer 0(무태그) 요청이 유령 최상단 프레임에 오매치되지 않는다 -
+	-- layer 0(무태그) 요청이 유령 최상단 프레임에 오매치되지 않는다 -
 	-- 실재하는 최외곽 무태그 프레임(이 파일)을 blame
+	-- Ref: H-270
 	local ok3, err3 = pcall(function()
 		Err.errorAt("boom-zero", QuadError.ERROR_LEVEL_DEFAULT)
 	end)
@@ -186,7 +191,8 @@ do
 	local function b() end
 	Err.setFuncLevel(6, a, b)
 	assert(Err.getFuncLevel(a) == 6 and Err.getFuncLevel(b) == 6, "both tagged in one call")
-	-- 배열 리터럴의 nil 구멍은 루프가 조용히 건너뛰었다(`H-410` list drift) - 가변인자는 로드 시점에 터진다
+	-- 배열 리터럴의 nil 구멍은 루프가 조용히 건너뛴다 - 가변인자는 로드 시점에 터진다
+	-- Ref: H-410 list drift
 	local okNil, errNil = pcall(function()
 		Err.setFuncLevel(6, a, (nil :: any), b)
 	end)

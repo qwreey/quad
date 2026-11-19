@@ -1,6 +1,7 @@
 --[[
-	Blocker 계약 -`.claude/base/blocker-plan.md` "메커니즘 (확정)"(On/Off/OffWithoutEmit/Policy,`Blocking` 필드/`__apply`,
-	onunblock 핸들 보관 `H-63` 셋) / "재진입(네스팅) - 의도적으로 미지원", `.claude/base/gate-plan.md` 5번, 8번.
+	Blocker 계약 - 메커니즘(On/Off/OffWithoutEmit/Policy,`Blocking` 필드/`__apply`,
+	onunblock 핸들 보관 셋) / 재진입(네스팅)은 의도적으로 미지원, 그리고 gate 위임.
+	Ref: H-63 blocker-plan, gate-plan 5 8
 ]]
 
 local Quad = require("../src")

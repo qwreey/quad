@@ -1,7 +1,8 @@
 --[[
-	Store 계약 -`.claude/base/store-plan.md` "Store = Source들의 이름 붙은 모음 (명시적 초기화)" /
-	"타입 추론 문제 -`store.key`(dot-access)를 1급 경로로 확정" / "`store.key` 레코드 필드 타이핑".
-	`H-122`(isSource 화이트리스트) / `H-153`(예약 이름 런타임 가드, 그림자 = store 자신) / `H-83`(무인자).
+	Store 계약 - Store = Source들의 이름 붙은 모음(명시적 초기화) /
+	`store.key`(dot-access)가 1급 경로 / `store.key` 레코드 필드 타이핑.
+	isSource 화이트리스트 / 예약 이름 런타임 가드(그림자 = store 자신) / 무인자.
+	Ref: store-plan, H-122 H-153 H-83
 ]]
 
 local Quad = require("../src")
@@ -43,14 +44,16 @@ do
 		Store({ ok = Source(1), bad = Quad.Ref(1) } :: any)
 	end)
 	assert(not ok2, "a Ref is not a Source")
-	-- 핸드오버 리뷰 `H-347`: 생성자도 `Of`(`H-201`)처럼 키 타입을 본다
+	-- 생성자도 `Of`처럼 키 타입을 본다
+	-- Ref: H-347 H-201 handover review
 	local okN, errN = pcall(function()
 		Store({ Source(1) } :: any)
 	end)
 	assert(not okN and string.find(tostring(errN), "key must be a non-empty string", 1, true) ~= nil, "array-shaped defaults rejected: " .. tostring(errN))
 	assert(string.find(tostring(errN), "spec.store.luau", 1, true) ~= nil, "key error blames the caller")
-	-- H-204: the bag itself is validated before clone - a non-table used to die
-	-- inside table.clone, a bare Source got an error naming a Source-internal field.
+	-- The bag itself is validated before clone - otherwise a non-table would die
+	-- inside table.clone, and a bare Source would get an error naming a Source-internal field.
+	-- Ref: H-204
 	local ok3, err3 = pcall(function()
 		Store(5 :: any)
 	end)
@@ -70,7 +73,8 @@ end
 print()
 print("=== 3. 예약 이름 (H-153) — 생성자 순회와 Of 둘 다 error(level 2) ===")
 do
-	-- [2026-09-15] the "__" prefix is reserved as a whole (not only the phantom's own name)
+	-- The "__" prefix is reserved as a whole (not only the phantom's own name)
+	-- Ref: 2026-09-15
 	for _, name in { "Of", "Names", "__reservedCheck", "__anything" } do
 		local ok, err = pcall(function()
 			Store({ [name] = Source(1) } :: any)
@@ -83,9 +87,10 @@ do
 		assert(not ok2 and string.find(tostring(err2), "reserved", 1, true) ~= nil, name .. " via Of: " .. tostring(err2))
 		assert(string.find(tostring(err2), "spec.store.luau", 1, true) ~= nil, "level 2")
 	end
-	-- H-201: Of exists for computed names, so a computed nil/number must error
-	-- here (nil used to allocate a Source then die at an internal frame; a number
-	-- silently broke `Names(): { string }`).
+	-- Of exists for computed names, so a computed nil/number must error
+	-- here (otherwise nil would allocate a Source then die at an internal frame, and a number
+	-- would silently break `Names(): { string }`).
+	-- Ref: H-201
 	local s = Store({} :: {})
 	local okNil, errNil = pcall(function()
 		s:Of(nil :: any)
@@ -139,7 +144,7 @@ do
 	assert(#e:Names() == 0, "no names")
 	local d: Source<number> = e:Of("x")
 	assert(Quad.isSource(d), "Of works on an empty store")
-	local e2 = Quad.Store() -- `H-508`: no `:: any` - the no-arg arm types as Store<{}> under strict (luau-analyze runs on this file)
+	local e2 = Quad.Store() -- no `:: any` - the no-arg arm types as Store<{}> under strict (luau-analyze runs on this file)
 	assert(Quad.isStore(e2) and #e2:Names() == 0, "no-arg form (or {} guard)")
 	print("PASS")
 end

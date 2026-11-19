@@ -1,4 +1,7 @@
---[[ Brand 계약 -`.claude/base/brand-plan.md` "구현 - 인스턴스 브랜드" / "`isX` wrapper" ]]
+--[[
+	Brand 계약 - 인스턴스 브랜드 구현과 `isX` wrapper.
+	Ref: brand-plan
+]]
 
 local Brand = require("../src/Brand")
 local Quad = require("../src")

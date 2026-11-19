@@ -1,7 +1,8 @@
 --[[
-	Source 계약 -`.claude/base/source-state-plan.md` "Source는 독립 공개 프리미티브로 격상" /
-	"`Source:Set(v)`는 동일값이어도 항상 갱신하고 emit한다" / "`:Emit()`" / "따름정리 - Modifier",
-	`.claude/base/modifier-plan.md` 7번, `.claude/base/brand-plan.md`(다중 태깅).
+	Source 계약 - Source는 독립 공개 프리미티브 /
+	`Source:Set(v)`는 동일값이어도 항상 갱신하고 emit한다 / `:Emit()` / Modifier 따름정리,
+	Modifier를 값으로 담는 것의 error, 다중 브랜드 태깅.
+	Ref: source-state-plan, modifier-plan 7, brand-plan
 ]]
 
 local Quad = require("../src")
@@ -118,7 +119,8 @@ do
 	-- chain (same shape as Set)
 	s:SetIfChanged(2):SetIfChanged(3)
 	assert(s:Get() == 3 and fires == 3, "chain: the equal call is a no-op, the next one writes")
-	-- c. Set itself is unchanged (H-68): an equal value still propagates
+	-- c. Set itself is unchanged: an equal value still propagates
+	-- Ref: H-68
 	s:Set(3)
 	assert(fires == 4, "Set still propagates an equal value")
 	local _ = obs
@@ -184,7 +186,8 @@ do
 	mock.assertBlamesUser(errC, "spec.source.luau", "SetIfChanged Modifier blame", errCLine)
 	assert(rawequal(g:Get(), cur), "value untouched after the rejected call")
 
-	-- g. an error raised deep in the wave blames the SetIfChanged caller line, as with Set (H-330)
+	-- g. an error raised deep in the wave blames the SetIfChanged caller line, as with Set
+	-- Ref: H-330
 	local slot = dq.Slot({ mock.Instance.new("Frame") })
 	dq.Dispatch.drive(mock.Instance.new("Frame"), { slot })
 	local seat = dq.Source(nil :: any)
@@ -260,7 +263,8 @@ do
 	assert(f2.Parent == host and not mock.isDestroyed(f2), "new value seated")
 	local _ = obs
 
-	-- b. same reference: Set still happens (H-68), nothing is disposed
+	-- b. same reference: Set still happens, nothing is disposed
+	-- Ref: H-68
 	local r1 = seat.Revision
 	seat:SetAndDispose(s2)
 	assert(seat.Revision ~= r1, "same value: the write still propagates (H-68)")

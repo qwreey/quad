@@ -1,9 +1,10 @@
 --[[
-	Attr 계약 (M10, round16 spike) - 단일 키(`base/attribute-plan.md`
+	Attr 계약 - 단일 키(`base/attribute-plan.md`
 	"단일 키"/"동등성"/"메커니즘"/"이름 소유권") + 그룹(같은 문서 "그룹
 	`Attr(...)`"/"메커니즘 - 그룹 전용 키로 단일 키 경로에 위임").
 	mock의 `installTagAttrOps` 로그로 "클로저는 setAttr를 절대 안
-	부른다"·"필드 하나 변경은 그룹 재처리 없이 단일 키 경로"를 직접 관측.
+	부른다", "필드 하나 변경은 그룹 재처리 없이 단일 키 경로"를 직접 관측.
+	Ref: M10 round16 spike
 ]]
 
 local Quad = require("../src")
@@ -26,7 +27,8 @@ do
 	assert(not pcall(function()
 		(a :: any).x = 1
 	end), "frozen")
-	-- 통합 감사 2라운드: 생성자, 합성 검증의 blame(H-238 태깅)
+	-- 생성자, 합성 검증의 blame(표면 태깅)
+	-- Ref: H-238 integration audit 2
 	local errKLine = 0
 	local okK, errK = pcall(function()
 		errKLine = (debug.info(1, "l") :: any) + 1
@@ -60,8 +62,9 @@ do
 		q.Attr(q.Ref(1))
 	end)
 	assert(not okR and string.find(tostring(errR), "plain tables", 1, true) ~= nil, "a Ref (metatable) is not flattened field by field: " .. tostring(errR))
-	-- 1순회 `H-368`: brands are not metatables - the metatable-less quad values
-	-- (AttrKey - a frozen `{ Name }`) were still flattened into `{ Name = "…" }`
+	-- Brands are not metatables - pins the metatable-less quad values
+	-- (AttrKey - a frozen `{ Name }`) being flattened into `{ Name = "..." }`
+	-- Ref: H-368
 	local errKLine = 0
 	local okK, errK = pcall(function()
 		errKLine = (debug.info(1, "l") :: any) + 1
@@ -79,7 +82,8 @@ do
 	end)
 	assert(not okF and string.find(tostring(errF), 'attribute "Foo" cannot be a function', 1, true) ~= nil, "function value rejected: " .. tostring(errF))
 	mock.assertBlamesUser(errF, "spec.attribute.luau", "function-value blame", errFLine)
-	-- 7순회 `H-421`: the empty-name gate covers the group constructor and the scalar sugar too
+	-- The empty-name gate covers the group constructor and the scalar sugar too
+	-- Ref: H-421
 	assert(not pcall(function() q.Attr({ [""] = 5 }) end), "group: empty attribute name rejected")
 	assert(not pcall(function() q.NumberAttr("", 5) end), "sugar: empty attribute name rejected")
 	-- positive control - raw + State + None still flow
@@ -181,8 +185,9 @@ do
 	assert(not ok, "cross-owner claim must error")
 	assert(string.find(tostring(err), 'attribute "Hp" is already bound by another owner', 1, true) ~= nil, "domain message: " .. tostring(err))
 	mock.assertBlamesUser(err, "spec.attribute.luau", "claim blame", errLine)
-	-- [2026-09-06] 그룹<->그룹 같은 이름 - 스파이크 19 B 섹션의 재작성 지침이 요구한
+	-- 그룹<->그룹 같은 이름 - 스파이크 19 B 섹션의 재작성 지침이 요구한
 	-- 음성 대조군(0-Z 확정 내용): 다른 그룹 객체가 같은 이름을 노려도 즉시 error
+	-- Ref: 2026-09-06
 	local inst2 = Instance.new("Frame")
 	local ok2, err2 = pcall(function()
 		q.Dispatch.drive(inst2, { q.Attr({ Hp = 5 }), q.Attr({ Hp = 9 }) })
@@ -217,9 +222,10 @@ do
 	assert(q.Bookkeeping.getOffsetAt(inst, 2) == 0, "group contributes 0 to the offset math")
 
 	local bare = Quad.NewModule()
-	-- [M10 엔진 축] mockProvider가 attribute op까지 심으므로 모듈 자신의 스텁을
+	-- mockProvider가 attribute op까지 심으므로 모듈 자신의 스텁을
 	-- 붙잡아 뒀다가 설치 뒤 되돌린다(spec.tag 2와 같은 이유 - 디스패치 경유
 	-- blame 경로 유지)
+	-- Ref: M10 engine axis
 	local stub = bare.Backend.setAttr
 	mock.installLifetime(bare)
 	bare.Backend.setAttr = stub

@@ -2,8 +2,7 @@
 --[[
 	`type-version-check` 계약 - 런타임 `matchesPattern`과 그 복제본인
 	`export type function CheckVersion`의 패턴 판정(`type-version-check/src/init.luau`
-	머리 주석 "패턴 문법" 절이 소스). **[2026-09-15]** `|` 대안, 꼬리 유무 일치, 프리릴리즈 자리 `*`/`^`로
-	재정의 - 옛 2절(꼬리 무시), 3절(꼬리엔 와일드카드 안 먹음), 5절 일부는 뒤집혔다.
+	머리 주석 "패턴 문법" 절이 소스): `|` 대안, 꼬리 유무 일치, 프리릴리즈 자리 `*`/`^`.
 
 	**왜 quad-base/test에 두나**: `type-version-check`는 엔진 무관 패키지고
 	자기 test 디렉토리가 없다(워크스페이스 멤버 중 test를 가진 건 quad-base와
@@ -11,26 +10,23 @@
 	`CheckVersion`이 실제로 평가되는 건 quad-base 쪽(`luau-analyze`)뿐이다** -
 	quad-roblox 그룹이 쓰는 `luau-lsp analyze`는 `type function` 본문의
 	`pcall`을 "Unknown global"로 보고 그 type function을 아예 평가하지 않는다
-	(2026-09-10 실측: 틀린 버전을 넣어도 진단이 안 뜬다). 그래서 타입 층
+	(실측: 틀린 버전을 넣어도 진단이 안 뜬다). 그래서 타입 층
 	케이스가 vacuous해지지 않도록 여기 둔다. 소스는 워크스페이스 멤버라
 	`../../type-version-check/src`로 직접 require한다(spec.*가 이미 쓰는
 	크로스 멤버 상대 경로 관례 - quad-roblox/test가 mock을 그렇게 집는다).
 
-	**[2026-09-10] 회귀 확인**: 이 파일 이전엔 `matchesPattern` 스펙이 아예
-	없어서, 옛 본문(HEAD)과 새 본문에 actual 14 x pattern 14를 전부 먹여
-	직접 대조했다 - 달라진 196분의 23은 **전부 한쪽에 `-`나 `+` 꼬리가 있는
-	쌍**이고, 꼬리 없는 순수 core 쌍의 판정은 하나도 안 변했다. 방향도 하나만
-	빼고 전부 넓어지는 쪽(false -> true)이며, 유일하게 좁아진 건
-	`("3.1.0-rc.1", "3.1.0-rc.*")` 꼴 - 아래 3절에 케이스로 박아 뒀다.
+	3절의 `("3.1.0-rc.1", "3.1.0-rc.*")` 케이스는 꼬리 규칙 재정의에서 판정이
+	좁아진 유일한 꼴(true -> false)을 고정한다.
 
 	음성 케이스(불일치)는 타입 층에 둘 수 없다 -`types.never`가 곧 진단이라
 	검사 게이트를 깨뜨린다. 아래 타입 케이스는 양성만이고, 음성이 실제로
 	무는지는 스크래치로 확인했다(`CheckVersion<"0.0.0", "9.9.9">` ->
 	`TypeError: type-version-check: version "0.0.0" does not match pattern "9.9.9"`).
 
-	**[2026-10-20 round15 `H-936`] 세 번째 사본의 대조표이기도 하다** -`scripts/check-version.py`(test.sh
-	게이트)가 이 파일의 `expect("…", "…", true|false)` 줄을 정규식으로 읽어 Python 포트 `matches_pattern`에
+	**세 번째 사본의 대조표이기도 하다** -`scripts/check-version.py`(test.sh
+	게이트)가 이 파일의 `expect("...", "...", true|false)` 줄을 정규식으로 읽어 Python 포트 `matches_pattern`에
 	그대로 먹인다. 케이스는 이 호출 모양(문자열 리터럴 둘 + 불린 리터럴) 그대로 쓸 것.
+	Ref: 2026-09-15 2026-09-10 2026-10-20 H-936 round15
 ]]
 
 local TypeVersionCheck = require("../../type-version-check/src")
@@ -51,7 +47,8 @@ do
 	expect("3.4.9", "3.3^.4^", true)
 	expect("3.2.9", "3.3^.4^", false)
 	expect("3.3.3", "3.3^.4^", false)
-	-- [2026-09-15 사용자 결정] caret은 사전식 하한 - 앞 caret 자리가 최솟값을 넘으면 뒤 자리는 보지 않는다
+	-- caret은 사전식 하한 - 앞 caret 자리가 최솟값을 넘으면 뒤 자리는 보지 않는다
+	-- Ref: 2026-09-15
 	expect("3.4.0", "3.3^.4^", true) -- 옛 자리별 독립 판정에선 false(패치 0 < 4)
 	expect("3.3.0", "3.2^.1^", true)
 	expect("3.2.0", "3.2^.1^", false)
@@ -90,7 +87,7 @@ do
 	expect("3.1.0-rc.1", "3.1.0-rc.*", true) -- 옛 규칙(꼬리엔 `*`/`^` 안 먹음)에선 false
 	expect("3.1.0-rc.1", "3.1.0-rc^.1", false) -- 숫자가 아닌 자리의 caret은 불일치
 	expect("3.1.0-rc.1", "3.1.0-*", false) -- 자리 개수 불일치
-	expect("3.1.0-rc.2.1", "3.1.0-rc.2^", false) -- 자리 개수 불일치(사용자 결정)
+	expect("3.1.0-rc.2.1", "3.1.0-rc.2^", false) -- 자리 개수 불일치
 	-- 첫 `-`만 구분자 - 프리릴리즈 안의 `-`는 문자열의 일부
 	expect("3.0.0-rc-1", "3.0.0-rc-1", true)
 	expect("3.0.0-rc-1", "3.0.0-rc", false)

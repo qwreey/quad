@@ -1,7 +1,8 @@
 --[[
-	Ref 최소형 계약 -`.claude/base/ref-plan.md` "API 모양" / "`.Callbacks`는 배열이 아니라" /
-	"`:WeakCallback(fn)`" / "`:Set(value)`의 순서" / "`Ref`는 `Epoch`를 만족한다",
-	`.claude/base/state-epoch-plan.md` 2(리비전 랩).
+	Ref 최소형 계약 - API 모양 / `.Callbacks`는 배열이 아니다 /
+	`:WeakCallback(fn)` / `:Set(value)`의 순서 / `Ref`는 `Epoch`를 만족한다,
+	그리고 리비전 랩.
+	Ref: ref-plan, state-epoch-plan 2
 ]]
 
 local Quad = require("../src")
@@ -119,12 +120,13 @@ print("=== 7. WeakCallback — 다른 곳에서 안 잡으면 GC 뒤 침묵, Cal
 do
 	local r = Ref(0)
 	local strongCalls, weakCalls = 0, 0
-	-- ⚠️ 두 가지 GC 함정을 피한 모양: (1) 별도 함수 안에서 등록 - 같은 프레임의
+	-- 두 가지 GC 함정을 피한 모양: (1) 별도 함수 안에서 등록 - 같은 프레임의
 	-- 죽은 레지스터가 클로저를 붙잡는 스택 잔재를 피한다. (2) 클로저가 업밸류를
 	-- **직접 변경**한다 - 업밸류가 없거나 전부 톱레벨 불변 로컬인 클로저는 Luau가
 	-- 프로토에 캐시해 강참조로 붙들어 영영 GC되지 않는다(이 테스트 파일의 탑레벨이
 	-- 정확히 그 자리; `lifecycle-pattern.md`의 `false or` 트릭이 막는 것과 같은 최적화.
-	-- 함수 인자, 지역을 잡는 클로저는 해당 없음 -`H-175`).
+	-- 함수 인자, 지역을 잡는 클로저는 해당 없음).
+	-- Ref: H-175
 	local function register()
 		r:Callback(function()
 			strongCalls += 1
@@ -218,7 +220,8 @@ do
 	end)
 	assert(not ok and string.find(tostring(err), "waiter exploded", 1, true) ~= nil, "resume failure must surface: " .. tostring(err))
 	assert(r.Callbacks[co] == nil and r.Value == 1, "the waiter was still consumed and the value settled before the error")
-	-- round13 Q136 1) (2026-09-30 사용자 결정): 이미 죽은 thread는 에러가 아니라 건너뛴다(등록만 소진)
+	-- 이미 죽은 thread는 에러가 아니라 건너뛴다(등록만 소진)
+	-- Ref: 2026-09-30 Q136 1) round13
 	local dead = coroutine.create(function() end)
 	coroutine.resume(dead)
 	r.Callbacks[dead] = true
@@ -377,9 +380,10 @@ end
 
 print()
 print("=== 17. round11 H-569 (2026-09-17) — 철거의 Set(nil)에 깨어난 대기자가 던져도 dedup 기록은 이미 지워져 같은 Ref를 되꽂으면 채워진다 [관측 — 계약 아님: 던진 뒤의 상태, 2026-10-02 사용자] ===")
--- Observation, not contract (2026-10-02 user decision, `architecture.md` "예외 안전성 계약"): what the
+-- Observation, not contract (the architecture exception-safety contract): what the
 -- slot looks like after a throwing waiter is pinned here to notice changes, not promised. The clear-before-Set
 -- order costs nothing, so it stays; a change that alters this outcome is not a regression by itself.
+-- Ref: 2026-10-02
 do
 	local mock = require("./mock")
 	local q: any = mock.newQuad()
@@ -394,7 +398,7 @@ do
 	end)
 	coroutine.resume(co)
 	local ok, err = pcall(function()
-		seat:Set(nil) -- retract: Set(nil) wakes the waiter inline; its throw comes back here (H-170)
+		seat:Set(nil) -- retract: Set(nil) wakes the waiter inline; its throw comes back here
 	end)
 	assert(not ok and string.find(tostring(err), "Unwrap", 1, true) ~= nil, "the waiter's error propagates through the retract: " .. tostring(err))
 	seat:Set(ref) -- re-place the SAME Ref: used to hit the dedup record and never fill

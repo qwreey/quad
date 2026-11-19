@@ -5,13 +5,14 @@
 	Add/Remove reflect physically, ordering via Length/Offset, unmount on
 	State<Slot> swap, dispose guard), Slot-in-Slot nesting, `:List`/`:Single`
 	reconcile (Detach reuse, remount catch-up), wrapper-Slot reorder (`H6-6`).
-	Sections 17~21 are the M6 remainder (2026-09-03, main): the public CRUD
+	Sections 17~21 are the M6 remainder: the public CRUD
 	five (Move/Swap/Extract/Replace/Splice) + `collectLeaves` reaching native*,
 	the `KeyGone` disposition branches, and pre-materialization CRUD.
 
 	`--!nocheck`: this spec pokes internal fields (`_elements`, `_mounted`,
 	`bk`) that the public `Quad` type does not expose - the M5 specs use the
 	same pragma for the same reason. Contract source: `base/slot-plan.md`.
+	Ref: 2026-09-03
 ]]
 
 local mock = require("./mock")
@@ -311,8 +312,9 @@ do
 	assert(not pcall(function() s1:List(q.Source({}), function() end) end), "no :List after manual CRUD")
 	local s2 = Slot(); s2:List(q.Source({}), function() end)
 	assert(not pcall(function() s2:Add(Instance.new("Frame")) end), "no manual CRUD after :List")
-	-- 4순회 `H-385`: the same gates through the `:Single` sugar blame the user's
+	-- The same gates through the `:Single` sugar blame the user's
 	-- `:Single(...)` line, not Single's delegation to `:List` inside Slot/List.luau
+	-- Ref: H-385
 	local errS1Line = (debug.info(1, "l") :: any) + 1
 	local _, errS1 = pcall(function() s1:Single(q.Source(nil)) end)
 	assert(string.find(tostring(errS1), ":List/:Single/:Lazy on a manual Slot", 1, true) ~= nil, "Single after CRUD is the same gate, and the message names both entries: " .. tostring(errS1))
@@ -413,10 +415,11 @@ do
 	print("PASS")
 end
 
--- ── M6 잔여 마감(2026-09-03, 메인) - 공개 CRUD 다섯 + collectLeaves + KeyGone 분기 ──
+-- M6 remainder: the public CRUD five, collectLeaves, KeyGone branches
 
 -- spy(name, fn): temporarily replace an injected op on `q` (Slot reads
--- `module.<op>` late -`H-174`), returning the captured call list.
+-- `module.<op>` late), returning the captured call list.
+-- Ref: H-174
 local function spy(name, body)
 	local orig, calls = q.Backend[name], {}
 	q.Backend[name] = function(...)
@@ -592,15 +595,17 @@ do
 	assert(not pcall(function() s:Splice(n, 3) end), "removeCount past the end rejected")
 	assert(not pcall(function() s:Splice(1, -1) end), "negative removeCount rejected")
 
-	-- pre-pass = the wrapElement type gate (H-30/H-31): a bad TYPE anywhere in the batch -> nothing changes
+	-- pre-pass = the wrapElement type gate: a bad TYPE anywhere in the batch -> nothing changes
+	-- Ref: H-30 H-31
 	local p, mountedElsewhere = Instance.new("Frame"), Instance.new("Frame")
 	local before = childCount(parent)
 	assert(not pcall(function() s:Splice(1, 0, p, nil, p) end), "nil hole in the vararg rejected")
 	assert(not pcall(function() s:Splice(1, 1, p, q.Ref()) end), "handler-layer value in the batch rejected")
 	assert(childCount(parent) == before and s:Get(1) == a and p.Parent == nil, "type gate: untouched")
-	-- [2026-10-06 round14 Q170 (최종)] an element held elsewhere / twice in the call is caught by rawAdd's
+	-- An element held elsewhere / twice in the call is caught by rawAdd's
 	-- claimOwner mid-batch (no pre-pass owner scan): still rejected; the state after the raise is observed,
-	-- not a contract (architecture "예외 안전성 계약") - so only the rejection is asserted here
+	-- not a contract (the architecture exception-safety contract) - so only the rejection is asserted here
+	-- Ref: 2026-10-06 Q170 round14
 	local other = Slot(); other:Add(mountedElsewhere)
 	dispatch.drive(Instance.new("Folder"), { other })
 	local okM, errM = pcall(function() s:Splice(1, 1, p, mountedElsewhere) end)
@@ -709,11 +714,12 @@ do
 	s:Add(Instance.new("Frame"))
 	assert(s.Length:Get() == 3 and childCount(parent) == 3, "bookkeeping still alive after the rejected Splice")
 
-	-- (b) State elements: [2026-10-06 round14 Q170 (최종)] the pre-pass no longer reads a State element's
+	-- (b) State elements: the pre-pass does not read a State element's
 	-- current value (lazy - checked when the wrapper settles it, here at once since `s` is mounted). The
 	-- same State twice in one call: with q.debug on the in-call duplicate check rejects it at the CRUD line
 	-- before any mutation (values as given, no :Get()); with it off the second wrapper's settle meets the
 	-- first one's claim -`Quad0156` (the state after that raise is observed, not a contract)
+	-- Ref: 2026-10-06 Q170 round14
 	local f = Instance.new("Frame")
 	local st = q.Source(f)
 	q.debug = true
@@ -754,10 +760,11 @@ do
 	local errLine = (debug.info(1, "l") :: any) + 1
 	local _, err = pcall(function() return Slot({ 123 }) end)
 	mock.assertBlamesUser(err, "spec.slot.luau", "constructor element error blames the caller (H-238)", errLine)
-	-- (e) 2순회 `H-375`: the element-type gate raised by a direct CRUD call made
+	-- (e) The element-type gate raised by a direct CRUD call made
 	-- INSIDE a reactive callback blames the CRUD line, not the `:Set` that ran
 	-- the callback (nearest, like the sibling "appears twice" check) - the
-	-- reconcile-depth path (`settle`) keeps outermost blame (1절 위 drive 단언)
+	-- reconcile-depth path (`settle`) keeps outermost blame (the drive assertion above section 1)
+	-- Ref: H-375
 	local src = q.Source(0)
 	local s2 = Slot({})
 	local lineAdd = 0
@@ -794,10 +801,11 @@ end
 print()
 print("=== 23. 회신 반영 리뷰(H6-24) — 점유자 단위 dedup: 같은 Instance를 든 State 둘·raw+State, 마운트 전 aliasing, 미실체화 Extract(i,new)의 래퍼 반납 ===")
 do
-	-- [2026-10-06 round14 Q170 (최종)] the occupant-level dedup of the pre-pass (`H6-24`: scan of the
-	-- existing elements + a State element's `:Get()`) is gone - lazy model. Two States over one instance
+	-- The pre-pass has no occupant-level dedup (no scan of the
+	-- existing elements, no `:Get()` of a State element) - lazy model. Two States over one instance
 	-- are caught when the wrappers settle (mount, or at once on a mounted Slot) by `claimOwner`'s
 	-- mount-time `Quad0156`; the state after that raise is observed, not a contract.
+	-- Ref: 2026-10-06 Q170 H6-24 round14
 	-- (a) on a mounted Slot: rejected inside the CRUD call (the wrapper settles at once)
 	local s = Slot()
 	s:Add(Instance.new("Frame"))
@@ -825,8 +833,9 @@ do
 		assert(not okB and string.find(tostring(errB), "settled when its Slot mounts", 1, true), "debug=" .. tostring(dbg) .. ": the mount rejects it: " .. tostring(errB))
 	end
 	-- a lazy Compute element is not run by the CRUD line (the pre-pass reads no State value, debug or not -
-	-- round14 P3 Q170 (최종): wrapElement runs no value-chain walk; the chain check runs when the Slot reads
+	-- wrapElement runs no value-chain walk; the chain check runs when the Slot reads
 	-- the value, at mount or a value change -`Slot/List.luau` `checkItemChains`)
+	-- Ref: Q170 P3 round14
 	local runs = 0
 	local src = q.Source(1)
 	local lazyEl = src:Compute(function(_v) runs += 1; return Instance.new("Frame") end)
@@ -861,7 +870,8 @@ do
 	assert(not okD and string.find(tostring(errD), "destroyed outside quad", 1, true) ~= nil, "dispose names the destroyed-owner case: " .. tostring(errD))
 	local okA, errA = pcall(function() q.Slot():Add(s) end)
 	assert(not okA and string.find(tostring(errA), "cannot be reused after its parent is destroyed", 1, true) ~= nil, "Add names the destroyed-owner case: " .. tostring(errA))
-	-- Q14: an OwnsElements=false child Slot survives its parent's destruction AND is free again
+	-- An OwnsElements=false child Slot survives its parent's destruction AND is free again
+	-- Ref: Q14
 	local parent = q.Slot()
 	local child = q.Slot()
 	child:List({ 1 }, function(_ctx)
@@ -875,7 +885,8 @@ do
 	q.dispose(parent) -- destroySlotTree(parent): child is OwnsElements=false -> unmount-only, must be released
 	assert(not child._destroyed, "OwnsElements=false child survives (S-07 / slot-plan)")
 	q.Slot():Add(child) -- used to raise "already mounted elsewhere" (dead elementOwner)
-	-- G-11: List argument gates blame the caller, not Slot/List.luau
+	-- List argument gates blame the caller, not Slot/List.luau
+	-- Ref: G-11
 	local errLLine = (debug.info(1, "l") :: any) + 1
 	local okL, errL = pcall(function() q.Slot():List(nil :: any, function() end) end)
 	assert(not okL and string.find(tostring(errL), "data must be a plain array", 1, true) ~= nil, "nil data: " .. tostring(errL))
@@ -884,7 +895,8 @@ do
 	local okF, errF = pcall(function() q.Slot():List({}, "x" :: any) end)
 	assert(not okF and string.find(tostring(errF), "updateFn must be a function", 1, true) ~= nil, "non-function updateFn: " .. tostring(errF))
 	mock.assertBlamesUser(errF, "spec.slot.luau", "List updateFn blame", errFLine)
-	-- round3 `H-446`: the same gates on Single's updateFn, List's keyFn, and branded "data"
+	-- The same gates on Single's updateFn, List's keyFn, and branded "data"
+	-- Ref: H-446 round3
 	local errSLine = (debug.info(1, "l") :: any) + 1
 	local okS, errS = pcall(function() q.Slot():Single(nil, 42 :: any) end)
 	assert(not okS and string.find(tostring(errS), "Slot:Single: updateFn must be a function", 1, true) ~= nil, "Single updateFn: " .. tostring(errS))
@@ -988,8 +1000,9 @@ do
 	s4:Clear()
 	assert(#s4._elements == 0 and out3[1].Parent == nil, "unmaterialized Clear")
 
-	-- :List KeyGone across cycles works with the cycle-end `prevKeys = seen` swap (`H-480`, restored 2026-10-02):
+	-- :List KeyGone across cycles works with the cycle-end `prevKeys = seen` swap:
 	-- a key gone in cycle 2 is asked once, and not again in cycle 3
+	-- Ref: 2026-10-02 H-480
 	local data = q.Source({ { id = "a" }, { id = "b" } })
 	local gone = {}
 	local ls = Slot()
@@ -1014,7 +1027,8 @@ print()
 print()
 print("=== 27. 2026-09-08 2차 감사 H-500 — 자기 자신·조상을 요소로 넣는 순환은 q.debug일 때 선행 검증이 거부(2026-10-01 debug 층으로; 꺼져 있으면 다음 CRUD에서 스택오버플로/내부 불변식 에러) ===")
 do
-	-- [2026-10-01 user decision] a debug-layer check: the owner-chain walk runs only with q.debug on
+	-- A debug-layer check: the owner-chain walk runs only with q.debug on
+	-- Ref: 2026-10-01
 	local qOff = mock.newQuad()
 	local sOff = qOff.Slot()
 	local okOff, errOff = pcall(function() return sOff:Add(sOff) end)
@@ -1041,8 +1055,9 @@ do
 	local d = q2.Slot()
 	c:Add(d)
 	assert(a.Length:Get() == 0 and c:IndexOf(d) == 1, "legal nesting untouched")
-	-- [round14 Q170 final] the pre-pass is wrapElement only; with debug on its cycle walk (checkBatchDebug) runs
+	-- The pre-pass is wrapElement only; with debug on its cycle walk (checkBatchDebug) runs
 	-- before rawAdd's claimOwner, so here the cycle is what rejects (the "already owned" claim would come after)
+	-- Ref: Q170 round14
 	local ok4 = pcall(function() return d:Add(c) end) -- c is d's parent AND already owned by b
 	assert(not ok4, "parent rejected (debug cycle walk in the pre-pass, before the raw claim)")
 	print("PASS")
@@ -1066,10 +1081,11 @@ do
 	s:Move(4, 4); check("no-op move")
 	s:Move(1, 8); check("front to back")
 	s:Swap(3, 5); check("swap")
-	-- mounted + nested (round8 O-7): the consumer that could go wrong is gatedRecompute's
+	-- mounted + nested: the consumer that could go wrong is gatedRecompute's
 	-- `indexOfElement[element]` - a one-off there silently miscomputes offsets. Six child
 	-- Slots of lengths 1..6 under a mounted root; permute and check every child's Offset
 	-- against a prefix sum, plus the root Length.
+	-- Ref: O-7 round8
 	local root = q2.Slot()
 	local kids = {}
 	for i = 1, 6 do
@@ -1095,8 +1111,9 @@ do
 	root:Move(5, 2); checkLayout("mounted move up")
 	root:Swap(1, 6); checkLayout("mounted swap")
 	root:Get(3):Add(mock.Instance.new("Frame")); checkLayout("nested add after permutation") -- gatedRecompute via indexOfElement
-	-- [2026-10-06 round14 Q170 (최종)] `Slot{ a, a }`: debug off -> the second rawAdd's claimOwner (`Quad0170`,
+	-- `Slot{ a, a }`: debug off -> the second rawAdd's claimOwner (`Quad0170`,
 	-- the same raise as `Add(a); Add(a)`); debug on -> the in-call duplicate check (`Quad0170`). Both blame the user
+	-- Ref: 2026-10-06 Q170 round14
 	local a = mock.Instance.new("Frame")
 	local errLine = (debug.info(1, "l") :: any) + 1
 	local ok, err = pcall(function() return q2.Slot({ a, a }) end)
@@ -1121,7 +1138,8 @@ end
 print()
 print("=== 29. 미claim 요소 거부 — isClaimed 게이트(2026-09-16 사용자 결정, question.md §2) ===")
 do
-	-- round11 Q64: the mock's own notion -`Instance.foreign` is not claimed, `Instance.new` is (no override needed)
+	-- The mock's own notion -`Instance.foreign` is not claimed, `Instance.new` is (no override needed)
+	-- Ref: Q64 round11
 	local q3 = mock.newQuad()
 	local foreign, owned = mock.Instance.foreign("Frame"), mock.Instance.new("Frame")
 	local s = q3.Slot()
@@ -1136,9 +1154,10 @@ do
 	assert(not ok2 and string.find(tostring(err2), "not claimed", 1, true) ~= nil, "constructor pre-pass hits the same gate: " .. tostring(err2))
 	local ok3, err3 = pcall(function() return s:Splice(2, 0, foreign) end)
 	assert(not ok3 and string.find(tostring(err3), "not claimed", 1, true) ~= nil, "Splice hits the same gate: " .. tostring(err3))
-	-- [2026-10-06 round14 Q170 (최종)] a State whose current value is unclaimed: checked when the wrapper
-	-- settles it (lazy - the 2026-09-16 pre-pass `:Get()` was reverted); unmounted, the Add passes and the
+	-- A State whose current value is unclaimed: checked when the wrapper
+	-- settles it (lazy - the pre-pass does not `:Get()`); unmounted, the Add passes and the
 	-- mount raises with the same message form as the raw path
+	-- Ref: 2026-10-06 2026-09-16 Q170 round14
 	local u = q3.Slot()
 	u:Add(q3.Source(foreign))
 	local ok4, err4 = pcall(function() q3.Dispatch.drive(mock.Instance.new("Frame"), { u }) end)
@@ -1160,7 +1179,8 @@ do
 	local s1 = q4.Slot(); q4.Dispatch.drive(mock.Instance.new("Frame"), { s1 })
 	local ok2, err2 = pcall(function() return s1:Add(q4.Source(q4.Ref(nil) :: any)) end)
 	assert(not ok2 and string.find(tostring(err2), "handler-layer values", 1, true) ~= nil, "handler-layer occupant rejected: " .. tostring(err2))
-	-- None in a State is the absent element (H-467/Q30) - accepted like nil
+	-- None in a State is the absent element - accepted like nil
+	-- Ref: H-467 Q30
 	local s2 = q4.Slot({ mock.Instance.new("Frame") }); q4.Dispatch.drive(mock.Instance.new("Frame"), { s2 })
 	assert(s2:Add(q4.Source(q4.None :: any)) == 2 and s2.Length:Get() == 1, "State<None> is an empty position, not an error")
 	-- unmounted: the Add passes (no :Get() at the CRUD line), the mount raises
@@ -1190,8 +1210,9 @@ do
 	assert(not ok and string.find(tostring(err), "keyFn returned NaN for item #1", 1, true) ~= nil, "NaN key domain error: " .. tostring(err))
 	local a, b = mock.Instance.new("Frame"), mock.Instance.new("Frame")
 	local s = q5.Slot({ a, b })
-	-- [2026-10-06 round14 Q170 (최종)] no pre-pass scan of the held elements: a Splice that puts back what
-	-- it removes in the same call now goes through (the removed span is released first - Extract + Add)
+	-- No pre-pass scan of the held elements: a Splice that puts back what
+	-- it removes in the same call goes through (the removed span is released first - Extract + Add)
+	-- Ref: 2026-10-06 Q170 round14
 	local removed = s:Splice(1, 2, b, a)
 	assert(removed[1] == a and removed[2] == b and s:Get(1) == b and s:Get(2) == a, "Splice re-adding its own removed span reorders")
 	-- re-adding an element this Slot still holds: claimOwner's owner == self arm names the real reason
@@ -1218,7 +1239,8 @@ print()
 print("=== 32. round10 Q52 (a) (2026-09-17) — 마운트 walk 중인 조상 Slot의 CRUD는 즉시 error(사용자 줄 blame); 정상 사용(자기 자식 Slot 구성·마운트 뒤 Observer CRUD·형제 CRUD)은 그대로 ===")
 do
 	local q6 = mock.newQuad()
-	-- (1) the round10 repro: a nested :List's first updateFn adds to the outer Slot
+	-- (1) a nested :List's first updateFn adds to the outer Slot
+	-- Ref: round10 repro
 	local host = mock.Instance.new("Frame")
 	local outer = q6.Slot()
 	local inner = q6.Slot()
@@ -1300,8 +1322,9 @@ do
 	end)
 	assert(not ok and string.find(tostring(err), "Slot:List: data must be a plain array - key \"", 1, true) ~= nil, tostring(err))
 	assert(s.Length:Get() == 2 and childCount(parent) == 2, "nothing was destroyed by the rejected data")
-	-- [2026-10-01 user decision] an array WITH an extra non-array key is caught only by the full key pass,
+	-- An array WITH an extra non-array key is caught only by the full key pass,
 	-- which is debug-only (every reconcile pays the O(1) "empty array part + a non-array key" check above)
+	-- Ref: 2026-10-01
 	data:Set({ { id = "a" }, extra = 1 } :: any)
 	assert(s.Length:Get() == 1, "debug off: the extra key is ignored, the array part reconciles")
 	data:Set({ { id = "a" }, { id = "b" } })
@@ -1412,7 +1435,8 @@ do
 		end)
 		assert(not okO and string.find(tostring(errO), "Quad0259", 1, true) ~= nil, "non-boolean OwnsElements rejected: " .. tostring(errO))
 		mock.assertBlamesUser(errO, "spec.slot.luau", "Quad0259 blame", errOLine)
-		-- code-review 2026-09-30: `:Single` gates at its own entry - names Slot:Single, blames this line
+		-- `:Single` gates at its own entry - names Slot:Single, blames this line
+		-- Ref: 2026-09-30 code review
 		local errSLine = 0
 		local okS, errS = pcall(function()
 			errSLine = (debug.info(1, "l") :: any) + 1
@@ -1557,8 +1581,9 @@ do
 	gp3:Add(F("after"))
 	assert(gp3.Length:Get() == 5, "the chain is usable after the window")
 
-	-- (4) Q113: a mounted State element set to itself - refused at the Set line, previous element kept, recovers.
-	-- round14 Q173 (a) (2026-10-06): the chain walk is debug-layer - (4)~(6) run with q.debug on
+	-- (4) A mounted State element set to itself - refused at the Set line, previous element kept, recovers.
+	-- The chain walk is debug-layer - (4)~(6) run with q.debug on
+	-- Ref: 2026-10-06 Q113 Q173 (a) round14
 	q7.debug = true
 	local host4 = mock.Instance.new("Frame")
 	local st = q7.Source(F("a"))
@@ -1604,9 +1629,10 @@ do
 	assert(not ok6 and string.find(tostring(err6), "Quad0070", 1, true) ~= nil, "Add(cyclic State): " .. tostring(err6))
 	mock.assertBlamesUser(err6, "spec.slot.luau", "blames the Add line", err6Line)
 	assert(sl5.Length:Get() == 1, "nothing inserted")
-	-- (7) round14 P3 (2026-10-06 - Q170 (최종) user principle "debug 일 때 lazy 가 사라지는건 안 돼. Get은 디버그에도
-	-- 없는게 맞아보여"): with q.debug ON, a State element added to an UNMOUNTED Slot is not read - its Compute fn
+	-- (7) debug must not turn lazy reads eager: with q.debug ON, a State element added to an UNMOUNTED Slot is
+	-- not read - its Compute fn
 	-- does not run at the Add line; the chain check runs when the Slot mounts (the value is read then anyway)
+	-- Ref: 2026-10-06 Q170 P3 round14
 	local runs = 0
 	local base7 = q7.Source(1)
 	local comp7 = base7:Compute(function(_self: any): any
@@ -1674,11 +1700,12 @@ do
 	print("PASS")
 end
 
--- ── round14 Q185 (d) (user decision 2026-10-12): the Q52 flag also covers the backend call ──
+-- The mid-operation flag also covers the backend call
 -- A backend signal that fires synchronously inside an insert/remove (the mock fires `Parent` changed
 -- inside native*; Roblox does under Immediate SignalBehavior) must not CRUD the Slot whose operation is
 -- on the stack: refused with Quad0167, and the outer operation finishes with consistent records. Each
 -- callback catches its own error, the way an engine isolates a listener's.
+-- Ref: 2026-10-12 Q185 (d) Q52 round14
 do
 	print("=== round14 Q185 (d): no CRUD on a Slot from inside its own backend call")
 	local q8 = mock.newQuad()
@@ -1861,11 +1888,12 @@ do
 		q8.Dispatch.drive(host2, { slot })
 		assert(names(host2) == "a,b,c" and slot.Length:Get() == 3, "(7) remount: " .. names(host2))
 	end
-	-- (8) round14 Q186 (user decision 2026-10-13): the window covers the whole owner chain - an ANCESTOR is
+	-- (8) The window covers the whole owner chain - an ANCESTOR is
 	-- refused too during a descendant's plain-element operation (the descendant's Length is stale inside
 	-- its backend call, so an ancestor insert behind it would hand the backend a wrong offset), and the
 	-- ancestor's WhenIdle request runs once the descendant's operation is over, with the offset right.
 	-- A sibling Slot and an unrelated Slot are not on the chain: fine.
+	-- Ref: 2026-10-13 Q186 round14
 	do
 		local host = mock.Instance.new("Frame")
 		local offsets: { [string]: number } = {}
@@ -1925,12 +1953,13 @@ do
 		q8.Backend.nativeInsert = realInsert
 	end
 
-	-- (9) code review 2026-10-12: a Slot that LEAVES the arriving subtree during the insert comes back
+	-- (9) A Slot that LEAVES the arriving subtree during the insert comes back
 	-- idle. A :Single reconcile is raw-layer (not refused), so a signal inside the insert that flips its
-	-- State takes the held Slot out - the flag used to be lowered by walking `_elements` again, which
+	-- State takes the held Slot out - pins the case where lowering the flag by walking `_elements` again
 	-- never reached it: `Quad0167` on it for good and its `WhenIdle` requests never ran. Three ways in:
 	-- first mount, a runtime Add, a Splice. Only the flag is asserted - where the leaves of a subtree
 	-- that changed under its own insert end up is not a contract.
+	-- Ref: 2026-10-12 code review
 	for _, way in { "drive", "Add", "Splice" } do
 		local host = mock.Instance.new("Frame")
 		local held = q8.Slot({ F("u") })
@@ -1957,9 +1986,10 @@ do
 	print("PASS")
 end
 
--- ── round14 Q185 (user decision 2026-10-12): slot:WhenIdle(fn) - the way out of Quad0167 ──
+-- slot:WhenIdle(fn) - the way out of Quad0167
 -- fn(slot) runs NOW when the Slot is not mid-operation, otherwise right after that operation has finished
 -- (its tail included) - at the end of every entry that can raise the flag. A destroyed Slot counts as idle.
+-- Ref: 2026-10-12 Q185 round14
 do
 	print("=== round14 Q185: slot:WhenIdle runs fn now when idle, else right after the operation")
 	local q9 = mock.newQuad()
@@ -2203,9 +2233,10 @@ do
 	print("PASS")
 end
 
--- ── round14 Q125 (user decision 2026-10-12): `q.debug` reports a nil hole in `:List` data and in `Slot{…}` ──
+-- `q.debug` reports a nil hole in `:List` data and in `Slot{...}`
 -- With debug off the hole stays undefined (ipairs stops there; for `:List` the items behind it are treated as
 -- gone and their elements destroyed). The debug check rides the key pass that already runs - no second pass.
+-- Ref: 2026-10-12 Q125 round14
 do
 	print("=== round14 Q125: q.debug raises on a nil hole in :List data (Quad0269) and in Slot initial (Quad0270)")
 	local qh = mock.newQuad()
@@ -2258,16 +2289,18 @@ do
 	print("PASS")
 end
 
--- ── round14 Q154 (user approval 2026-10-12): spec-gap fill from the mutation runs (round13 E69/E73,
--- round14 explore E). Each section below asserts a CONTRACT a mutant used to break unnoticed - the
+-- Spec-gap fill from the mutation runs. Each section below asserts a CONTRACT a mutant could break
+-- unnoticed - the
 -- source it rests on is named in the section. Nothing here pins the state after a throw of user code,
--- nor the result of an undefined input. Record: `.claude/audit/q154-spec-gaps-2026-10-12/README.md`.
+-- nor the result of an undefined input.
+-- Ref: 2026-10-12 Q154 E69 E73 round13 round14 explore E, audit/q154-spec-gaps-2026-10-12/README.md
 
 -- A Slot's Offset is an ABSOLUTE position inside the mount target (core/06 `slot.Offset`), and for a
 -- Slot owner `getOffsetAt` starts from that Slot's own `.Offset` (extend/02) - so a Slot nested in a
 -- Slot that does not start at 0 carries its parent's base, follows it when an earlier sibling of the
 -- parent grows, and hands the backend an absolute 0-based offset (extend/01 2).
--- Mutants: `ensureBase`'s `ownerKey.Offset:Get()` -> 0 (E69 BK16), the base Observer's cache reset (E69 SE01).
+-- Mutants: `ensureBase`'s `ownerKey.Offset:Get()` -> 0, the base Observer's cache reset.
+-- Ref: E69 BK16 SE01
 do
 	print("=== round14 Q154: a Slot nested under a non-zero base — Offset / getOffsetAt / backend offset carry the base and follow it")
 	local qa = mock.newQuad()
@@ -2310,8 +2343,9 @@ do
 end
 
 -- `slot:IndexOf(element)` is "the index, or nil when the element is not there" (core/06) - an element
--- that left through Extract(index, new) / Replace is not there. (Remove is covered by the Q185 section.)
--- Mutant: rawReplace's `bk.indexOfElement[oldElement] = nil` (E69 SW07).
+-- that left through Extract(index, new) / Replace is not there. (Remove is covered by the backend-call section.)
+-- Mutant: rawReplace's `bk.indexOfElement[oldElement] = nil`.
+-- Ref: Q185 (d) E69 SW07
 do
 	print("=== round14 Q154: IndexOf answers nil for an element that was swapped out (Extract with a replacement, Replace)")
 	local qa = mock.newQuad()
@@ -2334,13 +2368,14 @@ do
 end
 
 -- A `q.Detach`-held element belongs to the Slot that holds it (core/06 `q.Detach`, `:List` return
--- table; `base/slot-plan.md` "홀드된 요소는 owner가 죽을 때까지"): it is destroyed when its key is dropped
+-- table; slot-plan: a held element lives until its owner dies): it is destroyed when its key is dropped
 -- (nil) or given a NEW element, when the Slot is destroyed, and when the host the Slot is mounted on dies
--- (core/06 "죽은 Slot과 마운트 규칙" - the one exception to "a Slot does not know its host died"). An
+-- (core/06 dead-Slot mount rules - the one exception to "a Slot does not know its host died"). An
 -- unmount moves that tie: the old host's death no longer reaches it, the next host's does.
--- Mutants: releaseElement's owned arm inverted (E69 SW14); and five of this run on the same paths -
+-- Mutants: releaseElement's owned arm inverted; and five of this run on the same paths -
 -- settle's release before a new element, destroySlotTree's held loop, `_detachCleanup`'s bind / body,
 -- the remount re-anchor.
+-- Ref: E69 SW14
 do
 	print("=== round14 Q154: a q.Detach-held element is destroyed with its key, its Slot or its host — and only then")
 	local qa = mock.newQuad()
@@ -2430,8 +2465,9 @@ end
 -- (`Quad0145`) BEFORE any `updateFn` runs; `updateFn`'s second return is that key's next
 -- `ctx.UserData`, kept per key; and one cycle is ONE batch - the Slot's Length is published once for
 -- the whole cycle, however many elements it added.
--- Mutants: the duplicate gate (E69 SL04), `userdata[key] = ud` (SL06), List's `ownsGate` inverted
--- (SL10), gatedRecompute's batch-blocker gate (BK10).
+-- Mutants: the duplicate gate, `userdata[key] = ud`, List's `ownsGate` inverted,
+-- gatedRecompute's batch-blocker gate.
+-- Ref: E69 SL04 SL06 SL10 BK10
 do
 	print("=== round14 Q154: :List — duplicate key is Quad0145 before any updateFn, UserData round-trips per key, one cycle publishes Length once")
 	local qa = mock.newQuad()
@@ -2504,14 +2540,14 @@ do
 	print("PASS")
 end
 
--- Error ids of the Slot layer that only an "it raised" check used to cover - each id is the registry
+-- Error ids of the Slot layer that an "it raised" check alone would not pin - each id is the registry
 -- entry for that cause (`docs/reference/errors/03-slot.md`; ids are stable, `base/error-id-plan.md`):
 --   Quad0163  `q.Bookkeeping.releaseOwner` with an ownerKey that does not hold the value (extend/02)
 --   Quad0174  `Splice` whose removeCount does not fit what is there - no clamping, nothing removed
 --   Quad0140  a destroyed Slot placed at a numeric key - the handler's pre-check, before the seat is taken
 --   Quad0238  a handler-layer value as an element / Quad0239 nil or `q.None` / Quad0240 anything else
 --             the backend cannot mount / Quad0140 a destroyed Slot
--- Mutants: E69 SN03, SI09; E73 SH03, EL02, EL04.
+-- Ref: E69 SN03 SI09 E73 SH03 EL02 EL04 (mutants)
 do
 	print("=== round14 Q154: Slot-layer error ids — Quad0163 (releaseOwner), Quad0174 (Splice range), Quad0140 (destroyed Slot at a seat), Quad0238/0239/0240 and Quad0140 (element gate)")
 	local qa = mock.newQuad()
@@ -2586,7 +2622,8 @@ end
 -- `q.Bookkeeping.claimOwnerAt`), and the seated retractor keeps what the next value still needs
 -- (extend/02 retractor: `nextValue` sets the basis of its own teardown). Both arrivals: a State seat
 -- re-publishing its value (`Source:Set` propagates an equal value) and a second `drive` of the same props.
--- Mutant: the retractor's `slotValue == nextValue` early return (E73 SH06 - the Slot left and came back).
+-- Mutant: the retractor's `slotValue == nextValue` early return (the Slot left and came back).
+-- Ref: E73 SH06
 do
 	print("=== round14 Q154: the same Slot again at its own seat is a no-op — no backend call, nothing unmounted, usable afterwards")
 	local qa = mock.newQuad()
@@ -2644,8 +2681,8 @@ do
 	print("PASS")
 end
 
--- The Q52 / Q74 refusal (core/06 `:List` "이 Slot의 조상을 CRUD하면 안 됩니다 ... 맨 위까지의 조상 Slot 전부가
--- 막힙니다"; round13 Q74 (a)) on the paths no section reached. The refused CRUD is caught where it is
+-- The ancestor-CRUD refusal (core/06 `:List`: no CRUD on an ancestor of this Slot, every ancestor up to the
+-- top is blocked) on the paths no section reached. The refused CRUD is caught where it is
 -- made (inside the callback), so the operation around it finishes - what is asserted is the refusal
 -- itself (`Quad0167`, the ancestor untouched), never a state after an escaped throw.
 --   (a) a NESTED window keeps the outer one: the ancestor is mid-mount, a callback adds a Slot to an
@@ -2653,8 +2690,9 @@ end
 --       CRUDs the ancestor - still refused. (`restoreChain` puts back what `raiseChain` saved.)
 --   (b) `Replace(i, newSlot)` on a mounted Slot, and a State element whose value becomes a Slot.
 --   (c) `Replace(i, newSlot)` on a Slot that is materialized but not yet marked mounted (inside a Splice batch).
--- Mutants (round14 explore E): R05 / R15 (restore to false / save false), R09, R08 (`raiseChain`
--- dropped on rawReplace's mounted / not-yet-mounted arm).
+-- Mutants: restore to false / save false, and `raiseChain`
+-- dropped on rawReplace's mounted / not-yet-mounted arm.
+-- Ref: Q52 Q74 (a) round13, round14 explore E mutants R05 R15 R09 R08
 do
 	print("=== round14 Q154: Quad0167 on the remaining attach windows — a nested window keeps the outer flag; Replace with a Slot (mounted, State element, not yet mounted)")
 	local qa = mock.newQuad()
@@ -2884,12 +2922,14 @@ do
 	raises("Quad0166", function() once:Add(Instance.new("Frame")) end)
 	raises("Quad0149", function() Slot({}):Lazy(function() return nil end) end)
 
-	-- 7. [2026-10-16 code review] q.None is empty content like nil - and the public type accepts it (strict)
+	-- 7. q.None is empty content like nil - and the public type accepts it (strict)
+	-- Ref: 2026-10-16 code review
 	local noneSlot = Slot():Lazy(function() return q.None end)
 	local p7 = Instance.new("Folder")
 	dispatch.drive(p7, { noneSlot })
 	assert(childCount(p7) == 0 and noneSlot.Length:Get() == 0, "None = empty")
-	-- 8. [2026-10-16 code review] fn returning an element mounted elsewhere: Quad0156 names the :Lazy cause
+	-- 8. fn returning an element mounted elsewhere: Quad0156 names the :Lazy cause
+	-- Ref: 2026-10-16 code review
 	local taken = Instance.new("Frame")
 	dispatch.drive(Instance.new("Folder"), { Slot({ taken }) })
 	local okDup, errDup = pcall(function()

@@ -1,9 +1,10 @@
 --!strict
 --[[
-	Cross-instance guard -`moduleIdentity` (2026-09-15 user decision, public surface (12)).
+	Cross-instance guard -`moduleIdentity`.
 	Values made by one quad module instance cannot be placed into another instance's tree:
 	lifetime registries are per instance, so the handle would silently never run there.
 	Shared leaf values (Ref/Blocker) have no owning instance and are not guarded.
+	Ref: 2026-09-15 public surface (12)
 ]]
 
 local Quad = require("../src")
@@ -87,8 +88,9 @@ do
 	a:Add(Instance.new("Frame"))
 	expectCross("Replace", function() a:Replace(1, bSlot) end)
 	expectCross("Extract(i, new)", function() a:Extract(1, bSlot) end)
-	-- this instance's State holding the other instance's Slot/State must not slip through - [2026-10-06 round14
-	-- Q170 (최종)] it is checked when the wrapper settles the value (mount / value change - lazy), not at Add
+	-- this instance's State holding the other instance's Slot/State must not slip through -
+	-- it is checked when the wrapper settles the value (mount / value change - lazy), not at Add
+	-- Ref: 2026-10-06 Q170 round14
 	for label, held in { ["A.Source(other Slot)"] = bSlot :: any, ["A.Source(other State)"] = bState :: any } :: { [string]: any } do
 		local a2 = A.Slot()
 		a2:Add(A.Source(held)) -- no :Get() at the CRUD line

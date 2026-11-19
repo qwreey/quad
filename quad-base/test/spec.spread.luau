@@ -1,11 +1,11 @@
 --!nocheck
 --[[
-	Spread (3.4.0, `.claude/research/release-3.4.0-plan.md` 단위 3) -`q.Raw.Spread` and its `drive` pre-pass.
-	Canon: `.claude/research/component-flatten-sugar-plan.md` 5절 (2026-10-16 + 2026-10-20 Add, CRUD):
+	Spread -`q.Raw.Spread` and its `drive` pre-pass:
 	one level deep (Spreads met in the constructor / `:Append` are flattened there), "the first one in place
 	wins" (inline keys are the first layer, then Spreads in order; Modifiers only fill what is left), array
 	values append at the Spread's position, a Spread is locked once placed or spread, `:Append` takes only a
 	Spread and returns nothing, `q.debug` reports a function value dropped by an earlier Spread.
+	Ref: 2026-10-16 2026-10-20 component-flatten-sugar-plan 5, release-3.4.0-plan unit 3
 ]]
 
 local QuadTypes = require("../luau_packages/quad_types")

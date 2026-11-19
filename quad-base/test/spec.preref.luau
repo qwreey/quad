@@ -11,7 +11,8 @@ local QuadTypes = require("../luau_packages/quad_types")
 local Ref, PreRef, PostRef = Quad.Ref, Quad.PreRef, Quad.PostRef
 
 -- 타입 양성(strict - 본문 실행 없음): `<Self>` 메소드라 체이닝 뒤에도 nominal
--- 마커가 산다(`H-317`); plain Ref는 PreRef 자리에 못 간다(음성은 스크래치 실측)
+-- 마커가 산다; plain Ref는 PreRef 자리에 못 간다(음성은 스크래치 실측)
+-- Ref: H-317
 local function _types()
 	local a: QuadTypes.PreRef<number> = PreRef(0):Callback(function() end):Set(1)
 	local b: QuadTypes.PostRef<string?> = PostRef(nil :: string?):Wait()
@@ -26,7 +27,7 @@ do
 	assert(Quad.isPreRef(pre) and not Quad.isPreRef(r) and not Quad.isPreRef(post), "isPreRef only for PreRef")
 	assert(Quad.isPostRef(post) and not Quad.isPostRef(r) and not Quad.isPostRef(pre), "isPostRef only for PostRef")
 	assert(Quad.isEpoch(pre) and Quad.isEpoch(post), "PreRef/PostRef are Epochs like Ref")
-	-- 판별 공식(정본 "타입/판별"): 일반 Ref = isRef ∧ ¬isPreRef ∧ ¬isPostRef
+	-- 판별 공식(정본 "타입/판별"): 일반 Ref = isRef and not isPreRef and not isPostRef
 	assert(Quad.isRef(r) and not Quad.isPreRef(r) and not Quad.isPostRef(r), "plain-Ref formula")
 	print("PASS")
 end

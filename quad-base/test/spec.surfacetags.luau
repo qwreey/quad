@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Public-surface tagging (round15 `H-905`): every public function of the module and of its values carries the
+	Public-surface tagging: every public function of the module and of its values carries the
 	SURFACE tag (`Err.setFuncLevel`), so a raise inside it blames the user's line. The tags are hand-listed in
 	about forty places; a new method that forgets its tag fails nothing else - blame just lands in a quad file.
 	The walk is over the live tables (a hand list here would drift the same way). Exempt, with why:
@@ -12,6 +12,7 @@
 	  - `Observer:new`: the internal constructor sitting on the method table; users reach it only through the
 	    tagged `state:Observer(fn)`, which is where a raise inside it blames.
 	quad-roblox's own surface: `quad-roblox/test/spec.surfacetags.luau`.
+	Ref: H-905 round15
 ]]
 
 local mock = require("./mock")

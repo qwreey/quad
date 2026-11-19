@@ -1,11 +1,12 @@
 --!nocheck
 --[[
-	flatten + `ProcessedModifier` + `ProcessedModifierHandler` (M7 단위 2),
-	round17) -`base/modifier-plan.md` "flatten의 정확한 형태"(역순 for,`~= nil`
-	건너뛰기, in-place, 센티널 소진,`H-35` 핸들러 의사코드)와 2절(배열 순서상
+	flatten + `ProcessedModifier` + `ProcessedModifierHandler`
+	-`base/modifier-plan.md` "flatten의 정확한 형태"(역순 for,`~= nil`
+	건너뛰기, in-place, 센티널 소진, 핸들러 의사코드)와 2절(배열 순서상
 	나중 modifier 우선 / 인라인 무조건 우선 / 인라인 `None`도 인라인) as-is.
-	호출 주체는 `Dispatch.drive`(round17 0 Q4 (a)) -`drive`가 첫 pre-pass로
+	호출 주체는 `Dispatch.drive` -`drive`가 첫 pre-pass로
 	flatten을 돌리므로 여기선 순수 flatten과 drive 경유 둘 다 본다.
+	Ref: M7 unit 2 round17, H-35, round17 0 Q4 (a)
 ]]
 
 local Quad = require("../src")

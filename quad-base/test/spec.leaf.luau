@@ -1,8 +1,8 @@
 --[[
-	Observer/Effect leaf handlers + dynamic-path guards (`H-278`: one pair
-	per owning module - ObserverLeafHandler/EffectLeafHandler) - `.claude/base/
-	source-state-plan.md` "Observer/Effect Leaf dedup" / "동적 경로 가드",
-	`.claude/base/effect-plan.md` "동적 경로 가드" (M3 unit 4).
+	Observer/Effect leaf handlers + dynamic-path guards (one pair
+	per owning module - ObserverLeafHandler/EffectLeafHandler): Leaf dedup and
+	the dynamic-path guards.
+	Ref: H-278 source-state-plan (Observer/Effect Leaf dedup, dynamic-path guard), effect-plan (dynamic-path guard), M3 unit 4
 ]]
 
 local Quad = require("../src")
@@ -11,7 +11,7 @@ local mock = require("./mock")
 
 local Instance = mock.Instance
 local newQuad = mock.newQuad
-local assertBlamesUser = mock.assertBlamesUser -- `H-282`
+local assertBlamesUser = mock.assertBlamesUser
 
 print("=== 1. Observer leaf — 배열 자리 바인딩: H-39 부기(None/0) + gchold로 실행 가능해진다 ===")
 do
@@ -68,7 +68,8 @@ do
 	-- (A) 분기: retractor(nextValue == v)는 unbind를 건너뛰므로, process 쪽
 	-- dedup이 없다면 여기서 bindLifetime이 "already bound"로 죽는다 - 통과
 	-- 자체가 dedup의 증거. 재발행은 process 경유가 정본 경로다 - drive는
-	-- 1회 계약(`H-275`, 사용자: "무엇이 되었든 drive는 한번 뿐").
+	-- 1회 계약이다.
+	-- Ref: H-275
 	q.Dispatch.process(inst, 1, o, 1)
 	assert(q.Backend.canExecute(o), "still bound after spurious re-dispatch")
 	print("PASS")
@@ -127,9 +128,10 @@ do
 	assert(not q.Backend.canExecute(e), "retracted: unbound")
 	assert(cleanups == 1, "plain retract (nil) also consumes cleanup via the swap branch")
 	local bk = q.Bookkeeping.getBookkeeping(inst)
-	-- `H-276`: 이 단언은 NilHandler의 재등록과 leaf 자신의 등록 잔존값을 구별하지
+	-- 이 단언은 NilHandler의 재등록과 leaf 자신의 등록 잔존값을 구별하지
 	-- 못한다(둘 다 None/0) - "자리가 등록된 채 남는다"까지만 단언하고, NilHandler
 	-- 등록 자체의 회귀는 spec.nonenil 3이 잡는다.
+	-- Ref: H-276
 	assert(bk.lengthList[1] == 0 and bk.sourceList[1] == q.None, "the position stays registered (None/0)")
 	print("PASS")
 end

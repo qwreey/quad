@@ -1,7 +1,6 @@
 --[[
-	Dispatch.drive - the pipeline's 0) + (b) + 0) ' (`.claude/base/
-	bind-system-plan.md` "`New(name)(props)` 파이프라인 의사코드"; unit 1 wired
-	stage (b), unit 2 added the 0)/0) ' batch gating - (a)/(c) are M8). This spec
+	Dispatch.drive - the pipeline's 0) + (b) + 0) ' (the `New(name)(props)` pipeline
+	pseudocode; stage (b) and the 0)/0) ' batch gating, (a)/(c) live elsewhere). This spec
 	measures the traversal-order half; the batch-gating half lives in
 	spec.lengthoffset 4. The spec-local handler deliberately skips the
 	Length/Offset registrations (contract UB for real handlers, harmless here -
@@ -11,14 +10,15 @@
 	a generalized `for` over a plain Luau table gives the whole array part
 	before the hash part, and the array part in index order. That is the exact
 	question the retired spike `01` (luau-test/rewrite-required) was due to
-	ask - this spec replaces it as a standing regression (round12 brief 6).
+	ask - this spec replaces it as a standing regression.
+	Ref: F-4-1 bind-system-plan (New pipeline pseudocode), M8, round12 brief 6
 ]]
 
 local Quad = require("../src")
 local QuadTypes = require("../luau_packages/quad_types")
 local mock = require("./mock")
 
-local q = mock.newQuad() -- `H-261`/`H-271`: 공용 헬퍼는 mock이 소유 (앵커가 bindLifetime을 부름, `H-229`)
+local q = mock.newQuad() -- shared helper owned by mock (the anchor calls bindLifetime)
 local Instance = mock.Instance
 local log: { string } = {}
 q.Dispatch.addHandler({

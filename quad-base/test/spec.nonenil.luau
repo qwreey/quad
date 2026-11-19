@@ -1,8 +1,8 @@
 --[[
-	`None` sentinel + `NoneHandler`/`NilHandler` - `.claude/base/
-	dispatch-core-plan.md` "`None` 센티널" / "`NilHandler`" sections (M3 unit 3).
+	`None` sentinel + `NoneHandler`/`NilHandler`.
 	The pair is pre-registered per module instance by `InitDispatch`; hash-key
 	consumers are spec-local stand-ins for property handlers.
+	Ref: dispatch-core-plan (None sentinel, NilHandler), M3 unit 3
 ]]
 
 local Quad = require("../src")
@@ -11,9 +11,9 @@ local mock = require("./mock")
 
 local Instance = mock.Instance
 
-local newQuad = mock.newQuad -- `H-261`: 공용 헬퍼는 mock이 소유
--- `H-263`: 3, 4번이 같은 leaf 등록 계약을 두 벌 들고 있었다 - 한 팩토리로.
--- `H-271`: 그 팩토리가 spec.integration에서 또 복사돼 mock으로 승격됨.
+local newQuad = mock.newQuad -- 공용 헬퍼는 mock이 소유
+-- 3, 4번이 같은 leaf 등록 계약을 쓰므로 mock의 공용 팩토리 하나로 받는다.
+-- Ref: H-261 H-263 H-271
 local addSpecLeaf = mock.addSpecLeaf
 
 print("=== 1. None 값 — 단일 센티널, frozen, tostring ===")
@@ -84,7 +84,8 @@ do
 	table.clear(log)
 	q.Dispatch.process(inst, 1, q.None, 1)
 	-- (B) 분기: leaf 철거(nil) 후 NoneHandler 설치 -> nil 재귀 -> NilHandler가 0 등록
-	-- (nil, true) - retractFrom 경유 단순 철거 신호(`H-258`; 관측은 `H-281`)
+	-- (nil, true) - retractFrom 경유 단순 철거 신호
+	-- Ref: H-258 H-281
 	assert(log[1] == "leaf:retract:1:nil:true", "previous occupant retracted by the descending diff, flagged as teardown")
 	assert(sources[2]:Get() == 0, "trailing offset follows the 0 contribution")
 

@@ -1,18 +1,16 @@
 --[[
 	StateHandler end-to-end contract - the first reactive update through the real
-	pipeline. (옛 `spec.storebind.luau` - renamed with the handler, round14 Q175.)
-	Sources: `ROADMAP.md` M4 checkboxes (both), `.claude/base/
-	dispatch-core-plan.md` "Store 바인드는 특수 경우인가" section, scoped by
-	`.claude/archive/v2-initial-implementation/m4-implementation-round13-brief.md` 1.
+	pipeline. Sources: the M4 checkboxes of the roadmap and the dispatch-core-plan
+	section on whether a Store bind is a special case.
 
 	Carries the leftover shares of two retired spikes: `04` (deep-index-first
 	teardown through the REAL StateHandler + effect-level assertions - old store
-	subscriptions actually 0, a dead store's Set never overwrites; `H-215`/
-	`H-224`) and `03` (recursion terminates, `None`->`nil` handoff, priority
-	scan - round13 0 Q4 (a) retires the spike in favor of this spec).
+	subscriptions actually 0, a dead store's Set never overwrites) and `03`
+	(recursion terminates, `None`->`nil` handoff, priority scan - this spec replaces the spike).
 
 	Re-emission is only ever induced through the real path (`src:Set` ->
-	observer -> `Dispatch.process`) - a `drive` re-call is UB (`H-275`).
+	observer -> `Dispatch.process`) - a `drive` re-call is UB.
+	Ref: Q175 round14 (renamed from `spec.storebind.luau`), M4, round13 brief 1, round13 0 Q4 (a), H-215 H-224 H-275
 ]]
 
 local QuadTypes = require("../luau_packages/quad_types")
@@ -28,10 +26,11 @@ type Handler = QuadTypes.Handler
 
 -- Spec-local hash-key property leaves - the quad-roblox PropertyHandler
 -- approximation: write the value onto the mock property bag so the "did the
--- update actually LAND" assertions are effect-level, not log-only (`H-224`).
+-- update actually LAND" assertions are effect-level, not log-only.
 -- Plain properties have no unset concept, but these log their retract calls
 -- so the (A)/(B) hint contract is observable (spec-local test handler, same
 -- idiom as spec.dispatch).
+-- Ref: H-224
 local function addPropLeaf(q: any, log: { string }, tag: string, match: (any) -> boolean, priority: number)
 	q.Dispatch.addHandler({
 		name = tag,
@@ -156,7 +155,8 @@ do
 	addPropLeaf(q, log, "str", isString, q.Dispatch.HANDLER_PRIORITY_NORMAL)
 	addPropLeaf(q, log, "num", isNumber, q.Dispatch.HANDLER_PRIORITY_NORMAL + 1)
 	-- unbindLifetime 호출 시점을 관측 - StateHandler는 생명주기 넷을 발화 시점에
-	-- `module.xxx`로 늦게 읽으므로(`H-174`) 스펙의 래퍼가 실제로 잡힌다
+	-- `module.xxx`로 늦게 읽으므로 스펙의 래퍼가 실제로 잡힌다
+	-- Ref: H-174
 	local origUnbind = q.Backend.unbindLifetime
 	q.Backend.unbindLifetime = function(value: any)
 		table.insert(log, "unbind")
@@ -175,8 +175,9 @@ do
 	expectLog(log, { "str:retract:Label:nil:true", "unbind", "num:process:Label:999:2" })
 	table.clear(log)
 
-	-- 효과 수준(`H-224` - 순서 로그만으로 닫지 말 것): retractor가 실제로 옛
+	-- 효과 수준(순서 로그만으로 닫지 말 것): retractor가 실제로 옛
 	-- store 구독을 끊었는가
+	-- Ref: H-224
 	inner:Set("dead")
 	assert(inst.Label == 999, "a dead store's Set never overwrites the live value")
 	expectLog(log, {})
@@ -195,7 +196,7 @@ do
 	local q = newQuad()
 	local log: { string } = {}
 	local sources: { any } = {}
-	addSpecLeaf(q, sources, log) -- 배열 자리 문자열 leaf(자리 기여 1, `H-271` 공용)
+	addSpecLeaf(q, sources, log) -- 배열 자리 문자열 leaf(자리 기여 1, 공용)
 	local inst = Instance.new("Frame")
 	local src = q.Source("a")
 	q.Dispatch.drive(inst, { src, "static" })
@@ -243,8 +244,9 @@ do
 	q.Dispatch.drive(inst2, { Title = src2 })
 	table.clear(log)
 	inst2:Destroy()
-	-- 구독 자체는 그대로 남아 있어야 한다(H-289 탐사자 보강) - 이게 0이면
+	-- 구독 자체는 그대로 남아 있어야 한다 - 이게 0이면
 	-- 아래 침묵이 "게이팅"이 아니라 "구독 소멸"이라 단언이 헐거워진다
+	-- Ref: H-289
 	assert(countSubs(src2) == 1, "Destroy leaves the subscription in place — silencing is canExecute's job")
 	src2:Set("v2") -- gcconn이 끊겨 canExecute=false - no-op이어야 한다
 	expectLog(log, {})
