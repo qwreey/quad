@@ -309,13 +309,15 @@ print()
 print("=== 4순회 H-384 — fn 안에서 자기 자신을 drive로 바인드하려는 오용(H-147 (A)) — blame은 사용자의 Observer 생성 줄 (process → bindLifetime → _assertBindable, 최외곽) ===")
 do
 	local inst = mock.Instance.new("Frame")
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		quad.Source(1):Observer(function(_, self)
 			quad.Dispatch.drive(inst, { self })
 		end)
 	end)
 	assert(not ok and string.find(tostring(err), "cannot bind an Observer from inside its own fn", 1, true) ~= nil, "guard fires: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.observer.luau", "drive-depth _assertBindable blames the user, not Observer.luau")
+	mock.assertBlamesUser(err, "spec.observer.luau", "drive-depth _assertBindable blames the user, not Observer.luau", errLine)
 	print("PASS")
 end
 

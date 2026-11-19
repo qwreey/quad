@@ -143,7 +143,9 @@ do
 	local o = s:Observer(function() end)
 	local e = q.Effect(function() end, s)
 
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(inst, { MyThing = o })
 	end)
 	assert(
@@ -151,7 +153,7 @@ do
 		`observer guard message: {tostring(err)}`
 	)
 	-- errorBefore(최외곽 표면)라 drive를 뚫고 사용자 호출부(이 파일)를 blame
-	assertBlamesUser(err, "spec.leaf.luau", "guard blame")
+	assertBlamesUser(err, "spec.leaf.luau", "guard blame", errLine)
 
 	local ok2, err2 = pcall(function()
 		q.Dispatch.drive(inst, { OtherThing = e })
@@ -194,12 +196,14 @@ do
 	local inst = Instance.new("Frame")
 	local s = q.Source(1)
 	local o = s:Observer(function() end)
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(inst, { o, o })
 	end)
 	assert(not ok and string.find(tostring(err), "already bound", 1, true) ~= nil, `double placement errors: {tostring(err)}`)
 	-- 리터럴 level 2였다면 Observer.luau(핸들러 소유 모듈) 줄이 찍혔다 — errorBefore가 drive를 뚫는다
-	assertBlamesUser(err, "spec.leaf.luau", "double-placement blame")
+	assertBlamesUser(err, "spec.leaf.luau", "double-placement blame", errLine)
 	print("PASS")
 end
 

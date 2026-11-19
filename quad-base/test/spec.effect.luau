@@ -359,13 +359,15 @@ print()
 print("=== 4순회 H-384 — fn 안에서 자기 자신을 drive로 바인드하려는 오용(H-147 (A)) — blame은 사용자의 Effect 생성 줄 (fn은 생성 시 즉시 돈다; drive → process → bindLifetime → _assertBindable, 최외곽) ===")
 do
 	local inner = mock.Instance.new("Frame")
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		Effect(function(self)
 			quad.Dispatch.drive(inner, { self })
 		end)
 	end)
 	assert(not ok and string.find(tostring(err), "cannot bind an Effect from inside its own fn", 1, true) ~= nil, "guard fires: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.effect.luau", "drive-depth _assertBindable blames the user, not Effect.luau")
+	mock.assertBlamesUser(err, "spec.effect.luau", "drive-depth _assertBindable blames the user, not Effect.luau", errLine)
 	print("PASS")
 end
 
@@ -373,13 +375,15 @@ print()
 print("=== 공개 표면 (18) 2026-09-15 — fn이 함수도 nil도 아닌 값을 돌려주면 그 자리에서 던진다(사용자 줄 blame) ===")
 do
 	-- 생성 시점: fn은 생성자에서 즉시 돈다 → 생성 줄 blame
+	local errNumLine = 0
 	local okNum, errNum = pcall(function()
+		errNumLine = (debug.info(1, "l") :: any) + 1
 		Effect((function()
 			return 42
 		end :: any))
 	end)
 	assert(not okNum and string.find(tostring(errNum), "Effect: fn must return a cleanup function or nothing (got number)", 1, true) ~= nil, "install-time non-function return: " .. tostring(errNum))
-	mock.assertBlamesUser(errNum, "spec.effect.luau", "install-time return check blames the user")
+	mock.assertBlamesUser(errNum, "spec.effect.luau", "install-time return check blames the user", errNumLine)
 	-- 전파 시점: 첫 실행은 정상, 연결 객체를 돌려주는 회차에서 :Set 줄 blame
 	local s = Source(1)
 	local e = Effect((function(): any
@@ -388,11 +392,13 @@ do
 		end
 		return nil
 	end :: any), s):Subscribe()
+	local errSetLine = 0
 	local okSet, errSet = pcall(function()
+		errSetLine = (debug.info(1, "l") :: any) + 1
 		s:Set(2)
 	end)
 	assert(not okSet and string.find(tostring(errSet), "(got table)", 1, true) ~= nil, "emit-time non-function return: " .. tostring(errSet))
-	mock.assertBlamesUser(errSet, "spec.effect.luau", "emit-time return check blames the user")
+	mock.assertBlamesUser(errSet, "spec.effect.luau", "emit-time return check blames the user", errSetLine)
 	assert((e :: any)._running == true, "the Effect dies exactly as when fn throws")
 	print("PASS")
 end
@@ -662,14 +668,16 @@ do
 	-- install: an unconditional same-value write to its own dep (a Source propagates an equal value — H-68)
 	local s = dq.Source(5)
 	local runs = 0
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		dq.Effect(function()
 			runs += 1
 			s:Set(math.clamp(s:Get(), 0, 3))
 			end, s)
 	end)
 	assert(not ok and string.find(tostring(err), "Quad0263 Effect: fn re-ran 10000 times in one loop", 1, true) ~= nil, "unsettled install loop raises without debug: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.effect.luau", "Quad0263 blame (install)")
+	mock.assertBlamesUser(err, "spec.effect.luau", "Quad0263 blame (install)", errLine)
 	assert(runs == 10000, "stopped at the limit: " .. runs)
 	-- a subscribed Effect that starts writing back only once the value crosses a line: the loop starts at the user's Set
 	local s2 = dq.Source(0)
@@ -678,11 +686,13 @@ do
 			s2:Set(s2:Get())
 		end
 	end, s2):Subscribe()
+	local err2Line = 0
 	local ok2, err2 = pcall(function()
+		err2Line = (debug.info(1, "l") :: any) + 1
 		s2:Set(10)
 	end)
 	assert(not ok2 and string.find(tostring(err2), "Quad0263", 1, true) ~= nil, "emit-time loop raises without debug: " .. tostring(err2))
-	mock.assertBlamesUser(err2, "spec.effect.luau", "Quad0263 blame (emit)")
+	mock.assertBlamesUser(err2, "spec.effect.luau", "Quad0263 blame (emit)", err2Line)
 	local _ = e2
 	-- converging (writes only when the value differs) is untouched
 	local s3 = dq.Source(5)
@@ -776,11 +786,13 @@ do
 	local s = dq.Source(0)
 	local e = dq.Effect(function() end, s)
 	e:WeakSubscribe()
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		e:WeakSubscribe()
 	end)
 	assert(not ok and string.find(tostring(err), "Quad0089", 1, true) ~= nil, "WeakSubscribe twice: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.effect.luau", "Quad0089 blames the WeakSubscribe line")
+	mock.assertBlamesUser(err, "spec.effect.luau", "Quad0089 blames the WeakSubscribe line", errLine)
 	e:WeakUnsubscribe()
 	e:Subscribe()
 	local ok2, err2 = pcall(function()

@@ -144,11 +144,13 @@ print("=== 7b. 디스패치 깊이의 Slot 오류는 사용자 줄을 blame(H-33
 do
 	local s = Slot({ mock.Instance.new("Frame") })
 	dispatch.drive(mock.Instance.new("Frame"), { s })
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		dispatch.drive(mock.Instance.new("Frame"), { s }) -- second mount → SlotHandler raise inside drive
 	end)
 	assert(not ok and string.find(tostring(err), "already mounted", 1, true) ~= nil, "second mount rejected: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.slot.luau", "dispatch-depth Slot error blames the user's drive line")
+	mock.assertBlamesUser(err, "spec.slot.luau", "dispatch-depth Slot error blames the user's drive line", errLine)
 	print("PASS")
 end
 
@@ -311,13 +313,15 @@ do
 	assert(not pcall(function() s2:Add(Instance.new("Frame")) end), "no manual CRUD after :List")
 	-- 4순회 `H-385`: the same gates through the `:Single` sugar blame the user's
 	-- `:Single(...)` line, not Single's delegation to `:List` inside Slot/List.luau
+	local errS1Line = (debug.info(1, "l") :: any) + 1
 	local _, errS1 = pcall(function() s1:Single(q.Source(nil)) end)
 	assert(string.find(tostring(errS1), ":List/:Single/:Lazy on a manual Slot", 1, true) ~= nil, "Single after CRUD is the same gate, and the message names both entries: " .. tostring(errS1))
-	mock.assertBlamesUser(errS1, "spec.slot.luau", "Single-after-CRUD blame")
+	mock.assertBlamesUser(errS1, "spec.slot.luau", "Single-after-CRUD blame", errS1Line)
 	local s3 = Slot(); s3:Single(q.Source(nil))
+	local errS2Line = (debug.info(1, "l") :: any) + 1
 	local _, errS2 = pcall(function() s3:Single(q.Source(nil)) end)
 	assert(string.find(tostring(errS2), "already has :List/:Single/:Lazy installed", 1, true) ~= nil, "Single twice is the same gate: " .. tostring(errS2))
-	mock.assertBlamesUser(errS2, "spec.slot.luau", "Single-twice blame")
+	mock.assertBlamesUser(errS2, "spec.slot.luau", "Single-twice blame", errS2Line)
 	print("PASS")
 end
 
@@ -395,15 +399,17 @@ do
 
 	local data = q.Source({ { id = "a" }, { n = 2 } })
 	local s2 = Slot()
+	local err2Line = 0
 	local ok2, err2 = pcall(function()
 		s2:List(data, function(ctx) local item, prev = ctx.Item, ctx.Prev
 			if item == q.KeyGone then return nil end
 			return prev or Instance.new("Frame")
 		end, function(item) return item.id end)
+		err2Line = (debug.info(1, "l") :: any) + 1
 		dispatch.drive(Instance.new("Folder"), { s2 }) -- reconcile runs on mount
 	end)
 	assert(not ok2 and string.find(tostring(err2), "keyFn returned nil", 1, true) ~= nil, "domain error instead of raw 'table index is nil': " .. tostring(err2))
-	mock.assertBlamesUser(err2, "spec.slot.luau", "keyFn nil blame")
+	mock.assertBlamesUser(err2, "spec.slot.luau", "keyFn nil blame", err2Line)
 	print("PASS")
 end
 
@@ -464,8 +470,9 @@ do
 	assert(not pcall(function() s:Move(0, 1) end), "Move index 0 rejected")
 	assert(not pcall(function() s:Swap(1, 9) end), "Swap out of range rejected")
 	assert(not pcall(function() s:Move(1.5, 2) end), "non-integer index rejected")
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local _, err = pcall(function() s:Move(0, 1) end)
-	mock.assertBlamesUser(err, "spec.slot.luau", "public CRUD argument error blames the caller (H-238)")
+	mock.assertBlamesUser(err, "spec.slot.luau", "public CRUD argument error blames the caller (H-238)", errLine)
 	assert(s.Length:Get() == 4 and childCount(parent) == 4, "nothing lost")
 	print("PASS")
 end
@@ -710,10 +717,11 @@ do
 	local f = Instance.new("Frame")
 	local st = q.Source(f)
 	q.debug = true
+	local errDupLine = (debug.info(1, "l") :: any) + 1
 	local okDup, errDup = pcall(function() s:Splice(1, 0, st, st) end)
 	q.debug = false
 	assert(not okDup and string.find(tostring(errDup), "Quad0170", 1, true), "debug: same State twice rejected: " .. tostring(errDup))
-	mock.assertBlamesUser(errDup, "spec.slot.luau", "debug Quad0170 blames the CRUD line")
+	mock.assertBlamesUser(errDup, "spec.slot.luau", "debug Quad0170 blames the CRUD line", errDupLine)
 	assert(#s._elements == 3 and childCount(parent) == 3, "debug: nothing mutated")
 	local sOff = Slot(); dispatch.drive(Instance.new("Folder"), { sOff })
 	local okOffDup, errOffDup = pcall(function() sOff:Splice(1, 0, st, st) end)
@@ -743,8 +751,9 @@ do
 	assert(child.Offset:Get() == 2, "re-added at the end → offset 2: " .. child.Offset:Get())
 
 	-- (d) `Slot{bad}` blames the user's line, not the constructor's Add call
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local _, err = pcall(function() return Slot({ 123 }) end)
-	mock.assertBlamesUser(err, "spec.slot.luau", "constructor element error blames the caller (H-238)")
+	mock.assertBlamesUser(err, "spec.slot.luau", "constructor element error blames the caller (H-238)", errLine)
 	-- (e) 2순회 `H-375`: the element-type gate raised by a direct CRUD call made
 	-- INSIDE a reactive callback blames the CRUD line, not the `:Set` that ran
 	-- the callback (nearest, like the sibling "appears twice" check) — the
@@ -770,9 +779,10 @@ print("=== 22b. 4순회 H-386 — Slot(initial)의 컨테이너 모양 게이트
 do
 	local frame = Instance.new("Frame")
 	for label, bad in { bareElement = frame, slotValue = Slot(), tagValue = q.Tag("x"), source = q.Source(1), hash = { gamma = frame }, str = "s", zeroKey = { [0] = frame }, fracKey = { [1.5] = frame } } :: { [string]: any } do
+		local errLine = (debug.info(1, "l") :: any) + 1
 		local ok, err = pcall(function() return Slot(bad) end)
 		assert(not ok and string.find(tostring(err), "initial elements must be", 1, true) ~= nil, label .. " rejected at construction: " .. tostring(err))
-		mock.assertBlamesUser(err, "spec.slot.luau", label .. " blame")
+		mock.assertBlamesUser(err, "spec.slot.luau", label .. " blame", errLine)
 	end
 	-- positive: a real array (and an empty one) — and a nil hole stays UB (ipairs stops), not an error
 	assert(Slot({}):Get(1) == nil and Slot({ frame }):Get(1) == frame, "arrays still construct")
@@ -866,16 +876,19 @@ do
 	assert(not child._destroyed, "OwnsElements=false child survives (S-07 / slot-plan)")
 	q.Slot():Add(child) -- used to raise "already mounted elsewhere" (dead elementOwner)
 	-- G-11: List argument gates blame the caller, not Slot/List.luau
+	local errLLine = (debug.info(1, "l") :: any) + 1
 	local okL, errL = pcall(function() q.Slot():List(nil :: any, function() end) end)
 	assert(not okL and string.find(tostring(errL), "data must be a plain array", 1, true) ~= nil, "nil data: " .. tostring(errL))
-	mock.assertBlamesUser(errL, "spec.slot.luau", "List nil data blame")
+	mock.assertBlamesUser(errL, "spec.slot.luau", "List nil data blame", errLLine)
+	local errFLine = (debug.info(1, "l") :: any) + 1
 	local okF, errF = pcall(function() q.Slot():List({}, "x" :: any) end)
 	assert(not okF and string.find(tostring(errF), "updateFn must be a function", 1, true) ~= nil, "non-function updateFn: " .. tostring(errF))
-	mock.assertBlamesUser(errF, "spec.slot.luau", "List updateFn blame")
+	mock.assertBlamesUser(errF, "spec.slot.luau", "List updateFn blame", errFLine)
 	-- round3 `H-446`: the same gates on Single's updateFn, List's keyFn, and branded "data"
+	local errSLine = (debug.info(1, "l") :: any) + 1
 	local okS, errS = pcall(function() q.Slot():Single(nil, 42 :: any) end)
 	assert(not okS and string.find(tostring(errS), "Slot:Single: updateFn must be a function", 1, true) ~= nil, "Single updateFn: " .. tostring(errS))
-	mock.assertBlamesUser(errS, "spec.slot.luau", "Single updateFn blame")
+	mock.assertBlamesUser(errS, "spec.slot.luau", "Single updateFn blame", errSLine)
 	local okK, errK = pcall(function() q.Slot():List({}, function() end, "id" :: any) end)
 	assert(not okK and string.find(tostring(errK), "keyFn must be a function", 1, true) ~= nil, "keyFn: " .. tostring(errK))
 	local okN, errN = pcall(function() q.Slot():List(q.None :: any, function() end) end)
@@ -908,9 +921,10 @@ do
 	assert(childCount(p2) == 0, "plain None installs empty")
 	-- Get(nil) is an error, out-of-range still nil
 	local s3 = Slot({ Instance.new("Frame") })
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local ok, err = pcall(function() return s3:Get(nil) end)
 	assert(not ok and string.find(tostring(err), "Slot:Get: index must be a number (got nil)", 1, true) ~= nil, "Get(nil) errors: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.slot.luau", "Get(nil) blame")
+	mock.assertBlamesUser(err, "spec.slot.luau", "Get(nil) blame", errLine)
 	assert(s3:Get(2) == nil, "out-of-range stays nil (SlotItem<T>?)")
 	print("PASS")
 end
@@ -1012,9 +1026,10 @@ do
 	local q2 = mock.newQuad()
 	q2.debug = true
 	local s = q2.Slot()
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local ok, err = pcall(function() return s:Add(s) end)
 	assert(not ok and string.find(tostring(err), "Slot:Add: cannot add a Slot to itself or to one of its own descendants", 1, true) ~= nil, "self: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.slot.luau", "cycle gate")
+	mock.assertBlamesUser(err, "spec.slot.luau", "cycle gate", errLine)
 	assert(s.Length:Get() == 0 and s:IndexOf(s) == nil, "nothing was added")
 	local a, b, c = q2.Slot(), q2.Slot(), q2.Slot()
 	a:Add(b); b:Add(c)
@@ -1083,17 +1098,19 @@ do
 	-- [2026-10-06 round14 Q170 (최종)] `Slot{ a, a }`: debug off → the second rawAdd's claimOwner (`Quad0170`,
 	-- the same raise as `Add(a); Add(a)`); debug on → the in-call duplicate check (`Quad0170`). Both blame the user
 	local a = mock.Instance.new("Frame")
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local ok, err = pcall(function() return q2.Slot({ a, a }) end)
 	assert(not ok and string.find(tostring(err), "Quad0170 Slot: this element is already in this Slot", 1, true) ~= nil, "constructor duplicate caught by claimOwner: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.slot.luau", "constructor claimOwner blame")
+	mock.assertBlamesUser(err, "spec.slot.luau", "constructor claimOwner blame", errLine)
 	local okSame, errSame = pcall(function() local s3 = q2.Slot(); local a3 = mock.Instance.new("Frame"); s3:Add(a3); s3:Add(a3) end)
 	assert(not okSame and string.find(tostring(errSame), "Quad0170", 1, true) ~= nil, "Add(a); Add(a) is the same raise: " .. tostring(errSame))
 	q2.debug = true
 	local a2 = mock.Instance.new("Frame")
+	local errDbgLine = (debug.info(1, "l") :: any) + 1
 	local okDbg, errDbg = pcall(function() return q2.Slot({ a2, a2 }) end)
 	q2.debug = false
 	assert(not okDbg and string.find(tostring(errDbg), "Quad0170 Slot: the same element appears twice", 1, true) ~= nil, "debug: in-call duplicate check: " .. tostring(errDbg))
-	mock.assertBlamesUser(errDbg, "spec.slot.luau", "constructor pre-pass blame (debug)")
+	mock.assertBlamesUser(errDbg, "spec.slot.luau", "constructor pre-pass blame (debug)", errDbgLine)
 	local big = {}
 	for i = 1, 300 do big[i] = mock.Instance.new("Frame") end
 	local s2 = q2.Slot(big)
@@ -1108,9 +1125,10 @@ do
 	local q3 = mock.newQuad()
 	local foreign, owned = mock.Instance.foreign("Frame"), mock.Instance.new("Frame")
 	local s = q3.Slot()
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local ok, err = pcall(function() return s:Add(foreign) end)
 	assert(not ok and string.find(tostring(err), "Slot: this element is not claimed by quad", 1, true) ~= nil, "unclaimed element rejected: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.slot.luau", "isClaimed gate blames the Add line")
+	mock.assertBlamesUser(err, "spec.slot.luau", "isClaimed gate blames the Add line", errLine)
 	assert(s.Length:Get() == 0, "nothing entered")
 	assert(s:Add(owned) == 1, "claimed element accepted")
 	local owned2 = mock.Instance.new("Frame")
@@ -1177,9 +1195,10 @@ do
 	local removed = s:Splice(1, 2, b, a)
 	assert(removed[1] == a and removed[2] == b and s:Get(1) == b and s:Get(2) == a, "Splice re-adding its own removed span reorders")
 	-- re-adding an element this Slot still holds: claimOwner's owner == self arm names the real reason
+	local err3Line = (debug.info(1, "l") :: any) + 1
 	local ok3, err3 = pcall(function() return s:Replace(1, s:Get(1)) end)
 	assert(not ok3 and string.find(tostring(err3), "Quad0170 Slot: this element is already in this Slot (a second mount) - reorder with Move/Swap", 1, true) ~= nil, "Replace with the same element: " .. tostring(err3))
-	mock.assertBlamesUser(err3, "spec.slot.luau", "Quad0170 blames the CRUD line")
+	mock.assertBlamesUser(err3, "spec.slot.luau", "Quad0170 blames the CRUD line", err3Line)
 	assert(s:Get(1) == b and not mock.isDestroyed(b), "claimOwner runs before the old element is released — Replace left it alone")
 	local ok3b, err3b = pcall(function() return s:Add(a) end)
 	assert(not ok3b and string.find(tostring(err3b), "Quad0170", 1, true) ~= nil, "Add of a held element: " .. tostring(err3b))
@@ -1204,14 +1223,16 @@ do
 	local outer = q6.Slot()
 	local inner = q6.Slot()
 	local data = q6.Source({ 1 })
+	local errLine = 0
 	inner:List(data, function(ctx)
+		errLine = (debug.info(1, "l") :: any) + 1
 		outer:Add(mock.Instance.new("Frame"), 1)
 		return mock.Instance.new("Frame")
 	end, function(item) return item end)
 	outer:Add(inner)
 	local ok, err = pcall(function() q6.Dispatch.drive(host, { outer }) end)
 	assert(not ok and string.find(tostring(err), "Slot: cannot mutate a Slot while it is being mounted", 1, true) ~= nil, "ancestor CRUD mid-mount is the Q52 error: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.slot.luau", "blames the updateFn's Add line")
+	mock.assertBlamesUser(err, "spec.slot.luau", "blames the updateFn's Add line", errLine)
 	-- (2) installing :List on a mounting ancestor is the same error
 	local host2 = mock.Instance.new("Frame")
 	local outer2 = q6.Slot()
@@ -1285,12 +1306,14 @@ do
 	assert(s.Length:Get() == 1, "debug off: the extra key is ignored, the array part reconciles")
 	data:Set({ { id = "a" }, { id = "b" } })
 	q.debug = true
+	local err2Line = 0
 	local ok2, err2 = pcall(function()
+		err2Line = (debug.info(1, "l") :: any) + 1
 		data:Set({ { id = "a" }, extra = 1 } :: any)
 	end)
 	q.debug = false
 	assert(not ok2 and string.find(tostring(err2), "key \"extra\" is not an array position", 1, true) ~= nil, tostring(err2))
-	mock.assertBlamesUser(err2, "spec.slot.luau", "debug Quad0143 blame")
+	mock.assertBlamesUser(err2, "spec.slot.luau", "debug Quad0143 blame", err2Line)
 	-- updateFn returning the input marker
 	local data2 = q.Source({ { id = "x" } })
 	local s2 = Slot()
@@ -1382,17 +1405,21 @@ end
 print("=== round13 Q134 ③④ (2026-09-30) — OwnsElements는 불리언만, 데이터 항목 자체가 q.KeyGone이면 거부 ===")
 do
 	for _, bad in { "false", 0 } :: { any } do
+		local errOLine = 0
 		local okO, errO = pcall(function()
+			errOLine = (debug.info(1, "l") :: any) + 1
 			Slot():List(q.Source({}), function(ctx) return nil end, nil, { OwnsElements = bad })
 		end)
 		assert(not okO and string.find(tostring(errO), "Quad0259", 1, true) ~= nil, "non-boolean OwnsElements rejected: " .. tostring(errO))
-		mock.assertBlamesUser(errO, "spec.slot.luau", "Quad0259 blame")
+		mock.assertBlamesUser(errO, "spec.slot.luau", "Quad0259 blame", errOLine)
 		-- code-review 2026-09-30: `:Single` gates at its own entry — names Slot:Single, blames this line
+		local errSLine = 0
 		local okS, errS = pcall(function()
+			errSLine = (debug.info(1, "l") :: any) + 1
 			Slot():Single(q.Source(1), nil, { OwnsElements = bad })
 		end)
 		assert(not okS and string.find(tostring(errS), "Quad0259 Slot:Single:", 1, true) ~= nil, ":Single names itself: " .. tostring(errS))
-		mock.assertBlamesUser(errS, "spec.slot.luau", "Quad0259 :Single blame")
+		mock.assertBlamesUser(errS, "spec.slot.luau", "Quad0259 :Single blame", errSLine)
 	end
 	Slot():List(q.Source({}), function(ctx) return nil end, nil, { OwnsElements = false }) -- booleans pass
 	local s = Slot()
@@ -1486,13 +1513,15 @@ do
 	local gp1 = q7.Slot({ p1, F("y") })
 	q7.Dispatch.drive(host1, { gp1 })
 	local c1 = q7.Slot()
+	local err1Line = 0
 	c1:List(q7.Source({ 1 }), function()
+		err1Line = (debug.info(1, "l") :: any) + 1
 		gp1:Remove(2)
 		return F("c")
 	end, function(item) return item end)
 	local ok1, err1 = pcall(function() return p1:Add(c1) end)
 	assert(not ok1 and string.find(tostring(err1), "Quad0167", 1, true) ~= nil, "grandparent Remove inside the attach window: " .. tostring(err1))
-	mock.assertBlamesUser(err1, "spec.slot.luau", "blames the updateFn's Remove line")
+	mock.assertBlamesUser(err1, "spec.slot.luau", "blames the updateFn's Remove line", err1Line)
 	assert(gp1._elements[2] ~= nil, "the grandparent kept its element (refused before any mutation)")
 	-- accepted consequence (contract): the throw left the flag up on the whole chain
 	assert(p1._materializing and gp1._materializing, "flag stays up on the owner chain after the throw")
@@ -1535,11 +1564,13 @@ do
 	local st = q7.Source(F("a"))
 	local sl4 = q7.Slot({ st })
 	q7.Dispatch.drive(host4, { sl4 })
+	local err4Line = 0
 	local ok4, err4 = pcall(function()
+		err4Line = (debug.info(1, "l") :: any) + 1
 		st:Set(st)
 	end)
 	assert(not ok4 and string.find(tostring(err4), "Quad0070 State: the value chain is circular", 1, true) ~= nil, "st:Set(st): " .. tostring(err4))
-	mock.assertBlamesUser(err4, "spec.slot.luau", "blames the Set line")
+	mock.assertBlamesUser(err4, "spec.slot.luau", "blames the Set line", err4Line)
 	assert(names(host4) == "a" and sl4.Length:Get() == 1, "previous element kept: " .. names(host4))
 	st:Set(F("b"))
 	assert(names(host4) == "b" and sl4.Length:Get() == 1, "recovers on the next Set: " .. names(host4))
@@ -1552,22 +1583,26 @@ do
 	local sl5 = q7.Slot({ a5 })
 	q7.Dispatch.drive(host5, { sl5 })
 	assert(names(host5) == "bf", "State<State<Frame>> mounts")
+	local err5Line = 0
 	local ok5, err5 = pcall(function()
+		err5Line = (debug.info(1, "l") :: any) + 1
 		b5:Set(a5)
 	end)
 	assert(not ok5 and string.find(tostring(err5), "Quad0070", 1, true) ~= nil, "b:Set(a) cycle: " .. tostring(err5))
-	mock.assertBlamesUser(err5, "spec.slot.luau", "blames b:Set")
+	mock.assertBlamesUser(err5, "spec.slot.luau", "blames b:Set", err5Line)
 	assert(names(host5) == "bf", "previous element kept: " .. names(host5))
 	b5:Set(F("b2"))
 	assert(names(host5) == "b2" and sl5.Length:Get() == 1, "recovers: " .. names(host5))
 	-- (6) Add of a State whose chain is already circular — refused at the Add line, nothing inserted
 	local cyc = q7.Source(nil :: any)
 	cyc:Set(cyc)
+	local err6Line = 0
 	local ok6, err6 = pcall(function()
+		err6Line = (debug.info(1, "l") :: any) + 1
 		return sl5:Add(cyc)
 	end)
 	assert(not ok6 and string.find(tostring(err6), "Quad0070", 1, true) ~= nil, "Add(cyclic State): " .. tostring(err6))
-	mock.assertBlamesUser(err6, "spec.slot.luau", "blames the Add line")
+	mock.assertBlamesUser(err6, "spec.slot.luau", "blames the Add line", err6Line)
 	assert(sl5.Length:Get() == 1, "nothing inserted")
 	-- (7) round14 P3 (2026-10-06 — Q170 (최종) user principle "debug 일 때 lazy 가 사라지는건 안 돼. Get은 디버그에도
 	-- 없는게 맞아보여"): with q.debug ON, a State element added to an UNMOUNTED Slot is not read — its Compute fn
@@ -1689,10 +1724,11 @@ do
 		local slot = q8.Slot({ q8.Slot({ F("p"), F("q") }) })
 		q8.Dispatch.drive(host, { slot })
 		local b = F("b")
+		local recErrLine = (debug.info(1, "l") :: any) + 1
 		local rec = onParent(b, "in", function() slot:Add(F("c"), 1) end)
 		slot:Add(b)
 		refused(rec, "(1) Add")
-		mock.assertBlamesUser(rec.err, "spec.slot.luau", "(1) blames the callback's Add line")
+		mock.assertBlamesUser(rec.err, "spec.slot.luau", "(1) blames the callback's Add line", recErrLine)
 		assert(table.concat(leaves(slot), ",") == "p,q,b" and slot.Length:Get() == 3, "(1) records: " .. table.concat(leaves(slot), ",") .. " Length " .. tostring(slot.Length:Get()))
 		assert(names(host) == "b,p,q", "(1) attached: " .. names(host))
 		assert(slot._materializing == false, "(1) the flag came back down")
@@ -1967,9 +2003,10 @@ do
 		local ran = false
 		slot:WhenIdle(function(s: any) ran = true; s:Add(F("b")) end)
 		assert(ran and names(host) == "a,b", "(1) mounted idle Slot: fn ran at once and may CRUD")
+		local errLine = (debug.info(1, "l") :: any) + 1
 		local ok, err = pcall(function() (slot :: any):WhenIdle("nope") end)
 		assert(not ok and string.find(tostring(err), "Quad0268", 1, true) ~= nil, "(1) fn must be a function: " .. tostring(err))
-		mock.assertBlamesUser(err, "spec.slot.luau", "(1) blames the WhenIdle line")
+		mock.assertBlamesUser(err, "spec.slot.luau", "(1) blames the WhenIdle line", errLine)
 	end
 	-- (2) the menu shape: an element leaving closes its companion in the SAME Slot (fresh IndexOf inside fn)
 	do
@@ -2211,9 +2248,10 @@ do
 	data2:Set({ "a", "b", nil :: any })
 	assert(slot2.Length:Get() == 2, "full / empty / trailing nil pass")
 	-- Slot initial: same check, Quad0270, blames the caller's line; debug off stays silent
+	local errILine = (debug.info(1, "l") :: any) + 1
 	local okI, errI = pcall(function() return qh.Slot({ F("a"), nil :: any, F("c") }) end)
 	assert(not okI and string.find(tostring(errI), "Quad0270", 1, true) ~= nil and string.find(tostring(errI), "hole at index 2", 1, true) ~= nil, "Slot initial: " .. tostring(errI))
-	mock.assertBlamesUser(errI, "spec.slot.luau", "Quad0270 blames the Slot{…} line")
+	mock.assertBlamesUser(errI, "spec.slot.luau", "Quad0270 blames the Slot{…} line", errILine)
 	assert(#qh.Slot({ F("a"), F("b") })._elements == 2 and #qh.Slot({})._elements == 0, "full / empty initial pass")
 	qh.debug = false
 	assert(#qh.Slot({ F("a"), nil :: any, F("c") })._elements == 1, "debug off: initial stops at the hole (undefined, observed)")
@@ -2420,10 +2458,11 @@ do
 		end, function(item: string) return item end)
 		qa.Dispatch.drive(mock.Instance.new("Frame"), { later })
 		calls = 0
+		local err2Line = (debug.info(1, "l") :: any) + 1
 		local ok2, err2 = pcall(function() data:Set({ "a", "b", "a" }) end)
 		assert(not ok2 and string.find(tostring(err2), "Quad0145", 1, true) ~= nil and string.find(tostring(err2), "duplicate key a", 1, true) ~= nil, "duplicate key on a later cycle names the key: " .. tostring(err2))
 		assert(calls == 0, "later cycle: no updateFn ran before the raise: " .. calls)
-		mock.assertBlamesUser(err2, "spec.slot.luau", "Quad0145 blames the data:Set line")
+		mock.assertBlamesUser(err2, "spec.slot.luau", "Quad0145 blames the data:Set line", err2Line)
 	end
 	-- UserData: nil on the first call, then whatever this key returned last — independent of position
 	do
@@ -2509,8 +2548,9 @@ do
 	do
 		local dead = qa.Slot()
 		qa.dispose(dead)
+		local errLine = (debug.info(1, "l") :: any) + 1
 		local err = raises("Quad0140", "destroyed Slot at a numeric key", function() qa.Dispatch.drive(F(), { dead }) end)
-		mock.assertBlamesUser(err, "spec.slot.luau", "Quad0140 blames the drive line")
+		mock.assertBlamesUser(err, "spec.slot.luau", "Quad0140 blames the drive line", errLine)
 		local seat = qa.Source(nil :: any)
 		qa.Dispatch.drive(F(), { seat })
 		raises("Quad0140", "destroyed Slot arriving through a State seat", function() seat:Set(dead) end)

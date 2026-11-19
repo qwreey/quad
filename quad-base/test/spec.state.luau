@@ -733,11 +733,13 @@ do
 	}
 	for name, f in calls do
 		-- called from a function body here, the way a component body calls it (a bare pcall(f, bad) cannot see the line)
+		local errLine = 0
 		local ok, err = pcall(function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			return f(5)
 		end)
 		assert(not ok, `{name} rejects a plain value`)
-		mock.assertBlamesUser(err, "spec.state.luau", `Marker.{name} blame`)
+		mock.assertBlamesUser(err, "spec.state.luau", `Marker.{name} blame`, errLine)
 	end
 	print("PASS")
 end

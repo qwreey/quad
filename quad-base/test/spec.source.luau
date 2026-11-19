@@ -170,7 +170,9 @@ do
 	local okS, errS = pcall(function()
 		g:Set(mod :: any)
 	end)
+	local errCLine = 0
 	local okC, errC = pcall(function()
+		errCLine = (debug.info(1, "l") :: any) + 1
 		g:SetIfChanged(mod :: any)
 	end)
 	assert(not okS and not okC, "both reject a Modifier")
@@ -179,7 +181,7 @@ do
 		return string.sub(str, (string.find(str, "Quad0181", 1, true) or 1))
 	end
 	assert(body(errC) == body(errS) and string.find(body(errC), "Quad0181 Source: cannot Set a Modifier", 1, true) == 1, "same error as Set: " .. tostring(errC))
-	mock.assertBlamesUser(errC, "spec.source.luau", "SetIfChanged Modifier blame")
+	mock.assertBlamesUser(errC, "spec.source.luau", "SetIfChanged Modifier blame", errCLine)
 	assert(rawequal(g:Get(), cur), "value untouched after the rejected call")
 
 	-- g. an error raised deep in the wave blames the SetIfChanged caller line, as with Set (H-330)
@@ -187,11 +189,13 @@ do
 	dq.Dispatch.drive(mock.Instance.new("Frame"), { slot })
 	local seat = dq.Source(nil :: any)
 	dq.Dispatch.drive(mock.Instance.new("Frame"), { seat })
+	local errWLine = 0
 	local okW, errW = pcall(function()
+		errWLine = (debug.info(1, "l") :: any) + 1
 		seat:SetIfChanged(slot) -- second mount of the same Slot → SlotHandler raises inside the wave
 	end)
 	assert(not okW and string.find(tostring(errW), "already mounted", 1, true) ~= nil, "wave error surfaces: " .. tostring(errW))
-	mock.assertBlamesUser(errW, "spec.source.luau", "wave-depth error blames the SetIfChanged line")
+	mock.assertBlamesUser(errW, "spec.source.luau", "wave-depth error blames the SetIfChanged line", errWLine)
 
 	-- h. an Effect trimming its own dep converges with SetIfChanged; the same shape with Set hits Quad0263
 	local hp = dq.Source(120)
@@ -284,23 +288,27 @@ do
 	-- f. old value dispose cannot take (a number): dispose's own error AFTER the write, blaming the user line
 	local num = dq.Source(5 :: any)
 	local rn = num.Revision
+	local errNLine = 0
 	local okN, errN = pcall(function()
+		errNLine = (debug.info(1, "l") :: any) + 1
 		num:SetAndDispose(6)
 	end)
 	assert(not okN and string.find(body(errN, "Quad0180"), "Quad0180 dispose: this backend cannot dispose this value", 1, true) == 1, "dispose's error: " .. tostring(errN))
 	assert(num:Get() == 6 and num.Revision ~= rn, "the write already happened (no rollback, no pcall)")
-	mock.assertBlamesUser(errN, "spec.source.luau", "SetAndDispose dispose-error blame")
+	mock.assertBlamesUser(errN, "spec.source.luau", "SetAndDispose dispose-error blame", errNLine)
 
 	-- g. old value still held elsewhere (a manual Slot): Quad0179 after the write, value not destroyed, user line blamed
 	local held = mock.Instance.new("Frame")
 	dq.Dispatch.drive(mock.Instance.new("Frame"), { dq.Slot({ held }) })
 	local h = dq.Source(held :: any)
+	local errHLine = 0
 	local okH, errH = pcall(function()
+		errHLine = (debug.info(1, "l") :: any) + 1
 		h:SetAndDispose(nil)
 	end)
 	assert(not okH and string.find(tostring(errH), "Quad0179", 1, true) ~= nil, "held elsewhere: " .. tostring(errH))
 	assert(h:Get() == nil and not mock.isDestroyed(held), "written; the held value survives")
-	mock.assertBlamesUser(errH, "spec.source.luau", "SetAndDispose held blame")
+	mock.assertBlamesUser(errH, "spec.source.luau", "SetAndDispose held blame", errHLine)
 
 	-- h. Modifier: the same gate as Set, run FIRST — nothing written, nothing disposed, user line blamed
 	local mod = {}
@@ -311,12 +319,14 @@ do
 	local okS, errS = pcall(function()
 		g:Set(mod :: any)
 	end)
+	local errDLine = 0
 	local okD, errD = pcall(function()
+		errDLine = (debug.info(1, "l") :: any) + 1
 		g:SetAndDispose(mod :: any)
 	end)
 	assert(not okS and not okD and body(errD, "Quad0181") == body(errS, "Quad0181"), "same error as Set: " .. tostring(errD))
 	assert(rawequal(g:Get(), fm) and g.Revision == rg and not mock.isDestroyed(fm), "rejected: value, revision and old value untouched")
-	mock.assertBlamesUser(errD, "spec.source.luau", "SetAndDispose Modifier blame")
+	mock.assertBlamesUser(errD, "spec.source.luau", "SetAndDispose Modifier blame", errDLine)
 
 	-- i. a Store field is a Source — the method is there as-is
 	local fs = mock.Instance.new("Frame")

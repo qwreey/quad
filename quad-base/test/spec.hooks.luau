@@ -16,11 +16,13 @@ local OnCreated, OnRendered, OnDestroyed = q.OnCreated, q.OnRendered, q.OnDestro
 print("=== 1. 팩토리 — fn 게이트(blame은 호출 줄), 반환은 PreRef/PostRef/Effect 인스턴스 그 자체(새 브랜드 없음) ===")
 do
 	for _, name in { "OnCreated", "OnRendered", "OnDestroyed" } do
+		local errLine = 0
 		local ok, err = pcall(function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			return (q :: any)[name](5)
 		end)
 		assert(not ok and string.find(tostring(err), `{name}: fn must be a function`, 1, true), tostring(err))
-		mock.assertBlamesUser(err, SPEC_FILE, name)
+		mock.assertBlamesUser(err, SPEC_FILE, name, errLine)
 	end
 	local pre = OnCreated(function() end)
 	local post = OnRendered(function() end)

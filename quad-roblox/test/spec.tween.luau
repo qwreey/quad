@@ -74,12 +74,14 @@ do
 		{ { Value = 1, Cancelled = {} }, "Cancelled must be a function" },
 	}
 	for _, case in cases do
+		local errLine = 0
 		local ok, err = pcall(function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			return Tween(case[1])
 		end)
 		assert(not ok, "must reject: " .. tostring(case[2]))
 		assert(string.find(tostring(err), case[2], 1, true) ~= nil, "message: " .. tostring(err))
-		mock.assertBlamesUser(err, "spec.tween.luau", "validation blame")
+		mock.assertBlamesUser(err, "spec.tween.luau", "validation blame", errLine)
 	end
 	-- 엔진 타입 자리는 무검사(Q5 (a)) — 엔진이 없는 CLI에선 아무 값이나 통과
 	local t = Tween(({ Value = 1, Info = "not a TweenInfo", Style = 3 } :: any))
@@ -105,11 +107,13 @@ do
 		end)
 	end)
 	assert(not ok and string.find(tostring(err), "Value is required", 1, true) ~= nil, "fn returning nil re-validates: " .. tostring(err))
+	local err2Line = 0
 	local ok2, err2 = pcall(function()
+		err2Line = (debug.info(1, "l") :: any) + 1
 		return (base :: any):Mapped(5)
 	end)
 	assert(not ok2 and string.find(tostring(err2), "Tween:Mapped: fn must be a function (got number)", 1, true) ~= nil, "non-function rejected")
-	mock.assertBlamesUser(err2, "spec.tween.luau", "Mapped blame")
+	mock.assertBlamesUser(err2, "spec.tween.luau", "Mapped blame", err2Line)
 	-- 상수 Tween 재사용 패턴(정본 "부수 효과")
 	local FAST = Tween({ Value = 0, Time = 0.15 })
 	local a, b = FAST:Mapped(function() return 10 end), FAST:Mapped(function() return 20 end)
@@ -157,33 +161,41 @@ do
 	-- `mock.newQuad()` builds on `quad-base/src`, `Quad` on the relinked `luau_packages`
 	-- copy — two module files, two brand sets, so a Source from the other copy is not
 	-- `isState` here (harness artifact of the relink, not a quad behaviour)
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		return Tween({ Value = Quad.Source(1) })
 	end)
 	assert(not ok and string.find(tostring(err), "Value must be a plain value, not a State", 1, true) ~= nil, "State value rejected: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.tween.luau", "Tween State value blame")
+	mock.assertBlamesUser(err, "spec.tween.luau", "Tween State value blame", errLine)
 	assert(Quad.isTween(Tween({ Value = 1 })), "plain value untouched")
 	-- `H-463`: the other two non-plain quad values — None and a nested Tween — same gate, same blame
+	local errNLine = 0
 	local okN, errN = pcall(function()
+		errNLine = (debug.info(1, "l") :: any) + 1
 		return Tween({ Value = Quad.None })
 	end)
 	assert(not okN and string.find(tostring(errN), "not None or another Tween", 1, true) ~= nil, "None value rejected: " .. tostring(errN))
-	mock.assertBlamesUser(errN, "spec.tween.luau", "Tween None value blame")
+	mock.assertBlamesUser(errN, "spec.tween.luau", "Tween None value blame", errNLine)
+	local errTLine = 0
 	local okT, errT = pcall(function()
+		errTLine = (debug.info(1, "l") :: any) + 1
 		return Tween({ Value = Tween({ Value = 5 }) })
 	end)
 	assert(not okT and string.find(tostring(errT), "not None or another Tween", 1, true) ~= nil, "nested Tween rejected: " .. tostring(errT))
-	mock.assertBlamesUser(errT, "spec.tween.luau", "Tween nested value blame")
+	mock.assertBlamesUser(errT, "spec.tween.luau", "Tween nested value blame", errTLine)
 	print("PASS")
 end
 
 print("=== 7. Q25 (2026-09-08) — `Dedup` 필드: boolean만, 값에 그대로 실림(기본은 nil = true 취급, 비교는 Property 핸들러) ===")
 do
+	local errDLine = 0
 	local okD, errD = pcall(function()
+		errDLine = (debug.info(1, "l") :: any) + 1
 		return Tween({ Value = 1, Dedup = ("yes" :: any) })
 	end)
 	assert(not okD and string.find(tostring(errD), "Dedup must be a boolean", 1, true) ~= nil, "non-boolean Dedup rejected: " .. tostring(errD))
-	mock.assertBlamesUser(errD, "spec.tween.luau", "Tween Dedup blame")
+	mock.assertBlamesUser(errD, "spec.tween.luau", "Tween Dedup blame", errDLine)
 	assert(Tween({ Value = 1, Dedup = false }).Dedup == false and Tween({ Value = 1 }).Dedup == nil, "field carried as given")
 	assert(Tween({ Value = 1, Dedup = false }):Mapped(function(v: number): number return v + 1 end).Dedup == false, "Mapped keeps Dedup")
 	print("PASS")
@@ -249,17 +261,19 @@ do
 	end)
 	assert(calls == 2 and mapped.Value == 30 and mapped.Started ~= nil and mapped.Started ~= S0 and mapped.Completed ~= nil and mapped.Cancelled == nil, "Mapped(fn, wrap): one copy, Map only on present callbacks")
 	assert(base:Mapped(function(v: number): number return v end).Completed == C0, "Mapped(fn) keeps the callbacks as-is")
+	-- each case records its own line just before the call it expects to raise
+	local errLine = 0
 	local cases: { { any } } = {
-		{ function() return base:Wrapped(5) end, "Quad0256 Tween:Wrapped: wrap must be a function (got number)" },
-		{ function() return base:Mapped(function(v: any): any return v end, "x") end, "Quad0256 Tween:Mapped: wrap must be a function (got string)" },
-		{ function() return base:Wrapped(function(): any return nil end) end, "Quad0257 Tween:Wrapped: wrap must return a callback set table (got nil)" },
-		{ function() return base:Wrapped(function(): any return { Completed = 5 } end) end, "Quad0246 Tween: Completed must be a function (got number)" },
-		{ function() return base:Wrapped(function(cb: any): any return cb:Map(5) end) end, "Quad0258 Tween callbacks:Map: g must be a function (got number)" },
+		{ function() errLine = (debug.info(1, "l") :: any); return base:Wrapped(5) end, "Quad0256 Tween:Wrapped: wrap must be a function (got number)" },
+		{ function() errLine = (debug.info(1, "l") :: any); return base:Mapped(function(v: any): any return v end, "x") end, "Quad0256 Tween:Mapped: wrap must be a function (got string)" },
+		{ function() errLine = (debug.info(1, "l") :: any); return base:Wrapped(function(): any return nil end) end, "Quad0257 Tween:Wrapped: wrap must return a callback set table (got nil)" },
+		{ function() errLine = (debug.info(1, "l") :: any); return base:Wrapped(function(): any return { Completed = 5 } end) end, "Quad0246 Tween: Completed must be a function (got number)" },
+		{ function() errLine = (debug.info(1, "l") :: any); return base:Wrapped(function(cb: any): any return cb:Map(5) end) end, "Quad0258 Tween callbacks:Map: g must be a function (got number)" },
 	}
 	for _, c in cases do
 		local ok, err = pcall(c[1])
 		assert(not ok and string.find(tostring(err), c[2], 1, true) ~= nil, "rejected: " .. tostring(err))
-		mock.assertBlamesUser(err, "spec.tween.luau", c[2])
+		mock.assertBlamesUser(err, "spec.tween.luau", c[2], errLine)
 	end
 	-- the no-change fast path (user decision 2026-09-28): an unchanged set returns the frozen source itself
 	-- (nothing keys on a Tween's identity — the Property dedup compares the target Value), but `wrap` still

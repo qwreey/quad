@@ -64,12 +64,16 @@ do
 	-- the in-tree pattern `H-378` fixed: quad internals call `canBound`/`isInst`
 	-- from inside public methods — the blame must be the user's line, not
 	-- Observer.luau / Slot/Elements.luau (a stub tagged SURFACE made "nearest" = that internal line)
+	local errOLine = 0
 	local okO, errO = pcall(function()
+		errOLine = (debug.info(1, "l") :: any) + 1
 		fresh.Source(1):Observer(function() end):Subscribe()
 	end)
 	assert(not okO and string.find(tostring(errO), "isHeld is not available", 1, true) ~= nil, "Subscribe reaches the isHeld stub through base's canBound: " .. tostring(errO))
-	mock.assertBlamesUser(errO, "spec.lifetime.luau", "isHeld via Observer:Subscribe blames the user")
+	mock.assertBlamesUser(errO, "spec.lifetime.luau", "isHeld via Observer:Subscribe blames the user", errOLine)
+	local errSLine = 0
 	local okS, errS = pcall(function()
+		errSLine = (debug.info(1, "l") :: any) + 1
 		fresh.Slot():Add(mock.Instance.new("Frame"))
 	end)
 	assert(not okS and string.find(tostring(errS), "isInst is not available", 1, true) ~= nil, "Slot:Add reaches the isInst stub: " .. tostring(errS))
@@ -78,7 +82,7 @@ do
 		local okN, errN = pcall(function() (fresh :: any).Backend[name](nil, 0, {}) end)
 		assert(not okN and string.find(tostring(errN), name .. " is not available", 1, true) ~= nil, name .. " stub: " .. tostring(errN))
 	end
-	mock.assertBlamesUser(errS, "spec.lifetime.luau", "isInst via Slot:Add blames the user")
+	mock.assertBlamesUser(errS, "spec.lifetime.luau", "isInst via Slot:Add blames the user", errSLine)
 	print("PASS")
 end
 
@@ -245,11 +249,13 @@ do
 	child.Parent = root
 	assert(quad.Backend.nativeFindChild(root, "Title") == child and quad.Backend.nativeFindChild(root, "Nope") == nil, "nativeFindChild = FindFirstChild")
 	quad.Backend.nativeClaim(root)
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		quad.Backend.nativeClaim(root)
 	end)
 	assert(not ok and string.find(tostring(err), "already claimed", 1, true) ~= nil, "double claim is the real provider's contract (§7-10): " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.lifetime.luau", "nativeClaim blame")
+	mock.assertBlamesUser(err, "spec.lifetime.luau", "nativeClaim blame", errLine)
 	-- Claim itself runs under the mock backend — resolve → nativeClaim → nativeFindChild → drive
 	-- (a fresh tree: `root` above is already claimed, and Claim claims first)
 	local root2 = Instance.foreign("Frame")
@@ -266,11 +272,13 @@ do
 	end)
 	assert(not okC, "Claim claimed the root through the mock's nativeClaim")
 	-- `H-418` (외부 리뷰 G-06): a non-Instance first argument is refused at the surface
+	local errNLine = 0
 	local okN, errN = pcall(function()
+		errNLine = (debug.info(1, "l") :: any) + 1
 		quad.Claim(nil, M("Frame")(quad.MapperRoot)({}))
 	end)
 	assert(not okN and string.find(tostring(errN), "first argument must be an Instance", 1, true) ~= nil, "Claim(nil) is a surface error: " .. tostring(errN))
-	mock.assertBlamesUser(errN, "spec.lifetime.luau", "Claim(nil) blame")
+	mock.assertBlamesUser(errN, "spec.lifetime.luau", "Claim(nil) blame", errNLine)
 	-- 7순회 `H-425`: non-table props are refused BEFORE nativeClaim — a fixed retry still works
 	local root3 = Instance.foreign("Frame")
 	local okP, errP = pcall(function()
@@ -317,9 +325,10 @@ end
 print("=== 10. round3 H-444 (외부 리뷰 G-14) — nil 인자: unbindLifetime(nil)은 표면 에러(H-474, Q31 — H-444의 no-op 역전), canExecute(nil) false, canBound(nil) true, bindLifetime(nil, v)는 표면 에러 ===")
 do
 	local q = mock.newQuad()
+	local errULine = (debug.info(1, "l") :: any) + 1
 	local okU, errU = pcall(function() q.Backend.unbindLifetime(nil) end)
 	assert(not okU and string.find(tostring(errU), "unbindLifetime: value must not be nil", 1, true) ~= nil, "unbind(nil) errors: " .. tostring(errU))
-	mock.assertBlamesUser(errU, "spec.lifetime.luau", "unbind(nil) blame")
+	mock.assertBlamesUser(errU, "spec.lifetime.luau", "unbind(nil) blame", errULine)
 	local okD, errD = pcall(function() q.dispose(nil) end)
 	assert(not okD and string.find(tostring(errD), "dispose: value must not be nil", 1, true) ~= nil, "dispose(nil) errors: " .. tostring(errD))
 	assert(q.Backend.canExecute(nil) == false and q.Backend.canBound(nil) == true, "nil is simply unbound")
@@ -343,16 +352,20 @@ do
 	local inst = mock.Instance.new("Frame")
 	local prims: { [string]: any } = { one = 1, str = "label", bool = false, nan = 0 / 0, thread = coroutine.create(function() end) }
 	for label, v in prims do
+		local errLine = 0
 		local ok, err = pcall(function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			q.Backend.bindLifetime(inst, v)
 		end)
 		assert(not ok and string.find(tostring(err), "Quad0265 bindLifetime: value must be a table, function or userdata", 1, true) ~= nil, label .. " bind: " .. tostring(err))
-		mock.assertBlamesUser(err, "spec.lifetime.luau", label .. " bind blame")
+		mock.assertBlamesUser(err, "spec.lifetime.luau", label .. " bind blame", errLine)
+		local err2Line = 0
 		local ok2, err2 = pcall(function()
+			err2Line = (debug.info(1, "l") :: any) + 1
 			q.Backend.unbindLifetime(v)
 		end)
 		assert(not ok2 and string.find(tostring(err2), "Quad0265 unbindLifetime:", 1, true) ~= nil, label .. " unbind: " .. tostring(err2))
-		mock.assertBlamesUser(err2, "spec.lifetime.luau", label .. " unbind blame")
+		mock.assertBlamesUser(err2, "spec.lifetime.luau", label .. " unbind blame", err2Line)
 	end
 	-- nothing was held: the two unrelated "label" binds no longer collide, isHeld stays false
 	assert(not q.Backend.isHeld(1) and not q.Backend.isHeld("label"), "no primitive held")

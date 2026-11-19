@@ -115,30 +115,38 @@ print()
 print("=== 4. 무태그 기본 — 매치 없으면 raise 자리로 폴백, 등록 안 된 함수는 level 0 ===")
 do
 	assert(Err.getFuncLevel(function() end) == QuadError.ERROR_LEVEL_DEFAULT, "untagged -> ERROR_LEVEL_DEFAULT (0)")
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		Err.errorAt("boom-nomatch", 99)
 	end)
 	assert(not ok, "no matching layer still raises")
 	assert(string.find(tostring(err), "boom-nomatch", 1, true) ~= nil, "message survives the fallback")
 	-- `H-269`: 폴백은 raise 자리를 blame한다 — quad-error 내부 줄이 아니라
-	assertBlamesUser(err, "spec.errorutil.luau", "errorAt fallback")
+	assertBlamesUser(err, "spec.errorutil.luau", "errorAt fallback", errLine)
+	local err2Line = 0
 	local ok2, err2 = pcall(function()
+		err2Line = (debug.info(1, "l") :: any) + 1
 		Err.errorAtNearest("boom-nomatch-near", 99)
 	end)
 	assert(not ok2, "nearest raises")
-	assertBlamesUser(err2, "spec.errorutil.luau", "errorAtNearest fallback")
+	assertBlamesUser(err2, "spec.errorutil.luau", "errorAtNearest fallback", err2Line)
 	-- `H-283`: Before 쌍의 폴백도 raise 자리 — 4/4 전부 커버(센티널 번역이
 	-- 4벌 복사인 채 유지되는 이유는 quad-error 본문 주석 참고: 프레임 산술)
+	local errBLine = 0
 	local okB, errB = pcall(function()
+		errBLine = (debug.info(1, "l") :: any) + 1
 		Err.errorBefore("boom-nomatch-before", 99)
 	end)
 	assert(not okB, "before raises")
-	assertBlamesUser(errB, "spec.errorutil.luau", "errorBefore fallback")
+	assertBlamesUser(errB, "spec.errorutil.luau", "errorBefore fallback", errBLine)
+	local errBNLine = 0
 	local okBN, errBN = pcall(function()
+		errBNLine = (debug.info(1, "l") :: any) + 1
 		Err.errorBeforeNearest("boom-nomatch-bnear", 99)
 	end)
 	assert(not okBN, "beforeNearest raises")
-	assertBlamesUser(errBN, "spec.errorutil.luau", "errorBeforeNearest fallback")
+	assertBlamesUser(errBN, "spec.errorutil.luau", "errorBeforeNearest fallback", errBNLine)
 	-- `H-270`: layer 0(무태그) 요청이 유령 최상단 프레임에 오매치되지 않는다 —
 	-- 실재하는 최외곽 무태그 프레임(이 파일)을 blame
 	local ok3, err3 = pcall(function()

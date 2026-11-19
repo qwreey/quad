@@ -90,11 +90,13 @@ do
 	local rootB = select(1, makeTemplate())
 	local desc = q.Mapper "Frame" (q.MapperRoot)({})
 	q.Claim(rootA, desc)
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Claim(rootB, desc)
 	end)
 	assert(not ok and string.find(tostring(err), "one%-shot") ~= nil, "descriptor reuse must error: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.claim.luau", "reuse")
+	mock.assertBlamesUser(err, "spec.claim.luau", "reuse", errLine)
 	print("PASS")
 end
 
@@ -102,11 +104,13 @@ print()
 print("=== 4. 인자 검증 — 디스크립터가 아니면 즉시 error ===")
 do
 	local root = select(1, makeTemplate())
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Claim(root, { not_a_descriptor = true })
 	end)
 	assert(not ok, "non-descriptor must be rejected")
-	mock.assertBlamesUser(err, "spec.claim.luau", "bad desc")
+	mock.assertBlamesUser(err, "spec.claim.luau", "bad desc", errLine)
 	print("PASS")
 end
 
@@ -158,11 +162,13 @@ do
 
 	-- Claim 표면 경유의 이중 claim(New-made inst)
 	local made = q.Elem "Frame"({})
+	local err2Line = 0
 	local ok2, err2 = pcall(function()
+		err2Line = (debug.info(1, "l") :: any) + 1
 		q.Claim(made, q.Mapper "Frame" (q.MapperRoot)({}))
 	end)
 	assert(not ok2 and string.find(tostring(err2), "already claimed", 1, true) ~= nil, "claiming a New-made inst errors through the Claim surface")
-	mock.assertBlamesUser(err2, "spec.claim.luau", "double claim via Claim")
+	mock.assertBlamesUser(err2, "spec.claim.luau", "double claim via Claim", err2Line)
 
 	-- 깊이 2 매핑 자식의 반응형 + New 혼입 동시(탐사 스파이크 A 승격)
 	local root, _, list, inner = makeTemplate()
@@ -203,12 +209,14 @@ print()
 print("=== 9. 없는 키 — leaf 모듈 크래시 대신 Claim 메시지(hunt C F7, H-418/H-442/H-504 부류) ===")
 do
 	local root = makeTemplate()
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		return q.Claim(root, q.Mapper "Frame" (q.MapperRoot)({ q.Mapper "TextLabel" ("Nope")({ Text = "x" }) }))
 	end)
 	assert(not ok and string.find(tostring(err), "Claim: no child matched key Nope", 1, true) ~= nil, "missing key names the key: " .. tostring(err))
 	assert(string.find(tostring(err), "LifetimeHandle", 1, true) == nil, "no leaf module in the message")
-	mock.assertBlamesUser(err, "spec.claim.luau", "missing-key error blames the Claim line")
+	mock.assertBlamesUser(err, "spec.claim.luau", "missing-key error blames the Claim line", errLine)
 	print("PASS")
 end
 
@@ -230,12 +238,14 @@ print()
 print("=== 11. round10 Q49 (a) (2026-09-17) — 이름은 맞고 클래스가 다른 자식은 '부재'로 거부(엔진 IsA / mock ClassName); 맞는 클래스는 그대로 ===")
 do
 	local root, title = makeTemplate() -- Title is a TextLabel
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		return q.Claim(root, q.Mapper "Frame" (q.MapperRoot)({ q.Mapper "ImageLabel" ("Title")({ Name = "x" }) }))
 	end)
 	assert(not ok and string.find(tostring(err), "Claim: no child matched key Title", 1, true) ~= nil and string.find(tostring(err), "must also be a ImageLabel", 1, true) ~= nil, "class mismatch is a fail-fast absence: " .. tostring(err))
 	assert(title.Name == "Title", "nothing was applied to the wrong-class child")
-	mock.assertBlamesUser(err, "spec.claim.luau", "class-mismatch error blames the Claim line")
+	mock.assertBlamesUser(err, "spec.claim.luau", "class-mismatch error blames the Claim line", errLine)
 	local root2, title2 = makeTemplate()
 	q.Claim(root2, q.Mapper "Frame" (q.MapperRoot)({ q.Mapper "TextLabel" ("Title")({ Name = "ok" }) }))
 	assert(title2.Name == "ok", "matching class still resolves")
@@ -346,16 +356,20 @@ do
 		assert(not okR and string.find(tostring(errR), "Quad0029", 1, true) ~= nil, tostring(errR))
 	end
 	-- a mapper descriptor inside a Modifier field: refused where the Modifier is made (initial table / setter)
+	local errALine = 0
 	local okA, errA = pcall(function()
+		errALine = (debug.info(1, "l") :: any) + 1
 		return q.Raw.Modifier({ Title = q.Mapper "TextLabel" ("Title")({}) })
 	end)
 	assert(not okA and string.find(tostring(errA), "Quad0057", 1, true) ~= nil and string.find(tostring(errA), "mapper descriptor", 1, true) ~= nil, tostring(errA))
-	mock.assertBlamesUser(errA, "spec.claim.luau", "Quad0057 blame")
+	mock.assertBlamesUser(errA, "spec.claim.luau", "Quad0057 blame", errALine)
+	local errBLine = 0
 	local okB, errB = pcall(function()
+		errBLine = (debug.info(1, "l") :: any) + 1
 		return (q.Raw.Modifier() :: any):Title(q.Mapper "TextLabel" ("Title")({}))
 	end)
 	assert(not okB and string.find(tostring(errB), "Quad0057", 1, true) ~= nil, tostring(errB))
-	mock.assertBlamesUser(errB, "spec.claim.luau", "Quad0057 blame")
+	mock.assertBlamesUser(errB, "spec.claim.luau", "Quad0057 blame", errBLine)
 	print("PASS")
 end
 
@@ -372,10 +386,12 @@ do
 	end
 	for _, notDescriptor in { { _props = {} }, {}, "Frame", 5, q.Mapper "Frame", q.Mapper "Frame" (q.MapperRoot) } :: { any } do
 		local root = makeTemplate()
+		local errLine = 0
 		local err = raises("Quad0034", "second argument " .. typeof(notDescriptor), function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			q.Claim(root, notDescriptor)
 		end)
-		mock.assertBlamesUser(err, "spec.claim.luau", "Quad0034 blames the Claim line")
+		mock.assertBlamesUser(err, "spec.claim.luau", "Quad0034 blames the Claim line", errLine)
 		assert(q.Backend.isClaimed(root) == false, "refused before anything was claimed")
 	end
 	local okNil = pcall(function()

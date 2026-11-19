@@ -12,11 +12,13 @@ local Fallback, Traceback = Quad.Fallback, Quad.Traceback
 
 print("=== 1. 인자 게이트 — base/onError는 함수(blame은 호출 줄) ===")
 do
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		return (Fallback :: any)(5, function() end)
 	end)
 	assert(not ok and string.find(tostring(err), "Fallback: base must be a function", 1, true), tostring(err))
-	mock.assertBlamesUser(err, SPEC_FILE, "base")
+	mock.assertBlamesUser(err, SPEC_FILE, "base", errLine)
 	ok, err = pcall(function()
 		return (Traceback :: any)(function() end, "x")
 	end)

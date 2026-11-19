@@ -69,11 +69,13 @@ end
 print()
 print("=== 2. 비프로퍼티 문자열 키·Parent 키 — 매치 핸들러 없음 error(H-142 배선) ===")
 do
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Elem "Frame"({ Bogus = 1 })
 	end)
 	assert(not ok, "a non-property string key must not silently pass")
-	mock.assertBlamesUser(err, SPEC_FILE, "bogus key")
+	mock.assertBlamesUser(err, SPEC_FILE, "bogus key", errLine)
 
 	local f = Instance.new("Frame")
 	q.Backend.nativeClaim(f)
@@ -255,10 +257,11 @@ do
 	-- real predicate (gchold setup) — no override needed.
 	local foreign, owned = Instance.new("TextLabel"), Instance.new("TextLabel")
 	q.Backend.nativeClaim(owned)
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local ok, err = pcall(function() return q.Elem "Frame"({ foreign }) end)
 	assert(not ok and string.find(tostring(err), "Quad0219 Dispatch: this Instance is not claimed by quad", 1, true) ~= nil, "unclaimed static child rejected: " .. tostring(err))
 	assert(foreign.Parent == nil, "no bookkeeping/parenting happened before the raise")
-	mock.assertBlamesUser(err, "spec.handlers.luau", "static-child gate blames the D.Frame line")
+	mock.assertBlamesUser(err, "spec.handlers.luau", "static-child gate blames the D.Frame line", errLine)
 	local f = q.Elem "Frame"({ owned }) :: any
 	assert(owned.Parent == f, "claimed child mounts")
 	print("PASS")
@@ -271,19 +274,21 @@ do
 	local a = q.Elem "Frame"({ c }) :: any
 	assert(c.Parent == a, "first static seat mounts")
 	-- (1) a second static seat refuses instead of silently re-parenting
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local ok, err = pcall(function() return q.Elem "Frame"({ c }) end)
 	assert(not ok and string.find(tostring(err), "Bookkeeping.claimOwnerAt: this element is already mounted elsewhere", 1, true) ~= nil, "double static mount rejected: " .. tostring(err))
 	assert(c.Parent == a, "the first tree keeps its child")
-	mock.assertBlamesUser(err, SPEC_FILE, "double-mount raise blames the D.Frame line")
+	mock.assertBlamesUser(err, SPEC_FILE, "double-mount raise blames the D.Frame line", errLine)
 	-- (2) the same child twice in one Declaration
 	local c2 = q.Elem "TextLabel"({}) :: any
 	local ok2, err2 = pcall(function() return q.Elem "Frame"({ c2, c2 }) end)
 	assert(not ok2 and string.find(tostring(err2), "already mounted elsewhere", 1, true) ~= nil, "{c, c} rejected: " .. tostring(err2))
 	-- (3) a Slot cannot take a statically seated child, and a static seat cannot take a Slot element
+	local err3Line = (debug.info(1, "l") :: any) + 1
 	local ok3, err3 = pcall(function() return q.Slot():Add(c) end)
 	-- [2026-10-06 round14 Q170 (최종)] caught by rawAdd's claimOwner (no pre-pass owner check): subject `Slot:`, Quad0156
 	assert(not ok3 and string.find(tostring(err3), "Quad0156 Slot: this element is already mounted", 1, true) ~= nil, "Slot refuses a static child: " .. tostring(err3))
-	mock.assertBlamesUser(err3, SPEC_FILE, "Quad0156 blames the Add line")
+	mock.assertBlamesUser(err3, SPEC_FILE, "Quad0156 blames the Add line", err3Line)
 	local e = q.Elem "TextLabel"({}) :: any
 	local s = q.Slot({ e })
 	local ok4, err4 = pcall(function() return q.Elem "Frame"({ e }) end)
@@ -359,9 +364,10 @@ do
 	local seat = q.Source(nil :: any)
 	local f = q.Elem "Frame"({ seat }) :: any
 	f.Parent = host
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local ok, err = pcall(function() seat:Set(f) end)
 	assert(not ok and string.find(tostring(err), "Quad0220 Dispatch: cannot place an Instance inside itself", 1, true) ~= nil, "self: " .. tostring(err))
-	mock.assertBlamesUser(err, SPEC_FILE, "Quad0220 blame (outermost — the Set line)")
+	mock.assertBlamesUser(err, SPEC_FILE, "Quad0220 blame (outermost — the Set line)", errLine)
 	local ok2, err2 = pcall(function() seat:Set(host) end)
 	assert(not ok2 and string.find(tostring(err2), "cannot place an Instance inside itself or one of its own descendants", 1, true) ~= nil, "ancestor: " .. tostring(err2))
 	assert(f.Parent == host and host.Parent == nil, "tree untouched")

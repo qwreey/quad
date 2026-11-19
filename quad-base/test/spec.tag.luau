@@ -56,24 +56,30 @@ do
 	mock.installLifetime(q)
 	q.Backend.addTag = stub
 	local inst = Instance.new("Frame")
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(inst, { q.Tag("a") })
 	end)
 	assert(not ok, "must error without a backend")
 	assert(string.find(tostring(err), "addTag is not available", 1, true) ~= nil, "guidance message: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.tag.luau", "stub blame")
+	mock.assertBlamesUser(err, "spec.tag.luau", "stub blame", errLine)
 	-- 통합 감사 2라운드: 생성자·합성 검증도 사용자 줄을 blame(H-238 태깅)
+	local errCLine = 0
 	local okC, errC = pcall(function()
+		errCLine = (debug.info(1, "l") :: any) + 1
 		q.Tag(123 :: any) -- deliberate misuse (runtime gate); luau-lsp 1.70.1 rejects it statically
 	end)
 	assert(not okC and string.find(tostring(errC), "names must be strings", 1, true) ~= nil, "constructor validates: " .. tostring(errC))
-	mock.assertBlamesUser(errC, "spec.tag.luau", "constructor blame")
+	mock.assertBlamesUser(errC, "spec.tag.luau", "constructor blame", errCLine)
 	-- 핸드오버 리뷰 `H-344`: Removed도 Added와 같은 검증 — 비문자열은 조용한 no-op이 아니다
+	local errRLine = 0
 	local okR, errR = pcall(function()
+		errRLine = (debug.info(1, "l") :: any) + 1
 		q.Tag("a"):Removed(123 :: any)
 	end)
 	assert(not okR and string.find(tostring(errR), "names must be strings", 1, true) ~= nil, "Removed validates: " .. tostring(errR))
-	mock.assertBlamesUser(errR, "spec.tag.luau", "Removed blame")
+	mock.assertBlamesUser(errR, "spec.tag.luau", "Removed blame", errRLine)
 	-- [2026-09-21 user decision] a nil ARGUMENT is "nothing" — `Added`/`Removed`/constructor slots/`Merged` slots;
 	-- the immutable idiom `tag:Added(if cond then "x" else nil)` stays an expression that must be assigned
 	local nilAdded = q.Tag("a"):Added(nil)
@@ -95,22 +101,26 @@ do
 		return q.Tag("a"):Contains(nil :: any)
 	end)
 	assert(not okCn, "Contains(nil) stays an error (H-468)")
+	local errMLine = 0
 	local okM, errM = pcall(function()
+		errMLine = (debug.info(1, "l") :: any) + 1
 		q.Tag.Merged(q.Tag("a"), 42 :: any) -- :: any — 타입이 잡는 걸 런타임 경로로 밀어 blame 검증
 	end)
 	assert(not okM, "Merged validates")
-	mock.assertBlamesUser(errM, "spec.tag.luau", "Merged blame")
+	mock.assertBlamesUser(errM, "spec.tag.luau", "Merged blame", errMLine)
 	-- 3순회 `H-380`: a Source / AttrKey / hash table / nil-hole list used to pass
 	-- `ipairs` as an EMPTY list (silent no-op) — still validation errors. A Tag VALUE
 	-- left this set on 2026-09-07 (user decision, `archive/surveys/2026-09-07-source-layout-plan.md` 3절
 	-- (b)): `names` is `string | Tag | { names }` everywhere, see the positives below.
 	local a = q.Tag("alpha")
 	for label, bad in { source = q.Source(1), attrKey = q.AttrKey("k"), hash = { gamma = true }, hole = { "b", nil, "c" }, nested = { "b", { 42 } } } :: { [string]: any } do
+		local errLLine = 0
 		local okL, errL = pcall(function()
+			errLLine = (debug.info(1, "l") :: any) + 1
 			a:Added(bad)
 		end)
 		assert(not okL and string.find(tostring(errL), "names must be strings", 1, true) ~= nil, label .. " is not a name list: " .. tostring(errL))
-		mock.assertBlamesUser(errL, "spec.tag.luau", label .. " blame")
+		mock.assertBlamesUser(errL, "spec.tag.luau", label .. " blame", errLLine)
 		assert(not pcall(function() a:Removed(bad) end), label .. ": Removed validates too")
 		assert(not pcall(function() q.Tag(bad) end), label .. ": constructor validates too")
 	end
@@ -127,10 +137,11 @@ do
 	assert(not mixed:Removed(g):Contains("gamma") and mixed:Removed({ "x", g }):Contains("alpha"), "Removed takes the same union")
 	assert(not pcall(function() q.Tag.Merged(g, "x" :: any) end), "Merged stays Tags-only")
 	-- `H-417` (외부 리뷰 G-01): an empty name is rejected at the surface, not inside the engine op
+	local errELine = (debug.info(1, "l") :: any) + 1
 	for label, f in { ctor = function() q.Tag("") end, added = function() a:Added("") end, list = function() a:Added({ "b", "" }) end } :: { [string]: () -> () } do
 		local okE, errE = pcall(f)
 		assert(not okE and string.find(tostring(errE), "empty string", 1, true) ~= nil, label .. ": empty tag name rejected: " .. tostring(errE))
-		mock.assertBlamesUser(errE, "spec.tag.luau", label .. " empty-name blame")
+		mock.assertBlamesUser(errE, "spec.tag.luau", label .. " empty-name blame", errELine)
 	end
 	-- 4순회 `H-389` (ii)/(iii) kept: the metatable message names the shape, the plain-branded
 	-- message names its kind — neither mentions a metatable it has not got
@@ -229,9 +240,10 @@ do
 	local q = newQuad()
 	local t = q.Tag("a", "b")
 	assert(t:Contains("a") and t:Contains("a", "b") and not t:Contains("a", "c") and t:Contains(), "vararg membership")
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local ok, err = pcall(function() return t:Contains(nil) end)
 	assert(not ok and string.find(tostring(err), "Tag:Contains: names must be strings (got nil at argument 1)", 1, true) ~= nil, "Contains(nil) errors: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.tag.luau", "Contains(nil) blame")
+	mock.assertBlamesUser(err, "spec.tag.luau", "Contains(nil) blame", errLine)
 	local ok2, err2 = pcall(function() return t:Contains("a", 5) end)
 	assert(not ok2 and string.find(tostring(err2), "got number at argument 2", 1, true) ~= nil, "Contains non-string errors: " .. tostring(err2))
 	print("PASS")
@@ -242,9 +254,10 @@ print()
 print("=== 7. 2026-09-08 2차 감사 H-497 — Tag:Apply(비함수)는 표면 에러(옛: Tag.luau VM 에러) ===")
 do
 	local q = newQuad()
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local ok, err = pcall(function() return q.Tag("a"):Apply(5) end)
 	assert(not ok and string.find(tostring(err), "Tag: Apply factory must be a function (got number)", 1, true) ~= nil, "gate: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.tag.luau", "Tag:Apply gate")
+	mock.assertBlamesUser(err, "spec.tag.luau", "Tag:Apply gate", errLine)
 	assert(q.Tag("a"):Apply(function(t) return t end) ~= nil, "function factory still works")
 	print("PASS")
 end

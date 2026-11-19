@@ -40,9 +40,10 @@ end
 print("=== 1. 생성 게이트 — Time 필수·음수 거부, Leading/Trailing 둘 다 false 거부, Throttle MaxTime 거부, Handle은 Ref, Apply 대상은 State ===")
 do
 	fresh()
+	local errLine = (debug.info(1, "l") :: any) + 1
 	local ok, err = pcall(function() return Debounce({}) end)
 	assert(not ok and string.find(tostring(err), "Time is required", 1, true), "Time required")
-	mock.assertBlamesUser(err, SPEC_FILE, "Time required blame")
+	mock.assertBlamesUser(err, SPEC_FILE, "Time required blame", errLine)
 	ok, err = pcall(function() return Debounce({ Time = -1 }) end)
 	assert(not ok and string.find(tostring(err), "non%-negative"), "negative Time")
 	ok, err = pcall(function() return Debounce({ Time = "0.3" }) end)
@@ -290,11 +291,13 @@ do
 	for _ in (s :: any)._subs do
 		subs += 1
 	end
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		local _b: State<number> = s:Apply(f)
 	end)
 	assert(not ok and string.find(tostring(err), "Handle is already filled", 1, true), tostring(err))
-	mock.assertBlamesUser(err, SPEC_FILE, "Handle gate blame") -- `H-517`: outermost, not State.luau
+	mock.assertBlamesUser(err, SPEC_FILE, "Handle gate blame", errLine) -- `H-517`: outermost, not State.luau
 	assert(h.Value == first, "first gate's handle untouched")
 	local subs2 = 0
 	for _ in (s :: any)._subs do
@@ -497,11 +500,13 @@ do
 		s:Set(1) -- first signal: setTimeout stub throws (spec 11) — the signal stays merged
 	end)
 	assert(not firstOk, "first signal still hits the unstubbed backend (this section relies on that throw)")
+	local errLine = 0
 	local ok, err = pcall(function()
-		(handle.Value :: GateHandle):Flush() -- something withheld → emit → reopen → setTimeout stub throws
+		errLine = (debug.info(1, "l") :: any) + 1
+		;(handle.Value :: GateHandle):Flush() -- something withheld → emit → reopen → setTimeout stub throws
 	end)
 	assert(not ok and string.find(tostring(err), "setTimeout is not available", 1, true), tostring(err))
-	mock.assertBlamesUser(err, SPEC_FILE, "handle Flush blames the user's line, not Debounce.luau")
+	mock.assertBlamesUser(err, SPEC_FILE, "handle Flush blames the user's line, not Debounce.luau", errLine)
 	-- H-542: Trailing = false → MaxTime is never armed, so it is neither validated nor computed per signal
 	local src = q.Source(0)
 	local reads = 0
@@ -712,11 +717,13 @@ print()
 print("=== round13 Q100 (a) (user decision 2026-09-28) - Time/MaxTime = math.huge is refused (an infinite window only closes on Flush); a number tail shows the value ===")
 do
 	local src = q.Source(0)
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		return src:Apply(q.Debounce({ Time = math.huge }))
 	end)
 	assert(not ok and string.find(tostring(err), "Quad0041 Debounce: Time must be a non-negative number less than math.huge, or a State<number> (got inf)", 1, true) ~= nil, "literal inf: " .. tostring(err))
-	mock.assertBlamesUser(err, SPEC_FILE, "literal inf blame")
+	mock.assertBlamesUser(err, SPEC_FILE, "literal inf blame", errLine)
 	local ok2, err2 = pcall(function()
 		return src:Apply(q.Debounce({ Time = 1, MaxTime = -1 }))
 	end)
@@ -743,11 +750,13 @@ do
 		local src = Source(0)
 		local gated = src:Apply(Debounce({ Time = T }))
 		local p = probe(gated)
+		local errLine = 0
 		local ok, err = pcall(function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			src:Set(1)
 		end)
 		assert(not ok and string.find(tostring(err), "Quad0039", 1, true) ~= nil, "State Time " .. tostring(bad) .. " read at signal time: " .. tostring(err))
-		mock.assertBlamesUser(err, SPEC_FILE, "Quad0039 blames the :Set line")
+		mock.assertBlamesUser(err, SPEC_FILE, "Quad0039 blames the :Set line", errLine)
 		local _ = p
 	end
 	print("PASS")

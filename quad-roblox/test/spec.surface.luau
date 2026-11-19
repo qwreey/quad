@@ -33,11 +33,15 @@ local q = Quad.NewModule():UseProvider(QuadRoblox)
 q.Backend.isInst = mock.isMockInstance
 q.errorNamespace.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, q.Backend.isInst)
 
+-- each expectError closure records its line just before the call it expects to raise; the
+-- helper reads it (a closure that skips the capture fails on line 0 instead of passing silently)
+local errLine = 0
 local function expectError(f: () -> (), code: string, label: string)
 	local ok, err = pcall(f)
 	assert(not ok, label .. ": expected " .. code)
 	assert(string.find(tostring(err), code, 1, true) ~= nil, label .. ": wrong error " .. tostring(err))
-	mock.assertBlamesUser(err, SPEC_FILE, label)
+	mock.assertBlamesUser(err, SPEC_FILE, label, errLine)
+	errLine = 0
 end
 
 print("=== 1. Elem — 클래스 먼저, 인스턴스 생성 + drive(옛 D와 같은 파이프라인) ===")
@@ -49,9 +53,11 @@ do
 	local child = f:FindFirstChild("Child")
 	assert(child ~= nil and child.ClassName == "TextButton" and child.Text == "hi", "array-part child parented")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Elem(5)
 	end, "Quad0278", "Elem needs a class name string")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Elem ""
 	end, "Quad0278", "Elem rejects the empty name")
 	print("PASS")
@@ -70,6 +76,7 @@ do
 	local bp = q.Modifier "BasePart" ()
 	assert(bp:AsPart().__quadModifier == "Part", "BasePart -> Part edge from the Superclass table")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		m:AsTextButton()
 	end, "Quad0056", "sibling cast still refused")
 	local f = q.Elem "Frame" { m, Name = "M" }
@@ -79,9 +86,11 @@ do
 	assert(old.__quadModifier == true and q.Raw.Modifier().__quadModifier == true, "q.Raw.Modifier() / q.Raw.Modifier({...})")
 	assert(q.Raw.Modifier.TypedFactory ~= nil and q.Raw.Modifier.DefineSubtype ~= nil and q.Raw.Modifier.Overridden ~= nil, "its fields")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Modifier({ Visible = true })
 	end, "Quad0278", "the 3.3 untyped q.Modifier({...}) is refused (the message points at q.Raw.Modifier)")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Modifier ""
 	end, "Quad0278", "Modifier rejects the empty class name")
 	print("PASS")
@@ -96,6 +105,7 @@ do
 	local f = q.Elem "Frame" { s, Name = "Inline" }
 	assert(f.Name == "Inline" and f.Visible == false, "inline wins, the Spread fills the rest")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Spread(nil)
 	end, "Quad0278", "Spread needs a class name")
 	print("PASS")
@@ -128,12 +138,15 @@ do
 	g.MouseLeave:Fire()
 	assert(table.find(a, "hookA") and table.find(a, "hookB"), "descriptors never collide (unlike hash keys)")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		OnEvent "" (function() end)
 	end, "Quad0279", "empty event name")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		OnEvent "MouseEnter" (5)
 	end, "Quad0280", "callback must be a function")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.OnEvent(false)
 	end, "Quad0278", "OnEvent class stage")
 	print("PASS")
@@ -155,13 +168,16 @@ do
 	box.Text = "typed"
 	assert(src:Get() == "typed", "Out writes back")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.OnChange("Name", function() end)
 	end, "Quad0281", "the 3.3 two-argument form is refused at the call")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		(q.OnChange "TextLabel" :: any)("Text", function() end)
 	end, "Quad0281", "a half-migrated two-argument member stage is refused too (the callback would be dropped)")
 	for _, fn in { "Elem", "Modifier", "Spread", "Mapper" } do
 		expectError(function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			(q :: any)[fn]("Frame", {})
 		end, "Quad0281", `{fn}'s class stage refuses a second argument (the props would be dropped)`)
 	end
@@ -169,9 +185,11 @@ do
 	assert(q.OnEvent "Frame" "MouseEnter" == q.OnEvent "TextButton" "MouseEnter", "the value stage is cached per member name")
 	assert(q.Elem "Frame" == q.Elem "Frame", "the Elem stage is cached per class")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.OnChange "TextBox" "" (function() end)
 	end, "Quad0221", "member stage reuses OnChange's name check")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Out "TextBox" "Text" (q.Source(1):Compute(function(x) return x end))
 	end, "Quad0224", "Out needs a writable Source")
 	print("PASS")
@@ -189,6 +207,7 @@ do
 	assert(World.Modifier "Part" ().__quadModifier == "Part", "a class outside the GUI map")
 	assert(Quad.NewModule():UseProvider(QuadRoblox).OnEvent == q.OnEvent, "descriptor stages are module-level (like OnChange)")
 	expectError(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		World.Modifier({})
 	end, "Quad0278", "ForClasses Modifier takes only a class name")
 	print("PASS")

@@ -524,32 +524,41 @@ H.section("usage errors: `Material.<Component>: ` prefix, the caller's line is b
 		q.errorNamespace.getFuncLevel(Material.Checkbox) == QuadTypes.ERROR_LEVEL_SURFACE,
 		"the exports are tagged at quad's public-surface layer"
 	)
+	-- each blame closure records its line just before the call it expects to raise; the helper reads it
+	-- (a closure that skips the capture fails on line 0 instead of passing silently)
+	local errLine = 0
 	local function blame(label: string, fn: () -> (), want: string)
 		local ok, err = pcall(fn)
 		assert(not ok, label .. ": expected an error")
-		H.mock.assertBlamesUser(err, "spec.api", label)
+		H.mock.assertBlamesUser(err, "spec.api", label, errLine)
+		errLine = 0
 		assert(string.find(tostring(err), want, 1, true) ~= nil, label .. ": " .. tostring(err))
 	end
 	blame("direct", function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		Material.Checkbox({ Value = q.Source(false), Checked = q.Source(true) })
 	end, "Material.Checkbox: pass `Value`")
 	-- the check sits three frames below the constructor (Slider -> Behavior.single -> config)
 	blame("deep", function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		Material.Slider({ Min = 1, Max = 1 })
 	end, "Material.Slider: Max must be greater than Min")
 	-- a shared helper two frames down (Anchored.recOf) — this once blamed a line inside the kit
 	local content = Frame({})
 	blame("helper", function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		Material.ModalNavigationDrawer({ DrawerContent = content, DrawerState = {} :: any })
 	end, "Material.ModalNavigationDrawer: expected a state")
 	q.dispose(content)
 	-- a method of a built object (its constructor tags it)
 	local drawer = Material.DrawerState()
 	blame("method", function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		drawer.SnapTo("Half" :: any)
 	end, 'Material.DrawerState.SnapTo: "Closed" or "Open"')
 	-- the entry takes a QuadMarker: anything without the brand is refused at the caller's line (round16 H-973)
 	blame("entry: not a q", function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		require("../src")(5 :: any)
 	end, "Material: pass the game's q")
 	H.assertNoDebugOutput("usage errors")

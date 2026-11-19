@@ -55,11 +55,13 @@ end
 print()
 print("=== 4. a nil hole in props raises Quad0023 at the user's line (doc snippet gate finding, H-972) ===")
 do
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Elem "Frame" { q.None, nil, q.None }
 	end)
 	assert(not ok and string.find(tostring(err), "Quad0023", 1, true) ~= nil, "Quad0023: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.elem.luau", "nil hole blame")
+	mock.assertBlamesUser(err, "spec.elem.luau", "nil hole blame", errLine)
 	print("PASS")
 end
 

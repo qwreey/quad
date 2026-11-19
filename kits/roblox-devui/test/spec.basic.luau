@@ -252,36 +252,47 @@ H.section("usage errors: `Devui.<Widget>: ` prefix, the caller's line is blamed 
 		q.errorNamespace.getFuncLevel(Devui.Button) == QuadTypes.ERROR_LEVEL_SURFACE,
 		"the exports are tagged at quad's public-surface layer"
 	)
+	-- each blame closure records its line just before the call it expects to raise; the helper reads it
+	-- (a closure that skips the capture fails on line 0 instead of passing silently)
+	local errLine = 0
 	local function blame(label: string, fn: () -> (), want: string)
 		local ok, err = pcall(fn)
 		assert(not ok, label .. ": expected an error")
-		H.mock.assertBlamesUser(err, "spec.basic", label)
+		H.mock.assertBlamesUser(err, "spec.basic", label, errLine)
+		errLine = 0
 		assert(string.find(tostring(err), want, 1, true) ~= nil, label .. ": " .. tostring(err))
 	end
 	blame("direct", function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		Devui.MenuToggle({ Text = "x", Value = q.Source(false), Checked = q.Source(true) })
 	end, "Devui.MenuToggle: give `Value`")
 	-- the check sits in a helper one frame below `Style.new`
 	blame("helper", function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		Style.new({ Dark = { ButtonColour = Color3.new() } :: any })
 	end, 'Devui.Style.new: Dark override "ButtonColour" must end in')
 	-- a method of a built object (Style.new tags it) and a lazy token read (the metamethod is tagged)
 	local style = Style.new()
 	blame("method", function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		style:SetScheme("Blue" :: any)
 	end, 'Devui.Style:SetScheme: expected "Dark" or "Light"')
 	blame("token", function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		local _ = (style.Color :: any).Nope
 	end, 'Devui.Style: unknown colour token "Nope"')
 	-- quad's own error inside a widget: the widget is a library frame too, so the widget call is blamed
 	blame("quad inside a widget", function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		Devui.Button({ Text = "x", Modifier = 5 :: any })
 	end, "Quad0076")
 	-- the entry takes a QuadMarker: anything without the brand is refused at the caller's line (round16 H-973)
 	blame("entry: not a q", function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		DevuiM(5 :: any)
 	end, "Devui: pass the game's q")
 	blame("entry: a table that is not a q", function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		DevuiM({ Version = "4.1.0" } :: any)
 	end, "got table")
 	H.assertNoDebugOutput("usage errors")

@@ -551,19 +551,21 @@ print("=== 16. H-419 (외부 리뷰 G-07) — drive의 props가 테이블이 아
 do
 	local q = newQuad()
 	-- 7순회: `{ nil, … }` skipped the nil case under ipairs — spell the three cases out
+	local thunkLine = (debug.info(1, "l") :: any) + 1
 	for _, thunk in { function() q.Dispatch.drive(mock.Instance.new("Frame"), nil :: any) end, function() q.Dispatch.drive(mock.Instance.new("Frame"), "x" :: any) end, function() q.Dispatch.drive(mock.Instance.new("Frame"), 5 :: any) end } do
 		local ok, err = pcall(thunk :: any)
 		assert(not ok and string.find(tostring(err), "props must be a table", 1, true) ~= nil, "non-table props rejected: " .. tostring(err))
-		mock.assertBlamesUser(err, "spec.dispatch.luau", "drive props blame")
+		mock.assertBlamesUser(err, "spec.dispatch.luau", "drive props blame", thunkLine)
 	end
 	-- `H-470` (탐사 A): a quad VALUE where the props table is due (braces forgotten) — metatable
 	-- brands and the frozen plain-branded ones (AttrKey — `{ Name = "x" }`, a silent rename
 	-- under quad-roblox) both refused, brand named, nothing dispatched
 	for _, bad in { q.Source(1), q.Tag("a"), q.AttrKey("x"), setmetatable({}, {}) } :: { any } do
 		local inst = mock.Instance.new("Frame")
+		local errLine = (debug.info(1, "l") :: any) + 1
 		local ok, err = pcall(function() q.Dispatch.drive(inst, bad) end)
 		assert(not ok and string.find(tostring(err), "a quad value needs the braces", 1, true) ~= nil, "quad value props rejected: " .. tostring(err))
-		mock.assertBlamesUser(err, "spec.dispatch.luau", "drive quad-value props blame")
+		mock.assertBlamesUser(err, "spec.dispatch.luau", "drive quad-value props blame", errLine)
 		assert(inst.Name == "Frame", "nothing was dispatched before the gate")
 	end
 	assert(string.find(select(2, pcall(function() q.Dispatch.drive(mock.Instance.new("Frame"), q.AttrKey("x")) end)) :: any, "got AttrKey", 1, true) ~= nil, "brand named")
@@ -586,9 +588,10 @@ do
 		"debug off: dispatched as props: " .. tostring(errOff))
 	qp.debug = true
 	local instOn = mock.Instance.new("Frame")
+	local errOnLine = (debug.info(1, "l") :: any) + 1
 	local okOn, errOn = pcall(function() qp.Dispatch.drive(instOn, widget) end)
 	assert(not okOn and string.find(tostring(errOn), "Quad0083", 1, true) ~= nil and string.find(tostring(errOn), "got Widget", 1, true) ~= nil, "debug on: the scan names the provider brand: " .. tostring(errOn))
-	mock.assertBlamesUser(errOn, "spec.dispatch.luau", "debug Quad0083 blame")
+	mock.assertBlamesUser(errOn, "spec.dispatch.luau", "debug Quad0083 blame", errOnLine)
 	assert(instOn.Name == "Frame", "debug on: nothing dispatched before the gate")
 	print("PASS")
 end
@@ -596,11 +599,13 @@ end
 print("=== 17. round3 H-442 (외부 리뷰 G-12) — drive(nil, props)는 표면 에러(Relate의 `table index is nil` 대신), 사용자 줄 blame ===")
 do
 	local q = newQuad()
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(nil, { mock.Instance.new("Frame") })
 	end)
 	assert(not ok and string.find(tostring(err), "inst must not be nil", 1, true) ~= nil, "nil inst rejected: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.dispatch.luau", "drive nil inst blame")
+	mock.assertBlamesUser(err, "spec.dispatch.luau", "drive nil inst blame", errLine)
 	print("PASS")
 end
 
@@ -612,11 +617,13 @@ do
 	local d = s:Compute(function()
 		return q.Raw.Modifier({})
 	end)
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(inst, { Name = d })
 	end)
 	assert(not ok and string.find(tostring(err), "cannot hold Modifiers", 1, true) ~= nil, "Compute-returned Modifier rejected via dispatch: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.dispatch.luau", "outermost — the drive line, not StateHandler.luau")
+	mock.assertBlamesUser(err, "spec.dispatch.luau", "outermost — the drive line, not StateHandler.luau", errLine)
 	print("PASS")
 end
 
@@ -680,15 +687,17 @@ do
 	}
 	for _, pair in shapes do
 		local label, h = pair[1], pair[2]
+		local errLine = (debug.info(1, "l") :: any) + 1
 		local ok, err = pcall(function() q.Dispatch.addHandler(h) end)
 		assert(not ok and string.find(tostring(err), "Dispatch.addHandler: handler must be a table with isHandlable/process functions and a numeric priority", 1, true) ~= nil, label .. ": " .. tostring(err))
-		mock.assertBlamesUser(err, "spec.dispatch.luau", "addHandler shape (" .. label .. ")")
+		mock.assertBlamesUser(err, "spec.dispatch.luau", "addHandler shape (" .. label .. ")", errLine)
 	end
 	local inst = Instance.new("Frame")
 	for _, k in { 0, -1, 1.5 } do
+		local errLine = (debug.info(1, "l") :: any) + 1
 		local ok, err = pcall(function() q.Dispatch.drive(inst, { [k] = q.Slot() }) end)
 		assert(not ok and string.find(tostring(err), "Dispatch.drive: array keys must be positive integers (got " .. tostring(k) .. ")", 1, true) ~= nil, "key " .. tostring(k) .. ": " .. tostring(err))
-		mock.assertBlamesUser(err, "spec.dispatch.luau", "drive key domain " .. tostring(k))
+		mock.assertBlamesUser(err, "spec.dispatch.luau", "drive key domain " .. tostring(k), errLine)
 	end
 	-- 2026-10-02: the check rides flatten's hash-part walk (`next(t, #t)`) instead of a
 	-- separate `pairs` pass — a bad key next to a real array part, in a literal or
@@ -705,9 +714,10 @@ do
 	for _, pair in mixed do
 		local label, make = pair[1], pair[2]
 		local inst2 = Instance.new("Frame")
+		local errLine = (debug.info(1, "l") :: any) + 1
 		local ok, err = pcall(function() q.Dispatch.drive(inst2, make()) end)
 		assert(not ok and string.find(tostring(err), "Quad0085 Dispatch.drive: array keys must be positive integers", 1, true) ~= nil, label .. ": " .. tostring(err))
-		mock.assertBlamesUser(err, "spec.dispatch.luau", "drive key domain (" .. label .. ")")
+		mock.assertBlamesUser(err, "spec.dispatch.luau", "drive key domain (" .. label .. ")", errLine)
 	end
 	local s = q.Slot()
 	q.Dispatch.drive(inst, { s }) -- positive integer keys unaffected
@@ -781,11 +791,13 @@ do
 	assert(not okR and string.find(tostring(errR), "Dispatch.retractFrom: key must not be nil", 1, true) ~= nil, tostring(errR))
 	-- H-567: a BASE brand at a string key does not blame the provider. [2026-10-02] The Slot's own
 	-- FALLBACK guard (Quad0141) is retired — the no-match message's string-key tail says the same thing.
+	local errSLine = 0
 	local okS, errS = pcall(function()
+		errSLine = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(Instance.new("Frame"), { Children = q.Slot() })
 	end)
 	assert(not okS and string.find(tostring(errS), "Quad0076 Dispatch: no handler matched key Children", 1, true) ~= nil and string.find(tostring(errS), "brand: Slot", 1, true) ~= nil and string.find(tostring(errS), "belongs in a numeric (array) slot", 1, true) ~= nil and string.find(tostring(errS), "provider", 1, true) == nil, "Slot at a string key: " .. tostring(errS))
-	mock.assertBlamesUser(errS, "spec.dispatch.luau", "Slot at a string key")
+	mock.assertBlamesUser(errS, "spec.dispatch.luau", "Slot at a string key", errSLine)
 	-- negative control: the retired guard's message is gone
 	assert(string.find(tostring(errS), "Quad0141", 1, true) == nil, tostring(errS))
 	local okT, errT = pcall(function()
@@ -843,11 +855,13 @@ do
 		q.debug = true
 		local inst = Instance.new("Frame")
 		q.Dispatch.process(inst, "k", "s", 1) -- fresh install: Void
+		local errALine = 0
 		local okA, errA = pcall(function()
+			errALine = (debug.info(1, "l") :: any) + 1
 			q.Dispatch.process(inst, "k", "t", 1) -- (A) same handler re-processing: bad value
 		end)
 		assert(not okA and string.find(tostring(errA), `Quad0077 Dispatch: handler (priority 0) must return a retractor function at key k, index 1 (got {typeof(ret)})`, 1, true) ~= nil, label .. " (A): " .. tostring(errA))
-		mock.assertBlamesUser(errA, "spec.dispatch.luau", label .. " (A) blame")
+		mock.assertBlamesUser(errA, "spec.dispatch.luau", label .. " (A) blame", errALine)
 		local okB, errB = pcall(function()
 			q.Dispatch.process(inst, "other", "s", 1) -- (B) fresh install at another key: bad value
 		end)
@@ -904,11 +918,13 @@ do
 	for _, bad in { "yes" :: any, 1, {} } do
 		local h = makeLeaf(log, "bad", isString, P)
 		;(h :: any).debugOnly = bad
+		local errLine = 0
 		local ok, err = pcall(function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			q.Dispatch.addHandler(h)
 		end)
 		assert(not ok and string.find(tostring(err), `Quad0266 Dispatch.addHandler: debugOnly must be a boolean or nil (got {typeof(bad)})`, 1, true) ~= nil, "Quad0266: " .. tostring(err))
-		mock.assertBlamesUser(err, "spec.dispatch.luau", "Quad0266 blame")
+		mock.assertBlamesUser(err, "spec.dispatch.luau", "Quad0266 blame", errLine)
 	end
 	-- (4) listHandlers always lists them (with the field), whatever q.debug says; identity dedup covers them too
 	q.Dispatch.addHandler(dbg)
@@ -1129,11 +1145,13 @@ do
 	local log: { string } = {}
 	q.Dispatch.addHandler(makeLeaf(log, "L", isString, 0))
 	local inst = Instance.new("Frame")
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.process(inst, "K", "v", 2)
 	end)
 	assert(not ok and string.find(tostring(err), "Quad0075", 1, true) ~= nil, "index 2 on an empty chain: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.dispatch.luau", "Quad0075 blames the process line")
+	mock.assertBlamesUser(err, "spec.dispatch.luau", "Quad0075 blames the process line", errLine)
 	assert(#log == 0, "refused before any handler ran: " .. table.concat(log, " | "))
 	q.Dispatch.process(inst, "K", "v", 1)
 	assert(#log == 1, "depth 1 seats the value")

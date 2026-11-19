@@ -51,19 +51,23 @@ do
 	local a, b = Instance.new("Frame"), Instance.new("Frame")
 	local r = q.Ref(nil :: any)
 	q.Dispatch.drive(a, { r })
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(b, { r })
 	end)
 	assert(not ok, "double placement must error")
-	assertBlamesUser(err, SPEC, "double placement")
+	assertBlamesUser(err, SPEC, "double placement", errLine)
 	assert(r.Value == a, "first binding untouched")
 	-- 같은 인스턴스 안의 두 자리도 같은 가드(두 번째 슬롯에서 error)
 	local r2 = q.Ref(nil :: any)
+	local err2Line = 0
 	local ok2, err2 = pcall(function()
+		err2Line = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(Instance.new("Frame"), { r2, r2 })
 	end)
 	assert(not ok2, "same Ref twice in one children array errors at the second slot")
-	assertBlamesUser(err2, SPEC, "same-instance double placement")
+	assertBlamesUser(err2, SPEC, "same-instance double placement", err2Line)
 	print("PASS")
 end
 
@@ -147,13 +151,15 @@ do
 	assert(bk.lengthList[2] == 0 and bk.sourceList[2] == q.None and bk.lengthList[3] == 0, "consumed slots registered None/0 (ProcessedPreRefHandler)")
 	assert((p1 :: any)._fired == true, "one-shot guard set")
 	-- 재사용은 pre-pass에서 즉시 error(사용자 줄)
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(Instance.new("Frame"), { p1 })
 	end)
 	assert(not ok and string.find(tostring(err), "one%-shot") ~= nil, "fired PreRef placed again errors: " .. tostring(err))
 	-- round13 Q83 (2026-10-01): "used", not "fired" — the mark is set when quad places it, fired or not
 	assert(string.find(tostring(err), "Quad0069 PreRef: already used", 1, true) ~= nil, "Quad0069 wording: " .. tostring(err))
-	assertBlamesUser(err, SPEC, "PreRef reuse")
+	assertBlamesUser(err, SPEC, "PreRef reuse", errLine)
 	print("PASS")
 end
 
@@ -190,11 +196,13 @@ do
 	assert(not (q.Bookkeeping :: any)._getBlocker(inst).Blocking, "…and the batch is closed after drive returns")
 	local bk = q.Bookkeeping.getBookkeeping(inst)
 	assert(bk.lengthList[1] == 0 and bk.sourceList[1] == q.None and bk.lengthList[3] == 0, "consumed slots registered None/0 (ProcessedPostRefHandler)")
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(Instance.new("Frame"), { post1 })
 	end)
 	assert(not ok and string.find(tostring(err), "one%-shot") ~= nil, "fired PostRef placed again errors")
-	assertBlamesUser(err, SPEC, "PostRef reuse")
+	assertBlamesUser(err, SPEC, "PostRef reuse", errLine)
 	print("PASS")
 end
 
@@ -203,11 +211,13 @@ print("=== 7. 동적 경로 가드 — named 자리의 PreRef/PostRef는 typeof(
 do
 	local q = newQuad()
 	for _, mk in { q.PreRef, q.PostRef } do
+		local errLine = 0
 		local ok, err = pcall(function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			q.Dispatch.drive(Instance.new("Frame"), { Hook = mk(nil :: any) })
 		end)
 		assert(not ok and string.find(tostring(err), "must be an array item, not the value of a string key", 1, true) ~= nil, "guard message: " .. tostring(err))
-		assertBlamesUser(err, SPEC, "guard blame")
+		assertBlamesUser(err, SPEC, "guard blame", errLine)
 	end
 	-- State<PreRef>(Store 경로)도 같은 가드에 닿는다 — 배열 자리라도 pre-pass가 못 보므로
 	local ok2, err2 = pcall(function()
@@ -218,12 +228,14 @@ do
 		q.Dispatch.drive(Instance.new("Frame"), { q.Source(q.PostRef(nil :: any)) })
 	end)
 	assert(not ok2b and string.find(tostring(err2b), "PostRef: must be a literal array item", 1, true) ~= nil, "PostRef through Store hits the mirror guard: " .. tostring(err2b))
+	local err3Line = 0
 	local ok3, err3 = pcall(function()
+		err3Line = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(Instance.new("Frame"), { Hook = q.Ref(nil :: any) })
 	end)
 	assert(not ok3 and string.find(tostring(err3), "Quad0076 Dispatch: no handler matched key Hook", 1, true) ~= nil and string.find(tostring(err3), "Ref", 1, true) ~= nil and string.find(tostring(err3), "belongs in a numeric (array) slot", 1, true) ~= nil, "plain Ref at a named key gets the no-match message's string-key tail: " .. tostring(err3))
 	assert(string.find(tostring(err3), "Quad0068", 1, true) == nil, "the retired Ref guard no longer answers: " .. tostring(err3))
-	assertBlamesUser(err3, SPEC, "plain Ref at a named key")
+	assertBlamesUser(err3, SPEC, "plain Ref at a named key", err3Line)
 	print("PASS")
 end
 

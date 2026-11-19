@@ -125,11 +125,13 @@ do
 	-- 그 필드 없는 Modifier(mod:X(nil))는 상대 값을 못 덮는다(2-1 M-5 대조)
 	local absent = a:Color(nil)
 	assert(fieldOf(Modifier.Overridden(b, absent), "Color") == None, "absent field cannot override; None can")
+	local errLine = 0
 	local ok, err = pcall(function()
+		errLine = (debug.info(1, "l") :: any) + 1
 		Modifier.Overridden(a, 5)
 	end)
 	assert(not ok, "non-Modifier argument rejected")
-	mock.assertBlamesUser(err, SPEC_FILE, "Overridden blame")
+	mock.assertBlamesUser(err, SPEC_FILE, "Overridden blame", errLine)
 	local ok2 = pcall(function()
 		Modifier.Overridden()
 	end)
@@ -148,18 +150,22 @@ do
 		["Slot"] = q.Slot(),
 	}
 	for label, v in cases do
+		local errLine = 0
 		local ok, err = pcall(function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			m:Field(v)
 		end)
 		assert(not ok, "literal rejected: " .. label)
-		mock.assertBlamesUser(err, SPEC_FILE, "handler-layer literal " .. label)
+		mock.assertBlamesUser(err, SPEC_FILE, "handler-layer literal " .. label, errLine)
+		local err2Line = 0
 		local ok2, err2 = pcall(function()
+			err2Line = (debug.info(1, "l") :: any) + 1
 			m:Field(function()
 				return v
 			end)
 		end)
 		assert(not ok2, "transform result rejected: " .. label)
-		mock.assertBlamesUser(err2, SPEC_FILE, "handler-layer via fn " .. label)
+		mock.assertBlamesUser(err2, SPEC_FILE, "handler-layer via fn " .. label, err2Line)
 	end
 	assert(q.isState(fieldOf(m:Field(q.Source(1)), "Field")), "State/Source pass")
 	print("PASS")
@@ -169,17 +175,21 @@ print()
 print("=== 7. M2 가드 재확인(7절) — Modifier는 State/Source의 값이 될 수 없다 ===")
 do
 	local mod = Modifier():X(1)
+	local err1Line = 0
 	local ok1, err1 = pcall(function()
+		err1Line = (debug.info(1, "l") :: any) + 1
 		q.Source(mod)
 	end)
 	assert(not ok1, "Source(mod) rejected")
-	mock.assertBlamesUser(err1, SPEC_FILE, "Source(mod)")
+	mock.assertBlamesUser(err1, SPEC_FILE, "Source(mod)", err1Line)
 	local src = q.Source(1)
+	local err2Line = 0
 	local ok2, err2 = pcall(function()
+		err2Line = (debug.info(1, "l") :: any) + 1
 		src:Set(mod)
 	end)
 	assert(not ok2, "src:Set(mod) rejected")
-	mock.assertBlamesUser(err2, SPEC_FILE, "Set(mod)")
+	mock.assertBlamesUser(err2, SPEC_FILE, "Set(mod)", err2Line)
 	local computed = src:Compute(function()
 		return mod
 	end)
@@ -200,30 +210,37 @@ do
 	assert(next(Modifier()[FieldsKey]) == nil and next(Modifier({})[FieldsKey]) == nil, "Modifier() == Modifier({})")
 	local src = q.Source(1)
 	assert(fieldOf(Modifier({ X = src }), "X") == src, "State values pass through the field table")
+	local errLine = 0
 	for label, fn in {
 		["non-table arg"] = function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			Modifier(5)
 		end,
 		["numeric key"] = function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			Modifier({ [1] = "x" })
 		end,
 		["handler-layer value"] = function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			Modifier({ X = Modifier() })
 		end,
 		-- 리뷰 반영(에이전트 추가 규칙): quad 객체는 필드 테이블이 아니다
 		["Source arg"] = function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			Modifier(q.Source(1))
 		end,
 		["None arg"] = function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			Modifier(None)
 		end,
 		["function value"] = function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			Modifier({ X = function() end })
 		end,
 	} :: { [string]: () -> () } do
 		local ok, err = pcall(fn)
 		assert(not ok, "rejected: " .. label)
-		mock.assertBlamesUser(err, SPEC_FILE, "Modifier(...) " .. label)
+		mock.assertBlamesUser(err, SPEC_FILE, "Modifier(...) " .. label, errLine)
 	end
 	print("PASS")
 end
@@ -254,23 +271,28 @@ do
 	assert(Material():Elevation(2).__quadModifier == "SpecMaterialButton", "custom class is first-class")
 	assert(TF("SpecElevated")():Elevation(1):AsSpecMaterialButton().__quadModifier == "SpecMaterialButton", "descent through the interface parent")
 	assert(Inst():AsSpecMaterialButton().__quadModifier == "SpecMaterialButton", "descent through the engine parent path")
+	local errLine = 0
 	for label, fn in {
 		["cycle"] = function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			DS("SpecTextLabel", "SpecInstance")
 		end,
 		["self edge"] = function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			DS("SpecInstance", "SpecInstance")
 		end,
 		["bad name"] = function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			TF(5)
 		end,
 		["bad parent"] = function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			DS(nil, "SpecX")
 		end,
 	} :: { [string]: () -> () } do
 		local ok, err = pcall(fn)
 		assert(not ok, "rejected: " .. label)
-		mock.assertBlamesUser(err, SPEC_FILE, "registry " .. label)
+		mock.assertBlamesUser(err, SPEC_FILE, "registry " .. label, errLine)
 	end
 	R = { Inst = Inst, Gui = Gui, Label = Label, Corner = Corner, Material = Material }
 	print("PASS")
@@ -286,20 +308,24 @@ do
 	assert(R.Inst():Name("n"):AsSpecGuiObject():AsSpecMaterialButton().__quadModifier == "SpecMaterialButton", "two-step descent")
 	assert(down:AsSpecTextLabel() == down or down:AsSpecTextLabel().__quadModifier == "SpecTextLabel", "identity cast")
 	assert(Modifier():X(1):AsSpecUICorner().__quadModifier == "SpecUICorner", "untyped (true) casts anywhere")
+	local errLine = 0
 	for label, fn in {
 		["unknown class"] = function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			g:AsSpecNope()
 		end,
 		["not an ancestor (sibling)"] = function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			g:AsSpecTextLabel():AsSpecUICorner()
 		end,
 		["upcast"] = function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			down:AsSpecGuiObject()
 		end,
 	} :: { [string]: () -> () } do
 		local ok, err = pcall(fn)
 		assert(not ok, "rejected: " .. label)
-		mock.assertBlamesUser(err, SPEC_FILE, "As<Class> " .. label)
+		mock.assertBlamesUser(err, SPEC_FILE, "As<Class> " .. label, errLine)
 	end
 	-- round14 (2026-10-02): the ancestry walk caches POSITIVE answers only — a cast refused before an edge
 	-- exists passes once DefineSubtype adds it (a cached "no" would refuse it forever); a repeated pass stays a pass
@@ -318,17 +344,20 @@ do
 	assert(corner:As() == corner, "As() is the value itself (type-level cast only)")
 	local forced = corner:As("SpecTextLabel")
 	assert(forced.__quadModifier == "SpecTextLabel" and fieldOf(forced, "CornerRadius") == 4, "As(name) retags without an ancestry check")
+	local errLine = 0
 	for label, fn in {
 		["unknown name"] = function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			corner:As("SpecNope")
 		end,
 		["non-string"] = function()
+			errLine = (debug.info(1, "l") :: any) + 1
 			corner:As(3)
 		end,
 	} :: { [string]: () -> () } do
 		local ok, err = pcall(fn)
 		assert(not ok, "rejected: " .. label)
-		mock.assertBlamesUser(err, SPEC_FILE, "As(name) " .. label)
+		mock.assertBlamesUser(err, SPEC_FILE, "As(name) " .. label, errLine)
 	end
 	print("PASS")
 end
@@ -352,11 +381,13 @@ print()
 print()
 print("=== 13. 3순회 H-377 — 브랜드는 메타테이블이 아니다: AttrKey/MapperDescriptor는 필드 테이블이 아니다(Name이 필드로 병합돼 조용히 rename되던 것) ===")
 do
+	local errKLine = 0
 	local okK, errK = pcall(function()
+		errKLine = (debug.info(1, "l") :: any) + 1
 		q.Raw.Modifier(q.AttrKey("Selected"))
 	end)
 	assert(not okK and string.find(tostring(errK), "must be a Modifier or a plain field table", 1, true) ~= nil, "AttrKey is not a field table: " .. tostring(errK))
-	mock.assertBlamesUser(errK, "spec.modifier.luau", "AttrKey-arg blame")
+	mock.assertBlamesUser(errK, "spec.modifier.luau", "AttrKey-arg blame", errKLine)
 	local desc = q.Raw.Mapper("Frame")("k")({})
 	local okD, errD = pcall(function()
 		q.Raw.Modifier(desc)
@@ -370,17 +401,20 @@ end
 print("=== 14. 회신 3차 Q11 (a) — 제네릭 setter도 construct처럼 문자열 키만(H-310 거울): m[AttrKey]는 즉시 error, 사용자 줄 blame ===")
 do
 	local m = q.Raw.Modifier({})
+	local errKLine = 0
 	local okK, errK = pcall(function()
+		errKLine = (debug.info(1, "l") :: any) + 1
 		return (m :: any)[q.AttrKey("Hp")]
 	end)
 	assert(not okK and string.find(tostring(errK), "setter keys must be strings", 1, true) ~= nil, "non-string setter key: " .. tostring(errK))
-	mock.assertBlamesUser(errK, "spec.modifier.luau", "setter key blame")
+	mock.assertBlamesUser(errK, "spec.modifier.luau", "setter key blame", errKLine)
 	assert(q.Raw.Modifier({}):Name("x"):Peek("Name") == "x", "string setters untouched")
 	-- round3 `H-448`: construct refuses the keys the setter path can never produce
 	for _, bad in { { AsTextLabl = 1 }, { Apply = 1 }, { [""] = 1 } } :: { any } do
+		local errBLine = (debug.info(1, "l") :: any) + 1
 		local okB, errB = pcall(function() return q.Raw.Modifier(bad) end)
 		assert(not okB and (string.find(tostring(errB), "reserved", 1, true) ~= nil or string.find(tostring(errB), "non-empty", 1, true) ~= nil), "construct rejects: " .. tostring(errB))
-		mock.assertBlamesUser(errB, "spec.modifier.luau", "construct key blame")
+		mock.assertBlamesUser(errB, "spec.modifier.luau", "construct key blame", errBLine)
 	end
 	print("PASS")
 end
@@ -389,9 +423,10 @@ print("=== 15. Gemini 5차 G-21 — Peek(nil)/Peek(\"\")는 에러(Q32, H-469): 
 do
 	local m = Modifier({ Name = "x" })
 	for _, bad in { nil, "", 5 } :: { any } do
+		local errLine = (debug.info(1, "l") :: any) + 1
 		local ok, err = pcall(function() return m:Peek(bad) end)
 		assert(not ok and string.find(tostring(err), "Modifier:Peek: key must be a non-empty string", 1, true) ~= nil, "Peek bad key errors: " .. tostring(err))
-		mock.assertBlamesUser(err, SPEC_FILE, "Peek blame")
+		mock.assertBlamesUser(err, SPEC_FILE, "Peek blame", errLine)
 	end
 	assert(m:Peek("Name") == "x" and m:Peek("Never") == nil, "valid keys unchanged")
 	print("PASS")
@@ -418,13 +453,15 @@ print()
 print("=== round13 Q79 (a) (2026-10-01) — 세터 변환이 함수를 돌려주면 setter 줄에서 Quad0063(초기 테이블과 같은 규칙·같은 번호); State 필드의 변환·함수 아닌 반환은 그대로 ===")
 do
 	local m = Modifier()
+	local errLine = 0
 	local ok, err = pcall(function()
-		(m :: any):Activated(function(_old: any)
+		errLine = (debug.info(1, "l") :: any) + 1
+		;(m :: any):Activated(function(_old: any)
 			return function() end
 		end)
 	end)
 	assert(not ok and string.find(tostring(err), 'Quad0063 Modifier: the transform for field "Activated" returned a function', 1, true) ~= nil, tostring(err))
-	mock.assertBlamesUser(err, SPEC_FILE, "Quad0063 blame")
+	mock.assertBlamesUser(err, SPEC_FILE, "Quad0063 blame", errLine)
 	-- a transform returning a plain value, and a State field's transform (lazy Compute), still pass
 	assert(fieldOf((m :: any):Field(function() return 5 end), "Field") == 5, "plain transform result")
 	assert(q.isState(fieldOf((m :: any):Field(q.Source(1)):Field(function(old: any) return old:Get() + 1 end), "Field")), "State field transform stays a State")
