@@ -32,7 +32,7 @@ H.section("text glyph, 40 px, state layer: the date picker shape", function()
 	assert(b.TextColor3 == L.OnSurfaceVariant)
 	local n = H.countDescendants(b)
 	assert(n == 3, "state layer (Frame, UICorner, UIStroke) = 3 below the host, got " .. n)
-	-- glyph clipping (Studio QA 2026-10-08): a UICorner on the host would round the host's own TEXT and cut the glyph
+	-- glyph clipping: a UICorner on the host would round the host's own TEXT and cut the glyph
 	for _, ch in b:GetChildren() do
 		assert(ch.ClassName ~= "UICorner", "the text-glyph host carries no UICorner")
 	end
@@ -115,7 +115,7 @@ H.section("no layer: a bare hit target that draws the glyph itself (the Chip rem
 	q.dispose(img)
 end)
 
--- Studio QA 2026-10-08 (8th): in the date picker modal (a card under a UIScale - .92 -> 1 on enter, times a fitting factor
+-- In the date picker modal (a card under a UIScale - .92 -> 1 on enter, times a fitting factor
 -- < 1 in a small layer) the round mode-toggle's ripple grew only in the top-left and was cut straight short of the right
 -- and bottom edges: Ripple wrote absolute pixels as Offsets, which the UIScale shrank a second time. 9th: the box is in
 -- LOCAL units (screen pixels / the product of the UIScales above the host) as whole Offsets - never a partial Scale (the

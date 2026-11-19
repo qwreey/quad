@@ -198,7 +198,7 @@ H.section("action ripple stays inside the 40 px button (BOUNDED)", function()
 	H.assertNoDebugOutput("action ripple")
 end)
 
--- ── scrolling ───────────────────────────────────────────────────────────────
+-- scrolling ---------------------------------------------------------------
 
 local function scroller(behavior: any, maxY: number?): any
 	local frame: any = ScrollingFrame { Name = "List", behavior.Hook }
@@ -430,7 +430,7 @@ H.section("story mode (Input.use): the held button comes from the injected liste
 	H.assertNoDebugOutput("story settle")
 end)
 
--- ── bottom ──────────────────────────────────────────────────────────────────
+-- bottom ------------------------------------------------------------------
 
 H.section("BottomAppBar: 80 surfaceContainer, actions from 4 centered under the 4 top padding, FAB secondaryContainer 12 / 16 in", function()
 	local bar: any = AppBar.BottomAppBar({

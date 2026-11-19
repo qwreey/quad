@@ -1,16 +1,16 @@
 --!strict
--- RowWindow (VirtualRows arithmetic), ported with the module from devplorer (2026-10-20); comments kept as written there.
+-- RowWindow (VirtualRows arithmetic), ported with the module from devplorer; comments kept as written there.
 local RowWindow = require("../src/RowWindow")
 
 local function run(test: (string, () -> ()) -> ())
 	test("visible at the top covers the viewport plus overscan", function()
-		-- 높이 20px, 창 100px, 오프셋 0: 행 1..5가 보이고 overscan 2는 아래로만 붙는다
+		-- row height 20px, window 100px, offset 0: rows 1..5 show and the overscan of 2 attaches only below
 		local first, last = RowWindow.visible(1000, 20, 100, 0, 2)
 		assert(first == 1 and last == 7, `{first}..{last}`)
 	end)
 
 	test("visible mid-list includes partial rows on both ends", function()
-		-- 오프셋 50: 행 3(40..60)이 일부 걸쳐 시작, 창 끝 150은 행 8(140..160) 안
+		-- offset 50: row 3 (40..60) starts partly in view, the window end 150 is inside row 8 (140..160)
 		local first, last = RowWindow.visible(1000, 20, 100, 50, 0)
 		assert(first == 3 and last == 8, `{first}..{last}`)
 	end)
@@ -67,7 +67,7 @@ local function run(test: (string, () -> ()) -> ())
 
 	test("assign keeps slots whose index is still visible", function()
 		local prev: { number? } = { 1, 2, 3, 4, 5 }
-		-- 한 칸 스크롤: 6이 들어오고 1이 나간다. 2..5를 들고 있던 슬롯은 그대로
+		-- scroll by one row: 6 comes in and 1 goes out; the slots holding 2..5 stay
 		local out = RowWindow.assign(prev, 5, 2, 6)
 		assert(out[1] == 6)
 		for i = 2, 5 do
@@ -125,10 +125,10 @@ local function run(test: (string, () -> ()) -> ())
 	end)
 
 	test("scrollIntoView leaves a visible row alone and nudges minimally otherwise", function()
-		-- 행 높이 20, 창 100, 오프셋 100(행 6..10 보임)
+		-- row height 20, window 100, offset 100 (rows 6..10 visible)
 		assert(RowWindow.scrollIntoView(7, 100, 20, 100, 100) == 100)
-		assert(RowWindow.scrollIntoView(3, 100, 20, 100, 100) == 40) -- 위로: 행 3의 top
-		assert(RowWindow.scrollIntoView(12, 100, 20, 100, 100) == 140) -- 아래로: 행 12의 bottom(240) - 창(100)
+		assert(RowWindow.scrollIntoView(3, 100, 20, 100, 100) == 40) -- up: top of row 3
+		assert(RowWindow.scrollIntoView(12, 100, 20, 100, 100) == 140) -- down: bottom of row 12(240) - 창(100)
 	end)
 
 	test("scrollIntoView clamps to the canvas", function()

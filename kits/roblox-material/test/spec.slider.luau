@@ -57,7 +57,7 @@ local function px(u: UDim, w: number): number
 	return u.Scale * w + u.Offset
 end
 
--- ── M3 shape ─────────────────────────────────────────────────────────────
+-- M3 shape -------------------------------------------------------------
 
 H.section("M3 mount: three-part track, 4x44 bar handle, 6 px gaps, instance count", function()
 	local s = Slider({ Value = q.Source(0.5) })
@@ -214,7 +214,7 @@ H.section("M3 disabled: onSurface 38 % / 12 %", function()
 	H.assertNoDebugOutput("m3 disabled")
 end)
 
--- ── M3 variants (10th QA): sizes, vertical, centered, inset icons ─────────
+-- M3 variants (10th QA): sizes, vertical, centered, inset icons ---------
 
 local Icons = require("../src/Icons")
 local function vpress(s: any, y: number)
@@ -439,7 +439,7 @@ H.section("M3 inset icons (M+): 10 px inside their piece, hidden below icon + 20
 	H.assertNoDebugOutput("m3 icons")
 end)
 
--- ── end pieces shrink instead of popping (user, Studio 2026-10-08) ──────────
+-- end pieces shrink instead of popping ----------
 
 -- The visible along-axis length of a clipped piece: its cap clip + body clip when shown, else 0.
 local function pieceLength(s: any, name: string, host: number, vertical: boolean): number
@@ -492,7 +492,7 @@ end
 
 -- Every rounded fill of a piece keeps its size: along the axis never shorter than 2 x its UICorner radius, and the
 -- radius itself constant (cap OUTER, body / middle INNER) - UICorner clamps its radius to half the frame's smaller
--- side, so a shrinking fill would visibly change the curve (user, Studio 2026-10-08).
+-- side, so a shrinking fill would visibly change the curve.
 local function checkFills(s: any, host: number, vertical: boolean, fills: { [string]: number }, tag: string)
 	for name, radius in fills do
 		local clipFrame = H.find(s, name)
@@ -607,7 +607,7 @@ H.section("M3 stepped slider keeps the hard threshold (Compose: no corner shrink
 	q.dispose(s)
 end)
 
--- ── M2 shape ─────────────────────────────────────────────────────────────
+-- M2 shape -------------------------------------------------------------
 
 H.section("M2 mount: thin track, round handle, halo, instance count", function()
 	local s = M2.Slider({ Value = q.Source(0.5) })
@@ -649,7 +649,7 @@ H.section("M2 Source -> UI: halo and active track follow, clamped", function()
 	H.assertNoDebugOutput("m2 source")
 end)
 
--- ── the M2 namespace ─────────────────────────────────────────────────────
+-- the M2 namespace -----------------------------------------------------
 
 H.section("Material.M2 namespace: Slider / RangeSlider / Switch; defaults are M3", function()
 	local m: any = Material
@@ -661,7 +661,7 @@ H.section("Material.M2 namespace: Slider / RangeSlider / Switch; defaults are M3
 	q.dispose(b)
 end)
 
--- ── shared behaviour: every section runs for both looks ──────────────────
+-- shared behaviour: every section runs for both looks ------------------
 
 for _, look in looks do
 	local make = look.Make
@@ -870,7 +870,8 @@ for _, look in looks do
 			make({ Step = 0 })
 		end)
 		assert(not ok2, "Step must be positive")
-		-- review 2026-10-12 B1 (user decision 2026-10-13): the range must be a multiple of Step (MDC); float steps pass
+		-- the range must be a multiple of Step (MDC); float steps pass
+		-- Ref: 2026-10-12 review B1, 2026-10-13 decision
 		local ok3, err3 = pcall(function()
 			make({ Min = 0, Max = 10, Step = 3 })
 		end)
@@ -880,7 +881,8 @@ for _, look in looks do
 		local d = make({ Value = q.Source(0.125) })
 		assert(H.find(d, "Label").Text == "0.13" or H.find(d, "Label").Text == "0.12")
 		q.dispose(d)
-		-- Unit (user decision 2026-10-13): an INTEGER value shown scaled; Format, when given, wins; a bad unit raises
+		-- Unit: an INTEGER value shown scaled; Format, when given, wins; a bad unit raises
+		-- Ref: 2026-10-13 decision
 		local ratio = q.Source(3725)
 		local u = make({ Value = ratio, Min = 0, Max = 10000, Step = 1, Unit = { Scale = 0.01, Suffix = "%" } })
 		assert(H.find(u, "Label").Text == "37.25%", "unit label: " .. H.find(u, "Label").Text)

@@ -51,7 +51,7 @@ end
 local function headerButton(root: any): any
 	return named(root, "Button")[1]
 end
--- the month-year text + the year-menu arrow: the trailing icon image read back as its glyph ("▼" / "▲"), or (an arrow
+-- the month-year text + the year-menu arrow: the trailing icon image read back as its glyph (a down / up triangle), or (an arrow
 -- image overridden away) the glyph inside the label text
 local function header(root: any): string
 	local btn = headerButton(root)
@@ -87,7 +87,7 @@ end
 
 local TODAY = date(2026, 2, 12)
 
--- ── mount ───────────────────────────────────────────────────────────────────
+-- mount -------------------------------------------------------------------
 H.section("mount 2026-02, Sunday first: layout, header, fixed 6x7 grid", function()
 	local value = q.Source<<Date?>>(nil)
 	local root = Docked({ Value = value, Today = TODAY })
@@ -162,7 +162,7 @@ H.section("R2-8 prev / next month arrows pick up Icons.override assets (icon-siz
 	H.assertNoDebugOutput("datepicker icon override")
 end)
 
--- ── navigation ──────────────────────────────────────────────────────────────
+-- navigation --------------------------------------------------------------
 H.section("navigation across a year boundary keeps the same 42 cell instances", function()
 	local value = q.Source<<Date?>>(date(2026, 12, 15))
 	local root = Docked({ Value = value, Today = TODAY })
@@ -234,7 +234,7 @@ H.section("IsDisabled disables arbitrary days (weekends)", function()
 	H.assertNoDebugOutput("isdisabled")
 end)
 
--- ── selection ───────────────────────────────────────────────────────────────
+-- selection ---------------------------------------------------------------
 H.section("selection round trip: click -> Value, external Value -> UI and visible month", function()
 	local value = q.Source<<Date?>>(nil)
 	local picked: { string } = {}
@@ -281,7 +281,7 @@ end)
 
 H.section("today defaults from the UTC offset, not the machine time zone", function()
 	local clockNow = Calendar.today(function()
-		return 1767225600 -- 2026-01-01 00:00:00 UTC
+		return 1767225600 -- January 1st 2026, 00:00:00 UTC
 	end, 0)
 	assert(iso(clockNow) == "2026-01-01")
 	assert(iso(Calendar.today(function()
@@ -301,7 +301,7 @@ H.section("today defaults from the UTC offset, not the machine time zone", funct
 	H.assertNoDebugOutput("today")
 end)
 
--- ── header arrow (10th QA) ──────────────────────────────────────────────────
+-- header arrow (10th QA) --------------------------------------------------
 H.section("header: the year-menu arrow is the month-year Button's TRAILING icon image (arrowDown / arrowUp); glyphs in the label without the images", function()
 	local root = Docked({ Value = q.Source<<Date?>>(nil), Today = TODAY })
 	local btn = headerButton(root)
@@ -331,7 +331,7 @@ H.section("header: the year-menu arrow is the month-year Button's TRAILING icon 
 	H.assertNoDebugOutput("header arrow")
 end)
 
--- Studio QA 2026-10-08, 10th follow-up: held until the ripple filled it, the month-year button (auto width, trailing icon)
+-- Held until the ripple filled it, the month-year button (auto width, trailing icon)
 -- jumped to the full width of the picker - the disc took Size Scale 1 at full cover. Nothing below the ripple group may
 -- have a Scale, through the expand and after full cover (Ripple.luau "NOT SCALE", "FULL COVER").
 H.section("header: the month-year button's ripple never puts a Scale below its group, through full cover (docked)", function()
@@ -343,7 +343,7 @@ H.section("header: the month-year button's ripple never puts a Scale below its g
 	H.assertNoDebugOutput("header ripple")
 end)
 
--- ── year grid ───────────────────────────────────────────────────────────────
+-- year grid ---------------------------------------------------------------
 H.section("year grid: toggles with the label, 3 columns, selects a year, keeps the month", function()
 	local value = q.Source<<Date?>>(date(2026, 2, 10))
 	local root = Docked({ Value = value, Today = TODAY, Min = date(2020, 6, 1), Max = date(2031, 3, 1) })
@@ -406,7 +406,7 @@ H.section("year grid is windowed: an unbounded picker builds a few chips, not 20
 	H.assertNoDebugOutput("year window")
 end)
 
--- ── locale ──────────────────────────────────────────────────────────────────
+-- locale ------------------------------------------------------------------
 H.section("Korean locale: header, weekday letters, headline-free docked", function()
 	local root = Docked({ Value = q.Source<<Date?>>(nil), Today = TODAY, Locale = "ko" })
 	assert(header(root) == "2026년 2월 \u{25BC}", header(root))
@@ -433,7 +433,7 @@ H.section("hidden out-of-month cells are not selectable (the engine never lands 
 	H.assertNoDebugOutput("hidden selectable")
 end)
 
--- ── keyboard ────────────────────────────────────────────────────────────────
+-- keyboard ----------------------------------------------------------------
 H.section("keyboard: connection only while a cell is focused; arrows, page, home/end, Enter", function()
 	local value = q.Source<<Date?>>(nil)
 	local root = Docked({ Value = value, Today = TODAY, Min = date(2026, 1, 20), Max = date(2026, 4, 10), IsDisabled = function(d: Date): boolean
@@ -453,8 +453,9 @@ H.section("keyboard: connection only while a cell is focused; arrows, page, home
 	assert(GuiService.SelectedObject == cells[15], "home -> week start")
 	key(Enum.KeyCode.End)
 	assert(GuiService.SelectedObject == cells[21], "end -> week end (Feb 21)")
-	-- Enter: the engine activates the selected cell (Studio 2026-10-13); the key handler itself must NOT pick as well
+	-- Enter: the engine activates the selected cell; the key handler itself must NOT pick as well
 	-- (it did - one press picked twice: Docked OnChange twice, a range closed on its first day)
+	-- Ref: 2026-10-13 Studio
 	local before = iso(value:Get())
 	key(Enum.KeyCode.Return)
 	assert(iso(value:Get()) == before, "the Return key alone picks nothing (the engine's Activated does): " .. iso(value:Get()))
@@ -518,7 +519,7 @@ H.section("hover / press feedback is the chip's own background", function()
 	H.assertNoDebugOutput("hover")
 end)
 
--- ── range ───────────────────────────────────────────────────────────────────
+-- range -------------------------------------------------------------------
 H.section("RangeDocked: first click starts, second completes (normalized), third restarts", function()
 	local s, e = q.Source<<Date?>>(nil), q.Source<<Date?>>(nil)
 	local calls: { string } = {}
@@ -570,7 +571,7 @@ H.section("RangeDocked: first click starts, second completes (normalized), third
 	H.assertNoDebugOutput("range")
 end)
 
--- Studio QA 2026-10-08: completing a range flashed a translucent dark shape over every in-range day, which then faded
+-- Completing a range used to flash a translucent dark shape over every in-range day, which then faded
 -- into the band. The idle chip's container color is the onSurface state-layer color at transparency 1; the old chip
 -- tweened BackgroundColor3 (onSurface -> secondaryContainer) and BackgroundTransparency (1 -> 0) TOGETHER, so mid-way
 -- the cell was a half-opaque near-black blend. Canon (Compose DatePicker.kt `dayContainerColor` / `dayContentColor`,
@@ -662,7 +663,7 @@ H.section("RangeDocked: completing / clearing a range shows no dark fill on the 
 	H.assertNoDebugOutput("range frames")
 end)
 
--- ── modal ───────────────────────────────────────────────────────────────────
+-- modal -------------------------------------------------------------------
 local function setupModal()
 	local overlay = Overlay.new()
 	local screen = Frame { overlay.Layer }
@@ -974,7 +975,7 @@ H.section("D3 modal: the card scales down to fit a small layer, and keeps full s
 	H.assertNoDebugOutput("modal fit")
 end)
 
--- ── lifecycle ──────────────────────────────────────────────────────────────
+-- lifecycle --------------------------------------------------------------
 H.section("dispose: nothing left behind (connections back to baseline, instances destroyed)", function()
 	local value = q.Source<<Date?>>(date(2026, 2, 10))
 	local root = Docked({ Value = value, Today = TODAY })

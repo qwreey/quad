@@ -75,7 +75,7 @@ local ScaffoldModule = ScaffoldModuleM(q)
 
 local Calendar = DatePicker.Calendar
 
--- ── controlled Checked form ─────────────────────────────────────────────────
+-- controlled Checked form -------------------------------------------------
 H.section("every host: its default Name is unchanged, and the caller's Modifier :Name(...) overrides it", function()
 	local checked = 0
 	local function probe(label: string, default: string, build: (m: any) -> any)

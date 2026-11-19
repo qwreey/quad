@@ -443,8 +443,9 @@ H.section("Modal: draft / OK commits / Cancel discards; title, sizes, mode toggl
 	assert(ok.Interactable == false, "OK disabled while invalid")
 	click(ok)
 	assert(handle.IsOpen:Get() == true)
-	-- review 2026-10-12 B3 (user decision 2026-10-13): back to the dial drops the invalid text - OK is usable again
+	-- back to the dial drops the invalid text - OK is usable again
 	-- without touching the dial, and the input shows the valid time when it comes back
+	-- Ref: 2026-10-12 review B3, 2026-10-13 decision
 	click(toggle)
 	assert(picker.Visible == true and ok.Interactable == true, "dial mode after an invalid hour: OK enabled")
 	click(toggle)

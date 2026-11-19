@@ -190,8 +190,9 @@ H.section("disabled: no click, no layer, disabled colors (Source flips it live)"
 	H.finishTweens()
 	assert(btn.Interactable == false, "not interactable while disabled")
 	assert(btn.BackgroundColor3 == L.OnSurface and near(btn.BackgroundTransparency, 0.9), "container onSurface @ 10 % (FilledButtonTokens)")
-	-- token audit 2026-10-13: per variant, as canon - Elevated 10 %, the standalone Tonal button still 12 %, the Outlined
+	-- per variant, as canon - Elevated 10 %, the standalone Tonal button still 12 %, the Outlined
 	-- button's outline 10 %
+	-- Ref: 2026-10-13 token audit
 	local disElevated = Button({ Label = "e", Variant = "Elevated", Disabled = true })
 	local disTonal = Button({ Label = "t", Variant = "Tonal", Disabled = true })
 	local disOutlined = Button({ Label = "o", Variant = "Outlined", Disabled = true })
@@ -463,7 +464,7 @@ H.section("D7 IconButton TouchTarget: 48x48 transparent host owns the input, 40x
 	H.assertNoDebugOutput("touch target")
 end)
 
--- ── icon position / values (10th QA) ────────────────────────────────────────
+-- icon position / values (10th QA) ----------------------------------------
 local function padOf(btn: any): (number, number)
 	local p = class(btn, "UIPadding")[1]
 	return p.PaddingLeft.Offset, p.PaddingRight.Offset
@@ -532,7 +533,7 @@ H.section("icon values: an Icons name -> its image (its glyph once overridden aw
 	H.assertNoDebugOutput("icon values")
 end)
 
--- ── SplitButton (M3 Expressive, small) ──────────────────────────────────────
+-- SplitButton (M3 Expressive, small) --------------------------------------
 local function face(half: any, clipName: string): any
 	return H.find(H.find(half, clipName), "Face")
 end
@@ -692,8 +693,9 @@ H.section("SplitButton: one press = two ripples (one per face, each with its fac
 	H.fire(lead, "Activated", H.input({}), 1)
 	H.fire(H.find(sb, "Trailing"), "Activated", H.input({}), 1)
 	assert(leads == 1 and trails == 1, "each half its own callback")
-	-- Studio 2026-10-13: the leading half's focus ring (5 px out) was painted over by the trailing half 2 px away (a later
+	-- the leading half's focus ring (5 px out) was painted over by the trailing half 2 px away (a later
 	-- sibling). The half that holds the selection is raised (Segment.luau "FOCUS RING").
+	-- Ref: 2026-10-13 Studio
 	local trailHalf = H.find(sb, "Trailing")
 	assert(lead.ZIndex == 1 and trailHalf.ZIndex == 1)
 	H.fire(lead, "SelectionGained")
@@ -754,10 +756,11 @@ H.section("SplitButton: variants (kit Button roles), Outlined inner outline on e
 	H.assertNoDebugOutput("split variants")
 end)
 
--- Studio QA 2026-10-13: the Elevated shadow curled in at the gap (one caster per half, rounded 20 on all four corners)
+-- The Elevated shadow used to curl in at the gap (one caster per half, rounded 20 on all four corners)
 -- and the middle of the button had no shadow. Now every face casts its own shadow (outer radius / inner radius) through
 -- a clip that is open on the three sides that are not the split line. What it LOOKS like is a Studio matter
--- (.claude/audit/kit-studio-2026-10-13 split-shadow-*.jpg); this pins the structure.
+-- (measured by screenshots); this pins the structure.
+-- Ref: 2026-10-13 Studio QA, audit/kit-studio-2026-10-13 split-shadow-*.jpg
 H.section("SplitButton Elevated: a UIShadow per face (the half's own shape), clips open by the shadow's reach outside and by the gap inside", function()
 	local selected = q.Source(false)
 	local disabled = q.Source(false)
@@ -851,7 +854,7 @@ H.section("SplitButton Elevated: a UIShadow per face (the half's own shape), cli
 	H.assertNoDebugOutput("split elevated shadow")
 end)
 
--- Studio QA 2026-10-08, 10th follow-up: an auto-width button (the date picker's month-year button: Text, trailing icon)
+-- An auto-width button (the date picker's month-year button: Text, trailing icon)
 -- held until the ripple filled it jumped to the full available width - the disc took Size Scale 1 at full cover. Below a
 -- ripple group nothing has any Scale, through the expand and after full cover (Ripple.luau "NOT SCALE", "FULL COVER").
 H.section("auto-width buttons: no Scale below the ripple group, through full cover (leading / trailing icon, none)", function()

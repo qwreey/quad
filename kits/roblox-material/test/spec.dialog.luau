@@ -340,7 +340,7 @@ H.section("D3 small layer: width capped, the body in a scroll wrapper the kit si
 	assert(dlg.Size == UDim2.fromOffset(252, 0), "width capped at layer - 48: " .. tostring(dlg.Size))
 	local scroll = H.find(dlg, "BodyScroll")
 	assert(scroll ~= nil and scroll.ClassName == "ScrollingFrame")
-	-- Until 2026-10-13 the wrapper was `AutomaticSize = Y` + `AutomaticCanvasSize = Y` + a UISizeConstraint child (asserted
+	-- The wrapper used to be `AutomaticSize = Y` + `AutomaticCanvasSize = Y` + a UISizeConstraint child (asserted
 	-- here). The engine does not size that correctly (Dialog.luau "BODY HEIGHT": the card came out 48 short, the cap did not
 	-- hold, a long text never scrolled), so the wrapper now has NO automatic size, NO automatic canvas and NO constraint:
 	-- the kit writes Size / CanvasSize from the body's laid-out height. One instance more than before nets out: the

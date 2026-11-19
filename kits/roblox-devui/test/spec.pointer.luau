@@ -1,6 +1,6 @@
 --!strict
 -- The Pointer rule (internal): hover, tooltips and press-to-front agree with where a press would go. The engine sends
--- MouseEnter to covered elements too (Studio 2026-10-20), so these specs fire MouseEnter on a covered row and expect
+-- MouseEnter to covered elements too (measured in Studio), so these specs fire MouseEnter on a covered row and expect
 -- Hovered to stay false. `H.playerGui()` stands in for PlayerGui:GetGuiObjectsAtPosition.
 local H = require("./support/harness")
 local q = H.attach(require("./support/Quad"))

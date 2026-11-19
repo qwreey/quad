@@ -71,7 +71,7 @@ local ITEMS: { NavM.Entry<string> } = {
 	{ Key = "trash", Label = "Trash" },
 }
 
--- ── items ───────────────────────────────────────────────────────────────────
+-- items -------------------------------------------------------------------
 
 H.section("NavigationDrawerItem: 56 tall pill, 12 px margins, 16 / 24 padding, icon 24, LabelLarge, colors, count", function()
 	local selected = q.Source(false)
@@ -176,7 +176,7 @@ H.section("NavigationDrawerItems: entries in order, ONE Selected Source, OnChang
 	H.assertNoDebugOutput("items")
 end)
 
--- ── sheets ──────────────────────────────────────────────────────────────────
+-- sheets ------------------------------------------------------------------
 
 H.section("sheets: modal surfaceContainerLow + end corners 16, standard surface, width 360 (240..360), scrolling list", function()
 	local m: any = Nav.ModalDrawerSheet({ Children = q.Slot<<Instance>>({ Frame { Name = "Row" } }) })
@@ -204,7 +204,7 @@ H.section("sheets: modal surfaceContainerLow + end corners 16, standard surface,
 	H.assertNoDebugOutput("sheets")
 end)
 
--- ── drawers ─────────────────────────────────────────────────────────────────
+-- drawers -----------------------------------------------------------------
 
 local function modalDrawer(state: NavM.DrawerState, props: any?): (any, any, any)
 	local p: any = props or {}

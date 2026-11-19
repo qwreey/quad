@@ -85,7 +85,7 @@ end
 -- element is disposed by its owner and nothing is re-parented by hand.
 -- The host defaults to full width, height following the content (`AutomaticSize = Y`), so it works inside list
 -- layouts; pass `Size`/`AutomaticSize`/`LayoutOrder` for another shape. Callers write T explicitly when T is a
--- table type (`StoryKit.rebuild<<Look>>(look, …)` - quad's generic-State inference limit).
+-- table type (`StoryKit.rebuild<<Look>>(look, ...)` - quad's generic-State inference limit).
 export type RebuildOptions = {
 	read Size: UDim2?,
 	read AutomaticSize: Enum.AutomaticSize?,
@@ -111,7 +111,8 @@ end
 -- `loadstring` + `setfenv`, and the injection is visible only through THIS function's environment (what a plain
 -- `getfenv()` returns - level 1, this function). NOT `pcall(getfenv, 1)`: level 1 is then pcall, a C function, for
 -- which getfenv answers the running thread's globals - UI Labs' own plugin globals, without the injection - so the
--- listener was never found and every drag in a story ran on the engine UserInputService (2026-10-08).
+-- listener was never found and every drag in a story ran on the engine UserInputService.
+-- Ref: 2026-10-08 UI Labs getfenv bug
 local function environment(): any?
 	local env: any = getfenv()
 	if type(env) ~= "table" then

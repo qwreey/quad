@@ -509,7 +509,8 @@ H.section("disabled: veil shown, pointer on the SV area / hue does nothing", fun
 	assert(r.value:Get() == before and dragConns() == baseDrag, "no drag while disabled")
 	assert(r.area.Selectable == false and r.hue.Selectable == false)
 	-- the veil is a GuiButton (only those sink a GUI click on Roblox), and the swatches / channel wheel / mode toggle
-	-- refuse input themselves (kit audit 2026-11-08: they wrote through the veil)
+	-- refuse input themselves (they wrote through it before)
+	-- Ref: 2026-11-08 kit audit
 	assert(veil.ClassName == "TextButton", "a click-sinking veil")
 	H.fire(named(r.root, "Swatch")[2], "Activated", H.input({}), 1)
 	H.fire(H.find(r.root, "Channel1"), "MouseWheelForward", 0, 0)
@@ -685,7 +686,7 @@ H.section("R2-11 a drag inside a scrolling body switches its scrolling off for t
 	H.assertNoDebugOutput("scroll lock")
 end)
 
--- Studio QA 2026-10-08 (9th): the modal was cut off on a small screen. Dialog `Fit` scales the whole card (DatePicker
+-- The modal used to be cut off on a small screen. Dialog `Fit` scales the whole card (DatePicker
 -- modal style); the mock has no layout, so the card's laid-out AbsoluteSize is set by hand (ratio = natural height / width).
 H.section("modal on a small layer: the whole card scales to fit (no width cap, no scrolling body); the ripple under it", function()
 	local overlay = Overlay.new()

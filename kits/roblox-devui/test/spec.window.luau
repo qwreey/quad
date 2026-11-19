@@ -405,7 +405,8 @@ H.section("focus succession: closing or destroying the focused window focuses th
 	-- closing a window that is NOT focused moves nothing
 	opens[2]:Set(false)
 	assert(focusedIndex() == 3)
-	-- reopening brings the window to the front WITH the focus (Dear ImGui; user decision 2026-10-15)
+	-- reopening brings the window to the front WITH the focus (Dear ImGui rule)
+	-- Ref: 2026-10-15 window focus decision
 	opens[2]:Set(true)
 	assert(focusedIndex() == 2 and w[2].ZIndex > w[3].ZIndex, "reopened w2: front + focused")
 	opens[1]:Set(true)
@@ -608,7 +609,7 @@ H.section("Focused is two-way: true raises and focuses, false drops the focus; a
 	open:Set(false)
 	fa:Set(true)
 	assert(manager.Focused:Get() == 0, "a closed window ignores true")
-	open:Set(true) -- opening focuses (the 2026-10-15 rule) and writes true
+	open:Set(true) -- opening focuses (the reopen-focuses rule) and writes true
 	assert(fa:Get() == true)
 	q.dispose(a)
 	q.dispose(b)

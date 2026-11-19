@@ -472,7 +472,7 @@ H.section("q.debug: one notice per manager about key-less windows, only once the
 	H.resetOutput()
 end)
 
--- ── edge docking (docking stage 2): Left / Right, WindowState.Dock / DockWidth ──────────────────────────────────────
+-- edge docking (docking stage 2): Left / Right, WindowState.Dock / DockWidth --------------------------------------
 
 local function dockGroup(key: string, width: number, patch: { [string]: any }?): any
 	local g: { [string]: any } = { Width = width, Collapsed = false, Node = { Tabs = { key }, Selected = key }, Position = { 0, 40, 0, 50 }, Size = { 260, 180 } }

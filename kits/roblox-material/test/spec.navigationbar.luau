@@ -51,7 +51,7 @@ local function settle()
 	end
 end
 
--- ── badge ───────────────────────────────────────────────────────────────────
+-- badge -------------------------------------------------------------------
 
 H.section("Badge: small 6 px error dot; large 16 high LabelSmall onError, 4 px padding, min 16 wide; BadgedBox offsets", function()
 	local small: any = BadgeModule.Badge()
@@ -73,7 +73,7 @@ H.section("Badge: small 6 px error dot; large 16 high LabelSmall onError, 4 px p
 	H.assertNoDebugOutput("badge")
 end)
 
--- ── navigation bar ──────────────────────────────────────────────────────────
+-- navigation bar ----------------------------------------------------------
 
 H.section("ShortNavigationBar: 64 tall surfaceContainer, equal cells, top-icon item geometry and colors, counts", function()
 	local page = q.Source("home")
@@ -176,7 +176,7 @@ H.section("bar item ripple stays inside the pill (BOUNDED)", function()
 	H.assertNoDebugOutput("bar ripple")
 end)
 
--- ── navigation rail ─────────────────────────────────────────────────────────
+-- navigation rail ---------------------------------------------------------
 
 local function rail(state: any, props: any?): any
 	local p: any = props or {}

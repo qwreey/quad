@@ -59,7 +59,7 @@ eq(Unit.parse(percent, "abc"), nil, "not a number")
 eq(Unit.parse(percent, "12abc%"), nil, "trailing junk")
 eq(Unit.parse(percent, "nan"), nil, "nan")
 eq(Unit.parse(percent, "inf"), nil, "inf")
--- review 2026-10-13: out of range, large values, prefix / suffix that reads as part of a number, long blank runs
+-- out of range, large values, prefix / suffix that reads as part of a number, long blank runs
 eq(Unit.parse({ Scale = 1e-7 }, "1e303"), nil, "a value out of range is not a number (no inf)")
 eq(Unit.parse({ Scale = 1, Decimals = 2 }, "1000000000.25"), 1000000000.25, "a real fraction of a large value is kept")
 eq(Unit.parse({ Scale = 1, Decimals = 2 }, "100000000.25"), 100000000.25, "1e8 too")

@@ -80,8 +80,9 @@ function Common.Caption(ctx: Ctx, text: string | q.State<string>, wrap: boolean?
 end
 
 -- A control with a text label to its right - for controls without a `Label` of their own (Switch, Slider, a bare
--- IconButton). Checkbox and Radio HAVE one (`Label = "…"`: the text is part of the control and a tap on it toggles) - use
--- that, not this wrapper (review 2026-10-13: the Overlays tab wrapped checkboxes here, so their text did nothing).
+-- IconButton). Checkbox and Radio HAVE one (`Label = "..."`: the text is part of the control and a tap on it toggles) - use
+-- that, not this wrapper (wrapping them here left their text inert).
+-- Ref: 2026-10-13 review
 function Common.Labeled(ctx: Ctx, control: Instance, text: string | q.State<string>): Frame
 	return Frame {
 		Name = "Labeled",
@@ -124,7 +125,8 @@ function Common.Flow(children: { Instance }, gap: number?): Frame
 			-- Items are centered WITHIN their line (ItemLineAlignment), the lines start at the TOP. With
 			-- VerticalAlignment = Center the engine centered the whole block in the frame's ONE-line height once the
 			-- row wrapped (the auto-sized frame grows afterwards): a two-line row was drawn (content - one line) / 2
-			-- above its frame, over the note before it (Studio 2026-10-13: flow y 632 h 184, children 580..764).
+			-- above its frame, over the note before it (measured in Studio: flow y 632 h 184, children 580..764).
+			-- Ref: 2026-10-13 Studio
 			VerticalAlignment = Enum.VerticalAlignment.Top,
 			ItemLineAlignment = Enum.ItemLineAlignment.Center,
 			Padding = UDim.new(0, gap or 12),

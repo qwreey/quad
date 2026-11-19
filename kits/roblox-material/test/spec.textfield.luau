@@ -267,7 +267,8 @@ H.section("MaxLength clips typing (also when the source already sits at the limi
 	typeInto(box, "가나다라마바")
 	assert(v:Get() == "가나다라마" and box.Text == "가나다라마")
 	q.dispose(tf)
-	-- a PROGRAM write over MaxLength is not a user edit: no OnChange (kit audit 2026-11-08)
+	-- a PROGRAM write over MaxLength is not a user edit: no OnChange
+	-- Ref: 2026-11-08 kit audit
 	local w = q.Source("")
 	local reported = 0
 	local tf2 = TextField({ Label = "Code", Value = w, MaxLength = 5, OnChange = function()

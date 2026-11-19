@@ -593,8 +593,9 @@ H.section("a small side: pushed to the far end it shrinks to a dimmed peek on re
 	local function veil(w: Win): number
 		return H.find(w.win, "WindowDim").BackgroundTransparency
 	end
-	-- [2026-10-21 user decisions] nearing B's floor (100) fades B's veil in - 80 % at the floor - and a release more
+	-- nearing B's floor (100) fades B's veil in - 80 % at the floor - and a release more
 	-- than 6 px short of the floor leaves an ordinary seam
+	-- Ref: 2026-10-21 split veil decision
 	local letGo = holdSplitter(b.win, 40, 0)
 	assert(at(b.win, 290, 100, 110, 200) and veiled(b), `approaching: still following ({where(b.win)})`)
 	local approaching = veil(b)
