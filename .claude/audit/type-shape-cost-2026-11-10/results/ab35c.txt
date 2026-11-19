@@ -1,0 +1,27 @@
+ab35c gate[v0-baseline.luau]: exit=0 surface-gate fixture: NEG 38/38 | surface-gate classes: 47 class surfaces
+ab35c gate[v5a-read-methods.luau]: exit=0 surface-gate fixture: NEG 38/38 | surface-gate classes: 47 class surfaces
+ab35c gate[v3a-self-marker.luau]: exit=0 surface-gate fixture: NEG 38/38 | surface-gate classes: 47 class surfaces
+ab35c base-old  v0-baseline.luau             wall med=0.44s [0.41-0.50] cpu med=1.25s [1.22-1.35] d_wall=+0.0% d_cpu=+0.0% exit=[1] too_complex=0 type_errors=4
+ab35c base-old  v5a-read-methods.luau        wall med=0.41s [0.40-0.44] cpu med=1.18s [1.13-1.19] d_wall=-5.6% d_cpu=-6.0% exit=[1] too_complex=0 type_errors=4
+ab35c base-old  v3a-self-marker.luau         wall med=0.47s [0.40-0.54] cpu med=1.28s [1.19-1.35] d_wall=+7.1% d_cpu=+2.2% exit=[1] too_complex=0 type_errors=4
+ab35c base-new  v0-baseline.luau             wall med=0.73s [0.71-0.75] cpu med=0.74s [0.71-0.75] d_wall=+0.0% d_cpu=+0.0% exit=[1] too_complex=0 type_errors=4
+ab35c base-new  v5a-read-methods.luau        wall med=0.68s [0.67-0.74] cpu med=0.69s [0.67-0.74] d_wall=-6.6% d_cpu=-6.7% exit=[1] too_complex=0 type_errors=4
+ab35c base-new  v3a-self-marker.luau         wall med=0.70s [0.69-0.73] cpu med=0.70s [0.70-0.73] d_wall=-4.5% d_cpu=-4.4% exit=[1] too_complex=0 type_errors=4
+ab35c roblox    v0-baseline.luau             wall med=2.92s [2.89-2.96] cpu med=2.92s [2.89-2.96] d_wall=+0.0% d_cpu=+0.0% exit=[1] too_complex=0 type_errors=2
+ab35c roblox    v5a-read-methods.luau        wall med=2.84s [2.82-2.91] cpu med=2.83s [2.82-2.91] d_wall=-2.9% d_cpu=-3.1% exit=[1] too_complex=0 type_errors=2
+ab35c roblox    v3a-self-marker.luau         wall med=2.90s [2.81-3.00] cpu med=2.90s [2.82-2.99] d_wall=-0.5% d_cpu=-0.7% exit=[1] too_complex=0 type_errors=2
+ab35c devui     v0-baseline.luau             wall med=5.24s [5.17-5.41] cpu med=5.24s [5.17-5.40] d_wall=+0.0% d_cpu=+0.0% exit=[1] too_complex=0 type_errors=2
+ab35c devui     v5a-read-methods.luau        wall med=4.91s [4.84-5.03] cpu med=4.91s [4.84-5.03] d_wall=-6.3% d_cpu=-6.3% exit=[1] too_complex=0 type_errors=2
+ab35c devui     v3a-self-marker.luau         wall med=5.21s [4.96-5.25] cpu med=5.21s [4.96-5.25] d_wall=-0.7% d_cpu=-0.7% exit=[1] too_complex=0 type_errors=2
+ab35c material  v0-baseline.luau             wall med=9.28s [9.15-9.52] cpu med=9.27s [9.14-9.51] d_wall=+0.0% d_cpu=+0.0% exit=[1] too_complex=0 type_errors=2
+ab35c material  v5a-read-methods.luau        wall med=8.96s [8.75-9.00] cpu med=8.95s [8.75-9.00] d_wall=-3.5% d_cpu=-3.5% exit=[1] too_complex=0 type_errors=2
+ab35c material  v3a-self-marker.luau         wall med=9.20s [9.11-9.74] cpu med=9.19s [9.11-9.72] d_wall=-0.9% d_cpu=-0.8% exit=[1] too_complex=0 type_errors=2
+ab35c real-stress-1500.luau v0-baseline.luau             wall med=3.36s [3.24-3.38] cpu med=3.36s [3.23-3.38] d_wall=+0.0% d_cpu=+0.0% exit=[1] too_complex=0 type_errors=1
+ab35c real-stress-1500.luau v5a-read-methods.luau        wall med=3.20s [3.13-3.24] cpu med=3.19s [3.13-3.24] d_wall=-4.6% d_cpu=-4.8% exit=[1] too_complex=0 type_errors=1
+ab35c real-stress-1500.luau v3a-self-marker.luau         wall med=3.34s [3.26-3.40] cpu med=3.34s [3.26-3.40] d_wall=-0.4% d_cpu=-0.5% exit=[1] too_complex=0 type_errors=1
+ab35c real-stress-1000.luau v0-baseline.luau             wall med=2.43s [2.37-2.51] cpu med=2.43s [2.37-2.51] d_wall=+0.0% d_cpu=+0.0% exit=[1] too_complex=0 type_errors=1
+ab35c real-stress-1000.luau v5a-read-methods.luau        wall med=2.04s [2.03-2.09] cpu med=2.05s [2.03-2.09] d_wall=-15.8% d_cpu=-15.7% exit=[1] too_complex=0 type_errors=1
+ab35c real-stress-1000.luau v3a-self-marker.luau         wall med=2.36s [2.33-2.38] cpu med=2.36s [2.32-2.38] d_wall=-2.7% d_cpu=-2.8% exit=[1] too_complex=0 type_errors=1
+ab35c real-stress-800.luau v0-baseline.luau             wall med=1.81s [1.79-1.84] cpu med=1.82s [1.79-1.84] d_wall=+0.0% d_cpu=+0.0% exit=[1] too_complex=0 type_errors=1
+ab35c real-stress-800.luau v5a-read-methods.luau        wall med=1.62s [1.54-1.64] cpu med=1.62s [1.55-1.65] d_wall=-10.7% d_cpu=-10.6% exit=[1] too_complex=0 type_errors=1
+ab35c real-stress-800.luau v3a-self-marker.luau         wall med=1.71s [1.68-1.78] cpu med=1.72s [1.68-1.78] d_wall=-5.4% d_cpu=-5.5% exit=[1] too_complex=0 type_errors=1

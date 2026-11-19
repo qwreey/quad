@@ -66,10 +66,10 @@
   타입 함수인가"의 소스라, 그대로 읽으면 `H-112`가 **유효한 Store 전부에
   스퓨리어스 에러**를 낸다고 실측한 그 `CheckReserved<T>` 배선을 다시
   도출하게 된다).
-  `error()`가 아니라 `print(...)` + `return types.never`를 쓴다.
+  `error()`가 아니라 `print(...)` + `return types.never`를 쓴다. **[2026-11-19 정정]** `error()`로 낸 메시지도 호출부에 보인다(`'F' type function errored at runtime: … <메시지>`와 `never` 축소 진단 두 줄) (2026-11-19 실측 — luau-lsp 1.70.1과 최신 Studio Script Analysis가 같은 결과, 사용자 결정 desk Q3로 최소 버전 1.70.1) — `print`+`never`가 여전히 권고인 이유는 진단이 한 줄로 깔끔해서다.
 - **안 함**: **접근 타입/결과 타입을 합성**하는 용도.
 - **왜**: 그 선을 넘으면 §6이 실측한 함정(합성을 거친 값은 이후 제네릭
-  self 체이닝이 조용히 깨짐)과 §5가 폐기한 한계(바깥 별칭 참조 불가,
+  self 체이닝이 조용히 깨짐)과 §5가 폐기한 한계(바깥 별칭 참조 불가 — **[2026-11-19 정정]** 바깥 *타입 별칭*은 참조된다, 제네릭 별칭은 `Box(t)`로 부른다; 안 되는 것은 바깥 지역 변수 (2026-11-19 실측 — luau-lsp 1.70.1과 최신 Studio Script Analysis가 같은 결과, 사용자 결정 desk Q3로 최소 버전 1.70.1),
   메소드 self 파라미터 불변)를 그대로 떠안는다.
 - **⚠️ `index<>`/`keyof<>`도 타입 함수다** — Luau가 predefine해둔 것일
   뿐 성질은 같다(**사용자 지적**: *"구현을 뜯어보면, 루아우에서
@@ -418,7 +418,7 @@ RFC가 순수 내부 변경이고 우리 선언이 이미 그 대상 모양이�
 > **왜 폐기됐나**(7라운드 `H-75`/`H-76` 실측): (1) 합성 결과가 **평평하면**
 > `store.key:Compute(무주석 콜백)`이 깨진다 — 아래 1번의 ②쪼개기를
 > `type function` **안에서도** 해야 한다는 뜻인데 그게 문서 어디에도
-> 없었다. (2) `type function`은 **바깥 타입 별칭을 참조하지 못해**
+> 없었다. (2) `type function`은 **바깥 타입 별칭을 참조하지 못해**(**[2026-11-19 정정: 지금 체커는 참조한다 — §0 정정 참고]**)
 > `Source<T>` 전 표면을 구조적으로 중복 작성해야 하고, **메소드 self
 > 파라미터가 불변**이라 필드 하나만 어긋나도 `store.key`가 `State<T>`
 > 파라미터 자리에 안 들어간다. 스파이크 `16`은 그 대입을 한 번도
@@ -1114,6 +1114,8 @@ indexer`; (b) `Param & { [AttrKey]: V }` 교집합은 평범한 배열 리터럴
 
 ## 8.18. type function 안에서 `pcall`은 쓸 수 없고, luau-lsp는 **다른 모듈에서 export된 type function을 아예 평가하지 않는다** (2026-09-10 실측)
 
+> **⚠️ [2026-11-19 정정 — 사용자 결정 desk Q3: 최소 luau-lsp 1.70.1]** 1.70.1과 최신 Studio Script Analysis에서는 type function 안 `pcall`이 된다(에러를 잡고 다른 갈래를 돌려준다 — 같은 날 최소 프로브). 아래 "pcall 불가"는 1.69.0 한정 관측이다. 그 위에 선 우회(`type-version-check`의 `tag` 선검사, `quad-roblox-types` Surface의 Deny 목록)는 지금도 동작하므로 그대로 두고, 걷을지는 따로 재 본다. 사용자 기준: *"기준은 roblox studio 에서 그것이 작동하느냐가 되어야 한다 … 공식이 업데이트 했다면 우리 또한 그 공식 버전에 맞게 최소 버전을 올리더라도 무방함"*.
+
 `type-version-check`의 `CheckVersion`이 `actual:value()`를 `pcall`로 감싸고 있었다. luau-lsp 1.69.0(신 솔버)은 그 줄에 `Unknown global 'pcall'`을 내고 함수 평가를 건너뛰었고(일부러 틀린 패턴에도 진단 0), 같은 파일의 단독 type function에서는 `pcall`이 "this function is not supported in type functions"로 죽는다(2026-09-09 에이전트 실측). **처방**: `pcall` 대신 `t.tag == "singleton"`으로 먼저 보고 `:value()`를 부른다 — 2026-09-10 사용자 결정("릴리즈 전엔 언젠간 쳐내야할 것")으로 적용. 적용 뒤 `luau-analyze`(0.734, 구·신 솔버 모두)는 `CheckVersion<"3.0.0", "2.*.*">`에 `types.never` 진단과 `print` 메시지를 정상으로 낸다.
 
 그런데 **luau-lsp 1.69.0은 적용 뒤에도 `CheckVersion`을 평가하지 않는다.** 원인을 좁히니 우리 코드가 아니다 — 한 줄짜리 `export type function Echo(t) return types.singleton(t:value()) end`를 다른 파일에 두고 `local a: M.Echo<"q"> = 5`를 검사하면 `luau-analyze`는 `Expected "q", got number`를 내지만 luau-lsp `analyze`는 진단 0이다(같은 파일 안의 type function은 luau-lsp도 정상 평가 — `print`·`types.never`·런타임 에러 전부 보인다). 즉 **모듈 경계를 넘는 type function은 luau-lsp에서 조용히 무효**다. 따라서 편집기에서 `CheckedQuad` 컴파일 타임 게이트는 여전히 안 보이고, 런타임 게이트(`UseProvider`의 버전 검사)가 정본이라는 사실은 그대로다. luau-lsp 버전을 올릴 때 이 프로브(`Echo` 두 파일)를 다시 돌려 보면 된다.
@@ -1158,7 +1160,7 @@ indexer`; (b) `Param & { [AttrKey]: V }` 교집합은 평범한 배열 리터럴
 생성 `Declaration`(5250줄)을 Luau type function으로 대체할 수 있는지 luau-lsp 1.69.0(핀 defs)·사용자 VSCode(확장 — 정의 파일은 확장이 받는 globalTypes PluginSecurity 판, 레포 밖)·Studio 셋에서 실측했다(팩·결과 `audit/d-factory-studio-probe-2026-09-16/`, 결정 `session/2026-09-16-01-d-typefunction-measurement.md`). 남기는 사실:
 
 - **프라이밍 규칙** — 8.18 정정 참고. `export type function F(...)`를 두는 모듈은 `type _Prime = F<…>` 같은 인스턴스화를 하나 둔다(`export`는 불필요하고 공개 이름만 늘린다 — code-review 실측)(`type-version-check`에 2026-09-16 적용). 이 세션이 만들 뻔한 팩토리 생성기 출력에도 같은 규칙이 든다.
-- **type function은 extern(클래스) 타입을 걸어 올라갈 수 있다**: `cls:properties()`(그 레벨만), `cls:readparent()`, `tostring(cls)`가 클래스 이름. `:name()`·`:parent()`는 없다. `types.newtable`의 props 인자는 `{[type]: {read: type?, write: type?}}`(optional 주석이 아니면 본문 검사가 거부), `types.optional`은 없다(`unionof(t, singleton(nil))`).
+- **type function은 extern(클래스) 타입을 걸어 올라갈 수 있다**: `cls:properties()`(그 레벨만), `cls:readparent()`, `tostring(cls)`가 클래스 이름. `:name()`·`:parent()`는 없다. `types.newtable`의 props 인자는 `{[type]: {read: type?, write: type?}}`(optional 주석이 아니면 본문 검사가 거부), ~~`types.optional`은 없다~~(**[2026-11-19 정정]** 있다 (2026-11-19 실측 — luau-lsp 1.70.1과 최신 Studio Script Analysis가 같은 결과, 사용자 결정 desk Q3로 최소 버전 1.70.1); 옛 우회: `unionof(t, singleton(nil))`).
 - **체커 동작은 세 환경이 같다** — 진단 문구 글자까지, 테이블 키 자동완성(type function이 만든 테이블에서도 뜬다 — LSP completion 실측 79필드), 재귀 Modifier 체이닝, 프라이밍 플래그 반응까지. **다른 것은 타입 정의 데이터다**: `Frame` 체인의 프로퍼티 수가 핀 defs 1>50>15>0>55>5 / 사용자 VSCode defs 1>45>11>0>53>5 / Studio 1>55>16>0>58>6. Hidden `Transparency`가 최신 defs엔 없고, Studio `keyof<Frame>`엔 deprecated `BackgroundColor`·`DataCost`가 있으며, 이벤트가 defs에선 `Connect`를 가진 테이블·Studio에선 `extern:RBXScriptSignal`(단 `index<index<Frame,"MouseEnter">,"Connect">`는 Studio에서도 `(func: (x: number, y: number) -> ()) -> RBXScriptConnection`으로 정직), `FontFace`가 한쪽은 extern·한쪽은 테이블.
 - **type function API의 extern 세부(Studio 실측, 사용자 회신)**: `readproperty`는 **테이블 전용**("expected self to be either a table, but got extern") — extern 멤버는 `properties()`를 돌아 찾는다(`RBXScriptSignal` extern은 `Connect`/`ConnectParallel`/`Once`/`Wait`를 함수로 주고, `Connect`의 `parameters().head`는 `{self: RBXScriptSignal, 콜백}` — **콜백은 2번째로 리눅스 테이블 경로와 같다**, Studio 재실행으로 확정). 이벤트 콜백 추출은 세 환경 공통으로 "`properties()`에서 `Connect` → `head[2]`". 인스턴스화된 extern 시그널의 `readparent()`는 **같은 이름의 원형**(`RBXScriptSignal`)을 돌려주므로 체인 루프는 이름이 아니라 깊이 상한·신원으로 끊는다. Studio의 `properties()`는 메소드(`SetTextFromInput`)·Deprecated/Hidden(`Font`·`FontSize`·`TextWrap`·`TextColor`)·읽기 전용(`TextBounds`·`TextFits`·`ContentText`)을 한 목록에 해시 순으로 준다(TextButton 자기 레벨 29개; 사용자 VSCode defs는 23개 — Deprecated 쪽이 없다).
 - **읽기 전용 표시는 어느 환경에도 없다** — `AbsoluteSize`·`ClassName`이 셋 다 `rw`. ReadOnly/NotScriptable/보안/태그는 API 덤프에만 있고(`H-295`), 타입 데이터에서 파생하는 표면은 그 정책을 **생성 데이터로 따로** 받아야 한다(현 스코프에서 드롭 이름 46개, 클래스 간 이름 충돌은 `Scale` 하나 — `gen-d.py` 덤프 실측).
@@ -1384,4 +1386,6 @@ E56). 무주석 매개변수를 가진 함수 값은 제네릭 함수라 `any` �
 
 **실측**(신 솔버 strict, quad-roblox 그룹 한도 플래그): 게임 `q`(`Quad:UseProvider(QuadRoblox)`)를 `QuadTypes.Quad & RobloxExtension` 매개변수에 넘기면, 그 타입을 **같은** `quad_types`·`quad_roblox_types` 사본에서 만든 경우 진단 0이고, **다른** 사본(킷의 `luau_packages`)에서 만든 경우 *"Expected property `Fallback` of the 1st parameter of property `AssertProvider` to be exactly `<Ok, Err, A...>…` but got `<Ok, Err, A...>…`"*처럼 글자가 같은 타입끼리 실패한다. `AssertProvider`의 `self: Quad`가 `Quad`를 자기 자신에 대해 불변으로 만들어 정확한 같음을 요구하고, 서로 다른 선언에서 온 제네릭 함수는 같다고 판정되지 않는다. 사용자 진단: *"제네릭과 컴포넌트(& |) 문제일듯 … 공변/불변성으로 하한 상한 찾다가 터지는거거든"*(최소 꼴 `const t: <S>(S&S)->S = (nil :: any) :: (<S>(S&S)->S)`). `read` 필드 하나짜리 마커 매개변수엔 다른 사본 q가 진단 없이 들어간다(대조군 숫자·브랜드 없는 테이블은 에러).
 
+
+> **⚠️ [2026-11-19 — 원인 서술 미확정]** "서로 다른 선언에서 온 제네릭 함수는 같다고 판정되지 않는다"는 최소 꼴(`local g2: <U>(U) -> U = g1`)에서 재현되지 않는다(1.70.1·Studio 통과). 2026-11-10 실측(`research/quad-types-shape-plan.md` 4절)에서는 메소드 필드를 `read`로 하거나 일부 self를 `any`로 해도 사본 간 대입이 실패했으니, 조건은 큰 자기 재귀 타입 쪽에 있다 — 좁히기 전까지 원인은 미확정, 결정(`QuadMarker`)은 그대로다.
 **결정**: 라이브러리 진입점은 `QuadTypes.QuadMarker = { read __quadModule: true }`로 받고(모듈 런타임 필드도 있음), 브랜드를 런타임으로 확인한 뒤 전체 타입으로 한 번 캐스트한다 — 경위는 `research/kit-packaging-plan.md` 4.5절 끝 문단, 문서는 `docs/how-to/11-library-on-quad.md`. 고정물은 `quad-roblox-types/test/surface/cases.luau`의 QuadMarker OK·NEG.

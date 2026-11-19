@@ -1,0 +1,14 @@
+surface-gate fixture: NEG 38/38
+surface-gate classes: 47 class surfaces
+
+surface-controls.luau: NEG 3/3 missed=[] extra=[] too_complex=0 -> OK
+  L17 [m1.Size = f -- SHOW assign a generated setter]
+      (15 chars) (no diagnostic)
+  L18 [m1.Peek = f -- SHOW assign generated Peek]
+      (15 chars) (no diagnostic)
+  L21 [local f2 = Frame { LabelModifier() } -- NEG sibling-class Modifier]
+      (1353 chars) TypeError: Expected this to be 'Instance | { read __quadSlot: true, read __quadSlotValue: Instance } | { read __quadState: true, read __quadStateValue: (Instance | { read __quadAttr: true } | { read __quadEffect: true } | { read __quadNone: true } | { read __quadObserver: true } | { read __quadSlot: true, read __quadSlotValue: Instance } | { read __quadTag: true })? } | { read __quadNone: true } | { read __quadTag: true } | { read __quadAttr: true } | { read __quadObserver: true } | { read __quadEffect: true } | { read __quadModifier: "Frame" | "GuiBase" | "GuiBase2d" | "GuiObject" | "Instance
+  L22 [local m2 = FrameModifier():Visible(5) -- NEG setter value]
+      (745 chars) TypeError: Expected this to be '(boolean | { read Value: boolean, read __quadTween: true } | { read __quadState: true, read __quadStateValue: boolean | { read Value: boolean, read __quadTween: true } } | { read __quadNone: true } | (((boolean | { Get: (any) -> boolean | { read Value: boolean, read __quadTween: true }, read __quadState: true, read __quadStateValue: boolean | { read Value: boolean, read __quadTween: true } } | { read Value: boolean, read __quadTween: true } | { read __quadNone: true })?) -> (boolean | { read Value: boolean, read __quadTween: true } | { read __quadNone: true } | 
+  L27 [takeGui(LabelModifier()) -- NEG]
+      (115 chars) TypeError: Expected this to be '"Frame" | "GuiBase" | "GuiBase2d" | "GuiObject" | "Instance"' but got '"TextLabel"'

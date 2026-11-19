@@ -248,7 +248,7 @@ local quad = checked:AddPlugin(installRobloxBackend) -- 이후 정상적으로 �
 `error()`를 부르면 "이 type function 자체가 실행에 실패함"으로 판정돼
 버려져서 원하는 메시지가 안 뜬다. **`print("메시지")` + `return
 types.never` 조합만 호출부에 정확히 `TypeError: <메시지>`로 뜬다**
-(실측 확인 — 3줄짜리 최소 재현으로 검증).
+(실측 확인 — 3줄짜리 최소 재현으로 검증). **[2026-11-19 정정 — luau-lsp 1.70.1·최신 Studio]** 지금 체커에서는 `error()` 메시지도 호출부에 보인다("type function errored at runtime" 줄 + `never` 축소 줄). `print`+`never`가 한 줄로 깔끔해서 권고는 유지.
 
 **함정 2 — 함수 본문 안의 로컬 타입 별칭으론 절대 평가 안 됨.**
 ```lua

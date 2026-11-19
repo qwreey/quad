@@ -1,0 +1,4 @@
+real-stress-50.luau: NEG 1/1 missed=[] extra=[] too_complex=0 -> OK
+real-stress-50.luau: median=0.58s min=0.54s max=0.59s spread=0.05s (8%) n=5 exit=[1] maxrss=85MB too_complex=0 type_errors=1
+real-stress-400.luau: NEG 1/1 missed=[] extra=[] too_complex=0 -> OK
+real-stress-400.luau: median=1.04s min=1.02s max=1.10s spread=0.08s (7%) n=5 exit=[1] maxrss=199MB too_complex=0 type_errors=1

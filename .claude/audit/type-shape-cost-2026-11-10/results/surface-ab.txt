@@ -1,0 +1,6 @@
+surface roblox    s0-baseline        wall med=2.89s [2.84-3.01] cpu med=2.89s d_cpu=+0.0% exit=[0] too_complex=0 type_errors=0
+surface roblox    s5-read-setters    wall med=2.94s [2.82-2.95] cpu med=2.94s d_cpu=+1.8% exit=[0] too_complex=0 type_errors=0
+surface devui     s0-baseline        wall med=5.28s [5.02-5.35] cpu med=5.28s d_cpu=+0.0% exit=[0] too_complex=0 type_errors=0
+surface devui     s5-read-setters    wall med=5.21s [5.09-5.51] cpu med=5.20s d_cpu=-1.5% exit=[0] too_complex=0 type_errors=0
+surface material  s0-baseline        wall med=9.50s [9.11-9.97] cpu med=9.50s d_cpu=+0.0% exit=[0] too_complex=0 type_errors=0
+surface material  s5-read-setters    wall med=9.26s [9.10-9.62] cpu med=9.25s d_cpu=-2.7% exit=[0] too_complex=0 type_errors=0

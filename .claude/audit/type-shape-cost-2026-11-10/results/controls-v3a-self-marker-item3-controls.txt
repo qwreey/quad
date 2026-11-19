@@ -1,0 +1,27 @@
+item3-controls.luau: NEG 5/5 missed=[] extra=[] too_complex=0 -> OK
+  L11 [src:Compute(function(self) return self:Nope() end) -- NEG unknown member on the callback p]
+      (60 chars) TypeError: Key 'Nope' not found in table 'StateData<number>'
+  L12 [src:Compute(function(self) local s: string = self:Get() return s end) -- NEG callback para]
+      (57 chars) TypeError: Expected this to be 'string', but got 'number'
+  L13 [local a3: QT.State<string> = src:Compute(function(self) return self:Get() + 1 end) -- SHOW]
+      (15 chars) (no diagnostic)
+  L14 [src:Compute(function(self) local d = self:Depend() return 1 end) -- SHOW callback calls a ]
+      (62 chars) TypeError: Key 'Depend' not found in table 'StateData<number>'
+  L19 [local k2: QT.State<string> = src:Compute(function(self: QT.State<number>): string return t]
+      (1316 chars) TypeError: Expected this to be '(StateData<number>, string?, ...any) -> string' but got '(t1) -> string where t1 = { Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { Apply: (({ read __quadState: true, read __quadStateValue: number }, { read __apply: any }) -> any) & (<U>({ read __quadState: true, read __quadStateValue: number }, (t1) -> U) -> U), Compute: <U>({ read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, U?, ...any) -> U, ...any) -> *error-type*, Depend: ({ re
+  L20 [local k3: QT.State<string> = src:Compute(function(self: QT.StateData<string>): string retu]
+      (637 chars) TypeError: Expected this to be '(StateData<number>, string?, ...any) -> string' but got '(StateData<string>) -> string'; this is because * Expected property `__quadStateValue` of the 1st parameter of property `Get` of the 1st parameter to be exactly `number`, but got `string` * Expected property `__quadStateValue` of the 1st parameter to be a supertype of `number`, but got `string` * Expected the return type of property `Get` of the 1st parameter of property `Get` of the 1st parameter to be exactly `number`, but got `string` * Expected the return type of property `Get` of the 1st parameter to 
+  L24 [src:Observer(function(t) local v: string = t:Get() end) -- NEG]
+      (57 chars) TypeError: Expected this to be 'string', but got 'number'
+  L26 [local o3 = src:Observer(function(t: QT.State<number>) end) -- SHOW full-State annotation]
+      (727 chars) TypeError: Expected this to be '((StateData<number>, Observer, (Epoch | EpochSet)?) -> ())?' but got '(t1) -> () where t1 = { Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { Apply: (({ read __quadState: true, read __quadStateValue: number }, { read __apply: any }) -> any) & (<U>({ read __quadState: true, read __quadStateValue: number }, (t1) -> U) -> U), Compute: <U>({ read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, U?, ...any) -> U, ...any) -> *error-type*, Depe
+  L34 [src.Compute(5, function() return 1 end) -- SHOW dot-call with a wrong receiver]
+      (70 chars) TypeError: Expected this to be 'StateMarker<number>', but got 'number'
+  L36 [local d6: QT.State<number> = dbl(src) -- SHOW generic T from a Source into State<T>]
+      (199 chars) TypeError: No valid instantiation could be inferred for generic type parameter T. It was expected to be at least: number | nil and at most: number but these types are not compatible with one another.
+  L42 [sw:Apply(q.Operator.Sum(1)) -- NEG NumOp factory over a State<string>]
+      (85 chars) TypeError: None of the overloads for function that accept 2 arguments are compatible.
+      (791 chars) TypeError: Available overloads: t1 where t1 = <U>({ read __quadState: true, read __quadStateValue: string }, (t2) -> U) -> U ; t2 = { Get: (*CYCLE*) -> string, read __quadState: true, read __quadStateValue: string } & { Apply: (({ read __quadState: true, read __quadStateValue: string }, { read __apply: any }) -> any) & t1, Compute: <U>({ read __quadState: true, read __quadStateValue: string }, ({ Get: (*CYCLE*) -> string, read __quadState: true, read __quadStateValue: string }, U?, ...any) -> U, ...any) -> *error-type*, Depend: ({ read __quadState: true, read __quadStateValue: string }, ...any
+  L48 [local alt3 = opt:Apply(q.Operator.Alternative("x")) -- SHOW default of another type]
+      (85 chars) TypeError: None of the overloads for function that accept 2 arguments are compatible.
+      (797 chars) TypeError: Available overloads: t1 where t1 = <U>({ read __quadState: true, read __quadStateValue: number? }, (t2) -> U) -> U ; t2 = { Get: (*CYCLE*) -> number?, read __quadState: true, read __quadStateValue: number? } & { Apply: (({ read __quadState: true, read __quadStateValue: number? }, { read __apply: any }) -> any) & t1, Compute: <U>({ read __quadState: true, read __quadStateValue: number? }, ({ Get: (*CYCLE*) -> number?, read __quadState: true, read __quadStateValue: number? }, U?, ...any) -> U, ...any) -> *error-type*, Depend: ({ read __quadState: true, read __quadStateValue: number? }

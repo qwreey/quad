@@ -128,7 +128,7 @@ Studio의 스크립트 분석은 플래그를 바꿀 수 없으니, Studio에서
 
 #### VS Code — Luau Language Server 확장
 
-대부분은 VS Code에서 JohnnyMorganz의 **Luau Language Server** 확장(`johnnymorganz.luau-lsp`)을 쓸 것입니다. 확장을 설치한 뒤, 프로젝트 루트의 `.vscode/settings.json`에 아래를 넣습니다.
+대부분은 VS Code에서 JohnnyMorganz의 **Luau Language Server** 확장(`johnnymorganz.luau-lsp`)을 쓸 것입니다. **luau-lsp 1.70.1 이상**을 쓰세요 — quad의 타입은 이 버전과 Roblox Studio 스크립트 분석기의 동작을 기준으로 검사합니다. 확장을 설치한 뒤, 프로젝트 루트의 `.vscode/settings.json`에 아래를 넣습니다.
 
 ```json
 {

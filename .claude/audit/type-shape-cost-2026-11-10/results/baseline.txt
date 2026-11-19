@@ -1,0 +1,7 @@
+baseline/base-old: median=0.45s min=0.42s max=0.48s spread=0.06s (13%) n=5 exit=[0] maxrss=153MB too_complex=0 type_errors=0
+baseline/base-new: median=0.72s min=0.70s max=0.81s spread=0.11s (15%) n=5 exit=[0] maxrss=73MB too_complex=0 type_errors=0
+baseline/roblox: median=2.86s min=2.82s max=2.94s spread=0.12s (4%) n=5 exit=[0] maxrss=427MB too_complex=0 type_errors=0
+baseline/devui: median=5.12s min=5.05s max=5.26s spread=0.22s (4%) n=5 exit=[0] maxrss=172MB too_complex=0 type_errors=0
+baseline/material: median=9.16s min=9.06s max=9.22s spread=0.15s (2%) n=5 exit=[0] maxrss=210MB too_complex=0 type_errors=0
+baseline/surface-gate fixture: NEG 38/38
+baseline/surface-gate classes: 47 class surfaces

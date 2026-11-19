@@ -1,0 +1,12 @@
+ab35d gate[v0-baseline.luau]: exit=0 surface-gate fixture: NEG 38/38 | surface-gate classes: 47 class surfaces
+ab35d gate[v3c-operator.luau]: exit=0 surface-gate fixture: NEG 38/38 | surface-gate classes: 47 class surfaces
+ab35d base-new  v0-baseline.luau             wall med=0.74s [0.72-1.83] cpu med=0.74s [0.72-0.91] d_wall=+0.0% d_cpu=+0.0% exit=[0] too_complex=0 type_errors=0
+ab35d base-new  v3c-operator.luau            wall med=0.73s [0.71-1.98] cpu med=0.73s [0.72-0.97] d_wall=-0.9% d_cpu=-0.6% exit=[0] too_complex=0 type_errors=0
+ab35d roblox    v0-baseline.luau             wall med=2.89s [2.83-7.45] cpu med=2.90s [2.84-4.19] d_wall=+0.0% d_cpu=+0.0% exit=[0] too_complex=0 type_errors=0
+ab35d roblox    v3c-operator.luau            wall med=2.93s [2.82-6.77] cpu med=2.93s [2.82-4.27] d_wall=+1.3% d_cpu=+1.4% exit=[0] too_complex=0 type_errors=0
+ab35d devui     v0-baseline.luau             wall med=5.28s [5.00-11.90] cpu med=5.27s [5.01-7.46] d_wall=+0.0% d_cpu=+0.0% exit=[0] too_complex=0 type_errors=0
+ab35d devui     v3c-operator.luau            wall med=5.33s [5.07-11.90] cpu med=5.33s [5.07-7.48] d_wall=+1.0% d_cpu=+1.3% exit=[0] too_complex=0 type_errors=0
+ab35d material  v0-baseline.luau             wall med=9.47s [9.12-22.80] cpu med=9.42s [9.13-13.44] d_wall=+0.0% d_cpu=+0.0% exit=[0] too_complex=0 type_errors=0
+ab35d material  v3c-operator.luau            wall med=9.50s [9.29-21.68] cpu med=9.49s [9.28-13.48] d_wall=+0.3% d_cpu=+0.7% exit=[0] too_complex=0 type_errors=0
+ab35d real-stress-1000.luau v0-baseline.luau             wall med=2.47s [2.43-5.80] cpu med=2.47s [2.43-3.15] d_wall=+0.0% d_cpu=+0.0% exit=[1] too_complex=0 type_errors=1
+ab35d real-stress-1000.luau v3c-operator.luau            wall med=2.41s [2.38-5.21] cpu med=2.41s [2.38-3.22] d_wall=-2.7% d_cpu=-2.7% exit=[1] too_complex=0 type_errors=1

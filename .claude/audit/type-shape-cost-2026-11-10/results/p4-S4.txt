@@ -1,0 +1,20 @@
+S4-param-StateData.luau: NEG 5/5 missed=[] extra=[13, 22, 25, 30] too_complex=0 -> FAIL
+  L13 [local a1: string = s:Apply(function(x: State<number>): string return tostring(x:Get()) end]
+      (1304 chars) TypeError: Expected this to be '(StateData<number>) -> string' but got '(t1) -> string where t1 = { Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { Apply: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }) -> U) -> U, Compute: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, U?, ...any) -> U, ...any) -> *error-
+  L17 [local u1 = s:Apply(function(x) return x:Get() + 1 end) -- SHOW unannotated factory]
+      (15 chars) (no diagnostic)
+  L18 [local u2: string = u1 -- SHOW result of unannotated factory (should be number -> error)]
+      (57 chars) TypeError: Expected this to be 'string', but got 'number'
+  L19 [s:Apply(function(x) return x:Nope() end) -- SHOW unannotated, unknown member]
+      (60 chars) TypeError: Key 'Nope' not found in table 'StateData<number>'
+  L21 [local c1 = s:Apply(function(x) return x:Compute(function(y) return y:Get() * 2 end) end) -]
+      (63 chars) TypeError: Key 'Compute' not found in table 'StateData<number>'
+      (53 chars) TypeError: Consider annotating the return with number
+  L22 [local c2: State<number> = s:Apply(function(x: State<number>): State<number> return x:Depen]
+      (1914 chars) TypeError: Expected this to be '(StateData<number>) -> t1 where t1 = { Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { Apply: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }) -> U) -> U, Compute: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, U?, ...any) -> U, ...any) -> *error-type*, Depend: ({ Get: (*CYCL
+  L25 [local d1: number = src:Apply(function(x: State<number>): number return x:Get() end)]
+      (1304 chars) TypeError: Expected this to be '(StateData<number>) -> number' but got '(t1) -> number where t1 = { Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { Apply: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }) -> U) -> U, Compute: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, U?, ...any) -> U, ...any) -> *error-
+  L30 [local n1: State<number> = s:Apply(double)]
+      (1914 chars) TypeError: Expected this to be '(StateData<number>) -> t1 where t1 = { Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { Apply: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }) -> U) -> U, Compute: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, U?, ...any) -> U, ...any) -> *error-type*, Depend: ({ Get: (*CYCL
+  L36 [local k2: number = k1:Get() -- SHOW §1 says this leaks silently]
+      (15 chars) (no diagnostic)

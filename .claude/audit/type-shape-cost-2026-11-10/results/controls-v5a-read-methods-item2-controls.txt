@@ -1,0 +1,90 @@
+item2-controls.luau: NEG 16/16 missed=[] extra=[] too_complex=0 -> OK
+  L10 [local b2: number = b:On() -- NEG chain result is a Blocker]
+      (58 chars) TypeError: Expected this to be 'number', but got 'Blocker'
+  L11 [local b3 = b:On():Nope() -- NEG unknown member after chain]
+      (50 chars) TypeError: Key 'Nope' not found in table 'Blocker'
+  L12 [b.On() -- SHOW dot-call, no self]
+      (87 chars) TypeError: Argument count mismatch. Function expects 1 argument, but none are specified
+  L13 [b.On(5) -- SHOW dot-call, wrong self]
+      (58 chars) TypeError: Expected this to be 'Blocker', but got 'number'
+  L15 [b.Policy(5, function() return true end) -- SHOW dot-call wrong self (non-self return)]
+      (58 chars) TypeError: Expected this to be 'Blocker', but got 'number'
+  L18 [local b4: number = bx:On():Extra() -- SHOW plugin-extended chain]
+      (51 chars) TypeError: Key 'Extra' not found in table 'Blocker'
+  L26 [local o2: number = o:Subscribe() -- NEG]
+      (59 chars) TypeError: Expected this to be 'number', but got 'Observer'
+  L27 [o.Subscribe() -- SHOW]
+      (87 chars) TypeError: Argument count mismatch. Function expects 1 argument, but none are specified
+  L28 [o.Subscribe(5) -- SHOW]
+      (59 chars) TypeError: Expected this to be 'Observer', but got 'number'
+  L31 [local o3: number = ox:Subscribe():Extra() -- SHOW]
+      (52 chars) TypeError: Key 'Extra' not found in table 'Observer'
+  L34 [local e2: QT.Observer = e:Rerun() -- NEG Effect is not an Observer]
+      (161 chars) TypeError: Expected this to be 'Observer', but got 'Effect'; Expected the 1st parameter of property `Subscribe` to be a supertype of `Observer`, but got `Effect`
+  L35 [e.Rerun(5) -- SHOW]
+      (57 chars) TypeError: Expected this to be 'Effect', but got 'number'
+  L36 [e.Rerun(o) -- SHOW an Observer passed as Effect self]
+      (161 chars) TypeError: Expected this to be 'Effect', but got 'Observer'; Expected the 1st parameter of property `Subscribe` to be a supertype of `Effect`, but got `Observer`
+  L37 [local e3: QT.ObserverMarker = e -- NEG markers stay distinct]
+      (65 chars) TypeError: Expected this to be 'ObserverMarker', but got 'Effect'
+  L38 [local e4: QT.Observer | QT.TagMarker = e -- SHOW 8.9-style: same-name recursive methods in]
+      (15 chars) (no diagnostic)
+  L44 [tg.Flush() -- SHOW]
+      (87 chars) TypeError: Argument count mismatch. Function expects 1 argument, but none are specified
+  L45 [tg.Flush(5) -- SHOW]
+      (60 chars) TypeError: Expected this to be 'TimedGate', but got 'number'
+  L49 [gh.Cancel(5) -- SHOW]
+      (61 chars) TypeError: Expected this to be 'GateHandle', but got 'number'
+  L52 [local tg3 = q.Debounce({ Time = 1, Handle = q.Ref(nil :: number?) }) -- NEG wrong handle b]
+      (81 chars) TypeError: Expected this to be 'RefInMarker<GateHandle?>?' but got 'Ref<number?>'
+  L60 [local c3: string = ctx:Get(pn) -- NEG]
+      (57 chars) TypeError: Expected this to be 'string', but got 'number'
+  L61 [ctx:Set(pn, "x") -- NEG provider T]
+      (57 chars) TypeError: Expected this to be 'number', but got 'string'
+  L63 [ctx.Get(pn) -- SHOW dot-call]
+      (89 chars) TypeError: Argument count mismatch. Function expects 2 arguments, but only 1 is specified
+  L64 [ctx.Set(pn, 1) -- SHOW]
+      (90 chars) TypeError: Argument count mismatch. Function expects 3 arguments, but only 2 are specified
+  L67 [local c5: number = cx:Set(pn, 1):Extra() -- SHOW]
+      (51 chars) TypeError: Key 'Extra' not found in table 'Context'
+  L71 [local s2: QT.Source<string> = src:Set(1) -- NEG]
+      (20720 chars) TypeError: Expected this to be 't1 where t1 = t2 & { read Emit: (t1) -> t1, read Revision: number, read Set: (t1, string) -> t1, read SetAndDispose: (t1, string) -> t1, read SetIfChanged: (t1, string) -> t1, read __quadSource: true, __quadSourceValue: string } ; t2 = { read Get: (*CYCLE*) -> string, read __quadState: true, read __quadStateValue: string } & { read Apply: (({ read Get: (*CYCLE*) -> string, read __quadState: true, read __quadStateValue: string }, { read __apply: any }) -> any) & (<U>({ read Get: (*CYCLE*) -> string, read __quadState: true, read __quadStateValue: string }, (t2) ->
+  L72 [src:Set("x") -- NEG wrong T]
+      (57 chars) TypeError: Expected this to be 'number', but got 'string'
+  L75 [src.Set(1) -- SHOW dot-call, no self]
+      (2178 chars) TypeError: Expected this to be 't1 where t1 = t2 & { read Emit: (t1) -> t1, read Revision: number, read Set: (t1, number) -> t1, read SetAndDispose: (t1, number) -> t1, read SetIfChanged: (t1, number) -> t1, read __quadSource: true, __quadSourceValue: number } ; t2 = { read Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { read Apply: (({ read Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, { read __apply: any }) -> any) & (<U>({ read Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, (t2) ->
+      (89 chars) TypeError: Argument count mismatch. Function expects 2 arguments, but only 1 is specified
+  L77 [src.Set(q.Source("x"), 1) -- SHOW other-T Source as self]
+      (20720 chars) TypeError: Expected this to be 't1 where t1 = t2 & { read Emit: (t1) -> t1, read Revision: number, read Set: (t1, number) -> t1, read SetAndDispose: (t1, number) -> t1, read SetIfChanged: (t1, number) -> t1, read __quadSource: true, __quadSourceValue: number } ; t2 = { read Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { read Apply: (({ read Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, { read __apply: any }) -> any) & (<U>({ read Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, (t2) ->
+  L83 [setter(src, 1) -- SHOW baseline: T not inferred]
+      (199 chars) TypeError: No valid instantiation could be inferred for generic type parameter T. It was expected to be at least: number | nil and at most: number but these types are not compatible with one another.
+  L85 [setter(src, "x") -- NEG]
+      (208 chars) TypeError: No valid instantiation could be inferred for generic type parameter T. It was expected to be at least: number | nil | string and at most: number but these types are not compatible with one another.
+  L88 [local s5: number = sx:Set(1):Extra() -- SHOW]
+      (891 chars) TypeError: Type 't1 where t1 = t2 & { read Emit: (t1) -> t1, read Revision: number, read Set: (t1, number) -> t1, read SetAndDispose: (t1, number) -> t1, read SetIfChanged: (t1, number) -> t1, read __quadSource: true, __quadSourceValue: number } ; t2 = { read Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { read Apply: (({ read Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, { read __apply: any }) -> any) & (<U>({ read Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, (t2) -> U) -> U), read
+  L92 [local s8: string = st.hp:Set(11):Get() -- NEG]
+      (57 chars) TypeError: Expected this to be 'string', but got 'number'
+  L94 [local s10: QT.SourceMarker<string> = src -- NEG]
+      (1648 chars) TypeError: Expected this to be 'SourceMarker<string>' but got 't1 where t1 = t2 & { read Emit: (t1) -> t1, read Revision: number, read Set: (t1, number) -> t1, read SetAndDispose: (t1, number) -> t1, read SetIfChanged: (t1, number) -> t1, read __quadSource: true, __quadSourceValue: number } ; t2 = { read Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { read Apply: (({ read Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, { read __apply: any }) -> any) & (<U>({ read Get: (*CYCLE*) -> number, read __quadState: true, read __qu
+  L102 [local t3: number = tag:Added("x") -- NEG]
+      (54 chars) TypeError: Expected this to be 'number', but got 'Tag'
+  L103 [tag.Added("x") -- SHOW]
+      (54 chars) TypeError: Expected this to be 'Tag', but got 'string'
+  L104 [tag.Contains("x") -- SHOW]
+      (54 chars) TypeError: Expected this to be 'Tag', but got 'string'
+  L105 [local t4: boolean = tag:Apply(function(t) return t:Contains("a") end) -- SHOW unannotated ]
+      (723 chars) TypeError: Expected this to be '(tp3) -> boolean where t1 = string | { read __quadTag: true } | {read t1} ; t2 = setmetatable<{ read Added: (t2, (string | { read __quadTag: true } | {read t1})?) -> t2, read Apply: <U>(t2, (tp3) -> U) -> U, read Contains: (t2, ...string) -> boolean, read Removed: (t2, (string | { read __quadTag: true } | {read t1})?) -> t2, read __quadTag: true }, { __iter: (any) -> (({ [string]: true }, string?) -> (string?, true?), { [string]: true }) }> ; tp3 = t2' but got '<T...>(t1) -> (T...) where t1 = { read Contains: (t1, string) -> (T...) }'; Expected the 1st parameter
+  L107 [local t5: number = tag:Apply(function(t: QT.Tag) return t:Nope() end) -- NEG factory param]
+      (46 chars) TypeError: Type 'Tag' does not have key 'Nope'
+  L114 [local t7: number = tx:Added("z"):Extra() -- SHOW]
+      (47 chars) TypeError: Type 'Tag' does not have key 'Extra'
+  L117 [attr.NameMap() -- SHOW]
+      (87 chars) TypeError: Argument count mismatch. Function expects 1 argument, but none are specified
+  L118 [attr.NameMap(5) -- SHOW]
+      (55 chars) TypeError: Expected this to be 'Attr', but got 'number'
+  L124 [local m2: number = m:Peek<<number>>("X") -- NEG stored-as-is output is not a bare number]
+      (1391 chars) TypeError: Expected this to be 'number', but got '(None | number | t1)? where t1 = { read Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { read Apply: (({ read Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, { read __apply: any }) -> any) & (<U>({ read Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, (t1) -> U) -> U), read Compute: <U>({ read Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ read Get: (*CYCLE*) -> number, read __quadState: true, read __q
+  L127 [m.Peek("X") -- SHOW]
+      (89 chars) TypeError: Argument count mismatch. Function expects 2 arguments, but only 1 is specified
+  L128 [m.As() -- SHOW]
+      (93 chars) TypeError: Argument count mismatch. Function expects 1 to 2 arguments, but none are specified

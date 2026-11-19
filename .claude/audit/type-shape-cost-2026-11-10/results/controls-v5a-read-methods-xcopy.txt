@@ -1,0 +1,15 @@
+xcopy.luau: NEG 1/1 missed=[] extra=[] too_complex=0 -> OK
+  L8 [takeQuad(qa) -- SHOW full Quad across copies (8.43: fails at baseline)]
+      (22541 chars) TypeError: Expected this to be 'Quad' from '/code/Projects/quad/.claude/worktrees/agent-afbfdf8c7cd112b20/kits/roblox-devui/luau_packages/.pesde/qwreey+quad_types/4.0.0/quad_types/src/init.luau', but got 'Quad' from '/code/Projects/quad/.claude/worktrees/agent-afbfdf8c7cd112b20/quad-roblox/luau_packages/.pesde/qwreey+quad_types/4.0.0/quad_types/src/init.luau'; this is because * Expected property `Fallback` of the 1st parameter of property `AssertProvider` to be exactly `<Ok, Err, A...>((A...) -> Ok, (any) -> Err) -> (A...) -> Err | Ok`, but got `<Ok, Err, A...>((A...) -> Ok, (any) -> Err) -> (
+  L12 [takeSource(sa) -- SHOW full Source across copies]
+      (15 chars) (no diagnostic)
+  L14 [takeState(sa) -- SHOW full State across copies]
+      (15 chars) (no diagnostic)
+  L17 [takeRef(ra) -- SHOW full Ref across copies]
+      (15 chars) (no diagnostic)
+  L20 [takeBlocker(ba) -- SHOW Blocker across copies]
+      (15 chars) (no diagnostic)
+  L23 [takeSlot(sla) -- SHOW Slot across copies]
+      (2117 chars) TypeError: Expected this to be 'Slot<Instance>' from '/code/Projects/quad/.claude/worktrees/agent-afbfdf8c7cd112b20/.claude/audit/type-shape-cost-2026-11-10/p5/xcopy.luau' but got 'Slot<Instance>' from '/code/Projects/quad/.claude/worktrees/agent-afbfdf8c7cd112b20/.claude/audit/type-shape-cost-2026-11-10/p5/xcopy.luau'; Expected property `Single` of the 1st parameter of property `Add` to be a supertype of `<Item, UD>(Slot<Instance>, (Item | StateMarker<Item?>)?, (({ Index: number, Item: Item | KeyGone, Offset: t2, Prev: (Instance | Slot<Instance> | t1)?, UserData: UD? }) -> (any, UD?))?, SlotL
+  L25 [takeStateWrong(sa) -- NEG wrong T across copies]
+      (7791 chars) TypeError: Expected this to be 't1 where t1 = { read Get: (*CYCLE*) -> string, read __quadState: true, read __quadStateValue: string } & { read Apply: (({ read Get: (*CYCLE*) -> string, read __quadState: true, read __quadStateValue: string }, { read __apply: any }) -> any) & (<U>({ read Get: (*CYCLE*) -> string, read __quadState: true, read __quadStateValue: string }, (t1) -> U) -> U), read Compute: <U>({ read Get: (*CYCLE*) -> string, read __quadState: true, read __quadStateValue: string }, ({ read Get: (*CYCLE*) -> string, read __quadState: true, read __quadStateValue: string }, U?, ...any) 

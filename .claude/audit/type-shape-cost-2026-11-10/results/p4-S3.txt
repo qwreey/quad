@@ -1,0 +1,20 @@
+S3-returns-State-U.luau: NEG 2/5 missed=[14, 23, 31] extra=[] too_complex=0 -> FAIL
+  L14 [local a2: number = s:Apply(function(x: State<number>): string return "" end) -- NEG result]
+      (15 chars) (no diagnostic)
+  L17 [local u1 = s:Apply(function(x) return x:Get() + 1 end) -- SHOW unannotated factory]
+      (53 chars) TypeError: Consider annotating the return with number
+      (1460 chars) TypeError: Expected this to be '(tp2) -> number where t1 = { Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { Apply: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, (tp2) -> U) -> *error-type*, Compute: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, U?, ...any) -> U, ...any) -> *error-type*, Depend: ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ...any)
+  L18 [local u2: string = u1 -- SHOW result of unannotated factory (should be number -> error)]
+      (15 chars) (no diagnostic)
+  L19 [s:Apply(function(x) return x:Nope() end) -- SHOW unannotated, unknown member]
+      (664 chars) TypeError: Expected this to be 't1 where t1 = { Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { Apply: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, (t1) -> U) -> *error-type*, Compute: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, U?, ...any) -> U, ...any) -> *error-type*, Depend: ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ...any) -> t1 }... *T
+      (664 chars) TypeError: Expected this to be 't1 where t1 = { Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { Apply: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, (t1) -> U) -> *error-type*, Compute: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, U?, ...any) -> U, ...any) -> *error-type*, Depend: ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ...any) -> t1 }... *T
+  L21 [local c1 = s:Apply(function(x) return x:Compute(function(y) return y:Get() * 2 end) end) -]
+      (53 chars) TypeError: Consider annotating the return with number
+      (1325 chars) TypeError: Expected this to be '(tp2) -> *error-type* where t1 = { Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { Apply: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, (tp2) -> U) -> *error-type*, Compute: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, U?, ...any) -> U, ...any) -> *error-type*, Depend: ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, .
+  L23 [local c3: State<string> = s:Apply(function(x: State<number>): State<number> return x:Depen]
+      (15 chars) (no diagnostic)
+  L31 [local n2: State<string> = s:Apply(double) -- NEG]
+      (15 chars) (no diagnostic)
+  L36 [local k2: number = k1:Get() -- SHOW §1 says this leaks silently]
+      (15 chars) (no diagnostic)

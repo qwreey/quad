@@ -12,8 +12,10 @@
 	`Build(mode, class, policy)` — one type function, many modes (each mode is one public or internal alias at the
 	bottom). Grown from the probe `Lib5` (`.claude/audit/decl-typefn-probe-2026-10-16/src/Lib5.luau`); measured there:
 	kit scale (330 files), the M1~M4 rounds, unit 0's large mixed file.
-	⚠️ A type function has no pcall: a member whose type makes `parameters()`/`properties()` fail turns that class's
-	whole surface into `never`. Deny such a member in `gen-d.py` and keep the surface gate green.
+	NOTE: A member whose type makes `parameters()`/`properties()` fail turns that class's whole surface into `never`:
+	luau-lsp 1.69.0 had no pcall in type functions, so such members are denied in `gen-d.py` and the surface gate
+	stays green. 1.70.1 and current Studio have pcall; catching here instead is a separate change.
+	Ref: 2026-11-19 typing-limits 8.18
 ]]
 
 local QuadTypes = require("../luau_packages/quad_types")

@@ -1,0 +1,15 @@
+S2-param-State-U.luau: NEG 3/5 missed=[15, 33] extra=[] too_complex=0 -> FAIL
+  L15 [s:Apply(function(x: State<string>): string return x:Get() end) -- NEG factory for another ]
+      (15 chars) (no diagnostic)
+  L17 [local u1 = s:Apply(function(x) return x:Get() + 1 end) -- SHOW unannotated factory]
+      (15 chars) (no diagnostic)
+  L18 [local u2: string = u1 -- SHOW result of unannotated factory (should be number -> error)]
+      (15 chars) (no diagnostic)
+  L19 [s:Apply(function(x) return x:Nope() end) -- SHOW unannotated, unknown member]
+      (15 chars) (no diagnostic)
+  L21 [local c1 = s:Apply(function(x) return x:Compute(function(y) return y:Get() * 2 end) end) -]
+      (53 chars) TypeError: Consider annotating the return with number
+  L33 [s:Apply(strf) -- NEG factory over State<string>]
+      (15 chars) (no diagnostic)
+  L36 [local k2: number = k1:Get() -- SHOW §1 says this leaks silently]
+      (15 chars) (no diagnostic)

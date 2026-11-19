@@ -139,9 +139,10 @@ end
 -- selene: allow(undefined_variable) — `types`는 `type function` 블록 안에서만
 -- 주입되는 특수 전역(quad-types/src/init.luau와 같은 이유의 오탐).
 export type function CheckVersion(actual: type, pattern: type): type
-	-- [2026-09-10] no `pcall` here: it is not available inside type functions — the new solver
-	-- reported `Unknown global 'pcall'` and then skipped evaluating this function entirely, so
-	-- a wrong pattern produced no diagnostic. `tag` + `:value()` is the supported way to probe.
+	-- Probe with `tag` + `:value()`, not `pcall`: luau-lsp 1.69.0 had no `pcall` in type functions (it reported
+	-- `Unknown global 'pcall'` and skipped this function, so a wrong pattern produced no diagnostic). 1.70.1 and
+	-- current Studio do have it; the tag probe stays because it works on both.
+	-- Ref: 2026-11-19 typing-limits 8.18
 	local actualValue = if actual.tag == "singleton" then actual:value() else nil
 	if type(actualValue) ~= "string" then
 		print("type-version-check: expected a string literal type for the actual version")

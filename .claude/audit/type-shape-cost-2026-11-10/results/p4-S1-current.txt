@@ -1,0 +1,16 @@
+S1-current.luau: NEG 5/5 missed=[] extra=[] too_complex=0 -> OK
+  L17 [local u1 = s:Apply(function(x) return x:Get() + 1 end) -- SHOW unannotated factory]
+      (53 chars) TypeError: Consider annotating the return with number
+      (85 chars) TypeError: None of the overloads for function that accept 2 arguments are compatible.
+      (783 chars) TypeError: Available overloads: t1 where t1 = <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, (t2) -> U) -> U ; t2 = { Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { Apply: (({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, { read __apply: any }) -> any) & t1, Compute: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, U?, ...any) -> U, ...any) -> *error-typ
+  L18 [local u2: string = u1 -- SHOW result of unannotated factory (should be number -> error)]
+      (15 chars) (no diagnostic)
+  L19 [s:Apply(function(x) return x:Nope() end) -- SHOW unannotated, unknown member]
+      (85 chars) TypeError: None of the overloads for function that accept 2 arguments are compatible.
+      (783 chars) TypeError: Available overloads: t1 where t1 = <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, (t2) -> U) -> U ; t2 = { Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { Apply: (({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, { read __apply: any }) -> any) & t1, Compute: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, U?, ...any) -> U, ...any) -> *error-typ
+  L21 [local c1 = s:Apply(function(x) return x:Compute(function(y) return y:Get() * 2 end) end) -]
+      (53 chars) TypeError: Consider annotating the return with number
+      (85 chars) TypeError: None of the overloads for function that accept 2 arguments are compatible.
+      (783 chars) TypeError: Available overloads: t1 where t1 = <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, (t2) -> U) -> U ; t2 = { Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number } & { Apply: (({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, { read __apply: any }) -> any) & t1, Compute: <U>({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, ({ Get: (*CYCLE*) -> number, read __quadState: true, read __quadStateValue: number }, U?, ...any) -> U, ...any) -> *error-typ
+  L36 [local k2: number = k1:Get() -- SHOW §1 says this leaks silently]
+      (15 chars) (no diagnostic)

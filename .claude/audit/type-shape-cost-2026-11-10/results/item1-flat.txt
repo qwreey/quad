@@ -1,0 +1,7 @@
+item1-flat/base-old: median=0.55s min=0.49s max=0.57s spread=0.08s (15%) n=5 exit=[0] maxrss=156MB too_complex=0 type_errors=0
+item1-flat/base-new: median=0.81s min=0.78s max=1.29s spread=0.51s (63%) n=5 exit=[0] maxrss=73MB too_complex=0 type_errors=0
+item1-flat/roblox: median=3.24s min=2.97s max=4.48s spread=1.52s (47%) n=5 exit=[0] maxrss=428MB too_complex=0 type_errors=0
+item1-flat/devui: median=5.37s min=5.35s max=5.56s spread=0.22s (4%) n=5 exit=[0] maxrss=171MB too_complex=0 type_errors=0
+item1-flat/material: median=9.75s min=9.36s max=10.29s spread=0.93s (10%) n=5 exit=[0] maxrss=210MB too_complex=0 type_errors=0
+item1-flat/surface-gate fixture: NEG 38/38
+item1-flat/surface-gate classes: 47 class surfaces
