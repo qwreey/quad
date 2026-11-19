@@ -18,10 +18,8 @@ local Err = QuadError.new()
 -- strict 모드에서 `collectgarbage`는 선언 안 된 전역 — 표준 luau CLI엔 있다(Roblox엔 없음)
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 
--- 호출한 자리의 현재 줄 번호
-local function curline(): number
-	return (debug.info(2, "l") :: any) :: number
-end
+-- The current line is read with debug.info(1, "l") at each use site, not through a helper: under -O2
+-- a local helper is inlined and debug.info(2) then no longer names the caller.
 
 local function assertBlames(err: any, wantLine: number, wantMsg: string)
 	local msg = tostring(err)
@@ -33,33 +31,34 @@ end
 
 print("=== 1. errorAt — 태그된 프레임 **안**의 줄을 blame ===")
 do
+	local F = {} -- tagged functions live in fields like quad's own surfaces: -O2 inlines local functions and drops their tags
 	local raiseLine = 0
 	local callLine = 0
-	local function inner()
-		raiseLine = curline() + 1
+	function F.inner()
+		raiseLine = (debug.info(1, "l") :: any) + 1
 		Err.errorAt("boom-inner", 4)
 	end
-	Err.setFuncLevel(4, inner)
-	local function outer()
-		inner()
+	Err.setFuncLevel(4, F.inner)
+	function F.outer()
+		F.inner()
 	end
-	Err.setFuncLevel(3, outer)
+	Err.setFuncLevel(3, F.outer)
 
-	local ok, err = pcall(outer)
+	local ok, err = pcall(F.outer)
 	assert(not ok, "errorAt raises")
 	assertBlames(err, raiseLine, "boom-inner") -- 레이어 4(=inner) 안의 errorAt 호출 줄
 
 	-- 레이어 3(=outer)을 겨냥하면 outer 안(inner를 부른 줄)이 blame
-	local function inner3()
+	function F.inner3()
 		Err.errorAt("boom-outer", 3)
 	end
-	Err.setFuncLevel(4, inner3)
-	local function outer3()
-		callLine = curline() + 1
-		inner3()
+	Err.setFuncLevel(4, F.inner3)
+	function F.outer3()
+		callLine = (debug.info(1, "l") :: any) + 1
+		F.inner3()
 	end
-	Err.setFuncLevel(3, outer3)
-	local ok3, err3 = pcall(outer3)
+	Err.setFuncLevel(3, F.outer3)
+	local ok3, err3 = pcall(F.outer3)
 	assert(not ok3, "outer-layer target raises")
 	assertBlames(err3, callLine, "boom-outer")
 	print("PASS")
@@ -68,19 +67,20 @@ end
 print()
 print("=== 2. errorBefore — 태그된 프레임의 **호출부**를 blame ===")
 do
-	local function inner()
+	local F = {} -- tagged functions live in fields like quad's own surfaces: -O2 inlines local functions and drops their tags
+	function F.inner()
 		Err.errorBefore("boom-before", 3)
 	end
-	Err.setFuncLevel(4, inner)
-	local function outer()
-		inner()
+	Err.setFuncLevel(4, F.inner)
+	function F.outer()
+		F.inner()
 	end
-	Err.setFuncLevel(3, outer)
+	Err.setFuncLevel(3, F.outer)
 
 	local callSite = 0
 	local ok, err = pcall(function()
-		callSite = curline() + 1
-		outer()
+		callSite = (debug.info(1, "l") :: any) + 1
+		F.outer()
 	end)
 	assert(not ok, "errorBefore raises")
 	assertBlames(err, callSite, "boom-before") -- outer(레이어 3)를 부른 줄
@@ -90,21 +90,22 @@ end
 print()
 print("=== 3. 최상단부터 스캔 — 같은 태그가 겹치면 **바깥쪽**이 이긴다(샌드위치에 강건) ===")
 do
+	local F = {} -- tagged functions live in fields like quad's own surfaces: -O2 inlines local functions and drops their tags
 	local outerCall = 0
-	local function deep()
+	function F.deep()
 		Err.errorAt("boom-outermost", 7)
 	end
-	local function mid()
-		deep()
+	function F.mid()
+		F.deep()
 	end
 	-- mid는 태그 안 함(익명 중간 클로저 흉내) — 그래도 스캔이 끊기지 않는다
-	local function entry()
-		outerCall = curline() + 1
-		mid()
+	function F.entry()
+		outerCall = (debug.info(1, "l") :: any) + 1
+		F.mid()
 	end
-	Err.setFuncLevel(7, deep)
-	Err.setFuncLevel(7, entry) -- 같은 레이어 태그가 안팎에 둘 — 바깥(entry)이 매치
-	local ok, err = pcall(entry)
+	Err.setFuncLevel(7, F.deep)
+	Err.setFuncLevel(7, F.entry) -- 같은 레이어 태그가 안팎에 둘 — 바깥(F.entry)이 매치
+	local ok, err = pcall(F.entry)
 	assert(not ok, "sandwiched raise still errors")
 	assertBlames(err, outerCall, "boom-outermost") -- entry 안의 줄(= 바깥 매치)
 	print("PASS")

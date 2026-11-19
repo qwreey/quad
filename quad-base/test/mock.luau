@@ -851,10 +851,15 @@ end
 -- `H-282`: blame 단언 관용구(사용자 파일을 찍고 quad 내부는 안 찍는다)가
 -- spec들에 여러 벌 복사되며 내부-제외 검사가 한 곳에서 드리프트했다 — 한
 -- 헬퍼로. `/src/`는 quad-base/src·quad-error/src 둘 다 걸린다(테스트 경로엔 없음).
-local function assertBlamesUser(err: any, wantFile: string, label: string?)
+-- `wantLine` pins the exact line: the file name alone also passes when a wrong error level points at
+-- another line of the same file (which is what -O2 inlining does to a hand-counted level).
+local function assertBlamesUser(err: any, wantFile: string, label: string?, wantLine: number?)
 	local msg = tostring(err)
 	assert(string.find(msg, wantFile, 1, true) ~= nil, `{label or "blame"}: expected {wantFile} in: {msg}`)
 	assert(string.find(msg, "/src/", 1, true) == nil, `{label or "blame"}: must not blame quad internals: {msg}`)
+	if wantLine ~= nil then
+		assert(string.find(msg, `{wantFile}:{wantLine}:`, 1, true) ~= nil, `{label or "blame"}: expected line {wantLine} in: {msg}`)
+	end
 end
 
 -- (M5 단위 ④ 리뷰) Reflection 심 공장 — spec.handlers/spec.claim이 같은

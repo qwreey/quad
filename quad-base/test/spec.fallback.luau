@@ -61,7 +61,9 @@ end
 print()
 print("=== 3. Traceback — onError(err, trace); trace는 항상 string이고 던진 지점을 담는다; 정상 경로엔 비용 없음 ===")
 do
+	local throwLine = 0
 	local function inner()
+		throwLine = (debug.info(1, "l") :: any) + 1
 		error("deep")
 	end
 	local function Widget(): string
@@ -75,7 +77,7 @@ do
 	end)
 	assert(Safe() == "fallback", "onError result returned")
 	assert(type(gotErr) == "string" and string.find(gotErr, "deep", 1, true), "err")
-	assert(type(gotTrace) == "string" and string.find(gotTrace, "inner", 1, true) ~= nil, `trace names the throw site: {tostring(gotTrace)}`)
+	assert(type(gotTrace) == "string" and string.find(gotTrace, `spec.fallback.luau:{throwLine}`, 1, true) ~= nil, `trace names the throw site: {tostring(gotTrace)}`) -- by line, not function name: -O2 inlines `inner` and its name leaves the trace
 	local calls = 0
 	local Ok = Traceback(function(a: number, b: number): number
 		calls += 1

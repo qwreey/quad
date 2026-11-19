@@ -24,9 +24,13 @@ RelateImpl.__index = RelateImpl
 -- died as `table index is nil` on a Relate.luau line. Relate is a dependency-free leaf
 -- (architecture "잎 모듈"), so no quad-error tag: a plain level-2 error blames the caller,
 -- which is the user's line for direct use and an already-gated quad frame otherwise.
-local function checkArgs(method: string, inst: any, key: any)
-	if inst == nil then error(`Quad0138 Relate:{method}: inst must not be nil`, 3) end
-	error(`Quad0139 Relate:{method}: key must not be nil`, 3)
+-- The helper only builds the message; each method raises it at level 2 itself. A level-3 raise
+-- inside a local helper breaks under -O2: the helper is inlined into the method and level 3
+-- then skips past the user's frame.
+-- Ref: 2026-11-19 quadnomicon 11
+local function argError(method: string, inst: any): string
+	if inst == nil then return `Quad0138 Relate:{method}: inst must not be nil` end
+	return `Quad0139 Relate:{method}: key must not be nil`
 end
 
 local function getBucket(self, inst: any): Bucket?
@@ -43,7 +47,7 @@ local function getOrCreateBucket(self, inst: any): Bucket
 end
 
 function RelateImpl:SetStrong(inst: any, key: any, value: any)
-	if inst == nil or key == nil then checkArgs("SetStrong", inst, key) end
+	if inst == nil or key == nil then error(argError("SetStrong", inst), 2) end -- error-code: via argError
 	local bucket = getOrCreateBucket(self, inst)
 	local strongMap = bucket.StrongMap
 	if strongMap == nil then
@@ -56,7 +60,7 @@ function RelateImpl:SetStrong(inst: any, key: any, value: any)
 end
 
 function RelateImpl:GetStrong(inst: any, key: any): any?
-	if inst == nil or key == nil then checkArgs("GetStrong", inst, key) end
+	if inst == nil or key == nil then error(argError("GetStrong", inst), 2) end -- error-code: via argError
 	local bucket = getBucket(self, inst)
 	if bucket == nil then
 		return nil
@@ -69,7 +73,7 @@ function RelateImpl:GetStrong(inst: any, key: any): any?
 end
 
 function RelateImpl:SetWeak(inst: any, key: any, value: any)
-	if inst == nil or key == nil then checkArgs("SetWeak", inst, key) end
+	if inst == nil or key == nil then error(argError("SetWeak", inst), 2) end -- error-code: via argError
 	local bucket = getOrCreateBucket(self, inst)
 	local weakMap = bucket.WeakMap
 	if weakMap == nil then
@@ -84,7 +88,7 @@ function RelateImpl:SetWeak(inst: any, key: any, value: any)
 end
 
 function RelateImpl:GetWeak(inst: any, key: any): any?
-	if inst == nil or key == nil then checkArgs("GetWeak", inst, key) end
+	if inst == nil or key == nil then error(argError("GetWeak", inst), 2) end -- error-code: via argError
 	local bucket = getBucket(self, inst)
 	if bucket == nil then
 		return nil
