@@ -1,9 +1,10 @@
 --[[
-	M9 컴포넌트 합성 관례 (round21) -`base/component-composition-plan.md`
+	컴포넌트 합성 관례 -`base/component-composition-plan.md`
 	"최종 결론" 절의 정식화: 컴포넌트 = 플레인 함수, 경계는 named parameter
 	`props.Modifier`/`props.Ref`(Q2 가칭 - 회신 전), 저작자가 `or None`으로 되꽂음,
 	여러 modifier는 `Modifier.Overridden`, Slot 반환 컴포넌트는 그 파라미터가 없다.
 	스파이크 `06`(nil-hole)의 정식화. CLI 심은 spec.handlers 관용구.
+	Ref: M9 round21
 ]]
 
 local Quad = require("../luau_packages/quad_base")
@@ -32,11 +33,11 @@ q.Backend.isInst = mock.isMockInstance
 
 local None, Modifier = q.None, q.Raw.Modifier
 
--- ── 예제 1) 단일 루트 컴포넌트 - 정본 관용구 그대로 ─────────────────────────
+-- 예제 1) 단일 루트 컴포넌트 - 정본 관용구 그대로
 -- props: { Text: string?, Corner: number?, Modifier: ModifierInto<TextButton>?, Ref: Ref<TextButton?>?, Content: Instance? }
 local function MaterialButton(props: any): any
 	return q.Elem "TextButton" ({
-		props.Modifier or None, -- ⭐ 필수 관용구: nil-hole 방지(정본 "최종 결론" 1)
+		props.Modifier or None, -- 필수 관용구: nil-hole 방지(정본 "최종 결론" 1)
 		props.Ref or None,
 		props.Content or None,
 		Text = props.Text or "",
@@ -44,7 +45,7 @@ local function MaterialButton(props: any): any
 	})
 end
 
--- ── 예제 2) Slot 반환 컴포넌트 - Modifier/Ref 파라미터가 없다(정본 "최종 결론" 2) ──
+-- 예제 2) Slot 반환 컴포넌트 - Modifier/Ref 파라미터가 없다(정본 "최종 결론" 2)
 local function ItemList(props: any): any
 	local slot = q.Slot()
 	for _, name in props.Items do
@@ -135,8 +136,9 @@ do
 	end
 	local btn = MaterialButtonComp({ Modifier = mod })
 	assert(btn.BackgroundTransparency == 0.3 and btn.Text == "m", "subtype modifier forwarded as a TextButton modifier")
-	-- `H-340`(4 문항): 커스텀 필드는 벗겨낼 길이 없다 -`:Elevation(None)`은 키를 지우는 게
+	-- 커스텀 필드는 벗겨낼 길이 없다 -`:Elevation(None)`은 키를 지우는 게
 	-- 아니라 None을 디스패치하고(정본 `None` 센티널), TextButton엔 Elevation 핸들러가 없어 error.
+	-- Ref: H-340 (4 문항)
 	local withField = Material({ Elevation = 2 })
 	local ok, err = pcall(function()
 		return q.Elem "TextButton" ({ withField:Elevation(None):As("TextButton") })

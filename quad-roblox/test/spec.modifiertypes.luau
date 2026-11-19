@@ -1,13 +1,13 @@
 --!strict
 --[[
-	Modifier 타이핑(M7 단위 3), 4)) - 생성 `<Class>Modifier`(스코프 클래스 + 그 조상 전부)/
+	Modifier 타이핑 - 생성 `<Class>Modifier`(스코프 클래스 + 그 조상 전부)/
 	`D.Modifier.<Class>()`/`Field<V>`/검사형 `As<Class>()`/무검사 `As<<T>>()`/
 	`Into<Class>` 인터페이스/조상 체인 마커 children 유니언이 실물 규모(Declaration 스코프
 	전체)에서 strict를 통과하는가. 양성만 담고 본문은 실행하지 않는다
 	(spec.onchangetypes 관례). 음성(다른 클래스 Modifier를 자식 자리에 / 하위가
 	아닌 클래스로 As / Into 불만족 / As 뒤 오타 setter)은 luau-test `31`이
-	소형으로 고정하고, 실물 규모 음성은 단위 4) 착수 전 스크래치에서 실측
-	(round17 `H-314`~).
+	소형으로 고정하고, 실물 규모 음성은 스크래치에서 실측했다.
+	Ref: M7 unit 3 4) H-314 round17
 ]]
 
 local Quad = require("../luau_packages/quad_base")
@@ -45,25 +45,29 @@ local function _neverCalled(custom: MaterialButtonModifier)
 	q.Raw.Modifier.DefineSubtype("TextButton", "MaterialButton")
 	local made = MaterialButton({ Text = "m" }):Elevation(1):AsMaterialButton()
 	-- 클래스별 setter: 리터럴 / State / None / 변환 함수(old는 저장된 그대로)
-	-- State 필드: [2026-09-06 M11 `H-327`] plain `Source(T)`가 그대로 들어간다 - [2026-09-07 마커]
-	-- `Field<T>`의 State 팔은 공변 `StateMarker<T | Tween<T>>` 하나(옛 "각각 나열"은 소멸), 옛
-	-- `UDim2 | Tween<UDim2>` 캐스트(8.7 캐비엇 5 우회)는 이제 그냥 들어간다.
+	-- State 필드: plain `Source(T)`가 그대로 들어간다 - `Field<T>`의 State 팔은 공변
+	-- `StateMarker<T | Tween<T>>` 하나라 `UDim2 | Tween<UDim2>`도 캐스트(8.7 캐비엇 5 우회) 없이 들어간다.
+	-- Ref: 2026-09-06 2026-09-07 M11 H-327
 	local size = q.Source(UDim2.new())
 	local sizeTween: State<Tween<UDim2>> = size:Compute(function(h: QuadTypes.StateData<UDim2>): Tween<UDim2>
 		return q.Tween({ Value = h:Get(), Time = 0.2 })
 	end)
 	local m = FrameModifier():Size(UDim2.new()):Visible(true):BackgroundColor3(q.None):ZIndex(function(old)
-		local _: DeclarationModule.ModifierFieldOut<number>? = old -- round3 Q23 (a): 저장된 그대로(3.4.0: Tween, State는 읽기 뷰)
+		-- 저장된 그대로(Tween, State는 읽기 뷰)
+		-- Ref: Q23 (a) round3
+		local _: DeclarationModule.ModifierFieldOut<number>? = old
 		return 3
 	end)
-	-- round13 Q103 (a) (user decision 2026-09-28): `nil` is a documented setter arm - "this Modifier
-	-- has no such field" (modifier-plan M-5), same as the constructor table's optional field. Before,
-	-- the generated `Field<T>`/`FieldP<T>` lacked it and these three were strict TypeErrors.
+	-- `nil` is a documented setter arm - "this Modifier has no such field" (modifier-plan M-5), same
+	-- as the constructor table's optional field. Pins that these three are not strict TypeErrors.
+	-- Ref: 2026-09-28 Q103 (a) round13
 	local maybeOrder: number? = nil
 	local _nilArms = m:LayoutOrder(nil):LayoutOrder(maybeOrder):LayoutOrder(if maybeOrder then 1 else nil):Style(nil)
 	local m2 = m:Size(size):Size(sizeTween) -- State 필드(4-1: 리터럴 State는 통째 교체) - 둘 다
 	-- Peek<<T>>: 호출부가 T를 명시(정본 9절), 반환은 raw 유니언 그대로
-	local peeked: DeclarationModule.ModifierFieldOut<UDim2>? = m2:Peek<<UDim2>>("Size") -- Q24 후속: old와 같은 FieldOut(Tween 팔 포함)
+	-- old와 같은 FieldOut(Tween 팔 포함)
+	-- Ref: Q24
+	local peeked: DeclarationModule.ModifierFieldOut<UDim2>? = m2:Peek<<UDim2>>("Size")
 	-- Apply: 팩토리에 주석을 달면 그대로 타입드(any 인자 - 8.9절); 상위 클래스
 	-- 팩토리도 그냥 들어간다(Q5의 Boldify 요구)
 	local Boldify = function(mod: DeclarationModule.Modifier<TextButton>): DeclarationModule.Modifier<TextButton>
@@ -78,7 +82,7 @@ local function _neverCalled(custom: MaterialButtonModifier)
 	local merged = q.Raw.Modifier.Overridden(m, m2)
 	local merged2 = m:Overridden(m2)
 
-	-- ── 단위 4): 상위 클래스 Modifier + As + Into ─────────────────────────
+	-- 상위 클래스 Modifier + As + Into
 	local g = GuiObjectModifier():Visible(true):Size(UDim2.new()):Archivable(true)
 	local inst = InstanceModifier():Name("n")
 	-- 검사형 하강: 하위 클래스만 메소드로 존재(자동완성이 곧 목록), 2단도
@@ -101,7 +105,8 @@ local function _neverCalled(custom: MaterialButtonModifier)
 	local i4 = Bold(g:AsTextButton()):Text("chain")
 
 	-- children: 조상 체인 마커 - 자기 클래스와 조상 클래스의 Modifier만 들어간다
-	-- (다른 클래스는 태그 불일치로 거부 - 되찾은 클래스 소속 검사, H-313 닫힘)
+	-- (다른 클래스는 태그 불일치로 거부 - 되찾은 클래스 소속 검사)
+	-- Ref: H-313
 	local f = Frame({ m2, Name = "typed", FrameModifier():Visible(false), g, inst })
 	local l = TextLabel({ g, t, inst, Text = "hi" })
 	local tb = TextButton({ btn, g, GuiButtonModifier():Modal(true), i1 })

@@ -1,21 +1,20 @@
 --[[
-	quad-roblox M5 단위 1) 계약 -`QuadRoblox` 프로바이더 진입점
-	(`quad:UseProvider(QuadRoblox)`, 1슬롯 fn identity 락 -`H-305` (d′)로
-	옛 `_initializedBy` 문자열 가드 대체) + LifetimeHandle 실구현
-	(nativeClaim eager, 미claim bind 거부 `H-290`) + EngineOps M5 몫
+	quad-roblox 계약 -`QuadRoblox` 프로바이더 진입점
+	(`quad:UseProvider(QuadRoblox)`, 1슬롯 fn identity 락) + LifetimeHandle 실구현
+	(nativeClaim eager, 미claim bind 거부) + EngineOps M5 몫
 	(native* 여섯, isInst/onDestroying/nativeFindChild).
-	정본: `.claude/base/module-lifecycle-plan.md` "New()의 내부 구성" 절의 UseProvider 항목,
-	`lifecycle-pattern.md` (0)/(1), `architecture.md` EngineOps 줄,
-	round14 brief 1 단위 1) + `H-305` 회신.
+	정본: module-lifecycle-plan "New()의 내부 구성" 절의 UseProvider 항목,
+	lifecycle-pattern (0)/(1), architecture의 EngineOps 줄.
 
-	⚠️ quad 사본 혼입 주의: 이 spec의 quad-base는 **dev-dep 사본**
-	(`../luau_packages/quad_base`, round14 Q3 (a)) 하나뿐이다. mock에서는
+	주의, quad 사본 혼입: 이 spec의 quad-base는 **dev-dep 사본**
+	(`../luau_packages/quad_base`) 하나뿐이다. mock에서는
 	quad를 만들지 않는 헬퍼(`Instance`/`assertBlamesUser`)만 빌린다 -
 	`mock.newQuad`/`addSpecLeaf`는 mock 자신의 `../src`(원본 사본)로 quad를
 	만들어 브랜드가 갈리므로 여기서 쓰면 안 된다.
 
 	실기기 몫(진짜 Instance의 typeof, userdata 고정, Destroy 동기 전환)은
 	Studio MCP 스모크가 따로 본다 - 여기 mock instance는 구조적 대역이다.
+	Ref: M5 unit 1 H-305 (d') H-290 Q3 (a) round14 brief 1 unit 1
 ]]
 
 local Quad = require("../luau_packages/quad_base")
@@ -47,7 +46,8 @@ do
 	assert(string.find(tostring(err), "already has a provider", 1, true) ~= nil, "message states the one-slot contract: " .. tostring(err))
 	mock.assertBlamesUser(err, SPEC_FILE, "foreign provider", errLine)
 
-	-- `H-294` (a): mock도 백엔드다 - 양방향 점유가 전부 시끄럽게 거부된다
+	-- mock도 백엔드다 - 양방향 점유가 전부 시끄럽게 거부된다
+	-- Ref: H-294 (a)
 	-- (q :: any - 교집합 타입을 mock의 any 파라미터로 흘리면 새 솔버가
 	-- 클로저 추론 중 전개 한도를 넘는다: "too complex", 실측)
 	local okMockOver = pcall(function()
@@ -63,10 +63,11 @@ do
 	assert(not okRobloxOver, "roblox must not silently take over mock-bound handles")
 	assert(string.find(tostring(err2), "already has a provider", 1, true) ~= nil, "one-slot contract both ways: " .. tostring(err2))
 
-	-- `H-307`: 도중 던지는 프로바이더가 슬롯을 점유하면 안 된다 - 마킹은
+	-- 도중 던지는 프로바이더가 슬롯을 점유하면 안 된다 - 마킹은
 	-- 성공 후라서, 실패한 설치 뒤 정상 재시도가 no-op로 삼켜지지 않는다
-	-- (4순회 `H-383`: 이건 슬롯 얘기다 - 부분 변경 뒤 던지는 팩토리의 재시도는
+	-- (이건 슬롯 얘기다 - 부분 변경 뒤 던지는 팩토리의 재시도는
 	-- 그 위에 다시 돌아 핸들러가 중복된다, mutate-then-throw는 UB - module-lifecycle-plan)
+	-- Ref: H-307 H-383
 	local fresh = Quad.NewModule()
 	local function throwingProvider(_quad: any): any
 		error("install exploded midway", 0)
@@ -78,9 +79,10 @@ do
 	local recovered = (fresh :: any):UseProvider(QuadRoblox)
 	assert(type(recovered.Elem) == "function", "H-307: a failed install must not poison the slot — retry installs fully")
 
-	-- `H-306` (a): 런타임 버전 게이트 - 컴파일 타임 배선은 UseProvider
-	-- 간접 흐름에서 불활성임이 실측돼(탐사자) 런타임 검사로 전환됐다.
+	-- 런타임 버전 게이트 - 컴파일 타임 배선은 UseProvider 간접 흐름에서
+	-- 불활성이라(실측) 런타임에 검사한다.
 	-- 이 음성 대조군이 spike 29의 커버리지 구멍(버전 음성 부재)을 메운다.
+	-- Ref: H-306 (a)
 	local wrongVersion = Quad.NewModule()
 	;(wrongVersion :: any).Version = "9.9.9"
 	local errVerLine = 0
@@ -92,15 +94,17 @@ do
 	assert(string.find(tostring(errVer), "version pattern '4.0^.0^'", 1, true) ~= nil, "message names the pattern: " .. tostring(errVer))
 	assert(string.find(tostring(errVer), "got '9.9.9'", 1, true) ~= nil, "message names the actual version")
 	mock.assertBlamesUser(errVer, SPEC_FILE, "version mismatch", errVerLine)
-	-- H-307과의 합류 확인 - 실패한 설치가 슬롯을 안 잡았으니 정정 후 재시도 완주
+	-- 실패한 설치가 슬롯을 안 잡았으니 정정 후 재시도 완주
+	-- Ref: H-307
 	;(wrongVersion :: any).Version = "4.0.0"
 	local fixed = (wrongVersion :: any):UseProvider(QuadRoblox)
 	assert(type(fixed.Elem) == "function", "corrected version installs fully on retry")
 	print("PASS")
 end
 
--- [단위 5) `H-25` 반영] native*/isInst 등 op 필드는 이제 `Quad` 공개 타입에
--- 있다(H-80 규약) - 여기 any는 mock instance를 넘기는 단언들 편의.
+-- native*/isInst 등 op 필드는 `Quad` 공개 타입에 있다 - 여기 any는
+-- mock instance를 넘기는 단언들 편의.
+-- Ref: unit 5 H-25 H-80
 local q: any = Quad.NewModule():UseProvider(QuadRoblox)
 
 print()
@@ -220,11 +224,9 @@ end
 print()
 print("=== 6. 주입 op 스코프 — Tag/Attr 셋은 M10 엔진 축에서 채워짐, 시간 op 둘은 백로그(미설치) ===")
 do
-	-- [round16 스파이크 정정 -> 2026-09-03 M10 엔진 축] M5 시점엔 이 셋이
-	-- quad-base 안내 스텁이었다(Q4 (a) - quad-roblox가 M5에서 안 채움). 이제
-	-- EngineOps가 실물 op을 심으므로 "스텁이 아님"을 단언한다(동작은
-	-- spec.tagattribute가 본다). [2026-09-08] 시간 op 둘도 EngineOps가 심는다
-	-- (`task.delay`/`task.cancel` - 동작은 spec.timers가 본다); 맨 quad-base는 안내 스텁.
+	-- EngineOps가 Tag/Attr 셋과 시간 op 둘(`task.delay`/`task.cancel`)의 실물 op을 심으므로
+	-- "스텁이 아님"을 단언한다(동작은 spec.tagattribute와 spec.timers가 본다); 맨 quad-base는 안내 스텁.
+	-- Ref: 2026-09-03 2026-09-08 M10 Q4 (a) round16
 	local bare = Quad.NewModule()
 	for _, name in { "addTag", "removeTag", "setAttr", "setTimeout", "clearTimeout" } do
 		local fn: any = (q :: any).Backend[name]
@@ -256,8 +258,9 @@ end
 print()
 print("=== 8. 탐사자 보강(🟡-5) — Effect 배선·훅 가드·재바인드 캐치업이 roblox 전사본 경유로 ===")
 do
-	-- (a) Effect의 `_afterBind` 훅(BindableBrand, 2026-10-01): _bindDestroying이 EngineOps.onDestroying과 실배선돼
+	-- (a) Effect의 `_afterBind` 훅(BindableBrand): _bindDestroying이 EngineOps.onDestroying과 실배선돼
 	--     leaf 사망 시 cleanup이 정확히 1회 소진되는가
+	-- Ref: 2026-10-01
 	local inst = Instance.new("Folder")
 	q.Backend.nativeClaim(inst)
 	local src = q.Source(1)
@@ -269,11 +272,14 @@ do
 		end
 	end, src)
 	q.Backend.bindLifetime(inst, eff)
-	inst:Destroy() -- mock Destroying은 동기 발화 - 실기기는 지연 배달(`H-291`)
+	-- mock Destroying은 동기 발화 - 실기기는 지연 배달
+	-- Ref: H-291
+	inst:Destroy()
 	assert(cleanups == 1, "leaf death consumes the cleanup exactly once (onDestroying wiring)")
 
 	-- (b) _assertBindable 훅 경로: fn 실행 중(_running) bind 시도는 커밋 전에 거부되고
-	--     반쯤 묶인 핸들이 남지 않는다(`H-183`/`H-184`)
+	--     반쯤 묶인 핸들이 남지 않는다
+	-- Ref: H-183 H-184
 	local inst2 = Instance.new("Folder")
 	q.Backend.nativeClaim(inst2)
 	local src2 = q.Source(1)
@@ -291,7 +297,8 @@ do
 	q.Backend.bindLifetime(inst2, obs2) -- 정상 문맥에서는 그대로 묶인다
 	assert(q.Backend.canExecute(obs2) == true, "clean bind after the rejected attempt")
 
-	-- (c) 재바인드 캐치업: 묶이기 전 홀드된 emit이 bind 시 1회만 따라잡힌다(`H-159`)
+	-- (c) 재바인드 캐치업: 묶이기 전 홀드된 emit이 bind 시 1회만 따라잡힌다
+	-- Ref: H-159
 	local inst3 = Instance.new("Folder")
 	q.Backend.nativeClaim(inst3)
 	local src3 = q.Source(1)
@@ -314,8 +321,9 @@ print()
 print("=== 9. round14 Q154 — hold op 술어는 순수 술어: isClaimed·isHeld는 nil에 거짓(던지지 않음), isHeldBy는 아무도 쥐지 않은 값에 거짓(claim되지 않은 인스턴스·nil 포함) ===")
 -- Contract: core/10 `q.Backend.isClaimed` ("순수 술어입니다 - 던지지 않고, 인스턴스가 아닌 값에도 거짓"),
 -- extend/01 4 `isHeld` ("순수 술어입니다: 던지지 말고, `nil`에는 거짓") and `isHeldBy` ("`value`를 쥔 것이
--- 바로 이 `inst`인가 ... 순수 술어"). Mutants (E73): LR03 (isClaimed's nil gate -> a raise from Relate),
--- LR06 (isHeld's nil gate -> the same), LR08 (isHeldBy without `held ~= nil` - nil == nil read as "held by").
+-- 바로 이 `inst`인가 ... 순수 술어"). Mutants this block kills, in Ref order: isClaimed's nil gate -> a raise
+-- from Relate; isHeld's nil gate -> the same; isHeldBy without `held ~= nil` - nil == nil read as "held by".
+-- Ref: E73 LR03 LR06 LR08
 do
 	local okClaimed, claimed = pcall(function()
 		return q.Backend.isClaimed(nil)
@@ -350,10 +358,11 @@ end
 print()
 print("=== 10. round14 Q154 — bindLifetime은 값을 인스턴스가 사는 동안 살린다(참조를 놓고 GC가 돌아도 발화); unbindLifetime은 그 자리에서 놓는다(isHeld·isHeldBy 거짓, 인스턴스가 살아 있어도 수거 가능) ===")
 -- Contract: extend/01 4 `holdLifetime` ("`inst`가 사는 동안 `value`가 GC되지 않게") and `releaseLifetime`
--- ("홀더에서 `value`를 빼고 남긴 근거를 지웁니다"); core/10 `bindLifetime`/`unbindLifetime`. Mutants (E73):
--- LR10 (the holder never takes the value -> a bound Observer is collected and stops firing), LR12 (the
--- holder keeps it after unbind -> held until the Instance dies), LR13 (the value keeps its evidence
--- after unbind -> isHeldBy still true).
+-- ("홀더에서 `value`를 빼고 남긴 근거를 지웁니다"); core/10 `bindLifetime`/`unbindLifetime`. Mutants this
+-- block kills, in Ref order: the holder never takes the value -> a bound Observer is collected and stops
+-- firing; the holder keeps it after unbind -> held until the Instance dies; the value keeps its evidence
+-- after unbind -> isHeldBy still true.
+-- Ref: E73 LR10 LR12 LR13
 do
 	local gcFull = (_G :: any).collectgarbage :: (string) -> ()
 	local inst = Instance.new("Folder")

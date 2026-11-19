@@ -26,8 +26,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO_URL = 'https://github.com/qwreey/quad'
 KEY_URL = 'https://qwreey.moe/qwreey.asc'
 KEY_FINGERPRINT = 'EB24 6184 254D 8E79 E7D9  5056 F796 91F6 1AB1 22A7'
-# quad_roblox_types is direct too (2026-11-10 user decision): a library written in Studio can require the types alone,
+# quad_roblox_types is direct too: a library written in Studio can require the types alone,
 # the way the official kits depend on it, instead of reaching them only through quad_roblox's re-export.
+# Ref: 2026-11-10
 DIRECT = ['quad_base', 'quad_roblox', 'quad_types', 'quad_roblox_types']
 # Every package in the closure, for the check that nothing went missing from the model.
 CLOSURE = DIRECT + ['quad_error', 'type_version_check']

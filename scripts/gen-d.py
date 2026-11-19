@@ -45,42 +45,46 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SURFACE = ROOT / "quad-roblox" / "dump" / "api-surface.json"
-DATA_OUT = ROOT / "quad-roblox-types" / "src" / "Surface" / "Data.luau"  # [2026-10-20 3.4.0] data only - the type functions read it
+# data only - the type functions read it
+# Ref: 2026-10-20 3.4.0
+DATA_OUT = ROOT / "quad-roblox-types" / "src" / "Surface" / "Data.luau"
 SUPERCLASS_OUT = ROOT / "quad-roblox" / "src" / "Surface" / "Superclass.luau"  # the one table the provider reads at run time
 
 SCOPE_ROOTS = ("GuiObject", "UIComponent", "LayerCollector")
-SCOPE_EXTRA = {"Folder", "Camera", "WorldModel"}  # H-296 (a) 화이트리스트(vide 반례)
-# H-301(실측 보강): 클래스 수준 제외 - Deprecated(GuiMain), NotBrowsable(내부 UI),
+# 화이트리스트(vide 반례)
+# Ref: H-296 (a)
+SCOPE_EXTRA = {"Folder", "Camera", "WorldModel"}
+# 클래스 수준 제외(실측 보강) - Deprecated(GuiMain), NotBrowsable(내부 UI),
 # MemoryCategory Internal(AdGui)은 사용자 표면이 아니고, RelativeGui는 태그론 안
 # 드러나지만 Studio 실측에서 RobloxScript capability 없이 생성 불가였다
+# Ref: H-301
 CLASS_TAG_EXCLUDE = {"Deprecated", "NotBrowsable"}
 CLASS_DENY = {"RelativeGui"}  # 실측: lacking capability RobloxScript
 PROP_TAG_EXCLUDE = {"ReadOnly", "Deprecated", "NotScriptable", "Hidden"}
-# [사용자 결정 2026-09-09] engine-legacy props are kept in the surface instead of dropped -
+# Engine-legacy props are kept in the surface instead of dropped -
 # an agent migrating quad v1 -> v2 needs `Font`/`FontSize`/`TextWrap` to autocomplete, and a
-# missing key surfaces as a type error it cannot resolve. 실측, 선택지, 결정 원문은
-# `.claude/audit/deprecated-props-spike-2026-09-09/REPORT.md`(Studio 실측으로 `ReflectionService`가
-# 이 프로퍼티들을 `Permits.Write == Edit`로 준다는 전제도 확인 - 런타임 디스패치가 매치한다;
-# ⚠️ [2026-09-27 round13 E25] 그 실측은 `GetPropertiesOfClass("TextLabel")` 하나다 -`Font`/`FontSize`/`TextWrap`은
+# missing key surfaces as a type error it cannot resolve. 실측과 선택지는 아래 Ref의 첫 audit 보고
+# (Studio 실측으로 `ReflectionService`가 이 프로퍼티들을 `Permits.Write == Edit`로 준다는 전제도 확인 - 런타임 디스패치가 매치한다;
+# 주의: 그 실측은 `GetPropertiesOfClass("TextLabel")` 하나다 -`Font`/`FontSize`/`TextWrap`은
 # TextLabel, TextButton, TextBox가 각자 선언한 멤버라 뒤의 둘은 미실측(HUMAN_TODO I)).
-# 정책: ~~Deprecated 태그는 통째로~~ **[2026-09-21 사용자 결정 - round11 실측 1번]** Deprecated도 이름
-# 허용목록(옛 `DEPRECATED_NAME_KEEP`, 지금 `LEGACY_KEEP`)만 - 의도는 처음부터 "자주 쓰이던 것만"이었고(재작성 노고가 큰 것),
+# 정책: Deprecated도 Hidden도 이름 허용목록(`LEGACY_KEEP`)만 연다 - 의도는 "자주 쓰이던 것만"(재작성 노고가 큰 것)이고,
 # 소문자 별칭(`className`/`focus`)은 quad v1 이전의 유물이라 뺀다(`className`의 변경 시그널은 Studio
-# 실측에서 만들어지지만 발화하지 않는 죽은 시그널 -`audit/round11-studio-2026-09-21/REPORT.md` 1번);
-# `Draggable`-`DistanceLowerLimit`/`DistanceUpperLimit`도 사용자 판단으로 뺀다. Hidden은 이름 허용목록(옛 `HIDDEN_NAME_KEEP`, 지금 `LEGACY_KEEP`)만.
+# 실측에서 만들어지지만 발화하지 않는 죽은 시그널 - 아래 Ref의 둘째 audit 보고 1번);
+# `Draggable`-`DistanceLowerLimit`/`DistanceUpperLimit`도 뺀다.
 # `Font`/`Transparency`는 Deprecated가 아니라 Hidden(+NotReplicated)이라 이름으로 연다.
-# 되살린 프로퍼티는 필드 위 `---` 독 주석 + 뒤따르는 `-- @deprecated` 주석으로 표시한다 -
-# 주석이 유일한 채널이다(Luau `@deprecated` 속성은 함수 전용, 테이블 타입 필드 앞은 SyntaxError).
+# 되살린 프로퍼티는 Data.luau의 `Inject` 표로 나간다(체커의 클래스 타입에 없는 멤버를 타입 함수가 덧붙인다).
+# Ref: 2026-09-09 2026-09-21 2026-09-27 round11 round13 E25 audit/deprecated-props-spike-2026-09-09/REPORT.md audit/round11-studio-2026-09-21/REPORT.md
 PROP_TAG_LEGACY = {"Deprecated", "Hidden"}
-# [2026-10-20 3.4.0 단위 1] the allow-list is keyed by the DECLARING class and keeps the member whichever of
-# Deprecated/Hidden it carries - the name-per-tag lists (`Font`/`Transparency` for Hidden, `FontSize`/`TextWrap` for
-# Deprecated) dropped `GuiObject.Transparency` the moment a newer dump tagged it Deprecated too (M4,
-# `audit/decl-typefn-probe-2026-10-16/REPORT.md`). Same members as before for the committed dump.
+# The allow-list is keyed by the DECLARING class and keeps the member whichever of Deprecated/Hidden it
+# carries - name-per-tag lists (`Font`/`Transparency` for Hidden, `FontSize`/`TextWrap` for Deprecated)
+# drop `GuiObject.Transparency` the moment a newer dump tags it Deprecated too.
+# Ref: 2026-10-20 3.4.0 unit 1 M4 audit/decl-typefn-probe-2026-10-16/REPORT.md
 LEGACY_KEEP = {("GuiObject", "Transparency")} | {
     (c, n) for c in ("TextLabel", "TextButton", "TextBox") for n in ("Font", "FontSize", "TextWrap")
 }
-# [2026-10-20] core props the dump tags Hidden although scripts use them every day - policy data only (outside the
-# GUI scope; they reach users through `q.ForClasses`). Not legacy: no `@deprecated` note.
+# core props the dump tags Hidden although scripts use them every day - policy data only (outside the
+# GUI scope; they reach users through `q.ForClasses`). Not legacy: not in `Inject`.
+# Ref: 2026-10-20
 HIDDEN_CORE_KEEP = {("BasePart", "Position"), ("BasePart", "Orientation"), ("Attachment", "Position"),
     ("Attachment", "Orientation"), ("Attachment", "WorldPosition"), ("Attachment", "WorldOrientation")}
 EVENT_TAG_EXCLUDE = {"Deprecated", "Hidden"}
@@ -89,10 +93,11 @@ PRIMITIVES = {
     "bool": "boolean", "string": "string",
 }
 # DataType 중 이름 그대로가 아닌 것/버리는 것만 여기 - 나머지는 defs의 같은 이름
-# [2026-09-07 7순회 H-420] `ContentId` -> `Content`는 틀렸다: 핀 defs 4행은 `type ContentId = string`
-# (문자열 별칭)이고 `Content`는 ImageContent용 별개 userdata 클래스라, 생성 D의 Image/Video/
-# CursorIcon 슬롯 10개가 엔진이 받는 유일한 값(asset id 문자열)을 거부했다. 문자열 별칭은
-# defs에서 읽어 `string`으로 - QDir/QFont/BinaryString/ProtectedString도 같은 규칙(SKIP 해제).
+# `ContentId`를 `Content`로 바꾸면 안 된다: 핀 defs 4행은 `type ContentId = string`
+# (문자열 별칭)이고 `Content`는 ImageContent용 별개 userdata 클래스라, Image/Video/
+# CursorIcon 슬롯이 엔진이 받는 유일한 값(asset id 문자열)을 거부하게 된다. 문자열 별칭은
+# defs에서 읽어 `string`으로 - QDir/QFont/BinaryString/ProtectedString도 같은 규칙(SKIP하지 않는다).
+# Ref: 2026-09-07 7순회 H-420
 DATATYPE_RENAME = {"OptionalCoordinateFrame": "CFrame"}
 DATATYPE_SKIP = {"SystemAddress"}
 _STRING_ALIASES = None
@@ -124,12 +129,13 @@ def is_desc(classes, name, root):
     return False
 
 
-# [round11 Q66 (b), 사용자 결정 2026-09-18] Event parameters the engine passes as nil although the API
+# Event parameters the engine passes as nil although the API
 # Dump types them as a bare Class (the Dump has no optionality; the pinned defs say `Instance?`).
-# This is the CLOSED list of "defs says optional, our surface said not" over the whole scope
-# (탐사 J′): `Parent` (readProps, handled inline above) and `AncestryChanged.parent` - the other
+# This is the CLOSED list of "defs says optional, the Dump does not" over the whole scope:
+# `Parent` (readProps, handled inline above) and `AncestryChanged.parent` - the other
 # two the defs mark optional, `Camera.CameraSubject` and `Model.PrimaryPart`, are WRITE-surface
 # properties where a bare type is harmless (writing nil is typed elsewhere), so they stay.
+# Ref: 2026-09-18 Q66 (b) round11 probe J'
 ENGINE_NIL_EVENT_PARAMS = {("AncestryChanged", "parent")}
 
 
@@ -143,7 +149,9 @@ def map_type(vt, dropped, ctx):
             dropped.append(f"{ctx}: DataType {name} (skip-listed)")
             return None
         if name in string_aliases():
-            return "string"  # H-420
+            # a string alias in the pinned defs (ContentId and the like)
+            # Ref: H-420
+            return "string"
         return DATATYPE_RENAME.get(name, name)
     elif cat == "Enum":
         return f"Enum.{name}"
@@ -161,10 +169,11 @@ def defs_knows(defs_text, luau_type):
     if luau_type in ("number", "boolean", "string", "{ any }"):
         return True
     if luau_type.startswith("Enum."):
-        # [2026-09-07 H-359] precise form only - the old `"<Name>:" in defs_text` substring
-        # matched any FIELD named like the enum (e.g. `Style: Enum.FrameStyle`) and let an
-        # enum newer than the pinned defs through the gate (silent-truncation contract broken
-        # the other way: an undeclared type in the emitted D fails the whole module)
+        # precise form only - a `"<Name>:" in defs_text` substring would match any FIELD
+        # named like the enum (e.g. `Style: Enum.FrameStyle`) and let an enum newer than the
+        # pinned defs through the gate (silent-truncation contract broken the other way: an
+        # undeclared type in the emitted data fails the whole module)
+        # Ref: 2026-09-07 H-359
         return f"declare extern type Enum{luau_type.split('.', 1)[1]} extends EnumItem" in defs_text
     return f"declare extern type {luau_type} " in defs_text or f"declare extern type {luau_type}<" in defs_text
 
@@ -231,8 +240,9 @@ def policy_of(classes):
             elif m["MemberType"] == "Event":
                 if mtags & EVENT_TAG_EXCLUDE or m.get("Security") != "None":
                     deny.setdefault(owner, set()).add(nm)
-    # [2026-10-20 3.4.0 단위 4] the superclass of every owner - the runtime registers `As<Class>` edges from it
+    # the superclass of every owner - the runtime registers `As<Class>` edges from it
     # (`q.Modifier "Part"` under a `q.ForClasses` map needs Part's chain without a scope class type)
+    # Ref: 2026-10-20 3.4.0 unit 4
     superclass = {o: classes[o]["Superclass"] for o in sorted(owners) if classes[o].get("Superclass") in owners}
     return {
         "denyIn": {o: sorted(v) for o, v in sorted(deny.items())},
@@ -265,25 +275,27 @@ def normalize(raw_path, version):
         for owner, m in chain_members(classes, name):
             mtags = set(m.get("Tags") or [])
             if m["MemberType"] == "Property":
-                # [7순회] 멤버 단위 제외도 dropped에 남긴다(파일 머리 "조용한 절단 금지") -
-                # `D.VideoFrame { InternalVideoUsage = … }`가 왜 없는지 추적 가능해야 한다
-                # ([2026-09-09] `Font`는 이제 안 잘린다 - legacy 되살리기, 위 PROP_TAG_LEGACY)
+                # 멤버 단위 제외도 dropped에 남긴다(파일 머리 "조용한 절단 금지") -
+                # `D.VideoFrame { InternalVideoUsage = ... }`가 왜 없는지 추적 가능해야 한다
+                # (`Font`는 안 잘린다 - legacy 되살리기, 위 PROP_TAG_LEGACY)
+                # Ref: 7순회 2026-09-09
                 if m["Name"] == "Parent":
-                    # [Q35 (a), 사용자 결정 2026-09-08 - round3 11] WRITE surface still excludes Parent (H-142);
-                    # the READ surface (OnChange) keeps it -`OnChange("Parent", fn)` was a TypeError.
-                    # [round11 Q66 (b), 사용자 결정 2026-09-18] `Instance?` - the engine hands nil the moment the
+                    # WRITE surface excludes Parent; the READ surface (OnChange) keeps it so that
+                    # `OnChange("Parent", fn)` type-checks.
+                    # `Instance?` - the engine hands nil the moment the
                     # Instance leaves the tree, which is the main reason to watch Parent at all; the API Dump
                     # carries no optionality, the pinned defs say `Instance?`. See ENGINE_NIL_EVENT_PARAMS.
+                    # Ref: 2026-09-08 2026-09-18 Q35 (a) round3 11 H-142 Q66 (b) round11
                     dropped.append(f"{name}.Parent: excluded from the write surface by design (H-142, Q5 (a)); kept in readProps (Q35) as Instance? (Q66)")
                     read_props.append({"name": "Parent", "type": "Instance?", "owner": owner})
                     continue
-                # [round1 Q19 (a), 2026-09-07] ReadOnly props (AbsoluteSize/AbsolutePosition/TextBounds...)
+                # ReadOnly props (AbsoluteSize/AbsolutePosition/TextBounds...)
                 # are not in the WRITE surface but ARE the main OnChange targets - they go to a
                 # separate READ list that only the OnChange typing consumes (`PropTypesRead`,
                 # `<Class>OnChange`). NotScriptable는 여전히 드롭이고, Deprecated/Hidden은
-                # [사용자 결정 2026-09-09] legacy 정책(PROP_TAG_LEGACY/LEGACY_KEEP)이 정한다.
-                # [2026-09-09 사용자 결정] ~~Deprecated 태그는 통째로~~ [2026-09-21] Deprecated, Hidden 둘 다 이름 허용목록 -
-                # 두 팔을 따로 계산해 Deprecated∧Hidden 쌍둥이가 한쪽 팔을 타고 딸려오지 않게 한다
+                # legacy 정책(PROP_TAG_LEGACY/LEGACY_KEEP)이 정한다: 둘 다 이름 허용목록 -
+                # 두 팔을 따로 계산해 Deprecated와 Hidden을 같이 단 쌍둥이가 한쪽 팔을 타고 딸려오지 않게 한다
+                # Ref: 2026-09-07 2026-09-09 2026-09-21 Q19 (a) round1
                 keep = (mtags & PROP_TAG_LEGACY) if (owner, m["Name"]) in LEGACY_KEEP else set()
                 other_excluded = mtags & (PROP_TAG_EXCLUDE - {"ReadOnly"} - keep)
                 read_only = "ReadOnly" in mtags and not other_excluded
@@ -305,8 +317,9 @@ def normalize(raw_path, version):
                         entry["legacy"] = legacy
                     (read_props if read_only else props).append(entry)
             elif m["MemberType"] == "Event":
-                # `H-466`: event drops are noted like property drops (파일 머리 "조용한 절단 금지") -
-                # `D.Frame { DragBegin = … }`가 왜 없는지도 추적 가능해야 한다
+                # event drops are noted like property drops (파일 머리 "조용한 절단 금지") -
+                # `D.Frame { DragBegin = ... }`가 왜 없는지도 추적 가능해야 한다
+                # Ref: H-466
                 if mtags & EVENT_TAG_EXCLUDE:
                     dropped.append(f"{name}.{m['Name']} (event): tags {sorted(mtags & EVENT_TAG_EXCLUDE)}")
                     continue
@@ -356,11 +369,13 @@ def emit():
     data = json.loads(SURFACE.read_text())
     classes = data["classes"]
     names = sorted(classes.keys())
-    # [round20 H-336] UI 편의 숏핸드 키 넷(ui-shorthand-plan "메커니즘"·"결론" 절) - GuiObject 계열에만. 런타임은
+    # UI 편의 숏핸드 키 넷(ui-shorthand-plan의 "메커니즘", "결론" 절) - GuiObject 계열에만. 런타임은
     # Handlers/InstanceShorthand.luau(우선순위 NORMAL+1).
+    # Ref: round20 H-336
     SHORTHAND = [("UICorner", "number | UDim"), ("UIPadding", "UDim"), ("UIPaddingOffset", "number"), ("UIScale", "number")]
-    # [post-implementation review Q3 7), 2026-09-07] the KEY set is gated against the runtime table (`TABLE`) - a key
-    # added/renamed on one side only fails generation instead of drifting silently (no silent truncation)
+    # the KEY set is gated against the runtime table (`TABLE`) - a key added/renamed on one side
+    # only fails generation instead of drifting silently (no silent truncation)
+    # Ref: 2026-09-07 post-implementation review Q3 7)
     sh_src = (ROOT / "quad-roblox" / "src" / "Handlers" / "InstanceShorthand.luau").read_text()
     sh_blk = re.search(r"^local TABLE\b[^\n]*=\s*\{\n(.*?)^\}", sh_src, re.S | re.M)
     if not sh_blk:
@@ -396,7 +411,7 @@ def emit_data(data, names, mod_classes, shorthand):
     pol = data["policy"]
     L = [
         "--!strict",
-        "-- GENERATED FILE — scripts/gen-d.py emit (do not edit by hand). Data only: the rules are the type functions",
+        "-- GENERATED FILE - scripts/gen-d.py emit (do not edit by hand). Data only: the rules are the type functions",
         f"-- beside this file. Dump {data['dumpVersion']} (API {data['apiVersion']}); normalized surface quad-roblox/dump/api-surface.json.",
         "",
         "-- the names `q.Elem`/`q.Mapper` accept (creatable classes in the GUI scope)",
@@ -416,10 +431,10 @@ def emit_data(data, names, mod_classes, shorthand):
         for p in data["classes"][c]["props"]:
             if p.get("legacy"):
                 inject.setdefault(p["owner"], {})[p["name"]] = p["type"]
-    L += ["}", "-- engine-legacy members the checker's class types lack (kept for v1 migration — gen-d LEGACY_KEEP)", "export type Inject = {"]
+    L += ["}", "-- engine-legacy members the checker's class types lack (kept for v1 migration - gen-d LEGACY_KEEP)", "export type Inject = {"]
     for o in sorted(inject):
         L.append(f"\t{luau_key(o)}: {{ " + ", ".join(f"{luau_key(n)}: {t}" for n, t in sorted(inject[o].items())) + " },")
-    L += ["}", "-- shorthand keys (Handlers/InstanceShorthand.luau TABLE — gated in emit)", "export type Shorthand = {",
+    L += ["}", "-- shorthand keys (Handlers/InstanceShorthand.luau TABLE - gated in emit)", "export type Shorthand = {",
           "\tGuiObject: { " + ", ".join(f"{k}: {t}" for k, t in shorthand) + " },", "}", "",
           "return {}", ""]
     return "\n".join(L)
@@ -429,10 +444,10 @@ def emit_superclass(data):
     """The one table the provider reads at run time. It stays in quad-roblox so that quad_roblox_types holds no value."""
     L = [
         "--!strict",
-        "-- GENERATED FILE — scripts/gen-d.py emit (do not edit by hand).",
+        "-- GENERATED FILE - scripts/gen-d.py emit (do not edit by hand).",
         f"-- Dump {data['dumpVersion']} (API {data['apiVersion']}); normalized surface quad-roblox/dump/api-surface.json.",
         "",
-        "-- the superclass of every creatable class's chain (the chain ends at Instance) — quad-roblox's",
+        "-- the superclass of every creatable class's chain (the chain ends at Instance); quad-roblox's",
         "-- `Surface/Runtime.luau` registers every edge here with `DefineSubtype` when it is installed",
         "return {",
     ]

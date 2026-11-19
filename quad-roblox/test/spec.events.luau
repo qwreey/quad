@@ -1,16 +1,17 @@
 --!nocheck
 --[[
-	M10 엔진 축 둘째 단위(2026-09-03) -`Handlers/Event.luau`(문자열 키 +
+	엔진 축 이벤트 단위 -`Handlers/Event.luau`(문자열 키 +
 	`GetEventsOfClass` 리플렉션, self 미전달, `None`/`nil`이면 Connect 안 함)와
-	`Handlers/OnChange.luau`(`q.OnChange "C" "name" (fn)` 배열부 디스크립터 -
-	2026-09-03 역전 - + `GetPropertyChangedSignal` 바인딩, 초기값 발화 계약).
+	`Handlers/OnChange.luau`(`q.OnChange "C" "name" (fn)` 배열부 디스크립터
+	+ `GetPropertyChangedSignal` 바인딩, 초기값 발화 계약).
 	정본: `base/event-plan.md` 두 절, `base/onchange-plan.md` "확정" 절,
 	`bind-system-plan.md` "인스턴스 생성 / 이벤트 네이밍 인체공학" 절.
 
 	CLI 실주행 심(spec.handlers 관용구): `getfenv(install).game`에 mock의
 	`gameShim` - Property 심(디스크립터 배열)과 이벤트 심(`mock.declareEvents`
 	한 레지스트리에서 `inst[name]` 시그널과 `GetEventsOfClass` 둘 다). 실물
-	RBXScriptSignal/Reflection 회귀는 Studio 실측(`audit/m10-events-studio-*`).
+	RBXScriptSignal/Reflection 회귀는 Studio 실측으로 본다.
+	Ref: 2026-09-03 M10 audit/m10-events-studio-*
 ]]
 
 local Quad = require("../luau_packages/quad_base")
@@ -137,7 +138,8 @@ do
 	assert(#seen == 2 and seen[2] == "b" and #seen2 == 2, "later changes reach both")
 	b.Name = "x"
 	assert(#seen == 2, "other properties do not trigger it")
-	-- 길이 0 말단: 형제 자식 오프셋에 기여하지 않는다(H-39)
+	-- 길이 0 말단: 형제 자식 오프셋에 기여하지 않는다
+	-- Ref: H-39
 	assert(q.Bookkeeping.getOffsetAt(b, 3) == 0, "descriptors contribute length 0")
 
 	local d = OnChange "Text" (function() end)
@@ -192,9 +194,9 @@ do
 	mock.assertBlamesUser(errV, SPEC_FILE, "Out(name, 5)", errVLine)
 	local okS, errS = pcall(function() return q.Out "TextButton" "Text" (src:Compute(function(s) return s:Get() end)) end)
 	assert(not okS and string.find(errS, "read-only State", 1, true) ~= nil, "a :Compute State is named as read-only: " .. tostring(errS))
-	-- 2026-10-01: the write is `src:SetIfChanged(v)` now (was a hand-written `if v ~= src:Get() then src:Set(v) end`).
-	-- An error raised deep in the wave that write starts still blames that write line inside the Out callback -
-	-- the same frame the old `src:Set(v)` line was (both are tagged surfaces; probe-compared against the old body).
+	-- The write is `src:SetIfChanged(v)`. An error raised deep in the wave that write starts blames that
+	-- write line inside the Out callback (a tagged surface).
+	-- Ref: 2026-10-01
 	local slot = q.Slot({ q.Elem "Frame"({}) })
 	q.Elem "Frame"({ slot })
 	local seat = q.Source(nil :: any)

@@ -5,10 +5,10 @@
 # 링크도 안 되고, `luau-analyze`는 더 나쁘게 **조용히 통과**한다(모듈을 `any`로
 # 떨어뜨리고 진단 0건 - "거짓 클린"). pesde의 워크스페이스 링크는 전부 디렉토리
 # 심볼릭이라, `quad-base/src/init.luau`의 `require("./luau_packages/quad_types")`가
-# 그 링크에 닿는 순간 죽는다. 근거와 최소 재현은
-# `.claude/archive/v2-initial-implementation/pre-implementation-handtrace-round7-followup.md`의 🅛 절.
+# 그 링크에 닿는 순간 죽는다. 근거와 최소 재현은 아래 Ref의 손 트레이싱 원장, 저장소/로드맵 절.
+# Ref: round7 archive/v2-initial-implementation/pre-implementation-handtrace-round7-followup.md H-78 H-97 H-80 H-81 H-99
 #
-# ⚠️ 이 스크립트가 지켜야 하는 것 셋(전부 `/code-review high`가 실제로 잡은 것):
+# 주의: 이 스크립트가 지켜야 하는 것 셋(전부 `/code-review high`가 실제로 잡은 것):
 #   1. **`cp -rL`** - 평범한 `cp -r`는 심볼릭을 **심볼릭 그대로** 복사한다.
 #      중첩 패키지(quad_types 안의 type_version_check 링크)가 그대로 살아남아
 #      같은 "거짓 클린"이 재발한다.
@@ -24,10 +24,11 @@ MANIFEST=".relink-manifest"
 fail=0
 note_fail() { echo "relink: $*" >&2; fail=1; }
 
-# 0-) [2026-09-27 T2] 매니페스트가 이 트리 밖의 절대경로를 가리키면 버린다 - 레포를 `cp -r`/clone한
+# 0-) 매니페스트가 이 트리 밖의 절대경로를 가리키면 버린다 - 레포를 `cp -r`/clone한
 #    사본에 원본의 `.relink-manifest`(gitignore, 절대경로 기록)가 따라오면 2)가 **원본** 소스에서 다시
-#    복사해 사본의 수정이 반영되지 않는데, 경로가 실존하니 아무 에러도 없었다(감사 사본에서 실측).
+#    복사해 사본의 수정이 반영되지 않는데, 경로가 실존하니 아무 에러도 없다(감사 사본에서 실측).
 #    버리면 0)이 이 트리의 pesde 레이아웃에서 매핑을 다시 만든다.
+#    Ref: 2026-09-27 T2
 if [ -f "$MANIFEST" ]; then
 	here="$(pwd -P)/"
 	if awk -F'\t' -v here="$here" 'NF >= 2 && index($2, here) != 1 { bad = 1 } END { exit bad ? 0 : 1 }' "$MANIFEST"; then
@@ -94,15 +95,17 @@ if [ "$fail" -ne 0 ]; then
 	exit 1
 fi
 
-# 2.5) [2026-09-10] 중첩 사본 호이스팅 - 워크스페이스 멤버를 통째로 복사하면 그 멤버 자신의
+# 2.5) 중첩 사본 호이스팅 - 워크스페이스 멤버를 통째로 복사하면 그 멤버 자신의
 #    luau_packages/.pesde까지 따라와 같은 패키지@버전의 **실복사본이 둘**이 된다(예: quad-roblox 아래
 #    직접 의존 quad_types + quad_base 사본 안의 quad_types). luau CLI는 둘 다 잘 돌지만 luau-lsp는
-#    둘을 다른 모듈로 봐 타입 신원이 갈린다(spec.reftypes의 'Self' 에러 - 스테이징에서 "원인 미확인"으로
-#    남겼던 것, 첫 pesde 0.7.4 설치에서 재현). 최상위에 같은 패키지@버전이 있으면 중첩 링커를 그쪽
+#    둘을 다른 모듈로 봐 타입 신원이 갈린다(spec.reftypes의 'Self' 에러, pesde 0.7.4 설치에서 재현).
+#    최상위에 같은 패키지@버전이 있으면 중첩 링커를 그쪽
 #    상대 경로로 고쳐 쓰고 중첩 사본은 지운다 - 상대 경로 require는 luau CLI도 탄다(실측). 매번 복사
 #    뒤에 다시 돌므로 idempotent.
+#    Ref: 2026-09-10
 hoisted=0
-# (the official kits are glob members one level down -`kits/*`, 2026-10-22)
+# (the official kits are glob members one level down -`kits/*`)
+# Ref: 2026-10-22
 for top in */luau_packages/.pesde */roblox_packages/.pesde kits/*/luau_packages/.pesde kits/*/roblox_packages/.pesde; do
 	[ -d "$top" ] || continue
 	for nested in "$top"/*/*/*/luau_packages/.pesde/*/* "$top"/*/*/*/roblox_packages/.pesde/*/*; do
@@ -134,9 +137,10 @@ if [ -n "$leftover" ]; then
 	exit 1
 fi
 
-# 4) IDE 타입 링킹용 sourcemap 재생성(사용자 결정, 2026-08-31 - round12 `H-234`).
+# 4) IDE 타입 링킹용 sourcemap 재생성.
 #    luau-lsp가 rojo 트리를 알아야 크로스 패키지 require의 타입이 IDE에서 안
 #    깨진다. rojo가 없으면(비-mise 환경) 조용히 건너뛴다 - 테스트 자체는 무관.
+#    Ref: 2026-08-31 H-234 round12
 if command -v rojo >/dev/null 2>&1; then
 	rojo sourcemap default.project.json --output sourcemap.json
 fi

@@ -39,7 +39,9 @@ MEMBER_TYPES = ['State', 'Source', 'Store', 'Slot', 'Ref', 'Observer', 'Effect',
 # 메소드가 있지만 멤버 검사를 하지 않는 타입(이유를 옆에) - 새 타입은 여기나 위 목록 중 한 곳에.
 MEMBER_SKIP = {
     'Quad',       # 모듈 자체 - 키는 위 module_keys 경로가 검사한다
-    'RefOut',     # 2026-11-06 one-way views of `Ref` - their members are Ref's, documented under `Ref` (core/07)
+    # `Ref`의 단방향 뷰 둘 - 멤버는 Ref의 것이라 `Ref` 아래에 문서화한다(core/07)
+    # Ref: 2026-11-06
+    'RefOut',
     'RefIn',
     'StateData',  # `State`의 데이터 부분(Apply/Compute/Depend/Gate/Observer) -`State` 행이 같은 멤버를 검사한다
 }
@@ -93,9 +95,10 @@ def main():
     rbx = open(RBX, encoding='utf-8').read()
     module_keys = [f for f in block_fields(types, r'^export type Quad = \{') if f not in INJECTED]
     module_keys += block_fields(rbx, r'^export type RobloxExtension = \{')
-    # [2026-09-27 T2] `MEMBER_TYPES`는 손 목록이라 새 공개 타입을 여기 안 넣으면 그 멤버는 영구히
-    # 검사 밖이었다(모듈 키 헤딩 하나만 있으면 "전부 커버"로 통과 - 재현됨). 메소드(`self:`)를 가진
+    # `MEMBER_TYPES`는 손 목록이라 새 공개 타입을 여기 안 넣으면 그 멤버는 영구히
+    # 검사 밖이 된다(모듈 키 헤딩 하나만 있으면 "전부 커버"로 통과 - 재현됨). 메소드(`self:`)를 가진
     # export 타입이 목록에도 `MEMBER_SKIP`에도 없으면 실패시킨다 - 어느 쪽에 넣을지는 사람이 정한다.
+    # Ref: 2026-09-27 T2
     method_types = set(re.findall(r'^export type (\w+)(?:<[^>]*>)? = (?:[^\n{]*)\{[^}]*?\bself:', strip_comments(types), re.M | re.S))
     unlisted = sorted(method_types - set(MEMBER_TYPES) - MEMBER_SKIP)
     if unlisted:

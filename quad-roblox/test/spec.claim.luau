@@ -9,7 +9,9 @@
 local Quad = require("../luau_packages/quad_base")
 local QuadRoblox = require("../src").QuadRoblox
 local installProperty = require("../src/Handlers/Property")
-local installEvent = require("../src/Handlers/Event") -- M10: 문자열 키는 Event 리플렉션도 지난다
+-- 문자열 키는 Event 리플렉션도 지난다
+-- Ref: M10
+local installEvent = require("../src/Handlers/Event")
 local mock = require("../../quad-base/test/mock")
 local Instance = mock.Instance
 
@@ -126,7 +128,8 @@ do
 	assert(title.Text == "mapped" and made.Parent == root, "mapped + freshly-made children coexist")
 	assert(q.Bookkeeping.getOffsetAt(root, 3) == 2, "both positions bookkept (lengths 1+1)")
 
-	-- H-304: None 채움(관용구) 뒤의 디스크립터도 해석된다 - drive 동형 순회
+	-- None 채움(관용구) 뒤의 디스크립터도 해석된다 - drive 동형 순회
+	-- Ref: H-304
 	local root2, title2 = makeTemplate()
 	q.Claim(root2, q.Mapper "Frame" (q.MapperRoot)({
 		q.None, -- 조건부 자리의 관용구(`or None`)
@@ -298,9 +301,10 @@ do
 	assert(title2.Name == "Title", "nothing driven")
 	q.Claim(root2, q.Mapper "Frame" (q.MapperRoot)({ q.Mapper "TextLabel" ("Title")({ Name = "c" }) })) -- nothing was claimed by the rejected call
 	assert(title2.Name == "c")
-	-- array-key domain: [2026-10-01 user decision - round11 H-560 withdrawn] pass 1 is a pure mapping pass.
-	-- A [0] descriptor is resolved, claimed and driven like any other; the bad key is drive's Quad0085 on
-	-- the parent, AFTER the claims (documented in roblox/04 - the honest path, not a pass-1 check).
+	-- array-key domain: pass 1 is a pure mapping pass. A [0] descriptor is resolved, claimed and driven
+	-- like any other; the bad key is drive's Quad0085 on the parent, AFTER the claims (documented in
+	-- roblox/04 - the honest path, not a pass-1 check).
+	-- Ref: 2026-10-01 H-560 (withdrawn) round11
 	local root3, title3 = makeTemplate()
 	local ok3, err3 = pcall(function()
 		return q.Claim(root3, q.Mapper "Frame" (q.MapperRoot)({ [0] = q.Mapper "TextLabel" ("Title")({ Name = "z" }) }))
@@ -347,8 +351,9 @@ do
 			return q.Claim(root, q.Mapper "Frame" (q.MapperRoot)({ q.Mapper "TextLabel" ("Title")({ Name = "t" }), [badKey] = q.Elem "Frame"({}) }))
 		end)
 		assert(not ok and string.find(tostring(err), `Quad0085 Dispatch.drive: array keys must be positive integers (got {badKey})`, 1, true) ~= nil, tostring(err))
-		-- pass 1 is a mapping pass (user decision 2026-10-01): the root and the mapped child are claimed and
-		-- the child driven before the root's drive refuses the key - so a retry on the same root is Quad0029
+		-- pass 1 is a mapping pass: the root and the mapped child are claimed and the child driven
+		-- before the root's drive refuses the key - so a retry on the same root is Quad0029
+		-- Ref: 2026-10-01
 		assert(q.Backend.isClaimed(root) and q.Backend.isClaimed(title) and title.Name == "t", "claimed and the child driven before drive's Quad0085")
 		local okR, errR = pcall(function()
 			return q.Claim(root, q.Mapper "Frame" (q.MapperRoot)({ q.Mapper "TextLabel" ("Title")({ Name = "t" }) }))
@@ -375,9 +380,10 @@ end
 
 print()
 print("=== 18. round14 Q154 — Claim 에러 id: 디스크립터가 아닌 둘째 인자는 Quad0034(아무것도 claim하기 전), 빈·비문자열 클래스 이름은 Quad0026 ===")
--- Contract: roblox/04 error table (Quad0034 "둘째 인자가 디스크립터가 아님") and "위 표의 `Claim: …` 에러는
+-- Contract: roblox/04 error table (Quad0034 "둘째 인자가 디스크립터가 아님") and "위 표의 `Claim: ...` 에러는
 -- **아무것도 claim하기 전에** 납니다"; errors/06 Quad0026 ("문자열이 아니거나 빈 문자열일 때").
--- Mutants (E73): CL15 (the descriptor gate), CL16 (`className == ""`).
+-- Mutants this block kills: the descriptor gate, `className == ""`.
+-- Ref: E73 CL15 CL16
 do
 	local function raises(id: string, what: string, fn: () -> ()): any
 		local ok, err = pcall(fn)

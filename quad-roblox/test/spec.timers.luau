@@ -1,5 +1,5 @@
 --[[
-	quad-roblox 시간 op 배선 -`.claude/base/debounce-throttle-plan.md` 6절: `setTimeout(func, delay)` ->
+	quad-roblox 시간 op 배선 - debounce-throttle-plan 6절: `setTimeout(func, delay)` ->
 	`task.delay(delay, func)`(인자 순서 반대), `clearTimeout(t)` -> `task.cancel(t._native)`, `Timeout` 마커.
 	CLI 실주행 심: `getfenv(EngineOps install).task`(spec.tagattribute의 `game` 심과 같은 자리).
 	Debounce 위에서 한 번 끝까지 돌려 base 슈거가 이 배선으로 동작하는 것도 본다.
@@ -26,7 +26,8 @@ local taskShim = {
 		return th
 	end,
 	cancel = function(th: thread)
-		-- Studio 2026-09-08 실측: a dead thread is a silent no-op for `task.cancel`
+		-- Studio 실측: a dead thread is a silent no-op for `task.cancel`
+		-- Ref: 2026-09-08
 		if coroutine.status(th) ~= "dead" then
 			coroutine.close(th)
 		end
@@ -128,8 +129,9 @@ end
 
 print()
 print("=== 4. round14 Q154 — setTimeout의 delay 게이트는 Quad0216: NaN·음수·숫자 아님 모두, task.delay에 닿기 전 ===")
--- Contract: errors/07 Quad0216 ("`delay`가 숫자가 아니거나, NaN이거나, 음수일 때"). Mutant (E73 EO12): the
--- NaN term dropped - NaN went on to `task.delay`.
+-- Contract: errors/07 Quad0216 ("`delay`가 숫자가 아니거나, NaN이거나, 음수일 때"). Mutant this block
+-- kills: the NaN term dropped - NaN went on to `task.delay`.
+-- Ref: E73 EO12
 do
 	local scheduled = #log
 	for _, bad in { 0 / 0, -1, "1", nil } :: { any } do

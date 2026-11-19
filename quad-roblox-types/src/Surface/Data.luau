@@ -1,5 +1,5 @@
 --!strict
--- GENERATED FILE — scripts/gen-d.py emit (do not edit by hand). Data only: the rules are the type functions
+-- GENERATED FILE - scripts/gen-d.py emit (do not edit by hand). Data only: the rules are the type functions
 -- beside this file. Dump version-268c7d941ba34c1a (API 1); normalized surface quad-roblox/dump/api-surface.json.
 
 -- the names `q.Elem`/`q.Mapper` accept (creatable classes in the GUI scope)
@@ -304,14 +304,14 @@ export type DenyWriteIn = {
 	Wire: { Connected: true },
 	WrapLayer: { BindOffset: true, ReferenceMeshContent: true, ReferenceMeshId: true, ReferenceOrigin: true, ReferenceOriginWorld: true },
 }
--- engine-legacy members the checker's class types lack (kept for v1 migration — gen-d LEGACY_KEEP)
+-- engine-legacy members the checker's class types lack (kept for v1 migration - gen-d LEGACY_KEEP)
 export type Inject = {
 	GuiObject: { Transparency: number },
 	TextBox: { Font: Enum.Font, FontSize: Enum.FontSize, TextWrap: boolean },
 	TextButton: { Font: Enum.Font, FontSize: Enum.FontSize, TextWrap: boolean },
 	TextLabel: { Font: Enum.Font, FontSize: Enum.FontSize, TextWrap: boolean },
 }
--- shorthand keys (Handlers/InstanceShorthand.luau TABLE — gated in emit)
+-- shorthand keys (Handlers/InstanceShorthand.luau TABLE - gated in emit)
 export type Shorthand = {
 	GuiObject: { UICorner: number | UDim, UIPadding: UDim, UIPaddingOffset: number, UIScale: number },
 }

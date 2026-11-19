@@ -1,6 +1,6 @@
 --!nocheck
 --[[
-	M10 엔진 축(2026-09-03) - quad-roblox `EngineOps.luau`의 Tag/Attr op
+	엔진 축 - quad-roblox `EngineOps.luau`의 Tag/Attr op
 	셋(`addTag`/`removeTag`/`setAttr`)이 base 핸들러(`Tag.luau`/
 	`Attr/Key.luau`/`Attr/init.luau`)의 호출 계약대로 엔진에 닿는가.
 	정본: `dispatch-core-plan.md` "base가 소유하는 핸들러와 주입되는 엔진 op",
@@ -10,8 +10,8 @@
 	CLI 실주행 심(spec.handlers 관용구): `getfenv(EngineOps install).game`에
 	mock의 `gameShim` - CollectionService 네 멤버가 mock 인스턴스의 태그 저장소
 	위에서 돈다. Attr는 mock 인스턴스의 `SetAttribute`/`GetAttribute` 그대로.
-	실물 CollectionService/SetAttribute 회귀는 Studio 실측
-	(`audit/m10-engine-axis-studio-2026-09-03.md`).
+	실물 CollectionService/SetAttribute 회귀는 Studio 실측으로 본다.
+	Ref: 2026-09-03 M10 audit/m10-engine-axis-studio-2026-09-03.md
 ]]
 
 local Quad = require("../luau_packages/quad_base")

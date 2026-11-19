@@ -1,12 +1,12 @@
 --!strict
 --[[
-	Tween 값 계약 (M11 단위 1), round19; [2026-09-07] quad-base/test에서 이곳으로 - Tween은
-	quad-roblox의 값, `base/tween-plan.md` "패키지 경계" 절) - "확정: `Tween{...}`
+	Tween 값 계약 (Tween은 quad-roblox의 값, `base/tween-plan.md` "패키지 경계" 절) - "확정: `Tween{...}`
 	최종 모양"(옵션 모양,`Override` 두 값), "`Tween<T>:Mapped(fn)`"(clone + Value
 	교체). 검증 범위는 brief 0 Q5 (a): 테이블,`Value` 필수, 스칼라 타입,`Override` 센티널.
 	엔진 타입(`Info`/`Style`/`Direction`)은 무검사(단위 2) PropertyHandler가 엔진에
 	넘긴다). 소비(3-상태 슬롯, override 정책)는 단위 2) `spec.tweenproperty`.
 	`q.Tween`/`q.isTween`은 프로바이더 확장(`RobloxExtension`)으로 실린다.
+	Ref: 2026-09-07 M11 unit 1 round19
 ]]
 
 local QuadBase = require("../luau_packages/quad_base")
@@ -69,7 +69,9 @@ do
 		{ { Value = 1, DelayTime = {} }, "DelayTime must be a number" },
 		{ { Value = 1, Reverses = 1 }, "Reverses must be a boolean" },
 		{ { Value = 1, Override = "cancel" }, 'Override must be "Cancel" or "Finish"' },
-		{ { Value = 1, Completed = true }, "Completed must be a function" }, -- [2026-09-21] callbacks
+		-- the three callback fields are validated like the other options
+		-- Ref: 2026-09-21
+		{ { Value = 1, Completed = true }, "Completed must be a function" },
 		{ { Value = 1, Started = "x" }, "Started must be a function" },
 		{ { Value = 1, Cancelled = {} }, "Cancelled must be a function" },
 	}
@@ -126,7 +128,8 @@ print("=== 4b. __tostring (2026-09-08 권고 1) — 목표 값 + Time; Info가 �
 do
 	assert(tostring(Tween({ Value = 5, Time = 0.5 })) == "Tween(5, 0.5s)", tostring(Tween({ Value = 5, Time = 0.5 })))
 	assert(tostring(Tween({ Value = 5 })) == "Tween(5)", tostring(Tween({ Value = 5 })))
-	-- round14 Q179 (user decision 2026-10-06): `Info` wins over the convenience fields, so the string shows it
+	-- `Info` wins over the convenience fields, so the string shows it
+	-- Ref: 2026-10-06 Q179 round14
 	local info = mock.tweenInfoShim.new(5)
 	assert(tostring(Tween(({ Value = 1, Info = info, Time = 0.3 } :: any))) == "Tween(1, Info)", tostring(Tween(({ Value = 1, Info = info, Time = 0.3 } :: any))))
 	assert(tostring(Tween(({ Value = 1, Info = info } :: any))) == "Tween(1, Info)", "Info alone")
@@ -169,7 +172,8 @@ do
 	assert(not ok and string.find(tostring(err), "Value must be a plain value, not a State", 1, true) ~= nil, "State value rejected: " .. tostring(err))
 	mock.assertBlamesUser(err, "spec.tween.luau", "Tween State value blame", errLine)
 	assert(Quad.isTween(Tween({ Value = 1 })), "plain value untouched")
-	-- `H-463`: the other two non-plain quad values - None and a nested Tween - same gate, same blame
+	-- The other two non-plain quad values - None and a nested Tween - same gate, same blame
+	-- Ref: H-463
 	local errNLine = 0
 	local okN, errN = pcall(function()
 		errNLine = (debug.info(1, "l") :: any) + 1
@@ -210,8 +214,9 @@ do
 	local t = Tween(({ Value = 1, Duraton = 0.3 } :: any))
 	quadAny.debug = false
 	assert(t.Value == 1 and t.Time == nil, "typo key ignored, Tween built with defaults")
-	-- round14 Q179 (user decision 2026-10-06): `Info` plus convenience fields -> one line naming the ignored fields
+	-- `Info` plus convenience fields -> one line naming the ignored fields
 	-- (captured from Tween.luau's env); no line without `Info`, or with `Info` alone
+	-- Ref: 2026-10-06 Q179 round14
 	local lines: { string } = {}
 	local env: any = getfenv(Tween :: any)
 	local function capture(f: () -> ())
@@ -275,9 +280,10 @@ do
 		assert(not ok and string.find(tostring(err), c[2], 1, true) ~= nil, "rejected: " .. tostring(err))
 		mock.assertBlamesUser(err, "spec.tween.luau", c[2], errLine)
 	end
-	-- the no-change fast path (user decision 2026-09-28): an unchanged set returns the frozen source itself
+	-- the no-change fast path: an unchanged set returns the frozen source itself
 	-- (nothing keys on a Tween's identity - the Property dedup compares the target Value), but `wrap` still
 	-- runs and may ADD callbacks to a Tween that had none
+	-- Ref: 2026-09-28
 	local plain = Tween({ Value = 1 }) :: any
 	assert(plain:Wrapped(function(cb: any): any return cb:Map(function(f: any): any return f end) end) == plain, "no callbacks, unchanged set -> the source itself")
 	assert(base:Wrapped(function(cb: any): any return { Started = cb.Started, Completed = cb.Completed } end) == base, "same three functions -> the source itself")
