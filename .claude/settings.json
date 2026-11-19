@@ -1,18 +1,5 @@
 {
   "includeCoAuthoredBy": false,
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/heavy-proc-guard.py"
-          }
-        ]
-      }
-    ]
-  },
   "enabledPlugins": {
     "luau-kb@qwreey-harness": true
   }
