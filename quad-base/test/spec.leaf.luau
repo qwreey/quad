@@ -1,6 +1,6 @@
 --[[
 	Observer/Effect leaf handlers + dynamic-path guards (`H-278`: one pair
-	per owning module — ObserverLeafHandler/EffectLeafHandler) — `.claude/base/
+	per owning module - ObserverLeafHandler/EffectLeafHandler) - `.claude/base/
 	source-state-plan.md` "Observer/Effect Leaf dedup" / "동적 경로 가드",
 	`.claude/base/effect-plan.md` "동적 경로 가드" (M3 unit 4).
 ]]
@@ -66,8 +66,8 @@ do
 	local o = s:Observer(function() end)
 	q.Dispatch.drive(inst, { o })
 	-- (A) 분기: retractor(nextValue == v)는 unbind를 건너뛰므로, process 쪽
-	-- dedup이 없다면 여기서 bindLifetime이 "already bound"로 죽는다 — 통과
-	-- 자체가 dedup의 증거. 재발행은 process 경유가 정본 경로다 — drive는
+	-- dedup이 없다면 여기서 bindLifetime이 "already bound"로 죽는다 - 통과
+	-- 자체가 dedup의 증거. 재발행은 process 경유가 정본 경로다 - drive는
 	-- 1회 계약(`H-275`, 사용자: "무엇이 되었든 drive는 한번 뿐").
 	q.Dispatch.process(inst, 1, o, 1)
 	assert(q.Backend.canExecute(o), "still bound after spurious re-dispatch")
@@ -128,7 +128,7 @@ do
 	assert(cleanups == 1, "plain retract (nil) also consumes cleanup via the swap branch")
 	local bk = q.Bookkeeping.getBookkeeping(inst)
 	-- `H-276`: 이 단언은 NilHandler의 재등록과 leaf 자신의 등록 잔존값을 구별하지
-	-- 못한다(둘 다 None/0) — "자리가 등록된 채 남는다"까지만 단언하고, NilHandler
+	-- 못한다(둘 다 None/0) - "자리가 등록된 채 남는다"까지만 단언하고, NilHandler
 	-- 등록 자체의 회귀는 spec.nonenil 3이 잡는다.
 	assert(bk.lengthList[1] == 0 and bk.sourceList[1] == q.None, "the position stays registered (None/0)")
 	print("PASS")
@@ -202,7 +202,7 @@ do
 		q.Dispatch.drive(inst, { o, o })
 	end)
 	assert(not ok and string.find(tostring(err), "already bound", 1, true) ~= nil, `double placement errors: {tostring(err)}`)
-	-- 리터럴 level 2였다면 Observer.luau(핸들러 소유 모듈) 줄이 찍혔다 — errorBefore가 drive를 뚫는다
+	-- 리터럴 level 2였다면 Observer.luau(핸들러 소유 모듈) 줄이 찍혔다 - errorBefore가 drive를 뚫는다
 	assertBlamesUser(err, "spec.leaf.luau", "double-placement blame", errLine)
 	print("PASS")
 end

@@ -1,8 +1,8 @@
 --[[
-	State 계약 — `.claude/base/source-state-plan.md` "전파 루프 — 확정 의사코드" / "`:With`도 새 State
+	State 계약 -`.claude/base/source-state-plan.md` "전파 루프 - 확정 의사코드" / "`:With`도 새 State
 	노드로 확정" / "self 인자도 lazy 핸들로 통일" / "`:Compute(fn, ...)`" / "trailing deps를 `fn`에 lazy
-	positional 인자로도 노출" / "`:Compute(fn)`의 선택적 두 번째 인자 — `previous`" /
-	"`state:Apply(factory)`" / "`_hold`로 살아남는다", `.claude/base/state-epoch-plan.md` §4.
+	positional 인자로도 노출" / "`:Compute(fn)`의 선택적 두 번째 인자 -`previous`" /
+	"`state:Apply(factory)`" / "`_hold`로 살아남는다", `.claude/base/state-epoch-plan.md` 4.
 	Observer/Effect(단위 3)는 여기 없고, 구독자는 `_receive`를 가진 가짜 EmitReceive로 관측한다.
 ]]
 
@@ -14,7 +14,7 @@ local mock = require("./mock") -- assertBlamesUser only (the q.Marker blame sect
 type State<T> = QuadTypes.State<T>
 type StateData<T> = QuadTypes.StateData<T>
 
--- strict 모드에서 `collectgarbage`는 선언 안 된 전역 — 표준 luau CLI엔 있다(Roblox엔 없음)
+-- strict 모드에서 `collectgarbage`는 선언 안 된 전역 - 표준 luau CLI엔 있다(Roblox엔 없음)
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 
 local Source = Quad.Source
@@ -156,9 +156,9 @@ do
 	s:Set(2)
 	assert(d:Get() == 2 and runs == 2, "an upstream Set: the next Get recomputes once")
 	assert(d:Get() == 2 and runs == 2, "then stable")
-	-- 관측 — 계약 아님: fn 도중의 Set은 UB("Compute 순수성"). 지금은 그 Get이 fn이 계산한 값(한 파동 뒤처짐)을
+	-- 관측 - 계약 아님: fn 도중의 Set은 UB("Compute 순수성"). 지금은 그 Get이 fn이 계산한 값(한 파동 뒤처짐)을
 	-- 돌려주고, 카운터 쌍(H-85)이 그 무효화를 기억해 다음 Get이 따라잡는다. 옛 루프(H-198)는 같은 Get 안에서
-	-- 재시작했다 — 사용자 결정 2026-10-01 "compute 재시작 루프는 확인, 걷어내고".
+	-- 재시작했다 - 사용자 결정 2026-10-01 "compute 재시작 루프는 확인, 걷어내고".
 	local s2 = Source(1)
 	local runs2 = 0
 	local d2: any = s2:Compute(function(x)
@@ -172,10 +172,10 @@ do
 	assert(d2:Get() == 1 and runs2 == 1, "observation: the Get returned what fn computed, no restart")
 	assert(d2:Get() == 2 and runs2 == 2, "observation: the next Get caught up (the counter pair kept the invalidation)")
 	assert(d2:Get() == 2 and runs2 == 2, "then stable")
-	-- 관측 — 계약 아님(round14 Q160, 2026-10-06): 던진 fn의 새 세대 재실행은 구현의 부수효과다.
-	-- fn이 던지면 cacheCurrCount가 안 갱신된다 — [round10 Q50 (a), 2026-09-17] 다만 같은 세대의
+	-- 관측 - 계약 아님(round14 Q160, 2026-10-06): 던진 fn의 새 세대 재실행은 구현의 부수효과다.
+	-- fn이 던지면 cacheCurrCount가 안 갱신된다 - [round10 Q50 (a), 2026-09-17] 다만 같은 세대의
 	-- 다음 Get은 재진입 에러(스탬프가 남아 있다)이고, 상류가 바뀐 새 세대에서 다시 시도한다
-	-- (옛 계약 "다음 Get이 다시 시도한다"에서 좁힘 — 세부는 spec 14)
+	-- (옛 계약 "다음 Get이 다시 시도한다"에서 좁힘 - 세부는 spec 14)
 	local boom = true
 	local e: State<number> = s:Compute(function(x)
 		if boom then
@@ -341,7 +341,7 @@ do
 	end)
 	assert(not ok and string.find(tostring(err), "Modifier", 1, true) ~= nil, "rejected: " .. tostring(err))
 	-- [H-205, 사용자 확정 2026-08-31] 직접 Get이면 사용자 호출부를 가리킨다. [2026-09-07 Q7 셋째 (a)]
-	-- 방향은 outermost — 디스패치가 lazy recompute를 처음 강제하는 경로(`H-416`)에선 nearest가
+	-- 방향은 outermost - 디스패치가 lazy recompute를 처음 강제하는 경로(`H-416`)에선 nearest가
 	-- StateHandler의 내부 프레임에 걸리므로; 그 경로의 검사는 `spec.dispatch` 18절
 	assert(string.find(tostring(err), "spec.state.luau", 1, true) ~= nil, "direct Get: blames the caller, not quad internals")
 	assert((d :: any)._cache == nil, "nothing was cached")
@@ -416,9 +416,9 @@ do
 	assert(n:Get() == 10, "same-generation re-read is cached, not re-entrant")
 	src:Set(2)
 	assert(n:Get() == 20, "recompute after Set")
-	-- (5) observation, not a contract (round14 Q160, 2026-10-06 — the new-generation re-run is a side
+	-- (5) observation, not a contract (round14 Q160, 2026-10-06 - the new-generation re-run is a side
 	-- effect of the implementation): a throwing fn: the first read raises the fn's own error; a re-read of the same generation
-	-- says the fn never returned; an upstream change (new generation) runs fn again — so a
+	-- says the fn never returned; an upstream change (new generation) runs fn again - so a
 	-- transient validation raise (Operator's nil/wrong-type value) does not kill the node
 	local bad = false
 	local boom = src:Compute(function(self: any)
@@ -482,18 +482,18 @@ do
 end
 
 print()
--- [2026-10-01] 16절(round13 Q93·Q98 yield 가드 회귀 검사)은 가드와 함께 지웠다 — 사용자 결정 "yield 쪽 가드는
+-- [2026-10-01] 16절(round13 Q93, Q98 yield 가드 회귀 검사)은 가드와 함께 지웠다 - 사용자 결정 "yield 쪽 가드는
 -- 드러낸다 동의해". 계산 함수 안의 yield는 UB이고, debug 감지기 (a)가 알린다(17절).
 print()
 print()
 print("=== 17. round13 2026-10-01 — Compute debug 감지기 두 신호(q.debug일 때만 print, 던지지 않음): (b) 계산 함수 도중의 Source:Set/Emit, (a) 옛 실행이 안 돌아왔는데 새 실행 시작; 정상 경로는 0줄 ===")
 do
-	-- Observer/Effect need a lifetime backend — this section uses the mock provider's instance
+	-- Observer/Effect need a lifetime backend - this section uses the mock provider's instance
 	local mock: any = require("./mock")
 	local q: any = mock.newQuad()
 	local Src = q.Source
 	local host = mock.Instance.new("Frame") -- Observer/Effect fire only while bound (canExecute)
-	-- both lines (State.luau (a), Source.luau (b)) leave through DebugPrint.luau — capture that one env
+	-- both lines (State.luau (a), Source.luau (b)) leave through DebugPrint.luau - capture that one env
 	local envs = { getfenv(q._debugPrint) :: any }
 	local lines: { string } = {}
 	local olds = {}
@@ -536,7 +536,7 @@ do
 		return x:Get()
 	end)
 	assert(bad2:Get() == 3 and countOf(SET) == 2, "Emit counts too, a different Source gets its own line")
-	-- (b3) through a nested pull: the outer fn reads an inner Compute whose fn writes — still inside a fn
+	-- (b3) through a nested pull: the outer fn reads an inner Compute whose fn writes - still inside a fn
 	local side3 = Src(0)
 	local inner = up:Compute(function(x)
 		side3:Set(1)
@@ -584,7 +584,7 @@ do
 	assert(not pcall(function()
 		return flaky:Get()
 	end), "threw")
-	a:Set(6) -- recovery path: a new generation (observation, not a contract — round14 Q160)
+	a:Set(6) -- recovery path: a new generation (observation, not a contract - round14 Q160)
 	assert(flaky:Get() == 6, "recovered")
 	mirror:Set(0)
 	assert(#lines == before, `normal paths: no line (got [{table.concat(lines, " | ", before + 1)}])`)
@@ -607,8 +607,8 @@ do
 	ysrc:Set(1)
 	park = false
 	assert(yc:Get() == 1 and countOf(RUN) == 1, "(a) on: one line when the new run starts over the parked one")
-	coroutine.resume(A) -- let it return (Quad0184 or a value — UB; not asserted here)
-	-- a thrown earlier run is not an overlap (its new-generation re-run is an observation, not a contract — round14 Q160): silent
+	coroutine.resume(A) -- let it return (Quad0184 or a value - UB; not asserted here)
+	-- a thrown earlier run is not an overlap (its new-generation re-run is an observation, not a contract - round14 Q160): silent
 	local tsrc = Src(0)
 	local tc = tsrc:Compute(function(x)
 		if x:Get() == 0 then

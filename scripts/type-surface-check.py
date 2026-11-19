@@ -20,7 +20,7 @@ import os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = ['quad-types/src/init.luau', 'quad-roblox-types/src/types.luau', 'quad-roblox-types/src/Surface/init.luau', 'quad-roblox-types/src/init.luau', 'quad-roblox/src/init.luau']  # [2026-10-20 3.4.0] the generated Declaration is gone
 INPUT_RECORD = re.compile(r'^export type ([A-Za-z_]+(?:Options|Opts|Info))(?:<[^>]*>)? = \{', re.M)
-# [2026-09-15 code-review] quad-roblox writes the qualified form `QuadTypes.State<…>` — without the optional prefix that file had zero tokens
+# [2026-09-15 code-review] quad-roblox writes the qualified form `QuadTypes.State<…>` - without the optional prefix that file had zero tokens
 # [2026-11-06] every primitive with a full recursive type, not only State/Source (`StateData<` let `NumArg` through);
 # any `Module.` prefix, since kits and quad-roblox qualify the names.
 TOKEN = re.compile(r'(?<![A-Za-z0-9_.])(?:[A-Za-z_]+\.)?(State|Source|StateData|Ref|PreRef|PostRef|Slot|Modifier|Tween)<')
@@ -66,7 +66,7 @@ def check(path):
         polarity += sum(1 for o, cl in records if o < pos < cl)
         if polarity % 2 == 1:
             if re.search(r'\bself\s*:\s*$', text[max(0, pos - 20):pos]):
-                continue  # method receiver — 8.11 allows the full type for `self`
+                continue  # method receiver - 8.11 allows the full type for `self`
             ln = text.count('\n', 0, pos) + 1
             if 'type-surface: allow' in raw_lines[ln - 1]:
                 continue
@@ -77,7 +77,7 @@ def check(path):
 # [2026-09-16 code-review] priming rule (`base/typing-limits.md` 8.22): a module that exports a type
 # function must instantiate it at least once in the same file. Under luau-lsp's default "all FFlags on"
 # (`LuauDoNotExportBrokenTypeFunction=true`) an unprimed export reaches consumers as *error-type* with
-# zero diagnostics — the gate is the only thing that catches the omission.
+# zero diagnostics - the gate is the only thing that catches the omission.
 PRIMING_DIRS = ['quad-base/src', 'quad-types/src', 'quad-roblox/src', 'quad-roblox-types/src', 'quad-error/src', 'type-version-check/src']
 EXPORTED_TF = re.compile(r'^export type function ([A-Za-z_][A-Za-z0-9_]*)', re.M)
 
@@ -106,7 +106,7 @@ def main():
     files = sys.argv[1:] or FILES
     for f in files:
         if not os.path.exists(f if os.path.isabs(f) else os.path.join(ROOT, f)):
-            # [2026-09-15 code-review] a gate must not go quiet when a target moves — fail loudly
+            # [2026-09-15 code-review] a gate must not go quiet when a target moves - fail loudly
             sys.exit(f'type-surface-check: target file not found: {f} (update FILES if it moved)')
         for ln, line in check(f):
             total += 1

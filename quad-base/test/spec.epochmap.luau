@@ -1,10 +1,10 @@
---[[ EpochMap 계약 — `.claude/base/state-epoch-plan.md` §3 "`EpochMap` — 컴포지션 가능한 부기 객체" ]]
+--[[ EpochMap 계약 -`.claude/base/state-epoch-plan.md` 3 "`EpochMap` - 컴포지션 가능한 부기 객체" ]]
 
 local Quad = require("../src")
 local EpochMap = require("../src/EpochMap")
 local Brand = require("../src/Brand")
 
--- strict 모드에서 `collectgarbage`는 선언 안 된 전역 — 표준 luau CLI엔 있다(Roblox엔 없음)
+-- strict 모드에서 `collectgarbage`는 선언 안 된 전역 - 표준 luau CLI엔 있다(Roblox엔 없음)
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 
 local function epoch(rev: number): any
@@ -34,7 +34,7 @@ do
 	b.Revision = 5
 	assert(m:Update({ [a] = true, [b] = true }) == true, "set: one moved → true")
 	assert(m:Update(b) == false, "and it was written even though the answer was already fixed")
-	-- (배열 `{a, b}`는 계약 밖 — 집합이어야 한다. 문서가 경고한 그 함정은 여기서 고정하지 않는다.)
+	-- (배열 `{a, b}`는 계약 밖 - 집합이어야 한다. 문서가 경고한 그 함정은 여기서 고정하지 않는다.)
 	print("PASS")
 end
 

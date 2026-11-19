@@ -1,5 +1,5 @@
 --!strict
--- Checkbox / RadioButton / Selectable / SelectableOption — all write back to Sources shown live underneath.
+-- Checkbox / RadioButton / Selectable / SelectableOption - all write back to Sources shown live underneath.
 local DevuiM = require("../src")
 local q = require("./Quad")
 local Devui = DevuiM(q)

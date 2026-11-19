@@ -629,7 +629,7 @@ H.section("D12 the selected swatch carries a check on the swatch itself (no extr
 	local r = rig(Color3.fromRGB(10, 20, 30))
 	local presets = named(H.find(r.root, "Presets"), "Swatch")
 	local first, second = presets[1], presets[2]
-	-- the check is the swatch ImageButton's own image (the Material check — Icons default), shown only when selected
+	-- the check is the swatch ImageButton's own image (the Material check - Icons default), shown only when selected
 	assert(first.ClassName == "ImageButton" and first.Image == "rbxassetid://6031094667")
 	assert(first.ImageTransparency == 1 and second.ImageTransparency == 1)
 	H.fire(first, "Activated", H.input({}), 1)

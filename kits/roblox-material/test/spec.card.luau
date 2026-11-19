@@ -120,7 +120,7 @@ H.section("interactive card: OnClick, state layer, hover raises the shadow, disa
 	disabled:Set(true)
 	H.finishTweens()
 	-- Elevated, disabled (Card.kt defaultElevatedCardColors / ElevatedCardTokens): an OPAQUE Surface (Surface @ 38 %
-	-- over Surface), and the shadow stays at Level1 (DisabledContainerElevation) — also while the pointer is still on it
+	-- over Surface), and the shadow stays at Level1 (DisabledContainerElevation) - also while the pointer is still on it
 	assert(card.Interactable == false and shadow.Enabled ~= false and shadow.BlurRadius == UDim.new(0, lv[1].BlurRadius), "disabled keeps level 1")
 	assert(card.BackgroundTransparency == 0 and sameColor(card.BackgroundColor3, L.Surface), "disabled container: Surface, opaque")
 	assert(not sameColor(card.BackgroundColor3, L.SurfaceContainerLow))

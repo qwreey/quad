@@ -26,7 +26,7 @@ diag=$(printf '%s\n' "$out" | grep -v "^\[INFO\]" | grep -E "\((Type|Syntax)Erro
 printf '%s\n' "$out" | grep -v "^\[INFO\]" || true
 if [ -n "$diag" ]; then echo "FAIL: strict diagnostics"; fail=1; fi
 # The gallery's Studio entry (`gallery/*.client.luau`, a LocalScript) requires through `@game/ReplicatedStorage/...`
-# (GS 01 convention) — that alias only resolves with a rojo sourcemap of the project that places the kits in the
+# (GS 01 convention) - that alias only resolves with a rojo sourcemap of the project that places the kits in the
 # DataModel (consumer-kits.project.json at the repo root).
 entries=("$KIT"/gallery/*.client.luau)
 if [ -e "${entries[0]}" ] && [ -f consumer-kits.project.json ]; then
@@ -53,7 +53,7 @@ for f in "$KIT"/test/spec.pure.*.luau; do
 	echo "=== luau $f"
 	luau "$f" || fail=1
 done
-# Lune 0.10.5 cannot parse `const` / `f<<T>>(x)` — run the specs on a line-preserving rewritten mirror
+# Lune 0.10.5 cannot parse `const` / `f<<T>>(x)` - run the specs on a line-preserving rewritten mirror
 # (test/support/mirror.py); error line numbers match the originals.
 MIRROR="${TMPDIR:-/tmp}/quad-kit-mirror-$KITNAME-$$"
 python3 "$KIT/test/support/mirror.py" "$KIT" "$MIRROR" >/dev/null || fail=1

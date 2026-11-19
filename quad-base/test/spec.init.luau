@@ -1,8 +1,8 @@
 --[[
-	`Quad` 탑레벨 값 존재 확인 — `quad-types`의 `Quad` 타입과 `New()`가 실제로 싣는 값의
+	`Quad` 탑레벨 값 존재 확인 -`quad-types`의 `Quad` 타입과 `New()`가 실제로 싣는 값의
 	드리프트(`ROADMAP.md` M2 `H-80`/`H-25` 부류)를 타입 검사 아래에서 잡는다.
 	`init.luau`의 `{...} :: Quad` 캐스트는 빠진 필드를 안 잡으므로(실측) 이 런타임 확인이
-	유일한 가드다 — 그래서 `smoke.*`(analyze 제외)가 아니라 `spec.*`에 둔다.
+	유일한 가드다 - 그래서 `smoke.*`(analyze 제외)가 아니라 `spec.*`에 둔다.
 ]]
 
 local Quad = require("../src")

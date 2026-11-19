@@ -1,7 +1,7 @@
 --[[
-	M9 컴포넌트 합성 관례 (round21) — `base/component-composition-plan.md`
+	M9 컴포넌트 합성 관례 (round21) -`base/component-composition-plan.md`
 	"최종 결론" 절의 정식화: 컴포넌트 = 플레인 함수, 경계는 named parameter
-	`props.Modifier`/`props.Ref`(Q2 가칭 — 회신 전), 저작자가 `or None`으로 되꽂음,
+	`props.Modifier`/`props.Ref`(Q2 가칭 - 회신 전), 저작자가 `or None`으로 되꽂음,
 	여러 modifier는 `Modifier.Overridden`, Slot 반환 컴포넌트는 그 파라미터가 없다.
 	스파이크 `06`(nil-hole)의 정식화. CLI 심은 spec.handlers 관용구.
 ]]
@@ -32,7 +32,7 @@ q.Backend.isInst = mock.isMockInstance
 
 local None, Modifier = q.None, q.Raw.Modifier
 
--- ── 예제 ① 단일 루트 컴포넌트 — 정본 관용구 그대로 ─────────────────────────
+-- ── 예제 1) 단일 루트 컴포넌트 - 정본 관용구 그대로 ─────────────────────────
 -- props: { Text: string?, Corner: number?, Modifier: ModifierInto<TextButton>?, Ref: Ref<TextButton?>?, Content: Instance? }
 local function MaterialButton(props: any): any
 	return q.Elem "TextButton" ({
@@ -44,7 +44,7 @@ local function MaterialButton(props: any): any
 	})
 end
 
--- ── 예제 ② Slot 반환 컴포넌트 — Modifier/Ref 파라미터가 없다(정본 "최종 결론" 2) ──
+-- ── 예제 2) Slot 반환 컴포넌트 - Modifier/Ref 파라미터가 없다(정본 "최종 결론" 2) ──
 local function ItemList(props: any): any
 	local slot = q.Slot()
 	for _, name in props.Items do
@@ -82,7 +82,7 @@ do
 	local n = 0
 	for _, c in btn:GetChildren() do if c.Name ~= "_quad_round" then n += 1 end end
 	assert(n == 0, "no stray children from None slots")
-	-- Ref만 넘겨도(Modifier nil) 위치가 밀리지 않는다 — None이 자리를 지킨다
+	-- Ref만 넘겨도(Modifier nil) 위치가 밀리지 않는다 - None이 자리를 지킨다
 	local ref = q.Ref()
 	local btn2 = MaterialButton({ Ref = ref, Content = q.Elem "TextLabel" ({ Text = "x" }) })
 	assert(ref.Value == btn2, "ref still binds with a None before it")
@@ -110,7 +110,7 @@ do
 	local names = {}
 	for _, c in frame:GetChildren() do table.insert(names, c.Text) end
 	assert(table.concat(names, ",") == "H,a,b,F", "flattened between siblings: " .. table.concat(names, ","))
-	-- 논리 순서는 Length/Offset 부기(정본 slot-plan) — 물리 자식 순서는 백엔드 몫이라
+	-- 논리 순서는 Length/Offset 부기(정본 slot-plan) - 물리 자식 순서는 백엔드 몫이라
 	-- mock의 GetChildren은 부착 순서일 뿐(ROADMAP 백로그 "Slot 형제 순서 보장")
 	assert(q.Bookkeeping.getOffsetAt(frame, 3) == 3, "footer sits after header(1) + list(2)")
 	list:Add(q.Elem "TextLabel" ({ Text = "c" }))
@@ -127,7 +127,7 @@ do
 	local Material = Modifier.TypedFactory("MaterialButtonSpec")
 	Modifier.DefineSubtype("TextButton", "MaterialButtonSpec")
 	local mod = Material({ BackgroundTransparency = 0.3 })
-	-- 검사형 상향은 정본대로 거부된다(11절 — 하강 전용); 상향은 무검사 As(name)
+	-- 검사형 상향은 정본대로 거부된다(11절 - 하강 전용); 상향은 무검사 As(name)
 	assert(not pcall(function() return mod:AsTextButton() end), "checked upcast is rejected by design")
 	local function MaterialButtonComp(props: any): any
 		local forwarded = if props.Modifier then props.Modifier:As("TextButton") else None
@@ -135,7 +135,7 @@ do
 	end
 	local btn = MaterialButtonComp({ Modifier = mod })
 	assert(btn.BackgroundTransparency == 0.3 and btn.Text == "m", "subtype modifier forwarded as a TextButton modifier")
-	-- `H-340`(§4 문항): 커스텀 필드는 벗겨낼 길이 없다 — `:Elevation(None)`은 키를 지우는 게
+	-- `H-340`(4 문항): 커스텀 필드는 벗겨낼 길이 없다 -`:Elevation(None)`은 키를 지우는 게
 	-- 아니라 None을 디스패치하고(정본 `None` 센티널), TextButton엔 Elevation 핸들러가 없어 error.
 	local withField = Material({ Elevation = 2 })
 	local ok, err = pcall(function()

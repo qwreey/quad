@@ -5,7 +5,7 @@
 
 	Ctx (built once by `Gallery.GalleryPanel`):
 	  Theme     the Theme every demo component gets (`Theme.default` unless the host passes one)
-	  Overlay   the overlay layer for menus / dialogs / tooltips / selects — owned by the panel (or by the ScreenGui
+	  Overlay   the overlay layer for menus / dialogs / tooltips / selects - owned by the panel (or by the ScreenGui
 	            `Gallery.mount` creates); components get it explicitly, never `Overlay.default()`
 	  Snackbar  the Snackbar host bound to that Overlay
 	  Icon      placeholder icon asset id for the icon demos (`props.Icon` of the panel overrides it)
@@ -79,8 +79,8 @@ function Common.Caption(ctx: Ctx, text: string | q.State<string>, wrap: boolean?
 	}
 end
 
--- A control with a text label to its right — for controls without a `Label` of their own (Switch, Slider, a bare
--- IconButton). Checkbox and Radio HAVE one (`Label = "…"`: the text is part of the control and a tap on it toggles) — use
+-- A control with a text label to its right - for controls without a `Label` of their own (Switch, Slider, a bare
+-- IconButton). Checkbox and Radio HAVE one (`Label = "…"`: the text is part of the control and a tap on it toggles) - use
 -- that, not this wrapper (review 2026-10-13: the Overlays tab wrapped checkboxes here, so their text did nothing).
 function Common.Labeled(ctx: Ctx, control: Instance, text: string | q.State<string>): Frame
 	return Frame {

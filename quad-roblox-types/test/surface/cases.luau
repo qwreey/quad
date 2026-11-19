@@ -1,6 +1,6 @@
 --!strict
 --[[
-	3.4.0 typed surface — the gate fixture `scripts/surface-gate.py` analyzes (not a spec: never run).
+	3.4.0 typed surface - the gate fixture `scripts/surface-gate.py` analyzes (not a spec: never run).
 	Every NEG-marked line must get a diagnostic on that line and no other line may get one; OK-marked lines
 	document the positives. The built-in surface (`Surface.BuiltinSurface`) and `q.ForClasses` are typed here before
 	any runtime exists (`.claude/research/release-3.4.0-plan.md` 단위 2).
@@ -106,7 +106,7 @@ local p6 = Frame { bs } -- NEG a BasePart Spread on a Frame
 
 -- Ref markers and views (typing-limits 8.42): a full Ref meets every marker without a cast; the read
 -- view and RefOutMarker are covariant, the write view and RefInMarker contravariant, RefMarker invariant.
--- Input-slot markers are checked in an optional slot too (8.26 — the full types are not).
+-- Input-slot markers are checked in an optional slot too (8.26 - the full types are not).
 local frameRef = (nil :: any) :: QuadTypes.Ref<Frame?>
 local guiRef = (nil :: any) :: QuadTypes.Ref<GuiObject?>
 local r1: QuadTypes.RefOut<GuiObject?> = frameRef -- OK
@@ -127,7 +127,7 @@ local m5: QuadTypes.SourceMarker<number?> = (nil :: any) :: QuadTypes.Source<num
 local m6: QuadTypes.StateMarker<number?> = (nil :: any) :: QuadTypes.Source<number> -- OK read slot is covariant
 local m2: { read C: QuadTypes.SlotMarker<TextLabel>? } = { C = (nil :: any) :: QuadTypes.Slot<Frame> } -- NEG optional slot
 
--- QuadMarker (round16 H-973): a library entry slot for the game's q — the full module type satisfies it, others do not
+-- QuadMarker (round16 H-973): a library entry slot for the game's q - the full module type satisfies it, others do not
 local qm1: QuadTypes.QuadMarker = (nil :: any) :: QuadTypes.Quad -- OK
 local qm2: QuadTypes.QuadMarker = 5 -- NEG not a q
 local qm3: QuadTypes.QuadMarker = { Version = "4.0.0" } -- NEG a table without the brand

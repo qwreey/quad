@@ -1,8 +1,8 @@
 --[[
-	Observer 계약 — `.claude/base/source-state-plan.md` "전파 루프 — 확정 의사코드"(`_receive`/`_catchUp`/
+	Observer 계약 -`.claude/base/source-state-plan.md` "전파 루프 - 확정 의사코드"(`_receive`/`_catchUp`/
 	생성자 순서) / "`state:Observer(fn)`" 절(등록 즉시 1회, `fn(targetState, self, emitFrom?)`, `nil` 계약),
 	`.claude/base/lifecycle-pattern.md` "(2) 전역 경로"(네 진입점, `H-183` `_running`) / "(1)"(`bindLifetime`의
-	커밋 전 `_assertBindable` 문의 — `H-184`) / "(4) 실제 호출부"(`canExecute` 게이팅).
+	커밋 전 `_assertBindable` 문의 -`H-184`) / "(4) 실제 호출부"(`canExecute` 게이팅).
 ]]
 
 local Quad = require("../src")
@@ -11,7 +11,7 @@ local QuadTypes = require("../luau_packages/quad_types")
 
 type Observer = QuadTypes.Observer
 
--- strict 모드에서 `collectgarbage`는 선언 안 된 전역 — 표준 luau CLI엔 있다(Roblox엔 없음)
+-- strict 모드에서 `collectgarbage`는 선언 안 된 전역 - 표준 luau CLI엔 있다(Roblox엔 없음)
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 
 local quad = Quad.NewModule()
@@ -33,7 +33,7 @@ do
 	assert((s :: any)._subs[o] == true, "joined the subscriber set (before the install run — round13 3′)")
 	assert((o :: any)._rerunRequired == false, "no hold after the install run (seeded false — one meaning: a change while unexecutable)")
 	assert(o.Subscribed == false, "Subscribed starts false (shared flag, same as Effect — H-189)")
-	-- 설치 발화 도중 온 변경은 그 자리에서 다시 돌지 않고 보류된다(2026-10-01 사용자 결정 "설치 중 즉시 도는거 아님") —
+	-- 설치 발화 도중 온 변경은 그 자리에서 다시 돌지 않고 보류된다(2026-10-01 사용자 결정 "설치 중 즉시 도는거 아님") -
 	-- 세부는 10절. 여기선 보류 장치가 Effect의 `_pending`을 따로 두지 않는다는 것만(하나의 뜻: `_rerunRequired`)
 	assert((o :: any)._pending == nil, "no `_pending` field — the install window holds through `_rerunRequired`")
 	print("PASS")
@@ -217,7 +217,7 @@ do
 		if n == 2 then -- inside a real wave (the install fire is n = 1, before subscription)
 			s:Set(3) -- reentrant wave: the nested _receive runs fn (n = 3) and returns
 			local ok, err = pcall(function()
-				(self :: any):Subscribe() -- outer fn's tail — the guard must still be up
+				(self :: any):Subscribe() -- outer fn's tail - the guard must still be up
 			end)
 			tailErr = if ok then "no error" else tostring(err)
 		end
@@ -251,7 +251,7 @@ do
 	end)
 	assert(subErr ~= nil and string.find(subErr, "inside its own fn", 1, true) ~= nil, "Subscribe inside the install fire errors: " .. tostring(subErr))
 	assert(bindErr ~= nil and string.find(bindErr, "inside its own fn", 1, true) ~= nil, "bindLifetime inside the install fire errors: " .. tostring(bindErr))
-	-- H-184: the refused bind committed NOTHING — the handle binds cleanly afterwards
+	-- H-184: the refused bind committed NOTHING - the handle binds cleanly afterwards
 	assert(quad.Backend.canBound(o), "not half-bound after the refusal")
 	quad.Backend.bindLifetime(inst, o)
 	assert(quad.Backend.canExecute(o), "binds cleanly after construction")
@@ -272,8 +272,8 @@ do
 	quad.Backend.bindLifetime(Instance.new("Frame"), o3)
 	s3:Set(1)
 	assert(recvErr ~= nil and string.find(recvErr, "inside its own fn", 1, true) ~= nil, "entry point inside a _receive fn errors: " .. tostring(recvErr))
-	-- fn이 error로 죽으면 _running이 선 채 남는다 — 진입점은 막히지만 발화는 계속
-	-- (오류 시 구조 깨짐은 설계상 인정 — 사용자 확정 2026-08-31)
+	-- fn이 error로 죽으면 _running이 선 채 남는다 - 진입점은 막히지만 발화는 계속
+	-- (오류 시 구조 깨짐은 설계상 인정 - 사용자 확정 2026-08-31)
 	local s4 = Source(0)
 	local fires = 0
 	local o4: any = s4:Observer(function(_, _, from)
@@ -290,7 +290,7 @@ do
 	assert(not pcall(function()
 		o4:Subscribe()
 	end), "(re)subscribing refuses while the flag is up")
-	-- round11 Q63 (b): releasing is NOT gated — a thrown-and-stuck handle can still be unsubscribed
+	-- round11 Q63 (b): releasing is NOT gated - a thrown-and-stuck handle can still be unsubscribed
 	local s5 = Source(0)
 	local o5: any = s5:Observer(function(_, _, from) if from ~= nil then error("boom") end end):Subscribe()
 	assert(not pcall(function() s5:Set(1) end), "propagates")
@@ -324,9 +324,9 @@ end
 print()
 print("=== 10. 설치 창 — 합류가 먼저라 설치 fn 도중 온 변경은 유실되지 않고 보류된다(그 자리에서 다시 돌지 않음); 묶이거나 구독될 때 한 번 반영 (round13 3′ Q73 + 2026-10-01) ===")
 do
-	-- 관측 — 계약 아님(트리거 쪽): 설치 창에 변경을 들이는 길은 그 fn 자신(이나 그 fn이 깨운 핸들)이 자기 상류를
+	-- 관측 - 계약 아님(트리거 쪽): 설치 창에 변경을 들이는 길은 그 fn 자신(이나 그 fn이 깨운 핸들)이 자기 상류를
 	-- 되먹이는 것뿐이고 그건 Observer에게 UB다. 보류 자체는 "실행할 수 없을 때 온 변경은 보류, 묶일 때 한 번"
-	-- (H-159)이고, 사용자 결정(2026-10-01): "설치 발화 중에 변경을 계속 받을 필요 없고 … pending 으로 끝날 수 있음.
+	-- (H-159)이고, 사용자 결정(2026-10-01): "설치 발화 중에 변경을 계속 받을 필요 없고 ... pending 으로 끝날 수 있음.
 	-- 설치 중 즉시 도는거 아님".
 	-- (1) the install fn clamps its own target: fn runs once, the change is held, the bind replays it once
 	local s = Source(50)
@@ -342,7 +342,7 @@ do
 	quad.Backend.bindLifetime(Instance.new("Frame"), o)
 	assert(table.concat(seen, ",") == "50,10", "bind replays it once with the current value: " .. table.concat(seen, ","))
 	assert((o :: any)._rerunRequired == false, "nothing held after the catch-up")
-	-- …and Subscribe replays the same way
+	-- ...and Subscribe replays the same way
 	local s1 = Source(0)
 	local seen1: { number } = {}
 	local o1 = s1:Observer(function(target)
@@ -356,7 +356,7 @@ do
 	assert(table.concat(seen1, ",") == "0,1", "Subscribe replays the held change once: " .. table.concat(seen1, ","))
 	o1:Unsubscribe()
 	-- (2) ANOTHER handle Sets the target during the install run (the fn's side effect wakes a subscribed
-	-- Observer on a different Source that writes back) — the old order (fire → join) lost it; now held
+	-- Observer on a different Source that writes back) - the old order (fire -> join) lost it; now held
 	local t, other = Source(0), Source(0)
 	local back = other:Observer(function(_, _, from)
 		if from ~= nil then
@@ -377,7 +377,7 @@ do
 	ot:Unsubscribe()
 	back:Unsubscribe()
 	-- (3) an install fn that throws leaves the handle in `_subs` (weak-keyed): it keeps receiving but never
-	-- runs — the throw left `_running` up (no pcall), so it is a thrown handle like any other: the
+	-- runs - the throw left `_running` up (no pcall), so it is a thrown handle like any other: the
 	-- subscribe entries refuse it; releasing it is dropping the reference
 	local u = Source(0)
 	local runs = 0
@@ -408,7 +408,7 @@ end
 print()
 print("=== 11. round13 3′ C6 (2026-09-30) — Source를 직접 보는 Observer는 중첩 파동에서 같은 리비전을 두 번 돌지 않는다(_seenRevision); 순서 의존이라 해시 순서를 흔들어 반복 ===")
 do
-	-- 2026-10-01: the nested wave comes from an Effect setting its own dep (defined — its re-run is deferred);
+	-- 2026-10-01: the nested wave comes from an Effect setting its own dep (defined - its re-run is deferred);
 	-- an Observer feeding its own target is undefined, so that shape is not pinned here
 	local twice = 0
 	for trial = 1, 100 do
@@ -582,7 +582,7 @@ do
 		end
 		return table.concat(seen, ",")
 	end
-	-- 2026-10-01: "install"/"clamp" are an fn writing its own dep — defined for an Effect (deferred re-run),
+	-- 2026-10-01: "install"/"clamp" are an fn writing its own dep - defined for an Effect (deferred re-run),
 	-- undefined for an Observer (own-upstream feedback). Compared on the defined scenarios only; the
 	-- Effect side of the other two is pinned, the Observer side is not
 	local expected = { held = "0,2,3", revive = "0" }
@@ -601,7 +601,7 @@ do
 	local LINE = "Observer: a change reached this Observer while its own fn was running"
 	local lines: { string } = {}
 	local dq = mock.newQuad()
-	-- every `q.debug` line leaves through DebugPrint.luau — capture that module's env
+	-- every `q.debug` line leaves through DebugPrint.luau - capture that module's env
 	local env: any = getfenv(dq._debugPrint)
 	local function capture(f: () -> ())
 		table.clear(lines)
@@ -635,7 +635,7 @@ do
 		o:Unsubscribe()
 		return s
 	end
-	-- off: zero lines (the run itself is unchanged — not asserted beyond "no line")
+	-- off: zero lines (the run itself is unchanged - not asserted beyond "no line")
 	capture(function()
 		feedback(dq)
 	end)
@@ -647,7 +647,7 @@ do
 	end)
 	assert(countOf(LINE) == 1, "debug on: one line per Observer: " .. table.concat(lines, " | "))
 	-- normal paths stay silent: setting OTHER targets, an Effect downstream writing its upstream, a thrown
-	-- fn's stuck `_running` on the next change (the `q.Out`/`OnChange` round trip involves no user Observer — the property
+	-- fn's stuck `_running` on the next change (the `q.Out`/`OnChange` round trip involves no user Observer - the property
 	-- binding's handle is StateHandler's, marked `_internal`; a debug-forced test.sh run on 2026-10-01 printed no line for it)
 	capture(function()
 		local a, b = dq.Source(0), dq.Source(0)
@@ -659,7 +659,7 @@ do
 		a:Set(2)
 		oa:Unsubscribe()
 		ob:Unsubscribe()
-		-- Effect downstream writes its own upstream (defined — deferred re-run)
+		-- Effect downstream writes its own upstream (defined - deferred re-run)
 		local c = dq.Source(5)
 		local e = dq.Effect(function()
 			if c:Get() > 3 then
@@ -668,7 +668,7 @@ do
 		end, c):Subscribe()
 		c:Set(9)
 		e:Unsubscribe()
-		-- a thrown fn leaves `_running` up; the next change runs it again (self-healing) — not a nested run
+		-- a thrown fn leaves `_running` up; the next change runs it again (self-healing) - not a nested run
 		local d = dq.Source(0)
 		local od = d:Observer(function(_, _, from)
 			if from ~= nil and d:Get() == 1 then
@@ -697,7 +697,7 @@ do
 	end)
 	assert(countOf(LINE) == 0, "an `_internal` handle is skipped")
 	-- 2026-10-01 (user decision): a callback on a Slot's `Length`/`Offset` that CRUDs a Slot so the value
-	-- moves again goes through the bookkeeping recompute (the Slot settles it) — defined, no line. Both
+	-- moves again goes through the bookkeeping recompute (the Slot settles it) - defined, no line. Both
 	-- shapes nest this handle's run (measured: each printed before the bookkeeping skip existed).
 	capture(function()
 		local Instance = mock.Instance
@@ -733,7 +733,7 @@ do
 		p2:Destroy()
 	end)
 	assert(countOf(LINE) == 0, "a loop routed through the Slot bookkeeping is skipped: " .. table.concat(lines, " | "))
-	-- round14 `H-886`: the same rule for the mount/re-seat write — an Offset callback that re-seats its own
+	-- round14 `H-886`: the same rule for the mount/re-seat write - an Offset callback that re-seats its own
 	-- Slot (Extract + Add) reaches the Offset Source through `setOffsetSource`, not `recompute`; skipped too
 	capture(function()
 		local Instance = mock.Instance
@@ -793,7 +793,7 @@ do
 			target:Set(10) -- the install fn writes its own target once and stops (a clamp)
 		end
 	end
-	-- the install window: the change is held (no nested run), still a feedback — one line with debug on
+	-- the install window: the change is held (no nested run), still a feedback - one line with debug on
 	dq.debug = false
 	capture(function()
 		local s = dq.Source(20)
@@ -811,7 +811,7 @@ do
 		o:Unsubscribe()
 	end)
 	assert(countOf(LINE) == 1, "install-window feedback: one line: " .. table.concat(lines, " | "))
-	-- quad's own handles are marked before their install run — the same shape is silent
+	-- quad's own handles are marked before their install run - the same shape is silent
 	capture(function()
 		local s = dq.Source(20)
 		local o = (s :: any):_internalObserver(clampOnce)
@@ -819,8 +819,8 @@ do
 		o:Unsubscribe()
 	end)
 	assert(countOf(LINE) == 0, "an internal handle's install window is skipped: " .. table.concat(lines, " | "))
-	-- Q174: a State placed in props — its handler's Observer is not internal; a Ref callback its dispatch
-	-- set off writes the State back during the install (Q5 — undefined): one line
+	-- Q174: a State placed in props - its handler's Observer is not internal; a Ref callback its dispatch
+	-- set off writes the State back during the install (Q5 - undefined): one line
 	capture(function()
 		local inst = mock.Instance.new("Frame")
 		local r = dq.Ref(nil :: any)
@@ -858,10 +858,10 @@ end
 
 print()
 print("=== 15. round14 Q154 — 게이트 아래의 Observer는 flush 통지를 받는다(Q109의 건너뜀은 Source가 직접 보낸 통지에만 적용): Gate 바로 아래 / 그 아래 Compute / Blocker 아래 ===")
--- Contract: a gate holds emits and hands them on at flush (core/03 `state:Gate`, sugar/06 Blocker) — an
+-- Contract: a gate holds emits and hands them on at flush (core/03 `state:Gate`, sugar/06 Blocker) - an
 -- Observer subscribed below it runs on every flush. Q109's "already ran on this revision" skip is for a
 -- delivery a Source makes itself (`Observer.luau` `_receive`). Mutant (round14 explore E, O03): the
--- `from == self._state` half of that test dropped — every flush below a gate was discarded.
+-- `from == self._state` half of that test dropped - every flush below a gate was discarded.
 do
 	-- a gate that passes while `open`, holds otherwise; `flush()` hands on what it held
 	local function switchGate(upstream: any): (any, { open: boolean, flush: () -> () })

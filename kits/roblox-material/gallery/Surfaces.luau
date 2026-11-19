@@ -1,9 +1,9 @@
 --!strict
 --[[
 	Gallery section "Surfaces": Elevation levels, Card (Elevated / Filled / Outlined, one interactive, the three variants
-	disabled — the kit colors the container / outline / shadow, the gallery dims its own text to 38 %), Divider (plain,
+	disabled - the kit colors the container / outline / shadow, the gallery dims its own text to 38 %), Divider (plain,
 	inset, vertical) and List (static rows of one / two / three lines with leading + trailing, selection, disabled; a
-	keyed `ListData` whose rows are added / removed from the buttons above it; and a drag-to-reorder `ListData` — rows of
+	keyed `ListData` whose rows are added / removed from the buttons above it; and a drag-to-reorder `ListData` - rows of
 	two heights, the owner applies each move at once, after a pretend 2 s server round trip (`Reordering` keeps the rows
 	waiting), or not at all; `Render` passes its `dragged` State to `ListItem`'s `Dragged`).
 ]]
@@ -312,7 +312,7 @@ return function(ctx: Ctx): Instance
 		}),
 	})
 
-	-- drag to reorder: the list only calls back; this owner moves the row — at once, late (a server round trip, during
+	-- drag to reorder: the list only calls back; this owner moves the row - at once, late (a server round trip, during
 	-- which `Reordering` is true and the dropped rows wait) or never
 	local tracks = ctx.Memo("surf.tracks", function()
 		return q.Source<<{ Track }>>({

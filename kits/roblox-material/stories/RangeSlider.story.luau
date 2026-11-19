@@ -39,7 +39,7 @@ return StoryKit.story({
 		local look: q.State<Look> = c.Min:Compute(function(self, _prev, max, step, ticks, label)
 			local s: number = step:Get()
 			local mn: number, mx: number = self:Get(), max:Get()
-			-- the range must be a multiple of Step (the slider raises otherwise — MDC's rule): the story trims Max down
+			-- the range must be a multiple of Step (the slider raises otherwise - MDC's rule): the story trims Max down
 			-- to the last whole step, and a Step wider than the range means continuous
 			local stepped = s > 0 and mx - mn >= s
 			return {

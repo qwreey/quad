@@ -11,7 +11,7 @@ local tostr = StoryParts.tostr
 local page = StoryParts.page
 local themed = StoryParts.themed
 
--- M2.Switch (the Material 2 look — same props and behaviour as Switch.story; M2 thumbs carry no icon, so there is no
+-- M2.Switch (the Material 2 look - same props and behaviour as Switch.story; M2 thumbs carry no icon, so there is no
 -- "Icons" control): `Value` (two-way) and the controlled `Checked` form. Drag the thumb past the half or tap.
 return StoryKit.story({
 	controls = {

@@ -194,7 +194,7 @@ end
 local function click(sw: any)
 	H.fire(sw, "Activated", H.input({}), 1)
 end
--- press at `x` and move `dir` * SLOP: the first move that crosses the slop — the drag's ORIGIN (returned) is that pointer
+-- press at `x` and move `dir` * SLOP: the first move that crosses the slop - the drag's ORIGIN (returned) is that pointer
 -- position, not the press point (Studio QA 2026-10-08: measured from the press point the handle jumped by the slop)
 local function startDrag(sw: any, x: number, dir: number): number
 	pressAt(sw, x)

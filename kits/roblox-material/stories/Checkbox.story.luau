@@ -11,7 +11,7 @@ local tostr = StoryParts.tostr
 local page = StoryParts.page
 local themed = StoryParts.themed
 
--- Checkbox, two forms: `Value` (two-way Source, a click writes it) and the controlled `Checked` (the owner decides —
+-- Checkbox, two forms: `Value` (two-way Source, a click writes it) and the controlled `Checked` (the owner decides -
 -- here the control panel's "Checked" is the owner and a click only fires OnChange). Every prop is a live Source.
 return StoryKit.story({
 	controls = {

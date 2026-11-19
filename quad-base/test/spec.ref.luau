@@ -1,13 +1,13 @@
 --[[
-	Ref 최소형 계약 — `.claude/base/ref-plan.md` "API 모양" / "`.Callbacks`는 배열이 아니라" /
+	Ref 최소형 계약 -`.claude/base/ref-plan.md` "API 모양" / "`.Callbacks`는 배열이 아니라" /
 	"`:WeakCallback(fn)`" / "`:Set(value)`의 순서" / "`Ref`는 `Epoch`를 만족한다",
-	`.claude/base/state-epoch-plan.md` §2(리비전 랩).
+	`.claude/base/state-epoch-plan.md` 2(리비전 랩).
 ]]
 
 local Quad = require("../src")
 local Ref = Quad.Ref
 
--- strict 모드에서 `collectgarbage`는 선언 안 된 전역 — 표준 luau CLI엔 있다(Roblox엔 없음)
+-- strict 모드에서 `collectgarbage`는 선언 안 된 전역 - 표준 luau CLI엔 있다(Roblox엔 없음)
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 
 print("=== 1. 생성 — Value/Revision 초기값, 브랜드(isRef + isEpoch), Callback 테이블 둘 ===")
@@ -119,12 +119,12 @@ print("=== 7. WeakCallback — 다른 곳에서 안 잡으면 GC 뒤 침묵, Cal
 do
 	local r = Ref(0)
 	local strongCalls, weakCalls = 0, 0
-	-- ⚠️ 두 가지 GC 함정을 피한 모양: (1) 별도 함수 안에서 등록 — 같은 프레임의
+	-- ⚠️ 두 가지 GC 함정을 피한 모양: (1) 별도 함수 안에서 등록 - 같은 프레임의
 	-- 죽은 레지스터가 클로저를 붙잡는 스택 잔재를 피한다. (2) 클로저가 업밸류를
-	-- **직접 변경**한다 — 업밸류가 없거나 전부 톱레벨 불변 로컬인 클로저는 Luau가
+	-- **직접 변경**한다 - 업밸류가 없거나 전부 톱레벨 불변 로컬인 클로저는 Luau가
 	-- 프로토에 캐시해 강참조로 붙들어 영영 GC되지 않는다(이 테스트 파일의 탑레벨이
 	-- 정확히 그 자리; `lifecycle-pattern.md`의 `false or` 트릭이 막는 것과 같은 최적화.
-	-- 함수 인자·지역을 잡는 클로저는 해당 없음 — `H-175`).
+	-- 함수 인자, 지역을 잡는 클로저는 해당 없음 -`H-175`).
 	local function register()
 		r:Callback(function()
 			strongCalls += 1
@@ -218,7 +218,7 @@ do
 	end)
 	assert(not ok and string.find(tostring(err), "waiter exploded", 1, true) ~= nil, "resume failure must surface: " .. tostring(err))
 	assert(r.Callbacks[co] == nil and r.Value == 1, "the waiter was still consumed and the value settled before the error")
-	-- round13 Q136 ① (2026-09-30 사용자 결정): 이미 죽은 thread는 에러가 아니라 건너뛴다(등록만 소진)
+	-- round13 Q136 1) (2026-09-30 사용자 결정): 이미 죽은 thread는 에러가 아니라 건너뛴다(등록만 소진)
 	local dead = coroutine.create(function() end)
 	coroutine.resume(dead)
 	r.Callbacks[dead] = true
@@ -366,7 +366,7 @@ do
 	assert(not ok and string.find(tostring(err), "Ref:Unwrap: the Ref is empty", 1, true), tostring(err))
 	assert(string.find(tostring(err), "spec.ref.luau", 1, true) and not string.find(tostring(err), "/src/", 1, true), "blames the caller")
 	r:Set(5)
-	local n: number = r:Unwrap() -- `number?` → `number` (strict: this line IS the type assertion)
+	local n: number = r:Unwrap() -- `number?` -> `number` (strict: this line IS the type assertion)
 	assert(n == 5, "value")
 	local pre = Quad.PreRef(nil :: string?)
 	pre:Set("x")
@@ -390,7 +390,7 @@ do
 	q.Dispatch.drive(host, { seat })
 	assert(ref.Value == host, "filled")
 	local co = coroutine.create(function()
-		return ref:Wait():Unwrap() -- the strict idiom — wakes on the retract's Set(nil) and throws
+		return ref:Wait():Unwrap() -- the strict idiom - wakes on the retract's Set(nil) and throws
 	end)
 	coroutine.resume(co)
 	local ok, err = pcall(function()

@@ -2,7 +2,7 @@
 --[[
 	ClickSink shape check shared by the specs (Util.clickSink, "a plain frame passes a GUI click down to the scrim button
 	beneath; only a GuiButton sinks it"). assertClickSink(surface, label): `surface` has exactly one DIRECT child named
-	"ClickSink" that is an invisible TextButton, full cover (Scale 1,1), not Selectable, ZIndex 0 — below every sibling.
+	"ClickSink" that is an invisible TextButton, full cover (Scale 1,1), not Selectable, ZIndex 0 - below every sibling.
 ]]
 local function assertClickSink(surface: any, label: string)
 	local sinks = {}

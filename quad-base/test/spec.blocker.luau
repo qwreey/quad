@@ -1,6 +1,6 @@
 --[[
-	Blocker 계약 — `.claude/base/blocker-plan.md` "메커니즘 (확정)"(On/Off/OffWithoutEmit/Policy·`Blocking` 필드/`__apply`,
-	onunblock 핸들 보관 `H-63` 셋) / "재진입(네스팅) — 의도적으로 미지원", `.claude/base/gate-plan.md` 5번·8번.
+	Blocker 계약 -`.claude/base/blocker-plan.md` "메커니즘 (확정)"(On/Off/OffWithoutEmit/Policy,`Blocking` 필드/`__apply`,
+	onunblock 핸들 보관 `H-63` 셋) / "재진입(네스팅) - 의도적으로 미지원", `.claude/base/gate-plan.md` 5번, 8번.
 ]]
 
 local Quad = require("../src")
@@ -9,7 +9,7 @@ local QuadTypes = require("../luau_packages/quad_types")
 type State<T> = QuadTypes.State<T>
 type Probe = { count: number, last: any, _receive: (self: Probe, from: any) -> () }
 
--- strict 모드에서 `collectgarbage`는 선언 안 된 전역 — 표준 luau CLI엔 있다(Roblox엔 없음)
+-- strict 모드에서 `collectgarbage`는 선언 안 된 전역 - 표준 luau CLI엔 있다(Roblox엔 없음)
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 
 local Source, Blocker = Quad.Source, Quad.Blocker
@@ -202,7 +202,7 @@ do
 	assert(string.find(tostring(err), "spec.blocker.luau", 1, true) ~= nil and string.find(tostring(err), "/src/", 1, true) == nil, "blames this file: " .. tostring(err))
 	local ok2, err2 = pcall(function() return b:Policy(nil :: any) end)
 	assert(not ok2 and string.find(tostring(err2), "(got nil)", 1, true) ~= nil, "nil too: " .. tostring(err2))
-	b:Off() -- nothing registered — still a no-op
+	b:Off() -- nothing registered - still a no-op
 	print("PASS")
 end
 

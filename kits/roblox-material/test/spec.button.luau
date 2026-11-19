@@ -58,7 +58,7 @@ local function assertLayerLayout(host: any, what: string)
 	assert(content.BackgroundTransparency == 1)
 	local ck = childClasses(content)
 	assert(ck.UIPadding == 1, what .. ": UIPadding lives on Content")
-	-- auto width: Content at (0, 0) by offset — nothing the auto-sized host measures depends on its own width
+	-- auto width: Content at (0, 0) by offset - nothing the auto-sized host measures depends on its own width
 	assert(content.AnchorPoint ~= Vector2.new(0.5, 0.5) and content.Position ~= UDim2.fromScale(0.5, 0.5), what .. ": Content placed by offset")
 	assert(layer.Parent == host and #layer:GetChildren() >= 1)
 end
@@ -190,7 +190,7 @@ H.section("disabled: no click, no layer, disabled colors (Source flips it live)"
 	H.finishTweens()
 	assert(btn.Interactable == false, "not interactable while disabled")
 	assert(btn.BackgroundColor3 == L.OnSurface and near(btn.BackgroundTransparency, 0.9), "container onSurface @ 10 % (FilledButtonTokens)")
-	-- token audit 2026-10-13: per variant, as canon — Elevated 10 %, the standalone Tonal button still 12 %, the Outlined
+	-- token audit 2026-10-13: per variant, as canon - Elevated 10 %, the standalone Tonal button still 12 %, the Outlined
 	-- button's outline 10 %
 	local disElevated = Button({ Label = "e", Variant = "Elevated", Disabled = true })
 	local disTonal = Button({ Label = "t", Variant = "Tonal", Disabled = true })
@@ -678,7 +678,7 @@ H.section("SplitButton: one press = two ripples (one per face, each with its fac
 	end
 	H.fire(lead, "InputEnded", H.input({}))
 	H.advance(1)
-	-- nothing below the host is a partial Scale (AutomaticSize ancestors — Ripple.luau "NOT SCALE")
+	-- nothing below the host is a partial Scale (AutomaticSize ancestors - Ripple.luau "NOT SCALE")
 	local function ok(u: UDim): boolean
 		return u.Scale == 0 or u.Scale == 1
 	end
@@ -852,7 +852,7 @@ H.section("SplitButton Elevated: a UIShadow per face (the half's own shape), cli
 end)
 
 -- Studio QA 2026-10-08, 10th follow-up: an auto-width button (the date picker's month-year button: Text, trailing icon)
--- held until the ripple filled it jumped to the full available width — the disc took Size Scale 1 at full cover. Below a
+-- held until the ripple filled it jumped to the full available width - the disc took Size Scale 1 at full cover. Below a
 -- ripple group nothing has any Scale, through the expand and after full cover (Ripple.luau "NOT SCALE", "FULL COVER").
 H.section("auto-width buttons: no Scale below the ripple group, through full cover (leading / trailing icon, none)", function()
 	for _, o in {

@@ -1,9 +1,9 @@
 --!nocheck
 --[[
-	M8 단위 ② — Ref leaf handler / PreRef·PostRef pre-pass / Processed* / 동적
+	M8 단위 2) - Ref leaf handler / PreRef, PostRef pre-pass / Processed* / 동적
 	경로 가드 (`base/ref-plan.md` "`Ref`의 retract" 절(round18 Q4 순서) / "이중
 	배치 방지" 절 / "PreRef" 절 / "`PostRef`" 절, `dispatch-core-plan.md`
-	Length/Offset 등록 책임). mock quad 위 CLI — 실물 gcconn·자식 부착은 Studio
+	Length/Offset 등록 책임). mock quad 위 CLI - 실물 gcconn, 자식 부착은 Studio
 	(`audit/m8-unit2-studio-*.md`).
 ]]
 
@@ -99,9 +99,9 @@ end
 
 print()
 print("=== 4. [Q4 (a)] 재진입 — 콜백이 같은 자리를 같은 Ref로 재드라이브해도 dedup(SetWeak가 Set 앞) ===")
--- 관측 — 계약 아님(round14 Q162 (a), 2026-10-06): 같은 (inst, k)의 간접 재진입은 round1 Q5 (a)대로 UB다. 같은 값을
+-- 관측 - 계약 아님(round14 Q162 (a), 2026-10-06): 같은 (inst, k)의 간접 재진입은 round1 Q5 (a)대로 UB다. 같은 값을
 -- 되쓰는 정의된 경로는 `src:SetIfChanged(r)`(전파 자체가 없어 재진입이 없다). 2026-10-01 Observer 설치 창 보류 뒤로
--- 마운트 중의 이 장면은 중첩되지 않아 옛 순서로도 통과한다 — 순서(bindLifetime → SetWeak → Set)는 비용 0이라 코드에 둔다.
+-- 마운트 중의 이 장면은 중첩되지 않아 옛 순서로도 통과한다 - 순서(bindLifetime -> SetWeak -> Set)는 비용 0이라 코드에 둔다.
 do
 	local q = newQuad()
 	local inst = Instance.new("Frame")
@@ -111,7 +111,7 @@ do
 	r:Callback(function(v)
 		if v ~= nil and reentered == 0 then
 			reentered += 1
-			src:Set(r) -- 같은 (inst, k)를 같은 v로 재발행 — 옛 순서면 canBound 크래시
+			src:Set(r) -- 같은 (inst, k)를 같은 v로 재발행 - 옛 순서면 canBound 크래시
 		end
 	end)
 	q.Dispatch.drive(inst, { src })
@@ -130,7 +130,7 @@ do
 	local p1 = q.PreRef(nil :: any):Callback(function(v)
 		if v then
 			table.insert(log, "pre1")
-			gateOnAtPre = (q.Bookkeeping :: any)._getBlocker(v).Blocking -- ⓪ → (a): 게이트가 켜진 뒤 fire
+			gateOnAtPre = (q.Bookkeeping :: any)._getBlocker(v).Blocking -- 0) -> (a): 게이트가 켜진 뒤 fire
 		end
 	end)
 	local p2 = q.PreRef(nil :: any):Callback(function(v)
@@ -157,7 +157,7 @@ do
 		q.Dispatch.drive(Instance.new("Frame"), { p1 })
 	end)
 	assert(not ok and string.find(tostring(err), "one%-shot") ~= nil, "fired PreRef placed again errors: " .. tostring(err))
-	-- round13 Q83 (2026-10-01): "used", not "fired" — the mark is set when quad places it, fired or not
+	-- round13 Q83 (2026-10-01): "used", not "fired" - the mark is set when quad places it, fired or not
 	assert(string.find(tostring(err), "Quad0069 PreRef: already used", 1, true) ~= nil, "Quad0069 wording: " .. tostring(err))
 	assertBlamesUser(err, SPEC, "PreRef reuse", errLine)
 	print("PASS")
@@ -219,7 +219,7 @@ do
 		assert(not ok and string.find(tostring(err), "must be an array item, not the value of a string key", 1, true) ~= nil, "guard message: " .. tostring(err))
 		assertBlamesUser(err, SPEC, "guard blame", errLine)
 	end
-	-- State<PreRef>(Store 경로)도 같은 가드에 닿는다 — 배열 자리라도 pre-pass가 못 보므로
+	-- State<PreRef>(Store 경로)도 같은 가드에 닿는다 - 배열 자리라도 pre-pass가 못 보므로
 	local ok2, err2 = pcall(function()
 		q.Dispatch.drive(Instance.new("Frame"), { q.Source(q.PreRef(nil :: any)) })
 	end)

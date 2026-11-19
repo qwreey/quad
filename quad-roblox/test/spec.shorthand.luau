@@ -1,8 +1,8 @@
 --[[
-	InstanceShorthand 계약 (M10 잔여, round20) — `base/ui-shorthand-plan.md`
+	InstanceShorthand 계약 (M10 잔여, round20) -`base/ui-shorthand-plan.md`
 	"메커니즘"·"`v`가 `nil`인 경우"·"Tween 지원" 절. CLI 실주행 심(spec.handlers
-	관용구): Reflection 심(부모·자식 클래스의 프로퍼티), `getfenv(D.New).Instance`,
-	`q.Backend.isInst`, `getfenv(installShorthand).UDim`(엔진 전역 — 테이블로 대체),
+	관용구): Reflection 심(부모, 자식 클래스의 프로퍼티), `getfenv(D.New).Instance`,
+	`q.Backend.isInst`, `getfenv(installShorthand).UDim`(엔진 전역 - 테이블로 대체),
 	Property 모듈엔 `TweenInfo`/`TweenService` 심(mock).
 ]]
 
@@ -28,8 +28,8 @@ local q: any = Quad.NewModule():UseProvider(QuadRoblox)
 ;(getfenv(installEvent) :: any).game = gameShim
 ;(getfenv(q.Elem) :: any).Instance = { new = mock.Instance.new }
 q.Backend.isInst = mock.isMockInstance
--- UDim 심 — 엔진 전역이 없는 CLI에서 `UDim.new(0, n)`을 테이블로
--- 엔진처럼 값 동등(`UDim.new(0, 8) == UDim.new(0, 8)`) — Q25 값 dedup이 그 위에 선다
+-- UDim 심 - 엔진 전역이 없는 CLI에서 `UDim.new(0, n)`을 테이블로
+-- 엔진처럼 값 동등(`UDim.new(0, 8) == UDim.new(0, 8)`) - Q25 값 dedup이 그 위에 선다
 local UDIM_MT = {
 	__eq = function(a: any, b: any): boolean
 		return a.Scale == b.Scale and a.Offset == b.Offset
@@ -113,7 +113,7 @@ do
 	assert(childNamed(f2, "_quad_padding").PaddingTop.Offset == 6, "offset form")
 	local f3 = q.Elem "Frame"({ UIScale = 1.5 }) :: any
 	assert(childNamed(f3, "_quad_scale").Scale == 1.5, "UIScale")
-	-- 두 키가 한 인스턴스에 같이 — 자식 하나, 나중 process가 이김(H-335)
+	-- 두 키가 한 인스턴스에 같이 - 자식 하나, 나중 process가 이김(H-335)
 	local f4 = q.Elem "Frame"({ UIPadding = UDimNew(0, 1), UIPaddingOffset = 2 }) :: any
 	local kids = 0
 	for _, c in f4:GetChildren() do if c.Name == "_quad_padding" then kids += 1 end end
@@ -139,7 +139,7 @@ do
 	local log = mock.tweenLog
 	s:Set(10)
 	assert(#log == 1 and log[1].inst == c, "second value animates on the managed child")
-	s:Set(10) -- the H-391 path through the shorthand — before Q25 the fresh Mapped object restarted the tween
+	s:Set(10) -- the H-391 path through the shorthand - before Q25 the fresh Mapped object restarted the tween
 	assert(#log == 1 and log[1].tween.cancels == 0, "same target through Mapped: folded by value")
 	s:Set(12)
 	assert(#log == 2 and log[1].tween.cancels == 1, "a new target still cancels + restarts")
@@ -173,7 +173,7 @@ do
 	q.Dispatch.process(f, "UICorner", nil, 1) -- destroys the managed child: chains retracted first
 	assert(log[1].tween.cancels == 1, "teardown cancelled the running tween before the child died")
 	-- direct chain teardown on a plain property with NO running tween: the { Value = 7 } snap record survives
-	-- (Q65) — the property really holds 7, so a same-target Tween is (correctly) deduped and a new target animates
+	-- (Q65) - the property really holds 7, so a same-target Tween is (correctly) deduped and a new target animates
 	mock.resetTweenLog()
 	local g = q.Elem "Frame"({ Size = q.Tween({ Value = 7, Time = 0.1 }) }) :: any -- first set snaps, slot { Value = 7 }
 	q.Dispatch.retractFrom(g, "Size", 1)

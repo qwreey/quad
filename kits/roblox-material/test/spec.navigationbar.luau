@@ -1,5 +1,5 @@
 --!strict
--- Navigation bar (ShortNavigationBar) and navigation rail (WideNavigationRail + WideNavigationRailState) + Badge — Compose
+-- Navigation bar (ShortNavigationBar) and navigation rail (WideNavigationRail + WideNavigationRailState) + Badge - Compose
 -- tokens and layout, the shared destination model and the Tabs selection rule, the indicator progress, the rail's
 -- collapse / expand geometry, ripple BOUNDED to the pill, dispose.
 local H = require("./support/harness")

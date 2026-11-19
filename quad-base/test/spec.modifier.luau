@@ -1,11 +1,11 @@
 --!nocheck
 --[[
-	Modifier 값 런타임 계약 (M7 단위 ①, round17) — `base/modifier-plan.md`
-	3(immutable clone 체이닝, `Modifier()`)·4(setter 리터럴/함수, 내부 저장소,
-	핸들러 계층 값 error)·4-1(4분기)·8(`Apply`)·9(`Overridden`·`Peek`)·2-1(`None`
+	Modifier 값 런타임 계약 (M7 단위 1), round17) -`base/modifier-plan.md`
+	3(immutable clone 체이닝, `Modifier()`), 4(setter 리터럴/함수, 내부 저장소,
+	핸들러 계층 값 error), 4-1(4분기), 8(`Apply`), 9(`Overridden`-`Peek`), 2-1(`None`
 	실재값 vs `nil` 부재)절 + M2가 심은 `isModifier` 가드(7절)의 실물 재확인.
-	flatten/`ProcessedModifier`는 단위 ②(`spec.flatten`). 이 spec의 9~12번 블록은 단위 ④(modifier-plan 11절 —
-	클래스 태그·`TypedFactory`/`DefineSubtype`·검사형 `As<Class>()`·무검사 `As(name)`·예약 캐스트 접두).
+	flatten/`ProcessedModifier`는 단위 2) (`spec.flatten`). 이 spec의 9~12번 블록은 단위 4) (modifier-plan 11절 -
+	클래스 태그,`TypedFactory`/`DefineSubtype`- 검사형 `As<Class>()`- 무검사 `As(name)`- 예약 캐스트 접두).
 ]]
 
 local mock = require("./mock")
@@ -250,7 +250,7 @@ local R: any = nil -- 9절이 등록한 클래스 생성자(10~12절 공유)
 print("=== 9. TypedFactory(name) / DefineSubtype(parent, subtype) — 한 함수에 한 일, dedup, 부모 여럿, 순환 거부 (11절) ===")
 do
 	local TF, DS = Modifier.TypedFactory, Modifier.DefineSubtype
-	-- 관계는 순서 자유(양쪽 이름이 같이 알려진다) — 잎부터 등록해도 된다
+	-- 관계는 순서 자유(양쪽 이름이 같이 알려진다) - 잎부터 등록해도 된다
 	DS("SpecGuiObject", "SpecTextLabel")
 	DS("SpecInstance", "SpecGuiObject")
 	DS("SpecInstance", "SpecUICorner")
@@ -327,7 +327,7 @@ do
 		assert(not ok, "rejected: " .. label)
 		mock.assertBlamesUser(err, SPEC_FILE, "As<Class> " .. label, errLine)
 	end
-	-- round14 (2026-10-02): the ancestry walk caches POSITIVE answers only — a cast refused before an edge
+	-- round14 (2026-10-02): the ancestry walk caches POSITIVE answers only - a cast refused before an edge
 	-- exists passes once DefineSubtype adds it (a cached "no" would refuse it forever); a repeated pass stays a pass
 	local Late = Modifier.TypedFactory("SpecLateChild")
 	assert(not pcall(function() return R.Gui():AsSpecLateChild() end), "no edge yet: refused")
@@ -372,7 +372,7 @@ do
 	assert(not ok, "unknown As<Name> errors instead of minting a field")
 	assert(fieldOf(m:AspectRatio(2), "AspectRatio") == 2, "As + lowercase is an ordinary setter")
 	assert(fieldOf(m:Assume(1), "Assume") == 1, "lowercase after As stays a setter")
-	-- Overridden 결과는 무타입(입력 태그를 고르지 않는다 — 필요하면 As<Class>로)
+	-- Overridden 결과는 무타입(입력 태그를 고르지 않는다 - 필요하면 As<Class>로)
 	assert(Modifier.Overridden(R.Gui():X(1), R.Label():Y(2)).__quadModifier == true, "Overridden result is untyped")
 	print("PASS")
 end
@@ -393,7 +393,7 @@ do
 		q.Raw.Modifier(desc)
 	end)
 	assert(not okD and string.find(tostring(errD), "must be a Modifier or a plain field table", 1, true) ~= nil, "MapperDescriptor is not a field table: " .. tostring(errD))
-	-- positive control — a real plain table still merges
+	-- positive control - a real plain table still merges
 	assert(q.Raw.Modifier({ Name = "x" }):Peek("Name") == "x", "plain field table untouched")
 	print("PASS")
 end

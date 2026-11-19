@@ -12,7 +12,7 @@ local tostr = StoryParts.tostr
 local page = StoryParts.page
 local themed = StoryParts.themed
 
--- Slider (the M3 look — three-part track, bar handle; M2Slider.story is the Material 2 look): Min/Max/Step/ticks and
+-- Slider (the M3 look - three-part track, bar handle; M2Slider.story is the Material 2 look): Min/Max/Step/ticks and
 -- the M3 variants (Size, Vertical, TopToBottom, Centered, inset icons) are construction-time (the story rebuilds on
 -- change); the value Source lives outside the rebuild so the position survives, and `Disabled` is live. `Format` shows
 -- percent. Combinations the slider refuses are skipped here: TopToBottom only when Vertical, inset icons only from size
@@ -44,7 +44,7 @@ return StoryKit.story({
 		local look: q.State<Look> = c.Min:Compute(function(self, _prev, max, step, ticks, label, percent)
 			local s: number = step:Get()
 			local mn: number, mx: number = self:Get(), max:Get()
-			-- the range must be a multiple of Step (the slider raises otherwise — MDC's rule): the story trims Max down
+			-- the range must be a multiple of Step (the slider raises otherwise - MDC's rule): the story trims Max down
 			-- to the last whole step, and a Step wider than the range means continuous
 			local stepped = s > 0 and mx - mn >= s
 			return {

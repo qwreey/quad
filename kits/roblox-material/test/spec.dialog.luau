@@ -434,7 +434,7 @@ H.section("body height: the wrapper is min(body, cap) tall, follows a body that 
 	end
 	assert(writes == 0, "a scale change alone does not rewrite the size: " .. writes)
 	-- a fraction of a local pixel (text under a UIScale: two lines = 33 screen px at 1.25 = 26.4) rounds UP, not to the
-	-- nearest — a UDim offset is an integer, the body's last row would be clipped otherwise
+	-- nearest - a UDim offset is an integer, the body's last row would be clipped otherwise
 	H.setAbs(dlg, 0, 0, 252 * 1.25, 300)
 	H.setAbs(body, 0, 0, 204 * 1.25, 33)
 	assert(height() == 27, "26.4 -> 27: " .. height())

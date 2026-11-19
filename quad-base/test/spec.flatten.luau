@@ -1,10 +1,10 @@
 --!nocheck
 --[[
-	flatten + `ProcessedModifier` + `ProcessedModifierHandler` (M7 단위 ②,
-	round17) — `base/modifier-plan.md` "flatten의 정확한 형태"(역순 for·`~= nil`
-	건너뛰기·in-place·센티널 소진·`H-35` 핸들러 의사코드)와 2절(배열 순서상
+	flatten + `ProcessedModifier` + `ProcessedModifierHandler` (M7 단위 2),
+	round17) -`base/modifier-plan.md` "flatten의 정확한 형태"(역순 for,`~= nil`
+	건너뛰기, in-place, 센티널 소진,`H-35` 핸들러 의사코드)와 2절(배열 순서상
 	나중 modifier 우선 / 인라인 무조건 우선 / 인라인 `None`도 인라인) as-is.
-	호출 주체는 `Dispatch.drive`(round17 §0 Q4 (a)) — `drive`가 첫 pre-pass로
+	호출 주체는 `Dispatch.drive`(round17 0 Q4 (a)) -`drive`가 첫 pre-pass로
 	flatten을 돌리므로 여기선 순수 flatten과 drive 경유 둘 다 본다.
 ]]
 
@@ -76,7 +76,7 @@ do
 	assert(hashLog[1] == "Size=5", "State field unwrapped by StateHandler: " .. tostring(hashLog[1]))
 	src:Set(6)
 	assert(hashLog[#hashLog] == "Size=6", "still reactive after flatten")
-	-- None 필드(mod:X(None))는 NoneHandler → nil 재귀 → 해시 키 핸들러에 nil로
+	-- None 필드(mod:X(None))는 NoneHandler -> nil 재귀 -> 해시 키 핸들러에 nil로
 	table.clear(hashLog)
 	q.Dispatch.drive(Instance.new("Frame"), { Modifier():Size(None) })
 	assert(hashLog[1] == "Size=nil", "None field reaches the key's handler as nil: " .. tostring(hashLog[1]))
@@ -94,7 +94,7 @@ do
 	local inst = Instance.new("Frame")
 	q.Dispatch.drive(inst, { Modifier():X(1), "leaf" })
 	assert(q.Bookkeeping.getOffsetAt(inst, 2) == 0, "sentinel slot length 0")
-	q.Dispatch.retractFrom(inst, 1, 1) -- Void retractor — 에러 없이 통과
+	q.Dispatch.retractFrom(inst, 1, 1) -- Void retractor - 에러 없이 통과
 	assert(q.Bookkeeping.getOffsetAt(inst, 2) == 0, "retraction leaves bookkeeping at 0")
 	print("PASS")
 end

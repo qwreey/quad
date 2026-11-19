@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Cross-instance guard — `moduleIdentity` (2026-09-15 user decision, public surface (12)).
+	Cross-instance guard -`moduleIdentity` (2026-09-15 user decision, public surface (12)).
 	Values made by one quad module instance cannot be placed into another instance's tree:
 	lifetime registries are per instance, so the handle would silently never run there.
 	Shared leaf values (Ref/Blocker) have no owning instance and are not guarded.
@@ -48,7 +48,7 @@ do
 	expectCross("Slot:List data", function()
 		A.Slot():List(B.Source({}), function(_ctx: any) return nil end)
 	end)
-	-- `:Single` gates at its own entry — the message names Single and the blame is this file (not List.luau)
+	-- `:Single` gates at its own entry - the message names Single and the blame is this file (not List.luau)
 	local okS, errS = pcall(function()
 		A.Slot():Single(B.Source(1))
 	end)
@@ -87,13 +87,13 @@ do
 	a:Add(Instance.new("Frame"))
 	expectCross("Replace", function() a:Replace(1, bSlot) end)
 	expectCross("Extract(i, new)", function() a:Extract(1, bSlot) end)
-	-- this instance's State holding the other instance's Slot/State must not slip through — [2026-10-06 round14
-	-- Q170 (최종)] it is checked when the wrapper settles the value (mount / value change — lazy), not at Add
+	-- this instance's State holding the other instance's Slot/State must not slip through - [2026-10-06 round14
+	-- Q170 (최종)] it is checked when the wrapper settles the value (mount / value change - lazy), not at Add
 	for label, held in { ["A.Source(other Slot)"] = bSlot :: any, ["A.Source(other State)"] = bState :: any } :: { [string]: any } do
 		local a2 = A.Slot()
 		a2:Add(A.Source(held)) -- no :Get() at the CRUD line
 		local okM, errM = pcall(function() A.Dispatch.drive(Instance.new("Frame"), { a2 }) end)
-		-- message only, like the :List-result case below (reconcile depth — the door's nearest blame is not the user line)
+		-- message only, like the :List-result case below (reconcile depth - the door's nearest blame is not the user line)
 		assert(not okM and string.find(tostring(errM), "another quad module instance", 1, true) ~= nil, "mount of Add(" .. label .. "): " .. tostring(errM))
 	end
 	-- :List reconcile returning another instance's Slot (the wrapElement door inside the cycle)

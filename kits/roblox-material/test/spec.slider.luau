@@ -491,7 +491,7 @@ local function reachesZeroSmoothly(label: string, lens: { number })
 end
 
 -- Every rounded fill of a piece keeps its size: along the axis never shorter than 2 x its UICorner radius, and the
--- radius itself constant (cap OUTER, body / middle INNER) — UICorner clamps its radius to half the frame's smaller
+-- radius itself constant (cap OUTER, body / middle INNER) - UICorner clamps its radius to half the frame's smaller
 -- side, so a shrinking fill would visibly change the curve (user, Studio 2026-10-08).
 local function checkFills(s: any, host: number, vertical: boolean, fills: { [string]: number }, tag: string)
 	for name, radius in fills do

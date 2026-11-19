@@ -1,8 +1,8 @@
 --[[
-	`__tostring` 계약 (2026-09-08 사용자 결정 — Gemini 자문 권고 1, `print(v)`가
+	`__tostring` 계약 (2026-09-08 사용자 결정 - Gemini 자문 권고 1, `print(v)`가
 	`table: 0x…` 대신 상태를 보이게). 대상은 사용자 손에 쥐어지는 값 프리미티브
-	열넷 + quad-roblox의 Tween(그쪽 spec) — "브랜드가 있으면 `__tostring`"이
-	아니다(사용자: Epoch도 브랜드, 브랜드 대상엔 함수·메타테이블 없는 값도
+	열넷 + quad-roblox의 Tween(그쪽 spec) - "브랜드가 있으면 `__tostring`"이
+	아니다(사용자: Epoch도 브랜드, 브랜드 대상엔 함수, 메타테이블 없는 값도
 	있다). `AttrKey`는 메타테이블 없는 plain 브랜드 값이라 의도적으로 제외.
 	불변식: 계산을 일으키지 않는다(State는 캐시가 유효할 때만 값을 찍는다).
 ]]
@@ -98,7 +98,7 @@ do
 end
 
 print("=== 5. round14 Q154 — 구독을 푼 Observer는 어느 길로 풀었든 Observer(unsubscribed): 강한 구독을 :Unsubscribe로, 약한 구독을 :WeakUnsubscribe로 ===")
--- Contract: `.claude/base/architecture.md` `__tostring` list — `Observer(subscribed|weak|unsubscribed)`.
+-- Contract: `.claude/base/architecture.md` `__tostring` list -`Observer(subscribed|weak|unsubscribed)`.
 -- Mutant (E69 OB06): `Observer:Unsubscribe` left the weak record up, so a released handle printed
 -- `Observer(weak)` (section 4 only printed the state after `:WeakUnsubscribe`).
 do

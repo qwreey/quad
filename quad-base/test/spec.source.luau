@@ -1,6 +1,6 @@
 --[[
-	Source 계약 — `.claude/base/source-state-plan.md` "Source는 독립 공개 프리미티브로 격상" /
-	"`Source:Set(v)`는 동일값이어도 항상 갱신하고 emit한다" / "`:Emit()`" / "따름정리 — Modifier",
+	Source 계약 -`.claude/base/source-state-plan.md` "Source는 독립 공개 프리미티브로 격상" /
+	"`Source:Set(v)`는 동일값이어도 항상 갱신하고 emit한다" / "`:Emit()`" / "따름정리 - Modifier",
 	`.claude/base/modifier-plan.md` 7번, `.claude/base/brand-plan.md`(다중 태깅).
 ]]
 
@@ -102,7 +102,7 @@ print("=== 7. :SetIfChanged (2026-10-01 사용자 결정) — `==`면 무동작(
 do
 	local mock = require("./mock")
 	local dq = mock.newQuad()
-	-- a. same value: nothing — no revision, no notification; returns self
+	-- a. same value: nothing - no revision, no notification; returns self
 	local s = dq.Source(1 :: any)
 	local fires = 0
 	local obs = s:Observer(function()
@@ -136,14 +136,14 @@ do
 	local a3 = setmetatable({ id = 2 }, byId)
 	t:SetIfChanged(a3)
 	assert(rawequal(t:Get(), a3) and t.Revision ~= rt, "__eq says different: written")
-	-- a different `__eq` on each side is not called by Luau — they compare unequal and the write happens
+	-- a different `__eq` on each side is not called by Luau - they compare unequal and the write happens
 	local other = setmetatable({ id = 2 }, { __eq = function(): boolean
 		return true
 	end })
 	local rt2 = t.Revision
 	t:SetIfChanged(other)
 	assert(rawequal(t:Get(), other) and t.Revision ~= rt2, "mismatched __eq: unequal, written")
-	-- an in-place-mutated table is the same reference → skipped (that is what :Emit is for)
+	-- an in-place-mutated table is the same reference -> skipped (that is what :Emit is for)
 	local live = { n = 1 }
 	local m = dq.Source(live)
 	local rm = m.Revision
@@ -151,14 +151,14 @@ do
 	m:SetIfChanged(live)
 	assert(m.Revision == rm, "same reference after in-place mutation: skipped")
 
-	-- e. NaN is never equal to itself → always written
+	-- e. NaN is never equal to itself -> always written
 	local nan = 0 / 0
 	local ns = dq.Source(nan)
 	local rn = ns.Revision
 	ns:SetIfChanged(nan)
 	assert(ns.Revision ~= rn, "NaN always writes")
 
-	-- f. the value gate runs FIRST and raises Set's error, blaming the user line — even when `==` would say equal
+	-- f. the value gate runs FIRST and raises Set's error, blaming the user line - even when `==` would say equal
 	local alwaysEq = { __eq = function(): boolean
 		return true
 	end }
@@ -192,7 +192,7 @@ do
 	local errWLine = 0
 	local okW, errW = pcall(function()
 		errWLine = (debug.info(1, "l") :: any) + 1
-		seat:SetIfChanged(slot) -- second mount of the same Slot → SlotHandler raises inside the wave
+		seat:SetIfChanged(slot) -- second mount of the same Slot -> SlotHandler raises inside the wave
 	end)
 	assert(not okW and string.find(tostring(errW), "already mounted", 1, true) ~= nil, "wave error surfaces: " .. tostring(errW))
 	mock.assertBlamesUser(errW, "spec.source.luau", "wave-depth error blames the SetIfChanged line", errWLine)
@@ -214,7 +214,7 @@ do
 	assert(not okL and string.find(tostring(errL), "Quad0263", 1, true) ~= nil, "Set in the same shape never settles: " .. tostring(errL))
 	assert(string.find(tostring(errL), "SetIfChanged", 1, true) ~= nil, "Quad0263 points at SetIfChanged: " .. tostring(errL))
 
-	-- i. a Store field is a Source — the method is there as-is
+	-- i. a Store field is a Source - the method is there as-is
 	local store = dq.Store({ hp = dq.Source(5) })
 	local rs = store.hp.Revision
 	store.hp:SetIfChanged(5)
@@ -241,7 +241,7 @@ do
 	local seat = dq.Source(s1 :: any)
 	dq.Dispatch.drive(host, { seat })
 	assert(f1.Parent == host, "precondition: the old Slot's element is seated")
-	-- negative control — the order matters: disposing the seated value BEFORE the Set is refused
+	-- negative control - the order matters: disposing the seated value BEFORE the Set is refused
 	local okEarly, errEarly = pcall(function()
 		dq.dispose(s1)
 	end)
@@ -270,7 +270,7 @@ do
 	seat:SetAndDispose(nil)
 	assert(seat:Get() == nil and s2._destroyed and mock.isDestroyed(f2), "Set(nil) then dispose the old Slot")
 
-	-- d. old value nil / None: an empty seat — nothing to dispose, no error
+	-- d. old value nil / None: an empty seat - nothing to dispose, no error
 	local n = dq.Source(nil :: any)
 	local f3 = mock.Instance.new("Frame")
 	n:SetAndDispose(f3)
@@ -310,7 +310,7 @@ do
 	assert(h:Get() == nil and not mock.isDestroyed(held), "written; the held value survives")
 	mock.assertBlamesUser(errH, "spec.source.luau", "SetAndDispose held blame", errHLine)
 
-	-- h. Modifier: the same gate as Set, run FIRST — nothing written, nothing disposed, user line blamed
+	-- h. Modifier: the same gate as Set, run FIRST - nothing written, nothing disposed, user line blamed
 	local mod = {}
 	Brand.ModifierBrand:Register(mod)
 	local fm = mock.Instance.new("Frame")
@@ -328,7 +328,7 @@ do
 	assert(rawequal(g:Get(), fm) and g.Revision == rg and not mock.isDestroyed(fm), "rejected: value, revision and old value untouched")
 	mock.assertBlamesUser(errD, "spec.source.luau", "SetAndDispose Modifier blame", errDLine)
 
-	-- i. a Store field is a Source — the method is there as-is
+	-- i. a Store field is a Source - the method is there as-is
 	local fs = mock.Instance.new("Frame")
 	local store = dq.Store({ panel = dq.Source(fs :: any) })
 	store.panel:SetAndDispose(nil)

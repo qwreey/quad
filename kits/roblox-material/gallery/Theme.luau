@@ -5,7 +5,7 @@
 	`Overrides` (a brand color) whose scheme follows the first through one Effect.
 
 	The Switch uses the CONTROLLED form (`Checked` + `OnChange`): `Checked` is a State derived from `theme.Scheme`, the
-	Switch's OnChange writes the scheme (`theme:SetScheme`), and nothing else is needed — the Toggle button, another view
+	Switch's OnChange writes the scheme (`theme:SetScheme`), and nothing else is needed - the Toggle button, another view
 	bound to the same Theme, all flow through the one derivation (no bridge Source, no Effect). The brand Theme's scheme
 	follows the panel through one Effect that writes a DIFFERENT target (`brand.Scheme`), hosted on the first brand
 	Button through its `Hooks`.

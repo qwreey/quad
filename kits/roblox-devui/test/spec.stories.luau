@@ -1,7 +1,7 @@
 --!strict
 --[[
-	Every UI Labs story in `../stories` (`*.story.luau`) is rendered the way UI Labs' Generic mounter does it — fake
-	`target`, the controls' starting values, a fake `subscribe` — then every control is changed once through the
+	Every UI Labs story in `../stories` (`*.story.luau`) is rendered the way UI Labs' Generic mounter does it - fake
+	`target`, the controls' starting values, a fake `subscribe` - then every control is changed once through the
 	subscribe listener (the "control panel writes Sources" path), time advances, and the story's cleanup runs.
 	Asserted per story: no throw, no `q.debug` output, the target is EMPTY after cleanup (nothing leaked),
 	the subscription was released, the injected input listener was installed while rendering and removed after,
@@ -9,7 +9,7 @@
 
 	The stories are loaded the way UI Labs loads them (ui-labs@1e8f45f:src/Utils/HotReloader/Utils.ts `SetEnvironment`):
 	each module under `stories/` is compiled from source and run in its OWN environment whose `require` is the
-	loader's and whose globals fall back to an injection table holding `__hotreload_env_global_injection__` — the
+	loader's and whose globals fall back to an injection table holding `__hotreload_env_global_injection__` - the
 	injection is NOT a real global, so a lookup that reads the thread's globals instead of the module's environment
 	(`pcall(getfenv, 1)`, the 2026-10-08 bug) misses it, as it did in UI Labs. Paths outside `stories/` ("../src", quad)
 	are ordinary requires. Last section: the Style story's SliderNum dragged through the fake listener only.
@@ -23,7 +23,7 @@ q.debug = true
 local lune = require :: any
 local fs = lune("@lune/fs")
 
--- stories folder next to this test folder (absolute path of this file → kit root)
+-- stories folder next to this test folder (absolute path of this file -> kit root)
 local here = debug.info(1, "s")
 local kitRoot = string.match(here, "^(.*)/test/[^/]*$") :: string
 local storyDir = kitRoot .. "/stories"

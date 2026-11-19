@@ -1,8 +1,8 @@
 --!strict
 --[[
-	The stories' own setup module — what a game that consumes the kit has (quad docs getting-started/01-setup):
+	The stories' own setup module - what a game that consumes the kit has (quad docs getting-started/01-setup):
 	install the Roblox provider on quad-base and hand that q to the kit (`require("../src")(q)`). The kit holds no
-	quad of its own — it is a factory of the q it is given, so this q IS the q the kit's widgets use (States and
+	quad of its own - it is a factory of the q it is given, so this q IS the q the kit's widgets use (States and
 	Modifiers mix freely). These requires point at the in-repo workspace copies; a game uses its package paths
 	(e.g. `@game/ReplicatedStorage/Packages/quad_base`).
 ]]

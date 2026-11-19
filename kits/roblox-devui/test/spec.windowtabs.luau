@@ -248,7 +248,7 @@ H.section("join by the centre (last tab); the four bands preview a split of the 
 	local container = newContainer(1000, 700)
 	local m = Devui.WindowManager.new()
 	local a, b = pair(m, container)
-	-- (stage 3 kept these bands empty; since stage 4 they split the target — the split itself is spec.windowsplit's,
+	-- (stage 3 kept these bands empty; since stage 4 they split the target - the split itself is spec.windowsplit's,
 	-- here only the half previews, and a release away from A)
 	local function previewIs(x: number, y: number, w: number, h: number): boolean
 		local p = previewOf(b)

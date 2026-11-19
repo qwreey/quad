@@ -12,11 +12,11 @@ local show = StoryParts.show
 local page = StoryParts.page
 local themed = StoryParts.themed
 
--- LinearProgress, CircularProgress and the M3 Expressive pair: WavyProgress (determinate only — shown while
+-- LinearProgress, CircularProgress and the M3 Expressive pair: WavyProgress (determinate only - shown while
 -- "Indeterminate" is off) and LoadingIndicator (always indeterminate; Size and Contained apply to it too). `Value` (a 0..1
 -- State) and `Visible` are live; "Indeterminate" (no Value at all), Size and Contained are construction-time, so the
 -- story rebuilds the indicators on those. CircularProgress is shown in a row of the arc sheet's four strokes
--- (Thickness = 0.05 / 0.10 / 0.15 / 0.20 x Size — the stroke snaps to these, so a free Thickness slider is not shown).
+-- (Thickness = 0.05 / 0.10 / 0.15 / 0.20 x Size - the stroke snaps to these, so a free Thickness slider is not shown).
 type Look = { Indeterminate: boolean, Size: number, Contained: boolean }
 
 return StoryKit.story({

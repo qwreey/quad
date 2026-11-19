@@ -2,7 +2,7 @@
 --[[
 	Ripple shape checks shared by the specs (Ripple.luau "BOUNDED", "NOT SCALE" and "FULL COVER").
 	  assertNoScale(root, label)   every ripple group under `root` is Position 0 / Size Scale 1 (the deepest Scale allowed)
-	                               and NOTHING below a group has any Scale component in its Size or Position — not a
+	                               and NOTHING below a group has any Scale component in its Size or Position - not a
 	                               partial one (the 9th AutomaticSize loop) and not the full-cover Scale 1 either (the
 	                               10th follow-up: an auto-width host jumped to the full available width at full cover).
 	  isCovered(circle)            the disc has handed over to its group's background (FULL COVER)

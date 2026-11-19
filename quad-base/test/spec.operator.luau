@@ -1,7 +1,7 @@
 --[[
-	Operator 계약 — `.claude/base/operator-plan.md` "메커니즘"(전부 `factory(self)` + `:Apply`, 커링 팩토리는 자기 deps를
-	스스로 `:Compute`에 넘겨 재사용해도 드리프트 없음 — "왜 `:Apply`인가" 1번), 범위는 사용자 확정(2026-09-08: 산술·비트·단항 Not·
-	Min/Max/Clamp·Alternative; And/Or·비교·Sub/Div 제외). 숫자 인자는 plain이거나 State<number>.
+	Operator 계약 -`.claude/base/operator-plan.md` "메커니즘"(전부 `factory(self)` + `:Apply`, 커링 팩토리는 자기 deps를
+	스스로 `:Compute`에 넘겨 재사용해도 드리프트 없음 - "왜 `:Apply`인가" 1번), 범위는 사용자 확정(2026-09-08: 산술, 비트, 단항 Not,
+	Min/Max/Clamp, Alternative; And/Or, 비교, Sub/Div 제외). 숫자 인자는 plain이거나 State<number>.
 ]]
 
 local Quad = require("../src")
@@ -135,7 +135,7 @@ end
 
 print()
 print("=== 6. round10 H-1 — 인자 State의 현재값이 nil/비숫자면 조용히 건너뛰지 않고 읽는 줄을 blame ===")
--- 일시적 검증 raise 뒤 새 세대에 다시 도는 것(7절 "recovers")은 관측 — 계약 아님(round14 Q160, 2026-10-06).
+-- 일시적 검증 raise 뒤 새 세대에 다시 도는 것(7절 "recovers")은 관측 - 계약 아님(round14 Q160, 2026-10-06).
 do
 	local price, tax, ship = Source(1000), Source(100 :: any), Source(50)
 	local total = price:Apply(Operator.Sum(tax, ship))
@@ -156,7 +156,7 @@ do
 	local selfNil = (Source(nil :: any) :: any):Apply(Operator.Sum(1))
 	local ok4, err4 = pcall(function() return selfNil:Get() end)
 	assert(not ok4 and string.find(tostring(err4), "the Apply target's current value must be a number (got nil)", 1, true) ~= nil, "target's own value checked: " .. tostring(err4))
-	-- code-review: the same check for the non-fold operators (Clamp/Shl/Shr/Bnot) — no raw VM error blaming Operator.luau
+	-- code-review: the same check for the non-fold operators (Clamp/Shl/Shr/Bnot) - no raw VM error blaming Operator.luau
 	local ops: { [string]: any } = { Clamp = Operator.Clamp(0, 10), Shl = Operator.Shl(1), Bnot = Operator.Bnot }
 	for label, f in ops do
 		local node = (Source(nil :: any) :: any):Apply(f)
@@ -218,8 +218,8 @@ end
 
 print()
 print("=== round14 Q154 — 경계값: Clamp(lo, lo)는 허용(lo > hi만 Quad0124), Shr는 논리 시프트(bit32.rshift — 최상위 비트가 부호로 번지지 않는다) ===")
--- Contract: sugar/02 `q.Operator.Clamp` ("읽는 시점에 `lo > hi`이면 … Quad0124", message "min must be <= max")
--- and the operator table (`Shr` = `bit32.rshift`). Mutants (E69): OP03 (`>` → `>=`), OP05 (`rshift` → `arshift`).
+-- Contract: sugar/02 `q.Operator.Clamp` ("읽는 시점에 `lo > hi`이면 ... Quad0124", message "min must be <= max")
+-- and the operator table (`Shr` = `bit32.rshift`). Mutants (E69): OP03 (`>` -> `>=`), OP05 (`rshift` -> `arshift`).
 do
 	local v = Source(5)
 	local pinned: State<number> = v:Apply(Operator.Clamp(3, 3))

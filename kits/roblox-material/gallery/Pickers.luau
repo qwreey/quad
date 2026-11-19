@@ -1,8 +1,8 @@
 --!strict
 --[[
 	Gallery section "Pickers": DatePicker (docked calendar, range calendar, modal in English / Korean with text-input
-	mode and a UTC offset), TimePicker (the dial in 12 h and 24 h, the two-field input in 12 h and 24 h — all four on ONE
-	Source<Time>, so they follow each other — and the modal: picker first, 24 h Korean, input first), ColorPicker (inline Material panel bound to one Source<Color3>, the modal with its
+	mode and a UTC offset), TimePicker (the dial in 12 h and 24 h, the two-field input in 12 h and 24 h - all four on ONE
+	Source<Time>, so they follow each other - and the modal: picker first, 24 h Korean, input first), ColorPicker (inline Material panel bound to one Source<Color3>, the modal with its
 	draft-versus-committed behavior).
 
 	This is the heaviest section (hundreds of instances: 42 persistent day cells per calendar, ~110 for the color

@@ -1,7 +1,7 @@
 --[[
-	M5 단위 ④ 계약 — `Claim` + `D.Mapper`(정본: `claim-plan.md` §2~§7 —
-	DFS 해석·bottom-up drive·배열 슬롯 교체·1회용 디스크립터·이중 claim
-	error·루트 센티널·New 자식 혼입). CLI 실주행은 mock 트리 위 —
+	M5 단위 4) 계약 -`Claim` + `D.Mapper`(정본: `claim-plan.md` 2~7 -
+	DFS 해석, bottom-up drive, 배열 슬롯 교체, 1회용 디스크립터, 이중 claim
+	error, 루트 센티널, New 자식 혼입). CLI 실주행은 mock 트리 위 -
 	`nativeFindChild`(실물 op, `inst:FindFirstChild`)가 mock에도 그대로
 	먹는다(덕 타이핑). 주입면은 spec.handlers와 동일 셋.
 ]]
@@ -26,7 +26,7 @@ local q: any = Quad.NewModule():UseProvider(QuadRoblox)
 ;(getfenv(q.Elem) :: any).Instance = { new = mock.Instance.new }
 q.Backend.isInst = mock.isMockInstance
 
--- "이미 있는 트리" — Studio/Clone 사본의 mock 대역
+-- "이미 있는 트리" - Studio/Clone 사본의 mock 대역
 local function makeTemplate()
 	local root = Instance.new("Frame")
 	local title = Instance.new("TextLabel")
@@ -52,7 +52,7 @@ do
 	assert(out == root, "Claim returns the same inst (<T> passthrough)")
 	assert(title.Text == "Hello", "mapped child got its props driven")
 	assert(root.BackgroundTransparency == 0.25, "root props driven too")
-	-- 소유 실증: 재claim은 nativeClaim의 셋업-유무 판정으로 error(§7-10)
+	-- 소유 실증: 재claim은 nativeClaim의 셋업-유무 판정으로 error(7-10)
 	local ok = pcall(function()
 		q.Backend.nativeClaim(root)
 	end)
@@ -126,7 +126,7 @@ do
 	assert(title.Text == "mapped" and made.Parent == root, "mapped + freshly-made children coexist")
 	assert(q.Bookkeeping.getOffsetAt(root, 3) == 2, "both positions bookkept (lengths 1+1)")
 
-	-- H-304: None 채움(관용구) 뒤의 디스크립터도 해석된다 — drive 동형 순회
+	-- H-304: None 채움(관용구) 뒤의 디스크립터도 해석된다 - drive 동형 순회
 	local root2, title2 = makeTemplate()
 	q.Claim(root2, q.Mapper "Frame" (q.MapperRoot)({
 		q.None, -- 조건부 자리의 관용구(`or None`)
@@ -153,7 +153,7 @@ end
 print()
 print("=== 7. 탐사자 승격 — New 배열의 디스크립터 no-match / Claim 표면 이중 claim / 깊이 2 반응형+혼입 ===")
 do
-	-- §2 load-bearing: New children엔 MapperDescriptor가 오면 안 되고, 오면 no-match
+	-- 2 load-bearing: New children엔 MapperDescriptor가 오면 안 되고, 오면 no-match
 	local ok, err = pcall(function()
 		q.Elem "Frame"({ q.Mapper "TextLabel" ("X")({}) })
 	end)
@@ -288,7 +288,7 @@ do
 	end)
 	assert(not ok and string.find(tostring(err), "already claimed", 1, true) ~= nil, tostring(err))
 	assert(title.Name == "Title", "the child was neither driven …")
-	q.Claim(title, q.Mapper "TextLabel" (q.MapperRoot)({ Name = "u" })) -- … nor claimed: a direct Claim on it still works
+	q.Claim(title, q.Mapper "TextLabel" (q.MapperRoot)({ Name = "u" })) -- ... nor claimed: a direct Claim on it still works
 	assert(title.Name == "u")
 	local root2, title2 = makeTemplate()
 	local ok2, err2 = pcall(function()
@@ -298,9 +298,9 @@ do
 	assert(title2.Name == "Title", "nothing driven")
 	q.Claim(root2, q.Mapper "Frame" (q.MapperRoot)({ q.Mapper "TextLabel" ("Title")({ Name = "c" }) })) -- nothing was claimed by the rejected call
 	assert(title2.Name == "c")
-	-- array-key domain: [2026-10-01 user decision — round11 H-560 withdrawn] pass 1 is a pure mapping pass.
+	-- array-key domain: [2026-10-01 user decision - round11 H-560 withdrawn] pass 1 is a pure mapping pass.
 	-- A [0] descriptor is resolved, claimed and driven like any other; the bad key is drive's Quad0085 on
-	-- the parent, AFTER the claims (documented in roblox/04 — the honest path, not a pass-1 check).
+	-- the parent, AFTER the claims (documented in roblox/04 - the honest path, not a pass-1 check).
 	local root3, title3 = makeTemplate()
 	local ok3, err3 = pcall(function()
 		return q.Claim(root3, q.Mapper "Frame" (q.MapperRoot)({ [0] = q.Mapper "TextLabel" ("Title")({ Name = "z" }) }))
@@ -348,7 +348,7 @@ do
 		end)
 		assert(not ok and string.find(tostring(err), `Quad0085 Dispatch.drive: array keys must be positive integers (got {badKey})`, 1, true) ~= nil, tostring(err))
 		-- pass 1 is a mapping pass (user decision 2026-10-01): the root and the mapped child are claimed and
-		-- the child driven before the root's drive refuses the key — so a retry on the same root is Quad0029
+		-- the child driven before the root's drive refuses the key - so a retry on the same root is Quad0029
 		assert(q.Backend.isClaimed(root) and q.Backend.isClaimed(title) and title.Name == "t", "claimed and the child driven before drive's Quad0085")
 		local okR, errR = pcall(function()
 			return q.Claim(root, q.Mapper "Frame" (q.MapperRoot)({ q.Mapper "TextLabel" ("Title")({ Name = "t" }) }))

@@ -1,11 +1,11 @@
 --!strict
 --[[
-	Tween 값 계약 (M11 단위 ①, round19; [2026-09-07] quad-base/test에서 이곳으로 — Tween은
-	quad-roblox의 값, `base/tween-plan.md` "패키지 경계" 절) — "확정: `Tween{...}`
-	최종 모양"(옵션 모양·`Override` 두 값)·"`Tween<T>:Mapped(fn)`"(clone + Value
-	교체). 검증 범위는 brief §0 Q5 (a): 테이블·`Value` 필수·스칼라 타입·`Override` 센티널.
-	엔진 타입(`Info`/`Style`/`Direction`)은 무검사(단위 ② PropertyHandler가 엔진에
-	넘긴다). 소비(3-상태 슬롯·override 정책)는 단위 ② `spec.tweenproperty`.
+	Tween 값 계약 (M11 단위 1), round19; [2026-09-07] quad-base/test에서 이곳으로 - Tween은
+	quad-roblox의 값, `base/tween-plan.md` "패키지 경계" 절) - "확정: `Tween{...}`
+	최종 모양"(옵션 모양,`Override` 두 값), "`Tween<T>:Mapped(fn)`"(clone + Value
+	교체). 검증 범위는 brief 0 Q5 (a): 테이블,`Value` 필수, 스칼라 타입,`Override` 센티널.
+	엔진 타입(`Info`/`Style`/`Direction`)은 무검사(단위 2) PropertyHandler가 엔진에
+	넘긴다). 소비(3-상태 슬롯, override 정책)는 단위 2) `spec.tweenproperty`.
 	`q.Tween`/`q.isTween`은 프로바이더 확장(`RobloxExtension`)으로 실린다.
 ]]
 
@@ -17,7 +17,7 @@ local mock = require("../../quad-base/test/mock")
 local Quad = QuadBase.NewModule():UseProvider(QuadRoblox)
 local Tween = Quad.Tween
 
--- 타입 양성(strict — 본문 실행 없음): 생성자 제네릭 추론, `Mapped`의 U 전환,
+-- 타입 양성(strict - 본문 실행 없음): 생성자 제네릭 추론, `Mapped`의 U 전환,
 -- 센티널 타입, `TweenData<T>` 자리(Declaration 유니언 멤버)에 Tween 값이 들어간다
 local function _types()
 	local a: Types.Tween<number> = Tween({ Value = 1, Time = 0.3, Override = "Finish" })
@@ -83,7 +83,7 @@ do
 		assert(string.find(tostring(err), case[2], 1, true) ~= nil, "message: " .. tostring(err))
 		mock.assertBlamesUser(err, "spec.tween.luau", "validation blame", errLine)
 	end
-	-- 엔진 타입 자리는 무검사(Q5 (a)) — 엔진이 없는 CLI에선 아무 값이나 통과
+	-- 엔진 타입 자리는 무검사(Q5 (a)) - 엔진이 없는 CLI에선 아무 값이나 통과
 	local t = Tween(({ Value = 1, Info = "not a TweenInfo", Style = 3 } :: any))
 	assert((t :: any).Info == "not a TweenInfo" and (t :: any).Style == 3, "engine-typed fields pass through unchecked")
 	print("PASS")
@@ -159,7 +159,7 @@ print("=== 6. 회신 3차 Q16 (b) — Tween{ Value = State }는 생성 시점에
 do
 	-- the Source must come from the SAME quad-base copy the provider was installed on:
 	-- `mock.newQuad()` builds on `quad-base/src`, `Quad` on the relinked `luau_packages`
-	-- copy — two module files, two brand sets, so a Source from the other copy is not
+	-- copy - two module files, two brand sets, so a Source from the other copy is not
 	-- `isState` here (harness artifact of the relink, not a quad behaviour)
 	local errLine = 0
 	local ok, err = pcall(function()
@@ -169,7 +169,7 @@ do
 	assert(not ok and string.find(tostring(err), "Value must be a plain value, not a State", 1, true) ~= nil, "State value rejected: " .. tostring(err))
 	mock.assertBlamesUser(err, "spec.tween.luau", "Tween State value blame", errLine)
 	assert(Quad.isTween(Tween({ Value = 1 })), "plain value untouched")
-	-- `H-463`: the other two non-plain quad values — None and a nested Tween — same gate, same blame
+	-- `H-463`: the other two non-plain quad values - None and a nested Tween - same gate, same blame
 	local errNLine = 0
 	local okN, errN = pcall(function()
 		errNLine = (debug.info(1, "l") :: any) + 1
@@ -210,7 +210,7 @@ do
 	local t = Tween(({ Value = 1, Duraton = 0.3 } :: any))
 	quadAny.debug = false
 	assert(t.Value == 1 and t.Time == nil, "typo key ignored, Tween built with defaults")
-	-- round14 Q179 (user decision 2026-10-06): `Info` plus convenience fields → one line naming the ignored fields
+	-- round14 Q179 (user decision 2026-10-06): `Info` plus convenience fields -> one line naming the ignored fields
 	-- (captured from Tween.luau's env); no line without `Info`, or with `Info` alone
 	local lines: { string } = {}
 	local env: any = getfenv(Tween :: any)
@@ -276,7 +276,7 @@ do
 		mock.assertBlamesUser(err, "spec.tween.luau", c[2], errLine)
 	end
 	-- the no-change fast path (user decision 2026-09-28): an unchanged set returns the frozen source itself
-	-- (nothing keys on a Tween's identity — the Property dedup compares the target Value), but `wrap` still
+	-- (nothing keys on a Tween's identity - the Property dedup compares the target Value), but `wrap` still
 	-- runs and may ADD callbacks to a Tween that had none
 	local plain = Tween({ Value = 1 }) :: any
 	assert(plain:Wrapped(function(cb: any): any return cb:Map(function(f: any): any return f end) end) == plain, "no callbacks, unchanged set -> the source itself")

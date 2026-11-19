@@ -1,5 +1,5 @@
 --!strict
--- Snackbar: two hosts bound to the story overlay — the default one at the bottom and one placed at the top (`Position`
+-- Snackbar: two hosts bound to the story overlay - the default one at the bottom and one placed at the top (`Position`
 -- picks which one "Show" uses). Text / Duration / Close / Action are read from the controls when "Show" is pressed; the
 -- hosts' `Pending` States (queue lengths, summed) and the last dismiss reason are shown live.
 local MaterialM = require("../src")

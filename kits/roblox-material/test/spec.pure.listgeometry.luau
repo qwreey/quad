@@ -36,7 +36,7 @@ local function rows(heights: { number }, gap: number): { Box }
 	return out
 end
 
--- slots: equal heights — every place's top is the row's own top
+-- slots: equal heights - every place's top is the row's own top
 local equal = rows({ 56, 56, 56, 56 }, 0)
 eq(list(G.slots(equal, 2, 56)), "0,56,112,168", "equal heights, lifted from 2")
 eq(list(G.slots(equal, 1, 56)), "0,56,112,168", "equal heights, lifted from 1")
@@ -66,7 +66,7 @@ for _, current in { 1, 2, 3, 4 } do
 	eq(G.target(sm, current, 90), 2, "mixed, top 90 from place " .. current)
 end
 
--- giveWay: dragged from 2 to 4 — rows 3 and 4 step up; from 4 to 2 — rows 2 and 3 step down; others stay
+-- giveWay: dragged from 2 to 4 - rows 3 and 4 step up; from 4 to 2 - rows 2 and 3 step down; others stay
 eq(G.giveWay(1, 2, 4, 60), 0, "2->4: row 1 stays")
 eq(G.giveWay(3, 2, 4, 60), -60, "2->4: row 3 up")
 eq(G.giveWay(4, 2, 4, 60), -60, "2->4: row 4 up")

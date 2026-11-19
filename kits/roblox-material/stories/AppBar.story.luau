@@ -1,6 +1,6 @@
 --!strict
 -- Top app bars over a scrolling list, laid out by a Scaffold (the list fills the content region, which starts at the bar's
--- current bottom edge, and takes innerPadding.Top — what the bar has collapsed — as its top padding: the rows move as in
+-- current bottom edge, and takes innerPadding.Top - what the bar has collapsed - as its top padding: the rows move as in
 -- Compose's Scaffold, the scrollbar stays visible), and the bottom app bars. Kind / Behavior / Subtitle / Center are
 -- construction-time (rebuilt).
 local MaterialM = require("../src")

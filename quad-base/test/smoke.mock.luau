@@ -1,4 +1,4 @@
---[[ 임시 스모크 테스트 — mock.luau 자체가 기대대로 동작하는지 확인 ]]
+--[[ 임시 스모크 테스트 - mock.luau 자체가 기대대로 동작하는지 확인 ]]
 
 local mock = require("./mock")
 local Instance = mock.Instance

@@ -1,13 +1,13 @@
 --!strict
 --[[
-	Gallery section "Overlays": the triggers for everything that floats — Dialog (alert / confirm / custom actions),
+	Gallery section "Overlays": the triggers for everything that floats - Dialog (alert / confirm / custom actions),
 	Snackbar (plain / action / persistent with a close button / several queued / a second host placed at the top), Menu (a Menu.Button and one with
-	icons, a disabled item and a divider) and Tooltip (a hook per target; Tooltip.Plain for the static look) — and the
+	icons, a disabled item and a divider) and Tooltip (a hook per target; Tooltip.Plain for the static look) - and the
 	sheets: the modal bottom / side sheets (buttons) and the standard ones docked in mock screens (`Common.Screen`, which
 	clips like a phone screen; the standard sheets are layout pieces, not overlay entries). The side sheets also come
-	detached (`Detached = true`: 16 px off the edge, four round corners) — modal from either edge, standard in two more
+	detached (`Detached = true`: 16 px off the edge, four round corners) - modal from either edge, standard in two more
 	mock screens whose content area is tinted so the surface-colored, shadowless standard sheet shows its shape.
-	Everything opens through `ctx.Overlay`, the overlay the panel owns — nothing here touches `Overlay.default()`.
+	Everything opens through `ctx.Overlay`, the overlay the panel owns - nothing here touches `Overlay.default()`.
 	The last dialog result and the last snackbar dismiss reason are written to Memo Sources and shown below.
 ]]
 

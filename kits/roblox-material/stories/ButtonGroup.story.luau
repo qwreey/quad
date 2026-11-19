@@ -11,7 +11,7 @@ local show = StoryParts.show
 local page = StoryParts.page
 local themed = StoryParts.themed
 
--- ButtonGroup (M3 Expressive connected button group, small): a row of toggle cells 2 px apart — outer ends fully round,
+-- ButtonGroup (M3 Expressive connected button group, small): a row of toggle cells 2 px apart - outer ends fully round,
 -- inner corners 8 (4 while pressed), a selected cell a pill in the selected colors. `Multiple` switches the story
 -- between the two forms (`Value: Source<string?>` / `Values: Source<{ [string]: boolean }>`); `Variant`, the icons, the
 -- fill width and `Required` are construction-time (rebuild).

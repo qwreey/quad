@@ -1,9 +1,9 @@
 --!strict
 --[[
-	Gallery section "Selection": first the "Slider / Switch — M3 vs M2" comparison (two columns, the M3 default and the
-	`Material.M2` look side by side; each pair shares ONE Source, so moving either moves both — the behaviour is shared,
+	Gallery section "Selection": first the "Slider / Switch - M3 vs M2" comparison (two columns, the M3 default and the
+	`Material.M2` look side by side; each pair shares ONE Source, so moving either moves both - the behaviour is shared,
 	only the drawing differs), then "Slider variants" (the M3 configurations M2 does not have: the five sizes XS..XL on
-	one Source, centered sliders, inset icons, vertical sliders — Min at the bottom, TopToBottom, centered, a range),
+	one Source, centered sliders, inset icons, vertical sliders - Min at the bottom, TopToBottom, centered, a range),
 	then Checkbox (plain, tri-state parent, error, disabled), Radio / RadioGroup, Switch (plain,
 	icons, disabled), Slider (continuous, discrete with ticks, formatted, disabled), RangeSlider (continuous, discrete,
 	disabled). Every control is bound to a Source in the Memo and a caption reads it back, so a click is visibly a round
@@ -59,7 +59,7 @@ return function(ctx: Ctx): Instance
 	end
 
 	local checkboxes: { Instance } = {
-		-- `Label`: the text belongs to the checkbox (hover / click on it act on the box — HTML label-for)
+		-- `Label`: the text belongs to the checkbox (hover / click on it act on the box - HTML label-for)
 		Material.Checkbox({ Theme = theme, Value = agreed, Label = "Checked" }),
 		Material.Checkbox({ Theme = theme, Value = plain, Label = "Unchecked" }),
 		Material.Checkbox({ Theme = theme, Value = erroring, Error = true, Label = "Error" }),

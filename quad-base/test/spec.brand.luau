@@ -1,9 +1,9 @@
---[[ Brand 계약 — `.claude/base/brand-plan.md` "구현 — 인스턴스 브랜드" / "`isX` wrapper" ]]
+--[[ Brand 계약 -`.claude/base/brand-plan.md` "구현 - 인스턴스 브랜드" / "`isX` wrapper" ]]
 
 local Brand = require("../src/Brand")
 local Quad = require("../src")
 
--- strict 모드에서 `collectgarbage`는 선언 안 된 전역 — 표준 luau CLI엔 있다(Roblox엔 없음)
+-- strict 모드에서 `collectgarbage`는 선언 안 된 전역 - 표준 luau CLI엔 있다(Roblox엔 없음)
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 print("=== 1. register/is — 등록한 값만 통과 ===")
 do

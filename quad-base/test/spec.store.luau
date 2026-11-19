@@ -1,6 +1,6 @@
 --[[
-	Store 계약 — `.claude/base/store-plan.md` "Store = Source들의 이름 붙은 모음 (명시적 초기화)" /
-	"타입 추론 문제 — `store.key`(dot-access)를 1급 경로로 확정" / "`store.key` 레코드 필드 타이핑".
+	Store 계약 -`.claude/base/store-plan.md` "Store = Source들의 이름 붙은 모음 (명시적 초기화)" /
+	"타입 추론 문제 -`store.key`(dot-access)를 1급 경로로 확정" / "`store.key` 레코드 필드 타이핑".
 	`H-122`(isSource 화이트리스트) / `H-153`(예약 이름 런타임 가드, 그림자 = store 자신) / `H-83`(무인자).
 ]]
 
@@ -23,7 +23,7 @@ do
 	assert(v == 100, "typed dot-access")
 	s.hp:Set(5)
 	assert(hp:Get() == 5, "Set goes to the same Source")
-	-- 무주석 콜백 파라미터 추론이 사는 선언 스타일(§1②) — analyze가 지킨다
+	-- 무주석 콜백 파라미터 추론이 사는 선언 스타일(12)) - analyze가 지킨다
 	local doubled: State<number> = s.hp:Compute(function(x)
 		return x:Get() * 2
 	end)
@@ -49,7 +49,7 @@ do
 	end)
 	assert(not okN and string.find(tostring(errN), "key must be a non-empty string", 1, true) ~= nil, "array-shaped defaults rejected: " .. tostring(errN))
 	assert(string.find(tostring(errN), "spec.store.luau", 1, true) ~= nil, "key error blames the caller")
-	-- H-204: the bag itself is validated before clone — a non-table used to die
+	-- H-204: the bag itself is validated before clone - a non-table used to die
 	-- inside table.clone, a bare Source got an error naming a Source-internal field.
 	local ok3, err3 = pcall(function()
 		Store(5 :: any)
@@ -139,7 +139,7 @@ do
 	assert(#e:Names() == 0, "no names")
 	local d: Source<number> = e:Of("x")
 	assert(Quad.isSource(d), "Of works on an empty store")
-	local e2 = Quad.Store() -- `H-508`: no `:: any` — the no-arg arm types as Store<{}> under strict (luau-analyze runs on this file)
+	local e2 = Quad.Store() -- `H-508`: no `:: any` - the no-arg arm types as Store<{}> under strict (luau-analyze runs on this file)
 	assert(Quad.isStore(e2) and #e2:Names() == 0, "no-arg form (or {} guard)")
 	print("PASS")
 end

@@ -1,8 +1,8 @@
 --!nocheck
 --[[
-	Input gates found by the 2026-09-16 static/execution hunt (round10 — `H-517`~): every public
+	Input gates found by the 2026-09-16 static/execution hunt (round10 -`H-517`~): every public
 	entry that takes caller input checks its shape up front and blames the caller's line (the
-	`H-419`/`H-441`/`H-446`/`H-493`/`H-497`/`H-504` family). Negative cases only — the positive
+	`H-419`/`H-441`/`H-446`/`H-493`/`H-497`/`H-504` family). Negative cases only - the positive
 	paths are covered by the topic specs.
 ]]
 
@@ -100,7 +100,7 @@ do
 	local deep: any = { "deep" }
 	for _ = 1, 100 do deep = { deep } end
 	assert(q.Tag(deep):Contains("deep"), "a list nested past the old 64-level guard flattens")
-	-- observed — not a contract (undefined, round3 Q28): a list that contains itself recurses until a stack overflow
+	-- observed - not a contract (undefined, round3 Q28): a list that contains itself recurses until a stack overflow
 	local t = {}
 	t[1] = t
 	local ok, err = pcall(function() return q.Tag(t) end)

@@ -1,7 +1,7 @@
 --!strict
 -- List: one ListItem whose texts / Selected / Disabled are Sources (Lines and Clickable are construction-time, so they
 -- rebuild the item), a static List with dividers, a keyed ListData over a Source<{Item}> with add / remove buttons, and a
--- drag-to-reorder ListData (`OnReorder`): the story moves the row itself, at once or 2 s later (`ReorderDelay` — the
+-- drag-to-reorder ListData (`OnReorder`): the story moves the row itself, at once or 2 s later (`ReorderDelay` - the
 -- rows wait for that answer because `Reordering` is true meanwhile); the lifted row's content takes the dragged colors
 -- (`Render`'s third argument -> `ListItem`'s `Dragged`).
 local MaterialM = require("../src")

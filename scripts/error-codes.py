@@ -23,10 +23,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_DIRS = ['quad-base/src', 'quad-roblox/src', 'quad-roblox-types/src', 'quad-types/src']  # quad-error는 던지는 메커니즘이지 메시지 주인이 아니다
 DOC_DIR = 'docs/reference/errors'
 ID_RE = re.compile(r'Quad(\d{4})')
-# [2026-09-22 스킬 문서 반영 중 발견] 지역 별칭으로 던지는 자리 — `checkRawElement(v, raise)`의 `raise(...)`,
-# `Tween.validate`의 `local fail = raise or Err.errorBeforeNearest` 뒤 `fail(...)` — 도 raise 자리다. 이름 둘을 추가로 잡는다.
+# [2026-09-22 스킬 문서 반영 중 발견] 지역 별칭으로 던지는 자리 -`checkRawElement(v, raise)`의 `raise(...)`,
+# `Tween.validate`의 `local fail = raise or Err.errorBeforeNearest` 뒤 `fail(...)` - 도 raise 자리다. 이름 둘을 추가로 잡는다.
 CALL_RE = re.compile(r'(?<![\w.])(?:[\w.]+\.)?(errorBefore|errorBeforeNearest|errorAt|errorAtNearest|error|fail|raise)\s*\(')
-# `shared` allows the id to repeat; it does NOT excuse the message shape (rule 1) — only a helper/rethrow note does
+# `shared` allows the id to repeat; it does NOT excuse the message shape (rule 1) - only a helper/rethrow note does
 ALLOW_RE = re.compile(r'--\s*error-code:\s*(?!shared\b)\S')
 SHARED_RE = re.compile(r'--\s*error-code:\s*shared\b')
 # numbers below the highest that were never documented when the gate arrived; nothing else may go missing
@@ -123,7 +123,7 @@ def scan():
         raw = open(path, encoding='utf-8').read()
         text = blank_comments(raw)
         lines = raw.split('\n')
-        for m in ID_RE.finditer(text):  # 주석은 지웠으니 문자열·코드 안의 ID만
+        for m in ID_RE.finditer(text):  # 주석은 지웠으니 문자열, 코드 안의 ID만
             ln = text.count('\n', 0, m.start()) + 1
             ids.setdefault(m.group(0), []).append(f'{os.path.relpath(path, ROOT)}:{ln}')
             if SHARED_RE.search(lines[ln - 1]):
@@ -133,7 +133,7 @@ def scan():
             name = m.group(1)
             ln = text.count('\n', 0, m.start()) + 1
             line_start = text.rfind('\n', 0, m.start()) + 1
-            # 정의(`function ns.errorBefore(`)이지 호출이 아님 — `function` 키워드가 이름 바로 앞에
+            # 정의(`function ns.errorBefore(`)이지 호출이 아님 -`function` 키워드가 이름 바로 앞에
             # 올 때만. [2026-09-27 T2] 예전엔 같은 줄 앞쪽 아무 데나 "function" 부분문자열이 있으면
             # (`local functionCache = …; error(x)`) raise 자리가 통째로 빠졌다.
             if re.search(r'\bfunction\s*$', text[line_start:m.start()]):
@@ -178,8 +178,8 @@ def main():
     args = sys.argv[1:]
     sites, ids = scan()
     if '--next' in args:
-        # [2026-10-01] retired ids (the folded list at a page's end — doc only) count as used: with the source alone,
-        # retiring the highest id (Quad0261) made `--next` hand it out again — reuse is forbidden (rule 2)
+        # [2026-10-01] retired ids (the folded list at a page's end - doc only) count as used: with the source alone,
+        # retiring the highest id (Quad0261) made `--next` hand it out again - reuse is forbidden (rule 2)
         used = sorted(int(k[4:]) for k in set(ids) | set(doc_ids()))
         print(f'Quad{(used[-1] + 1 if used else 1):04d}')
         return 0

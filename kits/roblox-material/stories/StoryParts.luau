@@ -1,6 +1,6 @@
 --!strict
 --[[
-	StoryParts — the pieces every story file used to repeat (one copy). Not a `.story`, so UI Labs ignores it.
+	StoryParts - the pieces every story file used to repeat (one copy). Not a `.story`, so UI Labs ignores it.
 
 	  themed(scheme)   the story's own Theme (never `Theme.default`) plus an Effect that mirrors the `Scheme` control
 	                   Source into it, so a scheme switch cross-fades every bound role. Nothing global is touched.

@@ -1,9 +1,9 @@
 --!strict
 --[[
 	Gallery section "Chips, tabs, progress": the four chips (a Filter set bound to Sources, an Input chip set that removes
-	itself from a keyed list, Assist / Suggestion), Primary and Secondary Tabs (a nested page switch — these are plain
+	itself from a keyed list, Assist / Suggestion), Primary and Secondary Tabs (a nested page switch - these are plain
 	Tabs, unrelated to the gallery's own), and linear / wavy / circular progress (determinate driven by a Slider-like pair
-	of buttons, indeterminate — with the M3 Expressive loading indicator — under a Visible toggle that also stops the
+	of buttons, indeterminate - with the M3 Expressive loading indicator - under a Visible toggle that also stops the
 	Heartbeat loops).
 ]]
 

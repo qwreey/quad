@@ -10,7 +10,7 @@ local show = StoryParts.show
 local page = StoryParts.page
 local themed = StoryParts.themed
 
--- M2.RangeSlider (the Material 2 look — same props and behaviour as RangeSlider.story): Min/Max/Step/ticks are construction-time (the story rebuilds on change); the two Sources live outside the
+-- M2.RangeSlider (the Material 2 look - same props and behaviour as RangeSlider.story): Min/Max/Step/ticks are construction-time (the story rebuilds on change); the two Sources live outside the
 -- rebuild so the handles keep their place, and `Disabled` / `ShowLabel` are live.
 type Look = { Min: number, Max: number, Step: number?, Ticks: boolean, Label: boolean }
 
@@ -32,7 +32,7 @@ return StoryKit.story({
 		local look: q.State<Look> = c.Min:Compute(function(self, _prev, max, step, ticks, label)
 			local s: number = step:Get()
 			local mn: number, mx: number = self:Get(), max:Get()
-			-- the range must be a multiple of Step (the slider raises otherwise — MDC's rule): the story trims Max down
+			-- the range must be a multiple of Step (the slider raises otherwise - MDC's rule): the story trims Max down
 			-- to the last whole step, and a Step wider than the range means continuous
 			local stepped = s > 0 and mx - mn >= s
 			return {

@@ -1,6 +1,6 @@
 --[[
-	quad-roblox 시간 op 배선 — `.claude/base/debounce-throttle-plan.md` 6절: `setTimeout(func, delay)` →
-	`task.delay(delay, func)`(인자 순서 반대), `clearTimeout(t)` → `task.cancel(t._native)`, `Timeout` 마커.
+	quad-roblox 시간 op 배선 -`.claude/base/debounce-throttle-plan.md` 6절: `setTimeout(func, delay)` ->
+	`task.delay(delay, func)`(인자 순서 반대), `clearTimeout(t)` -> `task.cancel(t._native)`, `Timeout` 마커.
 	CLI 실주행 심: `getfenv(EngineOps install).task`(spec.tagattribute의 `game` 심과 같은 자리).
 	Debounce 위에서 한 번 끝까지 돌려 base 슈거가 이 배선으로 동작하는 것도 본다.
 ]]
@@ -97,7 +97,7 @@ do
 	end, 1)
 	run(1)
 	assert(fired == 1, "fired")
-	q.Backend.clearTimeout(t2) -- late clear on a fired handle: passes through to task.cancel (harmless — Studio 실측)
+	q.Backend.clearTimeout(t2) -- late clear on a fired handle: passes through to task.cancel (harmless - Studio 실측)
 	assert(log[#log] == "cancel", "late clear forwarded")
 	local ok, err = pcall(function()
 		q.Backend.clearTimeout({} :: any)
@@ -129,7 +129,7 @@ end
 print()
 print("=== 4. round14 Q154 — setTimeout의 delay 게이트는 Quad0216: NaN·음수·숫자 아님 모두, task.delay에 닿기 전 ===")
 -- Contract: errors/07 Quad0216 ("`delay`가 숫자가 아니거나, NaN이거나, 음수일 때"). Mutant (E73 EO12): the
--- NaN term dropped — NaN went on to `task.delay`.
+-- NaN term dropped - NaN went on to `task.delay`.
 do
 	local scheduled = #log
 	for _, bad in { 0 / 0, -1, "1", nil } :: { any } do

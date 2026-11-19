@@ -1,4 +1,4 @@
---[[ Void 계약 — `H-162`: 단일 no-op 함수, 반환값 없음, 항상 같은 함수 ]]
+--[[ Void 계약 -`H-162`: 단일 no-op 함수, 반환값 없음, 항상 같은 함수 ]]
 
 local Quad = require("../src")
 local Void = require("../src/Void")

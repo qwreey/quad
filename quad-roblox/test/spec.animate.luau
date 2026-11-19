@@ -1,10 +1,10 @@
 --[[
-	M11 단위 ③ 계약 — `Animate(info)`(`base/tween-plan.md` "`Animate` 콤비네이터"
+	M11 단위 3) 계약 -`Animate(info)`(`base/tween-plan.md` "`Animate` 콤비네이터"
 	절 의사코드 1:1 / "왜 `:Apply`로 정정됐는가" 절): `:Apply` 전용 factory,
 	옵션은 `T | State<T>`를 `:Get()`으로 한 번 풀어 `Tween{...}`에 plain으로,
 	`CanAnimate` 생략 = true, false면 plain 값 그대로, 옵션 State의 변경 자체는
 	재계산을 트리거하지 않는다(다음 Value 변경 때 최신 옵션 반영). 엔진 전역이
-	필요 없어 CLI에서 그대로 돈다(Style 등은 아무 값이나 통과 — 엔진 검증은
+	필요 없어 CLI에서 그대로 돈다(Style 등은 아무 값이나 통과 - 엔진 검증은
 	PropertyHandler 몫).
 ]]
 
@@ -43,7 +43,7 @@ do
 	assert(q.isTween(t) and t.Value == 2, "next Value change picks up CanAnimate=true")
 	local plain = src:Apply(Animate({}))
 	assert(q.isTween(plain:Get()), "omitted CanAnimate = always animate")
-	-- [2026-09-21 docs-review 1-5 (a)] CanAnimate=false WITH callbacks → Info-less Time=0 Tween (the Property
+	-- [2026-09-21 docs-review 1-5 (a)] CanAnimate=false WITH callbacks -> Info-less Time=0 Tween (the Property
 	-- handler snaps and fires Started/Completed); without callbacks the plain value as before
 	local done = function() end
 	local off = q.Source(3):Apply(Animate({ Time = 0.5, CanAnimate = false, Completed = done, Dedup = false }))
@@ -82,7 +82,7 @@ do
 	end)
 	assert(not ok and string.find(tostring(err), "Animate: options must be a table", 1, true) ~= nil, "non-table info: " .. tostring(err))
 	mock.assertBlamesUser(err, "spec.animate.luau", "Animate blame", errLine)
-	-- `H-464`: literal options are validated at `Animate(info)` (the user's line is on the stack) —
+	-- `H-464`: literal options are validated at `Animate(info)` (the user's line is on the stack) -
 	-- lazily, inside Compute, the raise blamed `Animate.luau`
 	local err2Line = 0
 	local ok2, err2 = pcall(function()
@@ -95,7 +95,7 @@ do
 		return Animate({ Override = "Nope" })
 	end)
 	assert(not ok3 and string.find(tostring(err3), "Override must be", 1, true) ~= nil, "Override validated eagerly: " .. tostring(err3))
-	-- a State-valued option is NOT checked at construction (resolved per run) — the lazy
+	-- a State-valued option is NOT checked at construction (resolved per run) - the lazy
 	-- `Tween(opts)` still catches it at the first Get
 	local bad = q.Source("x")
 	local combinator = Animate({ Time = bad }) -- no raise here
@@ -121,13 +121,13 @@ do
 	local st = s2:Apply(Animate({ Dedup = flag }))
 	assert(st:Get().Dedup == false, "State Dedup resolved at run")
 	flag:Set(true)
-	s2:Set(2) -- option States are not deps — the next Value change picks the latest
+	s2:Set(2) -- option States are not deps - the next Value change picks the latest
 	assert(st:Get().Dedup == true, "latest option value on the next run")
 	local okD, errD = pcall(function()
 		return Animate({ Dedup = "x" })
 	end)
 	assert(not okD and string.find(tostring(errD), "Dedup must be a boolean", 1, true) ~= nil, "literal Dedup validated eagerly: " .. tostring(errD))
-	-- Animate no longer hands back the previous object — every run is a fresh Tween value
+	-- Animate no longer hands back the previous object - every run is a fresh Tween value
 	local s3 = q.Source(5)
 	local st3 = s3:Apply(Animate({ Time = 0.1 }))
 	local first = st3:Get()
@@ -147,9 +147,9 @@ do
 	local node = q.Source(1):Apply(animate)
 	local out = node:Get()
 	assert(type(out) == "table" and out.Value == 1 and out.Time == nil, "runs with defaults: " .. tostring(out))
-	-- round14 Q179 (user decision 2026-10-06): `Info` plus a convenience field (the case the user named — `Time` as
-	-- a State next to `Info` does not follow) → one line at `Animate{…}`. The line is Tween.luau's `warnInfoOverlap`
-	-- (round14 확인 패스 code-review 5 — one helper for both), so it is captured from Tween.luau's env
+	-- round14 Q179 (user decision 2026-10-06): `Info` plus a convenience field (the case the user named -`Time` as
+	-- a State next to `Info` does not follow) -> one line at `Animate{…}`. The line is Tween.luau's `warnInfoOverlap`
+	-- (round14 확인 패스 code-review 5 - one helper for both), so it is captured from Tween.luau's env
 	local lines: { string } = {}
 	local env: any = getfenv(q.Tween :: any)
 	local function capture(f: () -> ())
@@ -168,7 +168,7 @@ do
 		q.Animate(({ Info = mock.tweenInfoShim.new(5) } :: any))
 	end)
 	assert(#lines == 1 and string.find(lines[1], "Animate: Info is given, so Time is ignored", 1, true) ~= nil, table.concat(lines, " | "))
-	-- code-review 4: an `Info` State may hold nil (the tween is then Info-less and `Time` applies) — the line says
+	-- code-review 4: an `Info` State may hold nil (the tween is then Info-less and `Time` applies) - the line says
 	-- "while it holds a value", not a flat "ignored"
 	capture(function()
 		local infoState = q.Source(nil :: any)

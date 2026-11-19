@@ -2,7 +2,7 @@
 --[[
 	Public-surface tagging (round15 `H-905`): every public function of the module and of its values carries the
 	SURFACE tag (`Err.setFuncLevel`), so a raise inside it blames the user's line. The tags are hand-listed in
-	about forty places; a new method that forgets its tag fails nothing else — blame just lands in a quad file.
+	about forty places; a new method that forgets its tag fails nothing else - blame just lands in a quad file.
 	The walk is over the live tables (a hand list here would drift the same way). Exempt, with why:
 	  - `q.is*` predicates and the brand sets' `Is`/`Register` (quad-types' factory): pure, they never raise.
 	  - `q.errorNamespace`: the tagging mechanism itself.

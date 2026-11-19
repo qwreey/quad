@@ -18,7 +18,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # quad's public entry points as the kit reaches them: the linkers pesde writes into the kit's own package folders
-# (`kits/<name>` is a workspace member with its own dependencies — 2026-10-22 packaging), relative to the kit folder
+# (`kits/<name>` is a workspace member with its own dependencies - 2026-10-22 packaging), relative to the kit folder
 ALLOWED = {
     'luau_packages/quad_base',
     'luau_packages/quad_types',
@@ -28,7 +28,7 @@ ALLOWED = {
     'roblox_packages/quad_base',
     'roblox_packages/quad_types',
 }
-# the kit itself (`src/`) is a factory of the game's q (`Kit(q)`, 2026-10-22): it never reaches quad-base — only the
+# the kit itself (`src/`) is a factory of the game's q (`Kit(q)`, 2026-10-22): it never reaches quad-base - only the
 # consumer folders (gallery, stories: a game's setup module) install the provider on it
 NOT_IN_SRC = {'luau_packages/quad_base', 'roblox_packages/quad_base', 'roblox_packages/quad_roblox'}
 PACKAGE_DIRS = ('luau_packages', 'roblox_packages')
@@ -96,7 +96,7 @@ def main():
                         if target.startswith('@'):
                             errors.append(f'{rel_file}:{no}: require "{target}" — an alias quad does not publish')
                             continue
-                        # Luau require-by-string: relative to the requiring module — an `init.luau` IS its folder,
+                        # Luau require-by-string: relative to the requiring module - an `init.luau` IS its folder,
                         # so its `./` is that folder's parent
                         origin = os.path.dirname(dp) if f == 'init.luau' else dp
                         resolved = os.path.normpath(os.path.join(origin, target))

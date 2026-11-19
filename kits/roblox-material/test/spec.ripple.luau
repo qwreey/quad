@@ -42,8 +42,8 @@ local function mountButton(opts: InteractiveM.Options?)
 end
 
 -- the circle's box in host local units (= screen pixels here: no UIScale). Ripple writes whole Offsets while the disc
--- grows; once the box covers the host the disc hides and its group paints the whole host (FULL COVER) — never any Scale
--- below the group (an AutomaticSize ancestor: Studio QA 2026-10-08, 9th and 10th follow-up — Ripple.luau "NOT SCALE")
+-- grows; once the box covers the host the disc hides and its group paints the whole host (FULL COVER) - never any Scale
+-- below the group (an AutomaticSize ancestor: Studio QA 2026-10-08, 9th and 10th follow-up - Ripple.luau "NOT SCALE")
 local function box(circle: any, w: number, h: number): (number, number, number, number)
 	local p, z = circle.Position, circle.Size
 	assert(p.X.Scale == 0 and p.Y.Scale == 0 and z.X.Scale == 0 and z.Y.Scale == 0, "no Scale: " .. tostring(p) .. " " .. tostring(z))
@@ -309,7 +309,7 @@ H.section("a press adds 3 instances (CanvasGroup, UICorner, disc)", function()
 end)
 
 -- Studio QA 2026-10-08, 9th: with the ripple written as partial Scale fractions of the host (the 8th fix), an auto-width
--- Button / Chip grew to the full width of its row while a ripple ran and the row wrapped — the engine's AutomaticSize
+-- Button / Chip grew to the full width of its row while a ripple ran and the row wrapped - the engine's AutomaticSize
 -- cannot resolve a descendant sized by a partial Scale of the auto-sized ancestor. 10th follow-up: the 9th fix still put
 -- Position 0 / Size Scale 1 on the disc at full cover, and an auto-width button held until the ripple filled it jumped to
 -- the full available width (the date picker's month-year button). The mock has no AutomaticSize, so the CAUSE is
@@ -398,7 +398,7 @@ H.section("under a UIScale 0.8 (DatePicker modal fitted to a small layer): offse
 	end
 	assert(ok ~= nil and ok.AutomaticSize == Enum.AutomaticSize.X, "the auto-width OK button")
 	pressAndTrack(ok, "OK", 58.5, 40, 0.8, Vector2.new(44, 29))
-	-- the month-year header (auto width, trailing arrow icon) held until the ripple fills it — the 10th follow-up's button
+	-- the month-year header (auto width, trailing arrow icon) held until the ripple fills it - the 10th follow-up's button
 	local headerBtn: any = nil
 	for _, b in buttons do
 		if labelOf(b) == "October 2026" then

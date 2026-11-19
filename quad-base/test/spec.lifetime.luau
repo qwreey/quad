@@ -1,13 +1,13 @@
 --[[
-	LifetimeHandle 계약 — `.claude/base/lifecycle-pattern.md` "`bindLifetime`/`canBound`/
-	`canExecute`/`unbindLifetime` — 확정" 절 + mock 백엔드(`mock.luau` installLifetime, ROADMAP `H-97`).
+	LifetimeHandle 계약 -`.claude/base/lifecycle-pattern.md` "`bindLifetime`/`canBound`/
+	`canExecute`/`unbindLifetime` - 확정" 절 + mock 백엔드(`mock.luau` installLifetime, ROADMAP `H-97`).
 	Observer/Effect의 `.Subscribed` 경로는 단위 3(Observer/Effect)에서 합류.
 ]]
 
 local Quad = require("../src")
 local mock = require("./mock")
 
--- strict 모드에서 `collectgarbage`는 선언 안 된 전역 — 표준 luau CLI엔 있다(Roblox엔 없음)
+-- strict 모드에서 `collectgarbage`는 선언 안 된 전역 - 표준 luau CLI엔 있다(Roblox엔 없음)
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 print("=== 1. 미주입 스텁 — hold op 넷(holdLifetime/releaseLifetime/isHeld/isHeldBy, round11 Q59) + 조합 불가 엔진 op 다섯(onDestroying/isInst/nativeClaim/isClaimed/nativeFindChild, 2순회 H-373 + 2026-09-16) 전부 영어 메시지로 error, 호출부를 가리킴 ===")
 do
@@ -62,7 +62,7 @@ do
 		assert(string.find(tostring(err), `spec.lifetime.luau:{lineUser}:`, 1, true) ~= nil, name .. ": outermost — blames past the surface frame: " .. tostring(err))
 	end
 	-- the in-tree pattern `H-378` fixed: quad internals call `canBound`/`isInst`
-	-- from inside public methods — the blame must be the user's line, not
+	-- from inside public methods - the blame must be the user's line, not
 	-- Observer.luau / Slot/Elements.luau (a stub tagged SURFACE made "nearest" = that internal line)
 	local errOLine = 0
 	local okO, errO = pcall(function()
@@ -126,7 +126,7 @@ do
 	assert(string.find(tostring(err), "already bound", 1, true) ~= nil, "message: " .. tostring(err))
 	assert(string.find(tostring(err), "spec.lifetime.luau", 1, true) ~= nil, "blames the caller (errorBefore, H-272): " .. tostring(err))
 	assert(string.find(tostring(err), "another Instance", 1, true) ~= nil, "bound to a: b is another Instance: " .. tostring(err))
-	-- 같은 inst에 다시 묶는 것도 이중 바인딩 — 5순회 `H-395`: 메시지는 "this Instance"
+	-- 같은 inst에 다시 묶는 것도 이중 바인딩 - 5순회 `H-395`: 메시지는 "this Instance"
 	local okSame, errSame = pcall(function()
 		quad.Backend.bindLifetime(a, value)
 	end)
@@ -241,7 +241,7 @@ end
 print()
 print("=== 9. mock 프로바이더도 nativeClaim/nativeFindChild를 심는다 — 실 프로바이더와 같은 형태 (2순회 H-374, H-305 (d′)) ===")
 do
-	-- round11 Q64: `Instance.new` is born claimed in the mock (stands in for a Declaration-made one) —
+	-- round11 Q64: `Instance.new` is born claimed in the mock (stands in for a Declaration-made one) -
 	-- what `nativeClaim`/`Claim` adopt is `Instance.foreign`
 	local root = Instance.foreign("Frame")
 	local child = Instance.foreign("TextLabel")
@@ -256,14 +256,14 @@ do
 	end)
 	assert(not ok and string.find(tostring(err), "already claimed", 1, true) ~= nil, "double claim is the real provider's contract (§7-10): " .. tostring(err))
 	mock.assertBlamesUser(err, "spec.lifetime.luau", "nativeClaim blame", errLine)
-	-- Claim itself runs under the mock backend — resolve → nativeClaim → nativeFindChild → drive
+	-- Claim itself runs under the mock backend - resolve -> nativeClaim -> nativeFindChild -> drive
 	-- (a fresh tree: `root` above is already claimed, and Claim claims first)
 	local root2 = Instance.foreign("Frame")
 	local child2 = Instance.foreign("TextLabel")
 	child2.Name = "Title"
 	child2.Parent = root2
 	-- (mock has no Property/InstanceChild handlers, so a root-only descriptor:
-	-- the claim itself is the observation — child resolution is `spec.claim`'s)
+	-- the claim itself is the observation - child resolution is `spec.claim`'s)
 	local M = quad.Raw.Mapper
 	local out = quad.Claim(root2, M("Frame")(quad.MapperRoot)({}))
 	assert(out == root2, "Claim returns the root")
@@ -279,14 +279,14 @@ do
 	end)
 	assert(not okN and string.find(tostring(errN), "first argument must be an Instance", 1, true) ~= nil, "Claim(nil) is a surface error: " .. tostring(errN))
 	mock.assertBlamesUser(errN, "spec.lifetime.luau", "Claim(nil) blame", errNLine)
-	-- 7순회 `H-425`: non-table props are refused BEFORE nativeClaim — a fixed retry still works
+	-- 7순회 `H-425`: non-table props are refused BEFORE nativeClaim - a fixed retry still works
 	local root3 = Instance.foreign("Frame")
 	local okP, errP = pcall(function()
 		quad.Claim(root3, M("Frame")(quad.MapperRoot)("oops" :: any))
 	end)
 	assert(not okP and string.find(tostring(errP), "props must be a table", 1, true) ~= nil, "string props refused: " .. tostring(errP))
 	assert(quad.Claim(root3, M("Frame")(quad.MapperRoot)({})) == root3, "the root was not claimed by the failed call — retry succeeds")
-	-- `H-471` (탐사 A): the descriptor is consumed AFTER nativeClaim — a nativeClaim raise
+	-- `H-471` (탐사 A): the descriptor is consumed AFTER nativeClaim - a nativeClaim raise
 	-- (already claimed) leaves the same descriptor reusable, so the retry shows the real cause
 	local root4 = Instance.new("Frame")
 	quad.Backend.bindLifetime(root4, {}) -- Instance.new is claimed at birth (Q64); this only sets up gchold
@@ -296,7 +296,7 @@ do
 	local okR2, errR2 = pcall(function() quad.Claim(root4, desc4) end)
 	assert(not okR2 and string.find(tostring(errR2), "already claimed", 1, true) ~= nil and string.find(tostring(errR2), "already used", 1, true) == nil, "retry: same real cause, not 'already used': " .. tostring(errR2))
 	-- round13 Q89: checks inside a `q.Claim` call made from a callback blame THAT line (nearest),
-	-- not the `:Set` that woke the callback — an argument check and a pass-1 check
+	-- not the `:Set` that woke the callback - an argument check and a pass-1 check
 	for _, which in { "arg", "pass1" } do
 		local trigger = quad.Source(0)
 		local lineClaim = 0
@@ -336,7 +336,7 @@ do
 		q.Backend.bindLifetime(nil, q.Source(1))
 	end)
 	assert(not ok and string.find(tostring(err), "inst must not be nil", 1, true) ~= nil, "surface error, not a VM one: " .. tostring(err))
-	-- round3 `H-447`: the fourth nil door — bindLifetime(inst, nil) died at `gchold[nil]`
+	-- round3 `H-447`: the fourth nil door - bindLifetime(inst, nil) died at `gchold[nil]`
 	local frame = mock.Instance.new("Frame")
 	q.Dispatch.drive(frame, {})
 	local okV, errV = pcall(function()
@@ -384,7 +384,7 @@ print()
 print("=== 2026-10-01 BindableBrand — bindLifetime/unbindLifetime know no type: the hooks come through the internal brand (backlog/bindable-brand-publication.md) ===")
 do
 	-- (a) unbindLifetime runs Effect's `_beforeUnbind`: the Destroying connection goes, so the OLD host's
-	--     death consumes nothing (no other spec pinned this arm — dropping it left every spec green)
+	--     death consumes nothing (no other spec pinned this arm - dropping it left every spec green)
 	local inst = Instance.new("Frame")
 	local s = quad.Source(0)
 	local log: { string } = {}
@@ -401,7 +401,7 @@ do
 	inst:Destroy()
 	assert(table.concat(log, ",") == "run", "the old host's death consumed nothing: " .. table.concat(log, ","))
 	-- (b) a brandless table carrying the hook names is NOT asked (it used to be for `_assertBindable`, by
-	--     duck typing — a private `_` name, not BREAKING): pure GC relation (`H-229`)
+	--     duck typing - a private `_` name, not BREAKING): pure GC relation (`H-229`)
 	local inst2 = Instance.new("Frame")
 	local called = 0
 	local plain = {

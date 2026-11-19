@@ -1,5 +1,5 @@
 --!strict
--- PlotLines / PlotHistogram. The series is a Compute over three controls (Count / Amplitude / Frequency) — no
+-- PlotLines / PlotHistogram. The series is a Compute over three controls (Count / Amplitude / Frequency) - no
 -- Heartbeat loop: moving a slider republishes the array and the plots follow.
 local DevuiM = require("../src")
 local q = require("./Quad")

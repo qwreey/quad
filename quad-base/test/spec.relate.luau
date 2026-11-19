@@ -1,9 +1,9 @@
---[[ Relate 계약 — `.claude/base/relate-plan.md` "API (확정)" / "실제 구조 (확정, 2026-08-08 세션)" ]]
+--[[ Relate 계약 -`.claude/base/relate-plan.md` "API (확정)" / "실제 구조 (확정, 2026-08-08 세션)" ]]
 
 local Relate = require("../src/Relate")
 local Quad = require("../src")
 
--- strict 모드에서 `collectgarbage`는 선언 안 된 전역 — 표준 luau CLI엔 있다(Roblox엔 없음)
+-- strict 모드에서 `collectgarbage`는 선언 안 된 전역 - 표준 luau CLI엔 있다(Roblox엔 없음)
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 print("=== 1. 네 메서드 — Strong/Weak는 서로 다른 슬롯, 같은 키라도 안 섞임 ===")
 do
@@ -103,10 +103,10 @@ do
 		local ok2, err2 = pcall(function() return (r :: any)[m](r, {}, nil, 1) end)
 		assert(not ok2 and string.find(tostring(err2), `Relate:{m}: key must not be nil`, 1, true) ~= nil, m .. " key: " .. tostring(err2))
 	end
-	-- (the batch Blocker accessor left the public surface 2026-10-01 — `_getBlocker`, internal)
+	-- (the batch Blocker accessor left the public surface 2026-10-01 -`_getBlocker`, internal)
 	local q = Quad.NewModule()
 	assert((q.Bookkeeping :: any).getBlocker == nil, "getBlocker is not public")
-	-- `H-504` (round8 K-2): the sibling public surfaces too — no leaf-module name (`Relate:`) in the message
+	-- `H-504` (round8 K-2): the sibling public surfaces too - no leaf-module name (`Relate:`) in the message
 	local cases: { { any } } = { { "getBookkeeping", 1 }, { "getOffsetAt", 1 }, { "setLength", 1, 1 }, { "setOffsetSource", 1, q.None }, { "setEmpty", 1 } }
 	for _, c in cases do
 		local name = c[1] :: string

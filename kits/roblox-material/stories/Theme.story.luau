@@ -1,5 +1,5 @@
 --!strict
--- Theme: every color role of a per-story `Theme.new` as a live swatch (animated States — the Scheme control
+-- Theme: every color role of a per-story `Theme.new` as a live swatch (animated States - the Scheme control
 -- cross-fades them all), and a second theme built with `Overrides` from the Brand color control (a different seed is a
 -- different Theme, so the brand row rebuilds) with real components on it. `Theme.default` is never touched.
 local MaterialM = require("../src")

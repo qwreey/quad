@@ -1,5 +1,5 @@
 --!strict
--- ButtonGroup (M3 Expressive connected button group — src/Button/Group.luau, drawn by src/Button/Segment.luau).
+-- ButtonGroup (M3 Expressive connected button group - src/Button/Group.luau, drawn by src/Button/Segment.luau).
 -- The mock has no layout or rendering: structure, tokens, state and input logic are asserted here; what the corners,
 -- the selection morph and the Elevated shadows LOOK like is a Studio matter.
 local H = require("./support/harness")
@@ -182,7 +182,7 @@ H.section("shape: pressed inner corners 8 -> 4 (outer stays Full), pressed wins 
 	assert(lead.ZIndex == 1 and mid.ZIndex == 1 and trail.ZIndex == 1, "at rest the cells share a ZIndex")
 	H.fire(mid, "SelectionGained")
 	assert(ringStroke.Enabled == true and ringStroke.Thickness == 3, "each cell is its own selection stop with the kit ring")
-	-- Studio 2026-10-13: the ring reaches 5 px out, the next cell is 2 px away and — a later sibling — painted over the
+	-- Studio 2026-10-13: the ring reaches 5 px out, the next cell is 2 px away and - a later sibling - painted over the
 	-- ring's right side. The focused cell is raised above its neighbours (Segment.luau "FOCUS RING").
 	assert(mid.ZIndex == 2 and lead.ZIndex == 1 and trail.ZIndex == 1, "the focused cell alone is raised: " .. mid.ZIndex)
 	H.fire(mid, "SelectionLost")

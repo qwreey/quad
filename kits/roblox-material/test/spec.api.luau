@@ -272,7 +272,7 @@ H.section("every opened thing returns closures without self: Close(result?) + Is
 		n += 1
 		assert(type(hnd.Close) == "function", name .. ": Close is a closure")
 		assert(q.isState(hnd.IsOpen) and hnd.IsOpen:Get() == true, name .. ": IsOpen State is true while it is up")
-		-- no self: `handle.Close(x)` — and calling it twice is harmless
+		-- no self: `handle.Close(x)` - and calling it twice is harmless
 		hnd.Close(nil)
 		hnd.Close(nil)
 		H.advance(0.5)
@@ -543,7 +543,7 @@ H.section("usage errors: `Material.<Component>: ` prefix, the caller's line is b
 		errLine = (debug.info(1, "l") :: any) + 1
 		Material.Slider({ Min = 1, Max = 1 })
 	end, "Material.Slider: Max must be greater than Min")
-	-- a shared helper two frames down (Anchored.recOf) — this once blamed a line inside the kit
+	-- a shared helper two frames down (Anchored.recOf) - this once blamed a line inside the kit
 	local content = Frame({})
 	blame("helper", function()
 		errLine = (debug.info(1, "l") :: any) + 1

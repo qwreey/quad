@@ -1,7 +1,7 @@
 --!strict
 --[[
 	Gallery section "TextInput": TextField (Filled / Outlined, floating label, supporting + error text, counter, icons,
-	prefix / suffix, multi-line, disabled; Outlined fields on a tinted panel and on a gradient — the label notch is a cut
+	prefix / suffix, multi-line, disabled; Outlined fields on a tinted panel and on a gradient - the label notch is a cut
 	in the outline, nothing is painted in a surface color) and Select. The email field validates live: `Error` is a `:Compute` of the same
 	Source the field writes, and `ErrorText` swaps in for the supporting text (the M3 error state). Typed text and the
 	chosen option live in the Memo, so they survive switching tabs.

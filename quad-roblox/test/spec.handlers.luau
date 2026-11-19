@@ -1,14 +1,14 @@
 --[[
-	M5 단위 ③ 계약 — `Handlers/Property.luau`(Reflection 멤버십 매치,
-	`Parent`·비프로퍼티 거부) + `Handlers/InstanceChild.luau`(`H-134` 부기
-	순서·`H-154` dedup·내림 철거). 정본: dispatch-core `H-134` 블록,
+	M5 단위 3) 계약 -`Handlers/Property.luau`(Reflection 멤버십 매치,
+	`Parent`- 비프로퍼티 거부) + `Handlers/InstanceChild.luau`(`H-134` 부기
+	순서,`H-154` dedup, 내림 철거). 정본: dispatch-core `H-134` 블록,
 	ROADMAP M5 체크박스 3.
 
 	CLI 실주행 심 셋(전부 의도된 주입면):
-	- `getfenv(D.New).Instance` — 생성 D의 lazy 전역(단위 ② spec 선례)
-	- `getfenv(Property install 함수).game` — Reflection 심(디스크립터 배열
+	- `getfenv(D.New).Instance` - 생성 D의 lazy 전역(단위 2) spec 선례)
+	- `getfenv(Property install 함수).game` - Reflection 심(디스크립터 배열
 	  `.Name` 모양은 2026-09-02 Studio 실측 그대로)
-	- `q.Backend.isInst` — `H-40`이 "주입 술어"로 만든 그 자리(mock 인식으로 교체)
+	- `q.Backend.isInst` -`H-40`이 "주입 술어"로 만든 그 자리(mock 인식으로 교체)
 ]]
 
 local Quad = require("../luau_packages/quad_base")
@@ -20,11 +20,11 @@ local Instance = mock.Instance
 
 local SPEC_FILE = "spec.handlers.luau"
 
--- Reflection 심 — 실측된 디스크립터 모양({ Name = ... } 배열, 상속 포함)
+-- Reflection 심 - 실측된 디스크립터 모양({ Name = ... } 배열, 상속 포함)
 -- 실측 모양 그대로: 쓰기 가능하면 Permits.Write 키 존재, 읽기 전용은 부재.
--- ⭐ "Parent"를 목록에 **넣는다** — 실물 Reflection이 포함하므로(실측),
+-- ⭐ "Parent"를 목록에 **넣는다** - 실물 Reflection이 포함하므로(실측),
 -- H-142를 지키는 건 오직 핸들러의 `k ~= "Parent"` 가드 한 줄이고 spec은
--- 그 줄의 회귀를 잡아야 한다(리뷰 발견 — 빼두면 멤버십 실패가 가드를 가림).
+-- 그 줄의 회귀를 잡아야 한다(리뷰 발견 - 빼두면 멤버십 실패가 가드를 가림).
 local W = { Write = "" }
 local REFLECTED: { [string]: { any } } = {
 	Frame = {
@@ -43,7 +43,7 @@ local REFLECTED: { [string]: { any } } = {
 	},
 }
 local reflectionCalls: { [string]: number } = {}
--- 공유 심(mock.gameShim — 리뷰 반영) + 이 spec만의 호출 카운터 래핑(7절)
+-- 공유 심(mock.gameShim - 리뷰 반영) + 이 spec만의 호출 카운터 래핑(7절)
 local counted = setmetatable({}, {
 	__index = function(_, className)
 		reflectionCalls[className] = (reflectionCalls[className] or 0) + 1
@@ -54,7 +54,7 @@ local gameShim = mock.gameShim(counted)
 
 local q: any = Quad.NewModule():UseProvider(QuadRoblox)
 ;(getfenv(installProperty) :: any).game = gameShim -- Property 모듈 env에 주입
-;(getfenv(installEvent) :: any).game = gameShim -- Event 모듈도 같은 심(이벤트 미선언 → 매치 없음)
+;(getfenv(installEvent) :: any).game = gameShim -- Event 모듈도 같은 심(이벤트 미선언 -> 매치 없음)
 ;(getfenv(q.Elem) :: any).Instance = { new = mock.Instance.new }
 q.Backend.isInst = mock.isMockInstance -- 주입 술어 교체(파일 헤더)
 q.errorNamespace.setFuncLevel((require("../luau_packages/quad_types") :: any).ERROR_LEVEL_SURFACE, q.Backend.isInst)
@@ -112,7 +112,7 @@ do
 	c1.Name, c3.Name = "Old", "New"
 	local f = q.Elem "Frame"({ c1 }) :: any
 
-	-- 같은 값 재발행 — dedup: Parent가 nil로 내려가는 전이가 없어야 한다
+	-- 같은 값 재발행 - dedup: Parent가 nil로 내려가는 전이가 없어야 한다
 	local nilTransitions = 0
 	c1:GetPropertyChangedSignal("Parent"):Connect(function()
 		if c1.Parent == nil then
@@ -122,15 +122,15 @@ do
 	q.Dispatch.process(f, 1, c1, 1)
 	assert(c1.Parent == f and nilTransitions == 0, "H-154: same-value re-emission never detaches")
 
-	-- 교체 — 옛 자식은 내려가고(살아있음) 새 자식이 그 자리에
+	-- 교체 - 옛 자식은 내려가고(살아있음) 새 자식이 그 자리에
 	q.Dispatch.process(f, 1, c3, 1)
 	assert(c1.Parent == nil and c1.Name == "Old", "old child demoted, NOT destroyed")
 	assert(c3.Parent == f, "replacement mounted")
-	-- 위치 2의 오프셋(=자리 1의 길이 합)이 살아있는 부기를 실제로 핀한다 —
+	-- 위치 2의 오프셋(=자리 1의 길이 합)이 살아있는 부기를 실제로 핀한다 -
 	-- 위치 1의 0은 부트스트랩 경로라 공허(리뷰 발견)
 	assert(q.Bookkeeping.getOffsetAt(f, 2) == 1, "replacement kept length 1 at position 1 (real bookkeeping pin)")
 
-	-- 단순 철거 — retractFrom 경유
+	-- 단순 철거 - retractFrom 경유
 	q.Dispatch.retractFrom(f, 1, 1)
 	assert(c3.Parent == nil, "plain retraction demotes the child")
 	assert(q.Bookkeeping.getOffsetAt(f, 2) == 0, "retract set length 0 (H-134 retract bookkeeping)")
@@ -155,13 +155,13 @@ print()
 print("=== 6. 반응형 프로퍼티(탐사자 🟡-1 승격) — StateHandler(HIGH)>Property(NORMAL)가 load-bearing ===")
 do
 	-- 이 우선순위가 회귀하면 mock에선 `inst.Size = <State 테이블>`이 조용히
-	-- 성공한다(property bag) — 그래서 실값 단언으로 핀한다
+	-- 성공한다(property bag) - 그래서 실값 단언으로 핀한다
 	local src = q.Source(10)
 	local f = q.Elem "Frame"({ Size = src }) :: any
 	assert(f.Size == 10, "reactive property drove the unwrapped value, not the State table")
 	src:Set(20)
 	assert(f.Size == 20, "re-emission reaches the property")
-	-- 평문 전환 — 옛 observer는 죽어서 stale 쓰기가 없어야 한다
+	-- 평문 전환 - 옛 observer는 죽어서 stale 쓰기가 없어야 한다
 	q.Dispatch.process(f, "Size", 5, 1)
 	assert(f.Size == 5, "plain value replaces the reactive binding")
 	src:Set(30)
@@ -176,7 +176,7 @@ do
 	q.Elem "Frame"({ Visible = true })
 	q.Elem "Frame"({ Visible = false })
 	assert((reflectionCalls.Frame or 0) - before <= 1, "GetPropertiesOfClass is cached per class (at most one new call)")
-	-- 클래스별 분리 — TextLabel의 Text는 Frame에선 프로퍼티가 아니다
+	-- 클래스별 분리 - TextLabel의 Text는 Frame에선 프로퍼티가 아니다
 	local ok = pcall(function()
 		q.Elem "Frame"({ Text = "nope" })
 	end)
@@ -193,13 +193,13 @@ do
 	local f = q.Elem "Frame"({ src, sib }) :: any
 	assert(c1.Parent == f and q.Bookkeeping.getOffsetAt(f, 2) == 1, "reactive child contributes length 1")
 
-	src:Set(q.None) -- NoneHandler → nil 재귀 → NilHandler(길이 0)
+	src:Set(q.None) -- NoneHandler -> nil 재귀 -> NilHandler(길이 0)
 	assert(c1.Parent == nil and q.Bookkeeping.getOffsetAt(f, 2) == 0, "None hands off to NilHandler — sibling offset follows")
 
 	src:Set(c2 :: any)
 	assert(c2.Parent == f and q.Bookkeeping.getOffsetAt(f, 2) == 1, "back to a child — offset restored")
 
-	-- StateHandler 경유 같은 값 재발행 — dedup이 재발행 경로에서도 detach를 접는다
+	-- StateHandler 경유 같은 값 재발행 - dedup이 재발행 경로에서도 detach를 접는다
 	local nilTransitions = 0
 	c2:GetPropertyChangedSignal("Parent"):Connect(function()
 		if c2.Parent == nil then
@@ -209,7 +209,7 @@ do
 	src:Set(c2 :: any)
 	assert(c2.Parent == f and nilTransitions == 0, "H-154 dedup holds through the StateHandler re-emission path")
 
-	src:Set(nil :: any) -- 진짜 nil — NilHandler 직행
+	src:Set(nil :: any) -- 진짜 nil - NilHandler 직행
 	assert(c2.Parent == nil and q.Bookkeeping.getOffsetAt(f, 2) == 0, "reactive nil unmounts and zeroes the length")
 	print("PASS")
 end
@@ -221,7 +221,7 @@ do
 	local f = q.Elem "Frame"({ Visible = src }) :: any
 	assert(f.Visible == true, "initial reactive write")
 	-- mock의 프로퍼티 백은 nil 대입을 받아주므로 회귀는 "값이 nil이 됐는가"로 핀한다
-	src:Set(q.None) -- NoneHandler → nil 재귀 → Property(키 매치, v == nil)
+	src:Set(q.None) -- NoneHandler -> nil 재귀 -> Property(키 매치, v == nil)
 	assert(f.Visible == nil, "None re-dispatch WRITES nil (release path)")
 	src:Set(true)
 	src:Set(nil :: any)
@@ -254,7 +254,7 @@ print()
 print("=== 11. 미claim 정적 자식 거부 — Slot 게이트와 대칭(2026-09-16 사용자 결정, question.md §2) ===")
 do
 	-- quad-roblox specs run the REAL LifetimeHandle over mock instances, so this exercises the
-	-- real predicate (gchold setup) — no override needed.
+	-- real predicate (gchold setup) - no override needed.
 	local foreign, owned = Instance.new("TextLabel"), Instance.new("TextLabel")
 	q.Backend.nativeClaim(owned)
 	local errLine = (debug.info(1, "l") :: any) + 1
@@ -296,7 +296,7 @@ do
 	-- (4) dispose refuses a seated child; after the seat is retracted it is disposable
 	local ok5, err5 = pcall(function() q.dispose(c) end)
 	assert(not ok5 and string.find(tostring(err5), "dispose: this value is still held by a Slot or a mounted position", 1, true) ~= nil, "dispose refuses a seated static child: " .. tostring(err5))
-	-- (c2 stays seated in the half-built Frame above — a raise mid-Declaration leaves the seats
+	-- (c2 stays seated in the half-built Frame above - a raise mid-Declaration leaves the seats
 	-- taken so far, as any handler raise does; use a fresh child here)
 	local c4 = q.Elem "TextLabel"({}) :: any
 	local st = q.Source(c4)
@@ -304,7 +304,7 @@ do
 	assert(c4.Parent == b, "reactive static seat mounts")
 	st:Set(nil)
 	assert(c4.Parent == nil, "retracted")
-	q.dispose(c4) -- seat released by the retractor — allowed now
+	q.dispose(c4) -- seat released by the retractor - allowed now
 	-- (5) `H-154` dedup: re-emitting the same child keeps the seat (no release/reclaim) and stays mounted
 	local c3 = q.Elem "TextLabel"({}) :: any
 	local st3 = q.Source(c3)
@@ -322,7 +322,7 @@ do
 	assert(not ok7, "key 0 matches no handler")
 	local host6 = q.Elem "Frame"({ c5 }) :: any
 	assert(c5.Parent == host6, "no seat leaked from the rejected call")
-	-- (7) 2026-10-01 `source:SetAndDispose`: the (4) sequence in one call — the retractor releases
+	-- (7) 2026-10-01 `source:SetAndDispose`: the (4) sequence in one call - the retractor releases
 	-- the seat during the Set, then the replaced child is disposed; the new one takes the seat
 	local o1, o2 = q.Elem "TextLabel"({}) :: any, q.Elem "TextLabel"({}) :: any
 	local st7 = q.Source(o1)
@@ -357,7 +357,7 @@ end
 print()
 print("=== 14. round11 H-544/H-545/H-546/H-548 (2026-09-17) — 정적 자리 순환 가드·소유권 op nil 게이트·파괴된 인스턴스는 즉시 미claim·nil 구멍 메시지의 회수 경로 ===")
 do
-	-- H-545: a cycle through the static seat is refused before any bookkeeping (Slot's H-500 twin) —
+	-- H-545: a cycle through the static seat is refused before any bookkeeping (Slot's H-500 twin) -
 	-- [2026-10-01 user decision] a debug-layer check: only with q.debug on
 	q.debug = true
 	local host = q.Elem "Frame"({}) :: any
@@ -372,7 +372,7 @@ do
 	assert(not ok2 and string.find(tostring(err2), "cannot place an Instance inside itself or one of its own descendants", 1, true) ~= nil, "ancestor: " .. tostring(err2))
 	assert(f.Parent == host and host.Parent == nil, "tree untouched")
 	-- an OCCUPIED State seat: the old child is already down before the guard raises (Q60 shape,
-	-- same as the two sibling arms — documented in CHANGELOG)
+	-- same as the two sibling arms - documented in CHANGELOG)
 	local old = q.Elem "TextLabel"({}) :: any
 	local seat2 = q.Source(old)
 	local f2 = q.Elem "Frame"({ seat2 }) :: any
@@ -380,7 +380,7 @@ do
 	local okc = pcall(function() seat2:Set(host) end)
 	assert(not okc and old.Parent == nil, "the previous occupant is retracted before the rejection (Q60)")
 	q.debug = false
-	-- debug OFF: no ancestor walk — the engine's own circular-reference raise at `v.Parent = inst`
+	-- debug OFF: no ancestor walk - the engine's own circular-reference raise at `v.Parent = inst`
 	-- stops it (the mock mirrors it), after the seat was taken (no integrity promise after a throw)
 	local host3 = q.Elem "Frame"({}) :: any
 	local seat3 = q.Source(nil :: any)
@@ -435,7 +435,7 @@ do
 		assert(filters[name] ~= nil, "filter registered: " .. name)
 		assert(filters[name].priority == q.Dispatch.HANDLER_PRIORITY_NORMAL + 2 and filters[name].keyType == "string", "band NORMAL + 2, string keys only: " .. name)
 	end
-	-- every quad-base `q.debug` line leaves through DebugPrint.luau — one env to capture
+	-- every quad-base `q.debug` line leaves through DebugPrint.luau - one env to capture
 	local env = getfenv(q._debugPrint) :: any
 	local oldPrint = rawget(env, "print")
 	local lines: { string } = {}

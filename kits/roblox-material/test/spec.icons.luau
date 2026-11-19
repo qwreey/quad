@@ -21,7 +21,7 @@ local SliderM = require("../src/Slider")
 local Slider = SliderM(q)
 
 -- Studio QA 2026-10-08 (9th): the edit glyph (U+270E) drew as a "?" box; the icons are images by default now (Material
--- Design Icons, baseline, IMAGE ids from the old IconPack dump — Icons.luau header), each name keeping a glyph fallback
+-- Design Icons, baseline, IMAGE ids from the old IconPack dump - Icons.luau header), each name keeping a glyph fallback
 local EXPECTED: { [string]: string } = {
 	check = "rbxassetid://6031094667",
 	close = "rbxassetid://6031094678",

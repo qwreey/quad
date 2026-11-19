@@ -1,9 +1,9 @@
 --!nocheck
 --[[
-	3.4.0 curried surface — the runtime of `Surface/Runtime.luau` + `Handlers/OnEvent.luau` (plan
+	3.4.0 curried surface - the runtime of `Surface/Runtime.luau` + `Handlers/OnEvent.luau` (plan
 	`.claude/research/release-3.4.0-plan.md` 단위 4; canon `research/declaration-surface-plan.md` 5절). The types are
 	gated by `scripts/surface-gate.py`; this spec runs the values on the CLI mock (spec.events shims).
-	3.4.0 removed the 3.3 shapes (`q.OnChange(name, fn)`, base's `q.Modifier(...)` — now `q.Raw.Modifier`).
+	3.4.0 removed the 3.3 shapes (`q.OnChange(name, fn)`, base's `q.Modifier(...)` - now `q.Raw.Modifier`).
 ]]
 
 local Quad = require("../luau_packages/quad_base")

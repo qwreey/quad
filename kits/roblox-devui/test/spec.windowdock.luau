@@ -59,7 +59,7 @@ local function dragTitle(win: Instance, x0: number, y0: number, path: { { number
 	end
 end
 
--- the window's edge-dock preview while it shows (a decoration part in the container — no Overlay layer is mounted
+-- the window's edge-dock preview while it shows (a decoration part in the container - no Overlay layer is mounted
 -- in this spec), else nil
 local function previewOf(win: Instance): any
 	local p = part(win, "WindowDockPreview")
@@ -333,7 +333,7 @@ H.section("not offered: NoDock (a layout still docks it), an edge held by an ope
 	local other = Devui.Window({ Title = "O", Manager = m })
 	other.Parent = container
 	dragTitle(other, 300, 70, { { 3, 70 } }, true)
-	-- (docking stage 3: a held edge offers joining its group as a tab — the preview covers that panel; spec.windowtabs)
+	-- (docking stage 3: a held edge offers joining its group as a tab - the preview covers that panel; spec.windowtabs)
 	local held = previewOf(other)
 	assert(held ~= nil and held.Position == part(nd, "WindowDecoration").Position, "the edge is held: the join preview over its panel")
 	UIS.WindowFocusReleased:Fire() -- cancel the drag

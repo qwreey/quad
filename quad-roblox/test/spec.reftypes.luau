@@ -1,9 +1,9 @@
 --!strict
 --[[
-	Ref/PreRef/PostRef children 타이핑(M8 단위 ③, round18 `H-321`) — 생성
+	Ref/PreRef/PostRef children 타이핑(M8 단위 3), round18 `H-321`) - 생성
 	`<Class>RefMarker`(반공변 팬텀 `__quadRefIn`, 옛 `__quadRefAccepts`)가 실물 규모에서 strict를
 	통과하는가. 양성만 담고 본문은 실행하지 않는다(spec.onchangetypes 관례). 음성
-	(형제 클래스 Ref·`Ref<nil>`·`State<Ref>` 직접)은 luau-test `32` + 착수 전
+	(형제 클래스 Ref,`Ref<nil>`-`State<Ref>` 직접)은 luau-test `32` + 착수 전
 	스크래치 실측(round18 `H-321`).
 ]]
 
@@ -18,14 +18,14 @@ local q = Quad.NewModule():UseProvider(QuadRoblox)
 local function _neverCalled()
 	local Frame = q.Elem "Frame"
 	local TextLabel = q.Elem "TextLabel"
-	-- 자기 클래스 박스(nil 가능·불가능 둘 다), 상위 클래스 박스, 체이닝 뒤, PreRef/PostRef
+	-- 자기 클래스 박스(nil 가능, 불가능 둘 다), 상위 클래스 박스, 체이닝 뒤, PreRef/PostRef
 	local rF = q.Ref(nil :: Frame?)
 	local rFixed = q.Ref(Instance.new("Frame"))
 	local rG = q.Ref(nil :: GuiObject?)
 	local rI = q.Ref(nil :: Instance?)
 	local pre = q.PreRef(nil :: Frame?):Callback(function(v) end)
 	local post = q.PostRef(nil :: Frame?)
-	-- State<Ref>: the State arm is a covariant marker since 2026-09-07 — no cast (the 3.3 `:: FrameRefMarker` was 8.7 caveat 5)
+	-- State<Ref>: the State arm is a covariant marker since 2026-09-07 - no cast (the 3.3 `:: FrameRefMarker` was 8.7 caveat 5)
 	local reactive = q.Source(rF)
 	local f = Frame({
 		rF,

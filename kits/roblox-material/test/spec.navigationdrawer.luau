@@ -1,6 +1,6 @@
 --!strict
 -- Navigation drawers: DrawerState, Modal / Dismissible / Permanent drawers, the three sheets, NavigationDrawerItem /
--- Items / Headline / Divider — Compose tokens, the scrim fraction, drag thresholds (half / 400 px/s), Escape on the shared
+-- Items / Headline / Divider - Compose tokens, the scrim fraction, drag thresholds (half / 400 px/s), Escape on the shared
 -- Overlay stack, selection (Tabs rule), ripple BOUNDED, dispose.
 local H = require("./support/harness")
 local ClickSink = require("./support/clicksink")

@@ -332,7 +332,7 @@ H.section("header: the year-menu arrow is the month-year Button's TRAILING icon 
 end)
 
 -- Studio QA 2026-10-08, 10th follow-up: held until the ripple filled it, the month-year button (auto width, trailing icon)
--- jumped to the full width of the picker — the disc took Size Scale 1 at full cover. Nothing below the ripple group may
+-- jumped to the full width of the picker - the disc took Size Scale 1 at full cover. Nothing below the ripple group may
 -- have a Scale, through the expand and after full cover (Ripple.luau "NOT SCALE", "FULL COVER").
 H.section("header: the month-year button's ripple never puts a Scale below its group, through full cover (docked)", function()
 	local root = Docked({ Value = q.Source<<Date?>>(nil), Today = TODAY })
@@ -454,7 +454,7 @@ H.section("keyboard: connection only while a cell is focused; arrows, page, home
 	key(Enum.KeyCode.End)
 	assert(GuiService.SelectedObject == cells[21], "end -> week end (Feb 21)")
 	-- Enter: the engine activates the selected cell (Studio 2026-10-13); the key handler itself must NOT pick as well
-	-- (it did — one press picked twice: Docked OnChange twice, a range closed on its first day)
+	-- (it did - one press picked twice: Docked OnChange twice, a range closed on its first day)
 	local before = iso(value:Get())
 	key(Enum.KeyCode.Return)
 	assert(iso(value:Get()) == before, "the Return key alone picks nothing (the engine's Activated does): " .. iso(value:Get()))
@@ -486,7 +486,7 @@ H.section("keyboard: connection only while a cell is focused; arrows, page, home
 	assert(header(root) == hdr, "R1 pages forward again: " .. header(root))
 	-- non-keyboard input is ignored
 	;(UIS :: any).InputBegan:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1 }), false)
-	-- (the engine fires Lost on the cell that held selection — the last one we focused — when selection moves on)
+	-- (the engine fires Lost on the cell that held selection - the last one we focused - when selection moves on)
 	H.fire(cells[10], "SelectionLost")
 	assert(uisConns() == baseConns, "closed on blur")
 	H.fire(cells[1], "SelectionGained")
@@ -576,7 +576,7 @@ end)
 -- the cell was a half-opaque near-black blend. Canon (Compose DatePicker.kt `dayContainerColor` / `dayContentColor`,
 -- DateRangePicker.kt `drawRangeBackground`): an in-range day has no container, the band is drawn unanimated and its
 -- content color is not animated; the END date's container does not animate either (`animateChecked = startDateSelected`).
--- The mock does not interpolate, so the frames are sampled here from each in-flight tween's (from, to) — any easing
+-- The mock does not interpolate, so the frames are sampled here from each in-flight tween's (from, to) - any easing
 -- stays inside that segment.
 H.section("RangeDocked: completing / clearing a range shows no dark fill on the in-range and end days", function()
 	H.finishTweens()

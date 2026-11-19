@@ -5,18 +5,18 @@
 
 	WHY LUNE (not the `luau` CLI the quad specs use): the CLI sandboxes every required module in its own
 	read-only-backed env, so an engine global used at MODULE SCOPE (`local WHITE = Color3.new(1, 1, 1)` in a
-	theme module) cannot be shimmed — quad's own specs get away with `getfenv(fn).X = shim` only because
+	theme module) cannot be shimmed - quad's own specs get away with `getfenv(fn).X = shim` only because
 	quad never touches engine globals at load time. A UI kit does, constantly. Lune shares one global
 	table across modules and ships the real Roblox datatypes (`@lune/roblox`: Color3, UDim2, Vector2,
-	Enum, Font, ColorSequence, …), so the kit modules run unmodified. Lune 0.10.5 does NOT parse `const`
-	— kit code must not use it (see the kit README).
+	Enum, Font, ColorSequence, ...), so the kit modules run unmodified. Lune 0.10.5 does NOT parse `const`
+	- kit code must not use it (see the kit README).
 
 	What this installs (globals, before the kit is required):
 	  - Roblox datatypes from `@lune/roblox`, `TweenInfo` from the quad mock shim
-	  - `Instance.new` = the quad mock instance (quad-base/test/mock.luau) — events declared per class
+	  - `Instance.new` = the quad mock instance (quad-base/test/mock.luau) - events declared per class
 	    from the generated `reflection.luau` (quad-roblox/dump/api-surface.json), flat (no inheritance:
-	    `inst:IsA("GuiObject")` is FALSE on a mock Frame — kit code must not branch on IsA of a base class)
-	  - `game:GetService` → ReflectionService/CollectionService/TweenService (quad mock shims) +
+	    `inst:IsA("GuiObject")` is FALSE on a mock Frame - kit code must not branch on IsA of a base class)
+	  - `game:GetService` -> ReflectionService/CollectionService/TweenService (quad mock shims) +
 	    UserInputService / RunService / GuiService / TextService / Players fakes below
 	  - `task` on a virtual clock (`H.advance(dt)`), `print` captured (quad's `q.debug` diagnostics are prints)
 
@@ -160,7 +160,7 @@ function GuiService.GetGuiInset(_self: any): (any, any)
 	return Vector2.new(0, 0), Vector2.new(0, 0)
 end
 
--- crude metric: every glyph is TextSize * 0.5 wide, one line tall — enough for layout math in specs
+-- crude metric: every glyph is TextSize * 0.5 wide, one line tall - enough for layout math in specs
 local TextService = {}
 function TextService.GetTextSize(_self: any, text: string, size: number, _font: any, _frame: any): any
 	return Vector2.new(#text * size * 0.5, size)

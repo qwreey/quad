@@ -345,7 +345,7 @@ H.section("the outer band splits the root (the long preview): explorer / props t
 	local o = window(m, container, "output", 600, 450, 250, 150)
 	dragTitle(p.win, 510, 110, { { 250, 470 } }) -- E's bottom band
 	assert(at(e.win, 100, 100, 300, 200) and at(p.win, 100, 300, 300, 200), `explorer over props ({where(e.win)} / {where(p.win)})`)
-	-- inside P's leaf (past the outer band): P's own left band splits P — its left half
+	-- inside P's leaf (past the outer band): P's own left band splits P - its left half
 	dragTitle(o.win, 610, 460, { { 300, 300 }, { 150, 400 } }, true)
 	assert(previewIs(o.win, 100, 300, 150, 200), "a leaf band inside the split: half of P")
 	-- the unit's right outer band (2 x 19 inside its right edge), over P's body: half of the WHOLE unit
@@ -414,7 +414,7 @@ H.section("the splitter moves the seam, kept above both sides' floors; Ratio is 
 	dragSplitter(b.win, 30, 0)
 	assert(at(a.win, 100, 100, 180, 200) and at(b.win, 280, 100, 120, 200), `moved ({where(a.win)})`)
 	assert(math.abs(nodeOf(m:ExportLayout()).Ratio - 0.6) < 1e-6, "Ratio = A's share")
-	-- the seam stops at a floor (a release there would make that side small — below — so these let go short of it)
+	-- the seam stops at a floor (a release there would make that side small - below - so these let go short of it)
 	local letGo = holdSplitter(b.win, 25, 0)
 	assert(at(a.win, 100, 100, 200, 200) and at(b.win, 300, 100, 100, 200), `B stops at its floor ({where(b.win)})`)
 	letGo(-10)
@@ -564,7 +564,7 @@ H.section("a docked top / bottom split keeps its seam off the floors when the co
 	dragTitle(b.win, 510, 310, { { 150, 650 } })
 	relay()
 	assert(frameOf(a.win).Size == UDim2.new(0, 300, 0.5, 0), `half of 700 is over A's 300 floor ({where(a.win)})`)
-	-- 500 tall: half is 250, under A's floor — the seam stops at 300 px
+	-- 500 tall: half is 250, under A's floor - the seam stops at 300 px
 	H.setAbs(container, 0, 0, 1000, 500)
 	relay()
 	assert(frameOf(a.win).Size == UDim2.new(0, 300, 0, 300), `A keeps its floor ({where(a.win)})`)
@@ -593,7 +593,7 @@ H.section("a small side: pushed to the far end it shrinks to a dimmed peek on re
 	local function veil(w: Win): number
 		return H.find(w.win, "WindowDim").BackgroundTransparency
 	end
-	-- [2026-10-21 user decisions] nearing B's floor (100) fades B's veil in — 80 % at the floor — and a release more
+	-- [2026-10-21 user decisions] nearing B's floor (100) fades B's veil in - 80 % at the floor - and a release more
 	-- than 6 px short of the floor leaves an ordinary seam
 	local letGo = holdSplitter(b.win, 40, 0)
 	assert(at(b.win, 290, 100, 110, 200) and veiled(b), `approaching: still following ({where(b.win)})`)
@@ -610,7 +610,7 @@ H.section("a small side: pushed to the far end it shrinks to a dimmed peek on re
 	assert(veiled(b) and not veiled(a) and math.abs(veil(b) - full) < 1e-6, "B dimmed, the full veil")
 	local saved = m:ExportLayout()
 	assert(nodeOf(saved).Small == 2 and math.abs(nodeOf(saved).Ratio - 194 / 300) < 1e-6, "saved: Small = 2, the Ratio where it was let go")
-	-- a press on the veil swaps: B grows, A becomes the peek (its floor, 38 — a peek is never wider than the floor)
+	-- a press on the veil swaps: B grows, A becomes the peek (its floor, 38 - a peek is never wider than the floor)
 	press(360, 200)
 	release(360, 200)
 	relay()
@@ -739,7 +739,7 @@ H.section("a strip's empty area moves the whole unit (floating and docked); a ta
 	assert((m:ExportWindow("a") :: WindowState).Dock == nil and (m:ExportWindow("b") :: WindowState).Dock == nil, "undocked as a whole")
 	assert(frameOf(a.win).Size == UDim2.fromOffset(150, 200) and frameOf(b.win).Size == UDim2.fromOffset(150, 200), "at the floating size, still split")
 	local fa = frameOf(a.win).Position
-	-- (the dock width was the floating width here: the share and the pixel spot agree — the section below tells them apart)
+	-- (the dock width was the floating width here: the share and the pixel spot agree - the section below tells them apart)
 	assert(math.abs(fa.X.Offset + 0.4 * 300 - 400) <= 1 and fa.Y.Offset == 300 - 8, `the pointer keeps its place ({fa})`)
 	-- a tab dragged out of its row: B floats at its own size; A alone is a plain window at the unit's rectangle
 	local unitPos = frameOf(a.win).Position
@@ -770,7 +770,7 @@ H.section("leaving a leaf: its leaf goes and the sibling takes the parent's plac
 	assert(at(t.win, 100, 100, 300, 200) and at(p.win, 100, 300, 300, 200), `E / P again ({where(t.win)})`)
 	local node = nodeOf(m:ExportLayout(), 1)
 	assert(node.Split == "TopBottom", "still split")
-	-- P out: E's leaf is the root — a tab group of E and T (no split), at the unit's rectangle
+	-- P out: E's leaf is the root - a tab group of E and T (no split), at the unit's rectangle
 	dragTab(p.win, { { 0, 3 }, { 0, 400 } })
 	relay()
 	assert(at(t.win, 100, 100, 300, 400), `a tab group again ({where(t.win)})`)
@@ -926,7 +926,7 @@ H.section("layout: what cannot be a tab is placed plainly and the rest of the tr
 		return { Tabs = { key }, Selected = key }
 	end
 	local windows = { a = { Kind = "a", Open = true }, n = { Kind = "n", Open = true, Position = { 0, 700, 0, 10 }, Size = { 120, 90 } }, b = { Kind = "b", Open = true }, f = { Kind = "f", Open = true } }
-	-- ((a | n) / (b | f)): n has no title bar, f is in another container — both placed plainly
+	-- ((a | n) / (b | f)): n has no title bar, f is in another container - both placed plainly
 	local tree = {
 		Split = "TopBottom",
 		Ratio = 0.5,
@@ -996,7 +996,7 @@ H.section("the fold rule: a leaf folds only while its sibling has a visible unfo
 	dragTitle(b.win, 510, 310, { { 250, 290 } }) -- A over B
 	clickArrow(a.win)
 	assert(a.collapsed:Get() and at(a.win, 100, 100, 300, 19))
-	-- B closes: A has nothing to fold against — its fold clears (its Collapsed false), it is drawn whole, no arrow
+	-- B closes: A has nothing to fold against - its fold clears (its Collapsed false), it is drawn whole, no arrow
 	b.open:Set(false)
 	relay()
 	assert(a.collapsed:Get() == false and at(a.win, 100, 100, 300, 200) and (a.win :: any).Visible, `A unfolded ({where(a.win)})`)
@@ -1156,7 +1156,7 @@ H.section("undocking a docked split as a whole: the pointer keeps its share of t
 	dragTitle(b.win, 200, 358, { { 205, 362 }, { 600, 400 } })
 	assert((m:ExportWindow("a") :: WindowState).Dock == nil, "undocked")
 	-- the floating unit is 400 x 300 and B's leaf starts 150 px down it: the unit's top-left = pointer - (181 / 200 x 400,
-	-- 150 + 8) — not the same pixel offset (that would be 600 - 181)
+	-- 150 + 8) - not the same pixel offset (that would be 600 - 181)
 	local fa = frameOf(a.win).Position
 	assert(math.abs(fa.X.Offset - (600 - 181 / 200 * 400)) <= 1 and fa.Y.Offset == 400 - 158, `the unit placed by share and leaf row ({fa})`)
 	assert(frameOf(b.win).Position == UDim2.fromOffset(fa.X.Offset, fa.Y.Offset + 150) and frameOf(b.win).Size == UDim2.fromOffset(400, 150))
@@ -1179,7 +1179,7 @@ H.section("a whole split dragged by its strip: onto a tab place its windows join
 	end
 	assert(#m:ExportLayout().Floating == 1 and node.Split == nil and table.concat(node.Tabs, ",") == "c,a,b", "flat tabs of C's leaf, tree gone")
 	assert(at(a.win, 550, 400, 300, 200) and not frameOf(c.win).Visible, "A drawn at C's rectangle")
-	-- out again: B and A torn off, made A | B, then dropped on D's right band — the tree is that side
+	-- out again: B and A torn off, made A | B, then dropped on D's right band - the tree is that side
 	dragTab(b.win, { { 0, 3 }, { -400, -350 } })
 	dragTab(a.win, { { 0, 3 }, { -500, -250 } })
 	relay()

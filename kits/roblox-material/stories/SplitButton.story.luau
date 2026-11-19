@@ -14,7 +14,7 @@ local page = StoryParts.page
 local themed = StoryParts.themed
 
 -- SplitButton (M3 Expressive, small): the leading half is the action, the trailing half a menu button. Here the
--- trailing half toggles `Selected` (the open-menu look: circle shape, arrow turned) instead of opening a menu — the
+-- trailing half toggles `Selected` (the open-menu look: circle shape, arrow turned) instead of opening a menu - the
 -- gallery's Buttons section opens a real Menu. `Variant` and the leading icon are construction-time (rebuild).
 type Look = { Variant: MaterialM.SplitButtonVariant, Icon: boolean }
 

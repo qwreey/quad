@@ -54,7 +54,7 @@ FENCE = re.compile(r"^(\s*)(`{3,})luau(?:[ \t]+(.*?))?[ \t]*$")
 MARK = re.compile(r"^(continue|skip|no-run|error=Quad\d{4})$")
 NEG_LINE = re.compile(r"^\s*[^\s-].*?--\s*타입 에러")  # code first, then a trailing `-- 타입 에러…` comment
 
-# `Name: T`, `read Name: T`, `q.X: (…) -> …`, `<Field>: …`, `As<Class>: …` (a member declaration — never valid Luau)
+# `Name: T`, `read Name: T`, `q.X: (…) -> …`, `<Field>: …`, `As<Class>: …` (a member declaration - never valid Luau)
 SIG_MEMBER = re.compile(r"^(read\s+|write\s+)?<?[A-Za-z_][\w.]*>?(<[^>]*>)?\??\s*:\s+\S")
 # `f<T>(x: T) -> U` / `f(x): U` / `(x: T) -> U` (a function signature line)
 SIG_FUNC = re.compile(r"^([A-Za-z_][\w.:]*\s*(<[^>]*>)?\s*)?\(.*\)\s*(:\s+\S.*|->.*)$")
@@ -292,7 +292,7 @@ def main():
         # chain: previous non-skip, non-signature block of the same file, recursively while blocks say `continue`
         chain = []
         if "continue" in b["marks"]:
-            # module bodies (a top-level `return`) are files of their own, not script prefixes — never chained in
+            # module bodies (a top-level `return`) are files of their own, not script prefixes - never chained in
             prev = [p for p in by_file[b["file"]] if p["idx"] < b["idx"] and p["kind"] == "check"
                     and not has_top_return(p["code"])]
             if not prev:
@@ -372,7 +372,7 @@ def main():
             '\nend)()\nrequire("./_shim").flush()\n'
         rp = WORK / ("r_" + b["stem"][2:] + ".luau")
         runs.append((b, rp, body))
-    # runs require module files by stem — point them at the run copies
+    # runs require module files by stem - point them at the run copies
     for b, rp, body in runs:
         rp.write_text(re.sub(r'require\("\./(m_[A-Za-z0-9_]+?)"\)', r'require("./\1_run")', body))
     for b in blocks:

@@ -119,12 +119,12 @@ TWIN_SETS = {
 # 스테이징에 복사하는 최상위 항목(존재하는 것만)
 COPY_TOP = list(MEMBERS) + ['kits', 'scripts', 'pesde.toml', 'LICENSE', 'README.md', 'CHANGELOG.md',
                             'default.project.json', 'consumer-kits.project.json',
-                            # [2026-09-10] 핀 툴체인·strict 모드가 스테이징에도 적용되게 — 없으면 `mise exec`가
+                            # [2026-09-10] 핀 툴체인, strict 모드가 스테이징에도 적용되게 - 없으면 `mise exec`가
                             # 전역 pesde(0.7.3)로 떨어지고 luau-analyze가 nonstrict로 돈다(실측: 0.7.3 배너)
                             'mise.toml', '.luaurc']
 TWIN_PREFIX = 'rbx-'
 # [2026-10-12] the two general-purpose packages: published with every release while they ride the lockstep (their
-# version is below INDEPENDENT_FROM — `check-version.py`) and with the INDEPENDENT_FROM release itself, only when
+# version is below INDEPENDENT_FROM -`check-version.py`) and with the INDEPENDENT_FROM release itself, only when
 # named in --with once they are on their own
 INDEPENDENT = ('quad-error', 'type-version-check')
 INDEPENDENT_FROM = (4, 0, 0)
@@ -229,7 +229,7 @@ def build_stage(stage, twins):
                                                           '__pycache__', 'package.tar.gz'))
         else:
             shutil.copy2(s, d)
-    # test.sh의 doc-coverage가 docs/를 읽는다 — 원본을 심볼릭으로 빌려온다(읽기 전용)
+    # test.sh의 doc-coverage가 docs/를 읽는다 - 원본을 심볼릭으로 빌려온다(읽기 전용)
     docs = os.path.join(ROOT, 'docs')
     if os.path.exists(docs):
         os.symlink(docs, os.path.join(stage, 'docs'))
@@ -238,7 +238,7 @@ def build_stage(stage, twins):
     twin_dirs = [make_twin(stage, m, twin_names) for m in twins]
 
     # quad-roblox, quad-roblox-types: 쌍둥이가 생긴 패키지들을 roblox 타깃으로 물고, require 경로를 옮긴다
-    # (both are roblox-only — no twin of their own)
+    # (both are roblox-only - no twin of their own)
     for member in ('quad-roblox-types', 'quad-roblox'):
         rb = os.path.join(stage, member)
         manifest = os.path.join(rb, 'pesde.toml')
@@ -298,16 +298,16 @@ def patch_stage_tooling(stage, twin_names, quad_base_is_roblox):
 
     ⚠️ 넷 다 **레포에도 필요한 변경**이다 — 쌍둥이를 레포에 두는 쪽(스테이징 대신)을 택하면
     그대로 옮기면 되고, 스테이징을 쓰더라도 "레포엔 없는 수정"이라는 부채로 남는다."""
-    # 1) relink.sh — 매니페스트가 없을 때의 복구 경로가 패키지 이름을 멤버 폴더 이름으로
+    # 1) relink.sh - 매니페스트가 없을 때의 복구 경로가 패키지 이름을 멤버 폴더 이름으로
     #    되돌려 추측한다(`member="${pkg//_/-}"`). 쌍둥이가 생기면 같은 이름의 멤버가 둘이라
-    #    **엉뚱한 쪽(luau 원본)을 복사**한다 — 실측으로 확인됨. 아직 심볼릭인 항목은
+    #    **엉뚱한 쪽(luau 원본)을 복사**한다 - 실측으로 확인됨. 아직 심볼릭인 항목은
     #    1) 단계가 정확한 대상을 기록하므로 여기서 건너뛰게 한다.
     relink = os.path.join(stage, 'scripts', 'relink.sh')
     sub1(relink, r'(?m)^(\t\t\[ -d "\$d" \] \|\| continue\n)',
          r'\1\t\t[ -L "$d" ] && continue\n', 'relink.sh 심볼릭 스킵(디렉터리)')
     sub1(relink, r'(?m)^(\t\t\tn="\$\(basename "\$e"\)"\n)',
          r'\1\t\t\t[ -L "$e" ] && continue\n', 'relink.sh 심볼릭 스킵(엔트리)')
-    # 2) test.sh — luau-lsp 패스가 `luau_packages` 사본만 무시한다. 의존이 roblox 타깃이 되면
+    # 2) test.sh - luau-lsp 패스가 `luau_packages` 사본만 무시한다. 의존이 roblox 타깃이 되면
     #    사본이 `roblox_packages`로 옮겨가 그대로 진단 대상이 된다(원본은 위 그룹이 이미 봄).
     test_sh = os.path.join(stage, 'scripts', 'test.sh')
     #    The quad-roblox block already ignores both (it has a roblox-target dependency of its own, quad_roblox_types);
@@ -315,10 +315,10 @@ def patch_stage_tooling(stage, twin_names, quad_base_is_roblox):
     sub1(test_sh, r'--ignore "\*\*/luau_packages/\*\*" \\',
          '--ignore "**/luau_packages/**" --ignore "**/roblox_packages/**" \\\\',
          'test.sh luau-lsp ignore 확장', expect=1)
-    # 3) [2026-10-20 3.4.0] (옛: gen-d.py가 생성 `D`에 박던 require 한 줄을 고치고 다시 emit) — 생성 산출물
+    # 3) [2026-10-20 3.4.0] (옛: gen-d.py가 생성 `D`에 박던 require 한 줄을 고치고 다시 emit) - 생성 산출물
     #    `Surface/Data.luau`는 require가 없는 데이터라 고칠 것이 없다; 손으로 쓴 `Surface/init.luau`의 require는
     #    위 1)의 소스 일괄 치환이 덮는다.
-    # 4) default.project.json — quad-roblox의 링크 폴더가 이름을 바꾼다
+    # 4) default.project.json - quad-roblox의 링크 폴더가 이름을 바꾼다
     proj = os.path.join(stage, 'default.project.json')
     if os.path.exists(proj):
         d = json.load(open(proj, encoding='utf-8'))
@@ -330,7 +330,7 @@ def patch_stage_tooling(stage, twin_names, quad_base_is_roblox):
             del node['luau_packages']
             node['roblox_packages'] = {'$path': 'quad-roblox/roblox_packages'}
         if quad_base_is_roblox:
-            # quad-base 자신은 여전히 luau 멤버라 그대로 둔다 — 쌍둥이는 rojo 트리에 안 올린다
+            # quad-base 자신은 여전히 luau 멤버라 그대로 둔다 - 쌍둥이는 rojo 트리에 안 올린다
             pass
         json.dump(d, open(proj, 'w', encoding='utf-8'), indent='\t', ensure_ascii=False)
 

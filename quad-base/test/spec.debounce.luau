@@ -1,7 +1,7 @@
 --[[
-	Debounce / Throttle 계약 — `.claude/base/debounce-throttle-plan.md` 1-1(한 비트 모델·사용자 시나리오),
-	4((A) emit-gate), 5-2(옵션·State Time), 5-3(기본값 표), 5-4(제어 핸들), 6(주입 op), 8(유계 타이머),
-	`.claude/base/gate-plan.md` 5번(Blocker 위임·두 경로). 시간은 mock의 가상 시계(`mock.advanceTime`)로 돈다.
+	Debounce / Throttle 계약 -`.claude/base/debounce-throttle-plan.md` 1-1(한 비트 모델, 사용자 시나리오),
+	4((A) emit-gate), 5-2(옵션, State Time), 5-3(기본값 표), 5-4(제어 핸들), 6(주입 op), 8(유계 타이머),
+	`.claude/base/gate-plan.md` 5번(Blocker 위임, 두 경로). 시간은 mock의 가상 시계(`mock.advanceTime`)로 돈다.
 ]]
 
 local Quad = require("../src")
@@ -18,7 +18,7 @@ local collectgarbage = (_G :: any).collectgarbage :: (...any) -> ...any
 local q = mock.newQuad()
 local Source, Debounce, Throttle, Ref = q.Source, q.Debounce, q.Throttle, q.Ref
 local advance = mock.advanceTime
--- absolute stepping for loops (0.2 × 10 accumulates to 1.9999999999999998 < 2 — the cap at 2.0 would not fire)
+-- absolute stepping for loops (0.2 x 10 accumulates to 1.9999999999999998 < 2 - the cap at 2.0 would not fire)
 local function advanceTo(t: number)
 	advance(t - mock.now())
 end
@@ -108,7 +108,7 @@ do
 	advance(0.01)
 	assert(p.count == 1, "0.7: once")
 	-- [2026-09-16 hunt B] the restart schedules the new window BEFORE clearing the old one (`H-509`
-	-- rule at the caller: a throwing Time read must not drop the only window) — set precedes clear
+	-- rule at the caller: a throwing Time read must not drop the only window) - set precedes clear
 	assert(table.concat(mock.timerLog(), ",") == "set(0.3)@0,set(0.3)@0.2,clear@0.2,set(0.3)@0.4,clear@0.4,fire@0.7,set(0.3)@0.7", table.concat(mock.timerLog(), ","))
 	print("PASS")
 end
@@ -180,7 +180,7 @@ do
 		advanceTo(i * 0.2)
 	end
 	assert(p.count == 1 and mock.now() == 1, "cap fired at 1.0 while signals kept resetting the window")
-	for i = 6, 10 do -- 1.0 … 1.8
+	for i = 6, 10 do -- 1.0 ... 1.8
 		s:Set(i)
 		advanceTo(i * 0.2)
 	end
@@ -232,7 +232,7 @@ do
 	assert(p.count == 2, "explicit Flush passes the withheld batch even with Trailing=false")
 	advance(1)
 	assert(mock.pendingTimers() == 0, "idle")
-	-- H-509: a schedule that throws (bad Time) leaves no half-state — the Blocker is not left On
+	-- H-509: a schedule that throws (bad Time) leaves no half-state - the Blocker is not left On
 	local t = Source(1 :: any)
 	local s2 = Source(0)
 	local g2: State<number> = s2:Apply(Throttle({ Time = t }))
@@ -261,7 +261,7 @@ do
 	s:Set(2)
 	advance(1)
 	assert(p.count == 1, "after the throw the gate was idle: the next signal opens a window and passes at its end (not withheld forever)")
-	advance(1) -- the pass at the window end opens one more (plan 8절 2×Time) — let it lapse
+	advance(1) -- the pass at the window end opens one more (plan 8절 2xTime) - let it lapse
 	assert(p.count == 1 and mock.pendingTimers() == 0, "idle again")
 	-- Debounce restart: a throwing Time read on the restart keeps the OLD window alive
 	local t2 = Source(1 :: any)
@@ -272,7 +272,7 @@ do
 	t2:Set("x")
 	assert(not pcall(function() s2:Set(2) end), "restart: throws at the schedule")
 	assert(mock.pendingTimers() == 1, "the old window survived the failed restart")
-	t2:Set(1) -- the window end re-opens one (2×Time) and reads Time again
+	t2:Set(1) -- the window end re-opens one (2xTime) and reads Time again
 	advance(1)
 	assert(p2.count == 1, "and it still ends the batch")
 	print("PASS")
@@ -327,7 +327,7 @@ do
 	b:Set(2)
 	f:Cancel()
 	assert(pa.count == 1 and pb.count == 1 and mock.pendingTimers() == 0, "both cancelled")
-	-- weak: a gate nobody holds is collected (plan 5-4 — the factory must not pin it)
+	-- weak: a gate nobody holds is collected (plan 5-4 - the factory must not pin it)
 	local n = 0
 	for _ in (f :: any)._instances do
 		n += 1
@@ -359,7 +359,7 @@ do
 	assert(p.count == 1, "old window still running")
 	advance(0.5)
 	assert(p.count == 2, "1.0: trailing with the old length")
-	s:Set(3) -- withheld in the reopened window — which now uses 0.2
+	s:Set(3) -- withheld in the reopened window - which now uses 0.2
 	advance(0.2)
 	assert(p.count == 3, "next window is 0.2")
 	-- a State giving a non-number is the user's error at schedule time
@@ -373,7 +373,7 @@ do
 	assert(not ok and string.find(tostring(err), "Time must be a non%-negative number"), tostring(err))
 	-- [2026-10-02 user decision, round14] the window reopen after a trailing pass reads Time too: a value
 	-- gone bad DURING a window throws inside the timer callback. Observed, not a contract (exception-safety
-	-- contract — the throw is not recovered): the batch already went out, no window is left, the Blocker
+	-- contract - the throw is not recovered): the batch already went out, no window is left, the Blocker
 	-- stays On until the next signal, which is withheld and passes at the end of its window
 	fresh()
 	local t2 = Source(1)
@@ -384,7 +384,7 @@ do
 	s2:Set(2) -- withheld
 	t2:Set("x" :: any) -- bad value, no signal
 	local okT, errT = pcall(function()
-		advance(1) -- window end → trailing passes 2 → the reopen reads "x"
+		advance(1) -- window end -> trailing passes 2 -> the reopen reads "x"
 	end)
 	assert(not okT and string.find(tostring(errT), "Time must be a non%-negative number"), "thrown in the timer path: " .. tostring(errT))
 	assert(p2.count == 2, "the batch went out before the reopen threw")
@@ -424,7 +424,7 @@ end
 print()
 print("=== 10. 재진입 — flush 도중 하류 Effect가 상류를 :Set해도 창은 하나(타이머 하나), 두 번째 신호는 새 창으로 ===")
 do
-	-- 2026-10-01: 재진입은 하류 Effect가 낸다(자기 의존성의 상류 Set — 지연 재실행이 푸는 정의된 경로).
+	-- 2026-10-01: 재진입은 하류 Effect가 낸다(자기 의존성의 상류 Set - 지연 재실행이 푸는 정의된 경로).
 	-- 하류 Observer가 상류를 되먹이는 것은 UB(레퍼런스 core/03 Gate 절)라 그 모양으로는 고정하지 않는다.
 	fresh()
 	local s = Source(0)
@@ -462,7 +462,7 @@ do
 		end
 	end, g):Subscribe()
 	s:Set(1)
-	advance(1) -- window end: flush → re-entrant Set(100) lands in the fresh set, withheld
+	advance(1) -- window end: flush -> re-entrant Set(100) lands in the fresh set, withheld
 	assert(reentered, "the Effect re-entered at the window-end flush")
 	assert(p.count == 1 and mock.pendingTimers() == 1, "one pass, the re-entrant signal is held, exactly one window")
 	advance(1)
@@ -490,24 +490,24 @@ end
 print()
 print("=== 12. round11 H-541/H-542 (2026-09-17) — 게이트 핸들 Flush의 blame은 사용자 줄; Trailing = false Debounce는 MaxTime을 읽지도 않는다 ===")
 do
-	-- H-541: the per-gate handle's Flush is public surface — a backend-less throw blames this file
+	-- H-541: the per-gate handle's Flush is public surface - a backend-less throw blames this file
 	local bare = Quad.NewModule()
 	local s = bare.Source(0)
 	local handle = bare.Ref(nil :: GateHandle?)
 	local g: State<number> = s:Apply(bare.Debounce({ Time = 1, Handle = handle }))
 	assert(g:Get() == 0, "Apply itself needs no timer")
 	local firstOk = pcall(function()
-		s:Set(1) -- first signal: setTimeout stub throws (spec 11) — the signal stays merged
+		s:Set(1) -- first signal: setTimeout stub throws (spec 11) - the signal stays merged
 	end)
 	assert(not firstOk, "first signal still hits the unstubbed backend (this section relies on that throw)")
 	local errLine = 0
 	local ok, err = pcall(function()
 		errLine = (debug.info(1, "l") :: any) + 1
-		;(handle.Value :: GateHandle):Flush() -- something withheld → emit → reopen → setTimeout stub throws
+		;(handle.Value :: GateHandle):Flush() -- something withheld -> emit -> reopen -> setTimeout stub throws
 	end)
 	assert(not ok and string.find(tostring(err), "setTimeout is not available", 1, true), tostring(err))
 	mock.assertBlamesUser(err, SPEC_FILE, "handle Flush blames the user's line, not Debounce.luau", errLine)
-	-- H-542: Trailing = false → MaxTime is never armed, so it is neither validated nor computed per signal
+	-- H-542: Trailing = false -> MaxTime is never armed, so it is neither validated nor computed per signal
 	local src = q.Source(0)
 	local reads = 0
 	local maxTime = q.Source(1):Compute(function(self)
@@ -537,7 +537,7 @@ print("=== 13. flush 도중 하류가 같은 게이트의 handle:Cancel()/Flush(
 do
 	local LINE = "handle:Cancel() was called from a callback this gate's own flush reached"
 	local lines: { string } = {}
-	-- every `q.debug` line leaves through DebugPrint.luau — capture that module's env
+	-- every `q.debug` line leaves through DebugPrint.luau - capture that module's env
 	local env: any = getfenv(q._debugPrint)
 	local function capture(f: () -> ())
 		table.clear(lines)
@@ -586,7 +586,7 @@ do
 	local function ownCancel(h: any)
 		(h.Value :: GateHandle):Cancel()
 	end
-	-- debug off: no line; observed (not a contract) — the commit reopens a window after the Cancel
+	-- debug off: no line; observed (not a contract) - the commit reopens a window after the Cancel
 	q.debug = false
 	capture(function()
 		local s, p = scene("timer", ownCancel)
@@ -641,7 +641,7 @@ do
 	end)
 	assert(countOf(LINE) == 0, "no line outside the flush or for another gate: " .. table.concat(lines, " | "))
 	-- round14 Q174 보강 (user decision 2026-10-06): the same check covers a re-entrant `Flush` (from the handle
-	-- `Flush` head) and a leading pass as a flush frame (`onUpstreamEmit` → `pass()`)
+	-- `Flush` head) and a leading pass as a flush frame (`onUpstreamEmit` -> `pass()`)
 	local FLUSH_LINE = "handle:Flush() was called from a callback this gate's own flush reached"
 	local function ownFlush(h: any)
 		(h.Value :: GateHandle):Flush()
@@ -740,8 +740,8 @@ end
 
 print()
 print("=== round14 Q154 — Time에 묶은 State가 신호 시점에 음수·NaN이면 그 :Set 줄에서 Quad0039 ===")
--- Contract: errors/01 Quad0039 ("`Time`에 바인딩한 `State`가 읽히는 시점에 내놓은 값이 … 음수/NaN … 신호가
--- 여는 창의 `Time`은 그 `:Set` 줄에서"). Mutant (E69 DB01): `v < 0` → `v < -1` — the mock timer's own
+-- Contract: errors/01 Quad0039 ("`Time`에 바인딩한 `State`가 읽히는 시점에 내놓은 값이 ... 음수/NaN ... 신호가
+-- 여는 창의 `Time`은 그 `:Set` 줄에서"). Mutant (E69 DB01): `v < 0` -> `v < -1` - the mock timer's own
 -- argument check raised instead, and a real `task.delay` takes a negative delay silently.
 do
 	fresh()

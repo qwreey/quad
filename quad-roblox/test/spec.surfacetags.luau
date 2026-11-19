@@ -1,14 +1,14 @@
 --!strict
 --[[
 	quad-roblox's half of the public-surface tagging check (round15 `H-905`; the walker and the base half:
-	`quad-base/test/spec.surfacetags.luau`). The module after `UseProvider(QuadRoblox)` — the class-first
-	surface, `q.Raw.*`, `Tween`/`Animate` — and a Tween value's methods all carry the SURFACE tag. The exempt
+	`quad-base/test/spec.surfacetags.luau`). The module after `UseProvider(QuadRoblox)` - the class-first
+	surface, `q.Raw.*`, `Tween`/`Animate` - and a Tween value's methods all carry the SURFACE tag. The exempt
 	list is the base one: nothing quad-roblox adds is exempt.
 ]]
 
 local Quad = require("../luau_packages/quad_base")
 local QuadRoblox = require("../src").QuadRoblox
--- mock에선 quad를 만들지 않는 헬퍼만 빌린다(사본 혼입 주의 — spec.robloxfactory 헤더)
+-- mock에선 quad를 만들지 않는 헬퍼만 빌린다(사본 혼입 주의 - spec.robloxfactory 헤더)
 local mock = require("../../quad-base/test/mock")
 local q: any = Quad.NewModule():UseProvider(QuadRoblox)
 

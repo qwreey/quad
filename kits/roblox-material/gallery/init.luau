@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Gallery — the kit's showcase: every component with live state, one section per group, a Tabs bar to switch.
+	Gallery - the kit's showcase: every component with live state, one section per group, a Tabs bar to switch.
 
 		local Gallery = require("<kit>/gallery")
 		Gallery.mount()                       -- a ScreenGui in LocalPlayer.PlayerGui: the panel + its OWN overlay layer
@@ -17,7 +17,7 @@
 	  Selected  Source<string>?       the tab key ("Buttons" | "Selection" | "Text" | "Surfaces" | "Overlays" | "Navigation" |
 	                                  "Chips" | "Pickers" | "Theme"); two-way, default "Buttons"
 	  Icon      string?               image asset id used by the icon demos (the kit ships no art). The default is a
-	                                  placeholder id that is NOT verified on a device — pass your own to see real icons
+	                                  placeholder id that is NOT verified on a device - pass your own to see real icons
 	  Modifier  ModifierInto<Frame>?  applied to the root after the base style
 
 	Layout: root Frame (Surface) > Tabs (48 px) + ScrollingFrame "Scroller" (AutomaticCanvasSize Y, below the tabs) >
@@ -34,8 +34,8 @@
 
 	Why it lives in `<kit>/gallery`, outside `src`: the gallery is a consumer of the kit, not part of it. Kept in `src` it
 	would be published with the kit and sit on every consumer's install while no normal usage path loads it. Out here it
-	uses the kit the way a game does — ONE root export table (`require("./src")(q)`, the `Material.*` values and re-exported
-	types) plus its own setup module for quad (`Quad.luau`) — so it also checks that the root table is enough to build a
+	uses the kit the way a game does - ONE root export table (`require("./src")(q)`, the `Material.*` values and re-exported
+	types) plus its own setup module for quad (`Quad.luau`) - so it also checks that the root table is enough to build a
 	real screen. The Studio entry `MaterialGallery.client.luau` sits next to it (consumer-kits.project.json maps it into
 	StarterPlayerScripts and keeps it out of the ReplicatedStorage copy).
 ]]

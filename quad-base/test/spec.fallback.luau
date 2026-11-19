@@ -1,5 +1,5 @@
 --[[
-	Fallback / Traceback 계약 — `.claude/base/fallback-plan.md` "API — 왜 둘로 나뉘는가"(pcall vs
+	Fallback / Traceback 계약 -`.claude/base/fallback-plan.md` "API - 왜 둘로 나뉘는가"(pcall vs
 	xpcall+traceback, `err: any` 무가공, trace는 항상 string), "메커니즘 스케치" 그대로. 배선 실측은
 	`audit/fallback-xpcall-verification.md`.
 ]]
@@ -42,7 +42,7 @@ do
 	end)
 	assert(Safe({ n = 1 }) == "ok1" and seen == nil, "pass-through")
 	assert(Safe({ n = -2 }) == "placeholder" and type(seen) == "table" and seen.code == -2, "table error reaches onError intact")
-	-- string error: Luau adds the position prefix (level 1) — NOT stripped here (plan caveat)
+	-- string error: Luau adds the position prefix (level 1) - NOT stripped here (plan caveat)
 	local Safe2 = Fallback(function(): string
 		error("boom")
 	end, function(err: any): any
@@ -50,7 +50,7 @@ do
 	end)
 	local got = Safe2()
 	assert(type(got) == "string" and string.find(got, "boom", 1, true) and string.find(got, SPEC_FILE, 1, true), `raw message kept: {got}`)
-	-- level 0 → bare message
+	-- level 0 -> bare message
 	local Safe3 = Fallback(function(): string
 		error("bare", 0)
 	end, function(err: any): any

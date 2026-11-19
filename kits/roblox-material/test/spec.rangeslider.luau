@@ -143,7 +143,7 @@ H.section("M3 vertical range (MDC RangeSlider shares BaseSlider's orientation): 
 	H.setAbs(s, 50, 100, 68, L0)
 	local hs, he = H.find(s, "HandleStart"), H.find(s, "HandleEnd")
 	assert(hs.Size == UDim2.fromOffset(68, 4), "turned handle")
-	-- (UDim offsets are whole numbers — the fraction's px part truncates, as on the engine: within 1 px)
+	-- (UDim offsets are whole numbers - the fraction's px part truncates, as on the engine: within 1 px)
 	local function close(a: number, b: number): boolean
 		return math.abs(a - b) < 1
 	end
@@ -427,7 +427,7 @@ H.section("M3 range ends: pieces beyond a handle shrink to 0 with constant fills
 			end
 			run("Start", function(x) lo:Set(x) end, 30, 0)
 			run("End", function(x) hi:Set(x) end, 70, 100)
-			-- the middle piece: the handles meet (a 16 px gap closes it) — no pop either
+			-- the middle piece: the handles meet (a 16 px gap closes it) - no pop either
 			lo:Set(40)
 			local mid = H.find(s, "Active")
 			local last = -1

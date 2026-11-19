@@ -1,5 +1,5 @@
 --[[
-	quad-error contract — the user's experiment file assertions, kept as a
+	quad-error contract - the user's experiment file assertions, kept as a
 	standing spec (round12 `H-231`; design/API are the user's own).
 	Level tags are layer numbers; errorAt blames the line *inside* the
 	outermost frame tagged with the layer, errorBefore blames that frame's
@@ -11,11 +11,11 @@ local QuadError = require("../luau_packages/quad_error")
 local mock = require("./mock")
 local assertBlamesUser = mock.assertBlamesUser -- `H-282`
 
--- 네임스페이스 형태(사용자 결정 — 사본 분리 문제): 유틸은 상태 없는 생성자,
+-- 네임스페이스 형태(사용자 결정 - 사본 분리 문제): 유틸은 상태 없는 생성자,
 -- 태그 맵은 네임스페이스 인스턴스에 산다. 여기선 자체 네임스페이스로 계약만 검증.
 local Err = QuadError.new()
 
--- strict 모드에서 `collectgarbage`는 선언 안 된 전역 — 표준 luau CLI엔 있다(Roblox엔 없음)
+-- strict 모드에서 `collectgarbage`는 선언 안 된 전역 - 표준 luau CLI엔 있다(Roblox엔 없음)
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 
 -- The current line is read with debug.info(1, "l") at each use site, not through a helper: under -O2
@@ -98,13 +98,13 @@ do
 	function F.mid()
 		F.deep()
 	end
-	-- mid는 태그 안 함(익명 중간 클로저 흉내) — 그래도 스캔이 끊기지 않는다
+	-- mid는 태그 안 함(익명 중간 클로저 흉내) - 그래도 스캔이 끊기지 않는다
 	function F.entry()
 		outerCall = (debug.info(1, "l") :: any) + 1
 		F.mid()
 	end
 	Err.setFuncLevel(7, F.deep)
-	Err.setFuncLevel(7, F.entry) -- 같은 레이어 태그가 안팎에 둘 — 바깥(F.entry)이 매치
+	Err.setFuncLevel(7, F.entry) -- 같은 레이어 태그가 안팎에 둘 - 바깥(F.entry)이 매치
 	local ok, err = pcall(F.entry)
 	assert(not ok, "sandwiched raise still errors")
 	assertBlames(err, outerCall, "boom-outermost") -- entry 안의 줄(= 바깥 매치)
@@ -122,7 +122,7 @@ do
 	end)
 	assert(not ok, "no matching layer still raises")
 	assert(string.find(tostring(err), "boom-nomatch", 1, true) ~= nil, "message survives the fallback")
-	-- `H-269`: 폴백은 raise 자리를 blame한다 — quad-error 내부 줄이 아니라
+	-- `H-269`: 폴백은 raise 자리를 blame한다 - quad-error 내부 줄이 아니라
 	assertBlamesUser(err, "spec.errorutil.luau", "errorAt fallback", errLine)
 	local err2Line = 0
 	local ok2, err2 = pcall(function()
@@ -131,7 +131,7 @@ do
 	end)
 	assert(not ok2, "nearest raises")
 	assertBlamesUser(err2, "spec.errorutil.luau", "errorAtNearest fallback", err2Line)
-	-- `H-283`: Before 쌍의 폴백도 raise 자리 — 4/4 전부 커버(센티널 번역이
+	-- `H-283`: Before 쌍의 폴백도 raise 자리 - 4/4 전부 커버(센티널 번역이
 	-- 4벌 복사인 채 유지되는 이유는 quad-error 본문 주석 참고: 프레임 산술)
 	local errBLine = 0
 	local okB, errB = pcall(function()
@@ -147,7 +147,7 @@ do
 	end)
 	assert(not okBN, "beforeNearest raises")
 	assertBlamesUser(errBN, "spec.errorutil.luau", "errorBeforeNearest fallback", errBNLine)
-	-- `H-270`: layer 0(무태그) 요청이 유령 최상단 프레임에 오매치되지 않는다 —
+	-- `H-270`: layer 0(무태그) 요청이 유령 최상단 프레임에 오매치되지 않는다 -
 	-- 실재하는 최외곽 무태그 프레임(이 파일)을 blame
 	local ok3, err3 = pcall(function()
 		Err.errorAt("boom-zero", QuadError.ERROR_LEVEL_DEFAULT)
@@ -160,9 +160,9 @@ print()
 print("=== 5. 태그 맵은 weak — 죽은 함수의 태그가 맵을 붙잡지 않는다 ===")
 do
 	local probe: { [number]: any } = setmetatable({}, { __mode = "v" }) :: any
-	-- 팩토리 경유 + 업밸류 캡처 — (a) 무업밸류 클로저는 프로토에 캐싱돼 안 죽고,
+	-- 팩토리 경유 + 업밸류 캡처 - (a) 무업밸류 클로저는 프로토에 캐싱돼 안 죽고,
 	-- (b) 같은 프레임에서 인라인 생성하면 죽은 레지스터가 붙잡아 GC 관측이 안 된다
-	-- (둘 다 이 spec을 쓰며 실측 — mock의 `false or` 관용구와 같은 계열)
+	-- (둘 다 이 spec을 쓰며 실측 - mock의 `false or` 관용구와 같은 계열)
 	local function makeTagged(): any
 		local upvalue = {}
 		local fn = function()
@@ -186,13 +186,13 @@ do
 	local function b() end
 	Err.setFuncLevel(6, a, b)
 	assert(Err.getFuncLevel(a) == 6 and Err.getFuncLevel(b) == 6, "both tagged in one call")
-	-- 배열 리터럴의 nil 구멍은 루프가 조용히 건너뛰었다(`H-410` list drift) — 가변인자는 로드 시점에 터진다
+	-- 배열 리터럴의 nil 구멍은 루프가 조용히 건너뛰었다(`H-410` list drift) - 가변인자는 로드 시점에 터진다
 	local okNil, errNil = pcall(function()
 		Err.setFuncLevel(6, a, (nil :: any), b)
 	end)
 	assert(not okNil and string.find(tostring(errNil), "argument #3 must be a function (got nil)", 1, true) ~= nil, "nil hole rejected: " .. tostring(errNil))
 	assert(Err.getFuncLevel(b) == 6, "the raise leaves earlier tags in place (b was tagged before)")
-	-- 옛 (func, level) 순서는 level 자리에 함수가 와서 즉시 에러 — 조용한 오태깅 없음
+	-- 옛 (func, level) 순서는 level 자리에 함수가 와서 즉시 에러 - 조용한 오태깅 없음
 	local okOld, errOld = pcall(function()
 		Err.setFuncLevel((a :: any), 7)
 	end)

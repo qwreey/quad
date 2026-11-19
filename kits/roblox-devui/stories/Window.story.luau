@@ -45,7 +45,7 @@ return StoryKit.story({
 			),
 		})
 		-- more windows of the same manager to group as tabs or split (try: Notes on the bottom band of the story window,
-		-- then Output on the right outer edge of the two — the explorer / props + output shape)
+		-- then Output on the right outer edge of the two - the explorer / props + output shape)
 		local function extra(title: string, key: string, x: number, y: number): Frame
 			return Devui.Window({
 				Title = title,

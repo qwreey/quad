@@ -194,7 +194,7 @@ H.section("hover to switch: while a bar menu is open, entering another title ope
 	assert(o.Count:Get() == 0)
 	H.fire(edit, "MouseEnter", 0, 0)
 	assert(o.Count:Get() == 0, "closed again: hovering opens nothing")
-	-- a press (touch: no hover) on another title while one is open switches at once — the catcher does not eat it
+	-- a press (touch: no hover) on another title while one is open switches at once - the catcher does not eat it
 	H.setAbs(file, 0, 0, 40, 19)
 	H.setAbs(edit, 40, 0, 40, 19)
 	click(file)

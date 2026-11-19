@@ -293,7 +293,7 @@ end)
 
 H.section("settle keeps the content under the bar: a stop part way moves the canvas with the bar (no gap, no overlap)", function()
 	-- the kit layout (Scroll.luau header): a row sits at `expanded - CanvasPosition.Y`, the bar's bottom at
-	-- `expanded + HeightOffset` — the first row meets the bar's bottom iff CanvasPosition.Y + HeightOffset == 0
+	-- `expanded + HeightOffset` - the first row meets the bar's bottom iff CanvasPosition.Y + HeightOffset == 0
 	local function rowGap(bar: any, list: any, expanded: number): number
 		return (expanded - list.CanvasPosition.Y) - bar.Size.Y.Offset
 	end
@@ -327,7 +327,7 @@ H.section("settle keeps the content under the bar: a stop part way moves the can
 	settleOut()
 	assert(bar.Size == UDim2.new(1, 0, 0, 64) and near(list.CanvasPosition.Y, 0), `enter show: canvas {list.CanvasPosition.Y}`)
 	-- deep in the list the bar comes back 30 px (0.47 hidden): showing it scrolls the content down with it, as
-	-- Compose's padding pushes the list — the content's own scroll (canvas + offset) stays 436
+	-- Compose's padding pushes the list - the content's own scroll (canvas + offset) stays 436
 	scrollTo(list, 500)
 	scrollTo(list, 470)
 	assert(near(enter.State.HeightOffset:Get(), -34))

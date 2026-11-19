@@ -1,7 +1,7 @@
 --[[
-	Attr 계약 (M10, round16 spike) — 단일 키(`base/attribute-plan.md`
+	Attr 계약 (M10, round16 spike) - 단일 키(`base/attribute-plan.md`
 	"단일 키"/"동등성"/"메커니즘"/"이름 소유권") + 그룹(같은 문서 "그룹
-	`Attr(...)`"/"메커니즘 — 그룹 전용 키로 단일 키 경로에 위임").
+	`Attr(...)`"/"메커니즘 - 그룹 전용 키로 단일 키 경로에 위임").
 	mock의 `installTagAttrOps` 로그로 "클로저는 setAttr를 절대 안
 	부른다"·"필드 하나 변경은 그룹 재처리 없이 단일 키 경로"를 직접 관측.
 ]]
@@ -26,7 +26,7 @@ do
 	assert(not pcall(function()
 		(a :: any).x = 1
 	end), "frozen")
-	-- 통합 감사 2라운드: 생성자·합성 검증의 blame(H-238 태깅)
+	-- 통합 감사 2라운드: 생성자, 합성 검증의 blame(H-238 태깅)
 	local errKLine = 0
 	local okK, errK = pcall(function()
 		errKLine = (debug.info(1, "l") :: any) + 1
@@ -60,8 +60,8 @@ do
 		q.Attr(q.Ref(1))
 	end)
 	assert(not okR and string.find(tostring(errR), "plain tables", 1, true) ~= nil, "a Ref (metatable) is not flattened field by field: " .. tostring(errR))
-	-- 1순회 `H-368`: brands are not metatables — the metatable-less quad values
-	-- (AttrKey — a frozen `{ Name }`) were still flattened into `{ Name = "…" }`
+	-- 1순회 `H-368`: brands are not metatables - the metatable-less quad values
+	-- (AttrKey - a frozen `{ Name }`) were still flattened into `{ Name = "…" }`
 	local errKLine = 0
 	local okK, errK = pcall(function()
 		errKLine = (debug.info(1, "l") :: any) + 1
@@ -69,7 +69,7 @@ do
 	end)
 	assert(not okK and string.find(tostring(errK), "plain tables", 1, true) ~= nil, "an AttrKey (brand, no metatable) is not a plain table: " .. tostring(errK))
 	mock.assertBlamesUser(errK, "spec.attribute.luau", "AttrKey-arg blame", errKLine)
-	-- function values: the engine cannot store one — raise at construction, not
+	-- function values: the engine cannot store one - raise at construction, not
 	-- inside setAttr at dispatch depth (quad-roblox's OnChange descriptor
 	-- `{ Name, Callback }` lands here too)
 	local errFLine = 0
@@ -82,7 +82,7 @@ do
 	-- 7순회 `H-421`: the empty-name gate covers the group constructor and the scalar sugar too
 	assert(not pcall(function() q.Attr({ [""] = 5 }) end), "group: empty attribute name rejected")
 	assert(not pcall(function() q.NumberAttr("", 5) end), "sugar: empty attribute name rejected")
-	-- positive control — raw + State + None still flow
+	-- positive control - raw + State + None still flow
 	local ok = q.Attr({ A = 1, B = q.Source("x"), C = q.None })
 	assert((ok :: any).__quadAttr == true, "AttrMarker field readable (H-300, 2026-09-07 마커 전면화)")
 	assert(ok:NameMap().A == 1, "raw/State/None values are untouched")
@@ -98,10 +98,10 @@ do
 	local attrs = mock.getAttributes(inst)
 	assert(attrs.Hp == 5 and attrs.Title == "quad", "both set (store unwrapped by StateHandler)")
 
-	hp:Set(7) -- 필드 갱신 — 그 키 체인만 다시 돌고 setAttr 재호출
+	hp:Set(7) -- 필드 갱신 - 그 키 체인만 다시 돌고 setAttr 재호출
 	assert(mock.getAttributes(inst).Hp == 7, "reactive update")
 
-	q.Dispatch.process(inst, q.AttrKey("Title"), q.None, 1) -- None → nil 재귀
+	q.Dispatch.process(inst, q.AttrKey("Title"), q.None, 1) -- None -> nil 재귀
 	assert(mock.getAttributes(inst).Title == nil, "None deletes via the same key handler")
 	print("PASS")
 end
@@ -144,7 +144,7 @@ do
 	end
 
 	local before = #log
-	storeA.Hp:Set(99) -- 옛 store — 구독이 끊겼으므로 아무 일도 없어야 함
+	storeA.Hp:Set(99) -- 옛 store - 구독이 끊겼으므로 아무 일도 없어야 함
 	assert(#log == before, "old subscription is dead (no leak)")
 	assert(mock.getAttributes(inst).Hp == 5, "value untouched by the dead store")
 	print("PASS")
@@ -181,7 +181,7 @@ do
 	assert(not ok, "cross-owner claim must error")
 	assert(string.find(tostring(err), 'attribute "Hp" is already bound by another owner', 1, true) ~= nil, "domain message: " .. tostring(err))
 	mock.assertBlamesUser(err, "spec.attribute.luau", "claim blame", errLine)
-	-- [2026-09-06] 그룹↔그룹 같은 이름 — 스파이크 19 B 섹션의 재작성 지침이 요구한
+	-- [2026-09-06] 그룹<->그룹 같은 이름 - 스파이크 19 B 섹션의 재작성 지침이 요구한
 	-- 음성 대조군(0-Z 확정 내용): 다른 그룹 객체가 같은 이름을 노려도 즉시 error
 	local inst2 = Instance.new("Frame")
 	local ok2, err2 = pcall(function()
@@ -218,7 +218,7 @@ do
 
 	local bare = Quad.NewModule()
 	-- [M10 엔진 축] mockProvider가 attribute op까지 심으므로 모듈 자신의 스텁을
-	-- 붙잡아 뒀다가 설치 뒤 되돌린다(spec.tag 2와 같은 이유 — 디스패치 경유
+	-- 붙잡아 뒀다가 설치 뒤 되돌린다(spec.tag 2와 같은 이유 - 디스패치 경유
 	-- blame 경로 유지)
 	local stub = bare.Backend.setAttr
 	mock.installLifetime(bare)
@@ -249,7 +249,7 @@ do
 	-- 그리고 진짜 교체는 여전히 작동(재발행 스킵이 후속 교체를 막지 않는다)
 	q.Dispatch.process(inst, 1, q.Attr({ Hp = 7 }), 1)
 	-- 키 retractor는 claim만 반납하고 엔진 부작용이 없다(attribute-plan "이름
-	-- 소유권" — 삭제는 None 경로) — 그래서 Name은 엔진에 남고 Hp만 갱신된다
+	-- 소유권" - 삭제는 None 경로) - 그래서 Name은 엔진에 남고 Hp만 갱신된다
 	assert(mock.getAttributes(inst).Hp == 7 and mock.getAttributes(inst).Name == "hero", "replacement re-applies (retract has no engine side effect by contract)")
 	-- State로 감싼 그룹의 같은 값 재발행도 StateHandler 경유로 같은 dedup
 	local src = q.Source(group)
@@ -276,14 +276,14 @@ do
 	hp:Set(4)
 	assert(mock.getAttributes(inst).Hp == 4, "State value stays reactive (StateHandler downstream)")
 	-- None = 삭제는 바인딩된 State 경유(새 슈가 값을 다른 자리에 두면 그룹과 같은
-	-- 이름 claim 충돌 — 아래 inst3에서 단언)
+	-- 이름 claim 충돌 - 아래 inst3에서 단언)
 	local inst2 = Instance.new("Frame")
 	local src = q.Source("a")
 	q.Dispatch.drive(inst2, { q.StringAttr("Label", src) })
 	assert(mock.getAttributes(inst2).Label == "a", "reactive sugar")
 	src:Set(q.None)
 	assert(mock.getAttributes(inst2).Label == nil, "None deletes")
-	-- 검증: 이름·nil·raw 타입 불일치(State/None은 통과)
+	-- 검증: 이름, nil, raw 타입 불일치(State/None은 통과)
 	-- each case records its own line just before the call it expects to raise
 	local errLine = 0
 	local cases: { [string]: () -> () } = {
@@ -305,7 +305,7 @@ do
 		q.Dispatch.process(inst3, q.AttrKey("Owned"), "y", 1)
 	end)
 	assert(not okC, "direct key cannot steal a sugar-claimed name")
-	-- (같은 자리 교체는 하강 diff가 옛 그룹을 먼저 물리므로 충돌이 아니다 —
+	-- (같은 자리 교체는 하강 diff가 옛 그룹을 먼저 물리므로 충돌이 아니다 -
 	-- 충돌은 서로 다른 자리에 같은 이름을 둘 때)
 	local okD = pcall(function()
 		q.Dispatch.drive(Instance.new("Frame") :: any, { q.StringAttr("Owned", "x"), q.StringAttr("Owned", "z") })

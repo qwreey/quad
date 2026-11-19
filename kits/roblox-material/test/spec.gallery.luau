@@ -498,7 +498,7 @@ H.section("app bar screens (Scaffold): the content region and the list's Scrolli
 			H.advance(0.02)
 			check(`settle {i}`)
 		end
-		-- settled: the first row meets the bar's bottom (the canvas moved with the bar — no gap)
+		-- settled: the first row meets the bar's bottom (the canvas moved with the bar - no gap)
 		local rowTop = expanded - content.CanvasPosition.Y
 		assert(math.abs(rowTop - bar.Size.Y.Offset) < 1e-3 or name == "PinnedAppBarScreen", `{name}: first row {rowTop} vs bar bottom {bar.Size.Y.Offset}`)
 		content.CanvasPosition = Vector2.new(0, 0)

@@ -1,5 +1,5 @@
 --!strict
--- Text / TextWrapped / TextColored / TextDisabled / LabelText — every text and colour is a control Source.
+-- Text / TextWrapped / TextColored / TextDisabled / LabelText - every text and colour is a control Source.
 local DevuiM = require("../src")
 local q = require("./Quad")
 local Devui = DevuiM(q)

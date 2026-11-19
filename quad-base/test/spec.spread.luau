@@ -1,7 +1,7 @@
 --!nocheck
 --[[
-	Spread (3.4.0, `.claude/research/release-3.4.0-plan.md` 단위 3) — `q.Raw.Spread` and its `drive` pre-pass.
-	Canon: `.claude/research/component-flatten-sugar-plan.md` 5절 (2026-10-16 + 2026-10-20 Add·CRUD):
+	Spread (3.4.0, `.claude/research/release-3.4.0-plan.md` 단위 3) -`q.Raw.Spread` and its `drive` pre-pass.
+	Canon: `.claude/research/component-flatten-sugar-plan.md` 5절 (2026-10-16 + 2026-10-20 Add, CRUD):
 	one level deep (Spreads met in the constructor / `:Append` are flattened there), "the first one in place
 	wins" (inline keys are the first layer, then Spreads in order; Modifiers only fill what is left), array
 	values append at the Spread's position, a Spread is locked once placed or spread, `:Append` takes only a
@@ -155,7 +155,7 @@ do
 		errLine = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(Instance.new("Frame"), { Hooks = Spread {} })
 	end, "Quad0068", "a Spread at a key in an element")
-	-- a Modifier field also lands at a string key — refused when the Modifier is built (drive's Quad0068
+	-- a Modifier field also lands at a string key - refused when the Modifier is built (drive's Quad0068
 	-- check runs before the fields are merged, so it would not see it)
 	expectError(function()
 		errLine = (debug.info(1, "l") :: any) + 1

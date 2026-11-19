@@ -1,9 +1,9 @@
 --[[
-	M11 단위 ② 계약 — `Handlers/Property.luau`의 `isTween(realv)` 분기 + 3-상태
+	M11 단위 2) 계약 -`Handlers/Property.luau`의 `isTween(realv)` 분기 + 3-상태
 	릴레이션 슬롯 + override 정책(`base/tween-plan.md` "3-상태 저장" 분기 1~3,
-	"override 정책" 절, "옵션 값 모양" 절). 엔진은 mock `TweenService`(보간 없음 —
-	Create/Play/Cancel 기록)와 `TweenInfo` 심(인자 기록)으로 대체 — 실제 보간·
-	Cancel 유지·Finish 스냅의 엔진 시맨틱은 Studio(brief Q7).
+	"override 정책" 절, "옵션 값 모양" 절). 엔진은 mock `TweenService`(보간 없음 -
+	Create/Play/Cancel 기록)와 `TweenInfo` 심(인자 기록)으로 대체 - 실제 보간,
+	Cancel 유지, Finish 스냅의 엔진 시맨틱은 Studio(brief Q7).
 
 	CLI 실주행 심(spec.handlers 관용구): `getfenv(installProperty).game`(Reflection +
 	TweenService), `getfenv(installProperty).TweenInfo`, `getfenv(D.New).Instance`, `q.Backend.isInst`.
@@ -29,7 +29,7 @@ local gameShim = mock.gameShim(REFLECTED)
 local q: any = Quad.NewModule():UseProvider(QuadRoblox)
 ;(getfenv(installProperty) :: any).game = gameShim
 ;(getfenv(installProperty) :: any).TweenInfo = mock.tweenInfoShim
--- `H-333`: absent convenience fields are filled with the engine defaults — the
+-- `H-333`: absent convenience fields are filled with the engine defaults - the
 -- enum defaults come from the `Enum` global, shimmed here with plain markers
 ;(getfenv(installProperty) :: any).Enum = { EasingStyle = { Quad = "Quad" }, EasingDirection = { Out = "Out" }, PlaybackState = { Completed = "Completed", Cancelled = "Cancelled" } }
 ;(getfenv(installEvent) :: any).game = gameShim
@@ -147,7 +147,7 @@ do
 	local f = q.Elem "Frame"({ Size = src:Apply(q.Animate({ Time = 0.2 })) }) :: any
 	src:Set(10)
 	assert(#log == 1 and log[1].props.Size == 10, "first animated set")
-	src:Set(10) -- H-391 재현 경로 — 같은 값 재발행(Animate는 매번 새 Tween 객체를 만든다)
+	src:Set(10) -- H-391 재현 경로 - 같은 값 재발행(Animate는 매번 새 Tween 객체를 만든다)
 	assert(#log == 1 and lastTween().cancels == 0, "Q25: same target VALUE — no cancel, no new engine tween")
 	src:Set(q.None)
 	assert(#log == 1 and f.Size == nil and lastTween().cancels == 1, "Q8: None passes Animate untouched → Property writes nil, active tween cancelled (Q33)")
@@ -178,9 +178,9 @@ do
 	local src = q.Source(t1 :: any)
 	local f = q.Elem "Frame"({ Size = src }) :: any
 	assert(f.Size == 10 and #log == 0, "first set: snap, no engine tween")
-	src:Set(t1) -- before Q26 this made a same→same engine tween
+	src:Set(t1) -- before Q26 this made a same->same engine tween
 	assert(#log == 0, "same target re-emitted after the snap: folded (no Create)")
-	src:Set(Tween({ Value = 10, Time = 0.3 })) -- a different object, equal Value — Q25 value dedup
+	src:Set(Tween({ Value = 10, Time = 0.3 })) -- a different object, equal Value - Q25 value dedup
 	assert(#log == 0, "equal Value in a fresh object: still folded")
 	local t2 = Tween({ Value = 20, Time = 0.3 })
 	src:Set(t2)
@@ -213,23 +213,23 @@ print()
 print("=== 10. round11 H-547 (2026-09-17) → Q65 (2026-09-18) — 기록은 (inst, k)에 인스턴스 수명 동안 남는다: 철거·핸들러 교체 뒤에도 '쓴 적 있음'이라 다음 Tween은 애니메이션; 진행 중이던 트윈만 Cancel 뒤 true; retractor는 GC를 견딘다 ===")
 do
 	mock.resetTweenLog()
-	-- (1) plain → teardown → Tween: ANIMATES — the property was written once, that is what "first set" means
+	-- (1) plain -> teardown -> Tween: ANIMATES - the property was written once, that is what "first set" means
 	local f = q.Elem "Frame"({ Size = 1 }) :: any
 	q.Dispatch.retractFrom(f, "Size", 1)
 	q.Dispatch.drive(f, { Size = Tween({ Value = 5, Time = 0.3 }) })
 	assert(f.Size == 1 and #log == 1, "not a first set any more: engine tween, no snap")
-	-- (1b) Q65's three paths — the handler switch (plain ↔ State, via None) no longer erases the record
+	-- (1b) Q65's three paths - the handler switch (plain <-> State, via None) no longer erases the record
 	mock.resetTweenLog()
 	local h = q.Elem "Frame"({ Size = 0 }) :: any
-	q.Dispatch.drive(h, { Size = q.Source(Tween({ Value = 10, Time = 0.3 })) }) -- plain → State
+	q.Dispatch.drive(h, { Size = q.Source(Tween({ Value = 10, Time = 0.3 })) }) -- plain -> State
 	assert(#log == 1, "plain → State: animates (was: snapped)")
 	local hs = q.Source(Tween({ Value = 20, Time = 0.3 }) :: any)
-	q.Dispatch.drive(h, { Size = hs }) -- State → State (same handler, value swap): animates
+	q.Dispatch.drive(h, { Size = hs }) -- State -> State (same handler, value swap): animates
 	assert(#log == 2, "State swap animates")
-	hs:Set(q.None) -- writes nil (Q33) — the mock accepts it; the running tween is cancelled
+	hs:Set(q.None) -- writes nil (Q33) - the mock accepts it; the running tween is cancelled
 	hs:Set(Tween({ Value = 30, Time = 0.3 }))
 	assert(#log == 3, "after None: still not a first set — animates (was: snapped)")
-	-- (2) Tween → plain → (GC in the window) → teardown → Tween: still snaps
+	-- (2) Tween -> plain -> (GC in the window) -> teardown -> Tween: still snaps
 	mock.resetTweenLog()
 	local src = q.Source(0 :: any)
 	local g = q.Elem "Frame"({ Size = src }) :: any
@@ -237,7 +237,7 @@ do
 	assert(#log == 1, "engine tween")
 	-- GC INSIDE the process window (code-review): the mock fires the property-changed signal
 	-- synchronously from `__newindex`, so an OnChange that collects runs while Dispatch has
-	-- parked NOOP in the chain slot — the only moment the weak retractor cache is unanchored
+	-- parked NOOP in the chain slot - the only moment the weak retractor cache is unanchored
 	q.Dispatch.drive(g, { q.OnChange "Frame" "Size" (function()
 		collectgarbage()
 		collectgarbage()
@@ -247,7 +247,7 @@ do
 	assert(log[1].tween.cancels >= 1, "teardown cancelled the running tween")
 	q.Dispatch.drive(g, { Size = Tween({ Value = 9, Time = 0.5 }) })
 	assert(g.Size == 7 and #log == 2, "re-driven Tween animates (the record survived teardown)")
-	-- (3) a RUNNING tween at teardown: Cancel, and the record forgets the target (true) — a re-declared
+	-- (3) a RUNNING tween at teardown: Cancel, and the record forgets the target (true) - a re-declared
 	-- same-target Tween must play (G-7), not be deduped against a value the property never reached
 	mock.resetTweenLog()
 	local k = q.Elem "Frame"({ Size = 0 }) :: any
@@ -258,7 +258,7 @@ do
 	q.Dispatch.drive(k, { Size = Tween({ Value = 50, Time = 1 }) })
 	assert(#log == 2, "same target after a cancelled tween plays again (record was downgraded to true)")
 	-- (4) code-review: a tween that COMPLETED before teardown (the property holds its target) keeps its
-	-- { Value } record — a re-declared same target is deduped, not replayed as a no-op tween
+	-- { Value } record - a re-declared same target is deduped, not replayed as a no-op tween
 	mock.resetTweenLog()
 	local m = q.Elem "Frame"({ Size = 0 }) :: any
 	q.Dispatch.drive(m, { Size = Tween({ Value = 60, Time = 1 }) })
@@ -294,7 +294,7 @@ do
 	assert(f.Size == 1 and #log == 0, "first set snaps")
 	assert(table.concat(order, ",") == "a:started,a:completed", "snap: Started then Completed, synchronously: " .. table.concat(order, ","))
 	table.clear(order)
-	-- replacement while running: old Cancelled → new Started, nothing else yet
+	-- replacement while running: old Cancelled -> new Started, nothing else yet
 	src:Set(tw("b", 2))
 	local b = lastTween()
 	assert(b.plays == 1 and table.concat(order, ",") == "b:started", "engine tween b started: " .. table.concat(order, ","))
@@ -303,7 +303,7 @@ do
 	assert(b.cancels == 1 and table.concat(order, ",") == "b:cancelled,c:started", "order on replace: " .. table.concat(order, ","))
 	table.clear(order)
 	local c = lastTween()
-	-- natural finish: engine Completed(Completed) → c:completed once; the connection is gone afterwards
+	-- natural finish: engine Completed(Completed) -> c:completed once; the connection is gone afterwards
 	c:simulateCompleted()
 	assert(table.concat(order, ",") == "c:completed", "natural finish: " .. table.concat(order, ","))
 	table.clear(order)
@@ -316,7 +316,7 @@ do
 	-- the engine re-fires Completed(Cancelled) for a finished tween: quad ignores it (disconnected)
 	c:Cancel()
 	assert(#order == 0, "stray engine Cancelled after finish is ignored")
-	-- teardown while running → Cancelled; teardown after finish → nothing
+	-- teardown while running -> Cancelled; teardown after finish -> nothing
 	q.Dispatch.retractFrom(f, "Size", 1)
 	assert(d.cancels == 1 and table.concat(order, ",") == "d:cancelled", "teardown cancels a running tween: " .. table.concat(order, ","))
 	table.clear(order)
@@ -328,7 +328,7 @@ do
 	table.clear(order)
 	q.Dispatch.retractFrom(g, "Size", 1)
 	assert(e.cancels == 0 and #order == 0, "teardown after a natural finish fires nothing")
-	-- Dedup skip: same target → nothing fires, tween keeps running
+	-- Dedup skip: same target -> nothing fires, tween keeps running
 	mock.resetTweenLog()
 	local src2 = q.Source(0 :: any)
 	local h = q.Elem "Frame"({ Size = src2 }) :: any
@@ -347,7 +347,7 @@ do
 	local _i = q.Elem "Frame"({ Size = src3 }) :: any
 	src3:Set(Tween({ Value = 1, Time = 0.3 }))
 	assert(#lastTween().Completed.connections == 0, "no connection without Completed/Cancelled")
-	-- deferred-notice window — PlaybackState already Completed but the signal not yet delivered: finishing is
+	-- deferred-notice window - PlaybackState already Completed but the signal not yet delivered: finishing is
 	-- decided only by the signal arriving (user decision 2026-11-04), so a synchronous replacement is a Cancelled
 	-- like any other, and the late engine notice is ignored
 	mock.resetTweenLog()
@@ -363,9 +363,9 @@ do
 	table.clear(order)
 	w.Completed:Fire("Completed") -- the late notice
 	assert(#order == 0, "late notice ignored")
-	-- code-review (b): a throwing Cancelled callback settles the record first — the next write does not
+	-- code-review (b): a throwing Cancelled callback settles the record first - the next write does not
 	-- Cancel/fire the same tween again, and the new tween still starts.
-	-- [관측 — 계약 아님] (2026-10-02 user decision, `architecture.md` "예외 안전성 계약"): the state after a
+	-- [관측 - 계약 아님] (2026-10-02 user decision, `architecture.md` "예외 안전성 계약"): the state after a
 	-- throwing callback is pinned here as the current observation, not promised (roblox/06 says so too).
 	mock.resetTweenLog()
 	local src5 = q.Source(0 :: any)
@@ -396,7 +396,7 @@ do
 	m.Size = 2
 	q.Dispatch.retractFrom(m, "Size", 1)
 	assert(n.cancels == 0, "finished tween not cancelled at teardown")
-	-- round12 Q71 (`H-594`): Destroy runs no retractor — the tween finishes on the corpse; its Completed
+	-- round12 Q71 (`H-594`): Destroy runs no retractor - the tween finishes on the corpse; its Completed
 	-- notice is ignored (isClaimed false: gcconn cut), and nothing is cancelled
 	mock.resetTweenLog()
 	table.clear(order)
@@ -451,7 +451,7 @@ do
 	q.Dispatch.retractFrom(f, "Size", 1)
 	assert(take() == "e:X(F,Size,5)", "teardown in the window reports Cancelled: " .. table.concat(seen, " "))
 	-- re-entry from the old Cancelled: lands after this write, one tween left, final = the inner value.
-	-- OBSERVED — NOT A CONTRACT (round14 Q163 (a), user decision 2026-10-04): the next tween is chained from
+	-- OBSERVED - NOT A CONTRACT (round14 Q163 (a), user decision 2026-10-04): the next tween is chained from
 	-- `Completed`; re-writing the same State from `Started`/`Cancelled` is undefined (consistent on this
 	-- replacement path today, split on the teardown path). Kept as an observation of today's behaviour.
 	mock.resetTweenLog()
@@ -487,7 +487,7 @@ do
 	end)
 	assert(not okT and string.find(tostring(errT), "Quad0083", 1, true) ~= nil and string.find(tostring(errT), "got Tween", 1, true) ~= nil, "braces-forgotten Tween is refused and named: " .. tostring(errT))
 	-- [2026-10-01 user decision] a registered brand means its owner is installed: a Tween with no handler
-	-- gets the quad-value hint, not "the provider (e.g. quad-roblox) is not initialized" — quad-roblox IS
+	-- gets the quad-value hint, not "the provider (e.g. quad-roblox) is not initialized" - quad-roblox IS
 	local okA, errA = pcall(function()
 		q.Dispatch.process(q.Elem "Frame"({}), 1, Tween({ Value = 1 }), 1)
 	end)
@@ -522,7 +522,7 @@ print()
 print("=== round14 Q174 보강 (b) (2026-10-06) — q.debug 되먹임 감지기: Completed에서 같은 원천에 다음 Tween을 잇는 연쇄는 스냅(동기)이어도 정의(Q163·Q164 (a′)) — 0줄; Started·Cancelled 안 되쓰기는 정의되지 않음(Q163) — 1줄 ===")
 do
 	local LINE = "Observer: a change reached this Observer while its own fn was running"
-	-- every quad-base `q.debug` line leaves through DebugPrint.luau — capture that module's env
+	-- every quad-base `q.debug` line leaves through DebugPrint.luau - capture that module's env
 	local env: any = getfenv(q._debugPrint)
 	local lines: { string } = {}
 	local function capture(f: () -> ())
@@ -545,7 +545,7 @@ do
 		return n
 	end
 	q.debug = true
-	-- (a) a snap `Completed` chain (Info-less `Time = 0` — what `Animate` hands over with `CanAnimate = false`):
+	-- (a) a snap `Completed` chain (Info-less `Time = 0` - what `Animate` hands over with `CanAnimate = false`):
 	-- each Completed sets the next Tween on the same Source, synchronously inside its dispatch; the chain ends
 	local src = q.Source(0 :: any)
 	local f = q.Elem "Frame"({ Name = "A", Size = src }) :: any
@@ -563,7 +563,7 @@ do
 	end)
 	assert(hops == 3 and f.Size == 3, "the chain ran to its end: hops " .. hops .. ", Size " .. tostring(f.Size))
 	assert(count() == 0, "snap Completed chain: no line: " .. table.concat(lines, " | "))
-	-- the first-set snap (mount) chains the same way — also no line
+	-- the first-set snap (mount) chains the same way - also no line
 	capture(function()
 		local hops0 = 0
 		local src0 = q.Source(0 :: any)
@@ -606,8 +606,8 @@ do
 	end)
 	assert(count() == 1, "re-write from Cancelled: one line: " .. table.concat(lines, " | "))
 	-- (c) round14 확인 패스 code-review 1: the registered `Completed` frame exempts only the NEAREST Observer outside
-	-- it (S2's StateHandler Observer, which dispatched the Tween) — a user Observer O further out, whose fn set S2,
-	-- whose snap Tween's `Completed` then writes O's own upstream S, is a real loop: one line (was 0 — the frame
+	-- it (S2's StateHandler Observer, which dispatched the Tween) - a user Observer O further out, whose fn set S2,
+	-- whose snap Tween's `Completed` then writes O's own upstream S, is a real loop: one line (was 0 - the frame
 	-- ended the whole walk)
 	capture(function()
 		local s = q.Source(0)
@@ -639,7 +639,7 @@ print("=== round14 Q184 (a) — 쓰기가 동기로 일으킨 신호가 같은 �
 -- Immediate signals (and this mock): `inst[k] = v` fires the changed signal synchronously, an `OnChange`
 -- feeds the same source again, and that inner process records/plays its own tween BEFORE the outer one
 -- writes its record. The outer process re-checks the slot right after each of its writes and yields when
--- it changed — the inner tween stays recorded, so teardown and the next write can still cancel it.
+-- it changed - the inner tween stays recorded, so teardown and the next write can still cancel it.
 do
 	local LOG: { string } = {}
 	local function T(val: any, extra: any?): any
@@ -713,7 +713,7 @@ end
 print()
 print("=== round14 Q154 — Info 없는 Time = 0의 스냅은 재생할 것이 아무것도 없을 때만: Reverses나 RepeatCount가 있으면 엔진 트윈, 0·false로 적은 것은 없는 것과 같다 ===")
 -- Contract: roblox/06 options ("`Info` 없이 `Time = 0`이고 `DelayTime`/`RepeatCount`/`Reverses`도 없으면(또는
--- 0·거짓) … 값을 그 자리에서 씁니다 … 그 셋 중 하나라도 있으면 평소대로 엔진 트윈"). The spec had
+-- 0, 거짓) ... 값을 그 자리에서 씁니다 ... 그 셋 중 하나라도 있으면 평소대로 엔진 트윈"). The spec had
 -- `Time = 0` alone and with `DelayTime`. Mutant (E69 PR10): the `Reverses ~= true` term dropped.
 do
 	local function settled(): (any, any)

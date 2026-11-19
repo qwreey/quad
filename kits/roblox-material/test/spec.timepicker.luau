@@ -89,7 +89,7 @@ local function handleY(root: any): number
 	return H.find(root, "Handle").Position.Y.Offset
 end
 
--- every descendant: Offset-only or full-cover, and nothing auto-sized (the ripple BOUNDED rule — Ripple.luau "NOT SCALE")
+-- every descendant: Offset-only or full-cover, and nothing auto-sized (the ripple BOUNDED rule - Ripple.luau "NOT SCALE")
 local function assertNoPartialScale(root: any, labelText: string)
 	local sized: { any } = (H :: any).findAll(root, function(x: any): boolean
 		return x.Size ~= nil and typeof(x.Size) == "UDim2"
@@ -316,7 +316,7 @@ H.section("Input (12 h): layout, typing rules, errors, auto-advance, OnChange us
 	-- "1": valid (1 AM), no auto-advance for 1 (12 h digits 2..9 only)
 	hourF.Text = "1"
 	assert(hm(value:Get()) == "01:05" and changes[1] == "01:05" and H.find(hourF, "Outline").Enabled == true)
-	-- "13": invalid in 12 h — error, Value keeps 01:05
+	-- "13": invalid in 12 h - error, Value keeps 01:05
 	hourF.Text = "13"
 	H.finishTweens()
 	assert(hm(value:Get()) == "01:05" and hs.Text == "Hour must be 1\u{2013}12" and hs.TextColor3 == L.Error, hs.Text)
@@ -443,7 +443,7 @@ H.section("Modal: draft / OK commits / Cancel discards; title, sizes, mode toggl
 	assert(ok.Interactable == false, "OK disabled while invalid")
 	click(ok)
 	assert(handle.IsOpen:Get() == true)
-	-- review 2026-10-12 B3 (user decision 2026-10-13): back to the dial drops the invalid text — OK is usable again
+	-- review 2026-10-12 B3 (user decision 2026-10-13): back to the dial drops the invalid text - OK is usable again
 	-- without touching the dial, and the input shows the valid time when it comes back
 	click(toggle)
 	assert(picker.Visible == true and ok.Interactable == true, "dial mode after an invalid hour: OK enabled")

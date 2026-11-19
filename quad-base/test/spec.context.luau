@@ -1,5 +1,5 @@
 --[[
-	Context / Provider 계약 — `.claude/base/context-plan.md`: 명시적 값 컨테이너(트리 탐색 없음), Provider는 테이블 신원 키,
+	Context / Provider 계약 -`.claude/base/context-plan.md`: 명시적 값 컨테이너(트리 탐색 없음), Provider는 테이블 신원 키,
 	`Get`은 없으면 에러(사용자 결정), `Peek`은 nil, `Set`은 자기 가방을 변경하고 self 반환, nil 값 거부. 타입은 `Provider<T>`의
 	팬텀 `T`로 `Get`이 추론된다(strict 검사 자체가 단언).
 ]]

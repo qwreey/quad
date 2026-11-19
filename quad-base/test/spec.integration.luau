@@ -1,8 +1,8 @@
 --[[
-	M3 종합 — mock 대상 테스트 (`ROADMAP.md` M3 마지막 항목). 디스패치 엔진
+	M3 종합 - mock 대상 테스트 (`ROADMAP.md` M3 마지막 항목). 디스패치 엔진
 	전체(process/drive/부기/내장 핸들러 4종 + spec-로컬 소비자)를 mock
 	Instance에 대고 end-to-end로 돌린다. 개별 계약의 정본 spec은 각자
-	(spec.dispatch/drive/lengthoffset/nonenil/leaf) — 여기는 그 조합이 실제
+	(spec.dispatch/drive/lengthoffset/nonenil/leaf) - 여기는 그 조합이 실제
 	트리 하나에서 같이 굴러가는지만 본다.
 ]]
 
@@ -13,8 +13,8 @@ local Instance = mock.Instance
 local newQuad = mock.newQuad
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 
--- spec-로컬 소비자 둘 — 해시 키는 mock property에 그대로 쓰는 핸들러,
--- 배열 문자열은 mock 공유 leaf(`H-271` — SpecElement 복사본을 접음).
+-- spec-로컬 소비자 둘 - 해시 키는 mock property에 그대로 쓰는 핸들러,
+-- 배열 문자열은 mock 공유 leaf(`H-271` - SpecElement 복사본을 접음).
 local function addConsumers(q: any, sources: { any })
 	q.Dispatch.addHandler({
 		name = "SpecProperty",
@@ -54,7 +54,7 @@ do
 	assert(inst.Text == "hello" and inst.Value == 42, "hash props landed on the mock")
 	local bk = q.Bookkeeping.getBookkeeping(inst)
 	assert(bk.N == 5, "all five array positions registered")
-	-- lengths [1,0,0,0,1] → offsets(0-based): 0,1,1,1,1
+	-- lengths [1,0,0,0,1] -> offsets(0-based): 0,1,1,1,1
 	assert(q.Bookkeeping.getOffsetAt(inst, 1) == 0 and sources[1]:Get() == 0, "position 1")
 	assert(q.Bookkeeping.getOffsetAt(inst, 5) == 1 and sources[5]:Get() == 1, "only 'a' contributes before 'b'")
 	assert(bk.sourceList[2] == q.None and bk.sourceList[3] == q.None and bk.sourceList[4] == q.None, "leaf/None positions: no publish channel")
@@ -80,7 +80,7 @@ do
 	assert(not q.Backend.canExecute(o), "descending diff retracted the old occupant (unbound)")
 	assert(sources[3]:Get() == 2, "position 3 offset follows the new contribution")
 
-	-- 반대 방향: 문자열 자리에 Observer — 다시 0 기여로
+	-- 반대 방향: 문자열 자리에 Observer - 다시 0 기여로
 	local o2 = s:Observer(function() end)
 	q.Dispatch.process(inst, 2, o2, 1)
 	assert(q.Backend.canExecute(o2), "restored a leaf occupant")
@@ -118,7 +118,7 @@ do
 	local sources: { any } = {}
 	addConsumers(q, sources)
 	local s = q.Source(1)
-	-- 팩토리 패턴 — 인라인로 만들면 죽은 레지스터가 값을 붙잡아 GC가 안 된다
+	-- 팩토리 패턴 - 인라인로 만들면 죽은 레지스터가 값을 붙잡아 GC가 안 된다
 	-- (spec.lengthoffset 7의 같은 관례)
 	local function build(): { [string]: any }
 		local inst = Instance.new("Frame")

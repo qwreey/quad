@@ -1,5 +1,5 @@
 --!strict
--- Side sheets: SideSheet (standard) and ModalSideSheet.open (modal) — MDC SideSheetBehavior geometry, tokens, the release
+-- Side sheets: SideSheet (standard) and ModalSideSheet.open (modal) - MDC SideSheetBehavior geometry, tokens, the release
 -- rule (outwards -> Expanded; significant 500 px/s swipe or past half -> Hidden), header, Escape / scrim, dispose.
 local H = require("./support/harness")
 local ClickSink = require("./support/clicksink")
@@ -263,7 +263,7 @@ H.section("detached standard: 16 off the top / bottom / edge, four corners 16, s
 	H.finishTweens()
 	H.advance(0.3)
 	assert(s.Position == UDim2.new(1, -16, 0, 16) and state.CurrentValue:Get() == "Expanded")
-	-- released halfway (end edge): the halfway point counts the margin — (256 + 16) / 2 = 136
+	-- released halfway (end edge): the halfway point counts the margin - (256 + 16) / 2 = 136
 	drag(s, 800, { 810, 820, 830, 840, 850, 860, 870, 880, 890, 900, 910, 920, 930 }, 0.05)
 	H.finishTweens()
 	H.advance(0.3)

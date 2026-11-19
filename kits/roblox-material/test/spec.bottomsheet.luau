@@ -1,5 +1,5 @@
 --!strict
--- Bottom sheets: BottomSheetScaffold (standard) and ModalBottomSheet.open (modal) — Compose geometry, SheetState,
+-- Bottom sheets: BottomSheetScaffold (standard) and ModalBottomSheet.open (modal) - Compose geometry, SheetState,
 -- drag thresholds (positional 56 / velocity 125), handle clicks, back key, scrim, dispose.
 local H = require("./support/harness")
 local ClickSink = require("./support/clicksink")
@@ -43,7 +43,7 @@ local function own(inst: any, className: string): any
 	return nil
 end
 
--- the surface's ClickSink: a press on the sheet stops at this GuiButton (the Frame under it never gets InputBegan — Studio
+-- the surface's ClickSink: a press on the sheet stops at this GuiButton (the Frame under it never gets InputBegan - Studio
 -- 2026-10-08, Util.luau "INPUT RULE"), so the drag hook lives here
 local function sinkOf(sheet: any): any
 	for _, c in sheet:GetChildren() do

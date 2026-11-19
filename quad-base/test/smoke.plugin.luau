@@ -1,4 +1,4 @@
---[[ 임시 스모크 테스트 — Quad.Version/AddPlugin이 실제로 동작하는지 확인 ]]
+--[[ 임시 스모크 테스트 - Quad.Version/AddPlugin이 실제로 동작하는지 확인 ]]
 
 local Quad = require("../src")
 

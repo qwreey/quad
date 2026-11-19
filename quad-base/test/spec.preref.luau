@@ -1,16 +1,16 @@
 --!strict
 --[[
-	PreRef / PostRef 값 계약 (M8 단위 ①) — `base/ref-plan.md` "`phase` 옵션 폐기 →
+	PreRef / PostRef 값 계약 (M8 단위 1)) -`base/ref-plan.md` "`phase` 옵션 폐기 ->
 	위치로 표현, `PreRef` 신설" 절 / "`PostRef`" 절 / "타입/판별" 문단,
 	`brand-plan.md`(다중 태깅). 런타임은 Ref 그대로 + 브랜드 + 마커 + `_fired`.
-	pre-pass·핸들러(fire 시점·`_fired` 소진·가드)는 단위 ②(`spec.refhandlers`).
+	pre-pass, 핸들러(fire 시점,`_fired` 소진, 가드)는 단위 2) (`spec.refhandlers`).
 ]]
 
 local Quad = require("../src")
 local QuadTypes = require("../luau_packages/quad_types")
 local Ref, PreRef, PostRef = Quad.Ref, Quad.PreRef, Quad.PostRef
 
--- 타입 양성(strict — 본문 실행 없음): `<Self>` 메소드라 체이닝 뒤에도 nominal
+-- 타입 양성(strict - 본문 실행 없음): `<Self>` 메소드라 체이닝 뒤에도 nominal
 -- 마커가 산다(`H-317`); plain Ref는 PreRef 자리에 못 간다(음성은 스크래치 실측)
 local function _types()
 	local a: QuadTypes.PreRef<number> = PreRef(0):Callback(function() end):Set(1)
@@ -65,9 +65,9 @@ do
 			q.Raw.Modifier():X(v)
 		end)
 		assert(not ok, "Modifier field rejects PreRef/PostRef (handler-layer value, isRef)")
-		-- Source/State는 M2 가드가 isModifier만 본다 — `State<Ref>`는 정본이 설계한
+		-- Source/State는 M2 가드가 isModifier만 본다 -`State<Ref>`는 정본이 설계한
 		-- 재바인드 경로(ref-plan "Ref의 retract" 절)이고, PreRef/PostRef가 Store 값으로
-		-- 오는 것은 타입 차단 + 단위 ②의 FALLBACK 가드 핸들러가 잡는다
+		-- 오는 것은 타입 차단 + 단위 2) 의 FALLBACK 가드 핸들러가 잡는다
 		local src = q.Source(v)
 		assert(src:Get() == v, "Source holds a PreRef/PostRef at runtime (guarding is the dispatcher's)")
 	end

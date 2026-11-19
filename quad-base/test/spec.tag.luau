@@ -1,5 +1,5 @@
 --[[
-	Tag 계약 (M10, round16 spike) — 값 API(`base/tag-plan.md` "값 모양") +
+	Tag 계약 (M10, round16 spike) - 값 API(`base/tag-plan.md` "값 모양") +
 	TagFallbackHandler 참조 카운트(같은 문서 "메커니즘" 절: addTag는 process,
 	removeTag는 retractor, 위치(k) 기준 홀더 집합, 배치 호출, 깜빡임 방지) +
 	미주입 스텁 안내 에러. mock의 tag op(`installTagAttrOps`)와 호출
@@ -48,7 +48,7 @@ print("=== 2. 미주입 스텁 — 백엔드 없는 quad에서 Tag를 걸면 안
 do
 	local q = Quad.NewModule()
 	-- [M10 엔진 축] mockProvider가 이제 tag op까지 심으므로(installLifetime은
-	-- 그 위임 래퍼) "생명주기만 설치"가 불가능해졌다 — 모듈 자신의 스텁을
+	-- 그 위임 래퍼) "생명주기만 설치"가 불가능해졌다 - 모듈 자신의 스텁을
 	-- 붙잡아 뒀다가 프로바이더 설치 뒤 그 op만 되돌린다(Tag.luau는
 	-- `module.Backend.addTag`를 호출 시점에 읽는다, `H-174`). 그래야 디스패치 경유
 	-- blame 경로(핸들러 프레임을 지나 사용자 줄까지)가 계속 검증된다(통합 리뷰).
@@ -64,7 +64,7 @@ do
 	assert(not ok, "must error without a backend")
 	assert(string.find(tostring(err), "addTag is not available", 1, true) ~= nil, "guidance message: " .. tostring(err))
 	mock.assertBlamesUser(err, "spec.tag.luau", "stub blame", errLine)
-	-- 통합 감사 2라운드: 생성자·합성 검증도 사용자 줄을 blame(H-238 태깅)
+	-- 통합 감사 2라운드: 생성자, 합성 검증도 사용자 줄을 blame(H-238 태깅)
 	local errCLine = 0
 	local okC, errC = pcall(function()
 		errCLine = (debug.info(1, "l") :: any) + 1
@@ -72,7 +72,7 @@ do
 	end)
 	assert(not okC and string.find(tostring(errC), "names must be strings", 1, true) ~= nil, "constructor validates: " .. tostring(errC))
 	mock.assertBlamesUser(errC, "spec.tag.luau", "constructor blame", errCLine)
-	-- 핸드오버 리뷰 `H-344`: Removed도 Added와 같은 검증 — 비문자열은 조용한 no-op이 아니다
+	-- 핸드오버 리뷰 `H-344`: Removed도 Added와 같은 검증 - 비문자열은 조용한 no-op이 아니다
 	local errRLine = 0
 	local okR, errR = pcall(function()
 		errRLine = (debug.info(1, "l") :: any) + 1
@@ -80,7 +80,7 @@ do
 	end)
 	assert(not okR and string.find(tostring(errR), "names must be strings", 1, true) ~= nil, "Removed validates: " .. tostring(errR))
 	mock.assertBlamesUser(errR, "spec.tag.luau", "Removed blame", errRLine)
-	-- [2026-09-21 user decision] a nil ARGUMENT is "nothing" — `Added`/`Removed`/constructor slots/`Merged` slots;
+	-- [2026-09-21 user decision] a nil ARGUMENT is "nothing" -`Added`/`Removed`/constructor slots/`Merged` slots;
 	-- the immutable idiom `tag:Added(if cond then "x" else nil)` stays an expression that must be assigned
 	local nilAdded = q.Tag("a"):Added(nil)
 	assert(nilAdded:Contains("a") and not nilAdded:Contains("x"), "Added(nil) = clone with nothing added")
@@ -89,7 +89,7 @@ do
 	local cond = false
 	local chained = q.Tag("Card"):Added(if cond then "Even" else nil):Removed(if cond then nil else "Card")
 	assert(not chained:Contains("Even") and not chained:Contains("Card"), "conditional chaining reads left to right")
-	-- 통합 리뷰: 리스트 안 nil 구멍은 여전히 에러(테이블은 nil을 못 담아 뒤가 조용히 잘린다) — 인자 슬롯은 개수가 정확해 무시
+	-- 통합 리뷰: 리스트 안 nil 구멍은 여전히 에러(테이블은 nil을 못 담아 뒤가 조용히 잘린다) - 인자 슬롯은 개수가 정확해 무시
 	local slotTag = q.Tag("a", nil, "c")
 	assert(slotTag:Contains("a") and slotTag:Contains("c"), "a nil vararg slot is nothing — names after it are kept")
 	local okH, errH = pcall(function()
@@ -104,12 +104,12 @@ do
 	local errMLine = 0
 	local okM, errM = pcall(function()
 		errMLine = (debug.info(1, "l") :: any) + 1
-		q.Tag.Merged(q.Tag("a"), 42 :: any) -- :: any — 타입이 잡는 걸 런타임 경로로 밀어 blame 검증
+		q.Tag.Merged(q.Tag("a"), 42 :: any) -- :: any - 타입이 잡는 걸 런타임 경로로 밀어 blame 검증
 	end)
 	assert(not okM, "Merged validates")
 	mock.assertBlamesUser(errM, "spec.tag.luau", "Merged blame", errMLine)
 	-- 3순회 `H-380`: a Source / AttrKey / hash table / nil-hole list used to pass
-	-- `ipairs` as an EMPTY list (silent no-op) — still validation errors. A Tag VALUE
+	-- `ipairs` as an EMPTY list (silent no-op) - still validation errors. A Tag VALUE
 	-- left this set on 2026-09-07 (user decision, `archive/surveys/2026-09-07-source-layout-plan.md` 3절
 	-- (b)): `names` is `string | Tag | { names }` everywhere, see the positives below.
 	local a = q.Tag("alpha")
@@ -125,7 +125,7 @@ do
 		assert(not pcall(function() q.Tag(bad) end), label .. ": constructor validates too")
 	end
 	assert(a:Added({ "b", "c" }):Contains("c") and not a:Added({}):Contains("b"), "a real {string} list (and an empty one) still works")
-	-- 2026-09-07 (3절 (b)): the three shapes through every door — constructor, Added, Removed —
+	-- 2026-09-07 (3절 (b)): the three shapes through every door - constructor, Added, Removed -
 	-- and nested to any depth; Tag.Merged stays the Tags-only strict spelling
 	local g = q.Tag("gamma", "delta")
 	local mixed = q.Tag(a, "x", { "y", g, { "w" } }, { "list", "only" })
@@ -144,7 +144,7 @@ do
 		mock.assertBlamesUser(errE, "spec.tag.luau", label .. " empty-name blame", errELine)
 	end
 	-- 4순회 `H-389` (ii)/(iii) kept: the metatable message names the shape, the plain-branded
-	-- message names its kind — neither mentions a metatable it has not got
+	-- message names its kind - neither mentions a metatable it has not got
 	local _, errMT = pcall(function() a:Added(setmetatable({ "b" }, {}) :: any) end)
 	assert(string.find(tostring(errMT), "table with a metatable", 1, true) ~= nil, "non-Tag metatable table: shape message: " .. tostring(errMT))
 	local _, errAK = pcall(function() a:Added(q.AttrKey("k") :: any) end)
@@ -172,10 +172,10 @@ do
 
 	src:Set(q.Tag("b", "c")) -- a 빠지고 c 들어옴, b 생존
 	assert(table.concat(mock.getTags(inst), ",") == "b,c", "diffed to b,c")
-	-- 진짜 바뀐 이름에만 엔진 호출: remove a → add c (b는 어느 쪽에도 없음)
+	-- 진짜 바뀐 이름에만 엔진 호출: remove a -> add c (b는 어느 쪽에도 없음)
 	assert(#log == 3 and log[2] == "removeTag:a" and log[3] == "addTag:c", "no flicker on survivor: " .. table.concat(log, " | "))
 
-	src:Set(nil) -- 핸들러 교체(NilHandler) — 전량 제거
+	src:Set(nil) -- 핸들러 교체(NilHandler) - 전량 제거
 	assert(#mock.getTags(inst) == 0, "all names removed on nil")
 	assert(log[4] == "removeTag:b,c", "batched removal: " .. table.concat(log, " | "))
 	print("PASS")
@@ -187,14 +187,14 @@ do
 	local log: { string } = {}
 	local q = newTagQuad(log)
 	local inst = Instance.new("Frame")
-	local SHARED = q.Tag("a") -- immutable 재사용 관례 — 두 위치에 같은 객체
+	local SHARED = q.Tag("a") -- immutable 재사용 관례 - 두 위치에 같은 객체
 	local s1 = q.Source(SHARED)
 	local s2 = q.Source(q.Tag("a", "b"))
 	q.Dispatch.drive(inst, { s1, s2 })
 	assert(table.concat(mock.getTags(inst), ",") == "a,b", "union")
 	assert(log[1] == "addTag:a" and log[2] == "addTag:b", "second position adds only the new name: " .. table.concat(log, " | "))
 
-	s2:Set(q.Tag()) -- 위치 2가 a,b를 놓음 — a는 위치 1이 아직 잡고 있다
+	s2:Set(q.Tag()) -- 위치 2가 a,b를 놓음 - a는 위치 1이 아직 잡고 있다
 	assert(table.concat(mock.getTags(inst), ",") == "a", "a survives via position 1")
 	assert(log[3] == "removeTag:b", "only b actually removed: " .. table.concat(log, " | "))
 
@@ -228,7 +228,7 @@ do
 	local src = q.Source(t)
 	q.Dispatch.drive(inst, { src })
 	local before = #log
-	src:Set(t) -- 같은 immutable 객체 — retractor가 v == nextValue로 순수 스킵
+	src:Set(t) -- 같은 immutable 객체 - retractor가 v == nextValue로 순수 스킵
 	src:Emit()
 	assert(#log == before, "no engine calls on identical re-emission: " .. table.concat(log, " | "))
 	assert(table.concat(mock.getTags(inst), ",") == "a", "state intact")

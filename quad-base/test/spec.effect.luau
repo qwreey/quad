@@ -1,5 +1,5 @@
 --[[
-	Effect 계약 — `.claude/base/effect-plan.md` "확정 구조" / "의사코드 — 생성자" / `_bindDestroying` /
+	Effect 계약 -`.claude/base/effect-plan.md` "확정 구조" / "의사코드 - 생성자" / `_bindDestroying` /
 	`_unbindDestroying` / `_consumeCleanup` / `rawRerun`+`Rerun` / "`Effect:Subscribe()`" /
 	"`Effect(fn, ...deps)`". `H-70`/`H-107`/`H-144`/`H-147`/`H-150`/`H-151`/`H-159`/`H-160`/`H-182`/`H-184`.
 ]]
@@ -10,7 +10,7 @@ local QuadTypes = require("../luau_packages/quad_types")
 
 type Effect = QuadTypes.Effect
 
--- strict 모드에서 `collectgarbage`는 선언 안 된 전역 — 표준 luau CLI엔 있다(Roblox엔 없음)
+-- strict 모드에서 `collectgarbage`는 선언 안 된 전역 - 표준 luau CLI엔 있다(Roblox엔 없음)
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 
 local quad = Quad.NewModule()
@@ -114,11 +114,11 @@ do
 	e:Unsubscribe()
 	assert(table.concat(log, ",") == "run,clean,run,clean", "Unsubscribe consumes the cleanup exactly once")
 	assert((e :: any)._rerunRequired == true, "consumed = must reinstall next time")
-	-- 재구독 → 꼬리가 1회 재실행(H-144)
+	-- 재구독 -> 꼬리가 1회 재실행(H-144)
 	e:Subscribe()
 	assert(table.concat(log, ",") == "run,clean,run,clean,run", "resubscribe replays once")
 	e:Unsubscribe()
-	-- leaf 파괴 → Destroying 콜백이 cleanup 소진
+	-- leaf 파괴 -> Destroying 콜백이 cleanup 소진
 	log = {}
 	local inst = Instance.new("Frame")
 	local e2 = Effect(function()
@@ -188,10 +188,10 @@ do
 		end
 	end, s)
 	-- round11 Q63 (b): only the SUBSCRIBE entries are gated on `isRunning`; `Unsubscribe` here is refused by
-	-- its own strictness gate (never strongly subscribed), and `WeakUnsubscribe` is lenient — passes silently
+	-- its own strictness gate (never strongly subscribed), and `WeakUnsubscribe` is lenient - passes silently
 	assert(table.concat(caught, ",") == "Subscribe,WeakSubscribe,Unsubscribe", "subscribe entries refuse inside fn, releasing is not gated; got " .. table.concat(caught, ","))
 	e2:Subscribe()
-	e2:Unsubscribe() -- runs the cleanup → its Subscribe attempt must error too
+	e2:Unsubscribe() -- runs the cleanup -> its Subscribe attempt must error too
 	assert(caught[#caught] == "cleanup:Subscribe", "entry points refuse inside cleanup too")
 	print("PASS")
 end
@@ -247,7 +247,7 @@ do
 	assert(not pcall(function()
 		e:Subscribe()
 	end), "(re)subscribing is blocked on a dead handle")
-	e:Unsubscribe() -- used to be refused too → the strong keep held the dead handle forever
+	e:Unsubscribe() -- used to be refused too -> the strong keep held the dead handle forever
 	assert(e.Subscribed == false, "released")
 	local ok2 = pcall(function() e:Unsubscribe() end)
 	assert(not ok2, "second Unsubscribe: the strictness gate still applies")
@@ -298,7 +298,7 @@ print()
 print("=== 10. H-182 — Destroy 파동 안 cleanup 소진 뒤의 dep 변경은 홀드(_dying); H-184 — 거부된 bind는 아무것도 커밋 안 함 ===")
 do
 	-- H-182 재현(리뷰 실측 모양): parent의 Destroying(A cleanup)이 먼저, child의
-	-- Destroying(B cleanup)이 그 파동 후반에 dep을 Set — gcconn은 파동 끝에 끊기므로
+	-- Destroying(B cleanup)이 그 파동 후반에 dep을 Set - gcconn은 파동 끝에 끊기므로
 	-- canExecute만으론 A가 죽는 중임을 못 본다.
 	local count = Source(0)
 	local parent = Instance.new("Frame")
@@ -336,7 +336,7 @@ do
 	A:Subscribe()
 	assert(A._dying == false and runsA == 3, "Subscribe re-arms and replays the hold")
 	A:Unsubscribe()
-	-- H-184: fn 안의 bindLifetime은 커밋 전에 거부된다 — 반쯤 묶인 핸들이 없다
+	-- H-184: fn 안의 bindLifetime은 커밋 전에 거부된다 - 반쯤 묶인 핸들이 없다
 	local inst2 = Instance.new("Frame")
 	local bindErr: any = nil
 	local C: any = Effect(function(self)
@@ -374,7 +374,7 @@ end
 print()
 print("=== 공개 표면 (18) 2026-09-15 — fn이 함수도 nil도 아닌 값을 돌려주면 그 자리에서 던진다(사용자 줄 blame) ===")
 do
-	-- 생성 시점: fn은 생성자에서 즉시 돈다 → 생성 줄 blame
+	-- 생성 시점: fn은 생성자에서 즉시 돈다 -> 생성 줄 blame
 	local errNumLine = 0
 	local okNum, errNum = pcall(function()
 		errNumLine = (debug.info(1, "l") :: any) + 1
@@ -420,7 +420,7 @@ do
 		end
 	end, a):Subscribe()
 	assert(table.concat(log, " ") == "fn1", "install")
-	a:Set(2) -- cleanup runs (Sets 99), then fn reads 99 — no extra cycle
+	a:Set(2) -- cleanup runs (Sets 99), then fn reads 99 - no extra cycle
 	assert(table.concat(log, " ") == "fn1 cl fn99", "one cycle, fn saw the cleanup's Set: " .. table.concat(log, " "))
 	-- a Set DURING fn still queues one more run (that is what `_pending` is for)
 	local inFn = true
@@ -506,7 +506,7 @@ do
 	host1:Destroy() -- gcconn cut now; the Destroying callback is queued
 	local host2 = Instance.new("Frame")
 	quad.Dispatch.drive(host2, { eff }) -- rebind inside the same chunk (a row cache re-using its hook handle)
-	flush() -- the OLD callback arrives now — it must not touch the new binding
+	flush() -- the OLD callback arrives now - it must not touch the new binding
 	dep:Set(1)
 	assert(runs == 2, "fn still runs on the new host (was held forever): " .. runs)
 	assert(#cleanups == 1 and cleanups[1] == false, "only the rerun cleanup so far, dying=false: " .. #cleanups)
@@ -516,7 +516,7 @@ do
 	dep:Set(2)
 	assert(runs == 2, "dead after the real death")
 	-- round13 E20 `H-707` (2026-09-27): the same window, but the handle is revived by a GLOBAL
-	-- (re)subscription instead of a rebind — the late callback used to raise `_dying` and consume
+	-- (re)subscription instead of a rebind - the late callback used to raise `_dying` and consume
 	-- the cleanup on the living subscription (fn never ran again).
 	local runs2, cleanups2 = 0, {}
 	local eff2 = Effect(function()
@@ -543,7 +543,7 @@ print()
 print()
 print("=== 12. round11 Q68 (b) (2026-09-18) — fn이 yield하는 사이 leaf가 죽으면(_dying) fn이 돌려준 cleanup을 저장하지 않고 즉시 dying=true로 소진(전엔 죽은 핸들에 남는 영구 누수); 자리 철거로 실행 자격을 잃은 경우도 같다 ===")
 do
-	-- (1) yield + host death — [관측 — 계약 아님] (2026-10-02): yielding inside fn is UB (core/05); this half
+	-- (1) yield + host death - [관측 - 계약 아님] (2026-10-02): yielding inside fn is UB (core/05); this half
 	-- pins today's outcome of that scene, it is not a promise. Q68 (b) itself (a cleanup returned by a fn that
 	-- lost its right to run is consumed with dying = true) is the user decision; the yield is just how (1) gets there.
 	local s = Source(0)
@@ -551,7 +551,7 @@ do
 	local cleaned, dyingArg = 0, nil
 	local e = Effect(function()
 		if s:Get() == 1 then
-			coroutine.yield() -- the "network round trip" — UB by contract, but the most common shape
+			coroutine.yield() -- the "network round trip" - UB by contract, but the most common shape
 		end
 		return function(d: boolean) cleaned += 1; dyingArg = d end
 	end, s)
@@ -559,13 +559,13 @@ do
 	local co = coroutine.create(function() s:Set(1) end)
 	assert(coroutine.resume(co) and coroutine.status(co) == "suspended", "fn is parked mid-run")
 	assert(cleaned == 1 and dyingArg == false, "the install cleanup was consumed before fn ran (rerun)")
-	host:Destroy() -- Destroying → _dying, _consumeCleanup on an empty slot (no-op)
+	host:Destroy() -- Destroying -> _dying, _consumeCleanup on an empty slot (no-op)
 	assert(cleaned == 1, "nothing to consume yet")
 	assert(coroutine.resume(co), "fn resumes and returns its cleanup")
 	assert(cleaned == 2 and dyingArg == true and (e :: any)._cleanup == nil, "consumed at once with dying = true, not stored: cleaned=" .. cleaned)
 	assert(not quad.Backend.canExecute(e), "dead handle")
-	-- (2) yield + position retract (unbind, host alive): consumed with dying = false — same mark as (1): the yield
-	-- scene is [관측 — 계약 아님], the asserted consumption is Q68 (b)
+	-- (2) yield + position retract (unbind, host alive): consumed with dying = false - same mark as (1): the yield
+	-- scene is [관측 - 계약 아님], the asserted consumption is Q68 (b)
 	local s2 = Source(0)
 	local host2 = Instance.new("Frame")
 	local cleaned2, dying2 = 0, nil
@@ -580,7 +580,7 @@ do
 	assert(quad.Backend.canBound(e2), "unbound")
 	coroutine.resume(co2)
 	assert(cleaned2 == 2 and dying2 == false and (e2 :: any)._cleanup == nil, "consumed at once (dying = false), not stored: " .. cleaned2)
-	-- (3) code-review: fn Sets a dep (→ _pending), unsubscribes itself, returns NOTHING — the loop must not run
+	-- (3) code-review: fn Sets a dep (-> _pending), unsubscribes itself, returns NOTHING - the loop must not run
 	-- fn again on the dead handle (it used to, and died in the second Unsubscribe with _running stuck)
 	local a, b = Source(0), Source(0)
 	local runs3 = 0
@@ -596,7 +596,7 @@ do
 	end, a, b):Subscribe()
 	a:Set(1) -- used to throw "not subscribed strongly" out of this line
 	assert(runs3 == 2 and e3.Subscribed == false and (e3 :: any)._running == false, "fn ran once for the Set, handle released, not stuck: runs=" .. runs3)
-	-- (4) code-review: the CLEANUP unsubscribes the handle — fn must not run after it, and the nested
+	-- (4) code-review: the CLEANUP unsubscribes the handle - fn must not run after it, and the nested
 	-- consume must not throw nor lower `_cleanupRunning` for the outer cleanup's tail
 	local d = Source(0)
 	local runs4, subInCleanup = 0, nil
@@ -605,7 +605,7 @@ do
 		runs4 += 1
 		return function()
 			e4:Unsubscribe()
-			subInCleanup = pcall(function() e4:Subscribe() end) -- still inside a cleanup → gated
+			subInCleanup = pcall(function() e4:Subscribe() end) -- still inside a cleanup -> gated
 		end
 	end, d):Subscribe()
 	d:Set(1) -- used to throw from inside _consumeCleanup, leaving _running AND _cleanupRunning stuck
@@ -665,7 +665,7 @@ do
 	local dq = Quad.NewModule()
 	mock.installLifetime(dq)
 	assert(not dq.debug, "the limit is checked with debug OFF")
-	-- install: an unconditional same-value write to its own dep (a Source propagates an equal value — H-68)
+	-- install: an unconditional same-value write to its own dep (a Source propagates an equal value - H-68)
 	local s = dq.Source(5)
 	local runs = 0
 	local errLine = 0
@@ -739,11 +739,11 @@ end
 
 print()
 print("=== 16. round14 Q154 — 같은 Effect가 자기 자리에 다시 오면 접힌다(H-266 dedup): State<Effect> 자리의 같은 값 재발행·같은 props 재drive에 에러·cleanup·재실행 없음, 다른 Effect가 오면 교체(cleanup(false)) ===")
--- Contract: `.claude/base/source-state-plan.md` "Observer/Effect Leaf dedup" (`H-266` — the `old ~= v`
+-- Contract: `.claude/base/source-state-plan.md` "Observer/Effect Leaf dedup" (`H-266` - the `old ~= v`
 -- dedup is load-bearing: `bindLifetime` refuses a value that is already bound; a re-published seat must
--- show nothing to the user) and extend/02 retractor ("같은 핸들러가 같은 자리를 계속 맡을 때 … 앉아 있던
--- retractor에게 새 값을 넘겨"). Mutants (E69): EF17 (`old ~= v` always true → `Quad0232` on the
--- re-publish), EF18 (the retractor's `nextValue ~= v` always true → cleanup + fn again on every re-publish).
+-- show nothing to the user) and extend/02 retractor ("같은 핸들러가 같은 자리를 계속 맡을 때 ... 앉아 있던
+-- retractor에게 새 값을 넘겨"). Mutants (E69): EF17 (`old ~= v` always true -> `Quad0232` on the
+-- re-publish), EF18 (the retractor's `nextValue ~= v` always true -> cleanup + fn again on every re-publish).
 -- The Observer leaf's same dedup is spec.leaf 3.
 do
 	local dq = mock.newQuad()
@@ -811,7 +811,7 @@ end
 
 print()
 print("=== 18. round14 Q154 — 재실행 한도는 반복 하나의 것: 바깥에서 따로 한 Set은 몇 번이든(1만 번을 넘겨도) 한도에 걸리지 않고, 한도 아래에서 끝나는 반복이 여러 번 이어져도 그렇다 ===")
--- Contract: core/05 `q.Effect` ("한 번의 반복 안에서 `fn`이 1만 번 돈 뒤에도 또 다시 돌아야 하면 … `Quad0263`"),
+-- Contract: core/05 `q.Effect` ("한 번의 반복 안에서 `fn`이 1만 번 돈 뒤에도 또 다시 돌아야 하면 ... `Quad0263`"),
 -- errors/04 Quad0263 ("지연 재실행 루프에서"). Section 15 pins the edge of ONE loop; this pins that the
 -- count starts over with every loop. Mutant (round14 explore E, E05): the counter kept on the handle.
 do

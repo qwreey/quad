@@ -1,7 +1,7 @@
 --[[
-	Gate 계약 — `.claude/base/gate-plan.md` "제안된 모양"(setup 2단) / 2번(`emit(commit) -> boolean`) /
-	3번(값은 안 가린다) / 4번(흡수 집합 스냅샷·unfold·`Peek`·flush 순서) / 8번(빈 배치 no-op) /
-	"`GateNode` 조립" / "계약 — 게이트는 emit 경로만 미룬다", `.claude/base/state-epoch-plan.md` §4 게이트 예외.
+	Gate 계약 -`.claude/base/gate-plan.md` "제안된 모양"(setup 2단) / 2번(`emit(commit) -> boolean`) /
+	3번(값은 안 가린다) / 4번(흡수 집합 스냅샷, unfold,`Peek`- flush 순서) / 8번(빈 배치 no-op) /
+	"`GateNode` 조립" / "계약 - 게이트는 emit 경로만 미룬다", `.claude/base/state-epoch-plan.md` 4 게이트 예외.
 ]]
 
 local Quad = require("../src")
@@ -76,7 +76,7 @@ do
 		end)
 	end)
 	assert(not bad2, "setup must return the onUpstreamEmit function")
-	-- [H-200 (b)] the node is DETACHED while setup runs — a THROWING setup must not
+	-- [H-200 (b)] the node is DETACHED while setup runs - a THROWING setup must not
 	-- leave a zombie subscriber either (H-188 covered only the non-function return).
 	local bad3, err3 = pcall(function()
 		s:Gate(function()
@@ -84,7 +84,7 @@ do
 		end)
 	end)
 	assert(not bad3 and string.find(tostring(err3), "setup boom", 1, true) ~= nil, "a throwing setup propagates")
-	s:Set(3) -- [H-188/H-200] the half-built nodes were never attached — no nil callee, no zombie
+	s:Set(3) -- [H-188/H-200] the half-built nodes were never attached - no nil callee, no zombie
 	local left = 0
 	for sub in pairs((s :: any)._subs) do
 		if sub ~= g then
@@ -183,7 +183,7 @@ end
 print()
 print("=== 6. flush 순서 — 스왑 → Sync(배치) → 전파: 전파 중 재진입 flush는 새 테이블에 쌓인다(하류 Effect가 상류를 Set — 정의된 경로) ===")
 do
-	-- 2026-10-01: 재진입은 하류 Effect가 낸다 — Effect의 자기 의존성(상류 포함) Set은 지연 재실행이 푸는
+	-- 2026-10-01: 재진입은 하류 Effect가 낸다 - Effect의 자기 의존성(상류 포함) Set은 지연 재실행이 푸는
 	-- 정의된 경로다. 맨 구독자/Observer 하류가 상류를 되먹이는 것은 UB라 그 모양으로는 고정하지 않는다.
 	local q = require("./mock").newQuad() -- an Effect needs the lifetime backend to subscribe
 	local s = q.Source(1)
@@ -280,7 +280,7 @@ do
 	S0:Set(5)
 	assert(N0:Get() == 5, "drift behind a closed gate: the next Get recomputes")
 	b0:Off()
-	-- 관측 — 계약 아님: fn 도중의 S:Set(99)는 UB("Compute 순수성"). 게이트가 emit을 유보해 N의 _receive에 안
+	-- 관측 - 계약 아님: fn 도중의 S:Set(99)는 UB("Compute 순수성"). 게이트가 emit을 유보해 N의 _receive에 안
 	-- 오지만, fn 직전 스탬프(H-198)라 다음 Get의 Refresh 드리프트가 잡는다(스탬프가 fn 뒤였을 때는 영구 stale).
 	-- 같은 Get 안의 재시작은 2026-10-01에 없어졌다(사용자 "compute 재시작 루프는 확인, 걷어내고").
 	local S = Source(1)

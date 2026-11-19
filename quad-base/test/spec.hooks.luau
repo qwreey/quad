@@ -1,6 +1,6 @@
 --[[
-	생명주기 훅 슈거 계약 — `.claude/base/lifecycle-hooks-plan.md` "핵심 논지"(순수 팩토리, nil 가드 `H-120`,
-	2-인자 흘림 `H-107`), ① 절(PreRef/PostRef/Effect 계약 그대로, 다중 등록 = 배열 자리), `OnDestroyed`
+	생명주기 훅 슈거 계약 -`.claude/base/lifecycle-hooks-plan.md` "핵심 논지"(순수 팩토리, nil 가드 `H-120`,
+	2-인자 흘림 `H-107`), 1) 절(PreRef/PostRef/Effect 계약 그대로, 다중 등록 = 배열 자리), `OnDestroyed`
 	= leaf 사망 cleanup. 디스패치 통합은 `Dispatch.drive` pre-pass(spec.refhandlers 관용구).
 ]]
 

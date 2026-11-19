@@ -1,19 +1,19 @@
 --!strict
 --[[
-	Gallery section "Navigation": the layout pieces for moving around an app, each inside a mock screen (`Common.Screen` —
+	Gallery section "Navigation": the layout pieces for moving around an app, each inside a mock screen (`Common.Screen` -
 	they are layouts, not floating things): the three navigation drawers (Compose ModalNavigationDrawer /
 	DismissibleNavigationDrawer / PermanentNavigationDrawer) with their sheets and a NavigationDrawerItems list of many
-	destinations (headlines, dividers, badges — the drawer scrolls); the navigation bar (ShortNavigationBar: equal cells
-	with icons on top in a phone screen — a Scaffold with a FAB and a snackbar host —, centered start-icon items in a wide
-	one); the navigation rail (WideNavigationRail, its header menu button expands / collapses it); the app bars — a
+	destinations (headlines, dividers, badges - the drawer scrolls); the navigation bar (ShortNavigationBar: equal cells
+	with icons on top in a phone screen - a Scaffold with a FAB and a snackbar host - , centered start-icon items in a wide
+	one); the navigation rail (WideNavigationRail, its header menu button expands / collapses it); the app bars - a
 	scrolling screen per scroll behavior, each a Scaffold (the list fills the content region, which starts at the bar's
-	current bottom edge, and takes `innerPadding.Top` — what the bar has collapsed — as its top padding: rows move as in
+	current bottom edge, and takes `innerPadding.Top` - what the bar has collapsed - as its top padding: rows move as in
 	Compose's Scaffold while the native scrollbar never sits under the bar), the large bars at rest, the bottom app bar and
 	the flexible one (docked toolbar) as Scaffold bottom bars; the floating toolbars (horizontal with leading / trailing
 	content, vertical with a FAB, standard and vibrant) with an Expanded switch.
 	The selected destination of every drawer is ONE Memo Source (`nav.page`), so the three drawers show the same choice and
 	it survives leaving the tab; the bar and the rail share another (`nav.barPage`). The icons are Material Design Icons
-	image ids from the kit's icon dump (qwreey/qwreey.roblox.plugins@7b6552a:IconPack.Plugin/res/IconDump.lua, baseline —
+	image ids from the kit's icon dump (qwreey/qwreey.roblox.plugins@7b6552a:IconPack.Plugin/res/IconDump.lua, baseline -
 	each checked as an image asset, AssetTypeId 1, creator qwreey74_icon, through economy.roblox.com on 2026-10-08); the
 	menu button uses `Icons` "menu", the overflow button `Icons` "moreVert".
 ]]

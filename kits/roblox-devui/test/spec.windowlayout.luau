@@ -351,7 +351,7 @@ H.section("ForgetWindow: a pending key goes at once, a live one when its window 
 	m:ForgetWindow("ghost") -- unknown now: a no-op
 	m:ForgetWindow("never")
 	assert(seen == before + 1)
-	-- live: forget, then destroy (a File > Exit item) — the same as destroy, then forget
+	-- live: forget, then destroy (a File > Exit item) - the same as destroy, then forget
 	local open = q.Source(true)
 	local w = Devui.Window({ Title = "W", Key = "w", Manager = m, Open = open, Position = q.Source(UDim2.fromOffset(40, 40)) })
 	m:ForgetWindow("w")
@@ -410,7 +410,7 @@ H.section("a bad layout raises: unknown version, a bad split, a bad tab set, a w
 	end)
 	assert(string.find(e, "Devui.WindowManager:ImportLayout: unknown layout Version 2", 1, true) ~= nil, e)
 	assert(string.find(e, "spec.windowlayout", 1, true) ~= nil, `blames the calling line: {e}`)
-	-- (a tab set of several keys is a tab group — read since docking stage 3: spec.windowtabs)
+	-- (a tab set of several keys is a tab group - read since docking stage 3: spec.windowtabs)
 	assert(string.find(err(function()
 		m:ImportLayout({
 			Version = 1,
@@ -444,7 +444,7 @@ H.section("a bad layout raises: unknown version, a bad split, a bad tab set, a w
 	bad({ Version = 1, Windows = wa, Floating = { one("a", { Position = { 0, 0 / 0, 0, 0 } }) } }, "Position must be an array of 4 numbers")
 	bad({ Version = 1, Windows = wa, Floating = { one("a", { Size = { 1, 1, extra = 1 } }) } }, "Size must be an array of 2 numbers")
 	bad({ Version = 1, Windows = wa, Floating = { one("a", { Node = { Tabs = { "a" }, Selected = "b" } }) } }, "Selected must be one of its Tabs")
-	-- (docking stage 4 reads splits: an unknown Split value and a node that is both raise — spec.windowsplit has the rest)
+	-- (docking stage 4 reads splits: an unknown Split value and a node that is both raise - spec.windowsplit has the rest)
 	bad({ Version = 1, Windows = wa, Floating = { one("a", { Node = { Split = "Horizontal" } }) } }, 'Node.Split must be "LeftRight" or "TopBottom"')
 	bad({ Version = 1, Windows = wa, Floating = { one("a", { Node = { Tabs = { "a" }, Selected = "a", Split = "LeftRight" } }) } }, "a node is either a tab set (Tabs) or a split (Split), not both")
 	bad({ Version = 1, Windows = { a = { Kind = 5, Open = true } }, Floating = { one("a") } }, 'layout.Windows["a"] must be')
