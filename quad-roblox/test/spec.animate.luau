@@ -1,11 +1,12 @@
 --[[
-	M11 단위 3) 계약 -`Animate(info)`(`base/tween-plan.md` "`Animate` 콤비네이터"
+	`Animate(info)` 계약(`base/tween-plan.md` "`Animate` 콤비네이터"
 	절 의사코드 1:1 / "왜 `:Apply`로 정정됐는가" 절): `:Apply` 전용 factory,
 	옵션은 `T | State<T>`를 `:Get()`으로 한 번 풀어 `Tween{...}`에 plain으로,
 	`CanAnimate` 생략 = true, false면 plain 값 그대로, 옵션 State의 변경 자체는
 	재계산을 트리거하지 않는다(다음 Value 변경 때 최신 옵션 반영). 엔진 전역이
 	필요 없어 CLI에서 그대로 돈다(Style 등은 아무 값이나 통과 - 엔진 검증은
 	PropertyHandler 몫).
+	Ref: M11 unit 3
 ]]
 
 local Quad = require("../luau_packages/quad_base")
@@ -43,8 +44,9 @@ do
 	assert(q.isTween(t) and t.Value == 2, "next Value change picks up CanAnimate=true")
 	local plain = src:Apply(Animate({}))
 	assert(q.isTween(plain:Get()), "omitted CanAnimate = always animate")
-	-- [2026-09-21 docs-review 1-5 (a)] CanAnimate=false WITH callbacks -> Info-less Time=0 Tween (the Property
-	-- handler snaps and fires Started/Completed); without callbacks the plain value as before
+	-- CanAnimate=false WITH callbacks -> Info-less Time=0 Tween (the Property handler snaps and fires
+	-- Started/Completed); without callbacks the plain value
+	-- Ref: 2026-09-21 docs-review 1-5 (a)
 	local done = function() end
 	local off = q.Source(3):Apply(Animate({ Time = 0.5, CanAnimate = false, Completed = done, Dedup = false }))
 	local t0 = off:Get()
@@ -82,8 +84,9 @@ do
 	end)
 	assert(not ok and string.find(tostring(err), "Animate: options must be a table", 1, true) ~= nil, "non-table info: " .. tostring(err))
 	mock.assertBlamesUser(err, "spec.animate.luau", "Animate blame", errLine)
-	-- `H-464`: literal options are validated at `Animate(info)` (the user's line is on the stack) -
-	-- lazily, inside Compute, the raise blamed `Animate.luau`
+	-- Literal options are validated at `Animate(info)` (the user's line is on the stack); validating
+	-- lazily inside Compute would blame `Animate.luau`
+	-- Ref: H-464
 	local err2Line = 0
 	local ok2, err2 = pcall(function()
 		err2Line = (debug.info(1, "l") :: any) + 1
@@ -147,9 +150,10 @@ do
 	local node = q.Source(1):Apply(animate)
 	local out = node:Get()
 	assert(type(out) == "table" and out.Value == 1 and out.Time == nil, "runs with defaults: " .. tostring(out))
-	-- round14 Q179 (user decision 2026-10-06): `Info` plus a convenience field (the case the user named -`Time` as
-	-- a State next to `Info` does not follow) -> one line at `Animate{…}`. The line is Tween.luau's `warnInfoOverlap`
-	-- (round14 확인 패스 code-review 5 - one helper for both), so it is captured from Tween.luau's env
+	-- `Info` plus a convenience field (e.g. `Time` as a State next to `Info`, which does not follow) -> one
+	-- warning line at `Animate{...}`. The line is Tween.luau's `warnInfoOverlap` (one helper serves both), so it
+	-- is captured from Tween.luau's env
+	-- Ref: 2026-10-06 Q179 round14
 	local lines: { string } = {}
 	local env: any = getfenv(q.Tween :: any)
 	local function capture(f: () -> ())
@@ -202,7 +206,8 @@ end
 print()
 print("=== round13 Q104·Q115·Q116 (a) (user decision 2026-09-28) — Animate gates: non-State target, State callbacks, non-boolean CanAnimate ===")
 do
-	-- Q104: a State-only factory; on a Modifier / Tag it used to die inside quad (VM error)
+	-- A State-only factory: a Modifier / Tag target is refused with a quad error, not a VM error inside quad
+	-- Ref: Q104
 	local errMLine = 0
 	local okM, errM = pcall(function()
 		errMLine = (debug.info(1, "l") :: any) + 1
@@ -217,7 +222,8 @@ do
 	-- a State target is unchanged
 	assert(q.isState(q.Source(1):Apply(Animate({ Time = 0.2 }))), "State target still works")
 
-	-- Q115: a State callback is refused on the user's Animate{} line, whatever CanAnimate says
+	-- A State callback is refused on the user's Animate{} line, whatever CanAnimate says
+	-- Ref: Q115
 	for _, canAnimate in { true, false } do
 		local errLine = 0
 		local ok, err = pcall(function()
@@ -228,7 +234,8 @@ do
 		mock.assertBlamesUser(err, "spec.animate.luau", "State callback blame", errLine)
 	end
 
-	-- Q116: CanAnimate must be a boolean or a State; a State must hold a boolean or nil
+	-- CanAnimate must be a boolean or a State; a State must hold a boolean or nil
+	-- Ref: Q116
 	local bads: { any } = { "no", 0, function(): boolean return false end }
 	for _, bad in bads do
 		local errLine = 0

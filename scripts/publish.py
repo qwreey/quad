@@ -111,7 +111,8 @@ MEMBERS = {
     'quad-roblox-types': 'qwreey/quad_roblox_types',
     'quad-roblox': 'qwreey/quad_roblox',
 }
-# 양 타깃으로 게시하는 멤버(의존 순). `three`는 사용자 결정 원안, `four`는 이 스크립트의 제안.
+# 양 타깃으로 게시하는 멤버(의존 순). `four`가 기본(--twins), `three`는 quad-base를 뺀 갈래다.
+# Ref: 2026-09-10
 TWIN_SETS = {
     'three': ['quad-error', 'type-version-check', 'quad-types'],
     'four': ['quad-error', 'type-version-check', 'quad-types', 'quad-base'],
@@ -119,13 +120,15 @@ TWIN_SETS = {
 # 스테이징에 복사하는 최상위 항목(존재하는 것만)
 COPY_TOP = list(MEMBERS) + ['kits', 'scripts', 'pesde.toml', 'LICENSE', 'README.md', 'CHANGELOG.md',
                             'default.project.json', 'consumer-kits.project.json',
-                            # [2026-09-10] 핀 툴체인, strict 모드가 스테이징에도 적용되게 - 없으면 `mise exec`가
+                            # 핀 툴체인, strict 모드가 스테이징에도 적용되게 - 없으면 `mise exec`가
                             # 전역 pesde(0.7.3)로 떨어지고 luau-analyze가 nonstrict로 돈다(실측: 0.7.3 배너)
+                            # Ref: 2026-09-10
                             'mise.toml', '.luaurc']
 TWIN_PREFIX = 'rbx-'
-# [2026-10-12] the two general-purpose packages: published with every release while they ride the lockstep (their
+# The two general-purpose packages: published with every release while they ride the lockstep (their
 # version is below INDEPENDENT_FROM -`check-version.py`) and with the INDEPENDENT_FROM release itself, only when
 # named in --with once they are on their own
+# Ref: 2026-10-12
 INDEPENDENT = ('quad-error', 'type-version-check')
 INDEPENDENT_FROM = (4, 0, 0)
 
@@ -262,7 +265,8 @@ def build_stage(stage, twins):
     s = s[:m.end(1)] + extra + s[m.end(1):]
     open(root_manifest, 'w', encoding='utf-8').write(s)
 
-    # [2026-10-22] the official kits (glob members `kits/*`, always staged): their luau-target deps go roblox
+    # the official kits (glob members `kits/*`, always staged): their luau-target deps go roblox
+    # Ref: 2026-10-22
     for kit in stage_kits(stage):
         kd = os.path.join(stage, kit)
         km = os.path.join(kd, 'pesde.toml')
@@ -315,9 +319,9 @@ def patch_stage_tooling(stage, twin_names, quad_base_is_roblox):
     sub1(test_sh, r'--ignore "\*\*/luau_packages/\*\*" \\',
          '--ignore "**/luau_packages/**" --ignore "**/roblox_packages/**" \\\\',
          'test.sh luau-lsp ignore 확장', expect=1)
-    # 3) [2026-10-20 3.4.0] (옛: gen-d.py가 생성 `D`에 박던 require 한 줄을 고치고 다시 emit) - 생성 산출물
-    #    `Surface/Data.luau`는 require가 없는 데이터라 고칠 것이 없다; 손으로 쓴 `Surface/init.luau`의 require는
-    #    위 1)의 소스 일괄 치환이 덮는다.
+    # 3) 생성 산출물 `Surface/Data.luau`는 require가 없는 데이터라 고칠 것이 없다; 손으로 쓴
+    #    `Surface/init.luau`의 require는 위 1)의 소스 일괄 치환이 덮는다.
+    #    Ref: 2026-10-20 3.4.0
     # 4) default.project.json - quad-roblox의 링크 폴더가 이름을 바꾼다
     proj = os.path.join(stage, 'default.project.json')
     if os.path.exists(proj):
@@ -471,8 +475,9 @@ def main():
         rows, failed = [], []
         for d, target in order:
             if failed and not dry:
-                # [2026-10-16] a real publish stops at the first failure: the order is the dependency order, so
+                # A real publish stops at the first failure: the order is the dependency order, so
                 # going on would upload packages that require a version nobody uploaded.
+                # Ref: 2026-10-16
                 rows.append((d, '?', target, 'SKIPPED', '-'))
                 print(f'  SKIP {d:<24} (앞 패키지 실패 — 고친 뒤 다시 돌리면 이미 올라간 것은 건너뛴다)')
                 continue
@@ -481,8 +486,9 @@ def main():
                 name = re.search(r'(?m)^name = "([^"]+)"$', man).group(1)
                 version = re.search(r'(?m)^version = "([^"]+)"$', man).group(1)
                 if already_published(name, version, target):
-                    # [2026-10-16] resume after a partial run (a 429 left three of nine unpublished): the registry
-                    # rejects a version it already has, which would now stop the run at the first package
+                    # Resume after a partial run (e.g. a 429 left some packages unpublished): the registry
+                    # rejects a version it already has, which would stop the run at the first package
+                    # Ref: 2026-10-16
                     rows.append((d, name, target, 'ALREADY', '-'))
                     print(f'  HAVE {d:<24} {name:<28} {target:<7} (레지스트리에 {version} 이미 있음 — 건너뜀)')
                     continue
@@ -494,7 +500,8 @@ def main():
                 wait = rate_limit_wait(p.stdout) if p.returncode != 0 else None
                 if wait is None or attempt == RATE_LIMIT_TRIES:
                     break
-                # [2026-10-16 user report] the registry answers `429 Too Many Requests (… retry in 55s)` mid-run
+                # the registry can answer `429 Too Many Requests (... retry in 55s)` mid-run
+                # Ref: 2026-10-16
                 print(f'  429  {d:<24} 레지스트리 요청 한도 — {wait}s 기다렸다 다시 ({attempt}/{RATE_LIMIT_TRIES - 1})', flush=True)
                 time.sleep(wait)
             keep, info, entries = summarize_publish(p.stdout, os.path.join(stage, d), dry)

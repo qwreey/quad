@@ -2,8 +2,9 @@
 --[[
 	3.4.0 typed surface - the gate fixture `scripts/surface-gate.py` analyzes (not a spec: never run).
 	Every NEG-marked line must get a diagnostic on that line and no other line may get one; OK-marked lines
-	document the positives. The built-in surface (`Surface.BuiltinSurface`) and `q.ForClasses` are typed here before
-	any runtime exists (`.claude/research/release-3.4.0-plan.md` 단위 2).
+	document the positives. The built-in surface (`Surface.BuiltinSurface`) and `q.ForClasses` are typed here
+	without any runtime.
+	Ref: release-3.4.0-plan 3 unit 2
 ]]
 
 local QuadTypes = require("../../luau_packages/quad_types")
@@ -127,7 +128,8 @@ local m5: QuadTypes.SourceMarker<number?> = (nil :: any) :: QuadTypes.Source<num
 local m6: QuadTypes.StateMarker<number?> = (nil :: any) :: QuadTypes.Source<number> -- OK read slot is covariant
 local m2: { read C: QuadTypes.SlotMarker<TextLabel>? } = { C = (nil :: any) :: QuadTypes.Slot<Frame> } -- NEG optional slot
 
--- QuadMarker (round16 H-973): a library entry slot for the game's q - the full module type satisfies it, others do not
+-- QuadMarker: a library entry slot for the game's q - the full module type satisfies it, others do not
+-- Ref: H-973 round16
 local qm1: QuadTypes.QuadMarker = (nil :: any) :: QuadTypes.Quad -- OK
 local qm2: QuadTypes.QuadMarker = 5 -- NEG not a q
 local qm3: QuadTypes.QuadMarker = { Version = "4.0.0" } -- NEG a table without the brand

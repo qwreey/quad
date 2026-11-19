@@ -26,15 +26,17 @@ import datetime, glob, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFESTS = ['pesde.toml', 'quad-base/pesde.toml', 'quad-roblox/pesde.toml', 'quad-roblox-types/pesde.toml', 'quad-types/pesde.toml']
-# [2026-10-12 user decision] the two general-purpose packages: in LOCKSTEP while their own version is below
+# The two general-purpose packages: in LOCKSTEP while their own version is below
 # INDEPENDENT_FROM (bumped by `bump`), versioned on their own from there on (`bump-package`). See the docstring.
+# Ref: 2026-10-12
 INDEPENDENT = ['quad-error', 'type-version-check']
 INDEPENDENT_FROM = (4, 0, 0)
 REGISTRY_NAME = {'quad-error': 'quad_error', 'type-version-check': 'type_version_check'}
 # every committed lock file and the manifest whose version it must repeat (`pesde install` rewrites them after a bump)
 LOCKS = [('pesde.lock', 'pesde.toml')] + [(f'{m}/pesde.lock', f'{m}/pesde.toml') for m in
                                            ('quad-base', 'quad-roblox', 'quad-roblox-types', 'quad-types', 'quad-error', 'type-version-check')]
-# [2026-10-22] the official kits: own A.B.C (see the docstring), not in the lockstep
+# the official kits: own A.B.C (see the docstring), not in the lockstep
+# Ref: 2026-10-22
 KITS = sorted(os.path.relpath(os.path.dirname(m), ROOT).replace(os.sep, '/')
               for m in glob.glob(os.path.join(ROOT, 'kits', '*', 'pesde.toml')))
 LOCKS += [(f'{k}/pesde.lock', f'{k}/pesde.toml') for k in KITS]
@@ -47,7 +49,8 @@ SITES = [
     ('quad-base/test/smoke.plugin.luau', r'(Quad\.Version == ")([^"]+)(")'),
     ('quad-roblox/src/init.luau', r'(?m)^(local VERSION = ")([^"]+)(")'),
 ]
-# [2026-09-15] the spec asserts the pattern string itself, so it is checked against VERSION_PATTERN (not the version)
+# the spec asserts the pattern string itself, so it is checked against VERSION_PATTERN (not the version)
+# Ref: 2026-09-15
 PATTERN_ECHO_SITE = ('quad-roblox/test/spec.robloxfactory.luau', r"(version pattern ')([^']+)(')")
 # bump 때만: 같은 파일에 일부러 틀린 값(9.9.9)도 있어 검사 대상은 아니고, 옛 버전과 같은 대입만 새 버전으로 바꾼다
 BUMP_ONLY = [('quad-roblox/test/spec.robloxfactory.luau', r'(:: any\)\.Version = ")OLD(")')]
@@ -154,8 +157,9 @@ def check():
     if em is None or em.group(2) != pattern:
         print(f'  MISMATCH {PATTERN_ECHO_SITE[0]}: asserted pattern {em.group(2) if em else None!r} != VERSION_PATTERN {pattern!r}')
         ok = False
-    # [2026-10-12 round14 Q131] a bump without `pesde install` left the seven lock files on the old version and every
-    # gate green (release rehearsal E43) - the lock's own `version` line must repeat its manifest's.
+    # A bump without `pesde install` leaves the seven lock files on the old version with every gate
+    # green - the lock's own `version` line must repeat its manifest's.
+    # Ref: 2026-10-12 Q131 round14 release rehearsal E43
     stale = []
     for lock, manifest in LOCKS:
         if not os.path.exists(os.path.join(ROOT, lock)):
@@ -259,12 +263,14 @@ def check_semver(new):
 def cut_changelog(path, new):
     cl = read(path)
     head = f'## [{new}] - {datetime.date.today().isoformat()}'
-    # [2026-10-22] a rerun of the same bump must not add a second heading for that version (it did - the first
-    # run's cut leaves [Unreleased] empty, and an empty cut still wrote a heading)
+    # A rerun of the same bump must not add a second heading for that version (the first run's cut
+    # leaves [Unreleased] empty, and an empty cut would still write a heading)
+    # Ref: 2026-10-22
     if re.search(rf'(?m)^## \[{re.escape(new)}\]', cl):
         return head
-    # [2026-09-13 사용자] [Unreleased] 아래에는 고정 안내문 한 줄과 `---`가 있다(비어 있을 때 다음 버전 헤딩이 붙어 보이던 것을 가른다).
-    # 안내문, hr은 남기고 그 사이의 항목만 새 버전 헤딩 아래로 옮긴다. 안내문/hr이 없으면 옛 방식(헤딩 바로 뒤에 삽입).
+    # [Unreleased] 아래에는 고정 안내문 한 줄과 `---`가 있다(비어 있을 때 다음 버전 헤딩이 붙어 보이지 않게 가른다).
+    # 안내문, hr은 남기고 그 사이의 항목만 새 버전 헤딩 아래로 옮긴다. 안내문/hr이 없으면 헤딩 바로 뒤에 삽입한다.
+    # Ref: 2026-09-13
     m = re.search(r'## \[Unreleased\]\n\n(_[^\n]*_)\n\n(.*?)---\n', cl, re.S)
     if m:
         entries = m.group(2).strip('\n')
@@ -275,8 +281,9 @@ def cut_changelog(path, new):
         cl = cl.replace('## [Unreleased]', f'## [Unreleased]\n\n{head}', 1)
         write(path, cl)
     else:
-        # [2026-09-27 T2] 헤딩이 없으면 예전엔 아무것도 안 쓰고 "cut to ..."를 찍으며 성공 종료했다 -
-        # 매니페스트, 소스 버전만 올라간 채 CHANGELOG에 릴리즈 절이 없는 릴리즈가 "완료"됐다.
+        # 헤딩이 없으면 실패로 끝낸다 - 조용히 성공하면 매니페스트, 소스 버전만 올라간 채
+        # CHANGELOG에 릴리즈 절이 없는 릴리즈가 "완료"된다.
+        # Ref: 2026-09-27 T2
         sys.exit(f'{path}: no "## [Unreleased]" heading — cannot cut the changelog (manifests already bumped; fix the heading and rerun bump)')
     return head
 
@@ -310,9 +317,10 @@ def bump(new):
         if n == 0:
             sys.exit(f'site not found: {f} {rx}')
         write(f, s)
-    # [2026-09-15 사용자 결정] VERSION_PATTERN is a floor within the major: "M.m^.p^" of the new release.
-    # A prerelease bump pins the exact build ("M.m.p-rc.2") - the user: whoever writes an rc knows the
+    # VERSION_PATTERN is a floor within the major: "M.m^.p^" of the new release.
+    # A prerelease bump pins the exact build ("M.m.p-rc.2") - whoever writes an rc knows the
     # core is a fixed version; prerelease and release builds never mix (the matcher enforces that too).
+    # Ref: 2026-09-15
     core, pre = split_tail(new)
     major, minor, patch = core.split('.')
     floor = f'{major}.{minor}^.{patch}^' if pre is None else f'{core}-{pre}'
@@ -322,8 +330,9 @@ def bump(new):
             sys.exit(f'site not found: {f} {rx}')
         write(f, s)
     head = cut_changelog('CHANGELOG.md', new)
-    # [2026-09-13 사용자] [Unreleased] 아래에는 고정 안내문 한 줄과 `---`가 있다(비어 있을 때 다음 버전 헤딩이 붙어 보이던 것을 가른다).
-    # 안내문, hr은 남기고 그 사이의 항목만 새 버전 헤딩 아래로 옮긴다. 안내문/hr이 없으면 옛 방식(헤딩 바로 뒤에 삽입).
+    # [Unreleased] 아래에는 고정 안내문 한 줄과 `---`가 있다(비어 있을 때 다음 버전 헤딩이 붙어 보이지 않게 가른다).
+    # 안내문, hr은 남기고 그 사이의 항목만 새 버전 헤딩 아래로 옮긴다. 안내문/hr이 없으면 헤딩 바로 뒤에 삽입한다.
+    # Ref: 2026-09-13
     print(f'bumped {old} -> {new}; CHANGELOG [Unreleased] cut to {head}')
     for p in riding:
         print(f'  with it (lockstep until {".".join(map(str, INDEPENDENT_FROM))}): {p} -> {new}; {p}/CHANGELOG.md cut to {cut_changelog(f"{p}/CHANGELOG.md", new)}')
@@ -333,7 +342,8 @@ def bump(new):
     print('next: mise exec -- pesde install   # rewrites the seven pesde.lock files — check-version (and so test.sh) fails until then')
     print(f'then (after commit): git tag -a {new} -m "quad {new}" && git push origin {new}   # tags do not follow branch sync — push them to github/upstream too (conventions 2026-09-11)')
     # What the bump does not rewrite: prose that names the old version. Verbatim error strings are mixed in, so
-    # this only lists them. On a MAJOR change the install ranges and "N.x" wording go stale too (rehearsal E43).
+    # this only lists them. On a MAJOR change the install ranges and "N.x" wording go stale too.
+    # Ref: rehearsal E43
     needles = [old]
     old_major, new_major = split_tail(old)[0].split('.')[0], split_tail(new)[0].split('.')[0]
     if old_major != new_major:

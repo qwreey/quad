@@ -1,10 +1,11 @@
 --!strict
 --[[
-	Slot `:Single`/`:List` 타이핑(2026-09-11 사용자 확정 D10) -`:Single`이 `:List`와 같은
+	Slot `:Single`/`:List` 타이핑 -`:Single`이 `:List`와 같은
 	`<Item, UD>`를 가져, 구동 State가 데이터(`Item`)이고 원소 타입 `T`와 묶이지 않는가.
 	양성만 담고 본문은 실행하지 않는다(spec.reftypes 관례). 음성(`updateFn` 없이
 	`Source<string?>`로 `Slot<Instance>`를 모는 것 - identity 팔은 `Item = T`라 거부)은
-	착수 시 스크래치 실측(session/2026-09-09-01-docs-polish.md 2026-09-11 문단).
+	스크래치에서 실측했다.
+	Ref: 2026-09-11 D10 2026-09-09-01-docs-polish
 ]]
 
 local Quad = require("../luau_packages/quad_base")
@@ -12,7 +13,8 @@ local QuadRoblox = require("../src").QuadRoblox
 local QuadTypes = require("../luau_packages/quad_types")
 type State<T> = QuadTypes.State<T>
 type SlotItem<T> = QuadTypes.SlotItem<T>
--- 사용자 쪽 별칭 - updateFn 인자 테이블(2026-09-15)을 이름 붙여 주석으로 쓰는 관용구가 strict에서 서는가
+-- 사용자 쪽 별칭 - updateFn 인자 테이블을 이름 붙여 주석으로 쓰는 관용구가 strict에서 서는가
+-- Ref: 2026-09-15
 type Ctx<Item, UD> = { Item: Item, Index: number, Offset: State<number>, Prev: SlotItem<Instance>?, UserData: UD? }
 
 local q = Quad.NewModule():UseProvider(QuadRoblox)
@@ -35,10 +37,11 @@ local function _neverCalled()
 			end),
 		}), (ud or 0) + 1
 	end)
-	-- (1b) round13 Q121 (b) (round14 P6): the mapping call a strict user actually writes -`Item` spelled out.
-	-- `Ctx<any, number>` above never showed the gate that an exact `Item = string` annotation alone is
-	-- refused ("No valid instantiation could be inferred for generic type parameter Item"); the documented
-	-- practice is the explicit type arguments (core/06 `slot:Single`, GS 14 5, SKILL 4.3).
+	-- (1b) the mapping call a strict user actually writes -`Item` spelled out. `Ctx<any, number>` above
+	-- does not show that an exact `Item = string` annotation alone is refused ("No valid instantiation
+	-- could be inferred for generic type parameter Item"); the documented practice is the explicit type
+	-- arguments (core/06 `slot:Single`, GS 14 5, SKILL 4.3).
+	-- Ref: Q121 (b) round13 round14 P6
 	local curB = q.Source(nil :: string?)
 	local slotB = q.Slot<<Instance>>()
 	local mappedB = slotB:Single<<string, nil>>(curB, function(ctx): (TextLabel?, nil)
@@ -64,7 +67,8 @@ local function _neverCalled()
 	end, function(item: Row)
 		return item.Id
 	end)
-	-- (6) [2026-10-16 code review] `:Lazy`'s fn may return q.None (empty content, like nil) on a typed Slot
+	-- (6) `:Lazy`'s fn may return q.None (empty content, like nil) on a typed Slot
+	-- Ref: 2026-10-16 code review
 	local lazyNone = q.Slot<<Instance>>():Lazy(function()
 		if rows:Get()[1] == nil then
 			return q.None

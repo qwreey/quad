@@ -52,9 +52,9 @@ DEFS = "--definitions=scripts/roblox-defs/globalTypes.d.luau"
 
 FENCE = re.compile(r"^(\s*)(`{3,})luau(?:[ \t]+(.*?))?[ \t]*$")
 MARK = re.compile(r"^(continue|skip|no-run|error=Quad\d{4})$")
-NEG_LINE = re.compile(r"^\s*[^\s-].*?--\s*타입 에러")  # code first, then a trailing `-- 타입 에러…` comment
+NEG_LINE = re.compile(r"^\s*[^\s-].*?--\s*타입 에러")  # code first, then a trailing `-- 타입 에러...` comment
 
-# `Name: T`, `read Name: T`, `q.X: (…) -> …`, `<Field>: …`, `As<Class>: …` (a member declaration - never valid Luau)
+# `Name: T`, `read Name: T`, `q.X: (...) -> ...`, `<Field>: ...`, `As<Class>: ...` (a member declaration - never valid Luau)
 SIG_MEMBER = re.compile(r"^(read\s+|write\s+)?<?[A-Za-z_][\w.]*>?(<[^>]*>)?\??\s*:\s+\S")
 # `f<T>(x: T) -> U` / `f(x): U` / `(x: T) -> U` (a function signature line)
 SIG_FUNC = re.compile(r"^([A-Za-z_][\w.:]*\s*(<[^>]*>)?\s*)?\(.*\)\s*(:\s+\S.*|->.*)$")

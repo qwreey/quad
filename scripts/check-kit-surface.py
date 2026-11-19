@@ -18,7 +18,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # quad's public entry points as the kit reaches them: the linkers pesde writes into the kit's own package folders
-# (`kits/<name>` is a workspace member with its own dependencies - 2026-10-22 packaging), relative to the kit folder
+# (`kits/<name>` is a workspace member with its own dependencies), relative to the kit folder
+# Ref: 2026-10-22 packaging
 ALLOWED = {
     'luau_packages/quad_base',
     'luau_packages/quad_types',
@@ -28,8 +29,9 @@ ALLOWED = {
     'roblox_packages/quad_base',
     'roblox_packages/quad_types',
 }
-# the kit itself (`src/`) is a factory of the game's q (`Kit(q)`, 2026-10-22): it never reaches quad-base - only the
+# the kit itself (`src/`) is a factory of the game's q (`Kit(q)`): it never reaches quad-base - only the
 # consumer folders (gallery, stories: a game's setup module) install the provider on it
+# Ref: 2026-10-22
 NOT_IN_SRC = {'luau_packages/quad_base', 'roblox_packages/quad_base', 'roblox_packages/quad_roblox'}
 PACKAGE_DIRS = ('luau_packages', 'roblox_packages')
 REQUIRE = re.compile(r'require\(\s*"([^"]+)"\s*\)')

@@ -10,11 +10,13 @@ if [ "${#files[@]}" -eq 0 ]; then
 	exit 1
 fi
 fail=0
-# [7순회 H-423 -> 2026-10-20 3.4.0] 커밋된 Surface/Data.luau == 새 emit(생성기의 SystemExit 게이트 전부 포함) - 손 편집,
-# 재생성 누락 차단. (옛 생성 Declaration의 Parent 누출 게이트는 surface-gate 고정물의 `Parent = …` NEG 줄이 대신한다.)
+# 커밋된 Surface/Data.luau == 새 emit(생성기의 SystemExit 게이트 전부 포함) - 손 편집,
+# 재생성 누락 차단. (Parent 누출은 surface-gate 고정물의 `Parent = ...` NEG 줄이 본다.)
+# Ref: 2026-10-20 H-423 7순회 3.4.0
 python3 scripts/gen-d.py check || fail=1
-# [7순회 H-422] 모듈 스코프 `function name()`(앞선 local 없음)은 luau-analyze가 lint조차 안 낸다 -
-# H-404 게이트(GlobalUsedAsLocal)는 함수 안 중첩 정의만 잡으므로 여기서 정규식으로 본다
+# 모듈 스코프 `function name()`(앞선 local 없음)은 luau-analyze가 lint조차 안 낸다 -
+# 아래 GlobalUsedAsLocal 게이트는 함수 안 중첩 정의만 잡으므로 여기서 정규식으로 본다
+# Ref: H-422 H-404 7순회
 if grep -rnE '^function [A-Za-z_][A-Za-z0-9_]*[[:space:]]*\(' --include='*.luau' quad-base/src quad-roblox/src quad-roblox-types/src quad-types/src quad-error/src quad-base/test quad-roblox/test; then
 	echo "FAIL: module-scope global function definition (prefix with local)" >&2
 	fail=1
@@ -30,45 +32,50 @@ fi
 # Roblox 타입(TweenInfo/Enum/Instance...)을 쓰므로 핀 고정된 globalTypes defs로 본다
 # (scripts/roblox-defs/ - luau-lsp 버전은 mise.toml 핀과 맞출 것).
 echo "=== luau-analyze (engine-agnostic) quad-base/src quad-types/src quad-error/src quad-base/test/spec.*.luau quad-base/test/mock.luau"
-# [2026-09-07 H-404, 사용자 실측] `function name()` without a prior `local name` is a
+# `function name()` without a prior `local name` is a
 # GLOBAL assignment (sugar for `name = function`); luau-analyze only lints it
 # (GlobalUsedAsLocal, exit 0), so the gate is here - any such lint fails the run.
+# Ref: 2026-09-07 H-404
 analyze_out=$(luau-analyze quad-base/src quad-types/src quad-error/src quad-base/test/spec.*.luau quad-base/test/mock.luau 2>&1) || fail=1
 printf '%s\n' "$analyze_out"
 if printf '%s' "$analyze_out" | grep -q "GlobalUsedAsLocal"; then echo "FAIL: implicit global function definition (add a forward \`local\` declaration)"; fail=1; fi
-# [2026-09-10 사용자 결정 "test.sh에 뉴 솔버 붙이기 -> 좋아. 실제로 지금은 뉴 솔버 쓰는 사람들이 더 많아. 구 솔버는 거의 fallback"]
-# [2026-09-15 정정] luau-analyze 0.734도 기본값이 신 솔버다(`--solver=old`만 구 솔버 - 그건 `read` 필드를 거부해 이 코퍼스를 못 읽는다).
+# 엔진 무관 그룹을 luau-lsp 신 솔버(LuauSolverV2)로 한 번 더 본다 - 사용자 대부분이 에디터에서 신 솔버를 쓰고,
+# 위 luau-analyze 패스만으로는 사용자 에디터에서만 나던 타입 에러(`Debounce.luau` 사례)를 못 잡았다.
+# luau-analyze 0.734도 기본값이 신 솔버다(`--solver=old`만 구 솔버 - 그건 `read` 필드를 거부해 이 코퍼스를 못 읽는다).
 # 두 패스의 차이는 솔버 종류가 아니라 Luau 빌드(luau 0.734 vs luau-lsp 내장 Luau - 판은 mise.toml 핀)와 설정이다(원인 좁히지 않음).
-# 엔진 무관 그룹을 luau-lsp 신 솔버(LuauSolverV2)로 한 번 더 본다 - 위 luau-analyze는 (옛 서술로) 구 솔버라
-# 사용자 에디터에서만 나던 타입 에러(2026-09-08 `Debounce.luau` 사례)를 못 잡았다. defs 없이,
-# --platform=standard(Roblox 전역을 쓰면 여기서도 걸린다). 실측 0.45s. 린트만 남으면 exit 0이다.
+# defs 없이, --platform=standard(Roblox 전역을 쓰면 여기서도 걸린다). 실측 0.45s. 린트만 남으면 exit 0이다.
+# Ref: 2026-09-08 2026-09-10 2026-09-15
 echo "=== luau-lsp analyze --flag:LuauSolverV2=true (new solver, engine-agnostic) quad-base/src quad-types/src quad-error/src type-version-check/src quad-base/test/spec.*.luau quad-base/test/mock.luau"
 newsolver_out=$(mise exec -- luau-lsp analyze --flag:LuauSolverV2=true --platform=standard \
 	--ignore "**/luau_packages/**" \
 	quad-base/src quad-types/src quad-error/src type-version-check/src quad-base/test/spec.*.luau quad-base/test/mock.luau 2>&1) || fail=1
 printf '%s\n' "$newsolver_out" | grep -v "^\[INFO\]" || true
-# ⚠️ defs 로드는 luau-analyze가 아니라 luau-lsp의 기능이다(이 빌드의
+# 주의: defs 로드는 luau-analyze가 아니라 luau-lsp의 기능이다(이 빌드의
 # luau-analyze엔 --defs 옵션 자체가 없음 - 실측). 새 솔버 플래그 필수
 # (없으면 quad-types의 type function이 "syntax not supported"로 죽음),
 # --ignore로 의존 패키지 사본의 진단은 숨긴다(그쪽은 위 그룹이 원본을 봄).
 echo "=== luau-lsp analyze --definitions=scripts/roblox-defs/globalTypes.d.luau quad-roblox-types/src quad-roblox/src quad-roblox/test/spec.*.luau"
-# LuauTarjanChildLimit: 생성 `export type Declaration`/`DeclarationMapper`(31클래스 Param 인스턴스화,
-# H-305 d′)가 기본 한도(10000)를 넘어 "Code is too complex"를 낸다 - 실측상
+# LuauTarjanChildLimit: 생성 `export type Declaration`/`DeclarationMapper`(31클래스 Param 인스턴스화)가
+# 기본 한도(10000)를 넘어 "Code is too complex"를 낸다 - 실측상
 # 40000이면 전 그룹 클린, 1.2s대(성능 무해). 한도 자체의 등재는 typing-limits.
-# [2026-09-04 M7 단위 3)] 클래스별 `<Class>Modifier`(재귀 setter 수십 개) + `DeclarationModifier`
+# 클래스별 `<Class>Modifier`(재귀 setter 수십 개) + `DeclarationModifier`
 # 네임스페이스가 더해져 40000으로 다시 넘침 - 160000이면 클린(실측), 시간 무해.
-# LuauSubtypingIterationLimit(M10 OnChange, 2026-09-03): 생성 `<Class>OnChange`
+# Ref: 2026-09-04 H-305 (d') M7 unit 3
+# LuauSubtypingIterationLimit: 생성 `<Class>OnChange`
 # 유니언(클래스당 수십 멤버)에 Color3/string처럼 멤버가 많은 타입의 콜백을
 # 대조하면 기본 한도에서 "Code is too complex" - 실측상 5만이면 클린, 10만으로
 # 핀(시간 무해, 1.8s대). 다른 한도 플래그 6종은 무효였다(typing-limits 8.7절).
-# LuauTypeInferIterationLimit(M7 단위 4), 2026-09-04): 상위 클래스 Modifier 타입
+# Ref: 2026-09-03 M10
+# LuauTypeInferIterationLimit: 상위 클래스 Modifier 타입
 # (`GuiObjectModifier`류, 하위 `As<Class>` 메소드 수십 개)의 캐스트 자리와 그
 # 타입의 팩토리를 `Apply`에 넘기는 자리가 기본 한도(20000)에서 "too complex" -
 # 실측상 50만이면 클린, 100만으로 핀(시간 무해, 3.2s대; typing-limits 8.9절).
-# LuauSolverConstraintLimit(round20 InstanceShorthand, 2026-09-06)은 GuiObject 계열 10클래스의
-# Param/Modifier에 숏핸드 키 넷을 얹자 `export type Declaration`(UIStroke 자리)가 "too complex"라 100만으로
-# 핀했던 것 - **[2026-09-07 마커] 제거.** 슬롯 유니언의 State 팔이 공변 마커 하나로 줄자(typing-limits
-# 8.11) 이 플래그 없이 클린이고 전체 시간도 4.96s -> 3.41s(실측). 다시 "too complex"가 나면 그때 되살릴 것.
+# Ref: 2026-09-04 M7 unit 4
+# LuauSolverConstraintLimit는 걸지 않는다: 슬롯 유니언의 State 팔이 공변 마커 하나라(typing-limits
+# 8.11) 이 플래그 없이 클린이고 전체 시간도 4.96s -> 3.41s(실측). GuiObject 계열 10클래스의
+# Param/Modifier에 숏핸드 키 넷을 얹었을 때 `export type Declaration`(UIStroke 자리)가 "too complex"라
+# 100만으로 핀했던 플래그다 - 다시 "too complex"가 나면 그때 되살릴 것.
+# Ref: 2026-09-06 2026-09-07 round20
 lsp_out=$(mise exec -- luau-lsp analyze --flag:LuauSolverV2=true \
 	--flag:LuauTarjanChildLimit=160000 \
 	--flag:LuauSubtypingIterationLimit=100000 \
@@ -79,30 +86,36 @@ lsp_out=$(mise exec -- luau-lsp analyze --flag:LuauSolverV2=true \
 printf '%s\n' "$lsp_out" | grep -v "^\[INFO\]" || true
 if printf '%s' "$lsp_out" | grep -q "GlobalUsedAsLocal"; then echo "FAIL: implicit global function definition (quad-roblox)"; fail=1; fi
 # Specs run at -O1 (Studio edit / debug) and -O2 (live game default): inlining at -O2 moves hand-counted
-# error levels and drops inlined function names, which -O1 never shows (2026-11-19 user decision, desk Q6).
+# error levels and drops inlined function names, which -O1 never shows.
+# Ref: 2026-11-19 desk Q6
 for f in "${files[@]}"; do
 	echo "=== $f"
 	luau "$f" || fail=1
 	echo "=== $f (-O2)"
 	luau -O2 "$f" > /tmp/quad-spec-o2.log 2>&1 || { cat /tmp/quad-spec-o2.log; echo "FAIL at -O2: $f"; fail=1; }
 done
-# [2026-11-10 사용자 결정 - round16 2′] 문서 스니펫 게이트 - docs/{getting-started,how-to,reference}의 ```luau 블록 전부:
+# 문서 스니펫 게이트 - docs/{getting-started,how-to,reference}의 ```luau 블록 전부:
 # 시작하기는 파싱 + mock 실행, how-to, 레퍼런스는 신 솔버 strict(위 quad-roblox 그룹과 같은 플래그) + mock 실행.
 # 블록 표시(continue, skip, no-run, error=QuadNNNN)의 뜻은 scripts/doc-snippets.py 머리 주석이 소스, 어휘는 doc-check가 검사.
+# Ref: 2026-11-10 round16 2'
 echo "=== doc-snippets (docs luau blocks: parse/strict check + mock run)"
 python3 scripts/doc-snippets.py || fail=1
-# [2026-09-09] docs/reference 커버리지 - 공개 표면 심볼이 레퍼런스 헤딩에 전부 있어야 한다(헤딩 쪽 기계 검사 - 예제 블록은 위 doc-snippets가 본다)
+# docs/reference 커버리지 - 공개 표면 심볼이 레퍼런스 헤딩에 전부 있어야 한다(헤딩 쪽 기계 검사 - 예제 블록은 위 doc-snippets가 본다)
+# Ref: 2026-09-09
 echo "=== doc-coverage (docs/reference)"
 python3 scripts/doc-coverage.py || fail=1
-# [2026-09-15 사용자 결정] 입력 자리 = 마커 규칙(typing-limits 8.11) - 공개 타입의 입력 극성 자리에 전체형 State/Source가 오면 실패
+# 입력 자리 = 마커 규칙(typing-limits 8.11) - 공개 타입의 입력 극성 자리에 전체형 State/Source가 오면 실패
+# Ref: 2026-09-15
 echo "=== type-surface-check (input positions use markers)"
 python3 scripts/type-surface-check.py || fail=1
-# [2026-10-20 3.4.0 단위 2] typed surface: NEG fixture + every class surface non-empty (scripts/surface-gate.py)
+# typed surface: NEG fixture + every class surface non-empty (scripts/surface-gate.py)
+# Ref: 2026-10-20 3.4.0 unit 2
 python3 scripts/surface-gate.py || fail=1
 echo "=== error-codes (every raise carries a QuadNNNN id with a docs/reference/errors section)"
 python3 scripts/error-codes.py check || fail=1
 
-# [2026-09-10] 버전 리터럴 정합성 - 매니페스트 여섯, 소스, 테스트의 버전이 같고 VERSION_PATTERN이 그 버전을 받는지
+# 버전 리터럴 정합성 - 매니페스트, 소스, 테스트의 버전이 같고 VERSION_PATTERN이 그 버전을 받는지
+# Ref: 2026-09-10
 echo "=== check-version"
 python3 scripts/check-version.py || fail=1
 exit "$fail"
