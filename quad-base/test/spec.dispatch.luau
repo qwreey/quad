@@ -18,6 +18,8 @@ local Instance = mock.Instance
 -- strict 모드에서 `collectgarbage`는 선언 안 된 전역 - 표준 luau CLI엔 있다(Roblox엔 없음)
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 
+-- Shared helpers are owned by mock.
+-- Ref: H-261
 local newQuad = mock.newQuad -- 공용 헬퍼는 mock이 소유
 
 type Handler = QuadTypes.Handler
@@ -409,6 +411,8 @@ do
 	q.Dispatch.addHandler(low)
 	q.Dispatch.addHandler(fallback)
 	q.Dispatch.addHandler(high)
+	-- An optional diagnostic field: it matches but does not change the order.
+	-- Ref: H-214 (a)
 	high.name = "HighLeaf" -- 선택 진단 필드 - 매치, 순서엔 무영향
 	local listed = q.Dispatch.listHandlers()
 	local ours: { QuadTypes.Handler } = {}

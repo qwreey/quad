@@ -11,6 +11,8 @@ local mock = require("./mock")
 
 local Instance = mock.Instance
 local newQuad = mock.newQuad
+-- One shared blame helper instead of per-spec copies.
+-- Ref: H-282
 local assertBlamesUser = mock.assertBlamesUser
 
 print("=== 1. Observer leaf — 배열 자리 바인딩: H-39 부기(None/0) + gchold로 실행 가능해진다 ===")

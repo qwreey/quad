@@ -303,6 +303,7 @@ do
 	assert(not okR and string.find(tostring(errR), "already claimed", 1, true) ~= nil, "first: real cause: " .. tostring(errR))
 	local okR2, errR2 = pcall(function() quad.Claim(root4, desc4) end)
 	assert(not okR2 and string.find(tostring(errR2), "already claimed", 1, true) ~= nil and string.find(tostring(errR2), "already used", 1, true) == nil, "retry: same real cause, not 'already used': " .. tostring(errR2))
+	-- Ref: Q89
 	-- Checks inside a `q.Claim` call made from a callback blame THAT line (nearest),
 	-- not the `:Set` that woke the callback - an argument check and a pass-1 check
 	for _, which in { "arg", "pass1" } do

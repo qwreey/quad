@@ -196,6 +196,8 @@ do
 	local q = newQuad()
 	local log: { string } = {}
 	local sources: { any } = {}
+	-- A string leaf in an array slot (the slot contributes 1), from the shared helper.
+	-- Ref: H-271
 	addSpecLeaf(q, sources, log) -- 배열 자리 문자열 leaf(자리 기여 1, 공용)
 	local inst = Instance.new("Frame")
 	local src = q.Source("a")

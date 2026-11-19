@@ -1,7 +1,7 @@
 ---
 format: 1
 title: 지금 계획
-description: 책상의 지금 계획 8단계(끝 2), 다음 S3 -O2 스펙 셋 고치기 + assertBlamesUser 줄 단언
+description: 책상의 지금 계획 10단계(끝 4), 하는 중 S5 주석 정리(게시 소스·킷·테스트·scripts)
 status: active
 ---
 
@@ -11,15 +11,19 @@ status: active
   Q1·Q2·Q4 반영
 - [x] S2 luau-lsp 최소 1.70.1 서술 정정
   Q3 — Studio 실측, 우회 코드는 그대로
-- [ ] S3 -O2 스펙 셋 고치기 + assertBlamesUser 줄 단언
-  Relate error level, errorutil curline, fallback 단언; 뒤에 test.sh -O2 여부
-- [ ] S4 태깅 지점 리터럴 필드 함수 훑기
-  src 49곳 중 태그되는 것 — -O2에서 인라인돼 위치 사라짐(실측)
-- [ ] S5 runshim 큐 안정 정렬
-  같은 시각 FIFO 일련번호
-- [ ] S6 1.69.0 우회 코드 걷기 재측
+- [x] S3 -O2 스펙 셋 고치기 + blame 줄 단언 + test.sh -O2
+  Q6, 182곳 wantLine, src blame 문제 없음
+- [x] S4 태깅 지점·runshim 정렬
+  quadnomicon 11 정정, 큐 일련번호
+- [~] S5 주석 정리(게시 소스·킷·테스트·scripts)
+  Q5 — quad-base 테스트 에이전트만 남음
+- [ ] S6 주석 정리에서 나온 낡은 서술 확인
+  test.sh 한도 플래그 이유(생성 Declaration 없어짐 — 재측), gen-d ReadOnly 소비자·옛 D 예시·머리 docstring, spec.component 'Q2 가칭'
+- [ ] S7 1.69.0 우회 코드 걷기 재측
   type-version-check tag 선검사, Surface Deny, 프라이밍
-- [ ] S7 인계 미확인 항목 대조
-  A5~A8, B require, C 엔진(Studio 재측 필요), D const, E Manager 분리, F 메모리
-- [ ] S8 quad-types 타입 모양 후속
+- [ ] S8 인계 미확인 항목 대조
+  A5~A8, B require, C 엔진(Studio 재측), D const, E Manager 분리, F 메모리
+- [ ] S9 quad-types 타입 모양 후속
   research/quad-types-shape-plan.md — 사용자 결정 대기
+- [ ] S10 병합된 worktree 정리
+  잠금·세션 확인 뒤, 사용자 확인

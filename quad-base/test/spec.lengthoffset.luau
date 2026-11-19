@@ -13,6 +13,8 @@ local Instance = mock.Instance
 -- strict 모드에서 `collectgarbage`는 선언 안 된 전역 - 표준 luau CLI엔 있다(Roblox엔 없음)
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 
+-- Shared helpers are owned by mock.
+-- Ref: H-261
 local newQuad = mock.newQuad -- 공용 헬퍼는 mock이 소유
 
 -- 값 변경을 세는 프로브 - Source에 Observer를 달아 Set 횟수를 센다
@@ -68,6 +70,8 @@ do
 	local inst = Instance.new("Frame")
 	local len1 = q.Source(2)
 	local s1, s2, s3 = q.Source(-1), q.Source(-1), q.Source(-1)
+	-- The element in that slot is the key gatedRecompute looks up.
+	-- Ref: H-141
 	local elem1 = Instance.new("Frame") -- 그 자리 요소(gatedRecompute가 조회할 키)
 	q.Bookkeeping.setOffsetSource(inst, 1, s1)
 	q.Bookkeeping.setLength(inst, 1, len1, inst, elem1)
@@ -265,6 +269,7 @@ do
 			`setLength rejects {tostring(bad)}: {tostring(err)}`
 		)
 		-- errorBeforeNearest(사용자 입력) - 부른 쪽(이 파일)을 blame
+		-- Ref: H-282
 		mock.assertBlamesUser(err, "spec.lengthoffset.luau", "gate blame", errLine) -- 내부-제외까지
 		local ok2, err2 = pcall(function()
 			q.Bookkeeping.setOffsetSource(owner, bad :: any, q.None)
@@ -426,6 +431,8 @@ end
 print("=== 13. 탐사 A H-472 — recompute의 sourceList nil 메시지가 빠뜨린 등록 절반(setOffsetSource)을 짚는다(H-427 lengthList 형제와 대칭) ===")
 do
 	local q = newQuad()
+	-- A leaf that registers only half of the bookkeeping pair.
+	-- Ref: H-39
 	q.Dispatch.addHandler({ -- a leaf that registers only half
 		name = "BadLeaf",
 		isHandlable = function(_i: any, k: any, v: any): boolean return type(k) == "number" and v == "bad-leaf" end,

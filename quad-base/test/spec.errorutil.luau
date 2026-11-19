@@ -10,6 +10,8 @@
 
 local QuadError = require("../luau_packages/quad_error")
 local mock = require("./mock")
+-- One shared blame helper instead of per-spec copies.
+-- Ref: H-282
 local assertBlamesUser = mock.assertBlamesUser
 
 -- 네임스페이스 형태(사본 분리 문제): 유틸은 상태 없는 생성자,

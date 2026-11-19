@@ -18,6 +18,8 @@ local Quad = require("../src")
 local QuadTypes = require("../luau_packages/quad_types")
 local mock = require("./mock")
 
+-- Shared helpers are owned by mock; the anchor calls bindLifetime.
+-- Ref: H-229 H-261 H-271
 local q = mock.newQuad() -- shared helper owned by mock (the anchor calls bindLifetime)
 local Instance = mock.Instance
 local log: { string } = {}
