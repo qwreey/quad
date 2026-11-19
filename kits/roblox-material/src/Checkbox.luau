@@ -12,11 +12,11 @@
 	  Value          Source<boolean>?          the checked state, two-way: the component reads it and the user
 	                                           click writes it (`Source:Set`). nil = the checkbox keeps its own.
 	  Checked        State<boolean>?           the CONTROLLED alternative to `Value`: a read-only State the component only
-	                                           displays; a user click never writes anything — it calls `OnChange(new)` and the
+	                                           displays; a user click never writes anything - it calls `OnChange(new)` and the
 	                                           owner decides (derive Checked from the real state, write it in OnChange).
 	                                           Passing both `Value` and `Checked` is an error.
 	  Indeterminate  boolean | State<boolean>? shows the dash instead of the check (the box is "filled"). The
-	                                           component never clears it itself — a click while indeterminate
+	                                           component never clears it itself - a click while indeterminate
 	                                           sets Value = true (the M3 parent-checkbox behavior) and the owner
 	                                           clears Indeterminate in `OnChange`.
 	  Error          boolean | State<boolean>? error roles (outline / fill / state layer in `Error`)
@@ -30,11 +30,11 @@
 	and the dash is one Frame, so it needs no upload and tints with any theme role. (An `rbxassetid` check would cost
 	one ImageLabel instead of two Frames but needs an asset the kit cannot ship; the Frame form is crisp at every scale.)
 
-	Toggle motion (ported from qwreey MaterialUI's CheckBox — four edge bars, 0.15 s + 0.15 s linear): when the look
+	Toggle motion (ported from qwreey MaterialUI's CheckBox - four edge bars, 0.15 s + 0.15 s linear): when the look
 	(empty / check / dash) changes, four bars in the OLD look's outline color grow in to 40 % each from the INNER edge
 	of the outline (a frame that FOLLOWS the swelling box: box - 2 * STROKE + 2 * OVERLAP, i.e. the stroke's inner edge
 	overlapped by 1 px per side, so no empty ring opens between the swollen outline and the bars) while the outline
-	swells 2 px per side; then the new look is swapped in under the bars, which shrink back in the NEW color —
+	swells 2 px per side; then the new look is swapped in under the bars, which shrink back in the NEW color -
 	so a check appears from the middle outward and an uncheck folds the fill in. One Heartbeat connection while a change animates (0.3 s), none at rest; an interrupting change
 	resumes from the current bar width. The mounted look is snapped (no motion at construction).
 
@@ -88,7 +88,7 @@ local DisabledTransparency = Style.DisabledContentTransparency
 local BOX = 18
 local HALF = 0.15 -- each phase of the toggle motion (the original's 0.15 s, linear)
 local CLOSE = 0.4 -- how far each bar grows in (fraction of the box)
-local SWELL = 4 -- extra box size at the closed point (2 px per side) — only the outline/fill swells, not the bars
+local SWELL = 4 -- extra box size at the closed point (2 px per side) - only the outline/fill swells, not the bars
 local STROKE = 2 -- outline thickness (Inner): the bars frame starts at its inner edge
 local OVERLAP = 1 -- the bars frame reaches this far (per side) OVER the outline, so the swollen outline never leaves a gap
 
@@ -114,7 +114,7 @@ local function Checkbox(props: Props)
 	local indeterminate = Util.asState(props.Indeterminate)
 	local corner = Tokens.Shape.corner("Full")
 
-	-- filled look: checked OR indeterminate (the REAL value — the state layer follows it at once)
+	-- filled look: checked OR indeterminate (the REAL value - the state layer follows it at once)
 	local marked: Quad.State<boolean> = value:Compute(function(self, _prev, ind)
 		return self:Get() or ind:Get()
 	end, indeterminate)
@@ -176,7 +176,7 @@ local function Checkbox(props: Props)
 		return onSurfaceVariant:Get()
 	end, disabled, isError, accent, R.OnSurface, R.OnSurfaceVariant, R.Error)
 	-- disabled + marked: the 38 % fill already draws the box, so the 38 % outline on top of it would double up
-	-- (M3 draws no outline on a selected box) — hide it
+	-- (M3 draws no outline on a selected box) - hide it
 	local strokeTransparency: Quad.State<number> = disabled:Compute(function(self, _prev, marked)
 		if not self:Get() then
 			return 0
@@ -270,7 +270,7 @@ local function Checkbox(props: Props)
 			Color = Style.animated(strokeRaw),
 			Transparency = strokeTransparency:Apply(Style.animation()),
 		},
-		-- check mark = short leg + long leg (rotated 2 px bars, integer pixel centers (5, 11) / (11, 9) in the 18 px box —
+		-- check mark = short leg + long leg (rotated 2 px bars, integer pixel centers (5, 11) / (11, 9) in the 18 px box -
 		-- placed from the CENTER so the swell of the motion keeps them still)
 		leg("CheckShort", UDim2.fromOffset(6, 2), UDim2.new(0.5, -4, 0.5, 2), 45),
 		leg("CheckLong", UDim2.fromOffset(11, 2), UDim2.new(0.5, 2, 0.5, 0), -45),
@@ -286,9 +286,9 @@ local function Checkbox(props: Props)
 		-- the bars live in a frame that tracks the box: its size is box - 2 * STROKE + 2 * OVERLAP, so it starts at the
 		-- outline's inner edge and overlaps the stroke by OVERLAP px per side (no gap ring while the box swells).
 		-- Corner safety: the frame's corner sits (STROKE - OVERLAP) = 1 px in from the box corner on both axes; the
-		-- outer corner circle (UICorner 2) has its center 2 px in, so the point is sqrt(2) ~ 1.41 < 2 from the center —
+		-- outer corner circle (UICorner 2) has its center 2 px in, so the point is sqrt(2) ~ 1.41 < 2 from the center -
 		-- inside the rounded shape, nothing pokes out (holds at every swell: all offsets are relative to the box).
-		-- Draw order of the bars (ZIndex 2 child) vs the UIStroke is not provable from code — Studio check: the bars
+		-- Draw order of the bars (ZIndex 2 child) vs the UIStroke is not provable from code - Studio check: the bars
 		-- should paint over the outline's inner 1 px. If a gap still shows, lower SWELL (memo only; value is the
 		-- user's call after Studio) or raise OVERLAP.
 		Frame {

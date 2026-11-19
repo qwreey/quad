@@ -1,6 +1,6 @@
 --!strict
 --[[
-	NumberField — the numeric text field every number widget is built from (InputNum, DragNum, the vector and colour
+	NumberField - the numeric text field every number widget is built from (InputNum, DragNum, the vector and colour
 	rows). One TextBox that SHOWS a number and reports user edits through `OnSet`; it owns no value itself, so the
 	vector widgets can feed it one component of a bigger value.
 
@@ -109,7 +109,7 @@ local function build(props: FieldProps, dragging: boolean): TextBox
 	end
 
 	-- commit the text typed into the box (FocusLost / Enter). A text that still is what the box was given (`shown`) was
-	-- not edited: nothing is written — reading it back would round the value to the format ("%.3f" shows 0.12345 as
+	-- not edited: nothing is written - reading it back would round the value to the format ("%.3f" shows 0.12345 as
 	-- "0.123") and call `OnSet` for a change the user did not make.
 	local function commit()
 		local text = boxText(boxRef)
@@ -146,7 +146,7 @@ local function build(props: FieldProps, dragging: boolean): TextBox
 				startValue = value:Get()
 			end,
 			OnMove = function(_x, _y, dx, _dy)
-				-- (`enabled`: Disabled set while the drag is under way — the drag no longer writes, as SliderNum)
+				-- (`enabled`: Disabled set while the drag is under way - the drag no longer writes, as SliderNum)
 				if not tracking or not enabled:Get() then
 					return
 				end

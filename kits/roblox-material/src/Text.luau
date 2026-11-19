@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Text style modifiers from the M3 type scale. Each returns a reusable `Modifier` (immutable — safe to keep
+	Text style modifiers from the M3 type scale. Each returns a reusable `Modifier` (immutable - safe to keep
 	in a module-level local) carrying FontFace (Roboto), TextSize and LineHeight for one type role. Color is
 	NOT included (it comes from the theme role the component uses).
 

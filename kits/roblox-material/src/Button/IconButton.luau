@@ -12,10 +12,10 @@
 	                                           M3 unselected/selected colors apply (Standard: icon turns primary;
 	                                           Filled: surfaceContainerHighest -> primary; Tonal:
 	                                           surfaceContainerHighest -> secondaryContainer; Outlined: outlined ->
-	                                           inverseSurface). The component does not flip it — `OnClick`
+	                                           inverseSurface). The component does not flip it -`OnClick`
 	                                           should `:Set` the Source you passed.
 	  ContentColor  Color3 | State<Color3>?    the icon (and state layer) color of the plain / unselected look, in place of the
-	                                           variant's role — Compose `IconButtonColors.contentColor`; Compose's standard icon
+	                                           variant's role - Compose `IconButtonColors.contentColor`; Compose's standard icon
 	                                           button takes `LocalContentColor` from its container, which the kit has not, so the
 	                                           app bars / toolbars pass their own icon color here (a raw role State such as
 	                                           `theme.Raw.OnSurface` animates like the roles; the selected look keeps its role)

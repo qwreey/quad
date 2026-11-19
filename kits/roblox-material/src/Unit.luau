@@ -1,8 +1,8 @@
 --!strict
 --[[
-	Unit — how a stored number is SHOWN, and read back from text. Not part of Material 3 (MDC has a label formatter, the
+	Unit - how a stored number is SHOWN, and read back from text. Not part of Material 3 (MDC has a label formatter, the
 	`Format` prop; Compose has no value text at all): a kit addition for the Luau habit of keeping values as INTEGERS
-	and scaling only for display — the value runs 0..10000 and reads "100.00" (user decision 2026-10-13).
+	and scaling only for display - the value runs 0..10000 and reads "100.00" (user decision 2026-10-13).
 
 	    local Percent: Unit.Unit = { Scale = 0.01, Suffix = "%" }       -- 2 decimals, from the scale
 	    Slider({ Value = ratio, Min = 0, Max = 10000, Step = 1, KeyStep = 100, Unit = Percent })   -- label "37.25%"
@@ -11,7 +11,7 @@
 
 	Why integers: snapping, the "Max - Min is a multiple of Step" check and every `==` on the value are exact, and what
 	is stored or sent carries no 0.30000000000000004. Why a TABLE and not only `Format`: a function cannot be run
-	backwards — a unit can (`parse`), so the same definition serves a number typed into a field.
+	backwards - a unit can (`parse`), so the same definition serves a number typed into a field.
 
 	Unit = { Scale, Decimals?, Prefix?, Suffix? }   (all `read`)
 	  Scale      number   shown = value * Scale. Positive and finite.
@@ -132,7 +132,7 @@ local function parse(unit: Unit, text: string): number?
 	if value == nil then
 		return nil
 	end
-	-- whole up to the noise of ONE division (a few ulp — 1e-13 relative leaves room): not 1e-9, which at 1e9 is a
+	-- whole up to the noise of ONE division (a few ulp - 1e-13 relative leaves room): not 1e-9, which at 1e9 is a
 	-- whole unit and ate real fractions ("1000000000.25" at Scale 1)
 	local whole = math.floor(value + 0.5)
 	if math.abs(value - whole) <= 1e-13 * math.max(1, math.abs(value)) then

@@ -1,8 +1,8 @@
 --!strict
 --[[
-	M3 standard bottom sheet — Compose material3 `BottomSheetScaffold` (androidx/androidx@40ff481 compose/material3/material3/
+	M3 standard bottom sheet - Compose material3 `BottomSheetScaffold` (androidx/androidx@40ff481 compose/material3/material3/
 	src/commonMain/kotlin/androidx/compose/material3/BottomSheetScaffold.kt 114-201, 241-501): a screen (the host) with its
-	content and a sheet docked at the bottom that peeks, expands and (optionally) hides, without a scrim — the content stays
+	content and a sheet docked at the bottom that peeks, expands and (optionally) hides, without a scrim - the content stays
 	usable.
 
 	    local sheet = Material.SheetState({ InitialValue = "PartiallyExpanded", EnabledValues = { "PartiallyExpanded", "Expanded" } })
@@ -28,10 +28,10 @@
 	ClipsDescendants (the hidden / peeking part of the sheet is below the host's bottom edge).
 
 	The sheet: surfaceContainerLow, top corners 28, shadow Level1 (sheetShadowElevation = BottomSheetDefaults.Elevation,
-	tonal 0), centered, at most 640 wide, as tall as its content (+ the 48 px handle box) — BottomSheet/Sheet.luau.
+	tonal 0), centered, at most 640 wide, as tall as its content (+ the 48 px handle box) - BottomSheet/Sheet.luau.
 	Drag handle click (StandardBottomSheet 393-408): Expanded -> Hide when Hidden is enabled, else PartialExpand;
 	PartiallyExpanded -> Expand; Hidden -> Show.
-	Not here: the scaffold's top app bar and snackbar host slots (Compose `topBar` / `snackbarHost` — put an app bar in
+	Not here: the scaffold's top app bar and snackbar host slots (Compose `topBar` / `snackbarHost` - put an app bar in
 	`Content`, or a `Material.Scaffold` (Scaffold.luau) as the content; the kit Snackbar has its own host).
 ]]
 

@@ -11,7 +11,7 @@
 	    ColorPicker.ColorModel   -- the pure color math (HSV, hue-preserving writes, hex/channel parsing)
 
 	== Panel ==
-	Layout (top to bottom): SV area · hue slider · [preview | hex field] · RGB/HSV toggle + three number boxes ·
+	Layout (top to bottom): SV area, hue slider, [preview | hex field], RGB/HSV toggle + three number boxes,
 	preset swatches + recent colors. Parts live in `Material/`: Model (all state), SVArea, HueSlider, Preview,
 	HexField, Fields, Swatches (the shared `src/KeyNav.luau` delivers their key presses). Every part reads/writes ONE model; the model's single truth is a
 	`Source<HSV>`.
@@ -34,7 +34,7 @@
 	  ShowChannels boolean?        the RGB/HSV toggle + boxes (default true); Mode "RGB" | "HSV" starts the toggle
 	  AreaHeight number?           SV area height, default 160
 	  Surface    Color3 | State<Color3>?  the backdrop color behind the panel: the color of the Disabled veil (default
-	                               theme Surface — `Modal` passes SurfaceContainerHigh)
+	                               theme Surface -`Modal` passes SurfaceContainerHigh)
 	  Disabled   boolean | State<boolean>?  input blocked (SV/hue not selectable, a surface veil at 38 % sinks the
 	                               pointer over everything)
 	  Theme, Modifier, Hooks       as the kit (Modifier = Frame Modifier applied after the base)
@@ -47,7 +47,7 @@
 
 	== Modal ==
 	`ColorPicker.Modal.open(opts)` opens a kit `Dialog` (scrim, Escape, focus handling are the Dialog's) whose body is a
-	Panel editing a DRAFT (`Source<HSV>`) — nothing outside changes until OK. Cancel / scrim / Escape discard the draft.
+	Panel editing a DRAFT (`Source<HSV>`) - nothing outside changes until OK. Cancel / scrim / Escape discard the draft.
 	  opts.Value        Color3?      the committed color (default white); shown as the "before" half of the preview
 	  opts.Title        string?      headline (default "Select color")
 	  opts.ConfirmLabel / CancelLabel   string?   defaults "OK" / "Cancel"
@@ -56,7 +56,7 @@
 	  opts.OnCancel     (() -> ())?         once, on Cancel / scrim / Escape
 	  opts.Swatches, Recent, MaxRecent, ShowChannels, Mode, AreaHeight, Width (default 360), Overlay, Theme   as above / Dialog
 	Returns the Dialog's handle (`Close(result?)`, `Result`, `IsOpen`, `Closing`).
-	Small layers: the Dialog's `Fit` — the whole card scales down to fit (a UIScale factor, floor 0.25), like the DatePicker
+	Small layers: the Dialog's `Fit` - the whole card scales down to fit (a UIScale factor, floor 0.25), like the DatePicker
 	modal; the Panel's SV area / hue slider are drag surfaces, so the body is not put in a scrolling frame. M3 has no
 	color picker component (no md.comp color-picker tokens: material-components/material-web@763a973
 	tokens/versions/latest/sass lists date-picker-docked/-modal and time-picker only), so this is the kit's own call.
@@ -66,8 +66,8 @@
 	preview 4 + hex field 23 (incl. the error mark; an Outlined TextField with the cut-outline notch) + channels 29 + swatches 32 (8 presets x 3, no recents) + 6 of glue (host, content + list,
 	value row + list, disabled veil). Recents add 3 per swatch. No image assets, no ZIndex numbers.
 	M3 deviations (forced by Roblox / cost): no alpha channel (Color3 has none; an alpha slider would write a separate
-	Source — out of scope); no 2D gradient shadow under the SV thumb; hex commits on blur / Enter, not per keystroke
-	(Material/HexField.luau); dense 40 px channel boxes; 32 px swatches. Verified only on the mock backend —
+	Source - out of scope); no 2D gradient shadow under the SV thumb; hex commits on blur / Enter, not per keystroke
+	(Material/HexField.luau); dense 40 px channel boxes; 32 px swatches. Verified only on the mock backend -
 	geometry (pointer mapping on a real AbsolutePosition, the GUI inset) and the look are not checked on a device.
 ]]
 
@@ -212,7 +212,7 @@ local function Panel(props: PanelProps)
 			if props.ShowChannels == false then q.None else Fields({ Model = model, Theme = theme, Disabled = disabled, LayoutOrder = 4 }),
 			SwatchesModule.Swatches({ Model = model, Theme = theme, Swatches = props.Swatches, Disabled = disabled, LayoutOrder = 5 }),
 		},
-		-- a TextButton, not a Frame: on Roblox only a GuiButton sinks a GUI click (Util.luau clickSink, Studio 2026-10-08) —
+		-- a TextButton, not a Frame: on Roblox only a GuiButton sinks a GUI click (Util.luau clickSink, Studio 2026-10-08) -
 		-- a Frame veil let presses through to the swatches and the mode toggle below it
 		TextButton {
 			Name = "DisabledVeil",

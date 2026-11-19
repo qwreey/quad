@@ -78,9 +78,13 @@ lsp_out=$(mise exec -- luau-lsp analyze --flag:LuauSolverV2=true \
 	quad-roblox-types/src quad-roblox/src quad-roblox/test/spec.*.luau 2>&1) || fail=1
 printf '%s\n' "$lsp_out" | grep -v "^\[INFO\]" || true
 if printf '%s' "$lsp_out" | grep -q "GlobalUsedAsLocal"; then echo "FAIL: implicit global function definition (quad-roblox)"; fail=1; fi
+# Specs run at -O1 (Studio edit / debug) and -O2 (live game default): inlining at -O2 moves hand-counted
+# error levels and drops inlined function names, which -O1 never shows (2026-11-19 user decision, desk Q6).
 for f in "${files[@]}"; do
 	echo "=== $f"
 	luau "$f" || fail=1
+	echo "=== $f (-O2)"
+	luau -O2 "$f" > /tmp/quad-spec-o2.log 2>&1 || { cat /tmp/quad-spec-o2.log; echo "FAIL at -O2: $f"; fail=1; }
 done
 # [2026-11-10 사용자 결정 — round16 §2′] 문서 스니펫 게이트 — docs/{getting-started,how-to,reference}의 ```luau 블록 전부:
 # 시작하기는 파싱 + mock 실행, how-to·레퍼런스는 신 솔버 strict(위 quad-roblox 그룹과 같은 플래그) + mock 실행.

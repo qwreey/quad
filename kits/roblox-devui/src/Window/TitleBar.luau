@@ -4,14 +4,14 @@
 	button. One Frame + three children (ImageButton / TextLabel / ImageButton). Drag and focus are wired by the caller
 	(`Drag` handle).
 
-	TAB STRIP [2026-10-21 user decision — docking stage 3]: a tab group with two or more open windows shows a tab strip
+	TAB STRIP [2026-10-21 user decision - docking stage 3]: a tab group with two or more open windows shows a tab strip
 	in the title bar's place. The strip IS the drawn window's title bar with its title and close button hidden
 	(`Tabbed`): the same background colours by focus, the collapse arrow at the left (hidden by `CanCollapse` when a
 	window of the group has NoCollapse), and its empty area drags the group. The tabs themselves are decoration parts of
 	each window, laid over this row by Window/Decoration.luau ("TABS"). In a split every leaf shows its strip, even with
 	one window.
 
-	FOLDED [2026-10-21 user decision — docking stage 4]: a leaf of a split folded along a top / bottom split keeps just
+	FOLDED [2026-10-21 user decision - docking stage 4]: a leaf of a split folded along a top / bottom split keeps just
 	this row, its arrow pointing right (Dear ImGui's collapsed arrow); folded along a left | right split it is a bar the
 	decoration draws instead, and this row hides (`Shown`).
 ]]
@@ -40,7 +40,7 @@ export type TitleBarSpec = {
 	Drag: InteractionM.DragHandle?,
 	Tabbed: StateMarker<boolean>, -- the tab strip replaces the title and the close button (header TAB STRIP)
 	CanCollapse: StateMarker<boolean>, -- the group allows collapsing (the arrow's Visible)
-	Shown: StateMarker<boolean>, -- the bar's Visible (a leaf folded to a bar hides it — header FOLDED)
+	Shown: StateMarker<boolean>, -- the bar's Visible (a leaf folded to a bar hides it - header FOLDED)
 	Folded: StateMarker<boolean>, -- the leaf is folded to this row: the arrow points right (header FOLDED)
 }
 
@@ -179,7 +179,7 @@ function TitleBar.new(spec: TitleBarSpec): Frame
 	end)
 	local sidePad: State<UDim> = Util.pxX(style.Metrics.FramePadding)
 
-	-- background: focused > idle (colour and transparency). The bar is never seen collapsed — a collapsed window is
+	-- background: focused > idle (colour and transparency). The bar is never seen collapsed - a collapsed window is
 	-- an icon (Window/Decoration.luau), so there is no collapsed colour and no right-pointing arrow here.
 	local bg: State<Color3> = q.Marker.toState(spec.Focused):Compute(function(self, _prev, n, a)
 		return if self:Get() then a:Get() else n:Get()
@@ -190,7 +190,7 @@ function TitleBar.new(spec: TitleBarSpec): Frame
 
 	local arrow = icons.DownTriangle
 	local closeIcon = icons.Close
-	-- the bar is on screen (its frame is hidden while closed or collapsed — a collapsed window is an icon)
+	-- the bar is on screen (its frame is hidden while closed or collapsed - a collapsed window is an icon)
 	local shown: State<boolean> = spec.Open:Compute(function(self, _prev, isCollapsed)
 		return self:Get() and not isCollapsed:Get()
 	end, collapsed)

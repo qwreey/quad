@@ -3,14 +3,14 @@
 	The value side of the 3.4.0 typed surface (`Surface/init.luau` holds the types): the class-first curried
 	constructors `q.Elem "Frame" {…}`, `q.Modifier "Frame" (…)`, `q.Spread "Frame" {…}`, `q.Mapper "Frame" (key) {…}`,
 	`q.OnChange "Frame" "Text" (fn)`, `q.OnEvent "Frame" "MouseEnter" (fn)`, `q.Out "Frame" "Text" (src)`, and
-	`q.ForClasses<<Map>>()` returning the same functions (only the types differ — the class map is the user's).
+	`q.ForClasses<<Map>>()` returning the same functions (only the types differ - the class map is the user's).
 	Canon: `.claude/research/declaration-surface-plan.md` 5절; plan `.claude/research/release-3.4.0-plan.md` 단위 4.
 
-	The class name is checked to be a string and nothing more (사용자 2026-10-20: "커리 첫 인자 런타임 검사 = 문자열만") —
+	The class name is checked to be a string and nothing more (사용자 2026-10-20: "커리 첫 인자 런타임 검사 = 문자열만") -
 	an unknown class fails where the engine meets it (`Instance.new`, the signal lookup). The class never reaches the
 	Spread/Mapper runtime: it lives in the types.
 
-	3.4.0 removed the 3.3 forms (`q.Declaration`, `q.OnChange(name, fn)`, `q.Out(name, src)`, base's `q.Modifier(...)` —
+	3.4.0 removed the 3.3 forms (`q.Declaration`, `q.OnChange(name, fn)`, `q.Out(name, src)`, base's `q.Modifier(...)` -
 	now `q.Raw.Modifier(...)`); `scripts/migrate-3.4.py` rewrites them.
 ]]
 
@@ -19,9 +19,9 @@ local Superclass = require("./Superclass")
 local SURFACE = QuadTypes.ERROR_LEVEL_SURFACE
 
 -- The descriptor stages below are shared by every quad made from the SAME quad-base copy (one function across quad
--- instances — spec.events "module-level factory") and built once per copy, keyed by that copy's error namespace: a
+-- instances - spec.events "module-level factory") and built once per copy, keyed by that copy's error namespace: a
 -- second quad-base copy installed under this quad-roblox gets its own stages, its own blame namespace and its own brand
--- predicates (2026-11-08 user decision — the provider shape is meant to serve several quad-base copies; before this,
+-- predicates (2026-11-08 user decision - the provider shape is meant to serve several quad-base copies; before this,
 -- the first installer's `isSource` made a second copy's `q.Out` refuse that copy's own Sources).
 
 -- the class stage of every curried constructor. `ns` is the error namespace the calling stage is tagged in (the
@@ -34,17 +34,17 @@ end
 
 -- the 3.3 two-argument descriptor forms (`q.OnChange("Text", fn)`, or the same pair one stage later after a hand
 -- migration: `q.OnChange "TextLabel" ("Text", fn)`) would hand back a stage function that later fails far away in
--- Dispatch, or drop the callback — refuse the extra argument at the call (class and member stage alike)
+-- Dispatch, or drop the callback - refuse the extra argument at the call (class and member stage alike)
 local function checkOneArg(ns: any, fn: string, extra: number)
 	if extra > 0 then
 		ns.errorBeforeNearest(`Quad0281 {fn}: each stage takes one argument - write q.{fn} "Class" "Name" (…) (3.3's q.{fn}(name, …) form is gone)`, SURFACE) -- error-code: shared
 	end
 end
 
--- the member and value stages of OnChange/Out/OnEvent (tagged — they are what the user's line calls). `make` is an
+-- the member and value stages of OnChange/Out/OnEvent (tagged - they are what the user's line calls). `make` is an
 -- UNTAGGED descriptor body: a tagged function calling a tagged one would blame quad's own frame (quad-error header).
 -- The class lives only in the types, so the member stage is one function per descriptor kind and the value stage one
--- per (kind, member name) — cached, so an inline `q.OnEvent "Frame" "MouseEnter" (fn)` in a list renderer allocates
+-- per (kind, member name) - cached, so an inline `q.OnEvent "Frame" "MouseEnter" (fn)` in a list renderer allocates
 -- only the descriptor itself, as 3.3's module-level factories did. Ref: 3.4.0 review
 local function curried(ns: any, fn: string, make: (string, any) -> any): any
 	local values: { [any]: any } = {}
@@ -116,17 +116,17 @@ local function install(quad: any, makeOnChange: (string, any, any) -> any, makeO
 	local rawSpread = quad.Raw.Spread
 	local rawMapper = quad.Raw.Mapper
 
-	-- every `As<Class>` edge of the engine's creatable chains (DefineSubtype dedups — once per quad-base copy in effect)
+	-- every `As<Class>` edge of the engine's creatable chains (DefineSubtype dedups - once per quad-base copy in effect)
 	for sub, parent in Superclass :: { [string]: string } do
 		rawModifier.DefineSubtype(parent, sub)
 	end
 
 	-- this quad's own namespace for everything made per install (a second quad-base copy installed under another
-	-- quad keeps the blame on the user's line — 3.3's `Declaration.New` tagged the same way)
+	-- quad keeps the blame on the user's line - 3.3's `Declaration.New` tagged the same way)
 	local ns = quad.errorNamespace
 
 	-- one stage per class name, made on first use (an inline `q.Elem "TextLabel" {…}` in a renderer must not allocate
-	-- and tag a closure per call — 3.3's `D.TextLabel` was made once)
+	-- and tag a closure per call - 3.3's `D.TextLabel` was made once)
 	local elemStages: { [string]: any } = {}
 	local function elemOf(className: string): any
 		local stage = elemStages[className]
@@ -145,7 +145,7 @@ local function install(quad: any, makeOnChange: (string, any, any) -> any, makeO
 
 	local surface: { [string]: any } = {}
 	-- the class stage takes the class name only: `q.Elem("Frame", props)` would hand back the stage function and
-	-- drop the props, failing far away in Dispatch — the same mistake as a second argument at a descriptor stage
+	-- drop the props, failing far away in Dispatch - the same mistake as a second argument at a descriptor stage
 	local function checkClassStageArgs(fn: string, extra: number, shape: string)
 		if extra > 0 then
 			ns.errorBeforeNearest(`Quad0281 {fn}: each stage takes one argument - write q.{fn} "Class" {shape}`, SURFACE) -- error-code: shared

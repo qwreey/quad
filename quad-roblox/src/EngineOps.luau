@@ -1,6 +1,6 @@
 --!strict
 --[[
-	quad-roblox EngineOps — the injected engine ops this file implements. The
+	quad-roblox EngineOps - the injected engine ops this file implements. The
 	op *inventory* source is the `architecture.md` EngineOps line; the lifetime
 	ops (holdLifetime and friends) live in LifetimeHandle.luau, and this file
 	carries the rest (round14 Q4 (a)):
@@ -12,10 +12,10 @@
 	    nativeMove   (target, fromOffset, elements, toOffset)
 	    nativeSwap   (target, offsetA, elementsA, offsetB, elementsB)
 	    nativeDispose(element)
-	  judgement/hook ops (absent means the `Quad0108` not-installed stub throws — as for every slot):
+	  judgement/hook ops (absent means the `Quad0108` not-installed stub throws - as for every slot):
 	    isInst(value) / onDestroying(inst, fn) / nativeFindChild(inst, key, className?)
 	  (`nativeClaim` also belongs to this inventory but is implemented in
-	   LifetimeHandle.luau — it shares InstData with holdLifetime/isHeld.)
+	   LifetimeHandle.luau - it shares InstData with holdLifetime/isHeld.)
 
 	  [M10 engine axis, 2026-09-03] base-owned handlers' injected ops
 	  (`dispatch-core-plan.md` "base가 소유하는 핸들러와 주입되는 엔진 op"):
@@ -25,16 +25,16 @@
 	  through this installer's environment (the Property-handler idiom).
 
 	  [2026-09-08] the two time ops (`debounce-throttle-plan.md` 6절):
-	    setTimeout(func, delay) -> Timeout   -- task.delay(delay, func) — ARGUMENT ORDER FLIPS
+	    setTimeout(func, delay) -> Timeout   -- task.delay(delay, func) - ARGUMENT ORDER FLIPS
 	    clearTimeout(timeout)                -- task.cancel(timeout._native)
 	  `task` is read at CALL time (same seam as `game`) so CLI specs can shim it.
 
-	Roblox ignores `offset` — child order is not a physical property here, so
+	Roblox ignores `offset` - child order is not a physical property here, so
 	positional args exist only to satisfy the injected-op contract shared with
 	offset-using backends (DOM). `nativeMove`/`nativeSwap` are deliberate
 	no-ops: every slot must be installed (an absent one is the `Quad0108`
-	stub — the old "composition fallback" was withdrawn, round1 Q6 / `H-501`),
-	and a detach+reattach reorder (two `.Parent` writes → AncestryChanged
+	stub - the old "composition fallback" was withdrawn, round1 Q6 / `H-501`),
+	and a detach+reattach reorder (two `.Parent` writes -> AncestryChanged
 	refires, flicker) would change nothing physical on Roblox (`H-34`/`H-44`).
 ]]
 
@@ -73,7 +73,7 @@ local function install(quad: any)
 	end
 
 	local function nativeMove(_target: any, _fromOffset: number, _elements: { any }, _toOffset: number)
-		-- no-op on purpose (see header) — order is bookkeeping, not physical, on Roblox
+		-- no-op on purpose (see header) - order is bookkeeping, not physical, on Roblox
 	end
 
 	local function nativeSwap(_target: any, _offsetA: number, _elementsA: { any }, _offsetB: number, _elementsB: { any })
@@ -86,7 +86,7 @@ local function install(quad: any)
 
 	local function isInst(value: any): boolean
 		-- `H-292` (b, 사용자 확정): the cast defeats typeof-narrowing's lookup
-		-- of the (CLI-unknown) `Instance` type so analyze output stays clean —
+		-- of the (CLI-unknown) `Instance` type so analyze output stays clean -
 		-- identical behavior at runtime
 		return (typeof(value) :: string) == "Instance"
 	end
@@ -95,7 +95,7 @@ local function install(quad: any)
 		return inst.Destroying:Connect(fn)
 	end
 
-	-- round10 Q49 (a) (user decision 2026-09-17): the mapper's class rides along — a child
+	-- round10 Q49 (a) (user decision 2026-09-17): the mapper's class rides along - a child
 	-- with the right name but the wrong class is "not found" (`IsA`, so subclasses pass).
 	-- Before, `M.TextLabel("Kid")` silently claimed an ImageLabel named Kid when the props
 	-- happened to overlap. User: "이름만 보던 함수에 className 넣고 검사 한번 한다".
@@ -110,7 +110,7 @@ local function install(quad: any)
 	-- Tag/Attr ops (M10 engine axis). Batched `{string}` is the contract
 	-- (a web backend rewrites className once); Roblox has no batch API, so
 	-- the loop is here rather than in the base handler.
-	-- `H-465`: fetched lazily at first use and memoized — the same seam as
+	-- `H-465`: fetched lazily at first use and memoized - the same seam as
 	-- `Property.luau`'s `getTweenService` (call-time read keeps the getfenv shim
 	-- usable; one GetService per module instance, not per tag diff batch)
 	local collectionService: any = nil
@@ -139,7 +139,7 @@ local function install(quad: any)
 		inst:SetAttribute(name, v) -- nil deletes natively
 	end
 
-	-- Time ops. `Timeout` = `{ __quadTimeout = true, _native = <thread> }` — the
+	-- Time ops. `Timeout` = `{ __quadTimeout = true, _native = <thread> }` - the
 	-- marker makes the handle nominal for `clearTimeout` (plan 6절); base never
 	-- reads `_native`. Gates here: these are the backend's public surface too.
 	local function setTimeout(func: () -> (), delay: number): QuadTypes.Timeout
@@ -147,7 +147,7 @@ local function install(quad: any)
 			Err.errorBefore(`Quad0215 setTimeout: func must be a function (got {typeof(func)})`, SURFACE)
 		end
 		if type(delay) ~= "number" or delay ~= delay or delay < 0 then
-			-- round13 Q90 ⑥ (2026-09-28): a number tail shows the value (-1, nan); inf still passes (Q100 a2 not taken)
+			-- round13 Q90 6) (2026-09-28): a number tail shows the value (-1, nan); inf still passes (Q100 a2 not taken)
 			Err.errorBefore(`Quad0216 setTimeout: delay must be a non-negative number (got {if type(delay) == "number" then tostring(delay) else typeof(delay)})`, SURFACE)
 		end
 		return { __quadTimeout = true :: true, _native = task.delay(delay, func) } -- ⚠️ order flipped vs the op
@@ -158,7 +158,7 @@ local function install(quad: any)
 			Err.errorBefore(`Quad0217 clearTimeout: timeout must be a Timeout from setTimeout (got {typeof(timeout)})`, SURFACE)
 		end
 		-- Studio 2026-09-08 실측: `task.cancel` on an already-fired (dead) thread is a
-		-- silent no-op — a late cancel by a user holding the handle needs no guard.
+		-- silent no-op - a late cancel by a user holding the handle needs no guard.
 		task.cancel(timeout._native)
 	end
 

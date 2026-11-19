@@ -1,7 +1,7 @@
 --!strict
 --[[
-	TreeRows — flattens a tree into the array of rows shown now: the data side of a virtual tree (pair it with
-	VirtualRows). Pure (no Roblox API). Ported from devplorer (the user's project, `Rows/Flatten`) — 2026-10-21 user
+	TreeRows - flattens a tree into the array of rows shown now: the data side of a virtual tree (pair it with
+	VirtualRows). Pure (no Roblox API). Ported from devplorer (the user's project, `Rows/Flatten`) - 2026-10-21 user
 	decision with the candidate list; names by a three-model review (audit/naming-devui-2026-10-21d/).
 
 	It knows nodes only through an accessor, so an Instance tree and nodes received from a server are the same to it:
@@ -46,7 +46,7 @@ export type Accessor<N> = {
 	Children: (node: N) -> { N },
 	Key: (node: N) -> any,
 	HasChildren: ((node: N) -> boolean)?,
-	-- children beyond the list (math.huge: unknown) — a placeholder row for what a server tree has not sent yet
+	-- children beyond the list (math.huge: unknown) - a placeholder row for what a server tree has not sent yet
 	MoreCount: ((node: N) -> number?)?,
 }
 

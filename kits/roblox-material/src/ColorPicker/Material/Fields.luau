@@ -126,7 +126,7 @@ local function NumberBox(model: ModelM.Model, theme: ThemeM.Theme, i: number, re
 	local focused = q.Source(false)
 	local buffer = q.Source("")
 	-- this focus session committed something (live while typing, or at FocusLost): only then is the color remembered.
-	-- (A text equal to the model's after a live commit is the NORMAL end of a valid edit — it must be remembered; a
+	-- (A text equal to the model's after a live commit is the NORMAL end of a valid edit - it must be remembered; a
 	-- rejected text that committed nothing must not push the unchanged color.)
 	local committed = false
 	local shown: Quad.State<string> = focused:Compute(function(self, _prev, m, b)

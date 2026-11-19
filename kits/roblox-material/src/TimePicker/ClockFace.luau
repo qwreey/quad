@@ -1,7 +1,7 @@
 --!strict
 --[[
 	ClockFace: the M3 clock dial (TimePicker.kt = androidx/androidx@40ff481 compose/material3/material3/src/commonMain/
-	kotlin/androidx/compose/material3/TimePicker.kt — `ClockFace` 3270-3414, `drawSelector` 3416-3480, `ClockText`
+	kotlin/androidx/compose/material3/TimePicker.kt -`ClockFace` 3270-3414, `drawSelector` 3416-3480, `ClockText`
 	3482-3653, `ClockDialNode` 3159-3268, `AnalogTimePickerState` 1721-1888).
 
 	GEOMETRY (TimePickerTokens.kt; constants 4038-4058): a 256 x 256 circle in surfaceContainerHighest (ClockDialColor,
@@ -9,7 +9,7 @@
 	each number a 48 x 48 cell (MinimumInteractiveSize) in BodyLarge onSurface. The SELECTOR: a 48 px primary circle
 	(ClockDialSelectorHandleContainerSize) on the ring, a 2 px primary line from the center to its edge
 	(ClockDialSelectorTrackContainerWidth), an 8 px primary dot in the center (ClockDialSelectorCenterContainerSize). Where
-	a number lies under the circle it is drawn in onPrimary (ClockDialSelectedLabelTextColor) — Compose does it with
+	a number lies under the circle it is drawn in onPrimary (ClockDialSelectedLabelTextColor) - Compose does it with
 	blend modes (Clear / Xor / DstOver); here the circle is a `CanvasGroup` (it clips its children to its UICorner, as the
 	ripple does) holding a COPY of both number faces in onPrimary, moved so the copy lies exactly over the dial's own
 	numbers: the part of a number under the circle shows in onPrimary, exactly, also for a hand between two numbers.
@@ -19,12 +19,12 @@
 	Inside the circle the number copy (`Mirror`) has `Rotation = -angle` around the same center, so it does not turn.
 	The angle is kept unwrapped: every new target takes the shortest way round from the current one (Compose
 	`endValueForAnimation` 1782-1795). Motion: Compose animates the angle with the DefaultSpatial spring (damping 0.9,
-	stiffness 700 — StandardMotionTokens) and cross-fades the hour / minute numbers with DefaultEffects (1.0 / 1600);
-	the kit maps springs to Motion Short4 / Standard (as Button/Split.luau does) — angle, ring length and the fade.
+	stiffness 700 - StandardMotionTokens) and cross-fades the hour / minute numbers with DefaultEffects (1.0 / 1600);
+	the kit maps springs to Motion Short4 / Standard (as Button/Split.luau does) - angle, ring length and the fade.
 
-	INPUT (ClockDialNode): a tap snaps (hours to the hour, minutes to a multiple of five — onTap 1910-1935), animates
+	INPUT (ClockDialNode): a tap snaps (hours to the hour, minutes to a multiple of five - onTap 1910-1935), animates
 	the hand there and, in hour mode, switches to minutes 100 ms later (autoSwitchToMinute; Compose turns it off for a
-	keyboard or an accessibility service — the kit has neither notion, it is always on for a pointer). A drag (past 8 px)
+	keyboard or an accessibility service - the kit has neither notion, it is always on for a pointer). A drag (past 8 px)
 	makes the hand follow the pointer exactly while the value takes the nearest hour / minute (rotateTo), in 24 h hour
 	mode the pointer's distance picks the ring (closer than 74 px of 256 = inner, moveSelector 1899-1908); releasing
 	switches to minutes and animates the hand to the value (onGestureEnd). A write from OUTSIDE (the Value Source, the
@@ -33,7 +33,7 @@
 
 	KEYS (KeyNav, Pin "Horizontal"): the dial is ONE selectable; Right / Left step to the next / previous number of the
 	focus ring (Compose's ClockText focus order: Down / Right = next, Up / Left = previous, 24 h outer ring continues
-	into the inner one — Clock.stepDial) and select it at once; Up / Down are left to the engine so a gamepad can walk
+	into the inner one - Clock.stepDial) and select it at once; Up / Down are left to the engine so a gamepad can walk
 	out of the dial (Compose loops focus inside and leaves with Tab). Focus: a 3 px secondary ring around the dial while
 	it holds the selection.
 
@@ -212,7 +212,7 @@ local function new(o: Options): Frame
 		return tween(UDim2.fromOffset(TRACK, h.Len - HANDLE / 2), h.Animate)
 	end)
 
-	-- pointer -> dial geometry (screen pixels; the dial may be scaled by an ancestor UIScale — distances are compared
+	-- pointer -> dial geometry (screen pixels; the dial may be scaled by an ancestor UIScale - distances are compared
 	-- against the scaled radius, angles are scale-free)
 	local host: GuiObject? = nil
 	local function geometry(x: number, y: number): (number, boolean)

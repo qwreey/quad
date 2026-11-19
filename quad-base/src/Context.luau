@@ -1,29 +1,29 @@
 --!strict
 --[[
-	Context — an EXPLICIT, typed value container passed down props (`base/context-plan.md`,
+	Context - an EXPLICIT, typed value container passed down props (`base/context-plan.md`,
 	user direction 2026-09-08). NOT the ambient tree-wide context quad rejected
 	(`archive/context-rejected.md`): nothing is looked up through the tree; a
 	component receives the bag as a named parameter and reads its own keys.
-	The point is the intermediate layer — a shell that does not know the app's
+	The point is the intermediate layer - a shell that does not know the app's
 	store schema can forward one `Context` without typing every store.
 
-	Ownership: `_values` is a plain table — the bag holds its Providers and
+	Ownership: `_values` is a plain table - the bag holds its Providers and
 	values STRONGLY (a Context's lifetime is a lower bound on the Stores in it;
 	no weak variant). There is no enumeration surface on purpose: the bag is
 	one source of truth, never forked or extended per subtree (user, `base/
-	context-plan.md`). Provider identity is per quad-base COPY — a Provider from
+	context-plan.md`). Provider identity is per quad-base COPY - a Provider from
 	another copy is not `isProvider` here (same as brands, `Brand.luau`).
 
 	  Context()                         -> ctx                (empty bag)
 	  Context.Provider<<T>>(name?)      -> Provider<T>        (unique table key; `T` is phantom)
-	  ctx:Set(provider, value)          -> ctx                (nil value is an error — absence = not set)
-	  ctx:Get(provider)                 -> T                  (ERROR if not set — user: "프로바이더가 필요한데
+	  ctx:Set(provider, value)          -> ctx                (nil value is an error - absence = not set)
+	  ctx:Get(provider)                 -> T                  (ERROR if not set - user: "프로바이더가 필요한데
 	                                                           제공 안 하는거면 에러를 내는게 일반적")
-	  ctx:Peek(provider)                -> T?                 (nil if not set — the "has it?" probe)
+	  ctx:Peek(provider)                -> T?                 (nil if not set - the "has it?" probe)
 
 	Keys are table identities (no string collisions across modules); the value
 	map is keyed by the Provider table. `Set` MUTATES the bag it is called on
-	(chaining returns self) — extending a parent's bag for a subtree is the
+	(chaining returns self) - extending a parent's bag for a subtree is the
 	creator's business (copy first). There is deliberately no immutable-clone
 	`With`: one bag is the single source of truth, so debugging reads one place
 	(`base/context-plan.md` "불변 확장은 만들지 않는다"). Dependency-free leaf, shared across quad instances.
@@ -42,14 +42,14 @@ local DispatchHintBrand = Brand.DispatchHintBrand -- `q.Protocols.DispatchHint` 
 
 local ProviderImpl = {}
 ProviderImpl.__index = ProviderImpl
--- 2026-09-15 (25): the contravariant phantom that makes `Provider<T>` invariant — type-only, the value is
+-- 2026-09-15 (25): the contravariant phantom that makes `Provider<T>` invariant - type-only, the value is
 -- `Void` read through `__index` (zero per-instance slots, like `RefImpl.__quadRefIn`); nothing reads it
 ProviderImpl.__quadProviderAccepts = Void
 function ProviderImpl.__tostring(self: any): string
 	return if self.Name ~= nil then `Provider({self.Name})` else "Provider"
 end
--- round14 Q161·Q182 (user decision 2026-10-06): the `q.Protocols.DispatchHint` hook (moved from Dispatch's
--- name branch — round13 E80: the old hint sent it to a numeric slot, which raised `Quad0076` again)
+-- round14 Q161, Q182 (user decision 2026-10-06): the `q.Protocols.DispatchHint` hook (moved from Dispatch's
+-- name branch - round13 E80: the old hint sent it to a numeric slot, which raised `Quad0076` again)
 function ProviderImpl.__dispatchHint(_self: any, _key: any): string?
 	return "a Provider is not a value for any key: read the value you need out of the Context first"
 end
@@ -74,7 +74,7 @@ function ContextImpl.__tostring(self: any): string
 	end
 	return `Context({n})`
 end
--- round14 Q161·Q182: the `q.Protocols.DispatchHint` hook (see ProviderImpl's)
+-- round14 Q161, Q182: the `q.Protocols.DispatchHint` hook (see ProviderImpl's)
 function ContextImpl.__dispatchHint(_self: any, _key: any): string?
 	return "a Context is not a value for any key: read the value you need out of it first"
 end
@@ -115,9 +115,9 @@ local function Context(): any
 	return self
 end
 
-Err.setFuncLevel(SURFACE, ContextImpl.Set, ContextImpl.Get, ContextImpl.Peek, Provider) -- `H-231`; the local `Context()` builder is a direct call inside `__call` (quad-error usage rule: tag only table-field calls) — the gate (`Quad0255`, round13 Q102) and the SURFACE tag sit on `__call` itself, below
+Err.setFuncLevel(SURFACE, ContextImpl.Set, ContextImpl.Get, ContextImpl.Peek, Provider) -- `H-231`; the local `Context()` builder is a direct call inside `__call` (quad-error usage rule: tag only table-field calls) - the gate (`Quad0255`, round13 Q102) and the SURFACE tag sit on `__call` itself, below
 
--- callable namespace (the `Tag`/`Attr` idiom — `setmetatable<A, B>` in the types)
+-- callable namespace (the `Tag`/`Attr` idiom -`setmetatable<A, B>` in the types)
 local ContextConstructor = setmetatable({ Provider = Provider }, {
 	__call = function(_self: any, ...: any)
 		-- round13 Q102 (a) (user decision 2026-09-28): `Tag(...)`/`Attr{...}`/`Store{...}` take initial

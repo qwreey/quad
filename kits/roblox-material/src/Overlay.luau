@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Overlay: one layer for everything that floats above the app — menus, dialogs, snackbars, tooltips.
+	Overlay: one layer for everything that floats above the app - menus, dialogs, snackbars, tooltips.
 	Follows docs/how-to/09 ("떠 있는 것 열고 닫기"): the layer is a screen-root Frame with a Slot; anything deep in
 	the tree opens something by holding the `Overlay` (or calling `Overlay.default()`), and each opened thing
 	is a fresh element added to the Slot and removed (destroyed) when closed.
@@ -35,9 +35,9 @@
 	                        with a high `DisplayOrder`, or as the last sibling of the app root.
 	  .Count   State<number>  how many things are currently open (closing ones included until removed)
 	  .Alive   State<boolean> false once the layer was destroyed; an overlay never revives
-	  :Open(opts) -> Handle   ERRORS (loudly) when the overlay is not alive — a dead layer cannot show anything, and a
+	  :Open(opts) -> Handle   ERRORS (loudly) when the overlay is not alive - a dead layer cannot show anything, and a
 	                          silent no-op would look like "my dialog never appears"
-	      opts.Content      Instance | (handle: Handle) -> Instance  — the thing to show. A builder gets the
+	      opts.Content      Instance | (handle: Handle) -> Instance - the thing to show. A builder gets the
 	                        handle so the content can close itself; an Instance must be a fresh element
 	                        (it is seated in the overlay and destroyed on close)
 	      opts.Scrim        boolean   default false. The scrim is a button but NOT `Selectable` (a gamepad never lands on it)
@@ -50,7 +50,7 @@
 	                        entry is open. Escape is ignored when the engine already processed the key or a TextBox
 	                        has focus (typing must not dismiss); ButtonB is always honored.
 	      opts.OnEscape     (() -> ())?  with `DismissOnEscape`: Escape / gamepad B on this entry (when it is the top-most) calls this
-	                        INSTEAD of closing it — the entry decides (a modal bottom sheet steps back from Expanded to
+	                        INSTEAD of closing it - the entry decides (a modal bottom sheet steps back from Expanded to
 	                        PartiallyExpanded first, Compose ModalBottomSheet's back handler; it closes the handle itself
 	                        when it is done). The entry keeps its place in the Escape stack, so it still shields entries below.
 	      opts.TrapSelection boolean  default false. While open the gamepad selection is confined to the entry: the entry
@@ -58,18 +58,18 @@
 	                        current mechanism; `GuiService:AddSelectionParent` is deprecated), the group is released when the
 	                        entry starts closing, and the previously selected object is restored then (if it is still alive).
 	      opts.InitialSelection GuiObject | () -> GuiObject?  moved to on open when the LAST input was a gamepad (`GetLastInputType`) (a function is
-	                        called right after the entry is mounted — use it for content the builder creates)
+	                        called right after the entry is mounted - use it for content the builder creates)
 	      opts.ExitTime     number    seconds the closing phase lasts before the content is destroyed
 	                        (default 0.2 = Motion Short4). Content may animate out while `handle.Closing` is
 	                        true; the scrim fades over the same time. 0 = destroy immediately. The content stays
 	                        MOUNTED AND CLICKABLE for that time (the overlay does not block it): a handler in the
 	                        content that must not run for a second tap, or after a dismissal, checks
-	                        `handle.IsOpen:Get()` first — the kit's own menus, dialogs, pickers and snackbars do.
+	                        `handle.IsOpen:Get()` first - the kit's own menus, dialogs, pickers and snackbars do.
 	      opts.OnClose      (reason: CloseReason, result: unknown?) -> ()  called once, at the start of closing (the very last
 	                        step: state is consistent even if it throws). reason = "Close" (handle.Close) | "Scrim" |
 	                        "Escape" | "Destroyed" (the layer died: nothing animates, the handle is finalized on the spot);
 	                        result = what `handle.Close(result)` was given (nil for every other reason)
-	  Handle (the kit-wide handle shape — closures WITHOUT self, so `handle.Close(x)`): .IsOpen State<boolean> (false from
+	  Handle (the kit-wide handle shape - closures WITHOUT self, so `handle.Close(x)`): .IsOpen State<boolean> (false from
 	          the first `Close`), .Closing State<boolean> (true from `Close` until the content is destroyed),
 	          .Close(result?) (idempotent; the first call wins)
 	  Layer death (its `Destroying`, or already at `Open`/close time once a mounted layer lost its Parent) finalizes EVERY live handle: IsOpen false, Closing false, Count 0, OnClose once with "Destroyed",
@@ -80,10 +80,10 @@
 Overlay.onEscape(fn) -> release    put an IN-TREE consumer of Escape / gamepad B on the same shared stack the entries use
 	                        (top-most wins): while registered, Escape / B calls `fn` when nothing opened later sits above it,
 	                        and a dialog opened on top of it gets the key first. For things that are not overlay entries but
-	                        close on Escape — the modal / dismissible navigation drawers (Compose closes them on Escape).
+	                        close on Escape - the modal / dismissible navigation drawers (Compose closes them on Escape).
 	                        `release()` is idempotent.
 
-	Open animation (docs/how-to/09): the scrim mounts fully transparent and fades in from its own PostRef —
+	Open animation (docs/how-to/09): the scrim mounts fully transparent and fades in from its own PostRef -
 	the first property write snaps, the second one tweens. Content is expected to do the same with
 	`handle`-independent hooks (`Util.postHook`) if it wants an enter motion; the overlay does not wrap or
 	transform content.
@@ -298,7 +298,7 @@ local function new(o: Options?): Overlay
 
 	layerRef = layer
 	-- `q.debug` only, once per overlay (user decision 2026-10-13): a ScreenGui made in code is ZIndexBehavior Global,
-	-- and under Global a CanvasGroup neither clips its children nor fades them with GroupTransparency — a dialog's
+	-- and under Global a CanvasGroup neither clips its children nor fades them with GroupTransparency - a dialog's
 	-- content is drawn outside its card and only the card's background fades (measured in Studio). Nothing raises, so
 	-- the first Open says it.
 	local zIndexChecked = false

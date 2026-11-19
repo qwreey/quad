@@ -1,13 +1,13 @@
 --!strict
 --[[
-	Swatch rows: the PRESETS (`Swatches`, static — known at construction) and the RECENT colors
+	Swatch rows: the PRESETS (`Swatches`, static - known at construction) and the RECENT colors
 	(`model.recent`, a Source the caller may own to persist it).
 
-	One swatch = ONE `ImageButton` (circle, `UICorner`; its own image is the selected check — the `Icons` check image, or
+	One swatch = ONE `ImageButton` (circle, `UICorner`; its own image is the selected check - the `Icons` check image, or
 	a `TextButton` whose text is the check glyph when that image is overridden away) + ONE `UIStroke`: no state layer, no
 	ripple. The stroke IS the
 	state: selected (the swatch equals the current color, compared as 8-bit bytes) 3 px Primary; focused (gamepad /
-	keyboard selection) 3 px Secondary; hovered 2 px Outline; idle 1 px OutlineVariant — thickness and color are
+	keyboard selection) 3 px Secondary; hovered 2 px Outline; idle 1 px OutlineVariant - thickness and color are
 	animated Computes of three States. A click does `model.setColor(color)` (hue-preserving) and `model.remember()`.
 	That is 3 instances per swatch instead of the 6 a kit-standard `Interactive` button would cost.
 
@@ -149,7 +149,7 @@ local function swatch(model: ModelM.Model, theme: ThemeM.Theme, color: Color3, o
 			ring,
 		}
 	end
-	-- glyph fallback (the check image overridden away — Icons.luau)
+	-- glyph fallback (the check image overridden away - Icons.luau)
 	local selectedText: Quad.State<string> = selected:Compute(function(self)
 		return if self:Get() then Icons.glyph("check") else ""
 	end)

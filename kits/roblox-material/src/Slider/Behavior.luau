@@ -4,9 +4,9 @@
 	in `../M2/`): the value model (Min/Max/Step snapping, the one write path, OnChange/OnChangeEnd), the pointer (press
 	jumps + drag, `Interaction.drag`), the keys (`KeyNav`), hover / pressed / focus States and the host width. A look file
 	only draws: it places the hooks below on its host and derives its track / handle / label from the States. No look
-	branch lives here — the look inputs are `Look.Inset`, the px from a host edge to the handle CENTER at Min / Max
+	branch lives here - the look inputs are `Look.Inset`, the px from a host edge to the handle CENTER at Min / Max
 	(the pointer maps over the host length minus both insets), and the M3 variants' AXIS and CENTER: `Look.Vertical`
-	(the pointer and the keys work along Y), `Look.Flip` (Min at the axis' far end — the vertical slider with Min at the
+	(the pointer and the keys work along Y), `Look.Flip` (Min at the axis' far end - the vertical slider with Min at the
 	bottom) and `Look.Centered` (an own Value starts at the middle). The M2 look passes none of the three.
 
 	    local b = Behavior.single(props, { Name = "Slider", Inset = 8 })
@@ -18,7 +18,7 @@
 	    local s = r.handle("Start")   -- { IsKey, Hovered, Focused, Dragged } of one handle
 
 	Props (both shapes are the public props of the looks; all `read`):
-	  single  Value Source<number>? (nil = own, starting at Min — or at (Min + Max) / 2 with `Look.Centered`, as MDC
+	  single  Value Source<number>? (nil = own, starting at Min - or at (Min + Max) / 2 with `Look.Centered`, as MDC
           `setCentered`)
 	  range   Start, End Source<number>? (nil = own, at Min / Max); Start <= End is kept by user input (a handle stops at
 	          the other; the two may meet). A programmatic Start > End is shown as given.
@@ -27,7 +27,7 @@
 	  ShowTicks    boolean?  (read by the looks)
 	  KeyStep      number?   arrow increment; default Step, or (Max - Min) / 20
 	  Format       ((value: number) -> string)?   label text; default integers plain, else up to 2 decimals
-	  Unit         Unit?     (`../Unit.luau`) label text = Unit.format(Unit, value) — for a value kept as an integer and
+	  Unit         Unit?     (`../Unit.luau`) label text = Unit.format(Unit, value) - for a value kept as an integer and
 	               shown scaled ({ Scale = 0.01, Suffix = "%" }: 3725 reads "37.25%"). `Format`, when given, wins.
 	  ShowLabel    boolean?  (read by the looks)
 	  Disabled     boolean | State<boolean>?   no input, not selectable
@@ -41,12 +41,12 @@
 	Keys (host is ONE selection stop, `KeyNav` "Horizontal"): Left/Right (+ D-pad) +-KeyStep, PageUp/PageDown +-10 KeyStep,
 	Home/End = Min/Max; range: Return / KeypadEnter / gamepad ButtonX switch the KEY handle (the one last dragged, Start
 	at first). Up/Down are neither mapped nor pinned (they walk the selection on).
-	Vertical (`Look.Vertical`, `KeyNav` "Vertical"): Up/Down (+ D-pad) move the handle the way the arrow points — +-KeyStep
+	Vertical (`Look.Vertical`, `KeyNav` "Vertical"): Up/Down (+ D-pad) move the handle the way the arrow points - +-KeyStep
 	(Up = toward Max when Min is at the bottom, toward Min when Min is at the top), PageUp/PageDown the same way by 10
 	KeyStep, Home/End = Min/Max (Compose `Slider.kt` vertical key handling: DirectionUp = value - sign * delta with
 	sign -1 for a reversed (bottom-first) slider, PageUp likewise); Left/Right walk the selection on.
 	Length: `Length` (also `Width`, the name the horizontal looks use) follows the host's AbsoluteSize along the axis (0
-	before layout) through ONE property-changed connection on the host itself (dies with it) — the M3 look hides track
+	before layout) through ONE property-changed connection on the host itself (dies with it) - the M3 look hides track
 	pieces / ticks / inset icons that are shorter than a corner or fall in the handle gap, which needs pixels.
 	Global connections: as `Interaction.drag` (three only while dragging) and `KeyNav` (one only while selected).
 ]]
@@ -182,7 +182,7 @@ end
 
 
 -- validated static configuration. A bad prop raises through `Util.fail`, which blames the caller of the nearest public
--- (tagged) function — the look's constructor (Slider / RangeSlider / M2.*) — however many frames sit between. The one
+-- (tagged) function - the look's constructor (Slider / RangeSlider / M2.*) - however many frames sit between. The one
 -- hand-counted level left is `Unit.check(unit, 4)`: Unit is a pure module whose public `check` takes the level as an
 -- argument (4: config -> Behavior.single/range -> the look's constructor -> its caller).
 local function config(

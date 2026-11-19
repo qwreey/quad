@@ -1,10 +1,10 @@
 --!strict
 --[[
-	DrawerState: the state of a navigation drawer — Compose material3 `DrawerState` / `rememberDrawerState` (androidx/androidx
+	DrawerState: the state of a navigation drawer - Compose material3 `DrawerState` / `rememberDrawerState` (androidx/androidx
 	@40ff481 compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationDrawer.kt 113-313).
 
 	    local drawer = Material.DrawerState({ InitialValue = "Closed" })
-	    drawer.Open() / drawer.Close()          -- animate (no veto — Compose's open() / close() do not ask confirmStateChange)
+	    drawer.Open() / drawer.Close()          -- animate (no veto - Compose's open() / close() do not ask confirmStateChange)
 	    drawer.SnapTo("Open")                   -- jump
 	    drawer.IsOpen:Get()                     -- CurrentValue == "Open" (Compose isOpen: the SETTLED value)
 	    drawer.CurrentValue / drawer.TargetValue   State<"Closed" | "Open">

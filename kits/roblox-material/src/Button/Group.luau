@@ -1,7 +1,7 @@
 --!strict
 --[[
 	M3 Expressive CONNECTED BUTTON GROUP (the place of the segmented button): a row of toggle buttons 2 px apart that
-	make ONE selection — or several. The row's two ends are fully rounded, the corners between cells are small (8) and
+	make ONE selection - or several. The row's two ends are fully rounded, the corners between cells are small (8) and
 	morph: 4 while a cell is pressed, and a SELECTED cell becomes a full pill in the selected colors.
 
 	    local view = q.Source("day" :: string?)
@@ -13,9 +13,9 @@
 
 	Props (all `read`):
 	  Items     { Item }                 static, at least 2 (M3: two to five). Item = { Key: string (unique in the group),
-	                                     Label: string | State<string>, Icon: (string | State<string>)? — an ICON PROP value
+	                                     Label: string | State<string>, Icon: (string | State<string>)? - an ICON PROP value
 	                                     (`Icons.luau` "ICON PROPS"), 20 px, 8 px before the label, presence decided at
-	                                     construction —, Disabled: (boolean | State<boolean>)? — this cell alone }
+	                                     construction - , Disabled: (boolean | State<boolean>)? - this cell alone }
 	  Value     Source<string?>?         SINGLE selection: the selected Key, or nil for none. A click on another cell writes
 	                                     its Key and calls `OnChange(key)`.
 	  Values    Source<{ [string]: boolean }>?   MULTIPLE selection: the set of selected Keys (`values[key] == true`). A click
@@ -23,12 +23,12 @@
 	                                     `OnValuesChange(new)`. Keys that are not in `Items` are kept as they are.
 	                                     Exactly one of `Value` / `Values` is given (both, or neither, is an error).
 	  Required  boolean?                 the selection cannot be emptied by a click. Default TRUE with `Value` (a click on
-	                                     the selected cell does nothing — the radio rule of Compose's
+	                                     the selected cell does nothing - the radio rule of Compose's
 	                                     SingleSelectConnectedButtonGroupSample), FALSE with `Values` (every cell toggles
-	                                     freely; `true` = the last selected cell cannot be switched off — MDC
+	                                     freely; `true` = the last selected cell cannot be switched off - MDC
 	                                     `selectionRequired`). It only limits clicks: the owner may still write nil / {}.
 	  Variant   "Filled" | "Tonal" | "Elevated" | "Outlined"   default "Filled" (Compose ToggleButton /
-	                                     TonalToggleButton / ElevatedToggleButton / OutlinedToggleButton — colors below)
+	                                     TonalToggleButton / ElevatedToggleButton / OutlinedToggleButton - colors below)
 	  Width     (number | UDim)?         nil = every cell as wide as its content (Compose's connected samples; MDC
 	                                     `wrap_content`). A number (px) or a UDim (scale + offset of the parent,
 	                                     `UDim.new(1, 0)` = fill) fixes the GROUP's width and the cells share it equally
@@ -46,19 +46,19 @@
 	the shape of the Source next to it. Two props are each one type: the call site needs no annotation and a wrong
 	Source or callback is a type error (probed with the kit's strict flag set, 2026-10-13).
 
-	SOURCES — androidx/androidx@b6bfe62 compose/material3 (commonMain .../material3/):
+	SOURCES - androidx/androidx@b6bfe62 compose/material3 (commonMain .../material3/):
 	  tokens/ConnectedButtonGroupSmallTokens.kt 24~36: BetweenSpace 2, ContainerHeight 40, ContainerShape CornerFull,
 	    InnerCornerCornerSize = CornerValueSmall (8), PressedInnerCornerCornerSize = CornerValueExtraSmall (4),
 	    SelectedInnerCornerCornerSizePercent 50 (a pill). There is no XS / M / L / XL token file for the CONNECTED group
-	    (404) — this component is the small size only.
+	    (404) - this component is the small size only.
 	  ButtonGroup.kt 181~281 (ButtonGroupDefaults): connectedLeadingButtonShapes / connectedMiddleButtonShapes /
 	    connectedTrailingButtonShapes = { shape: outer Full + inner 8 (middle: 8 on all four), pressedShape: inner 4 (the
 	    outer corners stay Full; middle: 4 on all four), checkedShape: connectedButtonCheckedShape = CornerFull },
 	    ConnectedSpaceBetween = 2. `expandedRatio` / `Modifier.animateWidth` (a pressed cell widens by 15 % and squeezes
 	    its neighbours) belong to the STANDARD `ButtonGroup` layout; the connected samples are a plain FlowRow of
-	    ToggleButtons and do not use it — no width change on press here.
-	  ToggleButton.kt 159~217, 1707~1728: shapeByInteraction — pressed wins over checked, checked over rest; the shape
-	    animates (FastSpatial spring — here Motion Short4 / Standard, like `./Split.luau`). 521~662: small content padding
+	    ToggleButtons and do not use it - no width change on press here.
+	  ToggleButton.kt 159~217, 1707~1728: shapeByInteraction - pressed wins over checked, checked over rest; the shape
+	    animates (FastSpatial spring - here Motion Short4 / Standard, like `./Split.luau`). 521~662: small content padding
 	    16 / 16 (ButtonSmallTokens.LeadingSpace / TrailingSpace; the 12 with an icon is the precision-pointer sizing flag,
 	    off by default), IconSize 20, IconSpacing 8, text LabelLarge (ButtonDefaults.textStyleFor below 56 dp); no minimum
 	    width and no optical centering.
@@ -68,31 +68,31 @@
 	    Tonal       SecondaryContainer / OnSecondaryContainer  Secondary / OnSecondary
 	    Elevated    SurfaceContainerLow / Primary              Primary / OnPrimary        (shadow level 1, hovered 2)
 	    Outlined    none / OnSurfaceVariant, 1 px OutlineVariant   InverseSurface / InverseOnSurface, no outline
-	    Disabled (selected or not — ToggleButtonColors.containerColor): container OnSurface @ 10 % (Outlined:
-	    OutlineVariant @ 10 %, and its outline OutlineVariant @ 10 % unless selected — ButtonDefaults.outlinedButtonBorder),
-	    content OnSurface @ 38 %. (DisabledContainerOpacity is 0.1 in these tokens — the button family's value,
+	    Disabled (selected or not - ToggleButtonColors.containerColor): container OnSurface @ 10 % (Outlined:
+	    OutlineVariant @ 10 %, and its outline OutlineVariant @ 10 % unless selected - ButtonDefaults.outlinedButtonBorder),
+	    content OnSurface @ 38 %. (DisabledContainerOpacity is 0.1 in these tokens - the button family's value,
 	    `Style.DisabledButtonContainerTransparency`; only the standalone Tonal Button / SplitButton stay at canon's 12 %.)
 	  samples/ButtonGroupSamples.kt 152~252: SingleSelectConnectedButtonGroupSample (`onCheckedChange = { selectedIndex =
-	    index }`, role RadioButton — one is always selected), MultiSelectConnectedButtonGroupSample (independent toggles).
+	    index }`, role RadioButton - one is always selected), MultiSelectConnectedButtonGroupSample (independent toggles).
 	    Both swap the cell's icon when it is checked (an outlined icon -> its filled form): pass `Icon` as a State derived
 	    from your selection Source for that.
-	  material-components-android@60ff094 docs/components/ButtonGroup.md 56~59: "Added connected button group — Use
+	  material-components-android@60ff094 docs/components/ButtonGroup.md 56~59: "Added connected button group - Use
 	    instead of segmented button, which is deprecated"; 160~162: "2dp spacing, 8dp inner corners, and fully rounded
 	    outer corners"; 221~370: fixed (`layout_width`) or weighted (`layout_weight`) cells.
 	  m3.material.io (components/segmented-buttons, components/button-groups/specs): the pages are script-rendered and
-	    returned no text — 사이트 미대조. The numbers above are the Compose tokens; "two to five" cells and the
+	    returned no text - 사이트 미대조. The numbers above are the Compose tokens; "two to five" cells and the
 	    deprecation of the segmented button are from MDC's document and memory of the site, not a site measurement.
 
-	Structure (drawn by `./Segment.luau`, shared with SplitButton — "ASYMMETRIC SHAPE", "ELEVATED SHADOW" there): host
+	Structure (drawn by `./Segment.luau`, shared with SplitButton - "ASYMMETRIC SHAPE", "ELEVATED SHADOW" there): host
 	Frame + UIListLayout; the first and the last cell: TextButton > OuterClip > Face (UICorner, StateLayer > UICorner),
 	InnerClip > Face (same), FocusRing (Frame + UICorner + UIStroke), Content (UIPadding + Label [+ UIListLayout + Icon]);
 	a middle cell has ONE face and no clip (all four corners share a radius). Outlined: + a UIStroke per face;
 	Elevated: + a UIShadow per face, and a middle cell's face sits in one Clip (open by the 2 px gap on both sides).
 	Counted in test/spec.buttongroup.luau. A press adds a transient ripple per face.
 	NOT here (M3 has it): the standard (unconnected, 12 px apart, width-squeezing) button group and its overflow menu;
-	other sizes than small; wrapping onto a second row (Compose's samples are a FlowRow — give the group a `Width` or
+	other sizes than small; wrapping onto a second row (Compose's samples are a FlowRow - give the group a `Width` or
 	fewer cells); icon-only cells; a vertical group. M3 deviations: the focus ring of an end cell is one rounded rectangle
-	at the outer radius (the focused cell is raised above its neighbours so the ring is whole — Segment.luau "FOCUS
+	at the outer radius (the focused cell is raised above its neighbours so the ring is whole - Segment.luau "FOCUS
 	RING"); a shadow ends 2 px past a cell's inner edge; Filled / Tonal do not rise on hover (no shadow
 	instance, as the kit Button); the outline fades instead of shrinking to zero width.
 ]]

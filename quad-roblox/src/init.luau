@@ -1,27 +1,27 @@
 --!strict
 --[[
 	quad-roblox package entry. `QuadRoblox` is the PROVIDER FUNCTION for
-	`quad:UseProvider(QuadRoblox)` (`H-305` (d′), 2026-09-02 사용자 확정 —
+	`quad:UseProvider(QuadRoblox)` (`H-305` (d′), 2026-09-02 사용자 확정 -
 	스파이크 23이 2026-08-19에 예정해뒀던 그 모양): it version-checks the
-	injected quad-base instance AT RUNTIME (`H-306` (a), 사용자 확정 — the
+	injected quad-base instance AT RUNTIME (`H-306` (a), 사용자 확정 - the
 	compile-time `CheckedQuad` wiring here was silently inert: a
 	generic-body local annotation is never re-evaluated per call site
 	(quad-types-plan trap 2, measured), and NO type position forces the
 	check through the `UseProvider` indirection (candidate matrix measured
 	same day; presumably a type-system limit separate from the 2026-09-16
-	FFlag finding in `typing-limits.md` 8.18 — that matrix was never re-run
+	FFlag finding in `typing-limits.md` 8.18 - that matrix was never re-run
 	with `LuauDoNotExportBrokenTypeFunction=false`, so treat this as an
-	unverified assumption). One string compare at install — this package's `VERSION_PATTERN` is the
+	unverified assumption). One string compare at install - this package's `VERSION_PATTERN` is the
 	same-major lower bound `M.m^.p^`, set by each release bump; independently published
 	backends pick their own), lets RobloxFactory mutate the module (ops/handlers), and
-	returns the typed extension `RobloxExtension` — so `q.Elem "Frame"` and the rest of the class-first surface
+	returns the typed extension `RobloxExtension` - so `q.Elem "Frame"` and the rest of the class-first surface
 	are fully typed through the `Self & P` intersection with zero casts (3.4.0: the type functions in
 	`Surface/init.luau` replaced the generated `Declaration`). The
 	one-slot/identity guard lives in `UseProvider` itself, not here.
 
 	Runtime dependencies are quad-types + type-version-check (both small and
 	engine-free) + quad-roblox-types (the public types, re-exported below; it holds
-	no values) — the module instance arrives as an argument, so
+	no values) - the module instance arrives as an argument, so
 	quad-base is never required here (round14 Q3 (a); tests use it as a dev
 	dependency instead).
 ]]
@@ -32,7 +32,7 @@ local RobloxFactory = require("@self/RobloxFactory")
 local RobloxTypes = require("./roblox_packages/quad_roblox_types")
 
 -- 독립 게시 백엔드는 여기만 느슨한 패턴("0.*.*"류)으로 바꾸면 된다
--- [2026-09-15 사용자 결정] floor within the current major — base minors/patches at or above this release pass
+-- [2026-09-15 사용자 결정] floor within the current major - base minors/patches at or above this release pass
 -- (major has no `^`: a post-release BREAKING bumps it for real). `check-version.py bump` rewrites the floor.
 local VERSION_PATTERN = "4.0^.0^"
 -- this package's own version, written into `Backend.provider` for `q:AssertProvider` (kept equal to pesde.toml by check-version.py)
@@ -68,7 +68,7 @@ local function QuadRoblox<T>(quad: T): RobloxExtension
 	local q = quad :: any
 	-- surface tag so raises below blame the caller's line (`H-238`)
 	q.errorNamespace.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, QuadRoblox)
-	-- `H-306` (a): runtime version gate — errors climb to the consumer's
+	-- `H-306` (a): runtime version gate - errors climb to the consumer's
 	-- UseProvider line (UseProvider is the outermost tagged frame)
 	if type(q.Version) ~= "string" or not TypeVersionCheck.matchesPattern(q.Version, VERSION_PATTERN) then
 		q.errorNamespace.errorBefore(

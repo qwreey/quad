@@ -1,7 +1,7 @@
 --!strict
 --[[
 	TextField internals: the shared types. `Field.Props` is the INTERNAL superset of the public `TextField.Props`
-	(`TextField/init.luau`) — it adds what `Select` needs (a read-only `Text`, a `TrailingGlyph`, `OnClick`,
+	(`TextField/init.luau`) - it adds what `Select` needs (a read-only `Text`, a `TrailingGlyph`, `OnClick`,
 	`ForceFocused`). `Ctx` is the bundle of derived States and flags the part builders (Slots / Container / Support)
 	read, so none of them recomputes focus, status or palette.
 ]]
@@ -16,7 +16,7 @@ export type Props = {
 	read Variant: Variant?,
 	read Label: (string | q.StateMarker<string>)?,
 	read Value: q.SourceMarker<string>?,
-	-- read-only display (makes the field read-only: no typing, no write-back) — used by Select
+	-- read-only display (makes the field read-only: no typing, no write-back) - used by Select
 	read Text: q.StateMarker<string>?,
 	read Placeholder: string?,
 	read SupportingText: (string | q.StateMarker<string>)?,

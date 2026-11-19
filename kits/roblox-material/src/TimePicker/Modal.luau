@@ -1,6 +1,6 @@
 --!strict
 --[[
-	M3 time picker dialog, opened through the kit's `Overlay` — Compose `TimePickerDialog` (androidx/androidx@40ff481
+	M3 time picker dialog, opened through the kit's `Overlay` - Compose `TimePickerDialog` (androidx/androidx@40ff481
 	compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TimePickerDialog.kt) as its switchable
 	sample uses it (samples/src/main/java/androidx/compose/material3/samples/TimePickerSamples.kt 152-219).
 
@@ -14,7 +14,7 @@
 
 	OpenOptions (all optional)
 	  Value         Source<Time>?                the committed value; the dialog edits a DRAFT (initial = Value, else
-	                                             `Initial`, else `Clock.now(nil, UtcOffset)` — Compose's
+	                                             `Initial`, else `Clock.now(nil, UtcOffset)` - Compose's
 	                                             rememberTimePickerState starts at the current time); OK writes it
 	  Initial       Time?                        UtcOffset number? (seconds east of UTC, for the "now" default)
 	  Is24Hour, Locale                           as Dial
@@ -27,18 +27,18 @@
 	Returns the Overlay `Handle`.
 
 	ANATOMY (TimePickerDialogLayout / TimePickerCustomLayout, TimePickerDialog.kt 165-198, 233-329): a surfaceContainerHigh card
-	(DialogTokens.ContainerColor), corner ExtraLarge 28; the title ("Select Time" / "Enter Time" —
+	(DialogTokens.ContainerColor), corner ExtraLarge 28; the title ("Select Time" / "Enter Time" -
 	TimePickerDialogDefaults.Title 523-538: LabelMedium, 20 below it, color = the dialog's content color onSurface) at
 	24, 24; the content (Dial or Input) 24 px from the sides; the actions row as wide as the content: the mode toggle
-	(an IconButton — Icons.Filled.Keyboard in picker mode, Icons.Filled.Schedule in input mode, onSurfaceVariant,
+	(an IconButton - Icons.Filled.Keyboard in picker mode, Icons.Filled.Schedule in input mode, onSurfaceVariant,
 	DisplayModeToggle 436-472) at the start, Cancel and OK (Text buttons, 8 apart) at the end; OK is enabled while the
-	input is valid (`state.isInputValid` in the sample — Model.Valid).
+	input is valid (`state.isInputValid` in the sample - Model.Valid).
 	  Portrait (the input, and the Vertical dial): width = content + 48; title 24 + 16 + 20, content, actions 48 (the
 	  48 dp minimum touch height of TextButton / IconButton), 24 bottom. Dial 12 h: 320 x 528, 24 h 304 x 528; input
 	  12 h 320 x 243, 24 h 264 x 243.
-	  Landscape (the Horizontal dial — `isLandscape` = content wider than tall and at least 200 tall): content at 24, 16,
+	  Landscape (the Horizontal dial -`isLandscape` = content wider than tall and at least 200 tall): content at 24, 16,
 	  actions 4 below it, 8 bottom; the title stays at 24, 24 beside the display column. 556 x 332. (Compose makes a
-	  landscape dialog as tall as the screen allows; the kit uses the content's own height — the branch Compose takes for
+	  landscape dialog as tall as the screen allows; the kit uses the content's own height - the branch Compose takes for
 	  unbounded height.)
 	  The card resizes when the mode changes (Compose re-measures the dialog). When the overlay layer is measured and at
 	  most 300 tall (TimePickerDialogDefaults.MinHeightForTimePicker) the dial is not offered: input only, no toggle (the
@@ -230,8 +230,8 @@ local function card(o: OpenOptions, valueSource: Quad.Source<Time>?, handle: Ove
 			mode:Set("Input")
 			input.Focus()
 		else
-			-- back to the dial: drop whatever was typed (an out-of-range hour would keep `Valid` false — and OK
-			-- disabled — while the dial shows the last valid time). SetTime with the current value only rewrites the
+			-- back to the dial: drop whatever was typed (an out-of-range hour would keep `Valid` false - and OK
+			-- disabled - while the dial shows the last valid time). SetTime with the current value only rewrites the
 			-- two inputs (no OnChange). Compose gets the same from its inputs leaving the composition.
 			model:SetTime(model.Value:Get())
 			mode:Set("Picker")

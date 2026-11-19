@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Anchored: the state core every sliding surface of the kit shares — the bottom sheets, the side sheets and the navigation
+	Anchored: the state core every sliding surface of the kit shares - the bottom sheets, the side sheets and the navigation
 	drawers. It is the kit's form of Compose's AnchoredDraggableState (androidx/androidx@40ff481
 	compose/foundation/foundation/src/commonMain/kotlin/androidx/compose/foundation/gestures/AnchoredDraggable.kt): a
 	settled value (`Current`, Compose `settledValue` / the sheet's `currentValue`), a `Target` (the value an animation or a
@@ -17,7 +17,7 @@
 
 	Pure helpers (no engine):
 	  Anchored.closest(anchors, pos, searchUpwards?)       Compose DraggableAnchors.closestAnchor (both overloads, AnchoredDraggable.kt
-	                                                       1622-1649 — ties go to the LATER anchor, `<=`)
+	                                                       1622-1649 - ties go to the LATER anchor, `<=`)
 	  Anchored.computeTarget(anchors, offset, velocity, positionalThreshold, velocityThreshold)
 	                                                       Compose `DraggableAnchors.computeTarget` (AnchoredDraggable.kt 1485-1515):
 	                                                       not moving -> closest; |velocity| >= the velocity threshold -> the next
@@ -115,7 +115,7 @@ function Anchored.snap(rec: Rec, value: string)
 	end
 end
 
--- ONE driver per state (Compose: one state per sheet): the component built last takes the state over — a rebuild (a
+-- ONE driver per state (Compose: one state per sheet): the component built last takes the state over - a rebuild (a
 -- `Slot:Single` builds the new element before it removes the old one) or a modal sheet reopened with the same state;
 -- the old driver stops writing it. The returned detach settles the value (only while that driver is still the one).
 function Anchored.attach(rec: Rec, driver: Driver, _who: string): () -> ()

@@ -1,6 +1,6 @@
 --!strict
 --[[
-	InputText (Iris: InputText) — a single-line text box bound two-way to a string Source.
+	InputText (Iris: InputText) - a single-line text box bound two-way to a string Source.
 
 		InputText {
 			Text: string | State<string>?,         trailing label
@@ -17,15 +17,15 @@
 		}
 
 	`Focused` [2026-10-20 user decision, a consumer focused nine boxes by hand after mount]: `CaptureFocus` does nothing
-	on a box that is not on screen yet (no LayerCollector above it, or one that is not placed itself — a capture there is
+	on a box that is not on screen yet (no LayerCollector above it, or one that is not placed itself - a capture there is
 	lost at once, Studio 2026-10-20), so a `true` set before that is kept and taken when the box gets there (its own
 	AncestryChanged, which the engine fires on descendants: a box mounted with `Focused` already true takes the focus
-	once its ScreenGui is placed — one task.defer after it, because a capture inside that signal is lost at once).
-	A box hidden by an ANCESTOR fires nothing — set `Focused` again after showing it. A disabled box does not take the
+	once its ScreenGui is placed - one task.defer after it, because a capture inside that signal is lost at once).
+	A box hidden by an ANCESTOR fires nothing - set `Focused` again after showing it. A disabled box does not take the
 	focus. Clicking elsewhere writes `false`, clicking the box writes `true`.
 
 	"change" mode is the plain `Text = value` + `q.Out "TextBox" "Text" (value)` pair (with an `OnChange` callback it is the
-	equivalent `q.OnChange` write-back that only calls back for changes the user made — an echo of a programmatic
+	equivalent `q.OnChange` write-back that only calls back for changes the user made - an echo of a programmatic
 	`:Set` is skipped). "submit" mode never writes mid-edit: the text typed so far lives in the box, the Source is
 	written once at FocusLost, so downstream consumers see one value per edit (how-to 02 section 6). An external
 	`:Set` during an edit overwrites the box either way. Returns a row Frame (field + optional label).
@@ -131,7 +131,7 @@ local function InputText(props: InputTextProps): Frame
 	local focusPlaced: any = if focused
 		then q.PostRef(nil :: TextBox?):Callback(function(box: TextBox?)
 			if box ~= nil then
-				-- deferred: a CaptureFocus inside AncestryChanged (the engine is mid-reparent) is lost in the same frame —
+				-- deferred: a CaptureFocus inside AncestryChanged (the engine is mid-reparent) is lost in the same frame -
 				-- Focused then FocusLost at once; one task.defer later it holds (Studio 2026-10-20)
 				box.AncestryChanged:Connect(function()
 					task.defer(takeFocus)

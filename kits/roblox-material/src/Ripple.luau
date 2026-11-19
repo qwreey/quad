@@ -1,13 +1,13 @@
 --!strict
 --[[
-	Pressed ripple, clipped to a ROUNDED host — with a handful of instances, not hundreds.
+	Pressed ripple, clipped to a ROUNDED host - with a handful of instances, not hundreds.
 
 	DESIGN (measured counts in test/spec.ripple.luau):
 	  - `ClipsDescendants` clips to the host RECTANGLE, never to a `UICorner`, so a circle that grows past a
 	    pill-shaped button would poke out of the rounded corners. The old kits (RoStrap `Rippler`, qwreey
 	    MaterialUI `Round`) solve that by stacking dozens of 1px-high clip frames along the corner curve (and
 	    cloning the ripple into every one on each press: 38 / 57 extra instances per press).
-	  - Here each press makes ONE `CanvasGroup` (it clips its descendants to its own `UICorner` — exact
+	  - Here each press makes ONE `CanvasGroup` (it clips its descendants to its own `UICorner` - exact
 	    rounding, any radius) holding ONE disc `ImageLabel` (the circle is a texture, not a `UICorner`). That is
 	    3 instances per press (CanvasGroup, its UICorner, the disc), 0 at rest.
 	  - The disc texture `rbxassetid://89858938964426` is an IMAGE id (resolved from the uploaded decal): a white disc
@@ -15,62 +15,62 @@
 	    (`assets/ripple-disc-1024.png`, generator `assets/gen-disc.py`).
 	  - BOUNDED: the disc never reaches outside the host rectangle. `AutomaticSize` measures ALL descendants,
 	    clipped ones included (an engine behavior, DevForum "AutomaticSize does not consider ClipDescendants"), so the
-	    first version's circle — grown to the farthest corner, i.e. past the host's edges — made every auto-sized
+	    first version's circle - grown to the farthest corner, i.e. past the host's edges - made every auto-sized
 	    ancestor grow while a press lasted: an auto-width Button / Chip widened, a RadioGroup row or a story holder grew
 	    taller and its centered children jumped, a dialog's actions row pushed the card (Studio QA 2026-10-07, 2nd).
 	    So each frame of the expand shows only the PART of the disc that lies inside the host: the circle's bounding box
 	    (whole local units, rounded outward: R = ceil(r) around the whole-unit press point) intersected with the host's
-	    last whole unit is the label's Position/Size (Offsets — OFFSETS IN LOCAL UNITS below), and `ImageRectSize` /
+	    last whole unit is the label's Position/Size (Offsets - OFFSETS IN LOCAL UNITS below), and `ImageRectSize` /
 	    `ImageRectOffset` select the matching sub-rectangle of the texture (`ScaleType = Stretch`, s = 1024 / 2R texels per
-	    unit): the cut circle is exact — chords cut by the edges, arcs at their ends — and nothing is drawn outside the host.
+	    unit): the cut circle is exact - chords cut by the edges, arcs at their ends - and nothing is drawn outside the host.
 	    When the box covers the whole host (the end of every expand) the disc hides and the group paints its own
 	    background instead (FULL COVER below).
 	    History: until 2026-10-07 the circle was a Frame cut to the host + ONE `UICorner` radius imitating "circle cut by
 	    the host edges". A UICorner has one radius, so on a wide host (tab bar) the sliced circle showed as "a rectangle
-	    with rounded corners" (Studio QA 2026-10-07, tab bar) — the disc image replaced it.
+	    with rounded corners" (Studio QA 2026-10-07, tab bar) - the disc image replaced it.
 	  - OFFSETS IN LOCAL UNITS (an ancestor UIScale): the press point and `AbsoluteSize` are screen pixels; they are divided
 	    by `k`, the product of every `UIScale` that applies to the host (`localScale` below: the host and each ancestor, its
 	    first `UIScale` child), and the shape is computed and written in those local units.
 	    Offsets are the host's LOCAL units: under a UIScale s an Offset of n draws n * s screen pixels, so absolute pixels
-	    written as Offsets were shrunk a second time — the date picker modal card (UIScale .92 -> 1 on enter, times a fitting
+	    written as Offsets were shrunk a second time - the date picker modal card (UIScale .92 -> 1 on enter, times a fitting
 	    factor < 1 in a small layer) drew the ripple in the top-left part of the button, cut in a straight line short of the
 	    right and bottom edges (Studio QA 2026-10-08, 8th). The engine has no API for a GuiObject's effective scale, hence
 	    the walk. `k` and `AbsoluteSize` are read together at press, inside input handling: the last layout used the current
 	    UIScale values (tweens step before layout), so they agree; a UIScale that animates AFTER the press scales the whole
 	    ripple with the host, which is right in local units.
-	    NOT SCALE: nothing below the group ever has a Scale component in its Size or Position — not a partial one, not even
+	    NOT SCALE: nothing below the group ever has a Scale component in its Size or Position - not a partial one, not even
 	    the full-cover Scale 1 (test/spec.ripple.luau "no Scale", test/support/bounded.luau). The 8th fix wrote the box as
 	    `UDim2.fromScale` fractions of the host: a descendant whose Size or Position is a partial Scale of an `AutomaticSize`
 	    ancestor is a size loop the engine does not resolve (staff, DevForum "AutomaticSize is influenced by scaled UI
-	    elements", 2024-04-29: "not a valid usage for AutomaticSize and is a known issue" — use a fixed offset; the
+	    elements", 2024-04-29: "not a valid usage for AutomaticSize and is a known issue" - use a fixed offset; the
 	    AutomaticSize beta notes list "scaled children ... scale based on parent's updated/automatic size ...
 	    (double-accounting)", and the max extent of an auto-sized element is "the nearest ancestor ... with [a size] that
 	    isn't determined by AutomaticSize"): an auto-width Button / Chip grew GRADUALLY to the full width of its row while
 	    a ripple ran and the row wrapped (Studio QA 2026-10-08, 9th). The 9th fix went back to Offsets but kept, at full
 	    cover only, Position 0 / Size Scale 1 on the disc (to reach the host's fractional far edge): an auto-width button
 	    held until the ripple filled it then jumped INSTANTLY to the full available width (the date picker's month-year
-	    button, Studio QA 2026-10-08, 10th follow-up — a press shorter than ~0.2 s is dropped before full cover, which is
+	    button, Studio QA 2026-10-08, 10th follow-up - a press shorter than ~0.2 s is dropped before full cover, which is
 	    why only a long hold showed it). The state layer and this group (Position 0, Size Scale 1, levels 1 and 2 below the
 	    host) have always been there and never did that. MEASURED (Studio 2026-10-08, .claude/feedback/
-	    consumer-kits-studio-qa-2026-10-07.md "Studio 실측 — 바텀 시트 핸들"): under an AutomaticSize host in a 600 px row, a
-	    VISIBLE Scale-sized element at depth >= 2 that has NO GuiObject child — a Scale LEAF whose ancestors up to the host
-	    are Scale-sized too — is resolved against the space AVAILABLE to the host, not the host's own size, and pushes the
+	    consumer-kits-studio-qa-2026-10-07.md "Studio 실측 - 바텀 시트 핸들"): under an AutomaticSize host in a 600 px row, a
+	    VISIBLE Scale-sized element at depth >= 2 that has NO GuiObject child - a Scale LEAF whose ancestors up to the host
+	    are Scale-sized too - is resolved against the space AVAILABLE to the host, not the host's own size, and pushes the
 	    host to it (Scale 1 -> 600, Scale 0.5 -> 300; under an ancestor UIScale 0.92, 552). The same element with any child
 	    (an Offset 10 x 10, even 0 x 0, even an invisible one) is measured by that child and the host keeps its size; so is
 	    a Scale leaf under an Offset-sized parent, a hidden Scale leaf and a level-1 Scale child. CanvasGroup or Frame makes
 	    no difference. So the group (a Scale element that always holds the disc) is safe, and the disc must never be a
 	    Scale leaf: the 9th fix's full-cover disc was one (instant jump to the row width), the 8th fix's partial-Scale disc
-	    too (grew with the fraction — GRADUALLY). The rule stays: nothing below the group has a Scale component.
-	  - FULL COVER: once the clamped box is the whole host's last whole unit on both axes, the disc's job is done — it is
+	    too (grew with the fraction - GRADUALLY). The rule stays: nothing below the group has a Scale component.
+	  - FULL COVER: once the clamped box is the whole host's last whole unit on both axes, the disc's job is done - it is
 	    hidden (`Visible = false`, its last whole-unit Offsets kept) and the group's own background, already the host's
 	    exact size and rounded by the group's `UICorner`, is painted in the ripple color at the ripple opacity. The switch
 	    is seamless: the disc covered everything but a < 1 unit sliver at the far edge, in the same color and alpha. The
-	    fade therefore runs on the group's `GroupTransparency` (0 -> 1, Short4 linear — the same curve the disc's
+	    fade therefore runs on the group's `GroupTransparency` (0 -> 1, Short4 linear - the same curve the disc's
 	    ImageTransparency used to run), so a cover reached mid-fade fades with it. The expand's Heartbeat connection
 	    ends at full cover (nothing changes after it). Instances per press stay 3.
 	  - TRADE-OFF: a `CanvasGroup` renders its subtree into an offscreen texture of the host's size, so a
 	    group costs texture memory + a composite pass while it exists. They are created lazily on press and
-	    destroyed ~0.2-0.6 s later (and at most `Max` exist at once — the oldest is dropped), never kept at
+	    destroyed ~0.2-0.6 s later (and at most `Max` exist at once - the oldest is dropped), never kept at
 	    rest. For a very large host (full-screen list row hundreds of px wide) the texture is large but
 	    still transient. If you do not want rounded clipping at all, pass `Corner = UDim.new(0, 0)`: the
 	    group is then a plain rectangle clip.
@@ -83,17 +83,17 @@
 	  opts.Max       number                   most ripples alive at once, fading ones included (default 3)
 	Place BOTH array-part values in the host Frame/GuiObject whose geometry is the ripple area:
 	  ripple.Hook    captures the host instance (OnCreated)
-	  ripple.Slot    the ripples mount here (a managed Slot — nothing you need to touch)
+	  ripple.Slot    the ripples mount here (a managed Slot - nothing you need to touch)
 	Drive it:
 	  ripple:Press(position)   start a ripple at `position` (a Vector2 in the same space as the host's
-	                           `AbsolutePosition`; nil = host center — gamepad/keyboard presses; a position
-	                           outside the host's rectangle also starts at the center — a press on a label
+	                           `AbsolutePosition`; nil = host center - gamepad/keyboard presses; a position
+	                           outside the host's rectangle also starts at the center - a press on a label
 	                           attached to the control)
 	  ripple:Release()         fade every held ripple (and drop it when the fade completes)
-	  ripple:Count() -> number ripples currently mounted (held or fading) — for specs/diagnostics
+	  ripple:Count() -> number ripples currently mounted (held or fading) - for specs/diagnostics
 	`Interactive.luau` wires this to `Interaction` so a component never calls these by hand.
 
-	Geometry: the "host" Ripple measures is the frame that carries `ripple.Hook` — in Interactive that is the state
+	Geometry: the "host" Ripple measures is the frame that carries `ripple.Hook` - in Interactive that is the state
 	layer, a full-size DIRECT child of the real host with no UIPadding in between, so its AbsolutePosition /
 	AbsoluteSize equal the button's (test/spec.button.luau checks the press point end to end).
 	Timing: expand 0.45 s (Motion Long1, Standard easing = Quart Out, evaluated by hand) driven by ONE Heartbeat
@@ -103,7 +103,7 @@
 	cancelled if the host dies first.
 	Pointer-space note: `position` is used as-is against `AbsolutePosition`. If a device shows the ripple
 	offset by the top-bar inset (ScreenGui with `IgnoreGuiInset = false`), set `Ripple.Config.PointerInset`
-	(module-level Vector2, default (0, 0)) — not measurable without a device.
+	(module-level Vector2, default (0, 0)) - not measurable without a device.
 ]]
 
 local Quad = require("./Quad")
@@ -249,13 +249,13 @@ local function new(opts: Options): Ripple
 				rx, ry = rel.X, rel.Y
 			end
 		end
-		-- everything below is in the host's LOCAL units (screen pixels / k — OFFSETS IN LOCAL UNITS in the header): UDim
+		-- everything below is in the host's LOCAL units (screen pixels / k - OFFSETS IN LOCAL UNITS in the header): UDim
 		-- Offsets are whole numbers, so the box is whole local units; the host's local size may be fractional
 		local wLocal, hLocal = size.X / k, size.Y / k
 		-- the last whole unit inside the host (the 1e-4 absorbs float noise from the division)
 		local wMax, hMax = math.floor(wLocal + 1e-4), math.floor(hLocal + 1e-4)
 		-- snap the center to a whole unit: a center with different fractions on the two axes made an uncut circle's box
-		-- 1-2 px wider than tall (or the reverse) — an oval (Studio QA 2026-10-07, 3rd)
+		-- 1-2 px wider than tall (or the reverse) - an oval (Studio QA 2026-10-07, 3rd)
 		local px: number = math.clamp(math.round(rx / k), 0, wMax)
 		local py: number = math.clamp(math.round(ry / k), 0, hMax)
 		-- radius = distance to the farthest corner (M3), so the circle just covers the host
@@ -263,7 +263,7 @@ local function new(opts: Options): Ripple
 		local dy = math.max(py, hLocal - py)
 		local radius = math.sqrt(dx * dx + dy * dy)
 
-		-- the fade drives the whole group (disc and, once it covers, the group's background — FULL COVER in the header)
+		-- the fade drives the whole group (disc and, once it covers, the group's background - FULL COVER in the header)
 		local fadeSrc = q.Source(0)
 		local fadeOpts = Motion.options("Short4", "Linear")
 		local fadeTween = q.Animate(fadeOpts)
@@ -288,7 +288,7 @@ local function new(opts: Options): Ripple
 				return false
 			end
 			-- covering the whole host (the end of every expand): hand over to the group's own background (FULL COVER in
-			-- the header) — the disc hides, nothing below the group ever takes a Scale
+			-- the header) - the disc hides, nothing below the group ever takes a Scale
 			if x0 == 0 and y0 == 0 and x1 == wMax and y1 == hMax then
 				local group = entry.group :: CanvasGroup
 				group.BackgroundTransparency = 1 - opacity
@@ -298,7 +298,7 @@ local function new(opts: Options): Ripple
 			circle.Position = UDim2.fromOffset(x0, y0)
 			circle.Size = UDim2.fromOffset(x1 - x0, y1 - y0)
 			-- texture pixels per local unit: the disc's 2R box shows the whole 1024 texture (the disc is 1023 px wide in it
-			-- — 0.1 % — not corrected)
+			-- - 0.1 % - not corrected)
 			local s = DISC_SIZE / (2 * R)
 			circle.ImageRectSize = Vector2.new((x1 - x0) * s, (y1 - y0) * s)
 			circle.ImageRectOffset = Vector2.new((x0 - (px - R)) * s, (y0 - (py - R)) * s)

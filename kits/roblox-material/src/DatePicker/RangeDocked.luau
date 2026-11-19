@@ -5,27 +5,27 @@
 	    local s, e = q.Source<<Date?>>(nil), q.Source<<Date?>>(nil)
 	    DatePicker.RangeDocked({ Start = s, End = e })
 
-	Selection rule (derived from the Sources themselves — no hidden state):
+	Selection rule (derived from the Sources themselves - no hidden state):
 	  * Start set and End nil  -> the next click completes the range: `Calendar.normalizeRange(Start, clicked)`
 	                              (clicking an earlier day swaps them); both Sources are written.
 	  * otherwise (nothing picked, or a complete range) -> the click starts a new range: End := nil, Start := clicked.
 	Look: Start/End are filled primary circles; days between are a secondaryContainer band built from the day
-	chips themselves (an in-range chip widens to the full 48 px slot and squares its corners — still 3 instances per
+	chips themselves (an in-range chip widens to the full 48 px slot and squares its corners - still 3 instances per
 	cell), joined to the start/end circles by two half-band Frames per month grid (`BandStart` from the start circle's
-	center to its slot's right edge, `BandEnd` from the left edge to the end circle's center — MonthView `BandEnds`; the
+	center to its slot's right edge, `BandEnd` from the left edge to the end circle's center - MonthView `BandEnds`; the
 	first version had none and the circles floated 4 px apart from the strip, Studio QA 2026-10-07 2nd).
 	Deviation from M3: no rounded caps at the ends of a week row.
-	Motion (Compose): the band and the END circle appear / clear at once, only the start circle fades in (Chip `snaps` —
+	Motion (Compose): the band and the END circle appear / clear at once, only the start circle fades in (Chip `snaps` -
 	androidx/androidx@40ff481 DatePicker.kt:2063-2066 `animateChecked = startDateSelected`, :976-977 in-range content color
 	not animated, DateRangePicker.kt:1039 `drawRangeBackground` unanimated); tweening them was the Studio QA 2026-10-08
 	dark flicker (the idle chip's color is onSurface at transparency 1).
-	Known canon difference, kept: with only Start set, tapping an EARLIER day swaps (`normalizeRange`) — Compose makes that
+	Known canon difference, kept: with only Start set, tapping an EARLIER day swaps (`normalizeRange`) - Compose makes that
 	day the new Start instead (user 2026-10-08: out of scope for now).
 
 	Props: Start, End (Source<Date?>), Min, Max, IsDisabled, FirstDayOfWeek, Locale, Today, UtcOffset, Theme, Modifier
 	as Docked, plus `OnChange: ((start: Date, end: Date?) -> ())?` after each click (End is nil after the first).
 	Disabled days inside a chosen range stay in the band's slot but are drawn Disabled (the range is a plain
-	interval, `Calendar.rangeContains` — disabled days are not removed from it).
+	interval, `Calendar.rangeContains` - disabled days are not removed from it).
 ]]
 
 local Quad = require("../Quad")

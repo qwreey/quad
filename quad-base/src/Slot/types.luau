@@ -1,18 +1,18 @@
 --!strict
 --[[
-	Slot internal surface type — the shape of the table `S` that `Slot/init.luau` builds and
+	Slot internal surface type - the shape of the table `S` that `Slot/init.luau` builds and
 	passes to every sibling (`function(S, module)`). Internal implementation type, so it lives
-	here in quad-base (user decision 2026-09-07, round3 §9 Q29: *"내부 구현은 quad-base 에 두고,
-	외부로 나가는 구현만 types 에 있는거 끌어다 쓰는게 내 생각"*) — quad-types carries only the
+	here in quad-base (user decision 2026-09-07, round3 9 Q29: *"내부 구현은 quad-base 에 두고,
+	외부로 나가는 구현만 types 에 있는거 끌어다 쓰는게 내 생각"*) - quad-types carries only the
 	public contract. Siblings read `S.x` directly everywhere (no per-file re-captures), so a
 	typo'd name or a wrong arity is a type error instead of a nil call at runtime.
 
 	Prelude values are set by init BEFORE any sibling is installed. Function fields are
 	published by the sibling that defines them (`S.name = name` at its end); two are
-	published by init AFTER the installs (`assertLive`, `Slot`) — a sibling may call them
+	published by init AFTER the installs (`assertLive`, `Slot`) - a sibling may call them
 	inside a function body, never read them at install time. Backend-injected primitives
 	(`bindLifetime`/`unbindLifetime`/`isInst`, `native*`) are NOT on `S`: they are read
-	off `module` at call time (`H-174` — no wrapper, no capture; a hashed field read is
+	off `module` at call time (`H-174` - no wrapper, no capture; a hashed field read is
 	cheap and every other module already does it inline).
 ]]
 

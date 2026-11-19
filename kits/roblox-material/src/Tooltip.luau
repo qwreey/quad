@@ -24,12 +24,12 @@
 	connections die with it; nothing global is opened. Behavior: hover starts a task.delay (cancelled on leave); leaving,
 	pressing (mouse/touch/gamepad A) or destroying the target closes it; gamepad / keyboard selection shows it too (same
 	delay) and losing selection hides it. Placement: below the target, centered; flips above near the bottom edge and
-	aligns to the target edge near the left/right edges (clamping uses the overlay layer AbsoluteSize; with a zero size —
-	no layout yet — it stays centered below). Position is computed when it shows and does not follow a moving target.
+	aligns to the target edge near the left/right edges (clamping uses the overlay layer AbsoluteSize; with a zero size -
+	no layout yet - it stays centered below). Position is computed when it shows and does not follow a moving target.
 	Enter: mounted snapped transparent and faded in from a PostRef hook (150 ms); exit: 100 ms fade through the Overlay
 	closing phase. The tooltip does not take input (it is a plain label, not Active) and has no scrim.
 	Instances: Tooltip.Plain = TextLabel + UICorner + UIPadding + UISizeConstraint (4). Not here: the M3 rich tooltip
-	(subhead / actions) and touch long-press (no hover on touch devices — the press-hide rule keeps taps clean).
+	(subhead / actions) and touch long-press (no hover on touch devices - the press-hide rule keeps taps clean).
 ]]
 
 local Quad = require("./Quad")

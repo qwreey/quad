@@ -1,23 +1,23 @@
 --!strict
 --[[
-	Fallback / Traceback — component error isolation, as pure functions over
+	Fallback / Traceback - component error isolation, as pure functions over
 	`pcall` / `xpcall`+`debug.traceback`. `.claude/base/fallback-plan.md`
 	"메커니즘 스케치", transcribed as-is:
 
 	  Fallback(base, onError)  -> function(...) -- pcall(base, ...); on error onError(err)
 	  Traceback(base, onError) -> function(...) -- xpcall; on error onError(err, trace)
 
-	`err` is `any` — Luau `error()` throws arbitrary values and this layer does
+	`err` is `any` - Luau `error()` throws arbitrary values and this layer does
 	NOT massage them (no string assumption, no prefix stripping; the plan's
 	"`err: any`임을 반드시 문서화" caveat). `trace` is always a string for
 	Traceback (`debug.traceback(nil, 2)` taken inside the xpcall handler, i.e.
-	at the throw site — `audit/fallback-xpcall-verification.md`).
+	at the throw site -`audit/fallback-xpcall-verification.md`).
 
-	Known gap (plan "미해결" — backlog, decided at implementation time): a
+	Known gap (plan "미해결" - backlog, decided at implementation time): a
 	partial tree built before the throw is not reclaimed (instances made so far
 	hold themselves through gcconn). Nothing here hides that.
 
-	Dependency-free leaf — shared across quad instances like `Ref`.
+	Dependency-free leaf - shared across quad instances like `Ref`.
 ]]
 
 local QuadTypes = require("../luau_packages/quad_types")

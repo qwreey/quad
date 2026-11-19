@@ -5,7 +5,7 @@
 	THE PATTERN (reusable for every component of the kit): a "tracker" is made BEFORE the element, exposes
 	States for the component to derive from, and exposes ONE array-part value (`.Hook`, a lifecycle hook) that
 	wires the element's events to those States. Put the hook in the element's array part like any other
-	value; nothing else is needed — no event props to remember, no Ref juggling:
+	value; nothing else is needed - no event props to remember, no Ref juggling:
 
 	    local ix = Interaction.new({ Disabled = props.Disabled })
 	    local layerOpacity = ix.Hovered:Compute(function(self, _, pressed) ... end, ix.Pressed)
@@ -16,11 +16,11 @@
 	    }
 
 	ONE TRACKER = ONE ELEMENT: the hook is a one-shot PreRef (quad refuses to place it twice, Quad0069), so a
-	component builds its tracker inside the component function, per instance — never at module scope.
+	component builds its tracker inside the component function, per instance - never at module scope.
 
 	Why a hook and not event props: one table entry replaces six event keys, and the engine connections made
-	by the hook live on the element itself, so they die with it (`q.dispose` / `Destroy`) — nothing to close.
-	(Connections to GLOBAL signals — `UserInputService` — are the ones that can leak; `Interaction.drag` is
+	by the hook live on the element itself, so they die with it (`q.dispose` / `Destroy`) - nothing to close.
+	(Connections to GLOBAL signals -`UserInputService` - are the ones that can leak; `Interaction.drag` is
 	the only place that opens them and it closes them at drag end AND on element death.)
 
 	Interaction.new(opts) -> Interaction
@@ -28,18 +28,18 @@
 	                                                still turn OFF, so nothing sticks when the flag flips)
 	  opts.OnPressBegan  (position: Vector2?) -> () a pointer/gamepad press started; `position` is the input
 	                                                position in the SAME space as `AbsolutePosition`, nil for
-	                                                a gamepad/keyboard press (no pointer) — ripples use it
+	                                                a gamepad/keyboard press (no pointer) - ripples use it
 	  opts.OnPressEnded  (cancelled: boolean) -> () released (false) or cancelled by the pointer leaving (true)
 	  opts.OnHost        (inst: GuiObject) -> ()    runs once when the hook meets the element, before any
 	                                                connection (one place to set element properties, e.g. a
 	                                                SelectionImageObject, without a second hook)
 	  .Hovered / .Pressed / .Focused   State<boolean>   (Focused = gamepad/keyboard selection, not mouse)
 	  .Hook              array-part value
-	  .CancelPress()     end a press now as cancelled (OnPressEnded(true)) — a gesture of an ancestor took the pointer
+	  .CancelPress()     end a press now as cancelled (OnPressEnded(true)) - a gesture of an ancestor took the pointer
 	                     over (Compose: a parent's drag consumes the pointer once past the touch slop, and the child's
-	                     clickable cancels its press — the ripple fades and no click follows)
+	                     clickable cancels its press - the ripple fades and no click follows)
 	A press = MouseButton1, Touch, or gamepad ButtonA going down ON the element. The pointer leaving the
-	element while pressed cancels the press (ripples fade, like Android) — one MouseLeave handler covers a
+	element while pressed cancels the press (ripples fade, like Android) - one MouseLeave handler covers a
 	touch lifting off outside too, so no global input connection is needed for plain buttons.
 
 	Interaction.drag(opts) -> Drag     (sliders, scrubbers, color-picker areas, resizers)
@@ -54,7 +54,7 @@
 	  .Hook         array-part value
 	  :Cancel()     end an active drag now (cancelled = true)
 	THE HOOKED ELEMENT MUST BE THE ONE THAT RECEIVES THE PRESS: a press reaches `InputBegan` of the GuiObjects under the
-	pointer from the top down and stops after the first GuiButton (Util.luau "INPUT RULE", Studio 2026-10-08) — a Frame
+	pointer from the top down and stops after the first GuiButton (Util.luau "INPUT RULE", Studio 2026-10-08) - a Frame
 	that holds a full-cover GuiButton (an ClickSink) never gets it; hook the button.
 	While dragging (and ONLY then) it holds three UserInputService connections: InputChanged, InputEnded,
 	WindowFocusReleased. All three are disconnected when the drag ends, when the window loses focus, and
@@ -184,7 +184,7 @@ local function drag(opts: DragOptions?): Drag
 	local dragging = q.Source(false)
 
 	-- Active drag session. Plain locals (one active drag per tracker); the connections are opened on begin
-	-- and closed in `finish` — the ONLY exit path, reached from release / focus loss / destroy / Cancel.
+	-- and closed in `finish` - the ONLY exit path, reached from release / focus loss / destroy / Cancel.
 	local connChanged: RBXScriptConnection? = nil
 	local connEnded: RBXScriptConnection? = nil
 	local connFocus: RBXScriptConnection? = nil

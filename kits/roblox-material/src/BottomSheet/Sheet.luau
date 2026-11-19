@@ -1,7 +1,7 @@
 --!strict
 --[[
 	The bottom sheet surface both bottom sheets share (BottomSheetScaffold's StandardBottomSheet and ModalBottomSheet's
-	BottomSheet — Compose material3 androidx/androidx@40ff481 compose/material3/material3/src/commonMain/kotlin/androidx/
+	BottomSheet - Compose material3 androidx/androidx@40ff481 compose/material3/material3/src/commonMain/kotlin/androidx/
 	compose/material3/BottomSheetScaffold.kt 241-449 and BottomSheet.kt 186-406): the sliding Surface, its drag handle, its
 	anchors and its drag gesture. Not exported; the two public components configure it.
 
@@ -12,25 +12,25 @@
 	top's distance ABOVE the host bottom, negated (so a pointer moving down adds to the offset): Hidden 0 (Compose `Hidden
 	at fullHeight`), Expanded -min(sheet height, host height) (`max(0, fullHeight - sheetHeight)`),
 	PartiallyExpanded:
-	  modal     -min(host height / 2, sheet height) when enabled — ComposeMaterial3Flags.isBottomSheetPartiallyExpanded
+	  modal     -min(host height / 2, sheet height) when enabled - ComposeMaterial3Flags.isBottomSheetPartiallyExpanded
 	            DeterministicEnabled is true (ComposeMaterial3Flags.kt 114), so the anchor always exists and a short sheet
 	            converges with Expanded (BottomSheet.kt 417-443); the modal's Hidden anchor always exists (299-308)
 	  standard  -peek height when enabled, the peek is > 0 and differs from the sheet height; Hidden only when enabled (or
 	            the sheet or the peek is 0) (BottomSheetScaffold.kt 303-344)
 	Nothing is anchored before the host AND the content have been laid out (AbsoluteSize > 0); the first layout then snaps
-	to the target value (Compose places the sheet at its anchor on the first measure) — the modal waits for that layout
+	to the target value (Compose places the sheet at its anchor on the first measure) - the modal waits for that layout
 	before it calls `Show`, so its opening animates up from Hidden.
 	DRAG: anywhere on the surface and on the handle (Compose `anchoredDraggable` on the Surface); the kit's press hooks sit on
-	the surface's ClickSink and on the handle — the two GuiButtons a press on the sheet stops at (a press on a GuiButton of
+	the surface's ClickSink and on the handle - the two GuiButtons a press on the sheet stops at (a press on a GuiButton of
 	the content, a list item, stops at that item and drags nothing; Util.luau "INPUT RULE"). Every sheet, the standard one
 	too, carries the sink: an M3 Surface blocks pointer input to what lies beneath it (Surface.kt 131 `pointerInput(Unit) {}`),
 	and a plain Roblox Frame does not. Released, the target is
-	Compose `computeTarget` with the sheet's thresholds — positional 56 (BottomSheetDefaults.PositionalThreshold, a fixed
+	Compose `computeTarget` with the sheet's thresholds - positional 56 (BottomSheetDefaults.PositionalThreshold, a fixed
 	distance whatever the gap between anchors: `positionalThreshold = { _ -> state.positionalThreshold() }`, BottomSheet.kt
 	211-216) and velocity 125 px/s (VelocityThreshold, also AnchoredDraggableMinFlingVelocity), SheetDefaults.kt 557-559.
 	SHAPE: CornerExtraLargeTop (SheetBottomTokens DockedContainerShape) = UICorner 28 + a bottom `Parts.patch`.
 	Color SurfaceContainerLow (DockedContainerColor). `Shadow` = an elevation level (the scaffold's sheetShadowElevation
-	= BottomSheetDefaults.Elevation = Level1; the modal has none — tonalElevation 0, no shadow).
+	= BottomSheetDefaults.Elevation = Level1; the modal has none - tonalElevation 0, no shadow).
 
 	Structure: Sheet (Frame, Active) + UICorner + ClickSink (TextButton, the drag hook) + UISizeConstraint [+ UIShadow] +
 	CornerPatch [+ DragHandle (TextButton + state layer 3 + Bar + UICorner)] + ContentClip (ClipsDescendants) > Content

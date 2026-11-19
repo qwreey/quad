@@ -7,16 +7,16 @@
 	                   year at construction -/+ `OpenSpan` (100) years (so an unbounded picker never builds the
 	                   9999-year calendar). Clamped to 1..9999.
 	  layout           row height 52, column width 112, viewport 5 rows (260 px). Chips are positioned
-	                   absolutely from the year (`Position`), CanvasSize is fixed (rows * 52) — how-to 03 windowing.
+	                   absolutely from the year (`Position`), CanvasSize is fixed (rows * 52) - how-to 03 windowing.
 	  window           `firstRow` Source is written by a `q.OnChange "ScrollingFrame" "CanvasPosition"` handler with SetIfChanged
 	                   (so a scroll only re-cuts the list when the first row changes); the keyed `Slot:List` over
 	                   the cut keeps the chips whose year stays in the window and creates/destroys the rest.
-	  instances        the scroll frame + at most (ceil(height / 52) + 2) * 3 chips (3 instances each) — 27 chips
+	  instances        the scroll frame + at most (ceil(height / 52) + 2) * 3 chips (3 instances each) - 27 chips
 	                   (about 80 instances) at the Body's 328 px height, independent of the year range.
 	  scroll to year   a PostRef on the scroll frame sets CanvasPosition so the visible year sits near the middle,
 	                   and an Effect on `Shown` repeats that every time the view is opened.
 	                   [unverified in Studio] the engine clamps CanvasPosition to the canvas; CanvasSize is set
-	                   in the same drive, so the postHook position holds — report 미완 if a place shows year 1900.
+	                   in the same drive, so the postHook position holds - report 미완 if a place shows year 1900.
 
 	Options
 	  View       Source<ViewMonth>   (its Year is the selected/visible year)

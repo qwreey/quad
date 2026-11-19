@@ -1,7 +1,7 @@
 --!strict
 --[[
 	KeyedSlot: the "data array -> one element per key" pattern shared by `Table` and `Combo` (internal to the kit; the
-	material kit has its own copy — the two kits do not depend on each other).
+	material kit has its own copy - the two kits do not depend on each other).
 
 	    local slot = KeyedSlot.new(rows, function(row) return row.Id end, function(item, order)
 	        return Frame({ LayoutOrder = order, ... item:Compute(...) ... })
@@ -11,7 +11,7 @@
 	survives later data changes (reused through `ctx.Prev`, so its identity and any hover / pressed state stay), and
 	what changes is delivered through two States handed to `render`:
 	  item    State<T>       the current row for this key (a new table = a publish; unchanged rows do not republish)
-	  order   State<number>  the key's 1-based position in the array — plug it into `LayoutOrder`
+	  order   State<number>  the key's 1-based position in the array - plug it into `LayoutOrder`
 	A key that leaves the array destroys its element (`q.KeyGone` branch, returning no UserData so the gone key's
 	Sources are not kept). Returns the Slot to place in a parent's array part (it mounts its elements directly under
 	that parent, no container Frame).

@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Choice — the one visual both Checkbox (square + check mark) and RadioButton (circle + dot) are: a whole-row
+	Choice - the one visual both Checkbox (square + check mark) and RadioButton (circle + dot) are: a whole-row
 	TextButton (label as its Text, so the label is clickable too) with a box on the left.
 
 	ONE TextButton (+ UIPadding) > Box Frame (+ UICorner + UIStroke) > Mark (ImageLabel check | Frame dot).

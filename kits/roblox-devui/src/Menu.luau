@@ -10,25 +10,25 @@
 		           or CONTROLLED `Checked = state` + `OnToggle = function(new) ... end` (the item only reports; the caller
 		           decides, e.g. maps it onto an enum Source). Neither given: an internal Source. Both given: an error.
 		OpenMenu   { At: Vector2 | Rect, Children: (scope: MenuScope) -> Slot<Instance>, Overlay?, Style? } -> MenuHandle
-		           opens a menu NOW at a screen point (a right-click menu) or under a rectangle — the same factory,
+		           opens a menu NOW at a screen point (a right-click menu) or under a rectangle - the same factory,
 		           items and nested menus as `Menu`; MenuHandle = { IsOpen: State<boolean>, Close: (self) -> () }
 		MenuButton { Text?, Icon?, OnClick: (() -> ())?, Children: (scope) -> Slot<Instance>, Disabled?, Hooks?, Overlay?, Style?, Modifier? }
-		           a button with a menu. With `OnClick` a split button: the body runs it (its `Disabled` is the body's —
+		           a button with a menu. With `OnClick` a split button: the body runs it (its `Disabled` is the body's -
 		           the menu still opens) and a ▾ part (its own hover) opens the menu; without, the whole button
 		           (text / icon + ▾) opens it. A right-click anywhere on it opens the menu too. The menu opens under it.
-		           [2026-10-21 user, after devplorer: "V모양이 너무 커 … 다른 아이콘 버튼 처럼 보이더라"] the ▾ is a small
-		           glyph (0.45 TextSize) and the split form's ▾ part is a narrow column (0.58 FrameHeight wide — devplorer's
+		           [2026-10-21 user, after devplorer: "V모양이 너무 커 ... 다른 아이콘 버튼 처럼 보이더라"] the ▾ is a small
+		           glyph (0.45 TextSize) and the split form's ▾ part is a narrow column (0.58 FrameHeight wide - devplorer's
 		           measured 14 of 24), not a second square button.
 		PopupPanel { Children: Slot<Instance>?, Style?, Modifier? }   the popup body a menu draws (PopupBg, corner, border,
-		           padding, a vertical list sized to its widest row) — for popups an app opens itself with `Overlay:Open`
+		           padding, a vertical list sized to its widest row) - for popups an app opens itself with `Overlay:Open`
 
-	[2026-10-21 user decisions — research/devui-popup-model-plan.md; names `PopupPanel` `OpenMenu` `MenuButton` (`Children`)
+	[2026-10-21 user decisions - research/devui-popup-model-plan.md; names `PopupPanel` `OpenMenu` `MenuButton` (`Children`)
 	`KeepOpen` by a three-model review, audit/naming-devui-2026-10-21b/] `KeepOpen = true` on an item or a toggle: clicking it
-	runs it and leaves the menu open (several toggles in a row — Dear ImGui's DontClosePopups).
+	runs it and leaves the menu open (several toggles in a row - Dear ImGui's DontClosePopups).
 
-	THE SCOPE (decision): a menu's items are built LAZILY — `Children` is a factory called every time the menu opens, and
+	THE SCOPE (decision): a menu's items are built LAZILY -`Children` is a factory called every time the menu opens, and
 	the Overlay owns (and destroys) what it returns when the menu closes. So a closed menu costs one bar item, and
-	nothing stays alive in the popup layer. The factory receives a `MenuScope` — the explicit handle of the open chain
+	nothing stays alive in the popup layer. The factory receives a `MenuScope` - the explicit handle of the open chain
 	(quad passes values explicitly, no hidden "current menu"): put it in the `Scope` prop of every MenuItem / MenuToggle /
 	nested Menu you build inside, e.g.
 
@@ -47,10 +47,10 @@
 
 	Open behaviour: a bar item opens its popup under itself on click (toggle). The root popup has the Overlay's
 	click-outside catcher, so any click outside the chain closes it (the click does not reach the UI underneath);
-	Escape closes the whole chain. HOVER TO SWITCH [2026-10-21 — devplorer U27, Dear ImGui's behaviour]: while a bar's
+	Escape closes the whole chain. HOVER TO SWITCH [2026-10-21 - devplorer U27, Dear ImGui's behaviour]: while a bar's
 	menu is open, the pointer entering another title of the same bar closes the open menu and opens that one. The
 	catcher covers the bar then, but the engine still sends MouseEnter to covered elements (Studio-confirmed
-	2026-10-20), and a bar item's hover is that raw MouseEnter. `Hooks` on MenuItem / MenuToggle (as on Button — a
+	2026-10-20), and a bar item's hover is that raw MouseEnter. `Hooks` on MenuItem / MenuToggle (as on Button - a
 	tooltip's `.Hook`, devplorer U25) are appended to the row.
 
 	Escape is listened for only while a root menu is open (one UserInputService.InputBegan connection). The Overlay is
@@ -144,7 +144,7 @@ export type MenuToggleProps = {
 	read Hooks: { any }?,
 	read Style: Style?,
 }
--- a bar (the bar items' parent) -> its open root menu: the title and how to close it (hover to switch — header)
+-- a bar (the bar items' parent) -> its open root menu: the title and how to close it (hover to switch - header)
 type OpenRoot = { Item: Instance, Close: () -> () }
 
 -- stylua: ignore start
@@ -184,7 +184,7 @@ local Menu = {}
 -- scope -> its open submenu popup (weak keys: a dropped scope takes its entry along)
 local openChild: { [MenuScope]: OverlayM.Popup? } = setmetatable({}, { __mode = "k" }) :: any
 local openRootIn: { [Instance]: OpenRoot? } = setmetatable({}, { __mode = "k" }) :: any
--- a bar title -> how to open its menu (a press on another title of the bar while one is open switches — header)
+-- a bar title -> how to open its menu (a press on another title of the bar while one is open switches - header)
 local openTitle: { [Instance]: () -> () } = setmetatable({}, { __mode = "k" }) :: any
 
 -- a press while a bar's menu is open: on another title of that bar it switches menus at once (touch has no hover; the
@@ -246,7 +246,7 @@ local function panel(style: Style, children: SlotMarker<Instance> | typeof(q.Non
 	local pad: State<UDim> = Util.pxY(style.Metrics.ItemInnerSpacing)
 	local scroll: ScrollingFrame? = nil
 	if room ~= nil then
-		-- taller than the room on screen: the rows scroll (Overlay "STAYING ON SCREEN" — shrink only what can scroll).
+		-- taller than the room on screen: the rows scroll (Overlay "STAYING ON SCREEN" - shrink only what can scroll).
 		-- The height is set directly: an AutomaticSize ScrollingFrame ignores a UISizeConstraint (Combo, Studio)
 		local cap = math.max(style.FrameHeight:Get(), room - 2 * style.Metrics.ItemInnerSpacing:Get().Y)
 		local content: Source<Vector2> = q.Source(Vector2.zero)
@@ -260,7 +260,7 @@ local function panel(style: Style, children: SlotMarker<Instance> | typeof(q.Non
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollingDirection = Enum.ScrollingDirection.Y,
 			VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
-			-- (a bar only when it scrolls: an AutomaticSize ScrollingFrame widens itself by the bar's thickness — Studio)
+			-- (a bar only when it scrolls: an AutomaticSize ScrollingFrame widens itself by the bar's thickness - Studio)
 			ScrollBarThickness = content:Compute(function(self)
 				return if self:Get().Y > cap then style.Metrics.ScrollbarSize:Get() else 0
 			end),
@@ -306,7 +306,7 @@ function Menu.PopupPanel(props: PopupPanelProps): Frame
 	return panel(props.Style or Style.default, props.Children or q.None, props.Modifier)
 end
 
--- the handle of one open level: its own submenu is closed through CloseSubmenu (openChild — see the top)
+-- the handle of one open level: its own submenu is closed through CloseSubmenu (openChild - see the top)
 local function newScope(overlay: OverlayM.Overlay, style: Style, closeAll: () -> ()): MenuScope
 	return {
 		Overlay = overlay,
@@ -387,7 +387,7 @@ function Menu.MenuButton(props: MenuButtonProps): Frame
 	local root: Frame? = nil
 	local open: MenuHandle? = nil
 	-- the open menu follows its owner like Combo's list does: hiding the button (or a window above it) closes it,
-	-- and so does destroying it (below) — OpenMenu itself only watches Escape
+	-- and so does destroying it (below) - OpenMenu itself only watches Escape
 	local offHidden: (() -> ())? = nil
 	local function closeOpen()
 		local off = offHidden
@@ -544,7 +544,7 @@ function Menu.Menu(props: MenuProps): TextButton
 		local newPopup = overlay:Open({
 			Content = panel(style, factory(scope), nil, roomOf(overlay)),
 			Position = at,
-			-- (flipped above / to the left of its title or item when it does not fit — Overlay "STAYING ON SCREEN")
+			-- (flipped above / to the left of its title or item when it does not fit - Overlay "STAYING ON SCREEN")
 			AnchorRect = Rect.new(pos.X, pos.Y, pos.X + size.X, pos.Y + size.Y),
 			-- only the root has the catcher: submenus sit above it, so a click inside the chain never reaches it
 			CloseOnClickOutside = parent == nil,

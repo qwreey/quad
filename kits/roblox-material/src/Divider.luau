@@ -9,7 +9,7 @@
 
 	Props (all `read`): Orientation "Horizontal" | "Vertical" (default Horizontal), Inset "None" | "Start" | "Both"
 	(default None), Theme, LayoutOrder, Modifier (applied after the base style; for the host Frame), Hooks.
-	Horizontal: Size (1,0 / 0,1); Vertical: Size (0,1 / 1,0) — fill the parent along the line.
+	Horizontal: Size (1,0 / 0,1); Vertical: Size (0,1 / 1,0) - fill the parent along the line.
 	Instances: ONE Frame when not inset; an inset divider is a transparent host Frame + UIPadding + the line Frame (3).
 	The inset lives in padding (not Position) so the divider still works inside a UIListLayout.
 ]]

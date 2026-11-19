@@ -12,9 +12,9 @@
 	ShowOptions (all `read`):
 	  Text      string                                 the message
 	  Action    { Label: string, OnClick: () -> () }?  one text action (inversePrimary); click runs OnClick, then dismisses
-	  Close     boolean?                               a trailing close button (the `Icons` close image — Material close;
+	  Close     boolean?                               a trailing close button (the `Icons` close image - Material close;
 	                                                   the text glyph when it is overridden away)
-	  Duration  (number | State<number>)?              seconds visible, default 4 (10 when there is an Action — M3: a
+	  Duration  (number | State<number>)?              seconds visible, default 4 (10 when there is an Action - M3: a
 	                                                   snackbar with an action must stay long enough to be reached); read
 	                                                   when the item becomes visible; math.huge = until dismissed. The
 	                                                   countdown PAUSES while the pointer is over the snackbar or one of
@@ -24,20 +24,20 @@
 	                                                   "Timeout" | "Action" | "Close" | "Manual" | "Destroyed"
 	  Width     number?                                default 344 (M3)
 	Host options: Overlay (default `Overlay.default()`), Theme, Position ("Bottom" | "Top", default "Bottom"), Offset
-	                    (default 16: the gap between the snackbar and the edge it sits at — the layer's bottom edge, or its
+	                    (default 16: the gap between the snackbar and the edge it sits at - the layer's bottom edge, or its
 	                    top edge with Position = "Top"; named `BottomOffset` until 2026-10-13), Clock (() -> seconds, default `os.clock`:
 	                    only used to measure how much of a paused countdown is left; inject one to replay/test with a virtual clock).
-	POSITION (user decision 2026-10-13): M3 shows the snackbar at the bottom, but where it sits is the caller's in canon —
+	POSITION (user decision 2026-10-13): M3 shows the snackbar at the bottom, but where it sits is the caller's in canon -
 	Compose's Snackbar is drawn wherever its `SnackbarHost` composable is placed (androidx/androidx@40ff481 compose/
 	material3/.../SnackbarHost.kt 215-239: the host takes a `modifier` and draws its current snackbar in place; Scaffold.kt
-	246-254 is what puts a Scaffold's host at the bottom) — so a host may be placed at the top: Position = "Top" is the "Bottom" host
-	mirrored (same width, same gap, same times; it slides DOWN into place — View.luau). Still one at a time with the rest
+	246-254 is what puts a Scaffold's host at the bottom) - so a host may be placed at the top: Position = "Top" is the "Bottom" host
+	mirrored (same width, same gap, same times; it slides DOWN into place - View.luau). Still one at a time with the rest
 	queued, per host: stacking several is not a snackbar. Two hosts on one Overlay (a bottom and a top one) are two queues.
 	The top gap is measured from the LAYER's top: under a ScreenGui with the default insets that is below the Roblox top bar
 	(`IgnoreGuiInset = false` / ScreenInsets CoreUISafeInsets); with the inset ignored the snackbar is under the top bar's
-	icons — raise Offset. `Scaffold` is not adapted: it places its SnackbarHost layer for the bottom (above the FAB /
+	icons - raise Offset. `Scaffold` is not adapted: it places its SnackbarHost layer for the bottom (above the FAB /
 	bottom bar) and that layer starts at the scaffold's top, so a "Top" host in it draws over the top app bar.
-	Item (the kit-wide handle shape — closures WITHOUT self): Close(result?) (the result is ignored: a snackbar has none;
+	Item (the kit-wide handle shape - closures WITHOUT self): Close(result?) (the result is ignored: a snackbar has none;
 	`Dismiss()` is an alias), IsOpen State<boolean> (queued or on screen; false once dismissed), Visible State<boolean>
 	(currently on screen, including the exit), Done State<boolean> (the inverse of IsOpen).
 	Host: :Show, :Destroy, Pending State<number> (queued, not yet visible).
@@ -51,7 +51,7 @@
 	Layer death: the host is bound to its Overlay layer. When that layer is destroyed the Overlay finalizes the visible item's
 	handle (OnClose "Destroyed"): the item reports "Destroyed", Visible goes false, nothing stays current, queued items are
 	dropped ("Destroyed") and `Show` on that host errors loudly (build a new host; `Snackbar.default()` does that itself).
-	CanvasGroup lifetime: the group (needed for the fade) stays a CanvasGroup for the snackbar's whole life — an offscreen
+	CanvasGroup lifetime: the group (needed for the fade) stays a CanvasGroup for the snackbar's whole life - an offscreen
 	texture composited every frame while it is up. Fine for one short-lived snackbar; swapping to a plain Frame once the enter
 	animation ends is possible but not done (it would also lose the exit fade).
 ]]

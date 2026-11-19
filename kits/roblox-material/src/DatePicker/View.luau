@@ -4,7 +4,7 @@
 
 	ViewMonth = { Year, Month }  (frozen). A picker owns ONE `Source<ViewMonth>`; the 6x7 `grid` State is computed
 	from it once and every day cell reads its own `[row][col]` from that State (no instance is created or
-	destroyed when the month changes — see Body.luau).
+	destroyed when the month changes - see Body.luau).
 ]]
 
 local Quad = require("../Quad")

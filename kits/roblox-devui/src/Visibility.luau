@@ -1,12 +1,12 @@
 --!strict
 --[[
-	Visibility — internal helpers for "is this element actually on screen" (not exported from init.luau).
+	Visibility - internal helpers for "is this element actually on screen" (not exported from init.luau).
 
 		Visibility.isShown(inst)            false when inst or a GUI ancestor has Visible = false, or the LayerCollector
 		                                    above it has Enabled = false; true otherwise (also when no LayerCollector
 		                                    is found: an unmounted element is not judged here)
 		Visibility.isOnScreen(inst)         isShown AND a LayerCollector that is itself parented is above it (a detached
-		                                    element, or one in a ScreenGui not yet placed, is not on screen — CaptureFocus
+		                                    element, or one in a ScreenGui not yet placed, is not on screen - CaptureFocus
 		                                    on a box there is lost at once, Studio 2026-10-20)
 		Visibility.layerOf(inst)            the nearest LayerCollector at or above inst, or nil
 		Visibility.isGuiObject(inst)        inst is one of the GuiObject classes below
@@ -14,7 +14,7 @@
 		Visibility.whenHidden(inst, fn)     calls `fn` when inst or a GUI ancestor turns Visible = false, or the
 		                                    LayerCollector above it turns Enabled = false; returns the disconnect function
 
-	Why: hiding an ANCESTOR fires nothing on the descendants (no MouseLeave, no Visible change on them) — Studio-confirmed.
+	Why: hiding an ANCESTOR fires nothing on the descendants (no MouseLeave, no Visible change on them) - Studio-confirmed.
 	A popup opened from inside a window (Combo list, Menu) and a tooltip waiting on a timer would otherwise outlive a
 	window that was closed (`Open = false` hides the window root). `whenHidden` is opened only while a popup is open, so
 	it costs nothing at rest (one connection per ancestor while open).

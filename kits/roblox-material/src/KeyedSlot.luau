@@ -10,7 +10,7 @@
 	survives later data changes (reused through `ctx.Prev`, so its identity and any pressed/animating state stay),
 	and what changes is delivered through two States handed to `render`:
 	  item    State<T>       the current row for this key (a new table = a publish; unchanged rows do not republish)
-	  order   State<number>  the key's 1-based position in the array — plug it into `LayoutOrder`
+	  order   State<number>  the key's 1-based position in the array - plug it into `LayoutOrder`
 	A key that leaves the array destroys its element (`q.KeyGone` branch). Returns the Slot to place in a parent's
 	array part (it mounts its elements directly under that parent, no container Frame).
 ]]

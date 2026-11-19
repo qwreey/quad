@@ -14,7 +14,7 @@
 	  Supporting  (string | State<string>)?                    BodyMedium, onSurfaceVariant
 	  Overline    (string | State<string>)?                    LabelSmall, onSurfaceVariant
 	  Lines       number? (1, 2 or 3)    row height 56 / 72 / 88; default inferred (overline + supporting -> 3, either one -> 2, else 1).
-	                             Supporting may take two lines in a three-line item WITHOUT an overline (truncated) — with an
+	                             Supporting may take two lines in a three-line item WITHOUT an overline (truncated) - with an
 	                             overline it is one line, as M3 (the three lines must fit 88 - 2 x 12 px); every other line is one line.
 	  Leading     string | State<string> | Instance ?    an image asset id (ImageLabel, `LeadingSize` square, onSurfaceVariant)
 	                             or a ready element (avatar, checkbox, ...) which becomes a static child of the row
@@ -24,8 +24,8 @@
 	  OnClick     (() -> ())?    presence (at construction) makes the row a TextButton host with state layer + ripple
 	  Selected    boolean | State<boolean>?   secondaryContainer fill, content onSecondaryContainer
 	  Dragged     boolean | State<boolean>?   the row is being dragged (a reorderable `ListData` hands this State to `Render`):
-	                             EVERY content role — headline, supporting, overline, leading / trailing image, trailing
-	                             text — turns onTertiaryContainer (Compose ReorderListTokens.kt 22-47, the defaults of
+	                             EVERY content role - headline, supporting, overline, leading / trailing image, trailing
+	                             text - turns onTertiaryContainer (Compose ReorderListTokens.kt 22-47, the defaults of
 	                             ListItemDefaults.kt 231-240). Content only: the tertiaryContainer fill, the shape and the
 	                             shadow of a dragged row are drawn around the row by the list (ListReorder/), so the
 	                             item's own `Selected` fill steps aside while dragged. Precedence, as Compose resolves
@@ -44,22 +44,22 @@
 	element out; the mock has no layout so specs only check the properties.
 
 	List props: `Children: Slot<Instance>?`, `Gap: number?` (default 0), `Theme`, `Modifier`, `LayoutOrder`, `Hooks`. The host
-	is a Frame with a vertical UIListLayout, full width, AutomaticSize Y — put it in a ScrollingFrame for long lists.
-	ListData props: Items State<{T}>, Key (item -> string | number, unique and stable — duplicate keys error, see
+	is a Frame with a vertical UIListLayout, full width, AutomaticSize Y - put it in a ScrollingFrame for long lists.
+	ListData props: Items State<{T}>, Key (item -> string | number, unique and stable - duplicate keys error, see
 	`Slot:List`), Render (item State, index State -> Instance), Gap, Theme, Modifier. Rows are keyed and recycled: the
 	row is built once per key (Render runs once); data edits update the `item` State, reorders update `index`. (+ `Hooks`)
 	  OnReorder  ((from: number, to: number) -> ())?   presence (at construction) makes the list DRAG-TO-REORDER: every
-	             row gets a drag handle at its end (and is wrapped — the rendered instance is no longer the List's direct
+	             row gets a drag handle at its end (and is wrapped - the rendered instance is no longer the List's direct
 	             child, its own `LayoutOrder` is not needed); dragging a handle moves that row with the pointer while the
-	             others give way, and the release calls `OnReorder(from, to)` — places from 1, `to` counted AFTER the move
+	             others give way, and the release calls `OnReorder(from, to)` - places from 1, `to` counted AFTER the move
 	             (`table.insert(t, to, table.remove(t, from))`), never with `from == to`. The list does not edit `Items`:
 	             set it in the callback (or when a server answers) and the rows settle in that order; leave it and they go
-	             back after a moment. Everything else — sources, the waiting rule, keys, limits — is in ListReorder/init.luau.
+	             back after a moment. Everything else - sources, the waiting rule, keys, limits - is in ListReorder/init.luau.
 	             Without `OnReorder` nothing of this exists (same instances as before).
 	  Reordering State<boolean>?   (with `OnReorder`) the owner's "an answer is on its way": while true after a release the
 	             rows stay where they were dropped, with no time limit; turning false with `Items` unchanged = refused, the
 	             rows go back. Without it (or never true after the release) they go back after 1 s.
-	  Render's third argument `dragged: State<boolean>` — true while that row is lifted (pointer drag or engaged by a
+	  Render's third argument `dragged: State<boolean>` - true while that row is lifted (pointer drag or engaged by a
 	             key); pass it to `ListItem`'s `Dragged`. Always false in a list without `OnReorder`. A two-parameter
 	             `Render` keeps working.
 ]]
@@ -210,7 +210,7 @@ local function ListItem(props: ItemProps): GuiObject
 	table.insert(textParts, label("Headline", headlineStyle, props.Headline, headlineColor, contentTransparency, 24, false, 2))
 	if hasSupporting then
 		-- two supporting lines only when there is no overline: the three-line row's 64 px content box (88 - 2 x 12) holds
-		-- headline 24 + supporting 40, or overline 16 + headline 24 + supporting 20 — the overline + 40 px form was 80 px and
+		-- headline 24 + supporting 40, or overline 16 + headline 24 + supporting 20 - the overline + 40 px form was 80 px and
 		-- ran out of the row onto its bottom edge (Studio QA 2026-10-07, 2nd)
 		local twoLines = threeLine and not hasOverline
 		table.insert(

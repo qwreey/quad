@@ -7,7 +7,7 @@
 		Tab<K>    { Key: K, Text: string | State<string>, Children: Slot<Instance>?, Hooks: { any }? }   -- returns a plain descriptor
 		          (`Hooks` [2026-10-21 user decision] go on the tab's header button, as Button's: a Tooltip handle's `.Hook` ...)
 
-	API shape: `Tab{...}` builds NO instance — it is a descriptor (identity + label + content Slot) the TabBar reads, so the
+	API shape: `Tab{...}` builds NO instance - it is a descriptor (identity + label + content Slot) the TabBar reads, so the
 	TabBar can put the header button in the bar row and the content in a page container without re-parenting anything:
 
 		Devui.TabBar {
@@ -28,7 +28,7 @@
 
 	Structure: root Frame (vertical) > Bar (horizontal row of tab TextButtons) + Underline (1px) + Pages (one Frame per tab).
 
-	`NoPages = true` [2026-10-20 user decision, a consumer hand-built tab buttons twice]: only the Bar and the Underline —
+	`NoPages = true` [2026-10-20 user decision, a consumer hand-built tab buttons twice]: only the Bar and the Underline -
 	a tab strip / segmented selector whose content the caller shows elsewhere from `Selected`. A Tab with `Children`
 	then has nowhere to go: that is an error (its Slot would be left unmounted). Tab corners use the `TabRounding`
 	metric (same default as FrameRounding).

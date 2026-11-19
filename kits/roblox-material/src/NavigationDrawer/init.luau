@@ -1,8 +1,8 @@
 --!strict
 --[[
-	Navigation drawers (Material 3) — Compose material3 NavigationDrawer.kt (androidx/androidx@40ff481 compose/material3/
+	Navigation drawers (Material 3) - Compose material3 NavigationDrawer.kt (androidx/androidx@40ff481 compose/material3/
 	material3/src/commonMain/kotlin/androidx/compose/material3/), with MDC NavigationView's section headline and divider
-	(Compose has none) — m3.material.io/components/navigation-drawer.
+	(Compose has none) - m3.material.io/components/navigation-drawer.
 
 	    local drawer = Material.DrawerState({ InitialValue = "Closed" })
 	    local page = q.Source("inbox")
@@ -11,7 +11,7 @@
 	        DrawerContent = Material.ModalDrawerSheet({ Children = q.Slot<<Instance>>({
 	            Material.NavigationDrawerItems<<string>>({ Selected = page, Items = {
 	                { Headline = "Mail" },
-	                { Key = "inbox", Label = "Inbox", Icon = "rbxassetid://…", Badge = "24" },
+	                { Key = "inbox", Label = "Inbox", Icon = "rbxassetid://...", Badge = "24" },
 	                "divider",
 	                { Key = "trash", Label = "Trash" },
 	            } }),
@@ -21,7 +21,7 @@
 
 	Layouts: ModalNavigationDrawer / DismissibleNavigationDrawer / PermanentNavigationDrawer (Drawer.luau). Sheets:
 	ModalDrawerSheet / DismissibleDrawerSheet / PermanentDrawerSheet (Sheet.luau). Content: NavigationDrawerItem (one row,
-	`Selected` per item — Compose's form), NavigationDrawerItems (data + ONE `Selected: Source<K>`, the Tabs form),
+	`Selected` per item - Compose's form), NavigationDrawerItems (data + ONE `Selected: Source<K>`, the Tabs form),
 	NavigationDrawerHeadline, NavigationDrawerDivider (Item.luau). State: DrawerState (State.luau). The destination item
 	model is shared with the navigation bar / rail (Navigation/Destination.luau).
 ]]

@@ -8,49 +8,49 @@
 	    Progress.WavyProgress({ Value = 0.6, Thickness = 6, Wavelength = 60 })
 	    Progress.WavyProgress({ Value = loaded, Wavy = not reducedMotion })
 
-	Props (all `read`): Value (required — see "indeterminate" below), Thickness (stroke px, default 4), Wavelength (px,
-	default 40), Wavy (boolean | State<boolean>?, default true: the wave's amplitude target — false flattens it into a
+	Props (all `read`): Value (required - see "indeterminate" below), Thickness (stroke px, default 4), Wavelength (px,
+	default 40), Wavy (boolean | State<boolean>?, default true: the wave's amplitude target - false flattens it into a
 	straight stroke, true swells it back; at Value >= 1 it is flat regardless), Visible (boolean | State<boolean>?,
 	default true; the wave stops travelling while not Visible), Theme, Modifier (Frame Modifier after the base: width,
 	position, LayoutOrder ...), Hooks. Height = 2.5 x Thickness (10 by default) and the full amplitude is 0.75 x
-	Thickness (3 by default) — FIXED ratios, see "HOW". Colors: wave + round ends + stop dot `Primary`, track
+	Thickness (3 by default) - FIXED ratios, see "HOW". Colors: wave + round ends + stop dot `Primary`, track
 	`SecondaryContainer`. Returns the host `Frame`.
 
 	HOW (Roblox has no path rendering): the wave is an IMAGE of one wavelength, repeated: a cell of the AMPLITUDE SPRITE
-	SHEET `SHEET_IMAGE` (kits/roblox-material/assets/wavy-progress-sheet-1024.png, generator assets/gen-wave.py —
+	SHEET `SHEET_IMAGE` (kits/roblox-material/assets/wavy-progress-sheet-1024.png, generator assets/gen-wave.py -
 	its docstring is the rule's source): 1024 x 1024, 24 frames of one wavelength, 480 x 64 each, 2 columns x 12 rows, column-major, with gutters
-	(16 px left/right holding the same wave continued, 10 / 11 px transparent above / below — edge-to-edge cells showed
+	(16 px left/right holding the same wave continued, 10 / 11 px transparent above / below - edge-to-edge cells showed
 	specks at the frame ends, texture filtering reads the neighbour): frame i at ImageRectOffset
 	(512 * (i // 12) + 16, 85 * (i % 12) + 10), ImageRectSize (480, 64) (`frameRect`). Every frame has
 	the same shape rule (measured on the PNGs): width W = 480, height H = 64, centre line H/2, y(u) = H/2 - A sin(2 pi u / W),
 	stroke 0.4 H PERPENDICULAR to the curve, rising first from the centre line at u = 0, seamless in u; white,
 	anti-aliased, transparent background; A(i) = 0.3 H (1 - i / 23): frame 0 = full amplitude, 23 = flat.
 	ONE STRETCH ImageLabel PER WAVELENGTH (`Period`, Wavelength x height, k x Wavelength apart on the `Strip` Frame):
-	`ScaleType.Tile` does not repeat an ImageRect cell — tiling is UV wrapping of the whole texture (Roblox staff,
+	`ScaleType.Tile` does not repeat an ImageRect cell - tiling is UV wrapping of the whole texture (Roblox staff,
 	DevForum "ImageRectOffset/Size does not work with Tile ScaleType", t/3409510, 2025-02-06: as designed), so the
 	single tiled ImageLabel of the first image version cannot show a sheet cell. Periods are added when the host gets
 	wider (checked in the loop: ceil(width / Wavelength) + 1), never removed. The frame is ONE State (`frame`) bound
-	to every period's ImageRectOffset — a frame change writes each period once, and a new period joins on the current
+	to every period's ImageRectOffset - a frame change writes each period once, and a new period joins on the current
 	frame. (Cell + Stretch is the combination the kit author has used for sprite sheets in production.)
-	The strip is one wavelength wider than its clip and slides left by the phase every frame (its Position) — the
+	The strip is one wavelength wider than its clip and slides left by the phase every frame (its Position) - the
 	periods move with it, so the wave travels. It sits in a plain `ClipsDescendants` frame (`Clip`, inside `Wave` whose
-	size = Value, tweened Medium1 / Standard — "ROUND ENDS" below): nothing is rotated, so ordinary clipping works — no
+	size = Value, tweened Medium1 / Standard - "ROUND ENDS" below): nothing is rotated, so ordinary clipping works - no
 	CanvasGroup (no offscreen texture, nothing reallocated on resize).
 	Why an image (2026-10-07, replaced a polyline of 8 rotated Frames per wavelength + a CanvasGroup clip, 87 instances
 	at 300 px): Roblox does not anti-alias the edges of rotated GuiObjects (DevForum "GUI Anti-Aliasing for Rotation",
 	"Rotation causes frames' edges to be pixelated"), and a CanvasGroup renders through a texture whose resolution the
 	engine lowers with the graphics level and memory (DevForum "CanvasGroups content is blurred!", "Is there anyway to
-	get a consistent quality on Canvas Groups?") — the two likely causes of the low-resolution look seen in Studio (not
+	get a consistent quality on Canvas Groups?") - the two likely causes of the low-resolution look seen in Studio (not
 	separated by measurement). The stroke is anti-aliased in the image itself and downsampled by the engine's image
 	filtering, so its edge should stay smooth (Studio QA to confirm).
-	Fixed ratios: the stroke and amplitude scale WITH the height, so they cannot be set independently — `Thickness`
+	Fixed ratios: the stroke and amplitude scale WITH the height, so they cannot be set independently -`Thickness`
 	sets the height (2.5 x) and the amplitude follows (M3's default 4 / 3 / 10 dp). `Wavelength` stretches each period
 	horizontally: away from 4 x the height (40 for Thickness 4) the slopes steepen or flatten and a steep stroke looks
 	a little thinner.
 
 	ROUND ENDS (2026-10-07): the clip cuts the stroke square, so two round caps (`Start`, `End`: Frames of diameter
 	`Thickness`, UICorner 0.5, Primary like the periods' ImageColor3) sit ON the sine curve at the clip's two ends and
-	follow it every frame — the phase travels, so `Start` bobs up and down too. Layout: `Wave` (no clip, size = Value x
+	follow it every frame - the phase travels, so `Start` bobs up and down too. Layout: `Wave` (no clip, size = Value x
 	a FIXED height, tweened) holds `Clip` (inset by the cap radius r = Thickness / 2 at BOTH ends: x from r to L - r,
 	where L = Value x width) and the two caps, centred at x = r (`Start`) and x = L - r (`End`, Position (1, -r) of
 	`Wave`, so its x follows the fill tween through the layout even while the loop is off; only its y is written per
@@ -62,22 +62,22 @@
 	curve is
 	    y(x) = height / 2 - A sin(2 pi ((x - r) / Wavelength + slide / Wavelength)),
 	    slide = round((clock / PERIOD % 1) x Wavelength) px,   A = 0.75 Thickness (1 - frame / 23)
-	(the frame ON SCREEN, not the eased level — the caps match the image) — `Wavelength` is the period's actual width, so
+	(the frame ON SCREEN, not the eased level - the caps match the image) -`Wavelength` is the period's actual width, so
 	stretching it stretches the formula with it. `clock` is the wave's own time, kept across the loop's restarts
 	(a Value change re-runs it), so the wave never jumps.
 	Why the clip ends AT the cap centres (not a radius earlier/later): a vertical cut through a band of perpendicular
-	half-width r leaves corners r / cos(slope) above and below the centre — at most 0.105 r outside the cap's circle
+	half-width r leaves corners r / cos(slope) above and below the centre - at most 0.105 r outside the cap's circle
 	(slope 25.2 deg at full amplitude and the default 4 x height; a horizontal stretch keeps the vertical extent, so it
-	stays <= 0.105 r for any `Wavelength`; smaller amplitudes are flatter): 0.21 px at Thickness 4, 0.32 px at 6 —
+	stays <= 0.105 r for any `Wavelength`; smaller amplitudes are flatter): 0.21 px at Thickness 4, 0.32 px at 6 -
 	sub-pixel, inside the edge's anti-aliasing. Cutting a radius earlier would leave a notch (the circle is a point at
 	its leftmost x), later would expose more of the corner.
-	Short fills: while L < 2r (the clip would be negative) `Clip` hides and BOTH caps sit at x = r — one dot of
+	Short fills: while L < 2r (the clip would be negative) `Clip` hides and BOTH caps sit at x = r - one dot of
 	diameter `Thickness` (it may overlap the gap by up to Thickness - 4 - L px); at L = 0 the caps hide too (nothing
 	drawn at 0 %, like the flat bar's zero-width pill). The tweened L is read every frame (`Wave.Size` x the host's
 	`AbsoluteSize.X`), so a fill tween to 0 keeps its round ends until it lands.
 
 	AMPLITUDE: the target is full while `Wavy` and Value < 1, else flat. A change eases the level over Long2 (0.5 s) x
-	the distance left — swelling with Standard (Quart Out), flattening with EmphasizedAccelerate (Quint In): Compose's
+	the distance left - swelling with Standard (Quart Out), flattening with EmphasizedAccelerate (Quint In): Compose's
 	`IncreasingAmplitudeAnimationSpec` / `DecreasingAmplitudeAnimationSpec` (androidx WavyProgressIndicator.kt, both
 	`MotionTokens.DurationLong2`), on the kit's easing mapping (Tokens/Motion.luau). The level is quantised to the
 	sheet's 24 frames (at 60 Hz the steep end of an ease skips a few). A reversal mid-way continues from the current
@@ -85,23 +85,23 @@
 	loop.
 
 	Cost: host + Track(+UICorner, stop dot + UICorner) + Wave + Clip + Strip + caps 2 x (Frame + UICorner) + periods =
-	12 + ceil(width / Wavelength) + 1 instances — GROWS WITH THE WIDTH: 21 at 300 px with the default Wavelength (the
-	single tiled ImageLabel was 7 at any width, 11 with the caps; it cannot show a sheet cell — above). Before the
+	12 + ceil(width / Wavelength) + 1 instances - GROWS WITH THE WIDTH: 21 at 300 px with the default Wavelength (the
+	single tiled ImageLabel was 7 at any width, 11 with the caps; it cannot show a sheet cell - above). Before the
 	first layout (width 0) there is one period: 13. One Heartbeat (`Loop.luau`,
-	only while mounted, Visible and not asleep) writing 3 Positions per frame while wavy (strip, Start, End — 1 before
+	only while mounted, Visible and not asleep) writing 3 Positions per frame while wavy (strip, Start, End - 1 before
 	the caps), one ImageRectOffset per period on each frame change during a transition (at most 23 changes per
 	transition), and a Visible write on `Clip` / caps only when L crosses 0 or 2r. FLAT sleeps: the stroke is a
 	straight line, so the strip is not moved and the caps sit on the centre line; once flat and the fill tween has
-	landed the loop disconnects (nothing runs per frame — a `Wavy = false` bar costs no Heartbeat); a Value change,
+	landed the loop disconnects (nothing runs per frame - a `Wavy = false` bar costs no Heartbeat); a Value change,
 	`Wavy` turning true or the host resizing (new periods may be needed) wakes it. While not Visible the loop stops and
 	the caps freeze with the strip (both last written in the same step).
 
-	`SHEET_IMAGE` = rbxassetid://96568777229073 (the sheet, uploaded by the kit author — the IMAGE id the Decal
+	`SHEET_IMAGE` = rbxassetid://96568777229073 (the sheet, uploaded by the kit author - the IMAGE id the Decal
 	resolves to, not the Decal id). If the asset fails to load the wave is invisible; the caps, track and stop dot
 	still show. (The single full-amplitude texture assets/wavy-progress-512x128.png, rbxassetid://78445787165309, is
 	no longer used.)
 	Indeterminate (no Value) is NOT built: use `LinearProgress({})` for unknown progress. Deviations from M3: the
-	round ends are circles laid over a square cut (above — sub-pixel corners; with a `Wavelength` far from 4 x the
+	round ends are circles laid over a square cut (above - sub-pixel corners; with a `Wavelength` far from 4 x the
 	height the stroke's perpendicular width drifts from `Thickness` while the caps stay `Thickness`, so they look
 	slightly fatter / thinner than the line); the amplitude is full from just above 0 % to just below 100 % (Compose's
 	default `indicatorAmplitude` is flat at <= 10 % and >= 95 %); amplitude and stroke are tied to the height (above).
@@ -138,13 +138,13 @@ local wavyName = FrameModifier():Name("WavyProgress")
 
 
 -- The amplitude sprite sheet: assets/wavy-progress-sheet-1024.png, uploaded by the kit author (2026-10-07). The
--- IMAGE id (what the uploaded Decal resolves to — a Decal / classic T-shirt id is the parent asset, not usable here).
+-- IMAGE id (what the uploaded Decal resolves to - a Decal / classic T-shirt id is the parent asset, not usable here).
 local SHEET_IMAGE = "rbxassetid://96568777229073"
 local FRAME_W, FRAME_H, ROWS = 480, 64, 12
 local COL_STRIDE, ROW_STRIDE, PAD_X, PAD_Y = 512, 85, 16, 10 -- the sheet's cell pitch and the gutter before each cell
 local LAST = 23 -- frames 0 (full amplitude) .. 23 (flat)
 
-local HEIGHT_PER_THICKNESS = 2.5 -- the texture: stroke 4/10, amplitude 3/10 of its height (ratios, so the 480 x 64 frame's 7.5:1 shape needs no change — Stretch absorbs it)
+local HEIGHT_PER_THICKNESS = 2.5 -- the texture: stroke 4/10, amplitude 3/10 of its height (ratios, so the 480 x 64 frame's 7.5:1 shape needs no change - Stretch absorbs it)
 local AMP_PER_THICKNESS = 0.75 -- 3/10 of the height
 local GAP = 4
 local STOP = 4

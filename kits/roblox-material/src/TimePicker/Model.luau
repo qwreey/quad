@@ -7,13 +7,13 @@
 	    local m = Model.new({ Value = time, Is24Hour = false, OnChange = fn })
 	  .Value        Source<Time>            the valid time (Compose `hour` / `minute`); written on a valid user change
 	  .Is24Hour     boolean                 Compose `is24hour` (fixed for the model's life)
-	  .Selection    Source<Selection>       "Hour" | "Minute" — which one the dial / input edits (Compose `selection`)
-	  .HourInput    Source<number>          what the hour field holds (may be invalid while typing — Compose `hourInput`)
+	  .Selection    Source<Selection>       "Hour" | "Minute" - which one the dial / input edits (Compose `selection`)
+	  .HourInput    Source<number>          what the hour field holds (may be invalid while typing - Compose `hourInput`)
 	  .MinuteInput  Source<number>          (Compose `minuteInput`)
 	  .HourValid / .MinuteValid / .Valid    State<boolean>   Compose `isHourInputValid` / `isMinuteInputValid` /
-	                                        `isInputValid` (the modal's OK is enabled by `Valid` — TimePickerSamples.kt 183)
+	                                        `isInputValid` (the modal's OK is enabled by `Valid` - TimePickerSamples.kt 183)
 	  .Sync         Effect                  keeps HourInput / MinuteInput equal to Value after any write of Value
-	                                        (Compose's `hour` setter sets `hourInput` too, 1670-1689) — place it in a host
+	                                        (Compose's `hour` setter sets `hourInput` too, 1670-1689) - place it in a host
 	  :SetTime(t)                            a USER change: writes Value when it differs, then calls OnChange
 	  :SetHourInput(n) / :SetMinuteInput(n)  a USER edit of a field: stores the input, and writes Value when valid
 	  :SetPeriod(pm)                          the AM / PM toggle: moves the hour by 12 while the hour input is valid

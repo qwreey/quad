@@ -28,7 +28,7 @@
 	  DismissResult  unknown?            result reported when dismissed (scrim, Escape) rather than by an action
 	  Fit       boolean?                 small layers: scale the WHOLE card down (a UIScale factor, like the DatePicker modal)
 	                                     instead of capping the width and scrolling the body (default false). For a body that
-	                                     is a tool rather than text — the ColorPicker modal: its SV area and sliders are drag
+	                                     is a tool rather than text - the ColorPicker modal: its SV area and sliders are drag
 	                                     surfaces, which a scrolling body would fight, and its rows have fixed widths.
 	  OnClose   ((result: unknown?) -> ())?  once, at the start of closing
 	  Overlay   Overlay?                 default `Overlay.default()`;  Theme  Theme?
@@ -40,14 +40,14 @@
 	and animated from a PostRef hook: fade 200 ms + scale 300 ms emphasized-decelerate. Exit: fade 200 ms + scale to .92 while
 	the Overlay holds it in its closing phase (Closing = true), then it is destroyed. (Nothing inside may grow the auto-sized
 	card while it closes: the clicked action's ripple used to reach past the button and, through AutomaticSize, stretch
-	the actions row and the card — fixed in Ripple.luau, "BOUNDED".) Escape / B, the scrim's `Selectable = false` and
+	the actions row and the card - fixed in Ripple.luau, "BOUNDED".) Escape / B, the scrim's `Selectable = false` and
 	the gamepad selection trap (`TrapSelection`, first enabled action = `InitialSelection`) are the Overlay's; a dialog
 	whose layer is destroyed is finalized by the Overlay (IsOpen false, OnClose once, Result = DismissResult).
 	Small screens: when the overlay layer is laid out (AbsoluteSize > 0 at open) the width is capped at layer width - 48 and
 	the body sits in a ScrollingFrame (`BodyScroll`) capped so the card stays within layer height - 48, with the headline
 	and the actions pinned. An unmeasured layer (no layout yet, a mock) gets no caps and no scroll wrapper.
 	CAP (the body's): layer height - 48 - everything in the card that is not the body. Of that, the padding (48), the
-	icon (24), the actions row (8 + the 40 px Button) and the 16 px gaps are sizes M3 fixes — constants; the HEADLINE is
+	icon (24), the actions row (8 + the 40 px Button) and the 16 px gaps are sizes M3 fixes - constants; the HEADLINE is
 	text that wraps (24 for one line at HeadlineSmall, +32 per further line), so its laid-out height is read the way the
 	body's is (below) and the cap follows it: a headline of two or three lines takes its lines from the body's window,
 	not from the layer margin, and a one-line headline leaves exactly the 24 px margin. Until the headline is laid out it
@@ -55,7 +55,7 @@
 	never goes under 72 (`ScrollBodyMin`): on a layer too small for that the card overflows rather than leaving the body
 	no window. During the enter / exit scale the headline's local height wobbles like any text (BODY HEIGHT below), so
 	the cap of an overflowing body can move by a pixel for those frames.
-	KNOWN LIMITS (decided 2026-10-13, not handled): (1) the layer is read ONCE, at open — a window resized while the
+	KNOWN LIMITS (decided 2026-10-13, not handled): (1) the layer is read ONCE, at open - a window resized while the
 	dialog is open keeps the open-time width cap and body cap; (2) the layer size is in screen pixels while the caps
 	are used in the card's local units, so under an ancestor UIScale above 1 the card can come out larger than the
 	layer by that factor (below 1: smaller than it had to be).
@@ -64,38 +64,38 @@
 	inside the wrapper; its laid-out height H is read from its AbsoluteSize (re-read whenever that changes, so a body
 	that grows or shrinks later is followed) and the wrapper gets Size.Y = min(max(H, 1), cap) and CanvasSize.Y = H above
 	the cap, 0 (= the window) within it: the card fits a body below the cap exactly, with nothing to scroll, and only the
-	body scrolls above it. H is in the card's local units: Body.AbsoluteSize.Y / card.AbsoluteSize.X * width — both come
+	body scrolls above it. H is in the card's local units: Body.AbsoluteSize.Y / card.AbsoluteSize.X * width - both come
 	from the same layout pass and every UIScale (the card's animated one, any ancestor's) scales both, so no scale is
 	read (the Fit ratio below, the other way round). H is rounded UP to a whole pixel (less 0.001 of float noise): a
-	UDim offset is an integer, so a fractional height — an ancestor UIScale of 1.25 makes a 17 px line 13.6 local
-	units — would be cut and clip the body's last row. A proportionally scaled body therefore gives the same H on every
-	frame of the enter / exit scale; a TEXT body does not — the engine lays text out in whole screen pixels, so its
+	UDim offset is an integer, so a fractional height - an ancestor UIScale of 1.25 makes a 17 px line 13.6 local
+	units - would be cut and clip the body's last row. A proportionally scaled body therefore gives the same H on every
+	frame of the enter / exit scale; a TEXT body does not - the engine lays text out in whole screen pixels, so its
 	local height wobbles by a pixel or two per line while the scale animates (the label's own AbsoluteSize does; an
 	auto-sized label outside the wrapper takes its parent along the same way). No loop: the body's height does not
 	depend on the wrapper's (only on its width, and a visible scrollbar can only make a body that already overflows
 	taller).
 	Why not `AutomaticSize = Y` + `AutomaticCanvasSize = Y` + a UISizeConstraint on the wrapper (the form until
-	2026-10-13) — engine behaviours measured in Studio with hand-built instances (no kit):
+	2026-10-13) - engine behaviours measured in Studio with hand-built instances (no kit):
 	  1. an auto-sized ScrollingFrame that is a direct child of an auto-sized, UIListLayout-laid frame WITH a UIPadding
 	     makes that parent lose min(its vertical padding, the scroll frame's height) of its own automatic height (the
-	     card was 48 short — Content's 24 + 24 — and the actions row hung out of it; 14 short with a one-line body).
+	     card was 48 short - Content's 24 + 24 - and the actions row hung out of it; 14 short with a one-line body).
 	     No UIPadding, no UIListLayout, a plain Frame instead of the ScrollingFrame, or an explicit height: correct.
 	  2. AutomaticSize ignores a UISizeConstraint's MaxSize (the frame's AbsoluteSize is its content's), so the cap
 	     never held.
 	  3. a wrapped, auto-sized TextLabel is never taller than the nearest ancestor with a definite height (inside a
-	     ScrollingFrame: its canvas), so a long string body was cut at the window instead of scrolling — and a wrapper
+	     ScrollingFrame: its canvas), so a long string body was cut at the window instead of scrolling - and a wrapper
 	     sized from the label would stay one line tall. Hence `BodyRoom`.
 	  4. under a ZERO-height clipping ancestor the engine stops updating a descendant's AbsoluteSize (no changed signal
 	     while a UIScale animates, none for a TextLabel whose text changes; the first signal of a text body can carry
-	     height 0), so a wrapper that started at 0 could stay there. Hence the 1 px floor — the one visible trace: a
+	     height 0), so a wrapper that started at 0 could stay there. Hence the 1 px floor - the one visible trace: a
 	     body that is 0 tall (an empty element) still gets a 1 px window.
 	`Fit = true` instead: no caps, no scroll wrapper; the card keeps its width and natural height and its UIScale is
 	multiplied by fit = min(1, (layer width - 48) / width, (layer height - 48) / natural height), floored at 0.25 (the
-	DatePicker modal's floor — below it the card would be unusable anyway, so it is left to clip rather than adding a
+	DatePicker modal's floor - below it the card would be unusable anyway, so it is left to clip rather than adding a
 	second mechanism). The natural height is read from the laid-out card: AbsoluteSize.Y / AbsoluteSize.X * width (the
 	UIScale scales both axes, so the ratio is the unscaled one), re-read whenever the card's AbsoluteSize changes (the
 	ratio is constant while the scale animates, so only a real content change refits); the layer size is the open-time one.
-	CanvasGroup lifetime: the group (needed for the fade) stays a CanvasGroup for the dialog's whole life — an offscreen
+	CanvasGroup lifetime: the group (needed for the fade) stays a CanvasGroup for the dialog's whole life - an offscreen
 	texture composited every frame while it is up. Fine for one short-lived dialog; swapping to a plain Frame once the enter
 	animation ends is possible but not done (it would also lose the exit fade).
 	M3 deviations: no shadow (a UIShadow inside the CanvasGroup would be clipped; the scrim does the separating).
@@ -222,7 +222,7 @@ local function open(o: OpenOptions): Handle
 		local fadeTarget: Quad.State<number> = entered:Compute(function(self, _prev, closing)
 			return if self:Get() and not closing:Get() then 0 else 1
 		end, h.Closing)
-		-- exit: also shrinks a little (to .92 — Quint Out reaches almost all of it within the 0.2 s exit), like the
+		-- exit: also shrinks a little (to .92 - Quint Out reaches almost all of it within the 0.2 s exit), like the
 		-- DatePicker modal's card, instead of a fade alone (Studio QA 2026-10-07, 2nd: "vanishes ambiguously, unlike the
 		-- date picker")
 		local scaleTarget: Quad.State<number> = entered:Compute(function(self, _prev, closing, fitFactor)
@@ -272,7 +272,7 @@ local function open(o: OpenOptions): Handle
 		local bodyInner: GuiObject? = nil
 		-- set when the body sits in the scroll wrapper: starts the measurements (run from the card's PostRef hook)
 		-- a no-op until the body sits in the scroll wrapper (not an optional: luau-lsp 1.70.1 cannot call a refined
-		-- optional-function upvalue — `((GuiObject) -> ()) & ~nil` in a union)
+		-- optional-function upvalue -`((GuiObject) -> ()) & ~nil` in a union)
 		local watchLayout: (card: GuiObject) -> () = function(_card: GuiObject) end
 		if type(b) == "string" then
 			bodyInner = TextLabel {
@@ -303,7 +303,7 @@ local function open(o: OpenOptions): Handle
 		if bodyInner ~= nil then
 			if measured and not fitMode then
 				-- the card never outgrows the layer: the body scrolls, headline and actions stay pinned (header, "CAP")
-				-- everything in the card but the headline and the body — sizes M3 fixes, so constants
+				-- everything in the card but the headline and the body - sizes M3 fixes, so constants
 				local fixed = 48 -- Content's padding, 24 + 24
 				local parts = 1
 				if hasIcon then

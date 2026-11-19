@@ -3,19 +3,19 @@
 Clock: pure time-of-day math for the Material 3 time picker. No engine, no quad, no globals except the standard
 library (`os.time` only inside `Clock.now`, and only when no clock is injected). Covered by test/spec.pure.clock.luau.
 
-CANON (Google's code — every rule below cites it; "TimePicker.kt" = androidx/androidx@40ff481
+CANON (Google's code - every rule below cites it; "TimePicker.kt" = androidx/androidx@40ff481
 compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TimePicker.kt)
-  * state: `TimePickerState` (1487-1551) — `hour` 0..23 and `minute` 0..59 are always valid; `hourInput` /
+  * state: `TimePickerState` (1487-1551) -`hour` 0..23 and `minute` 0..59 are always valid; `hourInput` /
     `minuteInput` may hold an invalid typed value; `is24hour`; `selection` Hour | Minute. `isPm = hour >= 12` (1553),
     `isValidHour` (1563-1571): 24 h 0..23, 12 h AM 0..11, 12 h PM 12..23. `hourForDisplay` (1890-1897).
   * dial: Hours = 12, 1, ..., 11 / Minutes = 0, 5, ..., 55 / ExtraHours = 12, 13, ..., 23 (4055-4058); in 24 h the outer
     ring shows `Hours % 12` = 0..11 and the INNER ring 12..23 (ClockFace 3270-3414: 3313-3318, 3365-3409); labels are
-    `value.toLocalString()` with minDigits 1 (3506) — "0", "5", not "00" (MDC TimePickerClockPresenter writes "00").
+    `value.toLocalString()` with minDigits 1 (3506) - "0", "5", not "00" (MDC TimePickerClockPresenter writes "00").
     Radii: outer 101 dp, inner 69 dp of the 256 dp dial (4038-4041); the selector sits on the inner ring only while a
     24 h PM hour is being picked (selectorPos 1937-1956). A press closer than MaxDistance 74 dp (4051, scaled with the
     dial) to the center picks the inner ring (moveSelector 1899-1908).
   * angles: Compose turns a pointer into an angle with `atan(y - cy, x - cx)` and two `toHour` / `toMinute` passes
-    (toHour / toMinute 1859-1869, rotateTo 1803-1825); both reduce to "the nearest hour / minute clockwise from 12 o'clock" — the form
+    (toHour / toMinute 1859-1869, rotateTo 1803-1825); both reduce to "the nearest hour / minute clockwise from 12 o'clock" - the form
     used here (`dialAngle`, `nearestHourIndex`, `nearestMinute`). A TAP snaps the angle first: hours to the hour,
     minutes to a multiple of FIVE (onTap 1910-1935); a DRAG keeps every minute.
   * keyboard on the dial (ClockText onKeyEvent 3570-3594): Down / Right move to the next number of the ring, Up / Left

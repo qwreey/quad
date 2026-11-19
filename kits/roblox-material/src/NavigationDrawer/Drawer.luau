@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Navigation drawers — Compose material3 `ModalNavigationDrawer`, `DismissibleNavigationDrawer`, `PermanentNavigationDrawer`
+	Navigation drawers - Compose material3 `ModalNavigationDrawer`, `DismissibleNavigationDrawer`, `PermanentNavigationDrawer`
 	(androidx/androidx@40ff481 compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationDrawer.kt
 	334-622). Like Compose, they are LAYOUTS in the tree (not overlay entries): a host that fills its parent and holds the
 	screen content and the drawer sheet.
@@ -12,23 +12,23 @@
 	        Content = q.Slot<<Instance>>({ page }),                -- e.g. a top bar whose menu button calls drawer.Open
 	    })
 
-	ModalNavigationDrawer (334-466) props (`read`): DrawerContent (Instance — a ModalDrawerSheet), Content (Slot<Instance>?),
+	ModalNavigationDrawer (334-466) props (`read`): DrawerContent (Instance - a ModalDrawerSheet), Content (Slot<Instance>?),
 	  DrawerState (DrawerState?, default a fresh Closed one), GesturesEnabled (boolean?, default true), Theme, Modifier (Frame),
 	  Hooks. The drawer slides in over the content from the start (left) edge with a scrim between them whose opacity follows
 	  the drawer (`alpha = calculateFraction(closed, open, offset)` x 0.32, 391); a tap on the scrim closes it (only while
-	  open and only with gestures enabled — `onDismissRequest`, 383-387); Escape / gamepad B closes it (the kit puts it on the
-	  Overlay's shared Escape stack while the target is Open — `Overlay.onEscape`, so a dialog opened above gets the key
+	  open and only with gestures enabled -`onDismissRequest`, 383-387); Escape / gamepad B closes it (the kit puts it on the
+	  Overlay's shared Escape stack while the target is Open -`Overlay.onEscape`, so a dialog opened above gets the key
 	  first; Compose closes on the Escape key, 420-431). The drawer and the scrim are not shown at all while closed and at
-	  rest (Compose only places the drawer when it is visible, 456-462 — so gamepad selection cannot wander into it).
+	  rest (Compose only places the drawer when it is visible, 456-462 - so gamepad selection cannot wander into it).
 	DismissibleNavigationDrawer (488-592): the same props without the scrim; the drawer pushes the content aside (the content
 	  is placed at drawer width + offset, 581-588). Escape / B closes it too.
-	PermanentNavigationDrawer (612-622) props: DrawerContent, Content, Theme, Modifier, Hooks — a row: the sheet, then the
+	PermanentNavigationDrawer (612-622) props: DrawerContent, Content, Theme, Modifier, Hooks - a row: the sheet, then the
 	  content filling the rest. No state, no motion.
 	DRAG (modal and dismissible): the drawer sheet (and the modal's scrim) follows a horizontal drag; released, Compose
-	  `computeTarget` with the DrawerState thresholds — positional half the distance (DrawerPositionalThreshold 0.5, 1339) and
+	  `computeTarget` with the DrawerState thresholds - positional half the distance (DrawerPositionalThreshold 0.5, 1339) and
 	  velocity 400 px/s (DrawerVelocityThreshold, 1340-1341); a target the ConfirmStateChange vetoes settles back. Compose
 	  also drags the drawer open from anywhere over the content (`anchoredDraggable` on the whole Box); the kit does NOT
-	  start a drag on the content (it would take every press and scroll of the screen's own buttons and lists) — open it
+	  start a drag on the content (it would take every press and scroll of the screen's own buttons and lists) - open it
 	  from a control (the Compose samples' "Click to open" button, an app bar's menu icon).
 	ANCHORS: Closed at -drawer width, Open at 0 (450-454); the width is the DrawerContent's `Size.X.Offset` (the kit sheets
 	  set it: 360 by default), 360 when it has none. The host clips (`ClipsDescendants`): the closed drawer waits just past
@@ -170,7 +170,7 @@ local function slidingDrawer(props: ModalProps, modal: boolean): Frame
 		ZIndex = 3,
 		-- Active only keeps 3D / camera input out; a GUI click on empty sheet padding reaches the scrim below through a plain
 		-- frame (Studio, 2026-10-08), so a modal holder carries an ClickSink (a GuiButton) as well. A press stops at the
-		-- first GuiButton (Util.luau "INPUT RULE"), so the holder Frame never sees one: the drag hook goes on the sink — and
+		-- first GuiButton (Util.luau "INPUT RULE"), so the holder Frame never sees one: the drag hook goes on the sink - and
 		-- the ModalDrawerSheet carries no sink of its own, or the press would stop at ITS sink, above this one
 		Active = true,
 		if modal then Util.clickSink({ slide.Hook() }) else slide.Hook() :: any,

@@ -6,7 +6,7 @@
 	ExtraLong1 .70 ... ExtraLong4 1.0.
 
 	EASINGS: M3 specifies cubic-bezier curves; Roblox tweens only offer the fixed `Enum.EasingStyle` set,
-	so each M3 easing maps to the CLOSEST style/direction (curve shape compared by eye — all M3 "decelerate"
+	so each M3 easing maps to the CLOSEST style/direction (curve shape compared by eye - all M3 "decelerate"
 	curves are fast-start/long-tail, which is `Out`; "accelerate" is the mirror, `In`):
 	  Standard              (.2, 0, 0, 1)      -> Quart Out   (fast start, soft landing)
 	  StandardDecelerate    (0, 0, 0, 1)       -> Cubic Out
@@ -16,7 +16,7 @@
 	  EmphasizedAccelerate  (.3, 0, .8, .15)   -> Quint In
 	  Linear                                   -> Linear
 	Exact bezier evaluation would move every kit tween off the engine's TweenService into per-frame Lua (the kit's
-	FrameDriver.luau, which today only runs the shapes a tween cannot express) — not worth it for UI micro-motion.
+	FrameDriver.luau, which today only runs the shapes a tween cannot express) - not worth it for UI micro-motion.
 
 	Pure data (the Enum lookup happens in `style()`/`options()` at call time).
 ]]

@@ -1,6 +1,6 @@
 --!strict
 --[[
-	ColorPicker3 / OpenColorPicker — the full colour picker (Dear ImGui's ColorPicker3; `InputColor3` is its ColorEdit3).
+	ColorPicker3 / OpenColorPicker - the full colour picker (Dear ImGui's ColorPicker3; `InputColor3` is its ColorEdit3).
 	[2026-10-21 user decisions with the devplorer candidate list: live apply while dragging, Cancel restores the colour
 	it had when opened, the dialog is a public surface of its own besides InputColor3's swatch; names by a three-model
 	review, audit/naming-devui-2026-10-21d/.]
@@ -25,7 +25,7 @@
 	THE STATE is one HSV (Devui.ColorModel's header: black and grey have no hue, so a Color3-only state snaps the hue to
 	red at the black edge). `Value` follows it through one Effect, as the material kit's picker does: an outside write
 	is pulled in keeping the hue (and the saturation at black), our own write ends its echo when both sides match.
-	Applying is live — a costly consumer (a property set across the network) can wrap its own reaction in q.Throttle.
+	Applying is live - a costly consumer (a property set across the network) can wrap its own reaction in q.Throttle.
 ]]
 
 local ColorModel = require("./ColorModel")

@@ -27,10 +27,10 @@
 	                                                 (`Values`)
 	    Checkbox, Radio, RadioGroup, Switch, Slider, RangeSlider   selection controls (Switch / Slider / RangeSlider are
 	                                                 the M3 look; `M2.Switch` / `M2.Slider` / `M2.RangeSlider` the M2
-	                                                 look with the same props and behaviour — `M2/init.luau`)
+	                                                 look with the same props and behaviour -`M2/init.luau`)
 	    TextField, NumberField, Select, Menu          text input (NumberField: a number through a `Unit`) and menus
 	    Card, Divider, List, ListItem, ListData       surfaces (`ListData` with `OnReorder` is the drag-to-reorder list:
-	                                                 a handle per row, the owner edits `Items` — ListReorder/)
+	                                                 a handle per row, the owner edits `Items` - ListReorder/)
 	    Dialog, Snackbar, Tooltip                     things that float (opened through an Overlay)
 	    Chip, Tabs, LinearProgress, CircularProgress  chips, tabs, progress (+ the M3 Expressive LoadingIndicator and
 	                                                 WavyProgress)
@@ -59,8 +59,8 @@
 
 	API CONVENTIONS (the same everywhere; a new component follows them, a reviewer checks them)
 	  Value and callbacks
-	    * Form controls — Checkbox, Switch, Radio, Slider, TextField, Select, DatePicker (Docked / Range), ColorPicker,
-	      TimePicker (Dial / Input) —
+	    * Form controls - Checkbox, Switch, Radio, Slider, TextField, Select, DatePicker (Docked / Range), ColorPicker,
+	      TimePicker (Dial / Input) -
 	      take `Value` (a `Source`, two-way: the component reads it and a USER action writes it) and fire
 	      `OnChange(new)` after a user-originated change only (never for a programmatic write). Checkbox and Switch ALSO
 	      accept the controlled form `Checked: StateMarker<boolean>` + `OnChange` (nothing is written; the owner decides);
@@ -68,13 +68,13 @@
 	      two such Sources, `Start` and `End`, and pass both to `OnChange`.
       ButtonGroup takes ONE of two Sources, by selection model: `Value: SourceMarker<string?>` + `OnChange(key?)` (single) or
       `Values: SourceMarker<{ [string]: boolean }>` + `OnValuesChange(new)` (multiple); both or neither is an error.
-	    * Choice / indicator components — Chip.Filter, Tabs, ListItem, IconButton (toggle), Menu.Item — use `Selected`.
+	    * Choice / indicator components - Chip.Filter, Tabs, ListItem, IconButton (toggle), Menu.Item - use `Selected`.
 	      Their change callback is also `OnChange` (Chip.Filter, Tabs).
 	    * Text: action / button text is `Label` everywhere (Button, Chip, Tabs' tab, Menu.Item, Snackbar action, Dialog
 	      action). The only plain `Text` is the message of a Snackbar (and display text of read-only labels).
 	    * `Disabled: boolean | StateMarker<boolean>` on everything that can be disabled (including list/menu items and radio options).
 	  Hosts
-	    * `Theme: Theme?` (default `Theme.default`), `Modifier: q.ModifierInto<Class>?` (the host's class — `q.ModifierInto<TextButton>`,
+	    * `Theme: Theme?` (default `Theme.default`), `Modifier: q.ModifierInto<Class>?` (the host's class -`q.ModifierInto<TextButton>`,
 	      `q.ModifierInto<Frame>`, ... from `Quad.luau`; never a local `typeof(q.Modifier "X" ())` alias), `Hooks: Hooks?` on every
 	      component that returns a host instance. `Hooks = { any }` is the one exported alias: values placed in the host's
 	      ARRAY part (a `Tooltip.hook(...).Hook`, `q.OnChange`, a ref, ...). Use `table.unpack(Util.hooks(props.Hooks))` as
@@ -86,17 +86,17 @@
 	      `Content` ...) stay inline. A component that builds its host through another kit component passes its
 	      Modifier along (the caller's still wins).
 	    * App bars and toolbars take their icon buttons as DATA (`Material.AppBarAction` = { Icon, Label, OnClick?, Checked?,
-	      OnCheckedChange?, Disabled? } — Compose's AppBarRow items: a tooltip of the Label, an overflow menu past
+	      OnCheckedChange?, Disabled? } - Compose's AppBarRow items: a tooltip of the Label, an overflow menu past
 	      `MaxItemCount`) or as instances placed as given.
 	  Opened things
-	    * Everything that is opened — an Overlay entry, Menu.open, Dialog.open, DatePicker.Modal.open, ColorPicker.Modal.open,
+	    * Everything that is opened - an Overlay entry, Menu.open, Dialog.open, DatePicker.Modal.open, ColorPicker.Modal.open,
 	      TimePicker.Modal.open, ModalBottomSheet.open, ModalSideSheet.open,
-	      a Snackbar item, a Tooltip hook — returns ONE handle shape: closures WITHOUT self, `handle.Close(result?)` and
+	      a Snackbar item, a Tooltip hook - returns ONE handle shape: closures WITHOUT self, `handle.Close(result?)` and
 	      `handle.IsOpen: State<boolean>` (Overlay handles also have `Closing`, Dialog `Result`, Snackbar `Visible` / `Done` /
 	      the `Dismiss` alias, the modal sheets `SheetState`). `result` is `unknown`.
 	  Sliding surfaces
 	    * Sheets and drawers are driven by a state object, as in Compose: `SheetState` (Hidden / PartiallyExpanded /
-	      Expanded) and `DrawerState` (Closed / Open) — and the rail's `WideNavigationRailState` (Collapsed / Expanded) —, with
+	      Expanded) and `DrawerState` (Closed / Open) - and the rail's `WideNavigationRailState` (Collapsed / Expanded) - , with
 	      `CurrentValue` (settled) / `TargetValue` States and closures (`Expand`, `Show`, `Hide`, `Open`, `Close`, `Toggle`,
 	      ...). They are not form values: no `Value` / `OnChange`.
 	    * Navigation destinations share ONE item model (`Material.NavigationDestination<K>` = { Key, Label, Icon, Badge }) and
@@ -115,29 +115,29 @@
 	HOW TO WRITE A MATERIAL COMPONENT (the checklist every component of this kit follows)
 	1. Plain function `Component(props: Props)` returning the host instance. `Props` is an exported type with
 	   `read` fields; optional inputs are `T?`. Reactive inputs are `T | StateMarker<T>` (convert once with
-	   `Util.asState(props.Disabled)` — never branch on State vs plain per use). A Source the component writes back is
+	   `Util.asState(props.Disabled)` - never branch on State vs plain per use). A Source the component writes back is
    typed `SourceMarker<T>` and taken back once at entry with `q.Marker.toSource(props.Value)`. A bad prop raises with
-	   `Util.fail("Component", "what is wrong")` — never `error(msg, n)`; exports are tagged below, a method of a built
+	   `Util.fail("Component", "what is wrong")` - never `error(msg, n)`; exports are tagged below, a method of a built
 	   object is tagged by its constructor (`Util.tagSurface(obj)`).
 	2. Theme: `local theme = Theme.resolve(props.Theme)`. Plug `theme.Color.<Role>` (animated State<Color3>)
 	   straight into properties. For color MATH or choosing between roles use `theme.Raw.<Role>` inside a
 	   `:Compute`, then `:Apply(q.Animate(...))` once on the result (see Button/Style.luau `disabledPick`).
 	3. Typography: `Text.Label("LabelLarge")` Modifier in the label's array part; sizes/shapes/motion/state
-	   opacities come from `Tokens.*` — never hard-code a number a token already names.
+	   opacities come from `Tokens.*` - never hard-code a number a token already names.
 	4. Interaction visuals: `local fx = Interactive.new({ Theme, Disabled, OnColor, Corner })` and place
 	   `fx.Hook` (array part of the host), then `fx.Layer` (array part, BEFORE the content). Use
 	   `fx.Hovered/Pressed/Focused` for extra logic. Disabled hosts also get `Interactable = Util.interactable(disabled)`.
 	5. Elevation: `Elevation.Shadow({ Level = <number | State<number>>, Theme })` as a child of the host.
 	6. Shape: ONE `UICorner = Tokens.Shape.corner(role)` on the host and the SAME value to `Interactive`.
 	7. Optional caller styling: `props.Modifier` goes in the array part AFTER the component's base Modifier
-	   (later wins), never `or nil` — `props.Modifier or q.None`. Keep Size/AutomaticSize in the base Modifier
+	   (later wins), never `or nil` -`props.Modifier or q.None`. Keep Size/AutomaticSize in the base Modifier
 	   (not inline) so callers can override them. The host's `Name` goes in a base Modifier too (a module-level
-	   `q.Modifier "Class" ():Name("...")`, first in the array part) — never `Name = "..."` inline on the host, which would beat
+	   `q.Modifier "Class" ():Name("...")`, first in the array part) - never `Name = "..."` inline on the host, which would beat
 	   the caller's `:Name(...)`; inner children keep inline names. `props.Hooks` goes last (`table.unpack(Util.hooks(props.Hooks))`).
-	8. Overlays (menus, dialogs, snackbars, tooltips): do not parent them yourself — `Overlay.default():Open({
+	8. Overlays (menus, dialogs, snackbars, tooltips): do not parent them yourself - `Overlay.default():Open({
 	   Content = ..., Scrim = ..., DismissOnEscape = ..., TrapSelection = ... })` (or the app's own `Overlay.new()`);
 	   the content mounts snapped and animates from a `Util.postHook`. Escape/B, selection trapping and layer-death
-	   finalization belong to the Overlay — a component does not wire its own.
+	   finalization belong to the Overlay - a component does not wire its own.
 	9. Instance budget: a component is ONE host GuiObject + UICorner (+UIStroke/UIPadding) + the interaction
 	   layer (3). Anything that appears/moves goes in a Slot; static children are bound to the host.
 	10. Spec per component: mount, interaction, Source round trip, dispose, `H.assertNoDebugOutput`.
@@ -414,7 +414,7 @@ local Material = {
 	Switch = Switch,
 	Slider = Slider,
 	RangeSlider = RangeSlider,
-	-- how a stored number is shown and read back ({ Scale, Decimals?, Prefix?, Suffix? } — `Slider`'s `Unit` prop)
+	-- how a stored number is shown and read back ({ Scale, Decimals?, Prefix?, Suffix? } -`Slider`'s `Unit` prop)
 	Unit = UnitModule,
 	-- Material 2 looks (same props / behaviour as the defaults above)
 	M2 = M2,
@@ -494,12 +494,12 @@ return Material
 end
 
 -- The kit's entry: `local Material = require(<this folder>)(q)` with the game's q (the Roblox provider installed).
--- Every copy of this kit with the same API generation shares one build per q (the string key — research
+-- Every copy of this kit with the same API generation shares one build per q (the string key - research
 -- kit-packaging-plan 3.2: the key carries the generation B of the version A.B.C, 0 until the first release).
 -- The entry takes the game's q as a QuadMarker, not the full `Quad.Q`: the full type is invariant in itself and
 -- full of generic functions, so a q typed from another copy of quad_types fails the check even when it is the
 -- same quad (round16 H-973). The brand is checked here at run time; `Util.fail` needs a q, so this one raise
--- uses error level 2 — the entry is called directly by the game's code, so level 2 is that caller's line.
+-- uses error level 2 - the entry is called directly by the game's code, so level 2 is that caller's line.
 return function(marker: Quad.QuadMarker): typeof(build(nil :: any))
 	if type(marker) ~= "table" or (marker :: any).__quadModule ~= true then
 		error(`Material: pass the game's q (the quad module your setup module returns, quad 4.1.0 or later) - got {typeof(marker)}`, 2)

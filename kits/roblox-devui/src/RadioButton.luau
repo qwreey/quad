@@ -1,11 +1,11 @@
 --!strict
 --[[
-	RadioButton (Iris: RadioButton) — a round box with a dot and a label. A group is several RadioButtons that share
+	RadioButton (Iris: RadioButton) - a round box with a dot and a label. A group is several RadioButtons that share
 	one Source; each is selected while `Value:Get() == Option`.
 
 		RadioButton<T> {
 			Text: string | State<string>,
-			Value: Source<T>,                      the shared selection of the group (required — a lone radio makes no sense)
+			Value: Source<T>,                      the shared selection of the group (required - a lone radio makes no sense)
 			Option: T,                             what this button selects (compared with ==)
 			OnChange: ((option: T) -> ())?,        after the user selected this option (not when it was already selected)
 			Disabled: (boolean | State<boolean>)?,

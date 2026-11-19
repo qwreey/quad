@@ -1,25 +1,25 @@
 --!strict
 --[[
-	Navigation drawer sheets — Compose material3 `ModalDrawerSheet`, `DismissibleDrawerSheet`, `PermanentDrawerSheet`
+	Navigation drawer sheets - Compose material3 `ModalDrawerSheet`, `DismissibleDrawerSheet`, `PermanentDrawerSheet`
 	(androidx/androidx@40ff481 compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationDrawer.kt
 	644-902, DrawerDefaults 1052-1099; tokens/NavigationDrawerTokens.kt): the surface a drawer slides in, holding its items.
 
 	    Material.ModalDrawerSheet({ Children = q.Slot<<Instance>>({ Material.NavigationDrawerItems<<string>>({ ... }) }) })
 
-	Props (all optional, `read`): Children (Slot<Instance>?), Width (number?, default 360 — NavigationDrawerTokens.
+	Props (all optional, `read`): Children (Slot<Instance>?), Width (number?, default 360 - NavigationDrawerTokens.
 	ContainerWidth = DrawerDefaults.MaximumDrawerWidth; clamped to 240..360, Compose's `sizeIn(minWidth = 240, maxWidth =
-	360)`, MinimumDrawerWidth 1342-1343 — the permanent sample uses 240), Theme, Modifier (Frame), Hooks.
+	360)`, MinimumDrawerWidth 1342-1343 - the permanent sample uses 240), Theme, Modifier (Frame), Hooks.
 	  Modal        surfaceContainerLow (ModalContainerColor), corner 16 on the END edge (ContainerShape CornerLargeEnd =
 	               UICorner 16 + a start-edge `Parts.patch`), no shadow (DrawerDefaults.ModalDrawerElevation = Level0 tonal;
 	               the sheet has no shadow parameter)
 	  Dismissible  surface (StandardContainerColor), rectangle, elevation 0
 	  Permanent    surface, rectangle, elevation 0
-	Height: the parent's (`fillMaxHeight`). The content is a vertical list (Compose ColumnScope) in a scrolling frame — MDC
+	Height: the parent's (`fillMaxHeight`). The content is a vertical list (Compose ColumnScope) in a scrolling frame - MDC
 	NavigationView's menu scrolls (design_navigation_menu.xml, `scrollbars="vertical"`, 8 bottom padding), and every Compose
 	drawer sample wraps its items in `verticalScroll` after a 12 px Spacer: so 12 top, 8 bottom, items centered (each item
 	carries its own 12 px side margins).
 	Returns the sheet Frame (Active: 3D / camera input only). It has no ClickSink of its own: inside a ModalNavigationDrawer
-	the drawer's holder carries the sink under the sheet — it stops a press on the sheet's padding from reaching the scrim
+	the drawer's holder carries the sink under the sheet - it stops a press on the sheet's padding from reaching the scrim
 	AND takes the drawer's drag (a press stops at the first GuiButton, Util.luau "INPUT RULE": a sink on the sheet would sit
 	above the holder's and swallow the drag). Structure: Frame [+ UICorner + CornerPatch] + Scroll (ScrollingFrame,
 	ZIndex 2) > UIPadding + UIListLayout + the Children slot = 4 (modal 6) + the children.

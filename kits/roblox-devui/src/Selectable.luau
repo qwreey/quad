@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Selectable (Iris: Selectable) — a full-width, text-only row that highlights on hover and while selected.
+	Selectable (Iris: Selectable) - a full-width, text-only row that highlights on hover and while selected.
 
 		Selectable          { Text: string | State<string>, Selected: Source<boolean>?,   -- toggle: a click flips it
 		                      OnClick: (() -> ())?, Disabled: (boolean | State<boolean>)?, Hooks: { any }?,
@@ -9,7 +9,7 @@
 		                      group mode (exactly like RadioButton): the row is selected while `Value:Get() == Option`, a
 		                      click sets `Value` to `Option`; several rows share one `Value` Source
 
-	Call it with the type argument — `SelectableOption<<string>>{ Value = pick, Option = "a" }` — the solver cannot infer `T`
+	Call it with the type argument -`SelectableOption<<string>>{ Value = pick, Option = "a" }` - the solver cannot infer `T`
 	from a `Source<T>` argument.
 
 	Two functions (not one with optional fields) because `Value: Source<T>?` next to `Option: T?` does not infer under the

@@ -1,7 +1,7 @@
 --!strict
 --[[
 	GlyphButton: ONE small round control whose icon is an image asset (the `Icons` defaults) or a text glyph (the `Icons`
-	fallback) — the date picker's previous / next / mode buttons, the Snackbar's close button, the Chip's remove button.
+	fallback) - the date picker's previous / next / mode buttons, the Snackbar's close button, the Chip's remove button.
 	The kit's `IconButton` is the public 40 px Material icon button; this one takes either form and covers the three
 	shapes the kit needs:
 
@@ -28,7 +28,7 @@
 	  Role         Text role?                text style, default "TitleLarge"
 	  Name, Position, AnchorPoint, LayoutOrder, Disabled, Visible (default true), Theme, OnClick
 	  Hooks        Hooks?                    extra array-part values on the host (a `Tooltip.hook`, a selection tracker, ...)
-	Returns the host (`TextButton`, or `ImageButton` with `Asset` — an empty button hosting a centered `Icon` ImageLabel of
+	Returns the host (`TextButton`, or `ImageButton` with `Asset` - an empty button hosting a centered `Icon` ImageLabel of
 	icon size `TextSize` or 24, in both the wrapped and the bare path).
 
 	Cost: text glyph, layer, no wrapper = host + state layer (Frame + UICorner + UIStroke) = 4; image, layer, no wrapper =
@@ -36,10 +36,10 @@
 	layer = the host alone (text) / host + Icon (image).
 
 	Glyph clipping (Studio QA 2026-10-08, the date picker modal's mode toggle): a `UICorner` rounds its parent's OWN
-	drawing — background, image AND text — so a glyph drawn by a round (corner Full) host was cut by the circle wherever
+	drawing - background, image AND text - so a glyph drawn by a round (corner Full) host was cut by the circle wherever
 	the glyph's ink reached past it: an engine fallback glyph (edit U+270E / calendar U+25A6 have no Roboto glyph) is
 	drawn with another font's metrics, and the role's LineHeight (TitleLarge 28/22) moved it down inside the 40 px circle.
-	So the text-glyph host carries NO UICorner (its background is transparent; the state layer has its own corner — the
+	So the text-glyph host carries NO UICorner (its background is transparent; the state layer has its own corner - the
 	visible round shape), and every glyph is set with `LineHeight = 1` (one glyph, no lines to space: its em box is the
 	centered box). The wrapped path's label is a child, which a parent's UICorner never clips.
 ]]

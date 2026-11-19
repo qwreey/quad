@@ -7,11 +7,11 @@
 	Floating label (BodyLarge 16 -> BodySmall 12): one TextLabel whose Position and TextSize are two animated derivations of
 	`floated = focused or non-empty` (Motion Short4/Standard).
 
-	OUTLINED NOTCH (a field with a label): the outline is CUT where the label floats — nothing is painted over it, so the
+	OUTLINED NOTCH (a field with a label): the outline is CUT where the label floats - nothing is painted over it, so the
 	field can sit on any backdrop (a photo, a tinted surface). Canon: Compose `OutlinedTextField.kt` `Modifier.outlineCutout`
 	(androidx-main: `clipRect(left, .., right, .., ClipOp.Difference)` around the border, `left = label x - 4.dp`,
 	`right = label x + label width + 4.dp`, `OutlinedTextFieldInnerPadding = 4.dp`; the floated label's x is the start
-	content padding, `TextFieldPadding` 16.dp — also behind a leading icon — and its vertical center is the container's top
+	content padding, `TextFieldPadding` 16.dp - also behind a leading icon - and its vertical center is the container's top
 	edge, `internal/TextFieldImpl.kt` `endY = -(label height / 2)`); MDC `TextInputLayout.openCutout` / `CutoutDrawable`.
 	The engine has no "difference" clip, so the outline is drawn THREE times, each copy (a transparent Frame + UICorner +
 	UIStroke, `BorderStrokePosition = Inner`: the border is inside the 56 px like Compose's, 1 -> 2 px grows inward) inside
@@ -21,12 +21,12 @@
 	                    own rectangle.
 	    OutlineStart    the band left of the cut (x < 12): the top-left corner. Static.
 	    OutlineEnd      the band right of the cut: the top line and the top-right corner. Anchored to the field's RIGHT
-	                    edge; only its WIDTH changes (rest: it starts at 12 and meets OutlineStart — the line is whole;
+	                    edge; only its WIDTH changes (rest: it starts at 12 and meets OutlineStart - the line is whole;
 	                    floated: it starts at 16 + label width + 4).
 	The boxes never move and never resize: each is anchored in its window to an edge that does not move (OutlineEnd's box to
 	the window's right edge, which is the field's), so opening the notch tweens ONE Size and the line cannot shiver. The two
-	band boxes are not the field's size — only their visible corner matters: OutlineStart's is 32 x 32, OutlineEnd's is
-	`BoxSpan` wide (its left end is always outside its window; a field wider than `BoxSpan` would show it — not a real
+	band boxes are not the field's size - only their visible corner matters: OutlineStart's is 32 x 32, OutlineEnd's is
+	`BoxSpan` wide (its left end is always outside its window; a field wider than `BoxSpan` would show it - not a real
 	field). The windows reach `Margin` px outside the field so a fractional clip edge (an ancestor UIScale) never shaves
 	the outline's outer pixel row. The seam between the band and OutlineBottom is at y = Band, below the corner arcs, where
 	both sides are straight.
@@ -35,8 +35,8 @@
 	runs; rounded up to a whole unit (a UDim Offset is an integer). Until the first measurement the notch snaps instead of animating, and a field that is BORN floated
 	(created with a value) hides OutlineEnd until then, so no frame shows the line through the label.
 	A label WIDER than the field: the cut is held at the field's right edge (the UISizeConstraint in OutlineEnd); the
-	label itself still overflows the field (canon constrains the label to the field's inner width — not done here).
-	Deviation (mid-tween frames only): the cut is `(label width + 8) x progress` — it opens from nothing. Compose's is
+	label itself still overflows the field (canon constrains the label to the field's inner width - not done here).
+	Deviation (mid-tween frames only): the cut is `(label width + 8) x progress` - it opens from nothing. Compose's is
 	`label width x progress + 8` (8 px wide from the first frame, gone on the last), MDC's opens whole at once.
 	A field WITHOUT a label has no notch: one UICorner + UIStroke on the container, as before.
 ]]
@@ -136,7 +136,7 @@ local function label(c: Ctx.Ctx, inset: number): (Instance?, Notch?)
 	-- whose text starts 16 px down). The label's LineHeight is forced to 1 (below), so its auto-sized box IS the text size
 	-- and these offsets do not depend on how the engine spreads BodyLarge's 1.5 line height around one line. (The first
 	-- version put the resting label at y = 16, assuming a 24 px line box; the auto-sized box was the 16 px text, so the
-	-- label sat 4 px above the container's center — Studio QA 2026-10-07.)
+	-- label sat 4 px above the container's center - Studio QA 2026-10-07.)
 	local restY = if c.Multi then 16 else c.Height // 2 - 8
 	local labelPos: Quad.State<UDim2> = floated:Compute(function(self)
 		if not self:Get() then
@@ -248,7 +248,7 @@ local function notchedOutline(c: Ctx.Ctx, notch: Notch, look: StrokeLook): (Inst
 		ClipsDescendants = true,
 		Visible = endVisible,
 		-- a label wider than the field: the window's width would go negative (a negative-size window draws mirrored,
-		-- past the field's right edge — Studio 2026-10-13). A UISizeConstraint holds it at 0: the cut then reaches the
+		-- past the field's right edge - Studio 2026-10-13). A UISizeConstraint holds it at 0: the cut then reaches the
 		-- field's right edge, as Compose's does (`right.coerceAtMost(size.width)`).
 		UISizeConstraint {},
 		outlineBox(look, Vector2.new(1, 0), UDim2.new(1, -Margin, 0, Margin), UDim2.fromOffset(BoxSpan, 32)),

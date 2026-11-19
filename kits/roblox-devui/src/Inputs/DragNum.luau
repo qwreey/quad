@@ -1,6 +1,6 @@
 --!strict
 --[[
-	DragNum (Iris: DragNum) — drag horizontally on the field to change the value; click without dragging to type.
+	DragNum (Iris: DragNum) - drag horizontally on the field to change the value; click without dragging to type.
 
 		DragNum {
 			Text: string | State<string>?,         trailing label

@@ -1,10 +1,10 @@
 --!strict
 --[[
-	Internal to the kit: ONE cell of a row of connected buttons — a half of `SplitButton` (`./Split.luau`), a cell of
+	Internal to the kit: ONE cell of a row of connected buttons - a half of `SplitButton` (`./Split.luau`), a cell of
 	`ButtonGroup` (`./Group.luau`). A cell is a pill whose corners on the side(s) facing a neighbour are small and morph
 	(rest -> pressed, -> selected), exactly Compose's `shapeByInteraction` (SplitButton.kt / ToggleButton.kt: pressed wins
 	over selected, selected over rest). The two callers differ in tokens and in what "selected" paints (Split: an overlay;
-	the group: the container and content colors themselves), so the COLORS arrive computed — this module draws.
+	the group: the container and content colors themselves), so the COLORS arrive computed - this module draws.
 
 	    Segment.new({ Name = "Leading", Side = "Leading", ..., Content = { label }, Pad = { 16, 12 } }) -> TextButton
 
@@ -12,31 +12,31 @@
 	  Name, LayoutOrder        the cell host (a TextButton)
 	  Side                     "Leading" (outer side at the start) | "Trailing" (outer side at the end) | "Middle" (no
 	                           outer side: all four corners are inner corners)
-	  Theme, Disabled          Disabled: State<boolean> — no input, no state layer (the disabled COLORS are the caller's)
-	  Selected                 State<boolean>? — only the SHAPE reads it here (inner corners -> InnerSelected)
+	  Theme, Disabled          Disabled: State<boolean> - no input, no state layer (the disabled COLORS are the caller's)
+	  Selected                 State<boolean>? - only the SHAPE reads it here (inner corners -> InnerSelected)
 	  Height, Between, MinWidth, Outer, Inner, InnerPressed, InnerSelected   px (Between: the gap to a neighbour)
-	  Width                    State<number>? — the cell's width in local px when > 0 (a group that shares a fixed width);
+	  Width                    State<number>? - the cell's width in local px when > 0 (a group that shares a fixed width);
 	                           nil or 0 = max(MinWidth, the content's measured width)
 	  ContainerColor           the faces' BackgroundColor3 (nil = none), ContainerTransparency (nil = opaque with a color,
 	                           1 without)
 	  ContentColor             the state layers' and ripples' color (the content's own color is set by the caller on the
 	                           instances it passes in `Content`)
-	  Stroke                   { Color, Transparency }? — a 1 px INNER outline on every face
-	  Shadow                   number? — the rest elevation level (+1 hovered, 0 disabled): a UIShadow on every face
-	  Overlay                  State<number>? — the transparency of a ContentColor overlay on every face (Split's Selected)
+	  Stroke                   { Color, Transparency }? - a 1 px INNER outline on every face
+	  Shadow                   number? - the rest elevation level (+1 hovered, 0 disabled): a UIShadow on every face
+	  Overlay                  State<number>? - the transparency of a ContentColor overlay on every face (Split's Selected)
 	  Content, Pad             children of the content frame after its UIPadding; left / right padding
 	  Optical                  shift the content by Compose's optical centering (HorizontalCenterOptically.kt)
 	  OnClick
 
 	ASYMMETRIC SHAPE (a UICorner has ONE radius): a Leading / Trailing cell draws its container as two FACES, both the
 	cell's full rectangle, one rounded `Outer` and one rounded at the inner radius, each inside a rectangle clip that
-	shows only its own side (outer side [0, W/2] of a leading cell, inner side [W/2, W]; mirrored for a trailing cell) —
+	shows only its own side (outer side [0, W/2] of a leading cell, inner side [W/2, W]; mirrored for a trailing cell) -
 	the same composition as the M3 slider track (`../Slider/Track.luau` "ASYMMETRIC ROUNDING"), so a translucent
 	(disabled) container has no seam. Each face carries its own state layer and its own ripple (`Ripple.luau`) with the
 	face's corner: the two ripples start at the same press point in the same full-rectangle geometry, so the visible
 	halves of the two discs meet exactly at the clip line. The outline is a 1 px Inner UIStroke on each face (an outer
 	stroke would be cut by the clips). A MIDDLE cell has one radius on all four corners: ONE face, no clip (unless it
-	casts a shadow — below).
+	casts a shadow - below).
 	ELEVATED SHADOW: each FACE carries its own UIShadow (`Elevation.Shadow`), so each cell casts the shadow of its own
 	shape (a UIShadow follows its parent's one UICorner, so the two faces give the two radii) and the two shadows of a
 	cell meet at the split line like the faces do. For that the clips of a shadowed cell are OPEN: by the shadow's reach
@@ -45,7 +45,7 @@
 	sit at the same place as before. A shadowed Middle cell gets one such clip (open by the gap on both sides). Cells
 	without a shadow keep the clips at the cell's rectangle. (Engine facts, Studio 2026-10-13: a UIShadow is drawn for a
 	transparent parent too, as a FILLED shape; ClipsDescendants of an ancestor cuts a UIShadow.)
-	Every size that feeds the layout below the row is Offset (no Scale fraction under an auto-sized ancestor —
+	Every size that feeds the layout below the row is Offset (no Scale fraction under an auto-sized ancestor -
 	`Ripple.luau` "NOT SCALE"; the overlay is a full-cover Scale leaf under an Offset-sized face, which is fine): the
 	cell's width is read from the content frame's AbsoluteSize in local units (divided by the UIScale product,
 	`Ripple.localScale`); the cell is not auto-sized itself.
@@ -55,7 +55,7 @@
 	FOCUS RING: one rounded rectangle, at `Outer` for a Leading / Trailing cell (its inner corners are rounder in the
 	ring than in the shape), at the animated inner radius for a Middle cell. It reaches 5 px outside the cell (2 px
 	offset + 3 px stroke) and a neighbour is 2 px away, so the cell that holds the selection takes `ZIndex = 2` (the others
-	1): siblings draw in ZIndex order, then child order, and without it the next cell — a later sibling — painted over the
+	1): siblings draw in ZIndex order, then child order, and without it the next cell - a later sibling - painted over the
 	ring's side (Studio 2026-10-13: a middle cell's ring showed on the left and was missing on the right; a split
 	button's leading ring was cut by the trailing half). Needs `ZIndexBehavior = Sibling` on the ScreenGui, as the kit
 	does everywhere.

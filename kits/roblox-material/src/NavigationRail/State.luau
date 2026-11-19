@@ -1,6 +1,6 @@
 --!strict
 --[[
-	WideNavigationRailState: collapsed / expanded state of a navigation rail — Compose material3 `WideNavigationRailState` /
+	WideNavigationRailState: collapsed / expanded state of a navigation rail - Compose material3 `WideNavigationRailState` /
 	`rememberWideNavigationRailState` (androidx/androidx@40ff481 compose/material3/material3/src/commonMain/kotlin/androidx/
 	compose/material3/WideNavigationRailState.kt 37-164).
 
@@ -11,7 +11,7 @@
 
 	Options (`read`, optional): InitialValue ("Collapsed" | "Expanded")?, default "Collapsed" (Compose's default).
 	`TargetValue` changes at once; `CurrentValue` is the SETTLED value (Compose: the value of the animation once it reaches an
-	end) — the rail that shows the state reports it when its motion ends; with no rail it settles at once. Toggle goes to the
+	end) - the rail that shows the state reports it when its motion ends; with no rail it settles at once. Toggle goes to the
 	opposite of the TARGET value (Compose toggle). Fields are closures without self (the kit's state-object convention).
 	Not here: `ModalWideNavigationRail` (its own anchored-draggable state).
 ]]

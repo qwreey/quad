@@ -1,6 +1,6 @@
 --!strict
 --[[
-	M3 Scaffold — Compose material3 `Scaffold` (androidx/androidx@40ff481 compose/material3/material3/src/commonMain/kotlin/
+	M3 Scaffold - Compose material3 `Scaffold` (androidx/androidx@40ff481 compose/material3/material3/src/commonMain/kotlin/
 	androidx/compose/material3/Scaffold.kt 86-119 the public function, 133-306 ScaffoldLayout: 174-178 topBarHeight,
 	195-225 the FAB's horizontal place, 234-244 fabOffsetFromBottom, 246-254 snackbarOffsetFromBottom, 256-269 the content
 	PaddingValues, 276-304 the placement and its z order (373-377); 316-356 FabPosition, 369-370 FabSpacing = 16). The
@@ -12,19 +12,19 @@
 	    Material.Scaffold({
 	        TopBar = Material.MediumFlexibleTopAppBar({ Title = "Inbox", ScrollBehavior = scroll }),
 	        BottomBar = Material.ShortNavigationBar<<string>>({ Items = items, Selected = page }),
-	        FloatingActionButton = Material.FAB({ Icon = "rbxassetid://…", OnClick = function()
+	        FloatingActionButton = Material.FAB({ Icon = "rbxassetid://...", OnClick = function()
 	            snackbars:Show({ Text = "Draft saved" })
 	        end }),
 	        SnackbarHost = snackbarLayer.Layer,
 	        Content = function(innerPadding)
 	            return q.Elem "ScrollingFrame" { Size = UDim2.fromScale(1, 1), scroll.Hook,   -- Compose: Modifier.nestedScroll(...)
-	                q.Elem "UIPadding" { PaddingTop = innerPadding.Top }, … }
+	                q.Elem "UIPadding" { PaddingTop = innerPadding.Top }, ... }
 	        end,
 	    })
 
 	Props (`read`):
 	  Content         GuiObject | (innerPadding: PaddingValues) -> GuiObject   required. The screen's content; it is placed in
-	                                          the content region (below) — give it Size = UDim2.fromScale(1, 1). The function
+	                                          the content region (below) - give it Size = UDim2.fromScale(1, 1). The function
 	                                          form receives `innerPadding` (PaddingValues = { Top: State<UDim> }) once, at
 	                                          build: put `innerPadding.Top` in the PaddingTop of the UIPadding of the
 	                                          ScrollingFrame that carries the top bar's scroll `Hook` (see CONTENT).
@@ -41,36 +41,36 @@
 	Returns the host Frame (100 % of its parent).
 
 	LAYOUT (ScaffoldLayout, adapted). The top bar sits at the top, the bottom bar at the bottom (the Scaffold writes their
-	AnchorPoint and Position once — it places them, as Compose places its slots). Bar heights: a kit top app bar reports its
-	expanded height and its current height (the same State its Size follows — AppBar/Top.luau `measureOf`), so the content
+	AnchorPoint and Position once - it places them, as Compose places its slots). Bar heights: a kit top app bar reports its
+	expanded height and its current height (the same State its Size follows - AppBar/Top.luau `measureOf`), so the content
 	region moves in the same frame as a collapsing bar; any other bar is read from its `Size.Y.Offset`, followed through its
 	Size change signal (give such a bar a pixel height: an AutomaticSize or Scale height reads as its offset only).
 	CONTENT (the ROBLOX DIFFERENCE): Compose places the content at (0, 0) BEHIND the bars and hands it PaddingValues(top =
-	the top bar's measured height, bottom = the bottom bar's height) — the bar consumes the scroll first (nested scrolling),
+	the top bar's measured height, bottom = the bottom bar's height) - the bar consumes the scroll first (nested scrolling),
 	so the list's padding follows the bar. A Roblox ScrollingFrame cannot hand its scroll to a parent and its scrollbar
 	spans the whole frame (it cannot be inset), so content placed behind a bar has its scrollbar covered. The kit places the
-	content in a REGION from the top bar's CURRENT bottom to the bottom bar's top — Body Position = (0, top), Size = (1, 0,
-	1, -(top + bottom)) — so native scrollbars are never under a bar, and `innerPadding.Top` = the kit top bar's expanded
+	content in a REGION from the top bar's CURRENT bottom to the bottom bar's top - Body Position = (0, top), Size = (1, 0,
+	1, -(top + bottom)) - so native scrollbars are never under a bar, and `innerPadding.Top` = the kit top bar's expanded
 	height - its current height (what it has collapsed; 0 for any other bar or none). With it as the scrolling content's
-	PaddingTop, a row sits at `expanded - CanvasPosition.Y` from the screen top — where Compose's content-behind-the-bar
-	layout puts it — and the canvas grows exactly as the region shrinks, so the CanvasPosition never clamps (the layout of
+	PaddingTop, a row sits at `expanded - CanvasPosition.Y` from the screen top - where Compose's content-behind-the-bar
+	layout puts it - and the canvas grows exactly as the region shrinks, so the CanvasPosition never clamps (the layout of
 	AppBar/Scroll.luau "ROBLOX DIFFERENCE"; the settle there moves the canvas with the bar). The bar's scroll `Hook` stays
 	the caller's (Compose: the caller adds `Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)`): put it in the
 	array part of the content's ScrollingFrame. A wheel over a bar does not reach the content (it is not under the bar).
 	FAB (195-225, 234-244): 16 (FabSpacing) from the start ("Start") / end ("End", "EndOverlay") edge or centered
-	("Center"), its bottom 16 above the bottom bar's top — "EndOverlay" (and every position without a bottom bar) 16 above
+	("Center"), its bottom 16 above the bottom bar's top - "EndOverlay" (and every position without a bottom bar) 16 above
 	the scaffold's bottom, over the bottom bar.
 	SNACKBAR (246-254): the SnackbarHost layer spans the scaffold's width and ends at the FAB's top when there is a FAB, else
 	at the bottom bar's top, else at the scaffold's bottom; the kit Snackbar sits centered at its host's Offset (default
-	16) above that edge (Compose's Snackbar adds 12 of its own padding — Snackbar.kt 272).
+	16) above that edge (Compose's Snackbar adds 12 of its own padding - Snackbar.kt 272).
 	Z ORDER (373-377: content 0 < top bar 1 < snackbar 2 < bottom bar 3 < FAB 4): the content region and the bars at the
-	default ZIndex (they do not overlap), the FAB and the snackbar layer in one frame above them (ZIndex 2) — so a
+	default ZIndex (they do not overlap), the FAB and the snackbar layer in one frame above them (ZIndex 2) - so a
 	snackbar sliding in over a bottom bar draws above it (Compose: below).
-	Not here: contentColor (Roblox has no inherited content color — each kit component picks its own role),
+	Not here: contentColor (Roblox has no inherited content color - each kit component picks its own role),
 	contentWindowInsets (the ScreenGui's ScreenInsets / SafeAreaCompatibility own the safe area on Roblox), right-to-left
 	layout.
 	Instances: Scaffold + Body = 2; + Floating (1) when there is a FAB or a SnackbarHost; a FAB adds the Floating frame's
-	UIPadding + UIListLayout (2); a SnackbarHost next to a FAB sits in a SnackbarHost frame + UIFlexItem (2) — at most 7 of
+	UIPadding + UIListLayout (2); a SnackbarHost next to a FAB sits in a SnackbarHost frame + UIFlexItem (2) - at most 7 of
 	its own. No connection for a kit top app bar; one Size signal per other bar; nothing per frame.
 ]]
 

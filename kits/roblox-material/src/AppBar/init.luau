@@ -1,19 +1,19 @@
 --!strict
 --[[
-	App bars (Material 3) — Compose material3 AppBar.kt (androidx/androidx@40ff481 compose/material3/material3/src/commonMain/
+	App bars (Material 3) - Compose material3 AppBar.kt (androidx/androidx@40ff481 compose/material3/material3/src/commonMain/
 	kotlin/androidx/compose/material3/), m3.material.io/components/app-bars.
 
 	    local scroll = Material.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 	    Material.MediumFlexibleTopAppBar({ Title = "Inbox", Subtitle = "3 unread", ScrollBehavior = scroll,
-	        NavigationIcon = { Icon = "rbxassetid://…", Label = "Back", OnClick = back },
-	        Actions = { { Icon = "rbxassetid://…", Label = "Search", OnClick = search } } })
+	        NavigationIcon = { Icon = "rbxassetid://...", Label = "Back", OnClick = back },
+	        Actions = { { Icon = "rbxassetid://...", Label = "Search", OnClick = search } } })
 	    -- in a Material.Scaffold (TopBar = the bar): the content region starts at the bar's current bottom
-	    Content = function(innerPadding) return q.Elem "ScrollingFrame" { scroll.Hook, q.Elem "UIPadding" { PaddingTop = innerPadding.Top }, … } end
+	    Content = function(innerPadding) return q.Elem "ScrollingFrame" { scroll.Hook, q.Elem "UIPadding" { PaddingTop = innerPadding.Top }, ... } end
 
 	Top: TopAppBar / CenterAlignedTopAppBar / MediumTopAppBar / MediumFlexibleTopAppBar / LargeTopAppBar /
 	LargeFlexibleTopAppBar (Top.luau). Scrolling: TopAppBarState + TopAppBarDefaults (pinned / enterAlways /
-	exitUntilCollapsed behaviors and the default heights — Scroll.luau). Bottom: BottomAppBar and FlexibleBottomAppBar (the
-	docked toolbar — Bottom.luau). The action model shared with the toolbars: AppBarAction (Actions.luau).
+	exitUntilCollapsed behaviors and the default heights - Scroll.luau). Bottom: BottomAppBar and FlexibleBottomAppBar (the
+	docked toolbar - Bottom.luau). The action model shared with the toolbars: AppBarAction (Actions.luau).
 ]]
 
 local TopM = require("@self/Top")

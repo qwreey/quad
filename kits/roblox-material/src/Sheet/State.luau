@@ -1,8 +1,8 @@
 --!strict
 --[[
-	SheetState: the state of a sheet — Compose material3 `SheetState` / `rememberBottomSheetState` (androidx/androidx@40ff481
+	SheetState: the state of a sheet - Compose material3 `SheetState` / `rememberBottomSheetState` (androidx/androidx@40ff481
 	compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/SheetDefaults.kt 88-507, 683-692). The
-	bottom sheets (`BottomSheetScaffold`, `ModalBottomSheet`) and the side sheets (`SideSheet`, `ModalSideSheet` — MDC
+	bottom sheets (`BottomSheetScaffold`, `ModalBottomSheet`) and the side sheets (`SideSheet`, `ModalSideSheet` - MDC
 	SideSheetBehavior's STATE_EXPANDED / STATE_HIDDEN are the same two values) take one.
 
 	    local sheet = Material.SheetState({ InitialValue = "Hidden" })               -- Hidden / PartiallyExpanded / Expanded

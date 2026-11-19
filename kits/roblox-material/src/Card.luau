@@ -10,7 +10,7 @@
 	               Elevated  surfaceContainerLow, shadow level 1 (hover 2 when interactive)
 	               Filled    surfaceContainerHighest, no shadow
 	               Outlined  surface + 1 px outlineVariant stroke, no shadow
-	  Children   Slot<Instance>?        the body (`props.Children or q.None` — a Slot is the quad boundary form)
+	  Children   Slot<Instance>?        the body (`props.Children or q.None` - a Slot is the quad boundary form)
 	  OnClick    (() -> ())?            presence (decided at construction) makes the card a TextButton host with the
 	                                    interaction visual; without it the host is a plain Frame (no layer at all)
 	  Disabled   boolean | State<boolean>?   interactive cards only: the M3 disabled container / outline / shadow (table
@@ -18,7 +18,7 @@
 	                                    (Compose's LocalContentColor), so dimming the children to 38 % is up to the caller
 	  Padding    number?                inner padding on all four sides (the host `UIPaddingOffset` shorthand: one managed UIPadding); default none
 	  Gap        number?                vertical stack of the children with this spacing (adds ONE UIListLayout);
-	                                    default none — without it the children position themselves
+	                                    default none - without it the children position themselves
 	  LayoutOrder number | State<number>?
 	  Theme, Modifier                   Modifier: any GuiObject modifier (`q.Modifier "GuiObject" ()...`), applied AFTER
 	                                    the base style (later wins). The base Size is `0,0` + AutomaticSize XY
@@ -32,21 +32,21 @@
 	Instances at rest: Frame + UICorner + Content (+ UIShadow when Elevated, + UIStroke when Outlined, + UIPadding/
 	UIListLayout when asked); interactive adds the state layer (Frame + UICorner + UIStroke focus ring = 3).
 
-	DISABLED (interactive cards) — canon: Compose `Card.kt` `CardDefaults` (androidx-main, read 2026-10-13) with
+	DISABLED (interactive cards) - canon: Compose `Card.kt` `CardDefaults` (androidx-main, read 2026-10-13) with
 	`FilledCardTokens` / `ElevatedCardTokens` / `OutlinedCardTokens`. The disabled colors are COMPOSITED, opaque colors
 	(`a.copy(alpha).compositeOver(b)` = `b:Lerp(a, alpha)` in sRGB), not a translucent "onSurface @ 12 %" container:
 	              container                                              outline                              shadow
-	    Filled    SurfaceVariant @ 38 % over SurfaceContainerHighest     —                                    Level0
+	    Filled    SurfaceVariant @ 38 % over SurfaceContainerHighest - Level0
 	              (`defaultCardColors`: DisabledContainerColor.copy(alpha = DisabledContainerOpacity 0.38)
 	              .compositeOver(ContainerColor))
-	    Elevated  Surface @ 38 % over Surface = Surface                  —                                    Level1
+	    Elevated  Surface @ 38 % over Surface = Surface - Level1
 	              (`defaultElevatedCardColors`: composited over the DisabledContainerColor token itself,      (stays: Disabled-
 	              so the result is plain Surface; the enabled SurfaceContainerLow is dropped)                 ContainerElevation)
 	    Outlined  Surface, unchanged (`defaultOutlinedCardColors`)       Outline @ 12 % over                  Level0
 	                                                                     SurfaceContainerLow (`outlinedCardBorder(false)`:
 	                                                                     DisabledOutlineColor.copy(alpha = 0.12)
 	                                                                     .compositeOver(ElevatedCardTokens.ContainerColor))
-	    content   contentColorFor(container) @ 38 % (`DisabledAlpha`) — not applied by the kit, see `Disabled` above.
+	    content   contentColorFor(container) @ 38 % (`DisabledAlpha`) - not applied by the kit, see `Disabled` above.
 	The composites are `:Compute`s of the theme's RAW roles, animated once (Short4 / Standard, `Style.disabledPick`): a
 	scheme switch and a disabled flip both cross-fade, and no instance is added. Compose snaps the elevation when a card
 	becomes disabled ("No transition when moving to a disabled state"); here the shadow level animates like every other
@@ -167,7 +167,7 @@ local function Card(props: Props): GuiObject
 		fx = f
 		if spec.Shadow ~= nil then
 			local rest = spec.Shadow
-			-- disabled: DisabledContainerElevation — Level1 for the Elevated card, the same as its resting level
+			-- disabled: DisabledContainerElevation - Level1 for the Elevated card, the same as its resting level
 			local level: Quad.State<number> = f.Hovered:Compute(function(self, _prev, dis)
 				return if self:Get() and not dis:Get() then rest + 1 else rest
 			end, disabled)

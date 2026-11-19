@@ -1,6 +1,6 @@
 --!strict
 --[[
-	PopupHits — internal registry of the open Overlay popups that take input, for "is this point on a popup?" (not
+	PopupHits - internal registry of the open Overlay popups that take input, for "is this point on a popup?" (not
 	exported from init.luau). Used only where there is no PlayerGui (a story host's plugin widget); in a game the
 	window manager asks the internal Pointer rule instead. Overlay adds a record when a popup opens and removes it when
 	it closes; the window manager asks `covers(x, y)` before it focuses the window under a press, so pressing a popup
@@ -10,7 +10,7 @@
 		PopupHits.add(record) / PopupHits.remove(record)
 		PopupHits.covers(x, y) -> boolean      x, y in AbsolutePosition space (InputObject.Position)
 
-	A record is { Area: GuiObject } — the popup's catcher area (the whole layer) for a popup that closes on a click
+	A record is { Area: GuiObject } - the popup's catcher area (the whole layer) for a popup that closes on a click
 	outside, else the popup's content holder.
 ]]
 

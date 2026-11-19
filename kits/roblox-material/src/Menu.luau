@@ -23,7 +23,7 @@
 	  Overlay    Overlay.Overlay?                default `Overlay.default()`
 	  Theme      Theme?
 	  Width      number?                         fixed panel width (labels truncate with "…"). nil = fit the widest item
-	                                             (leading + label + trailing + padding), at least 112 — see WIDTH below
+	                                             (leading + label + trailing + padding), at least 112 - see WIDTH below
 	  MaxHeight  number?                         the list scrolls past this (default: the room left on screen)
 	  OnClose    Overlay.OnCloseFn?      once, at the start of closing (item click, outside click, Escape, `.Close()`,
 	                                             or "Destroyed" when the overlay layer died)
@@ -32,51 +32,51 @@
 	         Selected? (container highlight, as the Select field shows the chosen option) }
 
 	WIDTH. Compose's DropdownMenu sizes its column to the widest item (`width(IntrinsicSize.Max)`, each item
-	`sizeIn(minWidth = 112.dp, maxWidth = 280.dp)` — androidx/androidx@5ac4c7c compose/material3/material3/src/commonMain/
+	`sizeIn(minWidth = 112.dp, maxWidth = 280.dp)` - androidx/androidx@5ac4c7c compose/material3/material3/src/commonMain/
 	kotlin/androidx/compose/material3/Menu.kt 1867, 2163-2166, 2388-2391) and does NOT follow the anchor's width; only the
-	exposed dropdown (`ExposedDropdownMenuBox`, `exposedDropdownSize(matchAnchorWidth = true)` — ExposedDropdownMenu.kt
+	exposed dropdown (`ExposedDropdownMenuBox`, `exposedDropdownSize(matchAnchorWidth = true)` - ExposedDropdownMenu.kt
 	202-211) matches its field, which `Select` does by passing `Width`. Without `Width` the kit lets the engine measure
 	(FontFace text cannot be measured synchronously): the panel and its list are `AutomaticSize` X, each row is
-	`AutomaticSize` X (label `AutomaticSize` X + a right UIPadding that reserves the trailing room — for a trailing text,
+	`AutomaticSize` X (label `AutomaticSize` X + a right UIPadding that reserves the trailing room - for a trailing text,
 	its laid-out width + 12 + 16, measured like the panel) and stretched to the
 	widest row (`UIFlexItem` `ItemLineAlignment = Stretch`), and a 0-high 112-wide spacer in the list sets the floor
-	(a `UISizeConstraint.MinSize` on the panel does grow it, but the rows only stretch to the widest SIBLING — Studio
-	2026-10-15). Deviation: no 280 maximum (user decision 2026-10-15 — a long label shows in full rather than "…").
+	(a `UISizeConstraint.MinSize` on the panel does grow it, but the rows only stretch to the widest SIBLING - Studio
+	2026-10-15). Deviation: no 280 maximum (user decision 2026-10-15 - a long label shows in full rather than "…").
 	The width is read back from the laid-out panel (`AbsoluteSize` / its UIScale) right after the overlay mounts it (the
 	engine lays out on read), and the panel is re-placed when that width later changes by 2 px or more (a FontFace that
-	loads). Every reading — the panel's and the trailing texts' — is taken at the panel's FULL scale only: text under a
+	loads). Every reading - the panel's and the trailing texts' - is taken at the panel's FULL scale only: text under a
 	UIScale renders at whole font sizes, so a width read during the open animation is up to ~4 % off and not proportional
 	(Studio 2026-10-15), and following those readings fed back through the re-placing into "Maximum event re-entrancy
 	depth exceeded". The first reading sets the panel's UIScale to 1 and back to the closed scale in the same step (nothing
 	is drawn in between). While it animates open the panel's width breathes with the text's whole font sizes.
 
 	Placement: below the anchor, flipped above when the list does not fit below and there is more room above;
-	clamped horizontally into the overlay layer (so the layer's AbsoluteSize must be laid out — with a zero
+	clamped horizontally into the overlay layer (so the layer's AbsoluteSize must be laid out - with a zero
 	size, e.g. a mock, no flipping/clamping happens). Coordinates are converted to layer space, so a ScreenGui
 	inset does not matter. A panel wider than the layer starts at the layer's left edge (and runs past the right one).
 
 	Motion: the panel mounts at scale .9 (snapped) and a `Util.postHook` flips a Source, so the next write
 	animates to 1 (Motion Short4 / EmphasizedDecelerate); the exit runs the same tween back during the
 	overlay's closing phase (`ExitTime` Short2). Pure scale: no fade (a fade would need a CanvasGroup around
-	the whole panel and the UIShadow does not render through one) — deviation from M3's fade+expand. The scale
+	the whole panel and the UIShadow does not render through one) - deviation from M3's fade+expand. The scale
 	pivots at the panel's top-center (bottom-center when flipped): it grows away from the anchor edge, symmetric left/right.
 
 	Input: pointer/touch via the items (`Activated`); gamepad via engine selection (the items are Selectable and show the
 	kit focus ring). Escape / gamepad B close the menu (Overlay `DismissOnEscape`); the gamepad selection is confined to
 	the menu while it is open and starts on the first enabled item (Overlay `TrapSelection` / `InitialSelection`; the
 	previous selection is restored on close). Keyboard: Up/Down move the selection through the enabled items (wrapping),
-	Return activates the highlighted one — handled by ONE `InputBegan` connection held by the panel (closed when the
+	Return activates the highlighted one - handled by ONE `InputBegan` connection held by the panel (closed when the
 	panel is destroyed) that ignores keys the engine already processed, so it never doubles the engine's own navigation.
 	NOT implemented: type-ahead, submenus.
 
 	Per item at rest: TextButton + state layer (Frame, UICorner, UIStroke) + label = 5 (+1 per icon/trailing text; +2 when
-	the width fits the items — the row's UIFlexItem and the label's UIPadding);
-	a press adds the transient ripple (Ripple.luau, 3) over the whole row — the M3 DropdownMenuItem has a bounded ripple
+	the width fits the items - the row's UIFlexItem and the label's UIPadding);
+	a press adds the transient ripple (Ripple.luau, 3) over the whole row - the M3 DropdownMenuItem has a bounded ripple
 	(Compose Menu.kt, see itemRow). Panel: Frame, UICorner, UIShadow, UIScale (+ScrollingFrame when it scrolls),
 	UIListLayout, UIPadding (+ the 112 spacer Frame when the width fits the items). Divider = 2.
-	Scrolling list: the rows span the full panel width (`VerticalScrollBarInset` None — the thumb overlays the rows'
+	Scrolling list: the rows span the full panel width (`VerticalScrollBarInset` None - the thumb overlays the rows'
 	right edge, so a row's layer and ripple reach the panel edge), thumb onSurface at 50 % (Tokens/State.luau
-	`ScrollBar` — M3 has no scrollbar token; the engine default thumb is white).
+	`ScrollBar` - M3 has no scrollbar token; the engine default thumb is white).
 ]]
 
 local Quad = require("./Quad")
@@ -156,7 +156,7 @@ local ClosedScale = 0.9
 local Corner = Tokens.Shape.corner("ExtraSmall")
 local labelLarge = Text.Label("LabelLarge")
 
--- the same asset-URL test as Icons.luau `isAssetUrl` (rbxthumb:// included — a thumbnail is an image, not text)
+-- the same asset-URL test as Icons.luau `isAssetUrl` (rbxthumb:// included - a thumbnail is an image, not text)
 local function isImage(s: string): boolean
 	return string.match(s, "^rbxasset") ~= nil or string.match(s, "^rbxthumb://") ~= nil or string.match(s, "^https?://") ~= nil
 end
@@ -181,7 +181,7 @@ local function itemRow(
 		Corner = UDim.new(0, 0),
 		-- a bounded ripple over the whole row, as Compose's DropdownMenuItem (clickable(indication = ripple(true)) BEFORE
 		-- fillMaxWidth / padding: androidx/androidx@5ac4c7c compose/material3/material3/src/commonMain/kotlin/androidx/
-		-- compose/material3/Menu.kt 2141-2160). Until 2026-10-08 the kit had `Ripple = false` ("the menu closes on click") —
+		-- compose/material3/Menu.kt 2141-2160). Until 2026-10-08 the kit had `Ripple = false` ("the menu closes on click") -
 		-- but a press is held before the click, and the user saw only the static darkening (Studio QA 2026-10-08, 9th).
 	})
 	local textColor = if selected then theme.Color.OnSecondaryContainer else theme.Color.OnSurface
@@ -209,7 +209,7 @@ local function itemRow(
 	local right = if trailing == nil then 16 elseif trailingIsImage then 12 + 24 + 12 else 16 + TrailingTextWidth
 	-- (fit) the label's right padding = the room the trailing part takes. A trailing TEXT is measured once laid out
 	-- (FontFace text has no synchronous measure): 16 + its width + 12 (Compose: the text's end padding next to a
-	-- trailing slot, DropdownMenuItemHorizontalPadding — Menu.kt 2183-2196, 2376-2377); until then the fixed 64 px guess
+	-- trailing slot, DropdownMenuItemHorizontalPadding - Menu.kt 2183-2196, 2376-2377); until then the fixed 64 px guess
 	local labelPadRight: Quad.Source<UDim> = q.Source(UDim.new(0, right))
 	local fitting = fit ~= nil
 
@@ -254,7 +254,7 @@ local function itemRow(
 				if fit
 					then Util.preHook(function(inst: GuiObject)
 						-- read only while the panel is at FULL scale: text under a UIScale renders at whole font sizes, so
-						-- a reading during the open animation is not proportional (Studio 2026-10-15 — following those
+						-- a reading during the open animation is not proportional (Studio 2026-10-15 - following those
 						-- readings fed back through the panel's re-placing into "Maximum event re-entrancy depth
 						-- exceeded"); a change under 2 px is ignored (sub-pixel jitter)
 						local function measure()
@@ -439,7 +439,7 @@ local function open(o: OpenOptions): OverlayM.Handle
 				end
 			end
 			if fit then
-				-- the minimum width: a 0-high spacer (the rows stretch to the widest sibling — header WIDTH)
+				-- the minimum width: a 0-high spacer (the rows stretch to the widest sibling - header WIDTH)
 				table.insert(rows, 1, Frame { Name = "MinWidth", Size = UDim2.fromOffset(MinWidth, 0), BackgroundTransparency = 1, BorderSizePixel = 0 })
 			end
 			local slot = q.Slot(rows)
@@ -560,8 +560,8 @@ local function open(o: OpenOptions): OverlayM.Handle
 		local p, ps = panel, panelScale
 		if fitCtx ~= nil and p ~= nil and ps ~= nil then
 			-- (fit) place the panel by its laid-out width. Read only at FULL scale (see the trailing measure in itemRow):
-			-- now — the panel is momentarily set to scale 1 and back to its closed scale in this same step, so nothing is
-			-- drawn in between and the running open tween is not disturbed — and later whenever the full-scale width
+			-- now - the panel is momentarily set to scale 1 and back to its closed scale in this same step, so nothing is
+			-- drawn in between and the running open tween is not disturbed - and later whenever the full-scale width
 			-- changes by 2 px or more (the end of the open animation, a FontFace that loads)
 			local placing = false
 			local placedWidth = 0

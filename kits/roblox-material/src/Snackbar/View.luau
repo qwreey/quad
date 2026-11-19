@@ -11,7 +11,7 @@
 	`GlyphButton` (each with the kit state layer). Enter: mounted snapped (transparent, 24 px low) and animated from a
 	PostRef hook: 250 ms slide up (emphasized decelerate) and fade; exit: the reverse while `Closing` is true.
 	Place (`Position`, the host's): "Bottom" = centered, its bottom edge `Offset` above the layer's bottom; "Top" = the
-	mirror image — centered, its top edge `Offset` below the layer's top, mounted 24 px HIGH and sliding down (the
+	mirror image - centered, its top edge `Offset` below the layer's top, mounted 24 px HIGH and sliding down (the
 	same distance, times and easings; the card itself is the same). Canon has no place of its own to mirror: Compose's
 	Snackbar is put wherever the caller puts its SnackbarHost (init.luau "POSITION").
 	Touch targets: the action and close buttons are 48 px tall (close 48 x 48) transparent hit hosts around a 36 px visual
@@ -19,7 +19,7 @@
 	Reports (all callbacks, no queue knowledge here): `OnHover(over)` pointer over the card; `OnFocus(delta)` a button gained
 	(+1) / lost (-1) gamepad / keyboard selection; `OnAction` / `OnClose` a button was activated; `OnDestroyed` the card instance
 	is being destroyed.
-	CanvasGroup lifetime: the group (needed for the fade) stays a CanvasGroup for the snackbar's whole life — an offscreen
+	CanvasGroup lifetime: the group (needed for the fade) stays a CanvasGroup for the snackbar's whole life - an offscreen
 	texture composited every frame while it is up (see init.luau).
 	M3 deviations: no shadow (a UIShadow inside the CanvasGroup would be clipped).
 ]]

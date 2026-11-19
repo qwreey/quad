@@ -3,44 +3,44 @@
 	Sheet parts shared by the bottom sheets, side sheets and navigation drawers: the motion table, the corner square-off
 	patch, the drag handle and the in-tree scrim.
 
-	MOTION — Compose drives these surfaces with motion-scheme SPRINGS (BottomSheet.kt 135-137, BottomSheetScaffold.kt
+	MOTION - Compose drives these surfaces with motion-scheme SPRINGS (BottomSheet.kt 135-137, BottomSheetScaffold.kt
 	257-259, NavigationDrawer.kt 352-355 / 501-502: show / open = DefaultSpatial, hide / close = FastEffects, a released
 	drag settles with DefaultSpatial; StandardMotionTokens.kt 20-27: DefaultSpatial damping 0.9 / stiffness 700, FastEffects
 	1.0 / 3800). The kit tweens instead (Tokens/Motion.luau); each spring maps to the token duration closest to its 1 %
-	settling time — DefaultSpatial (decay rate 0.9 x sqrt(700) = 23.8 /s -> ln 100 / 23.8 = 0.19 s) = Short4 0.2 s,
-	FastEffects (critically damped, sqrt(3800) = 61.6 rad/s -> 0.11 s) = Short2 0.1 s — with the Standard easing.
-	  Sheet     Show 0.2 · Hide 0.1 · Settle 0.2         (bottom sheets)
-	  Drawer    Show 0.2 · Hide 0.1 · Settle 0.2         (ModalNavigationDrawer)
+	settling time - DefaultSpatial (decay rate 0.9 x sqrt(700) = 23.8 /s -> ln 100 / 23.8 = 0.19 s) = Short4 0.2 s,
+	FastEffects (critically damped, sqrt(3800) = 61.6 rad/s -> 0.11 s) = Short2 0.1 s - with the Standard easing.
+	  Sheet     Show 0.2, Hide 0.1, Settle 0.2         (bottom sheets)
+	  Drawer    Show 0.2, Hide 0.1, Settle 0.2         (ModalNavigationDrawer)
 	  Dismissible drawer settle 0.256 Standard          (DismissibleNavigationDrawer does not set a drag motion: DrawerState's
 	                                                     AnchoredDraggableDefaultAnimationSpec, TweenSpec 256 ms, NavigationDrawer.kt 1354)
 	  Side      every kind 0.275 Emphasized              (MDC m3_side_sheet_enter_from_right / exit_to_right: 275 ms,
-	                                                     motionEasingEmphasizedInterpolator — material-components-android@60ff094
+	                                                     motionEasingEmphasizedInterpolator - material-components-android@60ff094
 	                                                     lib/java/com/google/android/material/sidesheet/res/anim/)
 	  Scrim     Short4 Linear                            the fade of the in-tree scrims (the kit Overlay scrim's; Compose fades the
 	                                                     modal sheet's scrim with DefaultEffects 1.0 / 1600 ~ 0.17 s)
 
 	Parts.patch(side, radius, color) -> Frame   a UICorner has ONE radius, but a docked sheet is rounded on its open side
-	    only (the bottom sheet's top corners — Compose CornerExtraLargeTop; the modal drawer's end corners — CornerLargeEnd;
+	    only (the bottom sheet's top corners - Compose CornerExtraLargeTop; the modal drawer's end corners - CornerLargeEnd;
 	    the modal side sheet's inner corners). The surface keeps the full radius and this opaque square of the same color
 	    covers the corners on the docked side: `radius` deep along that edge, the full length of it. Same color, so the two
-	    read as one surface (the kit's earlier two-piece trick — Slider/Track.luau cap/body, Button/Split.luau faces — needs
+	    read as one surface (the kit's earlier two-piece trick - Slider/Track.luau cap/body, Button/Split.luau faces - needs
 	    clips because those surfaces can be translucent; a sheet surface is always opaque). It is drawn below the content
 	    (the content holders carry ZIndex 2).
 	Parts.dragHandle(opts) -> TextButton   Compose BottomSheetDefaults.DragHandle (SheetDefaults.kt 571-589): a 32 x 4 pill
 	    (SheetBottomTokens DockedDragHandleWidth / Height, shape extraLarge = full on 4 px), onSurfaceVariant, 22 px above and
-	    below (DragHandleVerticalPadding, 788-789) — the clickable is the padded 32 x 48 box (the handle's `clickable` comes
+	    below (DragHandleVerticalPadding, 788-789) - the clickable is the padded 32 x 48 box (the handle's `clickable` comes
 	    before the padding in the modifier chain), so the state layer / ripple fill that box. Centered at the top.
-	    RIPPLE — canon has one: the sheets wrap the handle in `Modifier.clickable { ... }` (BottomSheet.kt 364-372,
+	    RIPPLE - canon has one: the sheets wrap the handle in `Modifier.clickable { ... }` (BottomSheet.kt 364-372,
 	    BottomSheetScaffold.kt 392-405), the overload without an `indication` argument, which takes `LocalIndication`
 	    (foundation Clickable.kt 199-210, `useLocalIndication = true`), and MaterialTheme provides the ripple there
-	    (MaterialTheme.kt 109) — a bounded ripple and hover / focus state layer on the rectangular 32 x 48 box. So the kit's
+	    (MaterialTheme.kt 109) - a bounded ripple and hover / focus state layer on the rectangular 32 x 48 box. So the kit's
 	    `Interactive` (corner 0) is the canon look, not a stray effect.
-	    DRAG vs CLICK — the sheet's `anchoredDraggable` sits on the Surface, the handle's `clickable` on a child: once the drag
+	    DRAG vs CLICK - the sheet's `anchoredDraggable` sits on the Surface, the handle's `clickable` on a child: once the drag
 	    passes the touch slop it consumes the pointer and the clickable cancels its press (the ripple fades, no click on
 	    release). `opts.Dragging` (the slide's Dragging State) does that here: when it turns true the handle's press is
 	    cancelled (`fx.CancelPress`). And a pointer click counts only for a press that BEGAN on the handle and was not
-	    cancelled: the engine fires `Activated` on mouse-up over a GuiButton that still holds an unfinished earlier press —
-	    pressed there, released elsewhere — even when the current press began somewhere else (Studio 2026-10-08, Util.luau
+	    cancelled: the engine fires `Activated` on mouse-up over a GuiButton that still holds an unfinished earlier press -
+	    pressed there, released elsewhere - even when the current press began somewhere else (Studio 2026-10-08, Util.luau
 	    "INPUT RULE" and the QA file), so a drag released off the handle would otherwise leave a click armed for a later
 	    unrelated release over it. Gamepad / keyboard activation is not filtered.
 	Parts.scrim(opts) -> TextButton   a full-size Scrim (Scrim.kt 50-79: the scrim color, a tap dismisses), not Selectable.

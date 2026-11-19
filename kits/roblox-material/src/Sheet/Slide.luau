@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Slide: the driver that puts an anchored state (Sheet/Anchored.luau) on screen — the offset of a sliding surface along
+	Slide: the driver that puts an anchored state (Sheet/Anchored.luau) on screen - the offset of a sliding surface along
 	one axis, its tweens, the drag gesture and the settle back to an anchor. Shared by the bottom sheets, the side sheets
 	and the navigation drawers; each of them only says where its anchors are, how long each kind of motion takes and how
 	a released drag picks its target (Compose and MDC differ there).
@@ -21,24 +21,24 @@
 	                                                -- finishes on screen (a closing modal sheet, so the same state can open again)
 	    slide.Destroy()                             -- cancel the settle timer, detach from the state
 
-	Pos: State<{ Offset, Time, Style, Direction }> — Time 0 while a finger drags (the property snaps), the motion of the
+	Pos: State<{ Offset, Time, Style, Direction }> - Time 0 while a finger drags (the property snaps), the motion of the
 	request otherwise (a `q.Tween` of that time; Time 0 also snaps the first layout). `Dragging: State<boolean>`.
 
 	Requests: `Driver.Go(value, kind)` (from Anchored.go) moves the offset to the value's anchor with that kind's motion and
-	schedules ONE settle timer (the motion's time) that writes `Current` — Compose's settledValue changes when the animation
+	schedules ONE settle timer (the motion's time) that writes `Current` - Compose's settledValue changes when the animation
 	ends. A request for a value with no anchor yet (the surface is not laid out) keeps the offset and settles after the same
 	time; the next `Relayout` puts the surface on the anchor. `Driver.Snap(value)` jumps and settles at once.
 
 	Drag: `Interaction.drag` trackers (one per element given `Hook()`, one gesture at a time across them; `LockScroll`, so
 	an ancestor ScrollingFrame does not scroll along). Give `Hook()` to the elements a press actually reaches: a press stops
 	at the first GuiButton under the pointer (Util.luau "INPUT RULE"), so on a surface with an ClickSink that is the sink,
-	never the surface Frame — plus the handle / scrim buttons. Each pointer move
+	never the surface Frame - plus the handle / scrim buttons. Each pointer move
 	adds the axis delta to the offset, coerced into the anchors' range (Compose `newOffsetForDelta`). At release the
 	component's `Release` picks the target from the offset and the pointer velocity (Anchored.tracker); a vetoed target
-	(`Confirm`) settles back to the current value. A press that moved less than the touch slop (8 px — Android
+	(`Confirm`) settles back to the current value. A press that moved less than the touch slop (8 px - Android
 	ViewConfiguration touch slop, 8 dp) is not a drag: `Moved()` stays false so a click on a handle / scrim still counts;
 	past the slop `Moved()` is true while the drag lasts and for 0.25 s after its release (the click that the same press
-	delivers on release is ignored by the caller — the engine's Activated and the input-ended signal come in either order).
+	delivers on release is ignored by the caller - the engine's Activated and the input-ended signal come in either order).
 ]]
 
 local Quad = require("../Quad")

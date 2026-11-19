@@ -1,7 +1,7 @@
 --!strict
 --[[
-	Slot/List.luau — the :List/:Single install path: identityUpdateFn,
-	`Slot_mt._activateList` (the reconcile closure — settle/reconcile/detachCleanup),
+	Slot/List.luau - the :List/:Single install path: identityUpdateFn,
+	`Slot_mt._activateList` (the reconcile closure - settle/reconcile/detachCleanup),
 	the checkListInstall gate, and the public `Slot_mt.List` / `Slot_mt.Single`.
 
 	Installed by `Slot/init.luau` with `(S, module)` (see its header for the split
@@ -15,7 +15,7 @@ local ModuleIdentity = require("../ModuleIdentity")
 local StateHandler = require("../StateHandler") -- round13 Q113 (a): the shared Quad0070 chain walk
 local debugPrint = require("../DebugPrint") -- `q.debug` diagnostics (prefix + one channel)
 
--- `H-571` data-key gate: the one Quad0143 literal — reconcile's O(1) check and the debug pass below both raise it.
+-- `H-571` data-key gate: the one Quad0143 literal - reconcile's O(1) check and the debug pass below both raise it.
 local function notArrayKey(k: any): boolean
 	return type(k) ~= "number" or k % 1 ~= 0 or k < 1
 end
@@ -26,12 +26,12 @@ end
 return function(S: Types.SlotInternal, module: any)
 
 	-- ── debug-only checks (`architecture.md` "debug 층"; kept out of the logic below) ──
-	-- [2026-10-01 user decision — "debug 로 내리기에 동의해"] the full key pass over `:List` data: O(N) on
+	-- [2026-10-01 user decision - "debug 로 내리기에 동의해"] the full key pass over `:List` data: O(N) on
 	-- every reconcile, so it runs only with `q.debug` on. What only it catches: an array that ALSO carries
-	-- non-array keys (`{ a, b, x = 1 }` — the extra keys are ignored with debug off).
+	-- non-array keys (`{ a, b, x = 1 }` - the extra keys are ignored with debug off).
 	-- [2026-10-12 user decision, round14 Q125] the same pass also catches a nil HOLE in the middle
 	-- (`{ "a", nil, "c" }`): every key is a positive integer by then, so "fewer keys than the highest
-	-- key" is a hole — no second pass. With debug off the hole stays undefined: `ipairs` stops there
+	-- key" is a hole - no second pass. With debug off the hole stays undefined: `ipairs` stops there
 	-- and the items behind it go down the KeyGone path, their elements DESTROYED, silently. (The usual
 	-- path cannot check it: reconcile pays O(1) only, and `#items` may sit at the border before the
 	-- hole, so comparing it with the `ipairs` length misses holes.)
@@ -51,7 +51,7 @@ return function(S: Types.SlotInternal, module: any)
 		end
 	end
 	-- [2026-10-06 user decision, round14 Q173 (a)] the `Quad0070` value-chain walk over an identity
-	-- `:Single`/`:List`'s items (round13 Q113 (a)): debug layer — with debug off a State item whose chain
+	-- `:Single`/`:List`'s items (round13 Q113 (a)): debug layer - with debug off a State item whose chain
 	-- loops wraps itself until a stack overflow (undefined).
 	local function checkItemChains(items: any)
 		for _, item in ipairs(items) do
@@ -66,15 +66,15 @@ return function(S: Types.SlotInternal, module: any)
 		return item
 	end
 
-	-- _activateList — called by materializeSlotTree at mount. Fresh path builds
+	-- _activateList - called by materializeSlotTree at mount. Fresh path builds
 	-- the reconcile closure (mounted/userdata/prevKeys upvalues) + subscribes;
 	-- remount path re-anchors only (idempotent guard).
 	function S.Slot_mt._activateList(self: any, physicalTarget: any)
 		if self._lazy then
-			-- `slot:Lazy(fn)` [2026-10-15 user decision]: ONE shot — `fn` runs at this Slot's FIRST mount only and
+			-- `slot:Lazy(fn)` [2026-10-15 user decision]: ONE shot -`fn` runs at this Slot's FIRST mount only and
 			-- its one value is the content. A remount walks `_elements` like a manual Slot (`Slot/Tree.luau`
 			-- materialize) and nothing runs again; to build again, make a new Slot. No State, no Observer, no
-			-- Effect — nothing ever reruns (user: "Effect 가 완전 필요하지 않은 경로"). Marked activated BEFORE
+			-- Effect - nothing ever reruns (user: "Effect 가 완전 필요하지 않은 경로"). Marked activated BEFORE
 			-- `fn` runs: a raise from `fn` is the user's (no pcall) and is not retried by a later mount.
 			if self._listActivated then return end
 			self._listActivated = true
@@ -86,13 +86,13 @@ return function(S: Types.SlotInternal, module: any)
 			end
 			local result = out[1]
 			if result ~= nil and result ~= S.None then
-				S.rawAdd(self, S.wrapElement(result, S.Err.errorBefore), 1) -- mount depth → outermost, like reconcile
+				S.rawAdd(self, S.wrapElement(result, S.Err.errorBefore), 1) -- mount depth -> outermost, like reconcile
 			end
 			return
 		end
 		if self._listActivated then
 			-- remount: keep closure state, move the detachCleanup anchor only.
-			-- (_listObserver re-bind is materializeSlotTree's tail — H-163.)
+			-- (_listObserver re-bind is materializeSlotTree's tail - H-163.)
 			module.Backend.bindLifetime(physicalTarget, self._detachCleanup)
 			return
 		end
@@ -136,7 +136,7 @@ return function(S: Types.SlotInternal, module: any)
 					if idx ~= slotPos then S.rawMove(self, idx, slotPos) end
 				end
 			else
-				local element = S.wrapElement(result, S.Err.errorBefore) -- reconcile depth → outermost
+				local element = S.wrapElement(result, S.Err.errorBefore) -- reconcile depth -> outermost
 				if wasDetached ~= nil then
 					S.releaseElement(self, nil, prev, true)
 					detached[key] = nil
@@ -154,7 +154,7 @@ return function(S: Types.SlotInternal, module: any)
 
 		local function reconcile(items: any)
 			if type(items) ~= "table" or getmetatable(items) ~= nil then
-				-- round3 `H-441`/`H-446` (외부 리뷰 G-11): `#items` on nil/non-table was a VM error blaming Slot.luau —
+				-- round3 `H-441`/`H-446` (외부 리뷰 G-11): `#items` on nil/non-table was a VM error blaming Slot.luau -
 				-- reached from State emit depth too, so outermost; branded tables are not arrays either
 				S.Err.errorBefore(`Quad0142 Slot:List: data must be a plain array (got {typeof(items)}) - a data State must hold one too`, S.SURFACE) -- error-code: shared
 			end
@@ -162,7 +162,7 @@ return function(S: Types.SlotInternal, module: any)
 			-- object) passed the table check, `ipairs` saw nothing and the KeyGone pass silently
 			-- destroyed every element. A nil hole still just stops `ipairs` (documented UB).
 			-- [2026-10-01 user decision] every reconcile pays O(1) only: an array part of length 0 with
-			-- some first key that is not an array position — exactly that symptom (the map / object
+			-- some first key that is not an array position - exactly that symptom (the map / object
 			-- case). The full key pass (an array WITH extra non-array keys) is debug-only.
 			if #items == 0 then
 				local k = next(items)
@@ -176,7 +176,7 @@ return function(S: Types.SlotInternal, module: any)
 			local keys, seen = table.create(#items), {}
 			for i, item in ipairs(items) do
 				if item == S.KeyGone then
-					-- round13 Q134 ③ (user decision 2026-09-30): a data item that IS the marker reached
+					-- round13 Q134 3) (user decision 2026-09-30): a data item that IS the marker reached
 					-- updateFn as `Item = KeyGone` with a nonzero Index and vanished in the idiom's first
 					-- line (no `Quad0147` limit either). Outermost: same depth as the raises below.
 					S.Err.errorBefore(`Quad0260 Slot:List: data item #{i} is q.KeyGone - it is the marker updateFn receives when a key disappears, not a data value`, S.SURFACE)
@@ -186,7 +186,7 @@ return function(S: Types.SlotInternal, module: any)
 					-- fail-fast domain error instead of Luau's raw "table index is nil"
 					-- at seen[key] (통합 리뷰 발견). errorBefore (outermost), not
 					-- Nearest: reconcile runs at dispatch/emission depth (mount or
-					-- data:Set), never as a direct user call — `H10-2` reasoning,
+					-- data:Set), never as a direct user call -`H10-2` reasoning,
 					-- same for the duplicate-key raise below
 					S.Err.errorBefore(`Quad0144 Slot:List: keyFn returned {if key == nil then "nil" else "NaN"} for item #{i}`, S.SURFACE)
 				end
@@ -198,10 +198,10 @@ return function(S: Types.SlotInternal, module: any)
 			end
 
 			-- round13 Q113 (a) (user decision 2026-10-01): an identity :Single/:List (a State element's
-			-- wrapper, or `slot:Single(st)` without an updateFn) mounts each item as-is — a State item
+			-- wrapper, or `slot:Single(st)` without an updateFn) mounts each item as-is - a State item
 			-- whose chain loops (`st:Set(st)` on a State already in a Slot) would wrap itself forever.
 			-- Checked BEFORE the batch gate goes On so the raise leaves this Slot showing its previous
-			-- element (the State already holds the new value — that write happened before this ran).
+			-- element (the State already holds the new value - that write happened before this ran).
 			if module.debug and updateFn == identityUpdateFn then checkItemChains(items) end
 
 			local blocker = S.BK._getBlocker(self)
@@ -212,7 +212,7 @@ return function(S: Types.SlotInternal, module: any)
 			-- gone now are settled before the item loop, the mounted ones from the HIGHEST raw position down. With the
 			-- old order (items first, gone keys after, in `pairs` order) a full replace inserted every new element in
 			-- front of the N old ones still in the array (each `rawAdd` re-indexes / splices everything behind it) and
-			-- then removed the old ones from the middle — O(N^2) (N=5000: ~2.1 s in the CLI mock). Gone first and
+			-- then removed the old ones from the middle - O(N^2) (N=5000: ~2.1 s in the CLI mock). Gone first and
 			-- descending, each removal is at the tail and every later `rawAdd` appends: O(N). The final state is the
 			-- same (differential fuzz, `audit/round13-q76b-proto/`); the ORDER of updateFn calls in a cycle is not a
 			-- contract (user: "updateFn 이 불리는 순서는 정함 없음으로 계약"). The gone keys are collected into a list
@@ -252,11 +252,11 @@ return function(S: Types.SlotInternal, module: any)
 				local prev = S.unwrapElement(mounted[key] or (self._detached and self._detached[key]))
 				local candidateSlot = slotPos + 1
 				local physIndex = S.BK.getOffsetAt(self, candidateSlot) - offset:Get() + 1
-				-- 2026-09-15 (user decision): a FRESH context table per call — a reused one would let a closure
+				-- 2026-09-15 (user decision): a FRESH context table per call - a reused one would let a closure
 				-- made inside updateFn read a later item's fields (cost: audit/updatefn-ctx-table-bench-2026-09-15)
 				local result, ud = updateFn({ Item = item, Index = physIndex, Offset = offset, Prev = prev, UserData = userdata[key] })
 				if result == S.KeyGone then
-					-- round11 탐사 I′ 5: the third sentinel is an INPUT marker, never a return — it used to die as "cannot mount this value"
+					-- round11 탐사 I′ 5: the third sentinel is an INPUT marker, never a return - it used to die as "cannot mount this value"
 					S.Err.errorBefore("Quad0146 Slot:List: updateFn returned q.KeyGone - it is the marker updateFn RECEIVES when a key disappears; return nil/q.None to drop the element or q.Detach to hold it", S.SURFACE)
 				end
 				if result == S.None then result = nil end
@@ -270,9 +270,9 @@ return function(S: Types.SlotInternal, module: any)
 			-- [2026-10-02 user decision, round14] `H-38` reverted to the cycle-end swap (`H-480`): this
 			-- cycle's key set becomes the next cycle's "last" set in one write. The old incremental
 			-- writes (record before settle, clear after KeyGone) only mattered after an `updateFn` /
-			-- settle raise — a state quad does not define (user: "updateFn 자체가 던진 이후 상태를
+			-- settle raise - a state quad does not define (user: "updateFn 자체가 던진 이후 상태를
 			-- 우린 정의한 적 없어"); after such a raise this swap does not run, so the keys that cycle
-			-- added are not asked about again (observed — not a contract).
+			-- added are not asked about again (observed - not a contract).
 			prevKeys = seen
 
 			if ownsGate then
@@ -308,12 +308,12 @@ return function(S: Types.SlotInternal, module: any)
 		end
 	end
 
-	-- 4순회 `H-385`: the install gates run at the PUBLIC entry — `Single` is tagged
+	-- 4순회 `H-385`: the install gates run at the PUBLIC entry -`Single` is tagged
 	-- and delegates to `List`, so a gate raised inside `List` was nearest to
 	-- `Single`'s own delegation line (`Slot/List.luau`), not the user's `:Single(...)`.
-	-- round13 Q134 ④ (user decision 2026-09-30 — cheap entry gate): only `== false` meant "not owned",
+	-- round13 Q134 4) (user decision 2026-09-30 - cheap entry gate): only `== false` meant "not owned",
 	-- so "false"/0 silently OWNED; the option is a boolean. A helper so `:Single` gates at its own entry
-	-- too (code-review 2026-09-30 — `H-385`: blame the user's call and name the surface they called).
+	-- too (code-review 2026-09-30 -`H-385`: blame the user's call and name the surface they called).
 	local function checkOwnsElements(opts: any, surface: string)
 		if opts ~= nil and opts.OwnsElements ~= nil and type(opts.OwnsElements) ~= "boolean" then
 			S.Err.errorBeforeNearest(`Quad0259 {surface}: opts.OwnsElements must be a boolean (got {typeof(opts.OwnsElements)})`, S.SURFACE)
@@ -333,7 +333,7 @@ return function(S: Types.SlotInternal, module: any)
 			S.Err.errorBeforeNearest(`Quad0150 Slot:List: updateFn must be a function (got {typeof(updateFn)})`, S.SURFACE) -- round3 `H-441`
 		end
 		if not ((type(data) == "table" and getmetatable(data) == nil) or S.isState(data)) then
-			-- round3 `H-441`/`H-446`: a plain array or a State of one — branded tables (None/Store/Tween/Modifier)
+			-- round3 `H-441`/`H-446`: a plain array or a State of one - branded tables (None/Store/Tween/Modifier)
 			-- have metatables and used to pass as an empty list
 			S.Err.errorBeforeNearest(`Quad0142 Slot:List: data must be a plain array or a State of one (got {typeof(data)})`, S.SURFACE) -- error-code: shared
 		end
@@ -343,13 +343,13 @@ return function(S: Types.SlotInternal, module: any)
 		if keyFn ~= nil and type(keyFn) ~= "function" then
 			S.Err.errorBeforeNearest(`Quad0152 Slot:List: keyFn must be a function (got {typeof(keyFn)})`, S.SURFACE) -- round3 `H-446`
 		end
-		-- [2026-09-16 hunt F] the option bag was the one unchecked argument — gated BEFORE `_listed` (a rejected call must not half-install, code-review) (`H-441`/`H-446` closed the
+		-- [2026-09-16 hunt F] the option bag was the one unchecked argument - gated BEFORE `_listed` (a rejected call must not half-install, code-review) (`H-441`/`H-446` closed the
 		-- others): a number died on `opts.OwnsElements` with this file on the blame line, a string
 		-- indexed to nil and silently dropped the option.
 		if opts ~= nil and type(opts) ~= "table" then
 			S.Err.errorBeforeNearest(`Quad0153 Slot:List: opts must be a table (got {typeof(opts)})`, S.SURFACE)
 		end
-		checkOwnsElements(opts, "Slot:List") -- round13 Q134 ④
+		checkOwnsElements(opts, "Slot:List") -- round13 Q134 4)
 		self._listed = true
 		self._listData = data
 		self._updateFn = updateFn
@@ -381,7 +381,7 @@ return function(S: Types.SlotInternal, module: any)
 		if opts ~= nil and type(opts) ~= "table" then -- [2026-09-16 hunt F] same gate at this entry so the blame is this call
 			S.Err.errorBeforeNearest(`Quad0155 Slot:Single: opts must be a table (got {typeof(opts)})`, S.SURFACE)
 		end
-		checkOwnsElements(opts, "Slot:Single") -- round13 Q134 ④ at this entry too (code-review 2026-09-30)
+		checkOwnsElements(opts, "Slot:Single") -- round13 Q134 4) at this entry too (code-review 2026-09-30)
 		if S.isState(state) then
 			-- [2026-09-15 code-review] cross-instance gate at the PUBLIC entry (`H-385` reasoning): inside `List`
 			-- it would name "Slot:List" and blame this file's delegation line, not the user's `:Single(...)`
@@ -389,16 +389,16 @@ return function(S: Types.SlotInternal, module: any)
 		end
 		local uf = updateFn or identityUpdateFn
 		-- `H-467` (Gemini 5차 G-16, 사용자 Q30 "의미론적으로 None == nil"): None is the
-		-- absent element too — `{ None }` used to reach updateFn as an item and never KeyGone
+		-- absent element too -`{ None }` used to reach updateFn as an item and never KeyGone
 		local None = S.None
 		local data = if S.isState(state)
 			then state:Compute(function(v: any) local g = v:Get(); return (if g == nil or g == None then {} else { g }) end)
 			else (if state == nil or state == None then {} else { state })
-		-- same context shape as :List (Index included — one updateFn works for both)
+		-- same context shape as :List (Index included - one updateFn works for both)
 		return self:List(data, uf, function() return true end, opts)
 	end
 
-	-- `slot:Lazy(fn)` [2026-10-15 user decision]: install a one-shot builder — `fn()` runs when this Slot is first
+	-- `slot:Lazy(fn)` [2026-10-15 user decision]: install a one-shot builder -`fn()` runs when this Slot is first
 	-- mounted (inside its mount walk, after whatever filled a Context / PreRef above it), never at install
 	-- unless the Slot is already mounted. Same install rules and CRUD lock as :List/:Single (`_listed`).
 	function S.Slot_mt.Lazy(self: any, fn: any): any

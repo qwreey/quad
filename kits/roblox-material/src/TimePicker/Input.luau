@@ -1,12 +1,12 @@
 --!strict
 --[[
-	M3 time picker, INPUT form — Compose `TimeInput(state, modifier, colors)` (TimePicker.kt = androidx/androidx@40ff481
+	M3 time picker, INPUT form - Compose `TimeInput(state, modifier, colors)` (TimePicker.kt = androidx/androidx@40ff481
 	compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TimePicker.kt 300-318, TimeInputImpl
 	2033-2228, TimeInputTransformation 3655-3744, SupportingText 3746-3787, TimePickerTextField 3789-3933).
 
 	    Material.TimePicker.Input({ Value = t, Is24Hour = true })
 
-	Props (all `read`) — as `Dial` without LayoutType:
+	Props (all `read`) - as `Dial` without LayoutType:
 	  Value Source<Time>, Is24Hour boolean?, Locale ("en" | "ko")?, OnChange ((Time) -> ())?, Theme, Modifier, Hooks
 	OnChange fires after a USER edit made Value change (a typed valid hour / minute, the AM/PM toggle).
 
@@ -16,23 +16,23 @@
 	the error in error color). 12 h 272 x 111, 24 h 216 x 111.
 
 	FIELD LOOK (TimePickerTextField + defaultTimeInputColors 848-889): the field being edited (Compose `selection`) is an
-	outlined text field — focused: primaryContainer + onPrimaryContainer text + 2 px outline border, unfocused: surface-
+	outlined text field - focused: primaryContainer + onPrimaryContainer text + 2 px outline border, unfocused: surface-
 	ContainerHighest + 1 px; the other field is a TimeSelector (surfaceContainerHighest / onSurface, no border). Invalid:
 	errorContainer, the edited field's text and border in error, the other's text onErrorContainer. Roblox has one TextBox
 	per field for both looks: clicking (focusing) the other field makes it the edited one, and a field that stops being
-	edited shows the TimeSelector's text ("07" — the valid hour for display, else what was typed).
+	edited shows the TimeSelector's text ("07" - the valid hour for display, else what was typed).
 
 	TYPING (Clock.editField / hourFromTyped; the Model keeps Compose's hourInput / minuteInput):
-	  * digits only (anything else is reverted), at most two — a third digit typed into a full field replaces it
+	  * digits only (anything else is reverted), at most two - a third digit typed into a full field replaces it
 	  * hour: 24 h as typed; 12 h mapped into the current period (12 -> 0 / 12, else +12 in PM); valid = isValidHour
-	    (12 h AM 0..11 / PM 12..23 — so "13" is an error in 12 h); a valid hour writes Value; invalid keeps the last valid
-	    Value and shows the error ("Hour must be 1–12" / "Hour must be 0–23"); empty = 0 (12 in a 12 h PM state)
+	    (12 h AM 0..11 / PM 12..23 - so "13" is an error in 12 h); a valid hour writes Value; invalid keeps the last valid
+	    Value and shows the error ("Hour must be 1-12" / "Hour must be 0-23"); empty = 0 (12 in a 12 h PM state)
 	  * after two digits, or a single 12 h digit 2..9, with a valid hour, editing moves to the minute field (focus moves)
 	  * Enter in the hour field moves to the minute field when the hour is valid (Compose ImeAction.Next)
-	  * minute: 0..59 valid ("Minute must be 0–59"); empty = 0
+	  * minute: 0..59 valid ("Minute must be 0-59"); empty = 0
 	  * an outside change of Value (the dial in the modal, the AM/PM toggle, a `:Set`) rewrites both texts
 	Not done: Compose focuses the edited field as soon as the TimeInput appears; the inline component does not take the
-	keyboard focus on its own (`Input.build(...).Focus()` — the Modal calls it when it shows the input). No state layer
+	keyboard focus on its own (`Input.build(...).Focus()` - the Modal calls it when it shows the input). No state layer
 	or ripple on the fields (Compose's text field has none; its TimeSelector surface has one).
 
 	Instances (12 h): host + inner frame + 2 x (TextBox + UICorner + UIStroke + supporting label) + ":" + toggle 13 = 24.

@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Void — the single no-op function quad exports.
+	Void - the single no-op function quad exports.
 	`.claude/base/architecture.md` source tree `Void.luau` line / `H-162`.
 
 	Every place that would otherwise hand out a fresh `function() end`

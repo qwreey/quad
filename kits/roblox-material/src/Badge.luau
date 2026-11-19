@@ -1,18 +1,18 @@
 --!strict
 --[[
-	M3 badge — Compose material3 `Badge` and the placement of `BadgedBox` (androidx/androidx@40ff481 compose/material3/
+	M3 badge - Compose material3 `Badge` and the placement of `BadgedBox` (androidx/androidx@40ff481 compose/material3/
 	material3/src/commonMain/kotlin/androidx/compose/material3/Badge.kt 63-238; tokens/BadgeTokens.kt).
 
 	    Material.Badge()                       -- the small dot (no content)
 	    Material.Badge({ Text = "8" })         -- the large badge with a label
-	Props (all optional, `read`): Text (string | State<string>)? — nil = small badge; Theme, Modifier (Frame), Hooks.
+	Props (all optional, `read`): Text (string | State<string>)? - nil = small badge; Theme, Modifier (Frame), Hooks.
 	  Small: 6 x 6 (BadgeTokens.Size), error, corner full.
 	  Large: 16 high (LargeSize), at least 16 wide (`defaultMinSize`), the label (LabelSmall, onError) padded 4 on each side
 	  (BadgeWithContentHorizontalPadding), error container, corner full. The host grows with the text (AutomaticSize X; the
 	  label carries a minimum width of 8 so a one-digit badge stays a 16 x 16 circle).
 	Instances: small 2 (Frame + UICorner); large 5 (Frame + UICorner + UIPadding + the TextLabel "Text" + UISizeConstraint).
 
-	Badge.position(hasText) -> UDim2 — BadgedBox placement (Badge.kt 104-127): the badge's Position inside a 24 x 24 ICON box
+	Badge.position(hasText) -> UDim2 - BadgedBox placement (Badge.kt 104-127): the badge's Position inside a 24 x 24 ICON box
 	(the anchor). Small: its start edge 6 from the anchor's end (BadgeOffset), its top at 6 - 6 = 0 (a 6 px vertical
 	overlap); large: its start edge 12 from the anchor's end (BadgeWithContentHorizontalOffset), its top 14 - 16 = -2 above the
 	anchor's top (BadgeWithContentVerticalOffset). The badge rulers of the navigation items (BadgeEndRuler / BadgeTopRuler,

@@ -1,11 +1,11 @@
 --!strict
 --[[
-	Pointer — internal "is this element on top under the pointer" (not exported from init.luau). ONE rule for hover,
+	Pointer - internal "is this element on top under the pointer" (not exported from init.luau). ONE rule for hover,
 	tooltips and the window manager's press-to-front: walking the engine's list of GUI objects at the point from the
-	top, the element (or one of its descendants) comes before anything that TAKES THE CLICK — a GuiButton, a TextBox or
+	top, the element (or one of its descendants) comes before anything that TAKES THE CLICK - a GuiButton, a TextBox or
 	an Active GuiObject. So a hover look agrees with where a press would go.
 
-	Why it is needed: the engine sends MouseEnter / MouseLeave to COVERED elements too — a TextButton, an Active Frame
+	Why it is needed: the engine sends MouseEnter / MouseLeave to COVERED elements too - a TextButton, an Active Frame
 	or a ScrollingFrame on top does not stop them; only clicks are taken by what is on top (Studio-confirmed
 	2026-10-20). `PlayerGui:GetGuiObjectsAtPosition` lists the objects topmost first (Studio-confirmed the same day).
 

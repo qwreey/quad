@@ -6,16 +6,16 @@
 		              a horizontal row (children keep their own widths); Spacing defaults to Style ItemSpacing.X
 		Group         { Children, Style?, Modifier? }                 a vertical stack (ItemSpacing.Y apart)
 		Indent        { Children, Width: number?, Style?, Modifier? } a vertical stack indented by IndentSpacing
-		Separator     { Style?, Modifier? }                           a 1px horizontal rule, as wide as its parent — or,
+		Separator     { Style?, Modifier? }                           a 1px horizontal rule, as wide as its parent - or,
 		              under a parent that sizes its width to its children (AutomaticSize X / XY: a menu panel), as wide
 		              as the widest sibling
 		SeparatorText { Text: string | State<string>, Style?, Modifier? }   rule - text - rule
-		Kids(...)     helper: `Kids(a, b, c)` = `q.Slot({ a, b, c })` (a manual-CRUD Slot<Instance>) — Instances only:
+		Kids(...)     helper: `Kids(a, b, c)` = `q.Slot({ a, b, c })` (a manual-CRUD Slot<Instance>) - Instances only:
 		              a Slot element cannot be nil or `q.None` (unlike an element's array part); build the list first for
 		              conditional children. An empty Slot in an element's array part is `q.Slot<<Instance>>()`.
 
 	Containers are ONE Frame (+ one UIListLayout); they grow with their content (AutomaticSize Y, full width) and take
-	their children as a Slot (docs/how-to/01 §4) so a caller can add/remove children later.
+	their children as a Slot (docs/how-to/01 4) so a caller can add/remove children later.
 ]]
 
 local Quad = require("./Quad")
@@ -156,10 +156,10 @@ function Layout.Indent(props: IndentProps): Frame
 	})
 end
 
--- [2026-10-21 user decision — devplorer U28] a scale width under a parent that sizes its width to its children makes
+-- [2026-10-21 user decision - devplorer U28] a scale width under a parent that sizes its width to its children makes
 -- that parent grow to ITS parent's width (a menu panel became a screen-wide band, Studio-confirmed). Under such a
 -- parent the rule is 0 wide and stretched to the widest sibling instead (the menu rows' way); everywhere else it is
--- the parent's width — the stretch alone gives 0 in a fixed-width list (it follows the widest item, not the
+-- the parent's width - the stretch alone gives 0 in a fixed-width list (it follows the widest item, not the
 -- container), and the two together still grow the panel (Studio 2026-10-21). The UIFlexItem is harmless in both
 local function separatorSize(parent: Instance?): UDim2
 	local auto = if parent ~= nil and Visibility.isGuiObject(parent) then (parent :: GuiObject).AutomaticSize else nil

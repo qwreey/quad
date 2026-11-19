@@ -1,6 +1,6 @@
 --!strict
 --[[
-	NumberFormat — PURE number/colour text helpers shared by the Input widgets (no engine, no quad: runs under plain
+	NumberFormat - PURE number/colour text helpers shared by the Input widgets (no engine, no quad: runs under plain
 	`luau`, see test/spec.pure.numberformat.luau).
 
 		format(v, pattern?, step?)       string      `string.format` with the pattern; "%d"/"%i" patterns round first
@@ -8,7 +8,7 @@
 		parse(text)                      number?     trims; nil for "" / junk / nan / inf
 		clamp(v, min?, max?)             number
 		snap(v, step, origin?)           number      nearest multiple of `step` counted from `origin` (float noise removed)
-		normalize(v, min?, max?, step?)  number      snap to step (from min) then clamp — the one rule every widget commits with
+		normalize(v, min?, max?, step?)  number      snap to step (from min) then clamp - the one rule every widget commits with
 		commitText(text, min?, max?, step?)  number? parse + normalize (nil = invalid text: the widget reverts)
 		toFraction(v, min, max)          number      0..1 (clamped); degenerate range -> 0
 		fromFraction(f, min, max)        number

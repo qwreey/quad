@@ -1,9 +1,9 @@
 --!strict
 --[[
-	M2 range slider (`Material.M2.RangeSlider`) — the M2 Slider look (`./Slider.luau`: 4 px track, 20 px round handles
+	M2 range slider (`Material.M2.RangeSlider`) - the M2 Slider look (`./Slider.luau`: 4 px track, 20 px round handles
 	with 40 px halos, 28 px label pills, 2 px ticks) with TWO handles; the active track runs between them. Until
 	2026-10-07 this was the kit's `RangeSlider`; the default is now the M3 look (`../Slider/Range.luau`). Same props and
-	behaviour — both build on `../Slider/Behavior.luau`; this file only draws.
+	behaviour - both build on `../Slider/Behavior.luau`; this file only draws.
 
 	    M2.RangeSlider({ Start = lo, End = hi, Min = 0, Max = 100 })
 

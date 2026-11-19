@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Input — the ONE place the kit touches `UserInputService` / `GuiService:GetGuiInset()`.
+	Input - the ONE place the kit touches `UserInputService` / `GuiService:GetGuiInset()`.
 
 	Why: a story host such as UI Labs renders into a plugin DockWidget where `UserInputService` receives no input; it
 	offers an `Environment.InputListener` instead (InputBegan / InputChanged / InputEnded + MouseMoved, widget space).

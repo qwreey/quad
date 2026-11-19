@@ -1,6 +1,6 @@
 --!strict
 --[[
-	SliderNum (Iris: SliderNum) — a track with a grab handle and the value centred on it.
+	SliderNum (Iris: SliderNum) - a track with a grab handle and the value centred on it.
 
 		SliderNum {
 			Text: string | State<string>?,         trailing label
@@ -14,7 +14,7 @@
 		}
 
 	Press / drag anywhere on the track: the grab centre follows the pointer (x taken from the input position against
-	the AbsolutePosition/AbsoluteSize of the track, read at event time — layout may move). Interaction.drag tracks the pointer
+	the AbsolutePosition/AbsoluteSize of the track, read at event time - layout may move). Interaction.drag tracks the pointer
 	globally only while held. Returns a row Frame: Track (FrameBg) > Grab + ValueText, then the optional label.
 ]]
 

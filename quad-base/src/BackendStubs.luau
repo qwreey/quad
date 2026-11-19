@@ -1,8 +1,8 @@
 --!strict
 --[[
-	BackendStubs — the inventory of names a backend must install, and the one loop that puts a loud
+	BackendStubs - the inventory of names a backend must install, and the one loop that puts a loud
 	`Quad0108` stub on each until a provider overwrites it (round15 `H-929`, user 2026-10-20: "표에 추가만
-	해두고 나중에 다루는거도 동의"). Started with the 3.4.0 top-level backend contract (`q.Elem` and friends —
+	해두고 나중에 다루는거도 동의"). Started with the 3.4.0 top-level backend contract (`q.Elem` and friends -
 	`.claude/research/declaration-surface-plan.md` 5절 "백엔드 계약"): base declares these names in no type
 	(the backend's extension type carries them), only this runtime stub. The `Backend.*` ops still install their
 	stubs in `LifetimeHandle.luau`/`Tag.luau`/`Attr/Key.luau`; moving them here is deferred (no BREAKING either way).

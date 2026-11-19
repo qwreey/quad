@@ -1,6 +1,6 @@
 --!strict
 --[[
-	`Material.M2` — Material 2 looks of components whose default (`Material.X`) is the M3 look. Same props and the same
+	`Material.M2` - Material 2 looks of components whose default (`Material.X`) is the M3 look. Same props and the same
 	behaviour as the default: each pair shares one behaviour module and only the drawing differs.
 
 	    Material.M2.Slider({ Value = v, Min = 0, Max = 100 })        -- thin track + round handle (../Slider/Behavior.luau)
@@ -10,7 +10,7 @@
 	  Slider        `./Slider.luau`        (+ `./SliderTicks.luau`)
 	  RangeSlider   `./RangeSlider.luau`
 	  Switch        `./Switch.luau`
-	Not a theme switch: pick the look per call site. There is no `Style = "M2"` prop on purpose — the M3 components
+	Not a theme switch: pick the look per call site. There is no `Style = "M2"` prop on purpose - the M3 components
 	carry no M2 branch.
 ]]
 

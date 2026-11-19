@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Top app bar scrolling — Compose material3 `TopAppBarState` and the three `TopAppBarDefaults` scroll behaviors
+	Top app bar scrolling - Compose material3 `TopAppBarState` and the three `TopAppBarDefaults` scroll behaviors
 	(androidx/androidx@40ff481 compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/AppBar.kt
 	1400-1436 TopAppBarScrollBehavior, 1712-1984 the factories, 2028-2146 TopAppBarState, 3267-3592 PinnedScrollBehavior /
 	EnterAlwaysScrollBehavior / ExitUntilCollapsedScrollBehavior / settleAppBar).
@@ -12,12 +12,12 @@
 	        end })
 
 	TopAppBarDefaults.pinnedScrollBehavior(opts?) / .enterAlwaysScrollBehavior(opts?) / .exitUntilCollapsedScrollBehavior(opts?)
-	  opts (`read`, optional): State (TopAppBarState? — default a fresh one, rememberTopAppBarState), CanScroll ((() -> boolean)?
-	  — while it returns false the bar ignores the scroll, Compose canScroll).
-	  -> { State: TopAppBarState, IsPinned: boolean, Hook } — put `Hook` in the array part of ONE ScrollingFrame (the content
-	  scrolling below the bar — the Scaffold's content; layout under ROBLOX DIFFERENCE); it follows that frame's `CanvasPosition` and, to settle,
+	  opts (`read`, optional): State (TopAppBarState? - default a fresh one, rememberTopAppBarState), CanScroll ((() -> boolean)?
+	  - while it returns false the bar ignores the scroll, Compose canScroll).
+	  -> { State: TopAppBarState, IsPinned: boolean, Hook } - put `Hook` in the array part of ONE ScrollingFrame (the content
+	  scrolling below the bar - the Scaffold's content; layout under ROBLOX DIFFERENCE); it follows that frame's `CanvasPosition` and, to settle,
 	  moves it (a pre-hook: it keeps the frame until the frame is destroyed).
-	TopAppBarState(opts?) — opts: InitialHeightOffset (number?, default 0). Fields (State<number>): HeightOffset (0 .. the
+	TopAppBarState(opts?) - opts: InitialHeightOffset (number?, default 0). Fields (State<number>): HeightOffset (0 .. the
 	  limit, <= 0), HeightOffsetLimit (set by the bar: minus its collapsible height), ContentOffset (minus the content's scroll),
 	  CollapsedFraction (HeightOffset / HeightOffsetLimit), OverlappedFraction (Compose overlappedFraction: 0 .. 1 over the
 	  first |limit| px of content scroll).
@@ -32,23 +32,23 @@
 	  enterAlways          every scroll moves HeightOffset by the same distance: scrolling down hides the bar, any scroll up
 	                       brings it back
 	  exitUntilCollapsed   scrolling down collapses; the bar expands again only as the content reaches its top
-	SETTLE (settleAppBar, AppBar.kt 3542-3592): when the scroll stops part way (the canvas has not moved for 0.1 s — the kit's
-	stand-in for the end of a fling — and the left mouse button is up: a scrollbar thumb held still is not the end of the
+	SETTLE (settleAppBar, AppBar.kt 3542-3592): when the scroll stops part way (the canvas has not moved for 0.1 s - the kit's
+	stand-in for the end of a fling - and the left mouse button is up: a scrollbar thumb held still is not the end of the
 	scroll) a behavior that is not pinned animates HeightOffset to 0 if CollapsedFraction < 0.5, else to the limit
 	(snapAnimationSpec = DefaultEffects -> Short4, Standard; one Heartbeat connection while it runs). Compose animates only
 	the height: the bar had CONSUMED the scroll (onPreScroll, 3417 / 3485), so the list's own scroll is unchanged and the
-	Scaffold's top padding (Scaffold.kt 258-265, the bar's measured height) carries the content with the bar — a settled bar
+	Scaffold's top padding (Scaffold.kt 258-265, the bar's measured height) carries the content with the bar - a settled bar
 	never leaves a gap. Here a row's screen place does not follow the bar (layout below), so the settle moves the hooked
 	ScrollingFrame's CanvasPosition by the same amount, keeping CanvasPosition.Y + HeightOffset (the content's own scroll
-	under the bar) constant — exitUntilCollapsed near the top lands on 0 or the collapse range, enterAlways keeps the first
+	under the bar) constant - exitUntilCollapsed near the top lands on 0 or the collapse range, enterAlways keeps the first
 	row on the bar's bottom. If the canvas cannot scroll far enough for a collapse (a list shorter than the collapse range)
 	the settle expands instead. A canvas move that is not the settle's own (wheel, drag, scrollbar) cancels it at once
 	(Studio-measured 2026-10-08 on the gallery: a scrollbar drag released part way and a wheel during the settle).
 	ROBLOX DIFFERENCE: a ScrollingFrame cannot hand its scroll to a parent (no nested scrolling), so the bar does not CONSUME
-	the scroll as Compose's onPreScroll does — the content scrolls by the full distance while the bar collapses alongside.
+	the scroll as Compose's onPreScroll does - the content scrolls by the full distance while the bar collapses alongside.
 	USE `Material.Scaffold` (Scaffold.luau): it lays the screen out so the rows move the way Compose's Scaffold places them
 	(the first row stays right under the bar's bottom edge while it collapses) while the ScrollingFrame itself stays out
-	from under the bar — a Roblox scrollbar spans the whole frame, so a frame behind the bar would have its scrollbar
+	from under the bar - a Roblox scrollbar spans the whole frame, so a frame behind the bar would have its scrollbar
 	covered (fully, at the top of a two-row bar's list). The Scaffold's content region starts at the bar's current bottom
 	and hands the content `innerPadding.Top` = expanded - current height; the ScrollingFrame that carries `Hook` takes it as
 	its UIPadding.PaddingTop. For a custom layout without the Scaffold, with `expanded` the bar's expanded height and

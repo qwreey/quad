@@ -1,7 +1,7 @@
 --!strict
 --[[
-	Selection — the multi-selection rules of an explorer-style list, as pure functions over keys (any value: an
-	Instance, an id). Ported from devplorer (the user's project, `Rows/Select`) — 2026-10-21 user decision with the
+	Selection - the multi-selection rules of an explorer-style list, as pure functions over keys (any value: an
+	Instance, an id). Ported from devplorer (the user's project, `Rows/Select`) - 2026-10-21 user decision with the
 	candidate list; names by a three-model review (audit/naming-devui-2026-10-21d/).
 
 		Selection.apply(current: { key }, anchor: key?, order: { key }, index: number, mode: Mode) -> (next, anchor)

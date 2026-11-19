@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Chip: one selectable round "date chip" — a day cell or a year chip of the date picker — as THREE instances
+	Chip: one selectable round "date chip" - a day cell or a year chip of the date picker - as THREE instances
 	(TextButton host + UICorner + UIStroke). Everything it shows is derived from ONE `Status` State, so a day cell
 	never has to be rebuilt: the picker changes what the status State says.
 
@@ -17,12 +17,12 @@
 	  RangeStart / RangeEnd   drawn exactly like Selected; they only tell the month grid to lay the half band that joins
 	            the end circle to the in-range strip (MonthView `BandEnds`)
 	Hover / pressed / keyboard-focus feedback is the M3 state layer expressed as the host's own background
-	transparency (onSurface at .08 / .10 — no separate layer Frame, that is what keeps a cell at 3 instances);
+	transparency (onSurface at .08 / .10 - no separate layer Frame, that is what keeps a cell at 3 instances);
 	a focused chip also gets a 2 px `Secondary` ring (the UIStroke). A Selected chip does not change on hover
-	(M3 would lay an onPrimary layer on it — dropped to save instances).
+	(M3 would lay an onPrimary layer on it - dropped to save instances).
 
 	Options
-	  Name, Size, Position       Position is a UDim2 (cells are placed absolutely — no UIGridLayout)
+	  Name, Size, Position       Position is a UDim2 (cells are placed absolutely - no UIGridLayout)
 	  Text                       string | State<string>
 	  Status                     State<Status>
 	  Theme                      Theme?
@@ -33,7 +33,7 @@
 	  OnActivated                () -> ()     mouse / touch / gamepad A (skipped while Hidden / Disabled)
 	  OnFocused / OnBlurred      (() -> ())?  engine selection (gamepad / keyboard focus) entered / left
 	  Hooks                      Hooks?       extra array-part values on the host (the month grid seats a KeyNav hook here)
-	Animation: container color / transparency and text color tween (Short2) — except, on Band chips, joining the band,
+	Animation: container color / transparency and text color tween (Short2) - except, on Band chips, joining the band,
 	becoming the END circle and clearing a circle or the band, which snap like Compose's range picker (`snaps`; the
 	Studio QA 2026-10-08 dark flicker).
 	Cost: 3 instances, 12 status-derived States (one `look` record feeds the 3 tweened properties); Band chips +3.

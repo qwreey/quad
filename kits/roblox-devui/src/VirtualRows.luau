@@ -1,8 +1,8 @@
 --!strict
 --[[
-	VirtualRows — a virtualized list of fixed-height rows: tens of thousands of rows, but only the rows the viewport
+	VirtualRows - a virtualized list of fixed-height rows: tens of thousands of rows, but only the rows the viewport
 	touches exist as Instances, and scrolling creates and destroys nothing. Ported from devplorer (the user's project)
-	— 2026-10-20 user decision: "목록 가상화는 그대로 올려도 될 듯해. 좀만 폴리싱 하고". The arithmetic lives in the internal
+	- 2026-10-20 user decision: "목록 가상화는 그대로 올려도 될 듯해. 좀만 폴리싱 하고". The arithmetic lives in the internal
 	RowWindow module (visible range, slot reuse) and has its own pure spec.
 
 		VirtualRows {
@@ -23,11 +23,11 @@
 	    list moves the least it takes to bring the row to the nearest edge.
 	  - Rows have one fixed height (no variable heights) and touch each other (no ItemSpacing between them).
 
-	FOLLOW [2026-10-21 — devplorer `follower`; name by a three-model review, audit/naming-devui-2026-10-21d/]: a log-like
+	FOLLOW [2026-10-21 - devplorer `follower`; name by a three-model review, audit/naming-devui-2026-10-21d/]: a log-like
 	list. While the list is scrolled to its end (it starts there), a grown Count or a resized viewport scrolls to the
 	new end; scrolling up stops it, scrolling back to the end resumes it.
 
-	ROW AT A POINT: `Devui.RowIndexAt(list, y) -> number?` — the row index under screen Y (AbsolutePosition space, as
+	ROW AT A POINT: `Devui.RowIndexAt(list, y) -> number?` - the row index under screen Y (AbsolutePosition space, as
 	the mouse is `UserInputService:GetMouseLocation() - GuiService:GetGuiInset()`), for drag-select and drop targets; nil outside 1..Count or for an Instance VirtualRows did
 	not build. Rows above or below the viewport count (a drag past the edge).
 
@@ -44,7 +44,7 @@
 	The real size is known only after layout, so there are no rows before the first layout pass.
 
 	Size is `UDim2.fromScale(1, 1)` of its parent. Inside a Window, wrap it in a Frame that takes the height left over
-	(a Modifier cannot carry the UIFlexItem child — Quad0059):
+	(a Modifier cannot carry the UIFlexItem child - Quad0059):
 		q.Elem "Frame" ({ Size = UDim2.new(1, 0, 0, 0), BackgroundTransparency = 1,
 			q.Elem "UIFlexItem" ({ FlexMode = Enum.UIFlexMode.Fill }), Devui.VirtualRows({ ... }) })
 	(Studio 2026-10-20: 10,000 rows in a 300 x 300 window made 20 row slots; wheel scrolling rebound them, none made.)

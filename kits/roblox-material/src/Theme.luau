@@ -11,7 +11,7 @@
 
 	Fields
 	  Scheme   Source<"light"|"dark">           the one input everything derives from
-	  Color    { [Role]: State<Color3> }        ANIMATED role tokens — plug straight into properties
+	  Color    { [Role]: State<Color3> }        ANIMATED role tokens - plug straight into properties
 	                                            (`BackgroundColor3 = theme.Color.Primary`). Typed as the
 	                                            Animate result; do not `:Get()` them for color math.
 	  Raw      { [Role]: State<Color3> }        the same roles WITHOUT animation (the instantaneous value for
@@ -19,7 +19,7 @@
 	                                            property only when you want a snap.
 
 	`Overrides = { Light = { Primary = Color3... }?, Dark = { ... }? }` replaces individual roles of one scheme
-	(a game brand color). The merge is done once at `new` — overrides are static; build a second Theme for
+	(a game brand color). The merge is done once at `new` - overrides are static; build a second Theme for
 	a different seed. Roles you do not override keep the baseline value.
 
 	Components take an optional `props.Theme: Theme?` and fall back with `Theme.resolve(props.Theme)`.
@@ -32,7 +32,7 @@ local ColorTokens = require("./Tokens/Color")
 
 export type Role = ColorTokens.Role
 export type SchemeName = ColorTokens.SchemeName
--- The type `state:Apply(q.Animate{...})` returns (`State<Tween<any>>` — the name `Tween` is not re-exported).
+-- The type `state:Apply(q.Animate{...})` returns (`State<Tween<any>>` - the name `Tween` is not re-exported).
 export type Animated = typeof(((nil :: any) :: Quad.Q).Source(Color3.new()):Apply(((nil :: any) :: Quad.Q).Animate({ Time = 0 })))
 export type Overrides = { Light: { [Role]: Color3 }?, Dark: { [Role]: Color3 }? }
 export type Theme = {

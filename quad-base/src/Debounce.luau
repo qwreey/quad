@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Debounce / Throttle — time-based emit gates, as POLICIES on top of
+	Debounce / Throttle - time-based emit gates, as POLICIES on top of
 	`state:Gate`, driven by the injected `setTimeout`/`clearTimeout` ops.
 	`.claude/base/debounce-throttle-plan.md` (1-1 the one-bit model, 5 API shape,
 	5-4 control handles, 6 injected ops, 7 window/timer policy) and
@@ -15,17 +15,17 @@
 	One implementation, one bit (`reset`): Debounce = the signal restarts the
 	window; Throttle = the window length is fixed. Leading/trailing/reopen-after-
 	pass are identical (plan 1-1). Semantics are (A) emit-gate: the gate only
-	DEFERS downstream notification — `:Get()` inside a window is the latest value
+	DEFERS downstream notification -`:Get()` inside a window is the latest value
 	(plan 4).
 
 	Wiring (gate-plan 5번, `H-118` table): the upstream-emit path goes through
-	`pass()` = `blocker:Policy(emit)` — while a window is open the Blocker is On
+	`pass()` = `blocker:Policy(emit)` - while a window is open the Blocker is On
 	(the converse does not hold during a timer-path commit: window closed, Blocker
 	still On until the flush returns), so `pass()` withholds or passes; the timer/handle path calls the
 	gate's `emit()` / `emit(false)` directly and uses its return value ("was
-	anything withheld") — the ONLY channel to the withheld set (`H-86`), which
+	anything withheld") - the ONLY channel to the withheld set (`H-86`), which
 	is why there is no `pending` flag here (`H-32` cannot recur). Every commit
-	flushes through the direct `emit()` FIRST and settles the window after —
+	flushes through the direct `emit()` FIRST and settles the window after -
 	`Blocker:Off()`/`OffWithoutEmit()` are never used as the flush (they run the
 	handle blind: no return value, and `OffWithoutEmit` would discard a live
 	batch); the Blocker is flipped Off only on an empty set. A re-entrant
@@ -36,38 +36,38 @@
 
 	MaxTime uses a second timer (plan 7 form (b)), not `min(Time, deadline -
 	os.clock())` (6-1): base stays clock-free so a virtual-time backend (the
-	test mock) is fully deterministic — plan 11절 "가상 시계로 결정론적 테스트".
+	test mock) is fully deterministic - plan 11절 "가상 시계로 결정론적 테스트".
 	The min-form is a later optimization behind the same surface.
 
-	Time sampling (plan 5-2 — polling, no subscription): `Time` is read at every
+	Time sampling (plan 5-2 - polling, no subscription): `Time` is read at every
 	`openWindow` (the signal path, the trailing reopen in `commitIdle`, `Flush`), right
 	before the schedule and before any state change (`H-509`). `MaxTime` is read once per
-	signal at the entry, into a local — only when `Trailing` can arm it (round11 `H-542`).
+	signal at the entry, into a local - only when `Trailing` can arm it (round11 `H-542`).
 	[2026-10-02 user decision, round14] the round10 Q55 (b) entry cache (`h._time`) is gone:
 	it guarded only one of the timer path's throw sites (a bad Time read) while a throwing
 	downstream callback leaves the same half state, and it made a Time change reach the
 	reopened window one signal late. So a Time State gone bad between signals throws
-	inside the timer callback (or the `Flush` line) when the window reopens — the
+	inside the timer callback (or the `Flush` line) when the window reopens - the
 	callback ran `closeWindow(); clearCap(); emit()` first, so the batch went out and the
 	gate is left Blocker On with no window until the next signal (that signal is withheld
 	and goes out trailing after Time; a Leading gate loses one leading edge). A
 	downstream callback that throws inside `emit()` leaves the same shape. Exception-
-	safety contract: a throw is not recovered (round13 E12, 2026-09-27) — observed, not a
+	safety contract: a throw is not recovered (round13 E12, 2026-09-27) - observed, not a
 	contract.
 
 	Calling this gate's own `handle:Cancel()`/`Flush()` from a callback its flush reached
-	is undefined (round9 (h), user 2026-09-08 — restored 2026-10-02 over round11 `H-570`):
+	is undefined (round9 (h), user 2026-09-08 - restored 2026-10-02 over round11 `H-570`):
 	observed, the commit reopens a window and the next leading signal waits one Time.
-	`q.debug` reports both shapes, from any flush of this gate — the window-end/cap commit, the
+	`q.debug` reports both shapes, from any flush of this gate - the window-end/cap commit, the
 	handle `Flush`, and a leading pass (`checkHandleInFlush` below).
 
 	GC (plan 8): a pending timer holds its gate through the callback upvalues
-	for at most 2 × Time after the last signal (the window that a pass reopens
-	must see an empty set before the gate goes idle) — bounded, self-healing. The
+	for at most 2 x Time after the last signal (the window that a pass reopens
+	must see an empty set before the gate goes idle) - bounded, self-healing. The
 	factory tracks its gates weak-key (5-4) so it never pins them; the strong
 	owner of a gate's handle table is the `onUpstreamEmit` closure (same idiom
 	as `Blocker`'s handle ownership, `H-63`). An `opts.Handle` Ref the USER holds
-	does pin the gate (Ref → h → emit → GateNode → upstream chain) — that is the
+	does pin the gate (Ref -> h -> emit -> GateNode -> upstream chain) - that is the
 	user's keep, same as holding the gated State itself.
 ]]
 
@@ -86,15 +86,15 @@ type Timeout = QuadTypes.Timeout
 local WEAK_KEY_MT = { __mode = "k" }
 
 -- `Time` is read at each window open, `MaxTime` once per upstream signal at the gate's entry
--- (plan 5-2: polling, no subscription — an already scheduled timer keeps its delay; `MaxTime`
+-- (plan 5-2: polling, no subscription - an already scheduled timer keeps its delay; `MaxTime`
 -- is not read at all when `Trailing = false`, `H-542`).
 local function readTime(name: string, field: string, t: any): number
 	local v = if isState(t) then t:Get() else t
 	-- round13 Q100 (a) (user decision 2026-09-28): `math.huge` is a number, not NaN and >= 0, so it
 	-- passed and the gate held its withheld value until `Flush` (Throttle: forever after the leading
-	-- pass). A number tail shows the value (Q90 ⑥ — `(got number)` said nothing for -1 or inf).
+	-- pass). A number tail shows the value (Q90 6) -`(got number)` said nothing for -1 or inf).
 	if type(v) ~= "number" or v ~= v or v < 0 or v == math.huge then
-		-- reached from emit depth (upstream signal), from timer callbacks and from `Flush` — outermost
+		-- reached from emit depth (upstream signal), from timer callbacks and from `Flush` - outermost
 		Err.errorBefore(`Quad0039 {name}: {field} must be a non-negative number less than math.huge (got {if type(v) == "number" then tostring(v) else typeof(v)})`, SURFACE)
 	end
 	return v
@@ -122,12 +122,12 @@ local function checkFlag(name: string, field: string, v: any)
 end
 
 -- ── debug-only checks (`architecture.md` "debug 층"; kept out of the logic below) ──
--- round14 (user decision 2026-10-06 — replaces round11 `H-570`): a downstream callback reached by this
--- gate's own flush that calls this gate's `Cancel` — or `Flush` again — is undefined (round9 (h)). With
--- `q.debug` on, both handle methods walk the call stack (from their CALLER's frame — level 3: this check
+-- round14 (user decision 2026-10-06 - replaces round11 `H-570`): a downstream callback reached by this
+-- gate's own flush that calls this gate's `Cancel` - or `Flush` again - is undefined (round9 (h)). With
+-- `q.debug` on, both handle methods walk the call stack (from their CALLER's frame - level 3: this check
 -- is 1, the method itself 2, so a `Flush` never meets its own frame) for the flush frames of ITS gate and
 -- print one line; the call goes on unchanged. The flush frames (round14 Q174 보강, user decision
--- 2026-10-06): `commitIdle` (window end / MaxTime cap), the handle `Flush`, and `onUpstreamEmit` — whose
+-- 2026-10-06): `commitIdle` (window end / MaxTime cap), the handle `Flush`, and `onUpstreamEmit` - whose
 -- leading pass (`pass()` with the Blocker Off) flushes downstream from inside it. Closure identity, so a
 -- call inside another gate's flush is not reported. No field: the stack unwinds by itself, so a throw
 -- leaves nothing behind (the Observer feedback detector's reasoning).
@@ -152,7 +152,7 @@ function FactoryImpl.__tostring(self: any): string
 	return `{self._name}(Time={tostring(self._opts.Time)})`
 end
 
--- Broadcast (plan 5-4): snapshot before walking — a flush can propagate into
+-- Broadcast (plan 5-4): snapshot before walking - a flush can propagate into
 -- user code that applies this factory again (new gate mid-walk).
 local function eachHandle(self: any, method: string)
 	local snapshot = {}
@@ -181,22 +181,22 @@ function FactoryImpl.__apply(self: any, state: any): any
 	local reset, leading, trailing = self._reset, self._leading, self._trailing
 	local maxTime = opts.MaxTime
 	if opts.Handle ~= nil and opts.Handle.Value ~= nil then
-		-- round9 (j), user 2026-09-08: one Ref targets ONE :Apply — a shared factory
+		-- round9 (j), user 2026-09-08: one Ref targets ONE :Apply - a shared factory
 		-- reused with the same Handle would silently overwrite the first gate's handle.
 		-- BEFORE `state:Gate` (`H-517`: a gate raised after the node exists leaves an
-		-- orphan subscriber on the upstream — the `H-509` ordering rule again) and
-		-- OUTERMOST (`H-517`: this frame is tagged, so Nearest would blame State.luau —
+		-- orphan subscriber on the upstream - the `H-509` ordering rule again) and
+		-- OUTERMOST (`H-517`: this frame is tagged, so Nearest would blame State.luau -
 		-- the quad-error "guard reached only through tagged frames" rule, Q7).
 		Err.errorBefore(`Quad0044 {name}: Handle is already filled - one Handle Ref per :Apply (make a new Ref, or drop Handle and use the factory's :Flush()/:Cancel() broadcast; a Ref with a non-nil default is rejected the same way)`, SURFACE)
 	end
 
 	-- the per-gate handle: Flush/Cancel + the timer state (fields, not
-	-- upvalues, so the ONE table is what every closure — and the registry — sees)
+	-- upvalues, so the ONE table is what every closure - and the registry - sees)
 	local h: any = { _window = nil :: Timeout?, _cap = nil :: Timeout? }
 
 	-- `emit` annotated: `state` is `any` here, so an unannotated parameter is inferred from
-	-- its first use (`emit()` → `() -> boolean`) and `emit(false)` becomes an arity error
-	-- under the new solver (user, 2026-09-08 — LSP `Luau1008`).
+	-- its first use (`emit()` -> `() -> boolean`) and `emit(false)` becomes an arity error
+	-- under the new solver (user, 2026-09-08 - LSP `Luau1008`).
 	local gated = state:Gate(function(emit: QuadTypes.GateEmit)
 		local b = Blocker()
 		local pass = b:Policy(emit)
@@ -219,13 +219,13 @@ function FactoryImpl.__apply(self: any, state: any): any
 			-- precedent): a throwing Time read or a missing backend must not leave the
 			-- Blocker On with no window on the signal path. On the timer path the Blocker
 			-- is still On from the window that just ended, so a throw here leaves that
-			-- shape until the next signal (header — not recovered, observed)
+			-- shape until the next signal (header - not recovered, observed)
 			local t = module.Backend.setTimeout(onWindowEnd, readTime(name, "Time", opts.Time))
 			b:On() -- inside a window: upstream emits are withheld by `pass()`
 			h._window = t
 		end
 		-- idle = no timers + Blocker Off. ONLY on an empty withheld set: `Blocker:
-		-- OffWithoutEmit()` is not a flag flip — it runs the registered handle with
+		-- OffWithoutEmit()` is not a flag flip - it runs the registered handle with
 		-- `emit(false)`, which would DISCARD a non-empty batch (spec 2 caught this).
 		local function goIdle()
 			closeWindow()
@@ -233,10 +233,10 @@ function FactoryImpl.__apply(self: any, state: any): any
 			b:OffWithoutEmit()
 		end
 		-- Timer-path commit: the window is over (expired or cut by the cap). Flush
-		-- FIRST through the direct `emit()` (gate-plan 5번 two paths — the Blocker is
+		-- FIRST through the direct `emit()` (gate-plan 5번 two paths - the Blocker is
 		-- still On, which is fine: the handle is not involved), THEN settle the
 		-- state: if a re-entrant upstream emit already opened the next window, keep
-		-- it (its signal sits in the fresh set — it was withheld, not passed); else
+		-- it (its signal sits in the fresh set - it was withheld, not passed); else
 		-- reopen if anything went through (minimum Time until the next pass), or go
 		-- idle. Shared by window end (trailing) and the MaxTime cap.
 		-- Assigned to a forward-declared local (like `onWindowEnd`/`onCap`/`onUpstreamEmit`) so `-O2` cannot
@@ -262,7 +262,7 @@ function FactoryImpl.__apply(self: any, state: any): any
 			if trailing then
 				commitIdle()
 			else
-				emit(false) -- Trailing = false: the batch is DISCARDED (`H-55` — OffWithoutEmit alone would not empty it)
+				emit(false) -- Trailing = false: the batch is DISCARDED (`H-55` - OffWithoutEmit alone would not empty it)
 				goIdle()
 			end
 		end
@@ -273,7 +273,7 @@ function FactoryImpl.__apply(self: any, state: any): any
 		end
 
 		-- Handle-path commit (5-4): flush now; only if something went through does
-		-- the window restart from now. With nothing withheld this is a true no-op —
+		-- the window restart from now. With nothing withheld this is a true no-op -
 		-- the running window (if any) is untouched (idempotent Flush).
 		function h.Flush(_self: any)
 			if module.debug then
@@ -289,10 +289,10 @@ function FactoryImpl.__apply(self: any, state: any): any
 			if module.debug then
 				checkHandleInFlush(name, "Cancel", commitIdle, h.Flush, onUpstreamEmit)
 			end
-			emit(false) -- drop, no propagation (set now empty → goIdle is safe)
+			emit(false) -- drop, no propagation (set now empty -> goIdle is safe)
 			goIdle()
 		end
-		-- round11 `H-541` (탐사 C′): the per-gate handle is public surface (reference sugar/03) —
+		-- round11 `H-541` (탐사 C′): the per-gate handle is public surface (reference sugar/03) -
 		-- without the tag a throw inside `Flush` (backend `setTimeout` missing) blamed this file
 		-- while the factory's broadcast `Flush` blamed the user's line
 		Err.setFuncLevel(SURFACE, h.Flush, h.Cancel)
@@ -300,24 +300,24 @@ function FactoryImpl.__apply(self: any, state: any): any
 		-- synchronous; the gate already merged the source into its set. Named (not returned inline) so the
 		-- debug handle check above can recognise its frame (a leading pass flushes from inside it).
 		function onUpstreamEmit()
-			-- MaxTime (checkpoint code-review 2026-09-17): read here, before any state change — a cap
+			-- MaxTime (checkpoint code-review 2026-09-17): read here, before any state change - a cap
 			-- read at the tail used to throw after `pass()`/`openWindow()` had moved the Blocker and
-			-- timer (the `H-509` order). round11 `H-542` (탐사 C′): only when it can be armed — a `Trailing = false` Debounce
+			-- timer (the `H-509` order). round11 `H-542` (탐사 C′): only when it can be armed - a `Trailing = false` Debounce
 			-- "does nothing" with MaxTime (reference sugar/03), so it must not validate it either
 			-- (an invalid State there threw on `:Set`) nor re-run a Compute State every signal
 			local maxT = if maxTime ~= nil and trailing then readTime(name, "MaxTime", maxTime) else nil
-			-- `held` = "this signal is withheld, not passed" — read the Blocker BEFORE
+			-- `held` = "this signal is withheld, not passed" - read the Blocker BEFORE
 			-- anything below flips it (`H-510`): a re-entrant emit during a timer-path
 			-- commit sees no window but a still-On Blocker, so `pass()` withholds
 			local held = b.Blocking or not leading
 			if h._window == nil then
-				-- idle: a leading gate passes now (Blocker is Off → `pass()` flushes),
+				-- idle: a leading gate passes now (Blocker is Off -> `pass()` flushes),
 				-- otherwise withhold first
 				-- [2026-09-16 hunt B] `H-509` again, one level up: the callers flipped state BEFORE
-				-- openWindow's read+schedule — a throwing Time read (bad State value, missing backend)
+				-- openWindow's read+schedule - a throwing Time read (bad State value, missing backend)
 				-- left Blocker On with no window and the signal withheld until the next emit.
 				-- Non-leading: open first (schedules, then On), then withhold. Leading: pass while Off,
-				-- then open — a throw there leaves the gate idle, which is consistent.
+				-- then open - a throw there leaves the gate idle, which is consistent.
 				if not leading then
 					openWindow()
 					pass()
@@ -328,7 +328,7 @@ function FactoryImpl.__apply(self: any, state: any): any
 					end
 				end
 			else
-				pass() -- Blocker is On → withheld
+				pass() -- Blocker is On -> withheld
 				if reset then -- the one bit: Debounce restarts the window, Throttle keeps it
 					-- schedule the new window before dropping the old one (same `H-509` rule): if
 					-- the Time read or the backend throws, the old window still ends the batch
@@ -337,7 +337,7 @@ function FactoryImpl.__apply(self: any, state: any): any
 					module.Backend.clearTimeout(old)
 				end
 			end
-			-- MaxTime (Debounce only): a second timer the signal never resets — armed
+			-- MaxTime (Debounce only): a second timer the signal never resets - armed
 			-- when something is withheld and only if trailing can pass it.
 			if held and maxTime ~= nil and trailing and h._cap == nil then
 				h._cap = module.Backend.setTimeout(onCap, maxT :: number)
@@ -360,7 +360,7 @@ local function make(module: any, name: string, reset: boolean, opts: any): any
 		Err.errorBeforeNearest(`Quad0045 {name}: options must be a table (got {typeof(opts)})`, SURFACE)
 	end
 	-- [2026-09-15 사용자 결정] unknown keys (typos) are reported only under `q.debug`, and execution
-	-- continues — non-fatal blame with a cost belongs to the debug layer
+	-- continues - non-fatal blame with a cost belongs to the debug layer
 	if module.debug then
 		for key in opts do
 			if not KNOWN_OPTIONS[key] then
@@ -379,7 +379,7 @@ local function make(module: any, name: string, reset: boolean, opts: any): any
 	if opts.Handle ~= nil and not isRef(opts.Handle) then
 		Err.errorBeforeNearest(`Quad0047 {name}: Handle must be a Ref (got {typeof(opts.Handle)})`, SURFACE)
 	end
-	-- defaults differ per name (plan 5-3 table); both false passes nothing → error
+	-- defaults differ per name (plan 5-3 table); both false passes nothing -> error
 	local leading = if reset then opts.Leading == true else opts.Leading ~= false
 	local trailing = opts.Trailing ~= false
 	if not leading and not trailing then

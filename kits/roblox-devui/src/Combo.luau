@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Combo — a drop-down choice (Iris: Combo + Selectable rows).
+	Combo - a drop-down choice (Iris: Combo + Selectable rows).
 
 		Combo<T>      { Text: string | State<string>,         -- the label after the box (Iris convention: the trailing
 		                                                      --   label of an input / combo is `Text`)
@@ -15,23 +15,23 @@
 		ComboEnum     { Text, Value: Source<EnumItem>, Enum: Enum, Format?, OnChange: ((EnumItem) -> ())?, ... }
 		              options = Enum:GetEnumItems()
 		SearchCombo<T> { the Combo props + Placeholder: string? }   [2026-10-21] the box opens OpenSearchList under it
-		              (SearchList.luau: a search box over a VIRTUALIZED list — thousands of options; Up / Down / Enter);
+		              (SearchList.luau: a search box over a VIRTUALIZED list - thousands of options; Up / Down / Enter);
 		              MaxHeight defaults to 320 there
 
-	Call `Combo<<T>>{ ... }` / `ComboArray<<T>>{ ... }` with the type argument — the solver cannot infer `T` from a
+	Call `Combo<<T>>{ ... }` / `ComboArray<<T>>{ ... }` with the type argument - the solver cannot infer `T` from a
 	`Source<T>` argument (typing-limits: a generic call that takes a `Source<T>` does not infer).
 
 	NO VIRTUALIZATION: every open builds one row per option (a `Slot:List` keyed by option) inside a ScrollingFrame capped at
-	MaxHeight — fine for tens or a few hundred options, but a list of thousands makes the open slow and heavy; filter the
-	`Options` State (e.g. by a search box) or page it yourself for such lists. For a long list where only the rows on screen exist, use `VirtualRows` (fixed-height rows, a reused slot pool — nothing is built or destroyed while scrolling); quad's keyed recipe is `docs/how-to/03-long-lists-and-windowing.md` (quad repo).
+	MaxHeight - fine for tens or a few hundred options, but a list of thousands makes the open slow and heavy; filter the
+	`Options` State (e.g. by a search box) or page it yourself for such lists. For a long list where only the rows on screen exist, use `VirtualRows` (fixed-height rows, a reused slot pool - nothing is built or destroyed while scrolling); quad's keyed recipe is `docs/how-to/03-long-lists-and-windowing.md` (quad repo).
 
 	Structure: root Frame (row) > Box (TextButton: preview text + arrow image) + label. Clicking the box opens the list in
 	the Overlay under the box (position and width read from the box's AbsolutePosition / AbsoluteSize at open time); the
 	list is a ScrollingFrame of rows (PopupParts.row, `Slot:List` over the options) as tall as its rows, capped at
-	MaxHeight (default 200) and at the room left in the layer — above the box instead when the list needs more than the
+	MaxHeight (default 200) and at the room left in the layer - above the box instead when the list needs more than the
 	room below and there is more above. The height is set from the rows' content size, not left to AutomaticSize: an
 	automatically sized ScrollingFrame ignores a UISizeConstraint (Studio 2026-10-21: 61 rows under a 163 cap grew to
-	1159 px — devplorer U20).
+	1159 px - devplorer U20).
 	Choosing a row writes the Source and closes; Escape, a click outside (the Overlay's catcher) and destroying the Combo
 	close it too. Every open builds a fresh list (the Overlay owns and destroys it), so a closed Combo holds nothing but
 	the box. While open, a changing `Options` State updates the list in place.
@@ -200,8 +200,8 @@ local function core(spec: CoreSpec): Frame
 				Selected = selected,
 				Width = "Fill",
 				OnClick = function()
-					-- close first (as Menu's closeThen): an OnPick that throws must not leave the list — and its
-					-- full-screen click catcher — open
+					-- close first (as Menu's closeThen): an OnPick that throws must not leave the list - and its
+					-- full-screen click catcher - open
 					close()
 					if not enabled:Get() then
 						return -- disabled while the list was open: the pick is refused like a click on the box

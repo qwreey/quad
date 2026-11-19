@@ -1,7 +1,7 @@
 --!strict
 --[[
 	How a day cell looks, as a function of (visible month grid, picked value(s)). One `State<Chip.Status>` per
-	cell — see Chip.luau for what each status draws. These are the only per-cell Computes that read the data.
+	cell - see Chip.luau for what each status draws. These are the only per-cell Computes that read the data.
 
 	Status.selectable(min, max, isDisabled) -> (Date) -> boolean     inside [min, max] and not disabled
 	Status.single(opts) -> StatusFor                                 one picked date
@@ -10,7 +10,7 @@
 	                                                                 start / end cells of a two-day-or-longer range)
 
 	Priority (single): Hidden (out of month) > Selected (the picked date, even if it is outside the allowed
-	range — an externally set value is shown honestly) > Disabled > Today > Normal.
+	range - an externally set value is shown honestly) > Disabled > Today > Normal.
 	Priority (range): Hidden > RangeStart/RangeEnd (start/end of a complete range; Selected while only one end is
 	picked) > Disabled > InRange > Today > Normal. A range whose start == end draws as one Selected day.
 ]]

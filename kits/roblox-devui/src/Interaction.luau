@@ -1,12 +1,12 @@
 --!strict
 --[[
-	Interaction — reusable input factories shared by every widget. Each factory returns a small handle; the handle's
-	`Hook` goes into the ARRAY PART of the element's props (it is a PostRef — it fills in when the element is built and
+	Interaction - reusable input factories shared by every widget. Each factory returns a small handle; the handle's
+	`Hook` goes into the ARRAY PART of the element's props (it is a PostRef - it fills in when the element is built and
 	connects the element's own signals). Everything a factory opens is closed again: element signals die with the
 	element, and the few global connections (UserInputService during a drag) are closed on drag end, on window-focus
 	loss and when the element is destroyed.
 
-	ONE HANDLE PER ELEMENT: a handle owns per-element state — do not put the same handle on two elements.
+	ONE HANDLE PER ELEMENT: a handle owns per-element state - do not put the same handle on two elements.
 
 	USAGE
 		local Interaction = require("./Interaction")
@@ -39,7 +39,7 @@
 		-- plain "pointer went down on me" (MouseButton1 / Touch); it stops at the first GuiButton / TextBox under the pointer
 		q.Elem "Frame" { Interaction.pointerDown(function(input) ... end) }
 
-	Coordinates are `InputObject.Position` space — the same space as `AbsolutePosition` (and the same for begin/move/end,
+	Coordinates are `InputObject.Position` space - the same space as `AbsolutePosition` (and the same for begin/move/end,
 	so deltas are exact). Convert to
 	element space yourself if you need absolute positions (subtract the element's AbsolutePosition at press time).
 

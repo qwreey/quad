@@ -1,18 +1,18 @@
 --!strict
 --[[
-	Keyboard / gamepad key delivery for a focusable control — the ONE implementation behind the Slider, the date picker's
+	Keyboard / gamepad key delivery for a focusable control - the ONE implementation behind the Slider, the date picker's
 	day cells (keyboard keys + ButtonL1/R1; `Pin = "None"`), the color picker's hue slider and SV area.
 
 	    KeyNav.hook(onKey, onEnd?, opts?)      -- array part of the host; the host also needs `Selectable = true`
 	      onKey(input: InputObject)            a key press that should act on the control
-	      onEnd()                              the selection left the host (the end of a key session — the picker records
+	      onEnd()                              the selection left the host (the end of a key session - the picker records
 	                                           the recent color there, once, instead of once per key press)
 	      opts.Pin   "Horizontal" (default) | "Vertical" | "All" | "Engage" | "None"
 	      opts.HonorProcessed  boolean?         default false: see "processed" below
-	      opts.Engaged  Source<boolean>?        ("Engage" only) written true while the control is engaged — lets the control
+	      opts.Engaged  Source<boolean>?        ("Engage" only) written true while the control is engaged - lets the control
 	                                           draw its "engaged" look (a thicker ring)
 
-	"processed": the kit-wide premise is that the engine marks nav keys `processed` while a control holds selection — and
+	"processed": the kit-wide premise is that the engine marks nav keys `processed` while a control holds selection - and
 	those are exactly the keys a slider / the SV area / the date grid is here for, so by default `processed` is NOT consulted
 	(every kit control uses the default; device-unverified on real hardware). What IS always honored is typing: while a
 	`TextBox` has focus no key is delivered (an Escape / arrow typed into a field must not nudge a value). Since the engine
@@ -28,12 +28,12 @@
 	D-pad direction, so the user can no longer walk away along that axis.
 	  - "Horizontal" (the hue slider, like Slider): only Left/Right are pinned; Up/Down still move the selection to the
 	    neighbouring control. The control must map Left/Right (+ PageUp/PageDown, Home/End) and NOT Up/Down.
-	  - "Vertical" (the vertical Slider / RangeSlider): the same turned 90 degrees — only Up/Down are pinned; Left/Right
+	  - "Vertical" (the vertical Slider / RangeSlider): the same turned 90 degrees - only Up/Down are pinned; Left/Right
 	    walk the selection on. The control maps Up/Down (+ PageUp/PageDown, Home/End) and NOT Left/Right.
 	  - "All" (like Slider but on all four directions): every `NextSelection*` is pinned to the host for as long as it
-	    exists, so the engine never moves selection geometrically — the control moves `GuiService.SelectedObject` itself from
+	    exists, so the engine never moves selection geometrically - the control moves `GuiService.SelectedObject` itself from
 	    `onKey`. Caveat: the D-pad cannot walk out along any axis, so use it only where something else lets the user leave
-	    (a dialog's B); the date grid used it and no longer does (a Docked picker has no B) — device-unverified.
+	    (a dialog's B); the date grid used it and no longer does (a Docked picker has no B) - device-unverified.
   - "None" (the date grid): nothing is pinned; the engine moves selection geometrically on the D-pad, the control
 	    handles the other keys.
 	  - "Engage" (the SV area needs all four directions): the area is NOT pinned while merely selected. ButtonA (or

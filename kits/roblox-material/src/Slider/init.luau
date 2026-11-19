@@ -1,11 +1,11 @@
 --!strict
 --[[
-	M3 slider (the current form — androidx Compose material3 `Slider`, `SliderTokens`; the M3 Expressive configurations of
+	M3 slider (the current form - androidx Compose material3 `Slider`, `SliderTokens`; the M3 Expressive configurations of
 	material-components-android `BaseSlider`): a track split into pieces around a 4 px bar handle, 6 px of empty space on
 	each side of the handle, each piece rounded fully at the track's outer end and 2 px at the end facing the handle; a
 	4 px stop indicator dot at the end of the inactive piece; discrete sliders add 4 px tick dots; a value-label pill
 	next to the handle while dragging or focused.
-	The M2 look (thin track + round handle) is `Material.M2.Slider` (`../M2/Slider.luau`) — the shared props, the same
+	The M2 look (thin track + round handle) is `Material.M2.Slider` (`../M2/Slider.luau`) - the shared props, the same
 	behaviour, none of the M3 variants below (M2 has none).
 
 	    local volume = q.Source(30)
@@ -18,30 +18,30 @@
 	    Slider({ Value = volume, Min = 0, Max = 100, Orientation = "Vertical", Modifier = q.Modifier "Frame" ():Size(UDim2.fromOffset(44, 200)) })
 	    Slider({ Value = volume, Min = 0, Max = 100, Size = "M", TrackIconActiveStart = "rbxassetid://123" })  -- inset icon
 
-	Props: the shared `Behavior.SliderProps` (`./Behavior.luau` — value, pointer, keys and callbacks are documented there
+	Props: the shared `Behavior.SliderProps` (`./Behavior.luau` - value, pointer, keys and callbacks are documented there
 	and shared with the M2 look): Value, Min, Max, Step, ShowTicks, KeyStep, Format, Unit, ShowLabel, Disabled, OnChange,
-	OnChangeEnd, Theme, Modifier (Frame Modifier after the base — default size: the parent's length along the axis, the
+	OnChangeEnd, Theme, Modifier (Frame Modifier after the base - default size: the parent's length along the axis, the
 	handle height across, `UDim2.new(1, 0, 0, 44)` for the default), Hooks; and the M3 variants (all static):
-	  Size          "XS" | "S" | "M" | "L" | "XL"   default "XS" — track / outer corner / handle height / inset icon:
-	                16/8/44/–, 24/8/44/–, 40/12/44/24, 56/16/68/24, 96/28/108/32 (`./Track.luau` header, MDC
+	  Size          "XS" | "S" | "M" | "L" | "XL"   default "XS" - track / outer corner / handle height / inset icon:
+	                16/8/44/ - , 24/8/44/ - , 40/12/44/24, 56/16/68/24, 96/28/108/32 (`./Track.luau` header, MDC
 	                `Widget.Material3Expressive.Slider.*` and tokens md.comp.slider.<size>)
 	  Orientation   "Horizontal" | "Vertical"   default "Horizontal". Vertical (MDC `android:orientation`, Compose
 	                `VerticalSlider`): the track is a column, the handle HANDLE_H wide x 4 tall (Compose
 	                VerticalThumbSize = (HandleHeight, HandleWidth)), Min at the BOTTOM (MDC's vertical slider); the
 	                value label sits LEFT of the handle; Up/Down move it (Left/Right walk the selection on).
 	  TopToBottom   boolean?   Vertical only: Min at the TOP instead (Compose `VerticalSlider(topToBottom = true)`, its
-	                default — this kit defaults to the bottom, user decision 2026-10-08); an error on a horizontal slider
+	                default - this kit defaults to the bottom, user decision 2026-10-08); an error on a horizontal slider
 	  Centered      boolean?   the centered slider (MDC `app:centered` / `setCentered`, Compose `SliderDefaults.CenteredTrack`):
-	                the active track runs from the middle of the track — (Min + Max) / 2, fixed, there is no API for
-	                another origin — to the handle, on either side; an own `Value` starts at the middle. Stop dots at
+	                the active track runs from the middle of the track - (Min + Max) / 2, fixed, there is no API for
+	                another origin - to the handle, on either side; an own `Value` starts at the middle. Stop dots at
 	                both ends, no dot at the middle. An error together with the track icons below.
 	  TrackIconActiveStart / TrackIconActiveEnd / TrackIconInactiveStart / TrackIconInactiveEnd   string?
 	                the INSET ICONS (MDC `app:trackIconActiveStart` .. `trackIconInactiveEnd`, standard slider only,
-	                sizes M / L / XL — an error otherwise): an icon prop value (`Icons.resolve`: an Icons name, an
+	                sizes M / L / XL - an error otherwise): an icon prop value (`Icons.resolve`: an Icons name, an
 	                image URL, or text drawn as a glyph) drawn INSIDE a track piece, 10 px from the piece's end
 	                (Start = the end toward Min, End = toward Max; MDC `m3_slider_track_icon_padding` 10dp), icon size
 	                24 / 24 / 32; hidden while its piece is shorter than icon + 20 (MDC `calculateTrackIconBounds`).
-	                Color: the color of a tick on that piece — SecondaryContainer on the active piece, Primary on the
+	                Color: the color of a tick on that piece - SecondaryContainer on the active piece, Primary on the
 	                inactive (Compose SliderSamples.kt `SliderWithTrackIconsSample`: activeTickColor / inactiveTickColor;
 	                MDC leaves the icon untinted by default).
 	Returns the host `Frame`.
@@ -52,7 +52,7 @@
 	  The handle narrows to 2 px while pressed / dragged / focused (Pressed/FocusHandleWidth); gamepad / keyboard focus
 	  also draws the kit focus ring (3 px `Secondary` UIStroke, 2 px outside the handle). Hover has no visual (M3 tokens:
 	  hover handle width and color unchanged). Label: 32 px pill `InverseSurface` / `LabelLarge` (Regular) `InverseOnSurface`,
-	  12 px above the handle (`Bubble.M3`) — left of it on a vertical slider.
+	  12 px above the handle (`Bubble.M3`) - left of it on a vertical slider.
 	CENTERED geometry (Compose `SliderDefaults.drawTrack` with isCentered, Slider.kt 2402~2620; MDC `getActiveRange` /
 	`drawInactiveTracks` / `drawActiveTracks`, BaseSlider.java 2804~2935): with the value above the middle the Min-side
 	inactive piece ends 6 px before the middle, the active piece runs from the middle (inner corner 2) to 8 px before the
@@ -60,7 +60,7 @@
 	inactive pieces stop 8 px from the handle and there is no active piece. Ticks: none within 6 px of the middle
 	(Compose `tickCenterGap`), none at the two stop dots.
 	Everything but the label and the focus ring is inside the host rectangle (`AutomaticSize` ancestors measure every
-	descendant — `Ripple.luau` "BOUNDED"): the handle is exactly the host's thickness and its center stops one outer
+	descendant -`Ripple.luau` "BOUNDED"): the handle is exactly the host's thickness and its center stops one outer
 	radius from each end.
 	Structure at rest (standard, continuous, XS): host > ActiveCap, ActiveBody, InactiveCap, InactiveBody (clip Frame >
 	Fill + UICorner, 3 each), StopEnd (Frame + UICorner), Handle (Frame + UICorner + FocusRing UIStroke) > Label
@@ -69,11 +69,11 @@
 	(3 each), Active (Frame + UICorner), StopStart, StopEnd (2 each), Handle (3) > Label (3) = 24. The size and the
 	orientation change no count.
 	M3 deviations: the gap is fixed at 6 px around the 4 px handle (Compose re-measures it for the 2 px pressed handle,
-	1 px narrower); Min/Max/Step and the variants are static; no hover visual (as M3) — the M2 look keeps its halo. A
+	1 px narrower); Min/Max/Step and the variants are static; no hover visual (as M3) - the M2 look keeps its halo. A
 	centered slider hides an outer piece no longer than its outer radius and the active piece no longer than 2 px (the
 	standard / range rule; Compose's centered track instead shrinks the corners of a short piece). The stop dot at the Max
 	end hides while an inactive-end inset icon is shown (MDC draws both on the same spot; Compose's icon sample draws no
-	stop dot) — see the 10th-QA notes. No right-to-left layout.
+	stop dot) - see the 10th-QA notes. No right-to-left layout.
 ]]
 
 local Quad = require("./Quad")

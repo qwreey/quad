@@ -1,8 +1,8 @@
 --!strict
 --[[
-	VirtualTable — a table whose rows are virtualized (VirtualRows underneath): a header row, then fixed-height rows
+	VirtualTable - a table whose rows are virtualized (VirtualRows underneath): a header row, then fixed-height rows
 	of text cells; tens of thousands of rows, only the ones on screen exist. Ported in shape from devplorer
-	(`InspectUi.listRows` / `header`) — 2026-10-21 user decision with the candidate list, kept apart from `Table`
+	(`InspectUi.listRows` / `header`) - 2026-10-21 user decision with the candidate list, kept apart from `Table`
 	(which builds every row and lets a cell be any Instance: a different model); names by a three-model review,
 	audit/naming-devui-2026-10-21e/.
 
@@ -23,7 +23,7 @@
 		                     Align: Enum.TextXAlignment?, Color: ((row: T) -> Color3?)? }
 
 	COLUMNS: one column without a Width fills what is left (with none, the last column fills); the columns before it
-	are laid from the left edge, the ones after it from the right edge — a narrow "value" column stays against the
+	are laid from the left edge, the ones after it from the right edge - a narrow "value" column stays against the
 	right side however wide the table is. Text is truncated with an ellipsis inside its cell. More than one column
 	without a Width is an error (which one fills would be a guess).
 	ROWS: hover and selection use the Header colours (as Selectable); a row's click calls OnRowClick. The list is

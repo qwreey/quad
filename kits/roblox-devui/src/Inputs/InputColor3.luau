@@ -1,6 +1,6 @@
 --!strict
 --[[
-	InputColor3 (Iris: InputColor3) — a swatch, R / G / B drag fields (0-255) and a hex box for a Color3 Source.
+	InputColor3 (Iris: InputColor3) - a swatch, R / G / B drag fields (0-255) and a hex box for a Color3 Source.
 
 		InputColor3 {
 			Text: string | State<string>?,         trailing label
@@ -13,7 +13,7 @@
 
 	Swatch | R | G | B (DragNum fields: drag, or click to type, 0-255 integers) | hex box ("#rrggbb"; also accepts "rgb" /
 	"rrggbb" / "#rgb"; invalid text reverts on Enter / focus loss). Returns a row Frame. [2026-10-21] Clicking the swatch
-	opens `OpenColorPicker` on the same Value (live; Cancel puts the colour back) over the window the row is in — that
+	opens `OpenColorPicker` on the same Value (live; Cancel puts the colour back) over the window the row is in - that
 	window is blocked while it is open (Modal "Window"), or the whole screen outside a devui window. `NoPicker = true`
 	keeps the swatch a plain swatch (the picker's own row uses it).
 ]]

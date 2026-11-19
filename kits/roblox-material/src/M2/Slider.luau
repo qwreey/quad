@@ -1,9 +1,9 @@
 --!strict
 --[[
-	M2 slider (`Material.M2.Slider`) — the thin-track look: 4 px active/inactive track, 20 px round handle with a 40 px
+	M2 slider (`Material.M2.Slider`) - the thin-track look: 4 px active/inactive track, 20 px round handle with a 40 px
 	halo (state layer), a 28 px value-label pill above the handle while dragging or focused, 2 px tick marks for discrete
 	sliders. Until 2026-10-07 this was the kit's `Slider` (the 2022 "classic" M3 form); the default `Slider` is now the M3
-	look (`../Slider/init.luau`). Same props and behaviour — both build on `../Slider/Behavior.luau` (value, pointer,
+	look (`../Slider/init.luau`). Same props and behaviour - both build on `../Slider/Behavior.luau` (value, pointer,
 	keys, callbacks); this file only draws.
 
 	    M2.Slider({ Value = volume, Min = 0, Max = 100 })
@@ -19,7 +19,7 @@
 	Structure at rest (continuous): host > Rail > Inactive + Active (each Frame + UICorner), Halo > state layer (3) +
 	Handle (Frame + UICorner) + Label (TextLabel + UICorner + UIPadding) = 14 descendants; discrete adds one 2 px
 	Frame per tick (Step + 1).
-	Note: the 40 px halo reaches 10 px past the host's left / right edge at Min / Max (the label pill reaches above) — a
+	Note: the 40 px halo reaches 10 px past the host's left / right edge at Min / Max (the label pill reaches above) - a
 	static overhang (no size change while interacting), kept from the classic look.
 ]]
 

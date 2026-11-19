@@ -2,7 +2,7 @@
 --[[
 	Hue slider, styled like the kit's Slider: a 16 px rainbow pill rail (one `UIGradient`), a 20 px circular handle
 	with a white ring, filled with the CURRENT PURE HUE, inside a 40 px halo that carries the M3 state layer
-	(hover / focus / dragged — `Interactive`, no ripple). The slider writes ONLY `model.setHue(h)`; the handle
+	(hover / focus / dragged -`Interactive`, no ripple). The slider writes ONLY `model.setHue(h)`; the handle
 	position and fill are Computes of the model, so they cannot disagree with the value.
 
 	Input: `Interaction.drag` (press anywhere on the host jumps there and continues as a drag; three
@@ -10,7 +10,7 @@
 	both sides (the handle CENTER travels from the first to the last rail pixel), read at event time from
 	`AbsolutePosition/AbsoluteSize`. Keys / D-pad while the host holds selection: Left -1 %, Right +1 %,
 	PageDown/PageUp +-10 %, Home/End = the ends (`KeyNav`). Only Left/Right are pinned to the host, so Up/Down still move the
-	gamepad selection on to the neighbouring control (no D-pad trap) — they are not mapped to the hue.
+	gamepad selection on to the neighbouring control (no D-pad trap) - they are not mapped to the hue.
 
 	Instances at rest: host, rail (+UICorner, UIGradient), halo, state layer (3), handle (+UICorner, UIStroke) = 11.
 	M3 deviations: no value bubble (the SV area and the preview already show the hue); hover lights the halo

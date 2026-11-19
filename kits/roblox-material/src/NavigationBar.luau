@@ -1,6 +1,6 @@
 --!strict
 --[[
-	M3 navigation bar — Compose material3 `ShortNavigationBar` + `ShortNavigationBarItem` (androidx/androidx@40ff481
+	M3 navigation bar - Compose material3 `ShortNavigationBar` + `ShortNavigationBarItem` (androidx/androidx@40ff481
 	compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ShortNavigationBar.kt 97-642, the item
 	layout NavigationItem.kt 334-431 / 555-1143; tokens NavigationBarTokens.kt, NavigationBarVerticalItemTokens.kt,
 	NavigationBarHorizontalItemTokens.kt). This is the M3 Expressive bar (64 tall) that MDC documents as the current one
@@ -10,13 +10,13 @@
 
 	    local page = q.Source("home")
 	    Material.ShortNavigationBar<<string>>({ Selected = page, Items = {
-	        { Key = "home", Label = "Home", Icon = "rbxassetid://…" },
-	        { Key = "inbox", Label = "Inbox", Icon = "rbxassetid://…", Badge = "8" },
+	        { Key = "home", Label = "Home", Icon = "rbxassetid://..." },
+	        { Key = "inbox", Label = "Inbox", Icon = "rbxassetid://...", Badge = "8" },
 	    } })
 
 	Props (`read`):
 	  Items         { NavigationDestination<K> }   { Key, Label, Icon?, Badge? } (Navigation/Destination.luau); built once
-	  Selected      Source<K>                      the selected key — the Tabs rule: a click does `SetIfChanged(key)`, then
+	  Selected      Source<K>                      the selected key - the Tabs rule: a click does `SetIfChanged(key)`, then
 	                                               `OnChange(key)` if that changed it, then `OnClick(key)` on every click
 	  OnChange, OnClick   ((key: K) -> ())?
 	  Arrangement   ("EqualWeight" | "Centered")?  ShortNavigationBarArrangement (189-214), default EqualWeight (small windows):
@@ -46,7 +46,7 @@
 	the indicator shape at the indicator's full size, drawn above the icon and label); the whole item is the click target.
 	The ripple / state layer color is the bar's content color onSurface (Compose's `ripple()` reads LocalContentColor, which
 	ShortNavigationBar sets to contentColorFor(surfaceContainer)).
-	Badge: on the icon (Navigation/Item.luau — `Badge = ""` a small dot, otherwise the large badge with the text).
+	Badge: on the icon (Navigation/Item.luau -`Badge = ""` a small dot, otherwise the large badge with the text).
 	Labels are always shown (ShortNavigationBarItem has no alwaysShowLabel). No disabled item (the destination model has no
 	Disabled).
 	Instances per item, Top: TextButton + Indicator (+UICorner) + Icon + Label + Target + state layer 3 = 9; Start: the same 9;

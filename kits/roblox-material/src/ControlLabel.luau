@@ -1,6 +1,6 @@
 --!strict
 --[[
-	ControlLabel (internal): the `Label` text of a selection control (Checkbox / Radio) — the HTML `<label for>` of the
+	ControlLabel (internal): the `Label` text of a selection control (Checkbox / Radio) - the HTML `<label for>` of the
 	kit. The text is a child of the control's own host button, so the WHOLE row (the 48 px control + the text) is one
 	hit and hover area: hovering the text lights the control's state layer and a click / tap on it activates the control
 	(the control's Interaction hook and `Activated` sit on that host). A press that starts on the text ripples from the
@@ -8,7 +8,7 @@
 
 	    host modifier  `ControlLabel.host`        host Size (0, 48) + AutomaticSize X (applied AFTER the control's base,
 	                                              BEFORE the caller's Modifier)
-	    target         `ControlLabel.TargetPosition`  the 40 px Target frame centered at (24, 24) by OFFSET — on an
+	    target         `ControlLabel.TargetPosition`  the 40 px Target frame centered at (24, 24) by OFFSET - on an
 	                                              auto-sized host a scale position would depend on the width it decides
 	    text           `ControlLabel.new(text, theme, disabled)` -> TextLabel at x = 48, 48 high, BodyLarge, onSurface
 	                                              (onSurface @ 38 % disabled)

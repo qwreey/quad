@@ -6,15 +6,15 @@
 	    q.Elem "Frame" { hook, effect, ... }        -- both go in the host's array part
 
 	`step(t, dt)` runs on every `RunService.Heartbeat` with the seconds since the loop (re)started connecting and the
-	frame delta — and at no other time:
+	frame delta - and at no other time:
 	  - NOT before the host exists: an Effect runs once at construction, BEFORE its host is created, so that first run
-	    must connect nothing — `hook` (a PostRef) flips `mounted` once the host's subtree and properties are set and
+	    must connect nothing -`hook` (a PostRef) flips `mounted` once the host's subtree and properties are set and
 	    the Effect re-runs then;
 	  - NOT while `active` is false (an invisible indicator costs nothing): the Effect re-runs when `active` flips
 	    and its cleanup disconnects;
 	  - NOT while the host is outside the GUI tree: it must hang under a LayerCollector (ScreenGui / BillboardGui /
-	    SurfaceGui / DockWidgetPluginGui / QWidgetPluginGui; the DataModel is NOT a live root — GuiObjects are not
-	    rendered directly under it) — a progress bar that was built but never mounted, or removed from its ScreenGui (parent chain cut,
+	    SurfaceGui / DockWidgetPluginGui / QWidgetPluginGui; the DataModel is NOT a live root - GuiObjects are not
+	    rendered directly under it) - a progress bar that was built but never mounted, or removed from its ScreenGui (parent chain cut,
 	    `Parent = nil` for caching), drives no Heartbeat. A whole ScreenGui parked with `Parent = nil` is NOT detected
 	    (its own descendants still see a LayerCollector ancestor). `AncestryChanged` re-evaluates it.
 	    Caveat: an ancestor's `Visible = false` / `Enabled = false` is NOT tracked (no event covers "some ancestor

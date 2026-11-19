@@ -10,8 +10,8 @@
 	    Progress.CircularProgress({ Visible = busy })            -- indeterminate; the loop stops while not Visible
 	Props (all `read`): Value (nil = indeterminate), Visible (boolean | State<boolean>?, default true), Theme,
 	Hooks (array-part values on the host), Modifier (Frame Modifier applied AFTER the base style: width, position, LayoutOrder ...). Circular: Size (the
-	ring's diameter in px, default 40 — M3's indicator; its 48 dp container is the caller's layout slot) and
-	Thickness (stroke px, default 4 — snapped to the nearest of the sheet's four strokes). Both return the host `Frame`. Colors: indicator = primary, track =
+	ring's diameter in px, default 40 - M3's indicator; its 48 dp container is the caller's layout slot) and
+	Thickness (stroke px, default 4 - snapped to the nearest of the sheet's four strokes). Both return the host `Frame`. Colors: indicator = primary, track =
 	secondaryContainer (M3 2024).
 
 	LINEAR determinate = the M3 2024 look: a 4 px track, the active indicator (pill) from the left, a 4 px GAP, then
@@ -19,18 +19,18 @@
 	(indicator size, track position, track size; Medium1 / Standard) so the gap travels with the indicator.
 	7 instances (host + indicator, track, stop dot, each with a UICorner).
 	LINEAR indeterminate: the host is the track; two pill bars sweep left to right (period 2 s, the second bar
-	starts 35 % into the cycle; each bar's tail lags its head, so the bars stretch then shrink — an approximation of
+	starts 35 % into the cycle; each bar's tail lags its head, so the bars stretch then shrink - an approximation of
 	the M3 keyframes). 6 instances (host + UICorner + 2 bars with UICorner).
 
 	CIRCULAR (Circular.luau, 2026-10-07): arcs built from power-of-two arc pieces of a sprite sheet (one ImageLabel
 	per bit, turned with `Rotation`) + round cap Frames; M3's gap between indicator and track, round ends, the
-	indeterminate 10 %..87 % arc — see that file's header. (The earlier UIStroke + UIGradient half-plane rings are gone.)
+	indeterminate 10 %..87 % arc - see that file's header. (The earlier UIStroke + UIGradient half-plane rings are gone.)
 
 	Indeterminate loops (`Loop.luau`): ONE Heartbeat connection per live instance, connected only after the host is
 	mounted and while `Visible` is true, disconnected when it hides or the host dies (the determinate circular uses
 	the same loop only while a Value change is easing). No Lua tables are allocated per frame; `UDim2.fromScale`
 	(linear bars, circular caps) creates an engine value per bar per frame, unavoidable for
-	Position/Size. The geometry is written straight to the instances from the Heartbeat (not through States — a
+	Position/Size. The geometry is written straight to the instances from the Heartbeat (not through States - a
 	State per frame would run the whole propagation machinery for nothing).
 ]]
 

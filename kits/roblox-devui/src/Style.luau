@@ -1,9 +1,9 @@
 --!strict
 --[[
-	Style — the theme of the kit: reactive design tokens (State<Color3> / State<number> / ...) switchable at runtime.
+	Style - the theme of the kit: reactive design tokens (State<Color3> / State<number> / ...) switchable at runtime.
 
 	Values are taken from the Dear ImGui default dark/light palettes and the default/"clear" metrics as shipped by
-	Iris (https://github.com/SirMallard/Iris, MIT (c) 2024 Michael_48 — this kit is inspired by it and copies no
+	Iris (https://github.com/SirMallard/Iris, MIT (c) 2024 Michael_48 - this kit is inspired by it and copies no
 	code, only the published colour/metric numbers so the LOOK matches).
 
 	USAGE
@@ -21,7 +21,7 @@
 	A widget takes an optional `props.Style` and falls back to `Style.default`:
 		local style = props.Style or Style.default
 
-	Tokens are created lazily on first access (one Compute node each) — a widget pays only for what it reads.
+	Tokens are created lazily on first access (one Compute node each) - a widget pays only for what it reads.
 	Unknown overrides / token names raise (typo guard).
 ]]
 

@@ -1,6 +1,6 @@
 --!strict
 --[[
-	M3 time picker, DIAL form — Compose `TimePicker(state, modifier, colors, layoutType)` (TimePicker.kt =
+	M3 time picker, DIAL form - Compose `TimePicker(state, modifier, colors, layoutType)` (TimePicker.kt =
 	androidx/androidx@40ff481 compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TimePicker.kt
 	248-266, TimePickerImpl 466-506, VerticalTimePicker 1958-1985, HorizontalTimePicker 1987-2013).
 
@@ -9,24 +9,24 @@
 
 	Props (all `read`)
 	  Value        Source<Time>                 the time (two-way: the dial, the hour/minute boxes' mode and the AM/PM
-	                                            toggle write it; an outside `:Set` shows it — the hand snaps there)
-	  Is24Hour     boolean?                     Compose `is24Hour` (default false — Compose follows the device's
+	                                            toggle write it; an outside `:Set` shows it - the hand snaps there)
+	  Is24Hour     boolean?                     Compose `is24Hour` (default false - Compose follows the device's
 	                                            setting, which Roblox does not have): 24 h = no AM/PM toggle, a second
 	                                            (inner) ring of hours 12..23
-	  LayoutType   ("Vertical" | "Horizontal")? Compose `TimePickerLayoutType` (default "Vertical" — Compose's default
+	  LayoutType   ("Vertical" | "Horizontal")? Compose `TimePickerLayoutType` (default "Vertical" - Compose's default
 	                                            reads the window: Horizontal when it is wider than tall; a component has
 	                                            no window when it is built, the Modal applies Compose's rule)
 	  Locale       ("en" | "ko")?               the AM / PM texts (Compose's resources)
 	  OnChange     ((Time) -> ())?              after Value was set by a USER action (tap, drag, key, AM/PM)
 	  Theme, Modifier (Frame Modifier, applied after the base), Hooks    as every kit component
-	Returns the host Frame (transparent — Compose's TimePicker has no container; the dialog draws one).
+	Returns the host Frame (transparent - Compose's TimePicker has no container; the dialog draws one).
 
 	LAYOUT (px = dp)
-	  Vertical  (VerticalTimePicker): a column, centered — the display row (hour box 96 x 80, ":" 24, minute box 96 x 80,
+	  Vertical  (VerticalTimePicker): a column, centered - the display row (hour box 96 x 80, ":" 24, minute box 96 x 80,
 	            then 4 + the vertical AM/PM toggle 52 x 80 in 12 h), 36 (ClockDisplayBottomMargin), the 256 dial, 24
 	            (ClockFaceBottomMargin). 12 h 272 x 396, 24 h 256 x 396.
-	  Horizontal (HorizontalTimePicker): a row, centered vertically — a column (the display row 216 x 80, then 16 + the
-	            horizontal toggle 216 x 38 in 12 h — HorizontalClockDisplay 2383-2410), 36, the dial. 508 x 256. Compose
+	  Horizontal (HorizontalTimePicker): a row, centered vertically - a column (the display row 216 x 80, then 16 + the
+	            horizontal toggle 216 x 38 in 12 h - HorizontalClockDisplay 2383-2410), 36, the dial. 508 x 256. Compose
 	            shrinks the dial to 238 / 200 when less than 384 / 330 dp of height is available (ClockFaceSizeModifier
 	            4115-4132); a kit component has no measuring pass, the dial stays 256.
 	The display row: Parts.selector (hour shows `hourForDisplay`, "07"), Parts.separator, Parts.periodToggle; clicking a

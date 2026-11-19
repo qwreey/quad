@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Overlay — a popup layer for Combo / Menu / Tooltip / modal-ish popups (docs/how-to/09: one place at the screen
+	Overlay - a popup layer for Combo / Menu / Tooltip / modal-ish popups (docs/how-to/09: one place at the screen
 	root, opened from anywhere).
 
 	The app puts `overlay.Layer` into its ScreenGui (once, as a sibling of the windows). The layer is a full-screen,
@@ -27,24 +27,24 @@
 		overlay:CloseAll()                       -- close every popup (e.g. when the owning window closes)
 		overlay.Count                            -- State<number> of open popups (tooltips included)
 		overlay.BlockingCount                    -- State<number> of open popups that take input: menus, combo lists,
-		                                         -- dialogs — not tooltips [2026-10-21 user decision: an app asking
+		                                         -- dialogs - not tooltips [2026-10-21 user decision: an app asking
 		                                         -- "is a menu or dialog open?" must not see a tooltip]
 		overlay.Alive                            -- State<boolean>: false once the layer was destroyed
 
 	A popup with CloseOnClickOutside gets a transparent full-screen button behind its content; pressing it closes the
-	popup (the press does not reach the UI underneath — standard modal-popup behaviour). Each popup is ONE entry
+	popup (the press does not reach the UI underneath - standard modal-popup behaviour). Each popup is ONE entry
 	(a Frame holding the catcher and the positioned content) in the layer's manual-CRUD Slot, so open/close never
 	re-parents a static child; later popups draw above earlier ones.
 
 	THE DEFAULT OVERLAY. Widgets that are not given an `Overlay` prop use `Overlay.getDefault()`, resolved when a popup
 	OPENS (not when the widget is built). Nothing is created at require time: the first call makes the instance, and a
 	later call after its layer was destroyed (detected synchronously: a mounted layer without a Parent is dead at once, even
-under Deferred signals) (the ScreenGui was rebuilt, e.g. ResetOnSpawn) makes a fresh one — a dead
+under Deferred signals) (the ScreenGui was rebuilt, e.g. ResetOnSpawn) makes a fresh one - a dead
 	layer is never handed out again, so rebuilding a UI never re-parents a destroyed instance (Quad0219). Put
 	`Overlay.getDefault().Layer` into the ONE ScreenGui that shows popups (the layer is a single instance: two live
-	ScreenGuis cannot both hold it — Quad0156); for several ScreenGuis create your own `Overlay.new()` per ScreenGui and pass
+	ScreenGuis cannot both hold it - Quad0156); for several ScreenGuis create your own `Overlay.new()` per ScreenGui and pass
 	it to the widgets (`Overlay = overlay`). The first `Open` on a layer that is not mounted (`Layer.Parent == nil`) warns
-	once per overlay, with or without `q.debug` (the popup would be invisible and nothing else says so — user decision
+	once per overlay, with or without `q.debug` (the popup would be invisible and nothing else says so - user decision
 	2026-10-20, a consumer lost time on it); with `q.debug` on, one line (once per overlay) also says when the ScreenGui
 	above the layer is not `ZIndexBehavior = Sibling` (see below). Always create the ScreenGui with `ResetOnSpawn = false` (the layer is a
 	quad-made instance, a respawn would destroy it behind quad's back).
@@ -56,19 +56,19 @@ under Deferred signals) (the ScreenGui was rebuilt, e.g. ResetOnSpawn) makes a f
 
 	The window manager does not move focus for a press on an open popup that takes input or on its click-outside catcher
 	(the internal Pointer rule; under a story host without PlayerGui, the internal PopupHits registry, which lists a popup
-	while it is open if it has a catcher or holds a button / text box / Active object — a tooltip is not listed, a press
+	while it is open if it has a catcher or holds a button / text box / Active object - a tooltip is not listed, a press
 	through it raises the window behind). Opening and closing a popup makes hover looks re-judge what is on top.
 
 	Positioning: `Position` is converted into layer space at open time (minus Layer.AbsolutePosition), so the layer may
 	sit under a ScreenGui with or without GuiInset. Anchor the content with `Anchor` to open upward/leftward.
-	STAYING ON SCREEN [2026-10-21 user decision — research/devui-popup-model-plan.md 3.1, like Wayland's xdg_positioner]:
-	once the content has a size (and again whenever it or the layer is resized) the popup is kept inside the layer —
+	STAYING ON SCREEN [2026-10-21 user decision - research/devui-popup-model-plan.md 3.1, like Wayland's xdg_positioner]:
+	once the content has a size (and again whenever it or the layer is resized) the popup is kept inside the layer -
 	given `AnchorRect` (the screen rectangle it is attached to: a menu title, a dropdown box, a zero-size rect at the
 	mouse), an axis it overflows is FLIPPED to the other side of that rectangle when that overflows less (below ->
-	above, right -> left); then it is SLID inside. Content larger than the layer is not shrunk here — a list that can
+	above, right -> left); then it is SLID inside. Content larger than the layer is not shrunk here - a list that can
 	scroll caps its own height (Combo, Menu). With no size yet (a layer not laid out, the spec mock) the requested place stays.
 
-	WHEEL [2026-10-21 — devplorer U19 (b), Studio-measured there]: the engine scrolls a ScrollingFrame under the pointer
+	WHEEL [2026-10-21 - devplorer U19 (b), Studio-measured there]: the engine scrolls a ScrollingFrame under the pointer
 	even when a popup covers it (an Active root, even a transparent ScrollingFrame over it, did not stop it); only that
 	frame's ScrollingEnabled = false did. So while the pointer is over a popup that takes input, the ScrollingFrames of
 	the layer's ScreenGui outside the layer have ScrollingEnabled off; the ones turned off are turned back on when the
@@ -268,7 +268,7 @@ function Overlay.new(options: { ZIndex: number? }?): Overlay
 		end),
 	})
 
-	-- `q.debug` only, once per overlay: the kit layers by ZIndex among SIBLINGS (a window of rank r takes ZIndex 3r-2..3r — frame, surface, grip — this layer 1000). A
+	-- `q.debug` only, once per overlay: the kit layers by ZIndex among SIBLINGS (a window of rank r takes ZIndex 3r-2..3r - frame, surface, grip - this layer 1000). A
 	-- ScreenGui made in code is ZIndexBehavior Global, where a ZIndex is compared across the whole ScreenGui: a window
 	-- frame of rank 2+ then draws over its window's content and over every popup (their ZIndex is 1). Nothing raises, so the
 	-- first Open under such a ScreenGui says it (as the material kit's Overlay does).
@@ -291,7 +291,7 @@ function Overlay.new(options: { ZIndex: number? }?): Overlay
 			end
 			if gui ~= nil then
 				zIndexChecked = true -- only once the layer is under a ScreenGui: an Open before that keeps the check
-				-- (nil: the spec mock has no property defaults — a ScreenGui that was not given one reads nil there)
+				-- (nil: the spec mock has no property defaults - a ScreenGui that was not given one reads nil there)
 				local behavior = gui.ZIndexBehavior
 				if behavior ~= nil and behavior ~= Enum.ZIndexBehavior.Sibling then
 					print(`Devui.Overlay: the overlay layer is under {gui.ClassName} "{gui.Name}" with ZIndexBehavior = {behavior.Name} - set ZIndexBehavior = Enum.ZIndexBehavior.Sibling (a code-made ScreenGui defaults to Global: windows and popups are layered by sibling ZIndex and draw in the wrong order under Global)`)
@@ -311,7 +311,7 @@ function Overlay.new(options: { ZIndex: number? }?): Overlay
 
 		local closeImpl: () -> () = function() end
 
-		-- [2026-10-21 — devplorer U19 (a), Studio-confirmed there] a press on the content's empty area (a menu panel's
+		-- [2026-10-21 - devplorer U19 (a), Studio-confirmed there] a press on the content's empty area (a menu panel's
 		-- padding: a Frame, even Active, does not stop a click) fell through to the catcher and closed the popup. A
 		-- transparent button under the content takes it. Sized from the content's AbsoluteSize, not by scale: a scale
 		-- child of the auto-sized holder would grow the holder to the layer
@@ -346,7 +346,7 @@ function Overlay.new(options: { ZIndex: number? }?): Overlay
 		})
 
 		-- keep it on screen (header STAYING ON SCREEN): per axis, the requested top-left or its mirror about the anchor
-		-- rectangle — whichever overflows the layer less — then clamped inside
+		-- rectangle - whichever overflows the layer less - then clamped inside
 		local function place()
 			local size: Vector2? = holder.AbsoluteSize
 			local room: Vector2? = layer.AbsoluteSize
@@ -404,7 +404,7 @@ function Overlay.new(options: { ZIndex: number? }?): Overlay
 			Holder = holder,
 		}
 		-- the window manager does not move focus for a press on a popup that takes input (or on its click-outside
-		-- catcher: the layer); a popup that takes no input (a tooltip) is not listed — a press goes through it
+		-- catcher: the layer); a popup that takes no input (a tooltip) is not listed - a press goes through it
 		local hits: PopupHits.Record? = if closeOutside
 			then { Area = layer }
 			elseif Pointer.containsTaker(opts.Content) then { Area = holder }
@@ -434,7 +434,7 @@ function Overlay.new(options: { ZIndex: number? }?): Overlay
 				-- A close can arrive from INSIDE another popup's removal: a menu row's / combo's OnDestroyed closes
 				-- its own popup while the popup holding that row is being removed from this same Slot (synchronous
 				-- signals: Immediate SignalBehavior, the test mock). The Slot refuses a CRUD there (`Quad0167`), so
-				-- go through WhenIdle — now when the Slot is idle, right after that removal otherwise — and take the
+				-- go through WhenIdle - now when the Slot is idle, right after that removal otherwise - and take the
 				-- index when it runs.
 				slot:WhenIdle(function(s)
 					if isDead() then

@@ -3,17 +3,17 @@
 	Pieces the navigation bar and the navigation rail items share (internal; the drawer item has its own row).
 
 	  Item.icon(dest, color, theme, at) -> Instance
-	      the destination's 24 px icon (IconView — an `Icons` name, an asset URL or a glyph) and, when the destination has a
+	      the destination's 24 px icon (IconView - an `Icons` name, an asset URL or a glyph) and, when the destination has a
 	      `Badge`, the badge on it: Compose puts the badge on the icon through `BadgedBox` (the navigation samples:
 	      `BadgedBox(badge = { Badge { Text("8") } }) { Icon(...) }`). With a badge the icon sits in a 24 x 24 "IconBox" (the
 	      BadgedBox anchor) that also holds the badge at `Badge.position`; without one the IconView itself is returned (one
 	      instance). `at` places the returned instance (Name, AnchorPoint, Position).
-	      Badge text: `Badge = ""` draws the SMALL badge (a 6 px dot — Compose `Badge()` without content), any other string or
+	      Badge text: `Badge = ""` draws the SMALL badge (a 6 px dot - Compose `Badge()` without content), any other string or
 	      a State draws the LARGE badge with that text (`Badge { Text(...) }`). The drawer item reads the same field as its
 	      trailing badge text (Compose NavigationDrawerItem `badge`).
 	  Item.ICON = 24
 	Item colors are NOT animated on selection: Compose's NavigationItem passes `animateColor = false` to the label and gives the
-	icon its color directly (NavigationItem.kt 356-373) — the indicator pill is what animates.
+	icon its color directly (NavigationItem.kt 356-373) - the indicator pill is what animates.
 ]]
 
 local Quad = require("../Quad")

@@ -1,15 +1,15 @@
 --!strict
 --[[
-	Tag — array-part value object + its reference-counted handler (M10, spike
+	Tag - array-part value object + its reference-counted handler (M10, spike
 	round16). Canonical: `.claude/base/tag-plan.md` (value shape "값 모양",
-	mechanism "메커니즘 — `TagHandler`", placement "패키지 배치"), as-is.
+	mechanism "메커니즘 -`TagHandler`", placement "패키지 배치"), as-is.
 
-	Value API (immutable clone chaining — every operation returns a clone).
-	`names` everywhere below is `string | Tag | { names }` — a name, another
+	Value API (immutable clone chaining - every operation returns a clone).
+	`names` everywhere below is `string | Tag | { names }` - a name, another
 	Tag (its whole set), or a plain list of those, nested to any depth
-	(user decision 2026-09-07, `archive/surveys/2026-09-07-source-layout-plan.md` 3절 (b) —
+	(user decision 2026-09-07, `archive/surveys/2026-09-07-source-layout-plan.md` 3절 (b) -
 	*"Tag() 로 초기 부터 잡는게 유리"*; this reverses `H-389`'s strings-only
-	constructor and `H-380`'s "a Tag is not a list" rejection — the same
+	constructor and `H-380`'s "a Tag is not a list" rejection - the same
 	`flattenInto` door now takes all three, like `Attr(store, attr,
 	{ plain })` always did):
 	  Tag(...names) -> tag                 -- vararg constructor; Tag() is valid
@@ -18,19 +18,19 @@
 	  tag:Contains(...names) -> boolean     -- all present (vararg; nil is an error)
 	  for name in tag do             -- generalized iteration (`__iter`, 2026-09-15; was tag:Names())
 	  tag:Apply(factory) -> U              -- factory(self) sugar (Modifier pattern)
-	  Tag.Merged(tag1, tag2, ...) -> Tag   -- lossless set union (Tags only — the
+	  Tag.Merged(tag1, tag2, ...) -> Tag   -- lossless set union (Tags only - the
 	                                          strict spelling of Tag(tag1, tag2, ...))
 
-	Handler (registered by InitTag on each module instance — the `H-278` idiom:
+	Handler (registered by InitTag on each module instance - the `H-278` idiom:
 	the module that declares the value owns its handler registration; the
 	ROADMAP's older split into Dispatch/Tag.luau + Dispatch/TagFallback.luau
 	predates `H-278`, recorded as `H10-1`): the entity actually registered is
 	"TagFallbackHandler" at HANDLER_PRIORITY_FALLBACK, wrapping the reference
-	count algorithm — addTag wholly in process, removeTag wholly in the
+	count algorithm - addTag wholly in process, removeTag wholly in the
 	retractor, per-name holder POSITION sets (`tagNameMap`), batched engine
 	calls. Engine ops `addTag`/`removeTag` are backend-injected; quad-base
 	installs loud error stubs so the guidance path works before any backend
-	loads (tag-plan "패키지 배치" — 재역전 2026-08-18).
+	loads (tag-plan "패키지 배치" - 재역전 2026-08-18).
 ]]
 
 local Brand = require("./Brand")
@@ -47,9 +47,9 @@ local isTag = Brand.isTag
 
 local TagImpl = {}
 TagImpl.__index = TagImpl
--- `TagMarker` (quad-types) — the type promises the marker, so the value carries
+-- `TagMarker` (quad-types) - the type promises the marker, so the value carries
 -- it (`H-300`); read through `__index`, zero per-instance slots. Identity is
--- still the brand (`isTag`) — this field is the input-position type's evidence
+-- still the brand (`isTag`) - this field is the input-position type's evidence
 -- (user decision 2026-09-07: Tag/Attr/Observer/Effect go marker
 -- like State/Slot, typing-limits 8.11).
 TagImpl.__quadTag = true
@@ -63,7 +63,7 @@ function TagImpl.__tostring(self: any): string
 	return `Tag({table.concat(names, ", ")})`
 end
 
--- names are stored as a set ({[name]: true}) plus nothing else — order is
+-- names are stored as a set ({[name]: true}) plus nothing else - order is
 -- irrelevant to the union semantics and the engine batch call takes a list
 local function newTag(names: { [string]: true }): any
 	local self = setmetatable({ _names = table.freeze(names) }, TagImpl)
@@ -81,15 +81,15 @@ local function addName(target: { [string]: true }, name: string)
 end
 
 -- One door for every name-bearing argument (3절 (b), user decision 2026-09-07):
--- a string, a Tag value (its whole name set — `Tag.Merged` is the Tags-only
+-- a string, a Tag value (its whole name set -`Tag.Merged` is the Tags-only
 -- spelling of the same union), or a plain array whose elements are again any
 -- of the three (nested lists flatten). Everything else is a validation error
--- with the shape named — a hash key, a nil hole (`H-380`), a non-Tag metatable
+-- with the shape named - a hash key, a nil hole (`H-380`), a non-Tag metatable
 -- table, a plain-branded quad value (`H-389`'s messages, minus the "a Tag is
 -- not a list" rejection those two rounds added and this decision reverses).
 -- The type side is `TagNames = string | { read [number]: TagNames } | TagMarker`
 -- (quad-types; `read` indexer because a mutable `{T}` is invariant and would
--- reject a `{Tag | string}` literal — spike 2026-09-07). Hash tables slip past
+-- reject a `{Tag | string}` literal - spike 2026-09-07). Hash tables slip past
 -- the type (a table without an indexer satisfies an indexer type), so this
 -- runtime gate is the one that names them.
 local function flattenInto(target: { [string]: true }, v: any)
@@ -108,9 +108,9 @@ local function flattenInto(target: { [string]: true }, v: any)
 				SURFACE
 			)
 		end
-		-- [2026-10-06 user decision, round14 Q176 (a) — back to round3 Q28] a list that contains
+		-- [2026-10-06 user decision, round14 Q176 (a) - back to round3 Q28] a list that contains
 		-- itself (`t[1] = t`) is undefined: it recurses until a stack overflow. The 2026-09-16 hunt F
-		-- depth-64 guard (`Quad0201`, retired) was removed — "스택 오버는 다른 곳에서도 방어 안 했음";
+		-- depth-64 guard (`Quad0201`, retired) was removed - "스택 오버는 다른 곳에서도 방어 안 했음";
 		-- a recursive cycle gets no limit (round14 Q172 principle, user decision 2026-10-06).
 		local count, maxIndex = 0, 0
 		for k, item in pairs(v :: { [any]: any }) do
@@ -131,11 +131,11 @@ local function flattenInto(target: { [string]: true }, v: any)
 	end
 end
 
--- [2026-09-21 사용자 결정 — GS 05장 `:Added` 관용구] A nil ARGUMENT means "nothing to add/remove" — for the
+-- [2026-09-21 사용자 결정 - GS 05장 `:Added` 관용구] A nil ARGUMENT means "nothing to add/remove" - for the
 -- constructor's vararg slots, `Added`/`Removed`'s one argument and `Merged`'s slots. A nil HOLE inside a list
 -- stays an error (`H-380`): a table cannot hold nil, so `{ cond and "a" or nil, "b" }` silently truncates,
 -- while an argument's presence is exact (`select("#")`). This is what makes the immutable idiom
--- `tag:Added(if cond then "Even" else nil)` an EXPRESSION that must be assigned — the alternative, a
+-- `tag:Added(if cond then "Even" else nil)` an EXPRESSION that must be assigned - the alternative, a
 -- statement `if cond then tag:Added("Even") end`, drops the returned Tag silently and no type checker
 -- catches it (user: "base 자체가 바뀌는게 아닌 새로 생성되므로 = 으로 대입해야한다를 강하게 알려야").
 -- `Contains` keeps rejecting nil (`H-468`): asking "is nil a member" is a bug, not an empty choice.
@@ -148,7 +148,7 @@ function TagImpl.Added(self: any, nameOrList: any): any
 end
 
 function TagImpl.Removed(self: any, nameOrList: any): any
-	-- `H-344`: same validation as `Added` — a non-string used to be a silent
+	-- `H-344`: same validation as `Added` - a non-string used to be a silent
 	-- no-op and `nil` a VM "table index is nil" blaming this file
 	local toRemove: { [string]: true } = {}
 	if nameOrList ~= nil then
@@ -161,7 +161,7 @@ function TagImpl.Removed(self: any, nameOrList: any): any
 	return newTag(names)
 end
 
--- `H-468` (Gemini 5차 G-20, 사용자 Q32): variadic — every name must be present; a nil
+-- `H-468` (Gemini 5차 G-20, 사용자 Q32): variadic - every name must be present; a nil
 -- (or non-string) argument is an error, never a silent false. Zero names (a dynamic
 -- unpack) is allowed and vacuously true.
 function TagImpl.Contains(self: any, ...: string): boolean
@@ -178,9 +178,9 @@ function TagImpl.Contains(self: any, ...: string): boolean
 	return true
 end
 
--- [2026-09-15 user decision, public surface (26)] generalized iteration instead of a `:Names()` method —
+-- [2026-09-15 user decision, public surface (26)] generalized iteration instead of a `:Names()` method -
 -- `for name in tag do`. Hands out the frozen set itself (no allocation); `pairs(tag)` bypasses `__iter`
--- and walks the wrapper (Luau superseded `__pairs` with `__iter`) — documented caveat, not supported.
+-- and walks the wrapper (Luau superseded `__pairs` with `__iter`) - documented caveat, not supported.
 function TagImpl.__iter(self: any)
 	return next, self._names
 end
@@ -197,12 +197,12 @@ end
 -- Callable namespace: Tag(...names) constructs, Tag.Merged composes Tags.
 local Tag = setmetatable({}, {
 	__call = function(_self, ...: any)
-		-- vararg stays (static literal call sites — tag-plan "값 모양"); every slot
+		-- vararg stays (static literal call sites - tag-plan "값 모양"); every slot
 		-- goes through the one door, so `Tag(otherTag, "x", { "y", "z" })` works
 		local names: { [string]: true } = {}
-		-- visit every vararg slot (select, not `{...}`+ipairs — a nil hole would
+		-- visit every vararg slot (select, not `{...}`+ipairs - a nil hole would
 		-- silently drop everything after it; Attr's __call does the same,
-		-- 통합 리뷰 발견). A nil SLOT is "nothing here" (2026-09-21, see `Added`) — the slot count
+		-- 통합 리뷰 발견). A nil SLOT is "nothing here" (2026-09-21, see `Added`) - the slot count
 		-- is exact, so nothing after it is lost; every non-nil slot is validated as before.
 		for i = 1, select("#", ...) do
 			local v = select(i, ...)
@@ -224,7 +224,7 @@ function Tag.Merged(...: any): any
 		if not isTag(tag) then
 			Err.errorBeforeNearest("Quad0207 Tag.Merged: arguments must be Tag values", SURFACE)
 		end
-		flattenInto(names, tag) -- the Tag arm of the one door (round3 §9 `H-461` — was a second spelling via :Names())
+		flattenInto(names, tag) -- the Tag arm of the one door (round3 9 `H-461` - was a second spelling via :Names())
 	end
 	return newTag(names)
 end
@@ -232,18 +232,18 @@ end
 table.freeze(Tag)
 
 -- `H-238`: public constructors/methods are tagged so argument-validation
--- raises (Nearest — quad-error header: validation blames the caller even
+-- raises (Nearest - quad-error header: validation blames the caller even
 -- when nested in a callback) land on the user's line, not this file. Tagged
--- once at file scope — the tag map lives in the shared namespace (`H-231`).
--- (통합 감사 2라운드 발견 — fork 산출물엔 스텁만 태그돼 있었다.)
+-- once at file scope - the tag map lives in the shared namespace (`H-231`).
+-- (통합 감사 2라운드 발견 - fork 산출물엔 스텁만 태그돼 있었다.)
 Err.setFuncLevel(SURFACE, getmetatable(Tag).__call, Tag.Merged, TagImpl.Added, TagImpl.Removed, TagImpl.Contains, TagImpl.Apply)
 
 --[[
-	InitTag(module) — installs the value namespace, the op stubs (when no
+	InitTag(module) - installs the value namespace, the op stubs (when no
 	backend filled them yet) and registers TagFallbackHandler on this module
 	instance's dispatch. Registries are per module instance (`H-174`/`H-194`).
 ]]
--- the loud stub factory (`NotInstalled.luau` — one body for the three modules, Q3 ②)
+-- the loud stub factory (`NotInstalled.luau` - one body for the three modules, Q3 2))
 local function notInstalled(name: string): (...any) -> ...any
 	return NotInstalled(name, "the tag ops")
 end
@@ -260,8 +260,8 @@ local function Init(module: any)
 	module:RunInit(InitDispatch) -- idempotent pull (`H-174` idiom)
 	local dispatch: QuadTypes.Dispatch = module.Dispatch
 
-	-- {[inst(weak)] = {[tagName] = {[k]: true}}} — per-name POSITION sets
-	-- (tag-plan: holders keyed by position, not Tag identity — the same
+	-- {[inst(weak)] = {[tagName] = {[k]: true}}} - per-name POSITION sets
+	-- (tag-plan: holders keyed by position, not Tag identity - the same
 	-- immutable Tag object reused at two positions must count twice)
 	local tagNameMap = Relate()
 
@@ -279,9 +279,9 @@ local function Init(module: any)
 		end,
 		priority = dispatch.HANDLER_PRIORITY_FALLBACK,
 		process = function(inst: any, k: any, v: any, _index: number): (any?, boolean) -> ()
-			-- `H-39`: terminal handlers register their array position — a Tag
+			-- `H-39`: terminal handlers register their array position - a Tag
 			-- contributes no physical element, so the pair is None/0
-			module.Bookkeeping.setEmpty(inst, k, inst) -- `H-39` (한 본문 — Bookkeeping `setEmpty`)
+			module.Bookkeeping.setEmpty(inst, k, inst) -- `H-39` (한 본문 - Bookkeeping `setEmpty`)
 
 			local added: { string } = {}
 			for name in v do
@@ -300,7 +300,7 @@ local function Init(module: any)
 			end
 			return function(nextValue: any?, _retracting: boolean)
 				-- nextValue is nil (plain retract) or a Tag this same handler
-				-- is about to reprocess — type guaranteed by the chain contract
+				-- is about to reprocess - type guaranteed by the chain contract
 				if v == nextValue then
 					return -- immutable: same object = same name set, pure skip
 				end
@@ -308,16 +308,16 @@ local function Init(module: any)
 				for name in v do
 					if nextValue ~= nil and nextValue:Contains(name) then
 						-- survivor: KEEP the holder registration (2026-08-14
-						-- 리뷰 정정 — dropping it would make the following
+						-- 리뷰 정정 - dropping it would make the following
 						-- process re-addTag an unchanged name)
 						continue
 					end
-					-- always present (our own process registered it) — cast for the solver
+					-- always present (our own process registered it) - cast for the solver
 					local holders = tagNameMap:GetStrong(inst, name) :: { [any]: any }
 					holders[k] = nil
 					if next(holders) == nil then
 						table.insert(removed, name)
-						-- `H-331` (fable 탐사 2026-09-06): drop the empty holder set —
+						-- `H-331` (fable 탐사 2026-09-06): drop the empty holder set -
 						-- dynamic names (`Tag("item-" .. id)`) otherwise accumulate one
 						-- table per name for the instance's lifetime
 						tagNameMap:SetStrong(inst, name, nil)

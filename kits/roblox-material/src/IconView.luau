@@ -1,7 +1,7 @@
 --!strict
 --[[
 	IconView: draws ONE icon prop value (Button / SplitButton `Icon`, Slider `TrackIcon*`) as the instance it resolves to
-	(`Icons.resolve` — see Icons.luau "ICON PROPS"): an `ImageLabel` for an image (a name with an image, an asset URL), a
+	(`Icons.resolve` - see Icons.luau "ICON PROPS"): an `ImageLabel` for an image (a name with an image, an asset URL), a
 	`TextLabel` glyph for the rest (a name whose image was overridden away, or any other text). One instance either way.
 
 	    IconView.new({ Name = "Icon", Icon = "check", Size = 18, Color = c, Transparency = t, LayoutOrder = 1 })
@@ -10,7 +10,7 @@
 	                                        IMAGE whose `Image` follows `Icons.imageOf(value)` (the date picker header
 	                                        switches arrowDown / arrowUp this way)
 	  Size         number                   the icon box (square, px); a glyph is drawn at this text size
-	  Color        Color3 | State<Color3>   ImageColor3 / TextColor3 (the images are white on transparency — tinted)
+	  Color        Color3 | State<Color3>   ImageColor3 / TextColor3 (the images are white on transparency - tinted)
 	  Transparency number | State<number>?  ImageTransparency / TextTransparency
 	  Name, Position, AnchorPoint, LayoutOrder, Visible, Rotation (number | State<number>)   passed through
 	Glyphs use `LineHeight = 1` and the TitleLarge face (the 8th-QA rule of GlyphButton: one glyph, its em box centered).

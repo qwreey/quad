@@ -1,6 +1,6 @@
 --!strict
 --[[
-	M3 modal bottom sheet, opened through the kit Overlay — Compose material3 `ModalBottomSheet` (androidx/androidx@40ff481
+	M3 modal bottom sheet, opened through the kit Overlay - Compose material3 `ModalBottomSheet` (androidx/androidx@40ff481
 	compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ModalBottomSheet.kt 94-206) with its
 	sheet `BottomSheet` (BottomSheet.kt 115-406).
 
@@ -20,16 +20,16 @@
 	  SheetMaxWidth         number?           default 640
 	  SheetGesturesEnabled  boolean?          default true: the sheet follows a drag (sheetGesturesEnabled)
 	  DragHandle            boolean?          default true (dragHandle = BottomSheetDefaults.DragHandle; false = none)
-	  DismissOnScrim        boolean?          default true — ModalBottomSheetProperties.shouldDismissOnClickOutside: a tap on the
+	  DismissOnScrim        boolean?          default true - ModalBottomSheetProperties.shouldDismissOnClickOutside: a tap on the
 	                                          scrim hides the sheet (if ConfirmValueChange allows Hidden) and closes
-	  DismissOnEscape       boolean?          default true — shouldDismissOnBackPress: Escape / gamepad B is the back press
+	  DismissOnEscape       boolean?          default true - shouldDismissOnBackPress: Escape / gamepad B is the back press
 	                                          (`settleToDismiss`, 125-134): Expanded with a PartiallyExpanded anchor steps down to
 	                                          it, otherwise the sheet hides and closes. false: the key does nothing (the sheet still
 	                                          shields entries opened below it)
 	  OnClose               ((result: unknown?) -> ())?  once, when closing starts (a drag to Hidden, the scrim, the back key,
 	                                          `handle.Close(result)`, the layer's death)
 	  Overlay, Theme
-	Handle (the kit-wide shape): Close(result?) (closure, no self — animates the sheet out), IsOpen / Closing (the Overlay
+	Handle (the kit-wide shape): Close(result?) (closure, no self - animates the sheet out), IsOpen / Closing (the Overlay
 	entry's), SheetState (the state shown).
 
 	The sheet: surfaceContainerLow, top corners 28, no shadow (ModalBottomSheet tonalElevation 0, the Surface's shadow 0),
@@ -37,7 +37,7 @@
 	in BottomSheet/Sheet.luau. Drag handle click (BottomSheet.kt 364-372): Expanded -> hide and close (animateToDismiss);
 	PartiallyExpanded -> Expand; Hidden -> Show.
 	SCRIM: the sheet's own (Compose's `Scrim` in the dialog window, 143-157): the scrim color at 0.32 while the target is not
-	Hidden, faded (Sheet/Parts.luau Motion.Scrim) — so it starts fading the moment a released drag heads to Hidden. The
+	Hidden, faded (Sheet/Parts.luau Motion.Scrim) - so it starts fading the moment a released drag heads to Hidden. The
 	Overlay entry carries no Overlay scrim; the entry still traps gamepad selection and owns the Escape plumbing (its
 	`OnEscape` runs settleToDismiss). Closing: the entry closes as soon as the sheet heads to Hidden (`IsOpen` false at once,
 	the kit rule) and is removed after its exit time (the scrim fade, which outlasts the 0.1 s hide); Compose calls

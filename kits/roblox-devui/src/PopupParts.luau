@@ -1,6 +1,6 @@
 --!strict
 --[[
-	PopupParts — internal building blocks shared by Combo / Menu (the popup widgets). Not part of the public surface
+	PopupParts - internal building blocks shared by Combo / Menu (the popup widgets). Not part of the public surface
 	(init.luau does not export it), but stable for the kit's own files.
 
 		PopupParts.row(spec)          one selectable row (a TextButton): Header look on hover / press / selected / active,
@@ -8,10 +8,10 @@
 		PopupParts.stroke(style)      the popup border (UIStroke following PopupBorderSize / Border)
 		PopupParts.onEscape(fn)       connects UserInputService.InputBegan and calls `fn` on Escape; returns the
 		                              disconnect function. Open it when a popup opens and call the disconnect from the
-		                              popup's OnClose — nothing is connected while no popup is open.
+		                              popup's OnClose - nothing is connected while no popup is open.
 		PopupParts.whileOpen(anchor, close, other?)   onEscape(close, other) + Visibility.whenHidden(anchor, close) in one disconnect
-		                                      (`other` sees every other InputBegan on the same connection — Menu's press-to-switch):
-		                              a popup also closes when its anchor (or the window it is in) is hidden — hiding
+		                                      (`other` sees every other InputBegan on the same connection - Menu's press-to-switch):
+		                              a popup also closes when its anchor (or the window it is in) is hidden - hiding
 		                              an ancestor fires nothing on the anchor, so a closed window would leave it open.
 
 	A row without Check / Shortcut / Arrow is ONE TextButton (+ UIPadding); otherwise the button holds a horizontal list
@@ -49,7 +49,7 @@ export type RowSpec = {
 	Width: ("Fill" | "Stretch")?,
 	-- run when the row is destroyed (Menu closes its popup here)
 	OnDestroyed: (() -> ())?,
-	-- hook values appended at the end of the row's array part (a menu item's tooltip — the `Hooks` prop)
+	-- hook values appended at the end of the row's array part (a menu item's tooltip - the `Hooks` prop)
 	Hooks: { any }?,
 }
 
@@ -180,7 +180,7 @@ function PopupParts.row(spec: RowSpec): TextButton
 			LayoutOrder = 2,
 		})
 	end
-	-- [2026-10-21 — devplorer, Studio] the label is NOT a Fill flex item: an automatically sized row does not count a
+	-- [2026-10-21 - devplorer, Studio] the label is NOT a Fill flex item: an automatically sized row does not count a
 	-- Fill item's text, so a menu of only toggle rows was as wide as the check column and its text spilled out of the
 	-- panel (off the screen at its edge). An empty Fill spacer before a shortcut / submenu arrow pushes it to the
 	-- right end when the row is stretched to the widest sibling.

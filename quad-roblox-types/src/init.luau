@@ -1,6 +1,6 @@
 --!strict
 --[[
-	quad-roblox-types package entry — the Roblox provider's public TYPES with no values: the module returns an empty
+	quad-roblox-types package entry - the Roblox provider's public TYPES with no values: the module returns an empty
 	table and nothing in this package runs anything but type declarations. `quad_roblox` re-exports every name here
 	under the same name; a library that only takes the game's q (`require(kit)(q)`) depends on this package instead,
 	so its tree does not need the provider's runtime to load.

@@ -1,6 +1,6 @@
 --!strict
 --[[
-	ListReorder: drag-to-reorder for `ListData` (List.luau) — internal; the public surface is `ListData`'s `OnReorder`.
+	ListReorder: drag-to-reorder for `ListData` (List.luau) - internal; the public surface is `ListData`'s `OnReorder`.
 
 	    ListData({ Items = rows, Key = ..., Render = ..., OnReorder = function(from, to)
 	        local list = table.clone(rows:Get())
@@ -11,15 +11,15 @@
 	With `OnReorder` every row gets a drag handle at its end. Pressing the handle lifts the row; the row follows the pointer
 	(vertically, kept inside the list) while the other rows give way; releasing calls `OnReorder(from, to)` when the place
 	changed. THE LIST NEVER EDITS `Items`: the owner does (a server may decide the order). Until `Items` next changes the
-	rows stay where they were dropped — for as long as the owner's `Reordering` State is true, else at most `HOLD`
+	rows stay where they were dropped - for as long as the owner's `Reordering` State is true, else at most `HOLD`
 	seconds; then they glide back. `Render` gets the row's `dragged` State as its third argument (give it to
 	`ListItem`'s `Dragged`: the content takes the dragged colors).
 
-	FILES  init.luau — the session (phases, timers, pointer / key / edge-scroll input, the rows' instances);
-	       Geometry.luau — its arithmetic (resting places, the nearest place, giving way, the drag range, re-stacking,
+	FILES  init.luau - the session (phases, timers, pointer / key / edge-scroll input, the rows' instances);
+	       Geometry.luau - its arithmetic (resting places, the nearest place, giving way, the drag range, re-stacking,
 	       the edge-scroll curve), pure so `test/spec.pure.listgeometry.luau` runs it without an engine.
 
-	SOURCES (read 2026-10-13; m3.material.io/components/lists is script-rendered and returned no text — "site not compared")
+	SOURCES (read 2026-10-13; m3.material.io/components/lists is script-rendered and returned no text - "site not compared")
 	  Compose material3 has no reorderable list component. What it does have is the DRAGGED state of a list item:
 	    androidx/androidx@b6bfe62 compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/
 	      tokens/ReorderListTokens.kt 22-47   ItemContainerColor TertiaryContainer, ItemShape CornerLarge, every content
@@ -43,20 +43,20 @@
 	      res/values/dimens.xml 21           max = item_touch_helper_max_drag_scroll_per_frame 20dp
 	      ItemTouchHelper.java 1643-1645     `isLongPressDragEnabled` (default: long press anywhere on the item), "you may
 	                                         want to disable this if you want to start dragging on a custom view touch using
-	                                         startDrag" — the handle form
-	      ItemTouchHelper.java 1370, 2113-2121   the recover animation lasts the ItemAnimator's move duration (250 ms —
+	                                         startDrag" - the handle form
+	      ItemTouchHelper.java 1370, 2113-2121   the recover animation lasts the ItemAnimator's move duration (250 ms -
 	                                         RecyclerView.java 14325 `mMoveDuration`), 200 ms without one
 	      ItemTouchUIUtilImpl.java 44-51     the dragged view is raised above every other child
 	  NOT FOUND: an M3 guideline text for reorder (site unreadable); the handle icon (`drag_handle` is the Material icon
-	  the M3 list guidelines show — taken from memory of the page, not re-read); a material-components-android reorder
+	  the M3 list guidelines show - taken from memory of the page, not re-read); a material-components-android reorder
 	  demo (catalog/java/io/material/catalog/listitem @60ff094 has swipe / expandable / segmented lists, no drag);
 	  any keyboard / gamepad rule for reordering.
 
 	WHAT THE KIT DOES WITH THEM
 	  Lifted look     the row's `Lift` frame: TertiaryContainer fill, CornerLarge, elevation level 4 (tokens above), animated
 	                  with Short4 / Standard like every kit elevation; the handle glyph turns OnTertiaryContainer (the
-	                  trailing icon's dragged color). The CONTENT colors are the row's own business — the row is the
-	                  caller's instance — so `Render(item, index, dragged)` hands the row its `dragged: State<boolean>`
+	                  trailing icon's dragged color). The CONTENT colors are the row's own business - the row is the
+	                  caller's instance - so `Render(item, index, dragged)` hands the row its `dragged: State<boolean>`
 	                  (lifted by the pointer OR engaged by a key) and `ListItem({ Dragged = dragged })` does the rest
 	                  (List.luau: every content role OnTertiaryContainer; disabled > dragged > selected, as
 	                  ListItemDefaults.kt 751-835). No drop-zone fill (ItemDropZoneColor): the gap is the affordance, as
@@ -67,21 +67,21 @@
 	  Giving way      a row jumps to the SLOT WHOSE RESTING TOP IS NEAREST to the dragged row's top. With equal heights
 	                  that is Compose's middle rule (half a row); with mixed heights the middle rule flips back and forth
 	                  (after a swap the taller neighbour covers the middle again), the nearest-slot rule is a function of
-	                  the position alone. The others tween (Medium1 0.25 s / Standard — the RecyclerView move duration).
+	                  the position alone. The others tween (Medium1 0.25 s / Standard - the RecyclerView move duration).
 	  Data            unlike the Compose demo nothing is moved during the drag: `OnReorder(from, to)` once, at release
 	                  (`from ~= to`; `to` counts places after the move, so `table.insert(t, to, table.remove(t, from))`).
 	  After release   the row settles into the gap and the list WAITS for `Items`: the next change of `Items` (inside the
-	                  callback, or later — a server answer) re-seats every row from where it IS on screen to where the new
+	                  callback, or later - a server answer) re-seats every row from where it IS on screen to where the new
 	                  order puts it, in the same frame as the LayoutOrder change (below), so nothing jumps. How long it
 	                  waits (user decision 2026-10-13):
-	                    * `Reordering: State<boolean>?` — the owner's "an answer is on its way". While it is true the
+	                    * `Reordering: State<boolean>?` - the owner's "an answer is on its way". While it is true the
 	                      rows wait, with no time limit. When it turns false and `Items` has not changed, the move was
 	                      REFUSED: the rows glide back.
-	                    * Without the prop, or while it has not been true since the release: `HOLD` (1 s — a kit choice,
+	                    * Without the prop, or while it has not been true since the release: `HOLD` (1 s - a kit choice,
 	                      no source), then the rows glide back. `Reordering` is looked at when the callback returns AND
 	                      whenever it changes during the wait, so an owner that raises it a moment after the callback
 	                      (an async hop) still gets the unlimited wait; a `false` that was never preceded by a `true`
-	                      since the release is not a refusal (a derived State may re-emit false) — only the HOLD ends
+	                      since the release is not a refusal (a derived State may re-emit false) - only the HOLD ends
 	                      that wait. Why not "false at return = refused at once": that would break the owner who raises
 	                      it late, and an owner who wants an immediate refusal has the signal below.
 	                    * Setting `Items` to the unchanged order is "refused" too: the rows glide back at once.
@@ -90,9 +90,9 @@
 	  Cancel          Escape / gamepad B, window focus lost, the row or the list destroyed, `Items` changing mid-drag: back
 	                  to the resting places, no callback.
 	  Edge scroll     the nearest ancestor ScrollingFrame scrolls while the lifted row sticks out of its window in the drag
-	                  direction — ItemTouchHelper's speed curve, one Heartbeat connection while a drag runs under a
+	                  direction - ItemTouchHelper's speed curve, one Heartbeat connection while a drag runs under a
 	                  ScrollingFrame, none otherwise.
-	  Keys            (kit convention, no source — KeyNav "Engage", like the color picker's SV area) the handle is a
+	  Keys            (kit convention, no source - KeyNav "Engage", like the color picker's SV area) the handle is a
 	                  selection stop; ButtonA / Return engages it (the row looks lifted), Up / Down then call `OnReorder(i,
 	                  i -+ 1)` at once, ButtonA / ButtonB / Return / Escape disengage. Unengaged, the D-pad walks on.
 	                  A row moved by a key is scrolled into view when the new order arrives: the selection does not
@@ -115,18 +115,18 @@
 	  * Nothing here has a Scale Y under an automatic height (Ripple.luau "NOT SCALE"): the handle is centred by the Lift's
 	    horizontal UIListLayout, not by a Scale position.
 	  * Heights and places are MEASURED at press (`AbsolutePosition` / `AbsoluteSize` of the hosts relative to the list,
-	    divided by `Ripple.localScale`) — one / two / three-line rows and rows with a divider may be mixed.
+	    divided by `Ripple.localScale`) - one / two / three-line rows and rows with a divider may be mixed.
 	  * Re-seating (the `Items` observer): for every row, `seen = old top + the Lift's offset right now` (read from the
 	    instance, so a tween under way counts), `new top` = the heights stacked in the new order; the offset is snapped to
 	    `seen - new top` and tweened to 0. The LayoutOrder writes (Slot:List) and these Position writes happen in one
-	    synchronous wave, before the engine lays out — whichever runs first. A changed row SET (a key added / removed)
+	    synchronous wave, before the engine lays out - whichever runs first. A changed row SET (a key added / removed)
 	    ends the session at once, offsets snapped to 0.
 	  * The pointer is followed by DELTAS (`(y - y0) / scale`), and the list's own movement since the press (an edge
-	    scroll moves it) is subtracted, read from its AbsolutePosition — no assumption about CanvasPosition units.
+	    scroll moves it) is subtracted, read from its AbsolutePosition - no assumption about CanvasPosition units.
 	  * Offsets are integers (UDim): under a fractional UIScale the frozen heights round, the rows may sit a pixel off
 	    during a session.
 
-	STUDIO (quad-test, Play Client, SignalBehavior Immediate, UIScale 1, 2026-10-13 — positions logged every frame from a
+	STUDIO (quad-test, Play Client, SignalBehavior Immediate, UIScale 1, 2026-10-13 - positions logged every frame from a
 	RenderStep bound after `Last`): at the release frame every row is drawn where it was the frame before (0 px), with
 	`Items` set in the callback, 0.1 s later (the dropped row mid-tween: 178 -> 177), 0.4 s and 2 s later; the thaw to
 	automatic height moves nothing; the largest step of a giving-way row is one tween frame (18 px of 72). Edge scroll:

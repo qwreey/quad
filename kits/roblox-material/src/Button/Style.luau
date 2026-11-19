@@ -22,7 +22,7 @@ local DisabledContainerTransparency = 1 - Tokens.State.Opacity.DisabledContainer
 -- Outlined button's OUTLINE, every icon-button container and the toggle buttons of a ButtonGroup are 10 %
 -- (`FilledButtonTokens` / `ElevatedButtonTokens` / `OutlinedButtonTokens` / `Filled(Tonal)IconButtonTokens`
 -- `.DisabledContainerOpacity = 0.1`). The standalone TONAL button and the Tonal SplitButton are still 12 % in canon
--- (`Button.kt` filledTonalButtonColors -> `FilledTonalButtonTokens` 0.12) — per component, as canon has it. The
+-- (`Button.kt` filledTonalButtonColors -> `FilledTonalButtonTokens` 0.12) - per component, as canon has it. The
 -- shared 12 % above stays for what canon still has at 12 % (switch track, slider inactive track, chips, the
 -- outlined text field) and for the FAB (no disabled state in canon: the kit's own).
 local DisabledButtonContainerTransparency = 1 - 0.10
@@ -49,7 +49,7 @@ local function disabledNumber(disabled: Quad.State<boolean>, normal: number, off
 	return picked:Apply(animation())
 end
 
--- raw State<Color3> chosen by a boolean State (no animation) — compose with `animated` / `disabledPick`.
+-- raw State<Color3> chosen by a boolean State (no animation) - compose with `animated` / `disabledPick`.
 local function choose(cond: Quad.State<boolean>, whenTrue: Quad.State<Color3>, whenFalse: Quad.State<Color3>): Quad.State<Color3>
 	return cond:Compute(function(self, _prev, a, b)
 		return if self:Get() then a:Get() else b:Get()

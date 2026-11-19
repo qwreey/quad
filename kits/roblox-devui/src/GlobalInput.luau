@@ -1,6 +1,6 @@
 --!strict
 --[[
-	GlobalInput — the kit's long-lived global input connections (internal, not exported from init.luau).
+	GlobalInput - the kit's long-lived global input connections (internal, not exported from init.luau).
 
 		local off = GlobalInput.connect(Input.service(), "InputBegan", fn)   -- returns the disconnect function
 		GlobalInput.rebind(service)                                         -- Input.use calls this

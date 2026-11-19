@@ -1,6 +1,6 @@
 --!strict
 --[[
-	M3 top app bars — Compose material3 `TopAppBar` (with and without subtitle), `CenterAlignedTopAppBar`, `MediumTopAppBar`,
+	M3 top app bars - Compose material3 `TopAppBar` (with and without subtitle), `CenterAlignedTopAppBar`, `MediumTopAppBar`,
 	`MediumFlexibleTopAppBar`, `LargeTopAppBar`, `LargeFlexibleTopAppBar` (androidx/androidx@40ff481 compose/material3/
 	material3/src/commonMain/kotlin/androidx/compose/material3/AppBar.kt 235-866 the public functions, 2664-2775
 	SingleRowTopAppBar, 2781-2920 TwoRowsTopAppBar, 2961-3257 TopAppBarLayout / TopAppBarMeasurePolicy, 3601-3615 the
@@ -12,32 +12,32 @@
 	    Material.TopAppBar({
 	        Title = "Inbox",
 	        NavigationIcon = { Icon = "menu", Label = "Menu", OnClick = drawer.Open },
-	        Actions = { { Icon = "rbxassetid://…", Label = "Search", OnClick = search } },
+	        Actions = { { Icon = "rbxassetid://...", Label = "Search", OnClick = search } },
 	        ScrollBehavior = Material.TopAppBarDefaults.pinnedScrollBehavior(),
 	    })
 
 	Props (`read`; one type for the six):
-	  Title          string | State<string>        (Compose: a composable — the kit draws text)
+	  Title          string | State<string>        (Compose: a composable - the kit draws text)
 	  Subtitle       (string | State<string>)?     TopAppBar, CenterAlignedTopAppBar, Medium/LargeFlexibleTopAppBar
 	  TitleHorizontalAlignment ("Start" | "Center")?   TopAppBar and the flexible bars, default Start (CenterAligned = Center;
 	                                               Medium / Large always Start, as in Compose)
-	  NavigationIcon AppBarAction | Instance?      at the start (AppBar/Actions.luau — data becomes a 48 px icon button)
+	  NavigationIcon AppBarAction | Instance?      at the start (AppBar/Actions.luau - data becomes a 48 px icon button)
 	  Actions        { AppBarAction | Instance }?  at the end, in order
 	  MaxItemCount   number?                       more actions than this -> MaxItemCount - 1 + an overflow menu (AppBarRow)
 	  ScrollBehavior TopAppBarScrollBehavior?      AppBar/Scroll.luau (TopAppBarDefaults.*ScrollBehavior)
 	  ExpandedHeight number?                       Compose expandedHeight (default per bar, below)
 	  CollapsedHeight number?                      two-row bars only, default 64
 	  Overlay (for the actions' tooltips and overflow menu), LayoutOrder, Theme, Modifier (Frame), Hooks
-	Returns the bar Frame (full width; ClipsDescendants — Compose clips the layout, so collapsing content is cut). The bar
-	reports its expanded height and its current height to `Material.Scaffold` (`measureOf` — the Scaffold's content region
+	Returns the bar Frame (full width; ClipsDescendants - Compose clips the layout, so collapsing content is cut). The bar
+	reports its expanded height and its current height to `Material.Scaffold` (`measureOf` - the Scaffold's content region
 	follows the collapsing bar in the same frame, Scaffold.luau).
 
 	COLORS (defaultTopAppBarColors): container surface, scrolled container surfaceContainer, navigation icon onSurface, title
 	onSurface, actions onSurfaceVariant, subtitle onSurfaceVariant. No shadow (ContainerElevation Level0).
-	SINGLE ROW (TopAppBar 64 / CenterAlignedTopAppBar 64 — AppBarSmallTokens.ContainerHeight): the navigation icon 4 from the
+	SINGLE ROW (TopAppBar 64 / CenterAlignedTopAppBar 64 - AppBarSmallTokens.ContainerHeight): the navigation icon 4 from the
 	start (TopAppBarHorizontalPadding), the actions 4 from the end; the title (TitleLarge) starts at max(12, 4 + navigation
-	icon) + 4 — 16 with no icon, 56 after a 48 px icon (TopAppBarTitleInset + the title's own 4 padding); centered titles are
-	centered on the whole bar (placeTopAppBar 3189-3213 — the kit keeps the centered title inside the room symmetric to the
+	icon) + 4 - 16 with no icon, 56 after a 48 px icon (TopAppBarTitleInset + the title's own 4 padding); centered titles are
+	centered on the whole bar (placeTopAppBar 3189-3213 - the kit keeps the centered title inside the room symmetric to the
 	wider side instead of shifting it); with a Subtitle the title column (TitleLarge + LabelMedium) is centered vertically.
 	Everything is centered on the bar's height, which collapses with the scroll (the content moves up at half the speed,
 	clipped).
@@ -45,8 +45,8 @@
 	the subtitle in LabelMedium) and the actions; below it a row of ExpandedHeight - CollapsedHeight with the large title
 	(Medium: HeadlineSmall, 112 high; Large: HeadlineMedium, 152; MediumFlexible: HeadlineMedium + LabelLarge subtitle, 112 /
 	136 with a subtitle; LargeFlexible: DisplaySmall + TitleMedium subtitle, 120 / 152) at 16 from the start, its last
-	baseline 24 (Medium) / 28 (Large) above the row's bottom (titleBottomPadding; less when the title does not fit — 3225-
-	3241). The baseline uses Roboto's metrics (ascender 0.928 em, descender 0.244 em, the line box centered on the text) —
+	baseline 24 (Medium) / 28 (Large) above the row's bottom (titleBottomPadding; less when the title does not fit - 3225-
+	3241). The baseline uses Roboto's metrics (ascender 0.928 em, descender 0.244 em, the line box centered on the text) -
 	an approximation of Compose's LastBaseline. Collapsing shrinks the bottom row; the small title fades in on
 	TopTitleAlphaEasing (cubic-bezier .8, 0, .8, .15) of the collapsed fraction and the large one out (1 - fraction).
 	Instances: single row = Frame + the navigation holder (1 + its button) + Title (+ TitleColumn + Subtitle) + Actions holder

@@ -1,18 +1,18 @@
 --!strict
 --[[
-	quad-types — the public type contract of `Quad`. No implementation: quad-base implements these types, and
+	quad-types - the public type contract of `Quad`. No implementation: quad-base implements these types, and
 	quad-roblox / future backends and plugins depend on this package instead of the heavier quad-base.
 
 	The only runtime values here are the shared constants (the table at the end of the file) and the brand factory
-	`Brand()` — a small typing aid, like an enum. Brand INSTANCES are made by each package in its own `Brand.luau`
-	(quad-base, quad-roblox, …); the factory lives here so a package can make brands without quad-base.
+	`Brand()` - a small typing aid, like an enum. Brand INSTANCES are made by each package in its own `Brand.luau`
+	(quad-base, quad-roblox, ...); the factory lives here so a package can make brands without quad-base.
 
 	Why a separate package: a package that receives the quad-base instance at run time (`quad:UseProvider(QuadRoblox)`)
-	does not need quad-base as a dependency — but a dev-only dependency does not propagate to whoever installs it,
+	does not need quad-base as a dependency - but a dev-only dependency does not propagate to whoever installs it,
 	and a require used only for types still runs at run time and would crash there. So the types need a package
 	small enough to always be a real dependency: this one.
 
-	Layout (one file on purpose — fewer ModuleScripts to ship, less work for the language server): input-slot
+	Layout (one file on purpose - fewer ModuleScripts to ship, less work for the language server): input-slot
 	markers and sentinels first, then value and handle types, then the `Quad` surface, `CheckedQuad` and the
 	runtime values. Each region below folds in editors that understand `--#region`.
 
@@ -29,10 +29,10 @@ local QuadError = require("./luau_packages/quad_error")
 -- `Peek` results, a transform's `old`) keep the full type. Ref: 2026-09-07 H-300 typing-limits 8.11
 
 -- Ref: 2026-09-07 H-326 H-327 H-353 typing-limits 8.11 luau-test/done/34 luau-test/done/35
---- Read slots for a State (children, backend prop values, Modifier setters, Slot elements, …). The full `State<T>` is
+--- Read slots for a State (children, backend prop values, Modifier setters, Slot elements, ...). The full `State<T>` is
 --- invariant (`Set(T)` and `Get(): T`), so `State<number>` did not fit a `State<number | UDim>` slot; this marker is
 --- covariant and needs one arm. `__quadState` exists at run time; `__quadStateValue` is a pure phantom (no runtime value
---- — nothing may read it).
+--- - nothing may read it).
 export type StateMarker<T> = { read __quadState: true, read __quadStateValue: T }
 
 export type SlotMarker<T> = { read __quadSlot: true, read __quadSlotValue: T }
@@ -68,13 +68,13 @@ export type QuadMarker = { read __quadModule: true }
 
 --- The untyped base Modifier (`q.Raw.Modifier`) marker, for backend-neutral slots (quad-base specs). quad-roblox's typed
 --- elements take only the class-tag marker `{ read __quadModifier: "Frame" | "GuiObject" | … }` since 3.4.0
---- (`PropsArrayItem<C>` — the ancestor chain, so a superclass Modifier fits a subclass child slot).
+--- (`PropsArrayItem<C>` - the ancestor chain, so a superclass Modifier fits a subclass child slot).
 export type ModifierMarker = { read __quadModifier: true }
 --#endregion Marker
 
 --#region Sentinel
 -- Sentinels are identity values; the decision is always identity or brand (`v == None`). The marker field on each type
--- is an advisory layer for narrowing only — identity comparison does not narrow (truthiness does), so user code may
+-- is an advisory layer for narrowing only - identity comparison does not narrow (truthiness does), so user code may
 -- still need a cast on `Item`. Ref: 2026-09-03 H6-16 H-300
 
 export type Detach = { read __quadDetach: true }
@@ -85,8 +85,8 @@ export type KeyGone = { read __quadKeyGone: true }
 --- every table (an empty table type would), so backend prop unions (scalars, events, children) can carry None.
 export type None = { read __quadNone: true }
 
--- Ref: claim-plan.md §2 §7-1
---- `Claim`'s mapper descriptor and root sentinel — the same split as None: the type is a marker field, the runtime check
+-- Ref: claim-plan.md 2 7-1
+--- `Claim`'s mapper descriptor and root sentinel - the same split as None: the type is a marker field, the runtime check
 --- is the brand (`isMapperDescriptor`) or identity (`MapperRoot`).
 export type MapperDescriptor = { read _mapper: true }
 export type MapperRoot = { read __quadMapperRoot: true }
@@ -98,9 +98,9 @@ export type MapperRoot = { read __quadMapperRoot: true }
 --- of quad-error do not split it).
 export type ErrorNamespace = QuadError.Namespace
 
--- Ref: 2026-09-15 state-epoch-plan.md §2
+-- Ref: 2026-09-15 state-epoch-plan.md 2
 --- The minimal `Epoch` interface: decided by identity + "a Revision different from last time" only, never ordered. The
---- runtime check is `isEpoch`. `Revision` is read-only — only the owner bumps it.
+--- runtime check is `isEpoch`. `Revision` is read-only - only the owner bumps it.
 export type Epoch = { read Revision: number }
 export type EpochSet = { [Epoch]: true } -- a set, not an array (a gate batch arrives as is)
 
@@ -116,8 +116,8 @@ export type Relate = {
 
 --#region Ref
 -- Ref: 2026-09-08
---- `StripNil<T>` removes only `nil` from `T` (`Ref:Unwrap()`'s result): `number?` → `number`, `(number | string)?` →
---- `number | string`, a T without nil is unchanged — both solvers. A type function, so new-solver syntax (like
+--- `StripNil<T>` removes only `nil` from `T` (`Ref:Unwrap()`'s result): `number?` -> `number`, `(number | string)?` ->
+--- `number | string`, a T without nil is unchanged - both solvers. A type function, so new-solver syntax (like
 --- `CheckReservedKeys`).
 export type function StripNil(t: type): type
 	if t:is("union") then
@@ -136,16 +136,16 @@ export type function StripNil(t: type): type
 end
 
 -- Ref: H-128 ref-plan.md
---- `Ref<T>`: a box with ONE type parameter — a slot that may hold nil is widened by the caller (`Ref<<T?>>(nil)`). The
+--- `Ref<T>`: a box with ONE type parameter - a slot that may hold nil is widened by the caller (`Ref<<T?>>(nil)`). The
 --- callback is `fn(value, ref)`; the second argument is the Ref itself (an `Epoch`).
-export type RefCallback<T> = (value: T, ref: Ref<T>) -> () -- type-surface: allow — a callback's parameters are what quad hands the user
+export type RefCallback<T> = (value: T, ref: Ref<T>) -> () -- type-surface: allow - a callback's parameters are what quad hands the user
 export type Ref<T> = {
 	-- Ref: 2026-11-06 H-321 round18 typing-limits 8.9
 	--- Contravariant phantom for the class check in children: a generated `<Class>Elem` takes only
 	--- `{ read __quadRefIn: (<Class>) -> () }`, so `Ref<Frame?>` and a wider `Ref<GuiObject?>` fit while a sibling
 	--- `Ref<TextLabel?>` and an untyped `Ref<nil>` are refused. `Set`'s parameter carries the same information, but the
 	--- solver does not see contravariance through a generic method (8.9) and `Set` collides with the union member
-	--- `State.Set` — so T is baked into a non-generic name no union shares. Runtime value is `Void` (never called).
+	--- `State.Set` - so T is baked into a non-generic name no union shares. Runtime value is `Void` (never called).
 	--- Formerly `__quadRefAccepts`.
 	read __quadRefIn: (T) -> (),
 	-- Ref: 2026-11-06 typing-limits 8.42
@@ -159,7 +159,7 @@ export type Ref<T> = {
 	read WeakCallbacks: { [RefCallback<T>]: true }, -- weak keys
 	-- Ref: H-317 round18
 	--- Methods that return self are `<Self>` generic: returning `Ref<T>` would drop the marker of `PreRef<T>` (an
-	--- intersection) on the first chained call. Measured: chaining, marker kept, wrong T refused, plain Ref → PreRef
+	--- intersection) on the first chained call. Measured: chaining, marker kept, wrong T refused, plain Ref -> PreRef
 	--- refused.
 	Set: <Self>(self: Self, value: T) -> Self,
 	Callback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
@@ -170,22 +170,22 @@ export type Ref<T> = {
 	--- thread keys of `.Callbacks` (`:Set` drains and resumes them).
 	Wait: <Self>(self: Self, thread: thread?) -> Self,
 	-- Ref: 2026-11-06 ref-plan.md typing-limits 8.42
-	--- Empty → error at the calling line, else the value with nil stripped (`ref:Unwrap():CaptureFocus()` inside an event
-	--- callback — only where the runtime guarantees a value). `self: any`, not `Ref<T>`: the only non-generic
+	--- Empty -> error at the calling line, else the value with nil stripped (`ref:Unwrap():CaptureFocus()` inside an event
+	--- callback - only where the runtime guarantees a value). `self: any`, not `Ref<T>`: the only non-generic
 	--- self-referencing method; with it, a Ref built inline in an optional parameter typed `RefOut<T>?` was rejected even
 	--- for the same T (solver quirk).
 	Unwrap: (self: any) -> StripNil<T>,
 }
 -- Ref: H-300 ref-plan.md
 --- `PreRef`/`PostRef`: a `Ref` at run time, nominal through a marker field (present on the value too). They differ only in
---- when they fire. Children array literals only — a Modifier field, Source or Store value refuses them by type.
+--- when they fire. Children array literals only - a Modifier field, Source or Store value refuses them by type.
 export type PreRef<T> = Ref<T> & { read __quadPreRef: true }
 export type PostRef<T> = Ref<T> & { read __quadPostRef: true }
 
 -- Ref: 2026-11-06 typing-limits 8.42
 --- Ref input markers and views. A Ref is a read-write box, so `Ref<T>` is invariant. A slot that only READS the box takes
 --- `RefOutMarker<T>` (covariant: a `Ref<Frame?>` fits a `RefOutMarker<GuiObject?>` slot); a slot that only WRITES into it
---- — what quad does with a Ref in a children array — takes `RefInMarker<T>` (contravariant: a `Ref<GuiObject?>` fits a
+--- - what quad does with a Ref in a children array - takes `RefInMarker<T>` (contravariant: a `Ref<GuiObject?>` fits a
 --- `RefInMarker<Frame?>` slot); a slot that does both takes `RefMarker<T>`, which is both. Markers carry phantoms only, no
 --- members. A full `Ref<T>` satisfies all three, so `q.Marker.toRefOut(ref)` works on a Ref as well as on a marker.
 export type RefOutMarker<T> = { read __quadRefOut: () -> T }
@@ -212,24 +212,24 @@ export type RefIn<T> = {
 --#endregion Ref
 
 --#region State, Source, Store
--- Ref: typing-limits §1 source-state-plan.md audit/handtrace-round10-reference-impl/spikes/ty11_store_final.luau
---- Declaration style: the data/method split of typing-limits §1② — the only style where unannotated callback parameters
---- are inferred. `Compute`'s `-> State<U>` is the known limit of §1① (a recursive type returned with a different type
+-- Ref: typing-limits 1 source-state-plan.md audit/handtrace-round10-reference-impl/spikes/ty11_store_final.luau
+--- Declaration style: the data/method split of typing-limits 12) - the only style where unannotated callback parameters
+--- are inferred. `Compute`'s `-> State<U>` is the known limit of 11) (a recursive type returned with a different type
 --- argument leaks silently), so code that derives a State annotates the result. Callbacks get
 --- `fn(self, previous?, ...deps)`, all lazy handles read with `:Get()`.
 export type StateData<T> = { read __quadState: true, read __quadStateValue: T, Get: (self: StateData<T>) -> T }
 -- ORDER MATTERS: State/Source (and ModifierFieldOut) come right after StateData. A non-generic alias declared BEFORE the
 -- non-uniform recursive generic (`Compute: <U> -> State<U>`) that instantiates it turns the reference into the error type
--- (any) in both solvers — options like `Time` and Operator results went unchecked. Aliases that name State/Source go
+-- (any) in both solvers - options like `Time` and Operator results went unchecked. Aliases that name State/Source go
 -- below this point. Ref: 2026-09-15
 
 -- Ref: H-459 Q23 round3 declaration-naming-table 5절
---- A Modifier field's value "as stored" — the output type shared by `Peek` and a setter transform's `old` (quad-roblox
---- `ModifierField<T>`): a literal | the State handle itself (not its value — it stays reactive) | None (explicit unset).
+--- A Modifier field's value "as stored" - the output type shared by `Peek` and a setter transform's `old` (quad-roblox
+--- `ModifierField<T>`): a literal | the State handle itself (not its value - it stays reactive) | None (explicit unset).
 --- One State arm (the upper bound of what is stored); input arms are markers (8.11). quad-base does not know the engine's
---- value vocabulary — a backend aliases it with its own algebra in `T`: quad-roblox's
+--- value vocabulary - a backend aliases it with its own algebra in `T`: quad-roblox's
 --- `FieldOut<T> = QuadTypes.ModifierFieldOut<T | Tween<T>>`. ⚠️ Under a provider, base `Raw.Modifier()`'s `Peek` still
---- uses this definition, so `Peek<<UDim2>>` has no Tween arm — call `Peek<<UDim2 | Tween<UDim2>>>` when the field can hold
+--- uses this definition, so `Peek<<UDim2>>` has no Tween arm - call `Peek<<UDim2 | Tween<UDim2>>>` when the field can hold
 --- a Tween (T = the whole value algebra). Named `FieldOut` until 3.4.0.
 export type ModifierFieldOut<T> = T | State<T> | None
 
@@ -243,7 +243,7 @@ export type State<T> = StateData<T> & {
 	-- Ref: 2026-10-12 H-94 H-158 Q144 round13 round14 typing-limits 8.14 luau-test/done/26
 	--- An applicative factory is a function or an object with a method-style `__apply` (a public protocol hook). Declared
 	--- as an OVERLOAD INTERSECTION: as one union, an object with more fields (`Blocker`) could not width-subtype into the
-	--- generic `U` and `state:Apply(blocker)` failed in strict. The object arm's `__apply` is `read … : any` — typed as
+	--- generic `U` and `state:Apply(blocker)` failed in strict. The object arm's `__apply` is `read … : any` - typed as
 	--- `(self: any, state: any) -> any`, a user's `{ __apply = function(self, state) … end }` was refused ("None of the
 	--- overloads") whether annotated or not (8.14); the arm only widens, so it was not breaking. The object arm returns
 	--- `any`, so annotate the result (`local g: State<number> = s:Apply(b)`, as for any derived State).
@@ -268,16 +268,16 @@ export type Source<T> = State<T> & {
 	Emit: (self: Source<T>) -> Source<T>,
 }
 
--- Ref: H-112 typing-limits §0
---- Reserved-key diagnostic — takes only `keyof<T>` (a union of key singletons). A type function cannot `error()` (the
+-- Ref: H-112 typing-limits 0
+--- Reserved-key diagnostic - takes only `keyof<T>` (a union of key singletons). A type function cannot `error()` (the
 --- function itself would count as failed), so it prints and returns `types.never`. The list mirrors quad-base
---- `Store.luau`'s `RESERVED` — rename both together. Type functions stop at diagnostics.
+--- `Store.luau`'s `RESERVED` - rename both together. Type functions stop at diagnostics.
 export type function CheckReservedKeys(keys: type)
 	local list = if keys:is("union") then keys:components() else { keys }
 	for _, k in list do
 		if k:is("singleton") then
 			local v = k:value()
-			-- [2026-09-15] plus the whole "__" prefix (Store.luau `isReserved` — keep the two in step)
+			-- [2026-09-15] plus the whole "__" prefix (Store.luau `isReserved` - keep the two in step)
 			if v == "Of" or v == "Names" or (type(v) == "string" and string.sub(v, 1, 2) == "__") then
 				print(`quad.Store: "{v}" is a reserved key`)
 				return types.never
@@ -300,7 +300,7 @@ export type Store<T> = T & {
 -- Ref: 2026-08-31 H-187
 
 -- Ref: source-state-plan.md lifecycle-pattern.md (2)
---- `Observer`: a leaf subscription that does not carry the value. `fn(targetState, self, emitFrom?)` — the third
+--- `Observer`: a leaf subscription that does not carry the value. `fn(targetState, self, emitFrom?)` - the third
 --- argument is the origin (`Epoch` | set); install and catch-up fires pass `nil`. Four entry points: Weak is the
 --- primitive, `.Subscribed` covers strong and weak.
 export type Observer = {
@@ -311,7 +311,7 @@ export type Observer = {
 	Unsubscribe: (self: Observer) -> Observer,
 	WeakUnsubscribe: (self: Observer) -> Observer,
 }
-export type ObserverFn<T> = (targetState: StateData<T>, self: Observer, emitFrom: (Epoch | EpochSet)?) -> () -- type-surface: allow — a callback's parameters are what quad hands the user
+export type ObserverFn<T> = (targetState: StateData<T>, self: Observer, emitFrom: (Epoch | EpochSet)?) -> () -- type-surface: allow - a callback's parameters are what quad hands the user
 
 -- Ref: H-144 effect-plan.md
 --- `Effect`: the handle of `Effect(fn, ...deps)`, `fn(self) -> ...cleanup`. The four entry points have Observer's names and
@@ -344,21 +344,21 @@ export type GateSetup = (emit: GateEmit) -> () -> ()
 --- `Blocker`: a policy over `GateNode`, wired by `state:Apply(blocker)` through `__apply`.
 export type Blocker = {
 	-- Ref: 2026-09-15
-	--- The state is one field. Progressive, not `Blocked`: the past participle reads as "has blocked something" — a blocker
+	--- The state is one field. Progressive, not `Blocked`: the past participle reads as "has blocked something" - a blocker
 	--- is an active subject (`Subscribed` is passive, hence a participle).
 	read Blocking: boolean,
 	On: (self: Blocker) -> Blocker,
 	Off: (self: Blocker) -> Blocker,
 	OffWithoutEmit: (self: Blocker) -> Blocker,
 	Policy: (self: Blocker, emit: GateEmit) -> () -> (),
-	--- `state:Apply(b)` returns the gated `State<T>` (same T) — the caller annotates the result (see `State.Apply`).
+	--- `state:Apply(b)` returns the gated `State<T>` (same T) - the caller annotates the result (see `State.Apply`).
 	__apply: (self: any, state: any) -> any,
 }
 
 -- Ref: 2026-09-08 H-300 debounce-throttle-plan.md 6절
---- Time ops `setTimeout(func, delay) -> Timeout` / `clearTimeout(timeout)` are injected by the backend (function first —
+--- Time ops `setTimeout(func, delay) -> Timeout` / `clearTimeout(timeout)` are injected by the backend (function first -
 --- Roblox `task.delay` is the other way round). A closed loop, so a marker makes it nominal in practice; `_native` is the
---- backend's payload — base neither reads nor writes it. Formerly `__type_timeout`.
+--- backend's payload - base neither reads nor writes it. Formerly `__type_timeout`.
 export type Timeout = { read __quadTimeout: true, read _native: any }
 -- Ref: debounce-throttle-plan.md 5-4절
 --- Control handle: taken with `Handle = Ref<<GateHandle?>>(nil)`, method style (`h.Value:Flush()`).
@@ -392,10 +392,10 @@ export type TimedGate = {
 
 --#region Context, Provider
 -- Ref: 2026-09-15 context-plan.md archive/context-rejected.md
---- An explicit value container — a typed bag of Stores handed down through props, not a tree lookup (implicit Context
+--- An explicit value container - a typed bag of Stores handed down through props, not a tree lookup (implicit Context
 --- was rejected). `Provider<T>` is a table-identity key; `__quadProviderValue` is a covariant phantom so `ctx:Get(p)`
 --- infers `T`, and `__quadProviderAccepts` a contravariant one (runtime `Void`, like `Ref.__quadRefIn`) that makes `T`
---- invariant — with the covariant one alone `ctx:Set(p, otherType)` widened `T` and passed. A read-write key is
+--- invariant - with the covariant one alone `ctx:Set(p, otherType)` widened `T` and passed. A read-write key is
 --- invariant (like React's `RefObject`): `Provider<Frame>` does not fit a `Provider<Instance>` slot.
 export type Provider<T> = {
 	read __quadProvider: true,
@@ -407,7 +407,7 @@ export type Context = {
 	read __quadContext: true,
 	Set: <T>(self: Context, provider: Provider<T>, value: T) -> Context, -- changes this bag, returns self
 	Get: <T>(self: Context, provider: Provider<T>) -> T, -- error when missing
-	Peek: <T>(self: Context, provider: Provider<T>) -> T?, -- nil when missing — to check presence
+	Peek: <T>(self: Context, provider: Provider<T>) -> T?, -- nil when missing - to check presence
 }
 export type ContextConstructor = setmetatable<{ Provider: <T>(name: string?) -> Provider<T> }, { __call: (self: any) -> Context }>
 --#endregion Context, Provider
@@ -430,7 +430,7 @@ export type Operator = {
 	Shl: (n: NumArg) -> NumOp,
 	Shr: (n: NumArg) -> NumOp,
 	Clamp: (lo: NumArg, hi: NumArg) -> NumOp,
-	Alternative: <T>(default: T | StateData<T>) -> (self: StateData<T?>) -> State<T>, -- type-surface: allow — with `T | StateMarker<T>` the solver binds T to the Source itself and a normal call fails (2026-11-06)
+	Alternative: <T>(default: T | StateData<T>) -> (self: StateData<T?>) -> State<T>, -- type-surface: allow - with `T | StateMarker<T>` the solver binds T to the Source itself and a normal call fails (2026-11-06)
 	-- Ref: 2026-09-08 typing-limits 8.15
 	--- The caller gives the result type: `theme:Apply(Operator.Indexed<<string>>("Primary"))`. Inferring it from the key is
 	--- not possible with the current solver; move to that when unannotated inference works.
@@ -444,21 +444,21 @@ export type Operator = {
 -- casts and generic flow. Ref: H10-3 H10-4 typing-limits 8.6
 
 -- Ref: 2026-09-15 typing-limits 8.6
---- A Tag lists its names by generalized iteration (`for name, _ in tag do`), not a `:Names()` method — iteration makes no
+--- A Tag lists its names by generalized iteration (`for name, _ in tag do`), not a `:Names()` method - iteration makes no
 --- new data and container traversal belongs on `__iter` in Luau. A plain record type cannot be iterated in either solver
 --- (`Cannot iterate over a table without indexer`), hence the metatable type. `pairs(tag)` does not use `__iter` and walks
---- internal fields — unsupported (Luau replaced `__pairs` with `__iter`).
+--- internal fields - unsupported (Luau replaced `__pairs` with `__iter`).
 export type TagIter = (self: any) -> (({ [string]: true }, string?) -> (string?, true?), { [string]: true })
 export type Tag = setmetatable<{
 	read __quadTag: true, -- runtime `TagImpl.__quadTag = true` (H-300)
-	Added: (self: Tag, names: TagNames?) -> Tag, -- nil = nothing to add (2026-09-21) — `tag:Added(if cond then "x" else nil)`
+	Added: (self: Tag, names: TagNames?) -> Tag, -- nil = nothing to add (2026-09-21) -`tag:Added(if cond then "x" else nil)`
 	Removed: (self: Tag, names: TagNames?) -> Tag,
 	Contains: (self: Tag, ...string) -> boolean, -- all present; vararg (`H-468`)
 	Apply: <U>(self: Tag, factory: (Tag) -> U) -> U,
 }, { __iter: TagIter }>
 -- Ref: H10-3 H10-4 typing-limits 8.6
 --- The callable-table form, not an intersection (function ∩ table is uninhabited: value casts collapse, generics get
---- polluted). The remaining hole — `__call` arguments unchecked — closed in luau-lsp 1.70.1. `Merged` is the strict form
+--- polluted). The remaining hole -`__call` arguments unchecked - closed in luau-lsp 1.70.1. `Merged` is the strict form
 --- that takes only Tags (same result as `Tag(a, b)`).
 export type TagConstructor = setmetatable<{ Merged: (...TagMarker?) -> Tag }, { __call: (self: any, ...TagNames?) -> Tag }> -- nil slots = nothing (2026-09-21)
 
@@ -475,12 +475,12 @@ export type AttrConstructor = setmetatable<{
 }, { __call: (self: any, ...any) -> Attr }>
 
 export type AttrKeyObject = { read Name: string }
--- Ref: 2026-09-03 attribute-plan.md typing-limits §3
---- AttrKey is an untyped primitive (it does not know the value type — for engine types no family covers; the backend's
+-- Ref: 2026-09-03 attribute-plan.md typing-limits 3
+--- AttrKey is an untyped primitive (it does not know the value type - for engine types no family covers; the backend's
 --- setAttr validates). The value type lives in the array-part sugar `AttrSugar<T>`.
 export type AttrKeyConstructor = (name: string) -> AttrKeyObject
 -- Ref: Q126
---- Typed scalar sugar — an array-part value (a one-entry group `Attr({ [name] = value })`). The value is T | State | None
+--- Typed scalar sugar - an array-part value (a one-entry group `Attr({ [name] = value })`). The value is T | State | None
 --- (delete); nil is refused at run time. The State slot is a marker; a State holding nil/None deletes.
 export type AttrSugar<T> = (name: string, value: T | StateMarker<(T | None)?> | None) -> Attr
 --#endregion Tag, Attr
@@ -495,13 +495,13 @@ export type Modifier = {
 	--- is the class-name string, declared by each generated or user-defined `<Class>Modifier` type.
 	read __quadModifier: true,
 	-- Ref: Q24 modifier-plan.md 9절
-	--- `:Peek<<T>>(key)` (explicit instantiation, like `store:Of<<T>>`) returns `ModifierFieldOut<T>?` — the value as
-	--- stored, like a transform's `old`. `T` is the field's whole value algebra (backend vocabulary included — `X | Tween<X>`
+	--- `:Peek<<T>>(key)` (explicit instantiation, like `store:Of<<T>>`) returns `ModifierFieldOut<T>?` - the value as
+	--- stored, like a transform's `old`. `T` is the field's whole value algebra (backend vocabulary included -`X | Tween<X>`
 	--- under quad-roblox); a generated `<Class>Modifier`'s `Peek` overrides it with that alias.
 	Peek: <T>(self: Modifier, key: string) -> ModifierFieldOut<T>?,
 	-- Ref: 2026-09-04 typing-limits 8.9
 	--- ⚠️ self and factory are `any`: a function field that names its own type, meeting a same-name method of a union
-	--- member (`Tag`/`State`), makes the solver's union check pass silently — recursion was given up to keep the class
+	--- member (`Tag`/`State`), makes the solver's union check pass silently - recursion was given up to keep the class
 	--- check in children. An annotated factory stays typed; an unannotated one is `any`.
 	Apply: <U>(self: any, factory: (any) -> U) -> U,
 	Overridden: (self: Modifier, ...any) -> any,
@@ -511,10 +511,10 @@ export type Modifier = {
 	As: <T>(self: Modifier, name: string?) -> T,
 }
 -- Ref: 2026-09-04 H-310
---- Arguments are a Modifier or a `{ field = value }` table; later ones override per field (`Overridden` rule) —
+--- Arguments are a Modifier or a `{ field = value }` table; later ones override per field (`Overridden` rule) -
 --- `Modifier()` == `Modifier({})`. `TypedFactory<<T>>(name)` names a class and returns the constructor that plants its tag
 --- (T = that class's Modifier type, generated or user-defined); `DefineSubtype(parent, subtype)` registers one relation
---- edge only (several parents allowed — interfaces). Both are public API (the provider is just the first user), both
+--- edge only (several parents allowed - interfaces). Both are public API (the provider is just the first user), both
 --- dedup. One function, one job.
 export type ModifierConstructor = setmetatable<{
 	Overridden: (...any) -> any,
@@ -527,15 +527,15 @@ export type ModifierConstructor = setmetatable<{
 -- Ref: 2026-10-01 Q135 round13
 --- `Handler`: three required members + optional `name`, `keyType`, `debugOnly`. `isHandlable` is a pure predicate (also
 --- given inst; the `debugOnly` diagnostic warning is the one exception). `process` returns the retractor that undoes it
---- (required — `Void` when there is nothing to clean up).
+--- (required -`Void` when there is nothing to clean up).
 --- `name` is diagnostic only: tie warnings, `listHandlers`, debug chain dumps; no effect on scanning or matching.
 --- Ref: 2026-08-31 H-214 dispatch-core-plan.md "핸들러 계약"
 --- `keyType` declares "this handler can only match keys of this type", so `getHandler` scans only that bucket (number /
---- string / other); without it the handler is in every bucket. `isHandlable` stays the final judge — the declaration only
+--- string / other); without it the handler is in every bucket. `isHandlable` stays the final judge - the declaration only
 --- skips keys that predicate already refuses. A wrong declaration silently drops the handler from that bucket and a
 --- lower-priority undeclared handler may match instead, so it must equal `isHandlable`'s `type(k)` guard.
 --- Ref: 2026-09-08 H-484 Q37 round7
---- `debugOnly`: when true the handler is a candidate only in scans where `module.debug` is true — otherwise it is skipped
+--- `debugOnly`: when true the handler is a candidate only in scans where `module.debug` is true - otherwise it is skipped
 --- quietly, not an error (`getHandler` picks one of two bucket sets per call). Read once at registration, like `keyType`.
 --- For diagnostic filters only, `isHandlable` may have a side effect (print a warning, return `false` and let dispatch
 --- flow on).
@@ -546,14 +546,14 @@ export type Handler = {
 	isHandlable: (inst: any, key: any, value: any) -> boolean,
 	priority: number,
 	-- Ref: H-258
-	--- Retractor contract: when the second argument `retracting` is true it is a plain teardown (via retractFrom — this
+	--- Retractor contract: when the second argument `retracting` is true it is a plain teardown (via retractFrom - this
 	--- slot is not processed again); when false, a re-process by the same handler follows (branch (A)). A handler that
 	--- takes nil as a value tells "the nil of a teardown" from "a nil value" by this flag.
 	process: (inst: any, key: any, value: any, index: number) -> (nextValue: any?, retracting: boolean) -> (),
 }
 
 -- Ref: dispatch-core-plan.md "Dispatch 체인" architecture.md "코드 스타일"
---- `Dispatch`: the scan/run engine. Not a primitive — a per-module-instance namespace (installed by
+--- `Dispatch`: the scan/run engine. Not a primitive - a per-module-instance namespace (installed by
 --- `InitDispatch(module)`, lowercase members by the namespace rule). `HANDLER_PRIORITY_*` are band constants over an open
 --- number space (`+ 1` fine-tuning allowed).
 export type Dispatch = {
@@ -571,12 +571,12 @@ export type Dispatch = {
 --#endregion Handler, Dispatch
 
 --#region Slot
--- Ref: 2026-09-07 typing-limits §1
+-- Ref: 2026-09-07 typing-limits 1
 --- Contract: slot-plan.md "CRUD API 확정" and "`Slot:List(...)`". Input slots (`Add`/`Replace`/`Extract`'s new element,
---- `Splice`, `IndexOf`, the constructor's `initial`) take markers — `Slot<Frame>` and `State<Frame>` fit a
+--- `Splice`, `IndexOf`, the constructor's `initial`) take markers -`Slot<Frame>` and `State<Frame>` fit a
 --- `Slot<Instance>` element slot covariantly. Outputs (`Get`/`Extract`/`ExtractAll`/`Splice` results, `updateFn`'s `prev`)
---- are the unwrapped original value, so the full `SlotItem<T>` — two roles of one value, two aliases. Self-reference with
---- the SAME argument is safe like `Ref<T>` (the §1 limit is returning itself with a DIFFERENT argument).
+--- are the unwrapped original value, so the full `SlotItem<T>` - two roles of one value, two aliases. Self-reference with
+--- the SAME argument is safe like `Ref<T>` (the 1 limit is returning itself with a DIFFERENT argument).
 export type SlotElement<T> = T | StateMarker<(T | None)?> | SlotMarker<T> -- a State holding nil/None takes the element down (Q126)
 export type SlotItem<T> = T | State<T> | Slot<T>
 export type SlotListOpts = { read OwnsElements: boolean? }
@@ -584,13 +584,13 @@ export type SlotListOpts = { read OwnsElements: boolean? }
 --- `updateFn(ctx) -> (result, userdata)`: `ctx` is a fresh table each call (`Item`/`Index`/`Offset`/`Prev`/`UserData`,
 --- the same shape for `:List` and `:Single`); its fields are not `read` because a user annotating it as a plain record
 --- would mismatch in a contravariant position. `result` is an element | nil/None (destroy) | Detach (hold); `Item` can be
---- the `KeyGone` sentinel. Inside the signatures the shape stays inline: within the `Slot<T>` ↔ `SlotElement<T>` recursive
+--- the `KeyGone` sentinel. Inside the signatures the shape stays inline: within the `Slot<T>` <-> `SlotElement<T>` recursive
 --- group an alias taking the method generics `<Item, UD>` is refused as "recursion with other parameters" (typing-limits
---- §1①). The name for annotating `ctx` is `SlotCtx` below, outside the group — same shape; change both together.
+--- 11)). The name for annotating `ctx` is `SlotCtx` below, outside the group - same shape; change both together.
 export type Slot<T> = {
 	read __quadSlot: true, -- runtime `Slot_mt.__quadSlot = true`
 	read __quadSlotValue: T, -- pure phantom (like StateMarker's)
-	read Length: State<number>, -- read-only — only the bookkeeping writes it (internals cast). Ref: 2026-09-15
+	read Length: State<number>, -- read-only - only the bookkeeping writes it (internals cast). Ref: 2026-09-15
 	read Offset: State<number>,
 	Add: (self: Slot<T>, element: SlotElement<T>, index: number?) -> number,
 	Remove: (self: Slot<T>, index: number) -> (),
@@ -605,7 +605,7 @@ export type Slot<T> = {
 	IndexOf: (self: Slot<T>, element: SlotElement<T>) -> number?,
 	-- Ref: 2026-10-12 Q185 round14
 	--- `fn(slot)` now when this Slot is not in the middle of an operation, otherwise right after that operation has
-	--- finished — the way to CRUD a Slot from a callback that runs inside its own insert/remove (`Quad0167`).
+	--- finished - the way to CRUD a Slot from a callback that runs inside its own insert/remove (`Quad0167`).
 	WhenIdle: (self: Slot<T>, fn: (slot: Slot<T>) -> ()) -> (),
 	List: <Item, UD>(
 		self: Slot<T>,
@@ -616,7 +616,7 @@ export type Slot<T> = {
 	) -> Slot<T>,
 	-- Ref: 2026-09-11 typing-limits 8.19
 	--- The same `<Item, UD>` as `:List` (only `index` and `keyFn` drop out): the driving State is data (`Item`), not tied to
-	--- the element type `T` — with `state: T?`, driving a `Slot<Instance>` from a `Source<string?>` failed in strict. The
+	--- the element type `T` - with `state: T?`, driving a `Slot<Instance>` from a `Source<string?>` failed in strict. The
 	--- identity sugar (no `updateFn`) needs `Item = T`, but as an overload arm the solver could not pick the generic arm at
 	--- all, so it is one signature and the runtime guard (`Slot: this backend cannot mount this value`) catches a non-element
 	--- State given to the sugar.
@@ -633,9 +633,9 @@ export type Slot<T> = {
 }
 
 -- Ref: 2026-10-20 Q192 round15
---- The name of the `ctx` that `slot:List`/`slot:Single`'s `updateFn` receives — the same as the inline shape in those two
+--- The name of the `ctx` that `slot:List`/`slot:Single`'s `updateFn` receives - the same as the inline shape in those two
 --- signatures (outside the recursive group, so it can be an alias). Parameter order puts what consumers change first:
---- `Item`, `UD`, then the element type `T` (no default — this package does not know the engine; a kit aliases it with
+--- `Item`, `UD`, then the element type `T` (no default - this package does not know the engine; a kit aliases it with
 --- `Instance`). Measured: concrete and generic + explicit instantiation forms of `:List` pass and fail exactly like the
 --- inline shape.
 export type SlotCtx<Item, UD, T> = {
@@ -653,12 +653,12 @@ export type SlotCtx<Item, UD, T> = {
 --- private `_bookkeeping`). `_recompute` and `_getBlocker` (the batch Blocker) are internal.
 export type Bookkeeping = {
 	-- Ref: dispatch-core-plan.md "Length/Offset"
-	--- Length/Offset bookkeeping — a contract only leaf-handler authors keep: both are required for every array slot
-	--- (omitting one is undefined behavior); release in the order setOffsetSource(None) → setLength(0).
+	--- Length/Offset bookkeeping - a contract only leaf-handler authors keep: both are required for every array slot
+	--- (omitting one is undefined behavior); release in the order setOffsetSource(None) -> setLength(0).
 	setLength: (ownerKey: any, i: number, len: number | StateMarker<number>, anchor: any?, element: any?) -> (),
 	setOffsetSource: (ownerKey: any, i: number, source: any) -> (), -- Source<number> | None
 	-- Ref: 2026-09-07 Q3
-	--- That release pair as one body (setOffsetSource(None) → setLength(0, anchor)) — the "empty slot" registration of nop
+	--- That release pair as one body (setOffsetSource(None) -> setLength(0, anchor)) - the "empty slot" registration of nop
 	--- and leaf handlers.
 	setEmpty: (ownerKey: any, i: number, anchor: any?) -> (),
 	getOffsetAt: (ownerKey: any, at: number) -> number,
@@ -674,7 +674,7 @@ export type Bookkeeping = {
 }
 
 -- Ref: 2026-09-15
---- `Backend`: the contract ops a backend installs and quad calls — not an app-facing surface (kept out of completion and of
+--- `Backend`: the contract ops a backend installs and quad calls - not an app-facing surface (kept out of completion and of
 --- the `Quad` type's top level). Member names are the old flat `q.<op>` names.
 export type Backend = {
 	-- Ref: 2026-09-18 Q59 round11 lifecycle-pattern.md
@@ -684,7 +684,7 @@ export type Backend = {
 	canBound: (value: any) -> boolean,
 	canExecute: (value: any) -> boolean,
 	--- The four hold ops the backend injects (instance-side bookkeeping) that the four above are built on. `holdLifetime`
-	--- puts value in inst's strong holder and leaves a weak proof of life on value (throws when inst is not quad-owned — a
+	--- puts value in inst's strong holder and leaves a weak proof of life on value (throws when inst is not quad-owned - a
 	--- committing operation); `releaseLifetime` undoes it (no-op when not held; does not touch inst or call cleanup);
 	--- `isHeld`: is the proof still alive (pure); `isHeldBy`: does this very inst hold it.
 	holdLifetime: (inst: any, value: any) -> (),
@@ -709,14 +709,14 @@ export type Backend = {
 	-- Ref: H-40
 	--- Element-type whitelist predicate, installed by the backend with its own check (tests swap in the mock's).
 	isInst: (value: any) -> boolean,
-	-- Ref: claim-plan.md §7-9
-	--- gcconn/gchold setup op — `q.Elem`'s second stage and `Claim` call the same op; a double claim errors on the existing
+	-- Ref: claim-plan.md 7-9
+	--- gcconn/gchold setup op -`q.Elem`'s second stage and `Claim` call the same op; a double claim errors on the existing
 	--- setup.
 	nativeClaim: (inst: any) -> (),
-	-- Ref: 2026-09-16 Q64 round11 question.md §2
+	-- Ref: 2026-09-16 Q64 round11 question.md 2
 	--- Is inst claimed: quad-roblox checks the setup `nativeClaim` left (gchold) + gcconn alive; the mock a `Data.claimed`
 	--- flag (`Instance.new` is claimed at birth, `Instance.foreign` after `nativeClaim`/lazy hold). `Claim`'s resolve pass
-	--- asks it for every inst. A Slot refuses an unclaimed element — auto-claiming would be magic; the user owns it first
+	--- asks it for every inst. A Slot refuses an unclaimed element - auto-claiming would be magic; the user owns it first
 	--- with `Claim`/`q.Elem`.
 	isClaimed: (inst: any) -> boolean,
 	-- Ref: 2026-09-17 Q49 round10 claim-plan.md
@@ -730,7 +730,7 @@ export type Backend = {
 	removeTag: (inst: any, names: { string }) -> (),
 	setAttr: (inst: any, name: string, v: any) -> (),
 	-- Ref: 2026-10-22
-	--- What the installed provider says it is — written by the provider next to its ops (plain data, no stub), read by
+	--- What the installed provider says it is - written by the provider next to its ops (plain data, no stub), read by
 	--- `q:AssertProvider(name, versionPattern)`. nil until a provider writes it.
 	provider: { read name: string, read version: string }?,
 }
@@ -746,7 +746,7 @@ export type Quad = {
 	--- A new independent module instance (named `New` until 3.4.0).
 	NewModule: () -> Quad,
 	-- Ref: 2026-10-20
-	--- Base raw materials (untyped) — a backend builds its typed `q.Modifier "Frame"` / `q.Spread "Frame" {…}` /
+	--- Base raw materials (untyped) - a backend builds its typed `q.Modifier "Frame"` / `q.Spread "Frame" {…}` /
 	--- `q.Mapper "Frame"` on these. The Spread result type is deliberately unnamed (typed code uses the backend's
 	--- `Spread<C>`).
 	Raw: {
@@ -758,8 +758,8 @@ export type Quad = {
 	AddPlugin: <Self, P>(self: Self, pluginFn: (Self) -> P) -> Self & P,
 	-- Ref: 2026-09-02 H-305
 	--- Backend (provider) installation only. The same type shape as AddPlugin with a different contract: one slot per
-	--- module, locked to the fn identity (the same fn again is a no-op; any other identity — another provider, or another
-	--- copy or version of the same backend — errors). The backend surface (`Elem`, …) is typed through the returned
+	--- module, locked to the fn identity (the same fn again is a no-op; any other identity - another provider, or another
+	--- copy or version of the same backend - errors). The backend surface (`Elem`, ...) is typed through the returned
 	--- intersection `Self & P`, not through quad-types.
 	UseProvider: <Self, P>(self: Self, providerFn: (Self) -> P) -> Self & P,
 	-- Ref: 2026-10-22
@@ -776,7 +776,7 @@ export type Quad = {
 	Ref: <T>(default: T) -> Ref<T>,
 	PreRef: <T>(default: T) -> PreRef<T>,
 	PostRef: <T>(default: T) -> PostRef<T>,
-	--- `State` has no runtime constructor (derived only) — only its type is exported above.
+	--- `State` has no runtime constructor (derived only) - only its type is exported above.
 	Source: <T>(v: T) -> Source<T>,
 	-- Ref: 2026-09-08 H-508 H-83 Q43 round8
 	--- An overload intersection: the single generic `<T>(defaults: T?)` left `T` as `unknown` on the no-argument call, and
@@ -788,12 +788,12 @@ export type Quad = {
 	Effect: (fn: EffectFn, ...any) -> Effect,
 	Blocker: () -> Blocker,
 	-- Ref: debounce-throttle-plan.md
-	--- Time-gate sugar — pure sugar over `Blocker` + `state:Gate` + the time ops.
+	--- Time-gate sugar - pure sugar over `Blocker` + `state:Gate` + the time ops.
 	Debounce: (opts: DebounceOptions) -> TimedGate,
 	Throttle: (opts: ThrottleOptions) -> TimedGate,
 	-- Ref: 2026-09-09 H-120 lifecycle-hooks-plan.md typing-limits 8.16
-	--- Lifecycle hook sugar — pure factories returning a `PreRef`/`PostRef`/`Effect`. The nil-guard wrapper means `fn` gets
-	--- a non-nil `inst`. quad-base does not know the backend's element type, hence the generic `I` — filled only by an
+	--- Lifecycle hook sugar - pure factories returning a `PreRef`/`PostRef`/`Effect`. The nil-guard wrapper means `fn` gets
+	--- a non-nil `inst`. quad-base does not know the backend's element type, hence the generic `I` - filled only by an
 	--- explicit type argument (`q.OnCreated<<Frame>>(function(inst) … end)`); annotating the callback parameter
 	--- (`function(inst: Frame)`) dies in the new solver ("Type functions do not currently support types of the form
 	--- '*error-type*'").
@@ -801,7 +801,7 @@ export type Quad = {
 	OnRendered: <I>(fn: (inst: I, ref: PostRef<I?>) -> ()) -> PostRef<I?>,
 	OnDestroyed: (fn: () -> ()) -> Effect,
 	-- Ref: fallback-plan.md
-	--- Component error isolation sugar — pure functions over `pcall`/`xpcall` + `debug.traceback`. `err` is `any` (never
+	--- Component error isolation sugar - pure functions over `pcall`/`xpcall` + `debug.traceback`. `err` is `any` (never
 	--- assume a string).
 	Fallback: <Ok, Err, A...>(base: (A...) -> Ok, onError: (err: any) -> Err) -> (A...) -> Ok | Err,
 	Traceback: <Ok, Err, A...>(base: (A...) -> Ok, onError: (err: any, trace: string) -> Err) -> (A...) -> Ok | Err,
@@ -812,7 +812,7 @@ export type Quad = {
 
 	-- Ref: H-25 2026-09-15
 	--- Subsystem namespaces. The record is closed, so a field missing here would be a type error on access even though it
-	--- exists at run time — update this record with each subsystem.
+	--- exists at run time - update this record with each subsystem.
 	Dispatch: Dispatch,
 	Bookkeeping: Bookkeeping,
 	Backend: Backend,
@@ -820,22 +820,22 @@ export type Quad = {
 	--- The registered brand-predicate set (one `Brand()` instance per module instance). A provider `:Register`s its
 	--- `is<Brand>` predicates at install (base predicates are registered by `NewModule()` too); Dispatch's diagnostic scan
 	--- treats only registered `is*` fields as brand predicates and reports every name that matched. It lives on the module
-	--- instance, not as a quad-types global, because there may be several copies of quad-types — the runtime module is the
+	--- instance, not as a quad-types global, because there may be several copies of quad-types - the runtime module is the
 	--- single source.
 	BrandPredicates: Brand,
 	-- Ref: 2026-10-06 Q161 round14
-	--- The public set of capability (protocol) brands (`q.Protocols.DispatchHint`, …). The same shape as at run time, so
-	--- adding keys does not change the type; users narrow with `local hint = quad.Protocols.DispatchHint; if hint then …
+	--- The public set of capability (protocol) brands (`q.Protocols.DispatchHint`, ...). The same shape as at run time, so
+	--- adding keys does not change the type; users narrow with `local hint = quad.Protocols.DispatchHint; if hint then ...
 	--- end`. The members' hook `__dispatchHint` is not in the type.
 	Protocols: { [string]: Brand? },
 
 	-- Ref: H-231
-	--- The shared error namespace — every surface and backend must use the same tag map for the walker to see the
+	--- The shared error namespace - every surface and backend must use the same tag map for the walker to see the
 	--- boundary. A backend takes this one instead of making a namespace from its own quad-error copy.
 	errorNamespace: ErrorNamespace,
 
 	-- Ref: 2026-09-15
-	--- The instance identity token — an empty table (does not hold the module). Backends and plugins attach it to their
+	--- The instance identity token - an empty table (does not hold the module). Backends and plugins attach it to their
 	--- values to ask "did this instance make it?". No content; identity is the whole contract.
 	read moduleIdentity: {},
 
@@ -854,15 +854,15 @@ export type Quad = {
 	isSlot: (x: any) -> boolean,
 
 	-- Ref: 2026-09-07 brand-plan.md
-	--- Brand predicates (every quad-base brand). `isTween` is quad-roblox's (`RobloxExtension` — a backend brand belongs to
+	--- Brand predicates (every quad-base brand). `isTween` is quad-roblox's (`RobloxExtension` - a backend brand belongs to
 	--- the backend surface).
 	isEpoch: (x: any) -> boolean,
 	isSource: (x: any) -> boolean,
 	isState: (x: any) -> boolean,
 	--- Marker namespace contract: each function takes a value received in an input slot under a marker type and gives it
-	--- back as its full type — the same value (no new node, no subscription), brand-checked (raises otherwise), never
+	--- back as its full type - the same value (no new node, no subscription), brand-checked (raises otherwise), never
 	--- wrapping a plain value. A provider or plugin adds its own marker's entry by assigning it inside its function (a
-	--- hypothetical example: `q.Marker.toWidget = toWidget` — no such entry ships today; the way it fills `q.Backend`) and
+	--- hypothetical example: `q.Marker.toWidget = toWidget` - no such entry ships today; the way it fills `q.Backend`) and
 	--- declares it in its extension type; a `Marker` field in the returned extension table would replace the whole
 	--- namespace (the merge is one level, no hidden deep merge).
 	Marker: {
@@ -883,10 +883,10 @@ export type Quad = {
 	isPreRef: (x: any) -> boolean,
 	isPostRef: (x: any) -> boolean,
 	isMapperDescriptor: (x: any) -> boolean,
-	-- Ref: claim-plan.md §2
+	-- Ref: claim-plan.md 2
 	--- `Claim(inst, desc) -> inst`: make an existing tree quad-owned (no type argument; returns the inst given).
 	Claim: <T>(inst: T, desc: MapperDescriptor) -> T,
-	-- Ref: H-25 claim-plan.md §7-1
+	-- Ref: H-25 claim-plan.md 7-1
 	--- The root-key sentinel of `Claim`'s mapper. The generic descriptor factory is `Raw.Mapper` since 3.4.0 (formerly
 	--- `newMapperClass`; the source of the backend's `q.Mapper "Frame"`).
 	MapperRoot: MapperRoot,
@@ -908,33 +908,33 @@ export type Quad = {
 
 --#region Version check, Brand
 --[[
-	`CheckedQuad<T, Pattern>` — checks at compile time that the injected value's real type `T` has a `Version` matching
-	`Pattern` (a glob/caret string, see the `type-version-check` package — `"*"` / `"N^"` / exact). quad-base and
+	`CheckedQuad<T, Pattern>` - checks at compile time that the injected value's real type `T` has a `Version` matching
+	`Pattern` (a glob/caret string, see the `type-version-check` package -`"*"` / `"N^"` / exact). quad-base and
 	quad-roblox are developed together in one monorepo and use the same-major lower-bound pattern of each release
-	(`"4.0^.0^"`), but an independently published backend plugin (quad-spring-roblox, …) can choose a looser pattern such
-	as `"4.*.*"` — so the pattern is a parameter.
+	(`"4.0^.0^"`), but an independently published backend plugin (quad-spring-roblox, ...) can choose a looser pattern such
+	as `"4.*.*"` - so the pattern is a parameter.
 
-	⚠️ Use it as a VIRTUAL FIELD only — never pass `T` through. `TypeVersionCheck.CheckVersion<Actual, Pattern>` is built
+	⚠️ Use it as a VIRTUAL FIELD only - never pass `T` through. `TypeVersionCheck.CheckVersion<Actual, Pattern>` is built
 	for that (it returns a trivial `true` and never references or rebuilds `T`): a value that went through a
 	`type function`, even as a pass-through, silently breaks later generic self-method chaining such as `AddPlugin`
-	(measured — typing-limits.md §6, `type-version-check/src/init.luau`).
+	(measured - typing-limits.md 6, `type-version-check/src/init.luau`).
 
 	Usage:
 	```lua
 	local checked: QuadTypes.CheckedQuad<typeof(injectedQuad), "4.*.*"> = injectedQuad :: any
-	local _ = checked.__versionCheck -- pins the diagnostic to this line (the annotation alone already evaluates the check — measured 2026-09-26, luau-analyze 0.734 and luau-lsp 1.69.0 alike)
-	-- from here `checked` has exactly injectedQuad's type (unchanged) — AddPlugin chaining and later generic
+	local _ = checked.__versionCheck -- pins the diagnostic to this line (the annotation alone already evaluates the check - measured 2026-09-26, luau-analyze 0.734 and luau-lsp 1.69.0 alike)
+	-- from here `checked` has exactly injectedQuad's type (unchanged) - AddPlugin chaining and later generic
 	-- operations all work
 	```
 ]]
 export type CheckedQuad<T, Pattern> = T & { __versionCheck: TypeVersionCheck.CheckVersion<index<T, "Version">, Pattern> }
 
--- Ref: 2026-09-15 brand-plan.md "구현 — 인스턴스 브랜드" archive/brand-shared-registry-reversed.md
---- `Brand` — the instance-brand factory. Only the factory lives here; brand instances and `isX` predicates are made by
---- each package's own `Brand.luau` (quad-base: State/Slot/Tag/…, quad-roblox: Tween, …). `Brand()` makes one object
---- holding one weak-key set; values register themselves into the brands they belong to (multi-tagging is why it exists —
---- a `Source` is both `SourceBrand` and `EpochBrand`). No reverse lookup. Methods are PascalCase (`:Register`/`:Is`) —
---- the factory is a public surface third-party backends use. Depends on nothing (in particular no `None` branch —
+-- Ref: 2026-09-15 brand-plan.md "구현 - 인스턴스 브랜드" archive/brand-shared-registry-reversed.md
+--- `Brand` - the instance-brand factory. Only the factory lives here; brand instances and `isX` predicates are made by
+--- each package's own `Brand.luau` (quad-base: State/Slot/Tag/..., quad-roblox: Tween, ...). `Brand()` makes one object
+--- holding one weak-key set; values register themselves into the brands they belong to (multi-tagging is why it exists -
+--- a `Source` is both `SourceBrand` and `EpochBrand`). No reverse lookup. Methods are PascalCase (`:Register`/`:Is`) -
+--- the factory is a public surface third-party backends use. Depends on nothing (in particular no `None` branch -
 --- `isNone` is `v == None`).
 export type Brand = {
 	Register: (self: Brand, x: any) -> (),
@@ -953,7 +953,7 @@ local function Brand(): Brand
 	}
 end
 
--- Shared constants — here for the same reason as the types: values a backend must reach without the heavy quad-base.
+-- Shared constants - here for the same reason as the types: values a backend must reach without the heavy quad-base.
 -- `HANDLER_PRIORITY_*` are band constants (the names, order and ± offset space are the contract; quad-base `Dispatch`
 -- re-exposes them). `ERROR_LEVEL_SURFACE` is the quad-error tag layer (only "public surface" for now): every public
 -- surface function and every handler function `addHandler` receives is tagged at this layer, and errors for user input

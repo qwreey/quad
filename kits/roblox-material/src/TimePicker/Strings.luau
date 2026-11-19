@@ -1,9 +1,9 @@
 --!strict
 --[[
-	UI strings of the time picker per locale key ("en", "ko" — the date picker's keys). The texts are Compose's own
+	UI strings of the time picker per locale key ("en", "ko" - the date picker's keys). The texts are Compose's own
 	resources: androidx/androidx@40ff481 compose/material3/material3/src/androidMain/res/values/strings.xml 98-138
 	(m3c_time_picker_*, m3c_time_input_dialog_title) and values-ko/strings.xml (the same names). Cancel / OK are the kit
-	date picker's (Compose's samples spell them "Cancel" / "Ok" — TimePickerSamples.kt 195, 198; the kit keeps one "OK").
+	date picker's (Compose's samples spell them "Cancel" / "Ok" - TimePickerSamples.kt 195, 198; the kit keeps one "OK").
 ]]
 
 local UtilM = require("../Util")

@@ -22,17 +22,17 @@
 	  * A press (mouse button 1 / touch) on the host starts a drag session (`Interaction.drag`: three UserInputService
 	    connections only while the press lasts). Until the pointer has moved SLOP = 4 px horizontally it is still a TAP:
 	    the handle does not move and the release is the engine's `Activated`, which toggles as before (gamepad ButtonA /
-	    keyboard activation are taps too — they never start a drag).
+	    keyboard activation are taps too - they never start a drag).
 	  * Past 4 px it is a DRAG: the handle follows the pointer (`DragFrac`, clamped to the two ends) with no tween. The
 	    drag's ORIGIN is the pointer at the moment it crosses the slop, not the press point: measured from the press point
-	    the handle jumped by the slop on the first drag frame (Studio QA 2026-10-08, "툭 튐") — re-based there, it starts
+	    the handle jumped by the slop on the first drag frame (Studio QA 2026-10-08, "툭 튐") - re-based there, it starts
 	    from where it rests (displacement 0) and then moves 1:1 with the pointer. On
 	    release the switch takes the far state only if the handle passed the HALF (off -> on needs frac > 0.5, on -> off
 	    needs frac < 0.5; exactly half stays), otherwise it springs back; the handle then animates from the pointer to its
 	    end. A cancelled drag (window focus lost, host destroyed) springs back without a change.
 	  * The conflict: releasing a drag over the host ALSO fires the engine's `Activated` (it is a click on a TextButton),
 	    and whether it comes before or after the UserInputService release is not something this kit can rely on. So
-	    `Activated` is ignored when the press it ends has moved past the slop — while the drag is still running
+	    `Activated` is ignored when the press it ends has moved past the slop - while the drag is still running
 	    (Activated first) or within SUPPRESS = 0.1 s after it ended (release first). A later keyboard / gamepad
 	    activation is past that window and toggles normally. Without this guard a drag released past the half would
 	    toggle twice (land back where it started).
@@ -123,7 +123,7 @@ local function new(props: Props, look: Look): Switch
 			end
 			suppressUntil = os.clock() + SUPPRESS
 			-- a cancelled drag (or Disabled set while it was under way) writes nothing: the handle springs back to
-			-- whatever the value is NOW — a program :Set during the drag must not be overwritten with the start value
+			-- whatever the value is NOW - a program :Set during the drag must not be overwritten with the start value
 			if not cancelled and not disabled:Get() then
 				local f = fracAt(x)
 				local target = if startOn then f >= 0.5 else f > 0.5

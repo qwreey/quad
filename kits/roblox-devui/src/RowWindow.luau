@@ -1,6 +1,6 @@
 --!strict
 --[[
-	RowWindow — the pure arithmetic of VirtualRows (internal, not exported from init.luau; no Roblox API, no quad).
+	RowWindow - the pure arithmetic of VirtualRows (internal, not exported from init.luau; no Roblox API, no quad).
 	Ported from devplorer (the user's project, 2026-10-20 user decision: "목록 가상화는 그대로 올려도 될 듯해").
 
 		RowWindow.visible(rowCount, rowHeight, viewport, offset, overscan) -> (first, last)

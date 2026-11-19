@@ -8,21 +8,21 @@
 	Slots (leading, trailing, error mark, affixes) / Container (floating label + the container) / Support (supporting row)
 	/ this file (derived States, the TextBox, the row, the host).
 
-	Structure (Filled, with label, no extras) — host + 11 children:
+	Structure (Filled, with label, no extras) - host + 11 children:
 	    Host Frame (AutomaticSize Y, vertical list)                         "TextField"
 	      UIListLayout
 	      Container Frame (56, rounded 4, hover Interaction hook)           "Container"
-	        UICorner · StateLayer (Frame+UICorner) · active indicator Frame · Row Frame (UIPadding+UIListLayout,
-	        TextBox+UIFlexItem) · floating Label TextLabel
+	        UICorner, StateLayer (Frame+UICorner), active indicator Frame, Row Frame (UIPadding+UIListLayout,
+	        TextBox+UIFlexItem), floating Label TextLabel
 	      Supporting TextLabel (+UIPadding, counter TextLabel child)        only when needed
 	Outlined replaces the fill, the state layer and the indicator with the outline: ONE UIStroke on the container when
 	the field has no label; with a label, three clipped copies of the outline that leave the notch open (Container.luau
 	"OUTLINED NOTCH").
 
 	PLACEHOLDER: a TextLabel child of the TextBox ("Placeholder", over the TextBox's own box, input-transparent) instead of
-	the engine's `PlaceholderText` — the engine placeholder has no transparency of its own, so it could not fade. Canon:
-	Compose `internal/TextFieldImpl.kt` (androidx@26506f4) `placeholderOpacity`: one opacity per input phase — Focused 1,
-	UnfocusedEmpty 0 under a label that rests in the field (1 without a label), UnfocusedNotEmpty 0 — animated with
+	the engine's `PlaceholderText` - the engine placeholder has no transparency of its own, so it could not fade. Canon:
+	Compose `internal/TextFieldImpl.kt` (androidx@26506f4) `placeholderOpacity`: one opacity per input phase - Focused 1,
+	UnfocusedEmpty 0 under a label that rests in the field (1 without a label), UnfocusedNotEmpty 0 - animated with
 	`MotionSchemeKeyTokens.SlowEffects` for UnfocusedEmpty -> Focused (the fade in on focus) and UnfocusedNotEmpty ->
 	UnfocusedEmpty, `FastEffects` for every other change (the fade out on blur); the placeholder is composed only while the
 	text is empty (`visualText.isEmpty()`), so typing hides it at once. The kit maps the two springs to the duration token
@@ -30,10 +30,10 @@
 	damping 1.0 / stiffness 3800 -> 0.11 s = Short2, SlowEffects 1.0 / 800 -> 6.64 / sqrt(800) = 0.235 s = Medium1), with
 	the Standard easing. A disabled flip of the same phase keeps the content animation (Short4). MDC
 	(`TextInputLayout.java` material-components-android@60ff094, `createPlaceholderFadeTransition`) fades too: linear,
-	motionDurationShort2, the fade in delayed 67 ms (`PLACEHOLDER_START_DELAY`) — the kit follows Compose (no delay).
+	motionDurationShort2, the fade in delayed 67 ms (`PLACEHOLDER_START_DELAY`) - the kit follows Compose (no delay).
 
 	Write-back: `q.Out "TextBox" "Text" (value)`. With `MaxLength` (or an `OnChange` callback) the write-back is
-	`q.OnChange "TextBox" "Text" (fn)`: it clips the engine text to the limit and writes the clipped string with `value:Set` — NOT
+	`q.OnChange "TextBox" "Text" (fn)`: it clips the engine text to the limit and writes the clipped string with `value:Set` - NOT
 	`SetIfChanged`: when the source is already at the limit the clipped string equals the source, `SetIfChanged` would be a
 	no-op and the TextBox would keep the overflowing characters (the property binding only rewrites on a publish). `:Set`
 	republishes, the `Text = value` binding rewrites the TextBox. This is the docs' "truncate in the write-back
@@ -150,7 +150,7 @@ local function build(props: Props): Parts
 
 	-- the editable TextBox, once mounted: a click anywhere on the container (label, padding, icons, the strip under the
 	-- text) focuses it, like M3's whole-container tap target. The TextBox only covers the row's padded box (24 px high in
-	-- a Filled field with a label), and the engine focuses a TextBox only on a click inside its own bounds — Studio QA
+	-- a Filled field with a label), and the engine focuses a TextBox only on a click inside its own bounds - Studio QA
 	-- 2026-10-07 (2nd): "had to click the text part".
 	local inputInst: TextBox? = nil
 
@@ -278,7 +278,7 @@ local function build(props: Props): Parts
 	local function writeBack(v: string)
 		local clipped = if maxLength ~= nil then clip(v, maxLength) else v
 		-- the engine reporting exactly what the Source holds is the echo of a program :Set (even one over MaxLength,
-		-- which is still clipped below) — not a user edit, so no OnChange
+		-- which is still clipped below) - not a user edit, so no OnChange
 		local current = value:Get()
 		local userEdit = v ~= current and clipped ~= current
 		if clipped ~= v then

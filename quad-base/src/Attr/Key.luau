@@ -1,7 +1,7 @@
 --!strict
 --[[
-	AttrKey — the single-key attribute primitive + its name-claim handler
-	(M10, spike round16; 옛 `Attribute/Key.luau` — the 2026-09-08 `Attr` rename,
+	AttrKey - the single-key attribute primitive + its name-claim handler
+	(M10, spike round16; 옛 `Attribute/Key.luau` - the 2026-09-08 `Attr` rename,
 	see init.luau's header). Canonical: `.claude/base/attribute-plan.md` ("단일
 	키", "동등성", "메커니즘, `None`, 반환 클로저", "이름 소유권"), as-is.
 
@@ -9,27 +9,27 @@
 	                                       -- same object while anything holds it
 
 	[2026-09-03 사용자 확정] AttrKey is the UNTYPED primitive (`[AttrKey
-	"x"] = v` — the value's type is not checked, "타입이 몰라도 되는 존재");
+	"x"] = v` - the value's type is not checked, "타입이 몰라도 되는 존재");
 	the typed scalar family `StringAttr(name, value)` etc. is array-part
 	SUGAR over the group (`Attr({ [name] = value })`) and lives in
-	Attr/init.luau — the old aliases (`StringAttr = AttrKey`) are
+	Attr/init.luau - the old aliases (`StringAttr = AttrKey`) are
 	gone. Use AttrKey directly for value types the family does not cover
-	(engine-specific: Color3, UDim2, Instance …); the backend's setAttr is
+	(engine-specific: Color3, UDim2, Instance ...); the backend's setAttr is
 	what validates the value then.
 
 	Handler ("AttrKeyFallbackHandler", FALLBACK priority, registered by
-	InitAttrKey — `H-278` idiom, see Tag.luau header): matches on the KEY
+	InitAttrKey -`H-278` idiom, see Tag.luau header): matches on the KEY
 	being an AttrKey object (hash part; v may be anything including nil).
 	process = unconditional `setAttr(inst, key.Name, v)` + the name claim
 	(`nameClaims`: (inst, name) -> owning key object; a different key claiming
 	the same name is an immediate error). The retractor NEVER calls
-	setAttr — it only returns the claim, and only when this key still
+	setAttr - it only returns the claim, and only when this key still
 	owns it ("내가 실제로 물러날 때만").
 
 	`_newUncachedKey(name)` is the group delegation's private key factory
-	(attribute-plan "이름 소유권" 1번 — group keys must be DISTINCT objects
+	(attribute-plan "이름 소유권" 1번 - group keys must be DISTINCT objects
 	from the public cached key so cross-owner retraction is structurally
-	impossible). Internal only — never exposed on the module surface.
+	impossible). Internal only - never exposed on the module surface.
 ]]
 
 local Brand = require("../Brand")
@@ -43,8 +43,8 @@ local SURFACE = QuadTypes.ERROR_LEVEL_SURFACE
 local AttrKeyBrand = Brand.AttrKeyBrand
 local DispatchHintBrand = Brand.DispatchHintBrand -- `q.Protocols.DispatchHint` (round14 Q161)
 
--- round14 Q161·Q182 (a) (user decision 2026-10-06): the `q.Protocols.DispatchHint` hook. An AttrKey is a
--- frozen PLAIN table (no metatable — `Brand.isPlainBranded`), so the hook is a field on the key itself
+-- round14 Q161, Q182 (a) (user decision 2026-10-06): the `q.Protocols.DispatchHint` hook. An AttrKey is a
+-- frozen PLAIN table (no metatable -`Brand.isPlainBranded`), so the hook is a field on the key itself
 -- (one shared function); it is the KEY of an attribute entry, never a value.
 local function attrKeyDispatchHint(_self: any, _key: any): string?
 	return "an AttrKey is a key, not a value: use it as the key ([q.AttrKey(name)] = value)"
@@ -58,9 +58,9 @@ local function newKeyObject(name: string): any
 	return key
 end
 
--- Public path: per-name weak cache (values weak — alive while anything holds
+-- Public path: per-name weak cache (values weak - alive while anything holds
 -- the key; a fully retracted name falls out and a later call mints a fresh
--- object nobody can compare against, which is fine — attribute-plan "동등성").
+-- object nobody can compare against, which is fine - attribute-plan "동등성").
 local cache = setmetatable({} :: { [string]: any }, { __mode = "v" })
 
 local function AttrKey(name: string): any
@@ -84,7 +84,7 @@ local module = {
 	_newUncachedKey = newKeyObject, -- group delegation only (private)
 }
 
--- the loud stub factory (`NotInstalled.luau` — one body for the three modules, Q3 ②)
+-- the loud stub factory (`NotInstalled.luau` - one body for the three modules, Q3 2))
 local function notInstalled(name: string): (...any) -> ...any
 	return NotInstalled(name, "the attribute op")
 end
@@ -107,7 +107,7 @@ function module.Init(quad: any)
 		name = "AttrKeyFallbackHandler",
 		isHandlable = function(_inst: any, k: any, _v: any): boolean
 			-- KEY-matched: hash-part nil belongs to the key's own handler
-			-- (None.luau header) — v is deliberately not inspected
+			-- (None.luau header) - v is deliberately not inspected
 			return isAttrKey(k)
 		end,
 		priority = dispatch.HANDLER_PRIORITY_FALLBACK,
@@ -124,7 +124,7 @@ function module.Init(quad: any)
 			quad.Backend.setAttr(inst, k.Name, v) -- unconditional, nil included (late read `H-174`)
 
 			return function(_nextValue: any?, _retracting: boolean)
-				-- no engine side effect — claim return only, and only while we
+				-- no engine side effect - claim return only, and only while we
 				-- still own it (checklist 4번: "내가 실제로 물러날 때만")
 				if nameClaims:GetStrong(inst, k.Name) == k then
 					nameClaims:SetStrong(inst, k.Name, nil)

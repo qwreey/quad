@@ -1,12 +1,12 @@
 --!strict
 --[[
-	The kit's type module — it holds no quad instance. The kit is a factory of the game's q (`Devui(q)`, research
+	The kit's type module - it holds no quad instance. The kit is a factory of the game's q (`Devui(q)`, research
 	kit-packaging-plan 2026-10-22): every module is `build(q)` cached per q (`q:GetOrCreate`), so the kit never finds
 	or installs quad itself and two installed copies of quad cannot split the kit from the game. `Q` is the q a module
-	receives — quad-base with the Roblox provider installed (`UseProvider(QuadRoblox)` in the game's setup module).
+	receives - quad-base with the Roblox provider installed (`UseProvider(QuadRoblox)` in the game's setup module).
 
 	These two requires are the ONLY place that knows where quad's types live: the linkers pesde writes for the
-	kit's own dependencies (pesde.toml — quad_roblox_types, quad_types; the publish staging moves quad_types to its
+	kit's own dependencies (pesde.toml - quad_roblox_types, quad_types; the publish staging moves quad_types to its
 	roblox twin, `../roblox_packages/quad_types`). quad-base itself is not required.
 ]]
 
@@ -14,7 +14,7 @@ local RobloxModule = require("../roblox_packages/quad_roblox_types")
 local QuadTypes = require("../luau_packages/quad_types")
 
 export type Q = QuadTypes.Quad & RobloxModule.RobloxExtension
--- the entry slot for the game's q (src/init.luau) — one read field that compares across copies of quad_types
+-- the entry slot for the game's q (src/init.luau) - one read field that compares across copies of quad_types
 export type QuadMarker = QuadTypes.QuadMarker
 
 -- core value types (quad-types)

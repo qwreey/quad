@@ -1,8 +1,8 @@
 --!strict
 --[[
 	The Material picker's state, in one place. ONE `Source<HSV>` is the truth (see ColorModel.luau for why HSV and
-	not Color3: black has no hue, grey has no hue). Everything the panel shows — the Color3, the pure-hue color,
-	the SV thumb ring grey, the hex string, the three channel boxes' labels and texts — is a `:Compute` of it
+	not Color3: black has no hue, grey has no hue). Everything the panel shows - the Color3, the pure-hue color,
+	the SV thumb ring grey, the hex string, the three channel boxes' labels and texts - is a `:Compute` of it
 	(plus the `mode` Source for the boxes). There is no second copy of the color anywhere.
 
 	Writers (every user gesture ends in `commit`, the only place that `:Set`s the canonical Source):
@@ -22,7 +22,7 @@
 	  caller places it in the array part of a host) keeps the two in step:
 	    * deps: the canonical `hsv` Source, the derived `color` State (a diamond: `color` is a Compute of `hsv`, both
 	      wake the node in the same wave and it runs once) and the caller's Source. The node READS `color`/`value` and
-	      WRITES `hsv` and `value`, so both writes hit one of its own direct dependencies — the one defined self-write case
+	      WRITES `hsv` and `value`, so both writes hit one of its own direct dependencies - the one defined self-write case
 	      of an `Effect`;
 	    * if the Source already equals what the HSV renders (within 1e-9) -> nothing to do (this is also what ends
 	      the echo of our own write, and what keeps a float-exact Color3 round trip from re-firing the caller);

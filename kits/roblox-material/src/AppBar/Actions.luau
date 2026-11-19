@@ -1,28 +1,28 @@
 --!strict
 --[[
-	App bar actions: the icon buttons of app bars and toolbars, built from data — the kit's form of Compose's `AppBarRow` /
+	App bar actions: the icon buttons of app bars and toolbars, built from data - the kit's form of Compose's `AppBarRow` /
 	`AppBarColumn` item DSL (androidx/androidx@40ff481 compose/material3/material3/src/commonMain/kotlin/androidx/compose/
 	material3/AppBarRow.kt 40-104, AppBarColumn.kt, AppBarDsl.kt 47-228 / 434-466).
 
 	    Actions = {
-	        { Icon = "rbxassetid://…", Label = "Search", OnClick = search },                       -- clickableItem
-	        { Icon = "rbxassetid://…", Label = "Favorite", Checked = fav, OnCheckedChange = setFav }, -- toggleableItem
+	        { Icon = "rbxassetid://...", Label = "Search", OnClick = search },                       -- clickableItem
+	        { Icon = "rbxassetid://...", Label = "Favorite", Checked = fav, OnCheckedChange = setFav }, -- toggleableItem
 	        someInstance,                                                                           -- a custom item
 	    }
 
-	Action (`read`): Icon (icon prop — an `Icons` name or an image URL; a name with no image draws nothing), Label (string —
+	Action (`read`): Icon (icon prop - an `Icons` name or an image URL; a name with no image draws nothing), Label (string -
 	the tooltip and the overflow menu text, Compose's `label`), OnClick (() -> ())?, Checked ((boolean | State<boolean>)?
-	— makes it a toggle: Compose IconToggleButton, the icon turns primary when checked), OnCheckedChange ((checked) -> ())? —
+	- makes it a toggle: Compose IconToggleButton, the icon turns primary when checked), OnCheckedChange ((checked) -> ())? -
 	called with the NEW value (Compose onCheckedChange; nothing is written), Disabled (boolean | State<boolean>)?.
 	An Instance entry is placed as given (Compose customItem's row content; its width is its `Size.X.Offset`, 48 when it has
 	none) and has no menu form, so it never moves into the overflow menu.
 
-	Every action is a kit IconButton with `TouchTarget = true` (48 x 48 around the 40 x 40 button — Compose's IconButton
+	Every action is a kit IconButton with `TouchTarget = true` (48 x 48 around the 40 x 40 button - Compose's IconButton
 	measures 48 with the minimum interactive size), in the bar's icon color (`ContentColor`), with a plain tooltip of its
 	Label (Compose wraps each item in a TooltipBox; the kit's tooltip opens below the button, flipping above near the bottom
-	edge — Compose anchors it Above).
+	edge - Compose anchors it Above).
 	OVERFLOW (AppBarRow `maxItemCount`): with more entries than MaxItemCount, the first MaxItemCount - 1 stay in the row and
-	the rest go to a Menu opened by the overflow button (Icons "moreVert", tooltip "More options" — AppBarOverflowIndicator;
+	the rest go to a Menu opened by the overflow button (Icons "moreVert", tooltip "More options" - AppBarOverflowIndicator;
 	a click toggles the menu). A menu entry clicks / toggles its action and closes (ClickableAppBarItem / ToggleableAppBarItem
 	MenuContent). Compose also overflows by measured width; the kit counts only (it does not measure the bar).
 ]]

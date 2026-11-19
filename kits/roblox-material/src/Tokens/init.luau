@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Static Material 3 design tokens. No reactivity here — `Theme.luau` turns the color tokens into States.
+	Static Material 3 design tokens. No reactivity here -`Theme.luau` turns the color tokens into States.
 
 	  Tokens.Color       baseline light/dark color roles           (Color.luau)
 	  Tokens.Typography  type scale + `font(role)`                  (Typography.luau)

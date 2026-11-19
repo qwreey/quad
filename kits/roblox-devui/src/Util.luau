@@ -1,7 +1,7 @@
 --!strict
 --[[
 	Small derivations shared by widgets (internal helpers, but stable for the other kit files). Each call mints one
-	Compute node — call once per widget, not per frame.
+	Compute node - call once per widget, not per frame.
 
 		Util.px(state)        State<number>  -> State<UDim>   (offset only)
 		Util.pxX(state)       State<Vector2> -> State<UDim>   (.X as offset)
@@ -11,7 +11,7 @@
 	Usage errors (no Compute node):
 		Util.fail(component, msg)   raise "Devui.<component>: <msg>" blaming the caller of the nearest public kit function
 		Util.tagSurface(...)        mark functions (and every function reachable through plain tables given) as public
-		                            kit surface — what `fail` blames past (below)
+		                            kit surface - what `fail` blames past (below)
 ]]
 
 local Quad = require("./Quad")
@@ -56,7 +56,7 @@ end
 -- Errors go through quad's shared error namespace (`q.errorNamespace`, the one quad tags its own public functions
 -- in) instead of `error(msg, n)`: a hand-counted level is right only for one call depth, and a helper frame between the
 -- check and the widget silently moves the blame onto a kit line. Here every public kit function is TAGGED once, and
--- `fail` blames whoever called the nearest tagged frame — however deep the check sits.
+-- `fail` blames whoever called the nearest tagged frame - however deep the check sits.
 --
 -- The layer number is quad-types' `ERROR_LEVEL_SURFACE`. The kit receives only `q` (the factory argument), and a
 -- require of quad_types here would add a second place that knows where quad lives, so the value is mirrored and

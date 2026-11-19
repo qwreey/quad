@@ -4,7 +4,7 @@
 	compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TimePicker.kt).
 
 	Parts.selector(o) -> TextButton     Compose `TimeSelector` (3060-3157): the hour / minute box of the dial picker's
-	  header (96 x 80, TimeSelectorContainerWidth / Height; shape CornerSmall 8; DisplayLarge text "07" —
+	  header (96 x 80, TimeSelectorContainerWidth / Height; shape CornerSmall 8; DisplayLarge text "07" -
 	  `toLocalString(minDigits = 2)`). Selected: primaryContainer / onPrimaryContainer, else surfaceContainerHighest /
 	  onSurface (TimePickerTokens.kt TimeSelector*); an INVALID value (the text input's unselected field):
 	  errorContainer / onErrorContainer. Click = select it. State layer + ripple in the content color (`Interactive`).
@@ -15,9 +15,9 @@
 	  shifted up 4 (`offset(y = -4.dp)`), line height trimmed (LineHeight 1 here).
 
 	Parts.periodToggle(o) -> Frame      the AM / PM toggle with ComposeMaterial3Flags.isUpdatedTimepickerToggleEnabled
-	  (default TRUE — ComposeMaterial3Flags.kt 119-127): two separate `ToggleButton`s (ToggleItem 2978-3035) with a 4 dp
+	  (default TRUE - ComposeMaterial3Flags.kt 119-127): two separate `ToggleButton`s (ToggleItem 2978-3035) with a 4 dp
 	  gap (PeriodTogglePaddingSmall; Vertical/HorizontalPeriodToggle 2542-2691), AM first. Shapes (ToggleButtonShapes):
-	  CircleShape at rest, RoundedCornerShape(12) checked and while pressed — the radius animates. Colors
+	  CircleShape at rest, RoundedCornerShape(12) checked and while pressed - the radius animates. Colors
 	  (defaultTimePickerColors 643-682 with the flag): checked primaryContainer / onPrimaryContainer, unchecked
 	  surfaceContainerLowest / onSurfaceVariant; label TitleMedium, BOLD while checked (PeriodToggleImpl 2864-2891). A
 	  click moves the hour by 12 only while the hour input is valid (`Model:SetPeriod`). Sizes: vertical 52 x 80 (dial

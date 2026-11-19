@@ -2,7 +2,7 @@
 --[[
 	M3 state layer: ONE `Frame` laid over a component's container, in the component's "on" color, whose
 	transparency follows hover / focus / pressed / dragged (opacities .08 / .10 / .10 / .16, the highest one
-	wins — they do not add up; nothing shows while disabled). Optionally it also hosts the pressed ripple
+	wins - they do not add up; nothing shows while disabled). Optionally it also hosts the pressed ripple
 	and the gamepad focus ring, so the whole interaction visual of a component is this single child.
 
 	    q.Elem "TextButton" {
@@ -11,11 +11,11 @@
 	                         Hovered = ix.Hovered, Pressed = ix.Pressed, Focused = ix.Focused }),
 	        q.Elem "TextLabel" { ... },       -- content AFTER the layer (siblings draw in array order)
 	    }
-	Normally you do not call this directly — `Interactive.new` builds Interaction + StateLayer + Ripple
+	Normally you do not call this directly -`Interactive.new` builds Interaction + StateLayer + Ripple
 	together and returns the pieces to place.
 
 	Rounding: the layer has its own `UICorner` equal to the host's, so it is exactly as rounded as the
-	container without a `CanvasGroup` (the ripple inside it is the only clipped part — see Ripple.luau).
+	container without a `CanvasGroup` (the ripple inside it is the only clipped part - see Ripple.luau).
 
 	opts
 	  Color      Color3 | State<Color3>         the "on" color (e.g. OnPrimary for a filled button)
@@ -29,7 +29,7 @@
 	  FocusRing  Color3 | State<Color3>?        draw a 3 px outline 2 px outside the host while Focused
 	                                            (the M3 focus indicator, for gamepad/keyboard selection)
 	Timing: opacity changes tween with Motion Short2 / Standard (100 ms).
-	Instances: 1 Frame + 1 UICorner + 1 UIStroke (when FocusRing) — the stroke is disabled, not absent,
+	Instances: 1 Frame + 1 UICorner + 1 UIStroke (when FocusRing) - the stroke is disabled, not absent,
 	when unfocused.
 ]]
 

@@ -1,21 +1,21 @@
 --!strict
 --[[
-	M3 Expressive floating toolbars — Compose material3 `HorizontalFloatingToolbar` / `VerticalFloatingToolbar`, both forms
+	M3 Expressive floating toolbars - Compose material3 `HorizontalFloatingToolbar` / `VerticalFloatingToolbar`, both forms
 	(with leading / trailing content, and with a floating action button) (androidx/androidx@40ff481 compose/material3/
 	material3/src/commonMain/kotlin/androidx/compose/material3/FloatingToolbar.kt 175-487 the public functions, 632-1161
 	FloatingToolbarDefaults, 1476-1935 the four layouts; tokens FloatingToolbarTokens.kt; MDC material-components/
 	material-components-android@60ff094 docs/components/FloatingToolbar.md). The docked toolbar is `FlexibleBottomAppBar`
-	(AppBar/Bottom.luau — Compose's name for it).
+	(AppBar/Bottom.luau - Compose's name for it).
 
 	    local expanded = q.Source(true)
 	    Material.HorizontalFloatingToolbar({
 	        Expanded = expanded,
-	        LeadingContent = { { Icon = "rbxassetid://…", Label = "Bold", Checked = bold, OnCheckedChange = setBold } },
-	        Content = { { Icon = "rbxassetid://…", Label = "Edit", OnClick = edit } },
-	        TrailingContent = { … },
+	        LeadingContent = { { Icon = "rbxassetid://...", Label = "Bold", Checked = bold, OnCheckedChange = setBold } },
+	        Content = { { Icon = "rbxassetid://...", Label = "Edit", OnClick = edit } },
+	        TrailingContent = { ... },
 	    })
-	    Material.VerticalFloatingToolbar({ Expanded = expanded, Colors = "Vibrant", Content = { … },
-	        FloatingActionButton = { Icon = "rbxassetid://…", OnClick = add } })
+	    Material.VerticalFloatingToolbar({ Expanded = expanded, Colors = "Vibrant", Content = { ... },
+	        FloatingActionButton = { Icon = "rbxassetid://...", OnClick = add } })
 
 	Props (`read`):
 	  Expanded        boolean | State<boolean>          Compose `expanded`: shows the leading / trailing content; with a FAB the
@@ -24,24 +24,24 @@
 	                                                    icons onSurface, FAB primaryContainer; vibrantFloatingToolbarColors:
 	                                                    container primaryContainer, icons onPrimaryContainer, FAB
 	                                                    tertiaryContainer (defaultFloatingToolbar*Colors 1108-1142)
-	  Content         { AppBarAction | Instance }        the main content (AppBar/Actions.luau — data becomes 48 px icon buttons)
+	  Content         { AppBarAction | Instance }        the main content (AppBar/Actions.luau - data becomes 48 px icon buttons)
 	  LeadingContent, TrailingContent   { ... }?          shown only while expanded (no-FAB form)
 	  FloatingActionButton  { Icon, OnClick }?           the FAB form (Compose's overload with `floatingActionButton`;
 	                                                    Leading / TrailingContent are not used there); a kit FAB in the
 	                                                    toolbar's FAB colors
 	  FloatingActionButtonPosition  "Start" | "End" (horizontal, default End) / "Top" | "Bottom" (vertical, default Bottom)
-	  Overlay, LayoutOrder, Theme, Modifier (Frame — position the toolbar with it; Compose's samples float it 16 from the
+	  Overlay, LayoutOrder, Theme, Modifier (Frame - position the toolbar with it; Compose's samples float it 16 from the
 	  screen edge: FloatingToolbarDefaults.ScreenOffset), Hooks
 	Returns the toolbar host Frame (its Size follows the content and the motion).
 
 	NO-FAB FORM (HorizontalFloatingToolbarLayout 1476-1560): 64 thick (ContainerSize, heightIn / widthIn min), corner full
 	(ContainerShape), padding 8 on all sides (ContentPadding), no shadow (ContainerExpanded/CollapsedElevation Level0); the
 	leading content, the content, the trailing content in a row (column). Collapsing shrinks the leading / trailing groups
-	to nothing (AnimatedVisibility expand / shrink — horizontal: leading revealed from its start, trailing from its end;
+	to nothing (AnimatedVisibility expand / shrink - horizontal: leading revealed from its start, trailing from its end;
 	vertical: leading from its bottom, trailing from its top), the content stays.
 	FAB FORM (HorizontalFloatingToolbarWithFabLayout 1563-1695): the toolbar and the FAB 8 apart (ToolbarToFabGap) in an 80
 	thick box; expanded: the toolbar at its full length and a 56 FAB (FabBaselineTokens), collapsed: no toolbar and an 80 FAB
-	(FabMediumTokens) — FabSizeRange.lerp(1 - progress); the toolbar shrinks toward the FAB, its content staying at the toolbar's
+	(FabMediumTokens) - FabSizeRange.lerp(1 - progress); the toolbar shrinks toward the FAB, its content staying at the toolbar's
 	start (top) and clipped; its shadow goes from Level1 (expanded, ContainerExpandedElevationWithFab) to none.
 	MOTION: one expanded progress (FloatingToolbarDefaults.animationSpec = the FastSpatial spring -> Navigation/Motion.luau,
 	Short3 0.15 s) drives every size and offset.

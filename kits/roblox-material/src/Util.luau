@@ -17,9 +17,9 @@
 	                also the instance that receives the surface's presses (below)
 	Hooks           the shared `Hooks = { any }` alias every component's `Hooks` prop uses: values that are placed in the
 	                host's array part (a `Tooltip.hook(...).Hook`, a `q.OnChange(...)`, a `q.Ref(...)`, ...). Only the array
-	                part — named properties go through `Modifier`.
+	                part - named properties go through `Modifier`.
 	fail(component, msg)   raise a usage error "Material.<component>: <msg>" that blames the caller of the nearest public
-	                kit function (below) — never `error(msg, n)` with a hand-counted level
+	                kit function (below) - never `error(msg, n)` with a hand-counted level
 	tagSurface(...)  mark functions (and every function reachable through plain tables given) as public kit surface,
 	                so `fail` and quad's own errors see them as library frames (below)
 ]]
@@ -109,7 +109,7 @@ local function visible(v: (boolean | Quad.StateMarker<boolean>)?): boolean | Qua
 end
 
 --[[
-	NAME: the child is "ClickSink", not "InputSink" — Roblox 0.742 added a GuiObject PROPERTY `InputSink` (Enum None/Activate/All),
+	NAME: the child is "ClickSink", not "InputSink" - Roblox 0.742 added a GuiObject PROPERTY `InputSink` (Enum None/Activate/All),
 	so `surface.InputSink` would return the property instead of the child. The engine property showed no effect in 0.742 Play
 	(measured 2026-10-08), which is why the kit sinks clicks with a GuiButton child.
 	clickSink(hooks?) -> TextButton. On Roblox a click goes THROUGH a plain Frame / CanvasGroup (`Active = true` only keeps
@@ -118,12 +118,12 @@ end
 	surface (Size Scale 1,1 is only safe at that depth, see Ripple.luau "NOT SCALE"); ZIndex 0 keeps every other child above
 	it, Selectable false keeps gamepad focus off it. The surface must not lay its children out with a UIListLayout/UIPadding
 	(the sink would become a row / shrink): wrap that content in an inner Frame instead.
-	INPUT RULE (Studio, 2026-10-08 — .claude/feedback/consumer-kits-studio-qa-2026-10-07.md "Studio 실측 — 바텀 시트 핸들"):
+	INPUT RULE (Studio, 2026-10-08 - .claude/feedback/consumer-kits-studio-qa-2026-10-07.md "Studio 실측 - 바텀 시트 핸들"):
 	a press is delivered as `InputBegan` to every GuiObject under the pointer from the top down, and the walk STOPS after
 	the first GuiButton. Plain Frames / ScrollingFrames on the way get it and pass it on; the GuiButton gets it (and its
-	MouseButton1Down / Activated); nothing below it does — not the scrim, and not the sink's own PARENT (a parent draws
+	MouseButton1Down / Activated); nothing below it does - not the scrim, and not the sink's own PARENT (a parent draws
 	below its children). So once a surface has a sink, the surface Frame's own `InputBegan` never fires for a press
-	inside it: a press hook that must see presses on the surface (a sheet's drag) goes on the SINK — pass it in `hooks`
+	inside it: a press hook that must see presses on the surface (a sheet's drag) goes on the SINK - pass it in `hooks`
 	(array-part values, like a component's `Hooks`). A press on a GuiButton child (a list item) stops at that child and
 	reaches neither the sink nor the surface.
 ]]
@@ -157,7 +157,7 @@ local function frameName(name: string): Quad.Modifier<Frame>
 end
 
 -- the factor that shrinks a modal card to fit a small layer: 1 when there is room, never below FIT_MIN (a card too
--- small to read helps nobody — past it the card overflows instead). `margin` is the total kept free on each axis.
+-- small to read helps nobody - past it the card overflows instead). `margin` is the total kept free on each axis.
 -- Shared by Dialog and the DatePicker/TimePicker modals.
 local FIT_MIN = 0.25
 local function fitScale(layer: Vector2, content: Vector2, margin: number): number
@@ -168,7 +168,7 @@ end
 -- Errors go through quad's shared error namespace (`q.errorNamespace`, the one quad tags its own public functions in)
 -- instead of `error(msg, n)`: a hand-counted level is right only for one call depth, and a helper frame between the
 -- check and the component (Slider -> Behavior -> config) silently moved the blame onto a kit line. Here every public
--- kit function is TAGGED once, and `fail` blames whoever called the nearest tagged frame — however deep the check sits.
+-- kit function is TAGGED once, and `fail` blames whoever called the nearest tagged frame - however deep the check sits.
 --
 -- The layer number is quad-types' `ERROR_LEVEL_SURFACE`. The setup module (`Quad.luau`) hands out only `q`, and a
 -- require of quad_types here would add a second place that knows where quad lives, so the value is mirrored and the

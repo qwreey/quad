@@ -1,13 +1,15 @@
 ---
 format: 1
 title: comments-cleanup(하네스 주석 규약)을 quad 게시 소스에 적용할까? 어디까지?
-description: comments-cleanup(하네스 주석 규약)을 quad 게시 소스에 적용할까? 어디까지? 권장 a) 1·2단계 모두(게시 소스 먼저, 테스트는 뒤)
-status: active
+description: comments-cleanup(하네스 주석 규약)을 quad 게시 소스에 적용할까? 어디까지? 답 a) 1·2단계 모두(게시 소스 먼저, 테스트는 뒤)
+status: archived; answered a) 1·2단계 모두(게시 소스 먼저, 테스트는 뒤)
 id: Q5
 urgency: soon
 blocks: 주석 정리 착수
 recommended: a
 created: 2026-11-19T07:55:47.597Z
+answered: 2026-11-19T08:05:43.999Z
+answer: a
 ---
 
 # Q5. comments-cleanup(하네스 주석 규약)을 quad 게시 소스에 적용할까? 어디까지?
@@ -36,3 +38,7 @@ created: 2026-11-19T07:55:47.597Z
 
 **권장 a) 1·2단계 모두(게시 소스 먼저, 테스트는 뒤)**
 방향이 우리 Q188과 같고 지금이 사용자가 말한 일괄 걷기 시점이다. 1단계를 따로 커밋해 두면 2단계 diff가 의미 변경만 남아 검토가 쉽다.
+
+## 답
+
+a

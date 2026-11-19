@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Tooltip — a hover hint (Iris: Tooltip). A HOOK FACTORY: it is not an element, it is attached to the element it hints.
+	Tooltip - a hover hint (Iris: Tooltip). A HOOK FACTORY: it is not an element, it is attached to the element it hints.
 
 		local tip = Devui.Tooltip({                           -- (Devui.Tooltip is this module's `hook` function)
 			Text = "Saves the file" | State<string>,          -- or
@@ -17,14 +17,14 @@
 
 	One handle per target element (it owns the pending timer / popup). The hook connects the target's MouseEnter /
 	MouseLeave / Destroying. On enter a `task.delay` is scheduled; on leave or destroy it is cancelled and an open
-	tooltip is closed — nothing is left behind. When the timer fires the target must still be shown (its own and its
-	ancestors' `Visible`, the ScreenGui's `Enabled`): hiding an ancestor — closing the window the target is in — sends
+	tooltip is closed - nothing is left behind. When the timer fires the target must still be shown (its own and its
+	ancestors' `Visible`, the ScreenGui's `Enabled`): hiding an ancestor - closing the window the target is in - sends
 	no MouseLeave, so without that check a hint would appear for a closed window. `Enabled` [2026-10-21 user decision] is
-	read on enter and again when the timer fires (a hint for a window title that is cut off only — the window kit's tab
-	and title bar); turning it false while the tooltip shows does not close it — the next MouseLeave does. It must also be ON TOP under the
-	pointer (the internal Pointer rule — the engine sends MouseEnter to covered elements too): no hint for a row under
+	read on enter and again when the timer fires (a hint for a window title that is cut off only - the window kit's tab
+	and title bar); turning it false while the tooltip shows does not close it - the next MouseLeave does. It must also be ON TOP under the
+	pointer (the internal Pointer rule - the engine sends MouseEnter to covered elements too): no hint for a row under
 	another window or under an open popup. A tooltip already showing when its
-	window closes goes on the next mouse move (the engine re-evaluates hover and sends MouseLeave — Studio-confirmed). The tooltip appears at the mouse position read when it SHOWS
+	window closes goes on the next mouse move (the engine re-evaluates hover and sends MouseLeave - Studio-confirmed). The tooltip appears at the mouse position read when it SHOWS
 	(`UserInputService:GetMouseLocation()`) and does not follow the mouse. It has no click-outside catcher and takes no
 	input: a press through it reaches the UI underneath, and a window behind it comes to the front. Text may be a State: the open tooltip follows it.
 
@@ -162,7 +162,7 @@ function Tooltip.hook(props: TooltipProps): TooltipHandle
 			return
 		end
 		-- the target (or its window) was hidden while the timer ran: hiding an ancestor sends no MouseLeave, so the
-		-- timer was not cancelled — do not show a hint for something that is no longer on screen
+		-- timer was not cancelled - do not show a hint for something that is no longer on screen
 		local t = target
 		if t == nil or not Visibility.isShown(t) or not enabled() or not hasText() then
 			return
@@ -170,7 +170,7 @@ function Tooltip.hook(props: TooltipProps): TooltipHandle
 		-- GetMouseLocation ignores the GUI inset; AbsolutePosition space includes it (see the header)
 		local mouse = Pointer.mouse()
 		-- covered (another window, an open popup's catcher, a button of another ScreenGui): no hint for what the
-		-- pointer is not really on — the engine sent MouseEnter anyway
+		-- pointer is not really on - the engine sent MouseEnter anyway
 		if Pointer.isTop(t, mouse.X, mouse.Y) == false then
 			return
 		end

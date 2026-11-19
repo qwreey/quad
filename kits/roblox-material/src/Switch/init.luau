@@ -7,19 +7,19 @@
 	    Switch({ Value = sound, IconOn = "rbxassetid://1", IconOff = "rbxassetid://2", OnChange = apply })
 	    Switch({ Checked = isDark, OnChange = function(v) theme:SetScheme(if v then "dark" else "light") end })   -- controlled
 
-	The M2 look (thin track, round handle that overhangs it) is `Material.M2.Switch` (`../M2/Switch.luau`) — same props,
+	The M2 look (thin track, round handle that overhangs it) is `Material.M2.Switch` (`../M2/Switch.luau`) - same props,
 	same behaviour: both build on `./Behavior.luau` (on/off model, tap, handle drag), this file only draws.
 
 	Props (all `read`):
 	  Value     Source<boolean>?           on/off, two-way (a tap or drag writes it); nil = own state
 	  Checked   State<boolean>?            the CONTROLLED alternative to `Value` (see Checkbox): displayed only, a toggle
 	                                       calls `OnChange(new)` and writes nothing. `Value` and `Checked` together is an error.
-	  IconOn    string?                    handle icon while on  (16 px; asset id — the kit ships no icon assets)
+	  IconOn    string?                    handle icon while on  (16 px; asset id - the kit ships no icon assets)
 	  IconOff   string?                    handle icon while off; giving either icon makes the OFF handle 24 px
 	  Disabled  boolean | State<boolean>?  track onSurface@12 %, handle onSurface@38 % (on: Surface), no layer
 	  OnChange  ((value: boolean) -> ())?  after a USER toggle (tap, or a drag released past the half)
 	  Theme, Modifier, Hooks               as Button (Modifier = TextButton Modifier, applied after the base)
-	Returns the host `TextButton` — the 52x32 track.
+	Returns the host `TextButton` - the 52x32 track.
 
 	Colors: track off `SurfaceContainerHighest` + 2 px `Outline`, on `Primary` (outline merges into the fill);
 	handle off `Outline` (hover/press `OnSurfaceVariant`), on `OnPrimary` (hover/press `PrimaryContainer`); state
@@ -31,9 +31,9 @@
 	Structure at rest: track + UICorner + UIStroke, Halo Frame (40 px, follows the handle) > state layer (3) +
 	Handle (Frame + UICorner) [+ Icon ImageLabel] = 8 descendants (9 with an icon).
 	M3 deviations: the touch target is the 52x32 track (M3 asks for 48 px height); extra hit height would cost one
-	more Frame, so it is not done here — give the Switch a row with enough height instead; the handle has no
+	more Frame, so it is not done here - give the Switch a row with enough height instead; the handle has no
 	squish-while-moving stage; hover on the TRACK lights the halo (M3 lights it over the handle only); the pressed
-	handle of an OFF switch grows to 24 px (26 with icons), not 28 — 28 would fill the outline's inside exactly.
+	handle of an OFF switch grows to 24 px (26 with icons), not 28 - 28 would fill the outline's inside exactly.
 ]]
 
 local Quad = require("./Quad")
@@ -147,7 +147,7 @@ local function Switch(props: Props)
 	end, disabled)
 	-- pressed: 28 when ON (inside the filled track); when OFF only to 24 (26 with icons): the off track has a 2 px INNER
 	-- outline, so its inside is exactly 28 px and a 28 px handle would touch the outline in a near-identical color
-	-- (Outline vs OnSurfaceVariant) — kit deviation from M3's 28 dp pressed handle in both states
+	-- (Outline vs OnSurfaceVariant) - kit deviation from M3's 28 dp pressed handle in both states
 	local handleSize: Quad.State<UDim2> = on:Compute(function(self, _prev, pressed)
 		local sel = self:Get()
 		local px
@@ -158,7 +158,7 @@ local function Switch(props: Props)
 		end
 		return UDim2.fromOffset(px, px)
 	end, held)
-	-- the end of the current state, or the pointer while dragged (no tween then — `CanAnimate`)
+	-- the end of the current state, or the pointer while dragged (no tween then -`CanAnimate`)
 	local haloPosition: Quad.State<UDim2> = on:Compute(function(self, _prev, drag)
 		local f = drag:Get()
 		local x = if f ~= nil then OFF_X + (ON_X - OFF_X) * f elseif self:Get() then ON_X else OFF_X

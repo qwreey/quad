@@ -16,24 +16,24 @@
 	  Icon      string | State<string>?      an ICON PROP value (`Icons.luau` "ICON PROPS"): an `Icons` name, an image URL,
 	                                         or text drawn as a glyph; a State is an image (`Icons.imageOf` per value).
 	                                         Presence is decided at construction: an 18 px icon 8 px from the label
-	  IconPosition  "Leading" | "Trailing"?  default "Leading" — the icon before or after the label (material-web
+	  IconPosition  "Leading" | "Trailing"?  default "Leading" - the icon before or after the label (material-web
 	                                         `trailing-icon`; Compose ButtonDefaults.contentPaddingFor hasStartIcon /
 	                                         hasEndIcon). Without `Icon` it is ignored.
-	  Disabled  boolean | State<boolean>?    container onSurface@10 % (Tonal 12 % — canon), content onSurface@38 %, no state layer,
+	  Disabled  boolean | State<boolean>?    container onSurface@10 % (Tonal 12 % - canon), content onSurface@38 %, no state layer,
 	                                         not clickable/selectable (`Interactable = false`)
 	  OnClick   (() -> ())?                  fires on Activated (mouse, touch, gamepad A) unless disabled
-	  Width     (number | UDim)?             a fixed width — a number is pixels, a UDim is scale + offset of the parent
+	  Width     (number | UDim)?             a fixed width - a number is pixels, a UDim is scale + offset of the parent
 	                                         (`UDim.new(1, 0)` = fill); the label (and icon) is centered in it. nil = the
-	                                         width of the content (AutomaticSize X, the M3 default — handy in flex/list
+	                                         width of the content (AutomaticSize X, the M3 default - handy in flex/list
 	                                         rows). A label longer than a fixed width overflows: size it for the text.
 	  Theme     Theme?                       default `Theme.default`
 	  Modifier  TextButton Modifier?         applied AFTER the base style (later wins) so a caller can reposition, set
-	                                         LayoutOrder, ... — use `Width` to resize: a `Size` through the Modifier
+	                                         LayoutOrder, ... - use `Width` to resize: a `Size` through the Modifier
 	                                         keeps AutomaticSize X (Size becomes a minimum) and the label stays at the left
 	Returns the host `TextButton`.
 
 	ICON SPACING (material-components/material-web@763a973 tokens/_md-comp-{filled,filled-tonal,elevated,outlined,text}-
-	button.scss 94~106 — the hard-coded spaces "until spacing tokens are formally added"; the 18 px icon is
+	button.scss 94~106 - the hard-coded spaces "until spacing tokens are formally added"; the 18 px icon is
 	with-icon.icon.size in tokens/versions/latest/sass, the 8 px gap button/internal/_shared.scss 23; the same numbers as
 	Compose ButtonDefaults.ButtonWithIconContentPadding / TextButtonWithIconContentPadding / IconSize / IconSpacing):
 	                        no icon      leading icon   trailing icon     (left / right padding, px)
@@ -41,7 +41,7 @@
 	  Elevated, Outlined    24 / 24      16 / 24        24 / 16
 	  Text                  12 / 12      12 / 16        16 / 12
 
-	Choice: ONE function with a `Variant` prop (not five functions) — the five variants differ only in a small
+	Choice: ONE function with a `Variant` prop (not five functions) - the five variants differ only in a small
 	table of color roles (Style below), so a shared body is smaller and a wrapper per variant is one line.
 
 	Structure and cost (counted in test/spec.button.luau): host TextButton + UICorner + state layer (Frame +
@@ -53,11 +53,11 @@
 	on the host they would shrink / list-lay-out the state layer and the ripple CanvasGroup (which must cover
 	the whole button and stay put). The layer is a direct child of the host. A press adds a transient 3 (ripple, see
 	Ripple.luau). Compared with RoStrap's RippleButton (40 at rest) and qwreey's round button (70).
-	SIZING — nothing the host measures may depend on the host's own width: with AutomaticSize X the Content frame sits at
+	SIZING - nothing the host measures may depend on the host's own width: with AutomaticSize X the Content frame sits at
 	(0, 0) by offset and is AutomaticSize X itself, so the host is exactly content + padding. (An earlier version centered
-	Content with AnchorPoint/Position 0.5 — a position that depends on the very width the engine was computing, so the
+	Content with AnchorPoint/Position 0.5 - a position that depends on the very width the engine was computing, so the
 	host settled to the right width only over several layout passes: labels poked out until a hover/click re-laid it out.)
-	The same holds inside Content: its UIListLayout (with an icon) aligns Left — a Center alignment positions the children
+	The same holds inside Content: its UIListLayout (with an icon) aligns Left - a Center alignment positions the children
 	from the frame's width, which AutomaticSize is computing from those positions. The icon and the label are placed by
 	`LayoutOrder` (icon 1 / label 2 leading, label 2 / icon 3 trailing), never by a Scale position.
 	With `Width` the host is fixed, Content fills it and a UIListLayout centers the label (+1 instance without an icon).

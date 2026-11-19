@@ -1,9 +1,9 @@
 --!strict
 --[[
-	M3 Expressive split button (androidx Compose material3 `SplitButtonLayout` / `SplitButtonDefaults`, small size —
+	M3 Expressive split button (androidx Compose material3 `SplitButtonLayout` / `SplitButtonDefaults`, small size -
 	the 40 px height of the kit's Button): a LEADING button (the primary action: label, optional icon) and a TRAILING
 	button (a related secondary action, typically a menu: a down arrow) side by side, 2 px apart. Each half is a pill
-	whose two INNER corners are small and morph while pressed; a SELECTED trailing button (its menu is open — Compose's
+	whose two INNER corners are small and morph while pressed; a SELECTED trailing button (its menu is open - Compose's
 	`checked`) turns into a full circle-ended pill and its arrow turns upside down.
 
 	    SplitButton({ Label = "Save", OnClick = save, OnTrailingClick = openMenu, Selected = menuOpen })
@@ -15,16 +15,16 @@
 	                   button). Colors and elevation are the kit Button's of the same variant (Compose: "has the same
 	                   visual as a [Button]").
 	  Label            string | State<string>          the leading button's text (LabelLarge)
-	  Icon             (string | State<string>)?       the leading button's leading icon — an ICON PROP value (`Icons.luau`
+	  Icon             (string | State<string>)?       the leading button's leading icon - an ICON PROP value (`Icons.luau`
 	                   "ICON PROPS"), 20 px (SplitButtonDefaults.LeadingIconSize = ButtonSmallTokens.IconSize), 8 px
 	                   before the label (ButtonDefaults.IconSpacing; SplitButtonSamples.kt FilledSplitButtonSample)
 	  OnClick          (() -> ())?                     the leading button
-	  OnTrailingClick  (() -> ())?                     the trailing button (open your `Menu` here — see the gallery)
+	  OnTrailingClick  (() -> ())?                     the trailing button (open your `Menu` here - see the gallery)
 	  Selected         (boolean | State<boolean>)?     the trailing button's checked state (Compose TrailingButton
 	                   `checked`): circle shape, arrow rotated 180 degrees, a content-colored overlay at the pressed
-	                   state-layer opacity (10 %). The component does not flip it — write the Source you passed
+	                   state-layer opacity (10 %). The component does not flip it - write the Source you passed
 	                   (typically: true while the menu is open, `handle.IsOpen`).
-	  Disabled         (boolean | State<boolean>)?     both halves: container onSurface@10 % (Tonal 12 % — canon), content @38 %, no input
+	  Disabled         (boolean | State<boolean>)?     both halves: container onSurface@10 % (Tonal 12 % - canon), content @38 %, no input
 	  Theme, Modifier (Frame Modifier on the host, after the base), Hooks (host array part)
 	Returns the host `Frame` (auto width: the two halves + 2; height 40).
 
@@ -32,41 +32,41 @@
 	SplitButton.kt 204~420): height 40; space between the halves 2 (BetweenSpace); outer corners Full (20); inner corners
 	4 at rest (InnerCornerCornerSize = CornerValueExtraSmall), 12 while that half is pressed (InnerPressedCornerCornerSize
 	= CornerValueMedium); a SELECTED trailing half is a circle shape (TrailingCheckedShape = CircleShape: all corners 20)
-	— pressed wins over selected (shapeByInteraction); leading padding 16 / 12 (LeadingButtonLeadingSpace /
+	- pressed wins over selected (shapeByInteraction); leading padding 16 / 12 (LeadingButtonLeadingSpace /
 	TrailingSpace), trailing padding 13 / 13 and its arrow 22 px (TrailingIconSize); each half at least 48 px wide
 	(LeadingButtonMinWidth / TrailingButtonMinWidth), its content centered in it. The trailing content is shifted by
-	Compose's optical centering (HorizontalCenterOptically.kt: 0.11 x (start corner - end corner), rounded — 2 px toward
+	Compose's optical centering (HorizontalCenterOptically.kt: 0.11 x (start corner - end corner), rounded - 2 px toward
 	the inner side at rest, 1 px while pressed, 0 when selected). The arrow is Icons.Filled.KeyboardArrowDown rotated
-	0 -> 180 when selected (SplitButtonSamples.kt 114~126) — the `Icons` name "chevronDown". Corner morph, arrow
-	rotation and the optical shift animate together (Motion Short4 / Standard — Compose uses its DefaultEffects spring).
+	0 -> 180 when selected (SplitButtonSamples.kt 114~126) - the `Icons` name "chevronDown". Corner morph, arrow
+	rotation and the optical shift animate together (Motion Short4 / Standard - Compose uses its DefaultEffects spring).
 
-	Each half is one `Segment` cell (`./Segment.luau` — the drawing below is shared with `ButtonGroup`, `./Group.luau`).
+	Each half is one `Segment` cell (`./Segment.luau` - the drawing below is shared with `ButtonGroup`, `./Group.luau`).
 	ASYMMETRIC SHAPE (a UICorner has ONE radius): each half draws its container as two FACES, both the half's full
 	rectangle, one rounded 20 and one rounded at the inner radius, each inside a rectangle clip that shows only its own
-	side (outer side [0, W/2] of the leading half, inner side [W/2, W]; mirrored for the trailing half) — the same
+	side (outer side [0, W/2] of the leading half, inner side [W/2, W]; mirrored for the trailing half) - the same
 	composition as the M3 slider track (`../Slider/Track.luau` "ASYMMETRIC ROUNDING"), so a translucent (disabled)
 	container has no seam. Each face carries its own state layer and its own ripple (`Ripple.luau`) with the face's
 	corner: the two ripples start at the same press point in the same full-rectangle geometry, so the visible halves of
 	the two discs meet exactly at the clip line. The outline (Outlined) is a 1 px Inner UIStroke on each face (an outer
 	stroke would be cut by the clips).
 	ELEVATED SHADOW: each FACE carries its own UIShadow (`Elevation.Shadow`), so each half casts the shadow of its own
-	shape — outer corners 20, inner corners 4 / 12 pressed / 20 selected, as Compose draws it (a UIShadow follows its
-	parent's one UICorner, so the two faces give the two radii) — and the two shadows of a half meet at the split line
+	shape - outer corners 20, inner corners 4 / 12 pressed / 20 selected, as Compose draws it (a UIShadow follows its
+	parent's one UICorner, so the two faces give the two radii) - and the two shadows of a half meet at the split line
 	like the faces do. For that the clips of an Elevated half are OPEN on the three sides that are not the split line:
 	by the shadow's reach (2 x blur + spread + y-offset of the hovered level = 15) above, below and on the half's outer
 	side, and by the 2 px gap on its inner side (further in, the trailing half's shadow would be drawn over the leading
-	half's container — it is the later sibling); the faces sit at the same place as before. The other variants keep the
-	clips at the half's rectangle. (Before 2026-10-13 one ShadowCaster Frame per half — the half's rectangle rounded 20
-	on all four corners — carried the shadow: it curled in at the gap and left the middle of the button without a
+	half's container - it is the later sibling); the faces sit at the same place as before. The other variants keep the
+	clips at the half's rectangle. (Before 2026-10-13 one ShadowCaster Frame per half - the half's rectangle rounded 20
+	on all four corners - carried the shadow: it curled in at the gap and left the middle of the button without a
 	shadow. An Elevated split button is 2 instances SMALLER now: 4 UIShadow instead of 2 x (Frame + UICorner +
-	UIShadow). Engine facts, Studio 2026-10-13: a UIShadow is drawn for a transparent parent too, as a FILLED shape —
+	UIShadow). Engine facts, Studio 2026-10-13: a UIShadow is drawn for a transparent parent too, as a FILLED shape -
 	one transparent caster across both halves shows through the gap as a dark line; ClipsDescendants of an ancestor
 	cuts a UIShadow.)
-	Every size that feeds the layout below the host is Offset (no Scale fraction under an auto-sized ancestor —
+	Every size that feeds the layout below the host is Offset (no Scale fraction under an auto-sized ancestor -
 	`Ripple.luau` "NOT SCALE"; the Selected overlay is a full-cover Scale leaf under an Offset-sized face, which is fine):
 	a half's width W = max(48, its content's width), read from the content frame's AbsoluteSize in local units (divided
 	by the UIScale product, `Ripple.localScale`); the half is not auto-sized itself. (The open clips of an Elevated half
-	reach outside the half; the host's AutomaticSize measures its children — the two halves — not their descendants.)
+	reach outside the half; the host's AutomaticSize measures its children - the two halves - not their descendants.)
 
 	Structure at rest (Filled, no icon): host Frame + UIListLayout; per half: TextButton > OuterClip > Face (UICorner,
 	StateLayer > UICorner), InnerClip > Face (same), FocusRing (Frame + UICorner + UIStroke), Content (UIPadding + ...):
@@ -74,10 +74,10 @@
 	trailing faces each hold a Selected overlay (Frame + UICorner); Elevated: + a UIShadow on each of the four faces.
 	Counted in test/spec.button.luau. A press adds two transient ripples (2 x 3).
 	M3 deviations: the focus ring is one rounded rectangle at the outer radius (the half's inner corners are rounder in
-	the ring than in the shape; the focused half is raised above the other so the ring is whole — Segment.luau "FOCUS
+	the ring than in the shape; the focused half is raised above the other so the ring is whole - Segment.luau "FOCUS
 	RING"); a half's shadow ends 2 px past its inner edge (ELEVATED SHADOW); no hover shape (the
 	token InnerHoveredCornerCornerSize exists, Compose does not use it); one `Disabled` for both halves (Compose: one
-	`enabled` per half); small size only (the XS / M / L / XL split buttons are not here — the kit Button is the 40 px
+	`enabled` per half); small size only (the XS / M / L / XL split buttons are not here - the kit Button is the 40 px
 	one).
 ]]
 
@@ -104,7 +104,7 @@ export type Props = {
 	read Modifier: Quad.ModifierInto<Frame>?,
 	read Hooks: UtilM.Hooks?,
 }
--- `Disabled`: the disabled container's transparency — canon per variant (`Button/Style.luau`, token audit 2026-10-13)
+-- `Disabled`: the disabled container's transparency - canon per variant (`Button/Style.luau`, token audit 2026-10-13)
 type Spec = { Container: ColorTokens.Role?, Content: ColorTokens.Role, Stroke: boolean, Shadow: number?, Disabled: number }
 type HalfOptions = {
 	Side: "Leading" | "Trailing",

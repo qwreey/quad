@@ -1,16 +1,16 @@
 --!strict
 --[[
-	Dialogs [2026-10-21 user decisions — research/devui-popup-model-plan.md 3.2 / 3.3; names by a three-model review,
+	Dialogs [2026-10-21 user decisions - research/devui-popup-model-plan.md 3.2 / 3.3; names by a three-model review,
 	audit/naming-devui-2026-10-21c/].
 
 		OpenDialog  { Title: string | State<string>, Children: Slot<Instance>?, Window: Instance?,
 		              Modal: ("None" | "Window" | "Global")?, OnClose: (() -> ())?, Overlay?, Style? } -> DialogHandle
-		            opens NOW, centred on `Window` (the window's root — it follows the window as it moves) or on the
+		            opens NOW, centred on `Window` (the window's root - it follows the window as it moves) or on the
 		            screen; DialogHandle = { IsOpen: State<boolean>, Close: (self) -> () }
 		OpenConfirm { Title, Text: string | State<string>, ConfirmLabel: string?, CancelLabel: string?, Window?, Modal?,
 		              OnResult: (ok: boolean) -> (), Overlay?, Style? } -> DialogHandle
 		            "Delete this? [Delete] [Cancel]" in one call: `OnResult(true)` from the confirm button, `false` from
-		            the cancel button, Escape, `:Close()` or the window closing — exactly once
+		            the cancel button, Escape, `:Close()` or the window closing - exactly once
 		OpenCopyDialog { Title?, Text: string, Window?, Modal?, Overlay?, Style? } -> DialogHandle
 		            game scripts have no clipboard API: the text is shown in a read-only multi-line box that takes the
 		            focus with everything selected, so the user presses Ctrl+C. Losing the focus inside the dialog (a
@@ -18,16 +18,16 @@
 		            (in a game Escape also opens the Roblox menu, so a button closes it). One open at a time: opening
 		            another closes the previous one. Its Modal defaults to "Global" when no Window is given
 
-	A dialog does not close on an outside click (it waits for an answer). What it blocks while open is `Modal` — the
+	A dialog does not close on an outside click (it waits for an answer). What it blocks while open is `Modal` - the
 	user's model, "a popup and a top-level dialog differ by how far the background is dimmed":
 	  "Window" (default)  the window it was opened from is veiled (`DialogVeil`, inside the window's root like the split
 	                      kit's small-side veil, so it follows a moved / docked / tabbed window) and takes no input; other
-	                      windows still work. Needs `Window` (an error without it — what to block would be unclear)
+	                      windows still work. Needs `Window` (an error without it - what to block would be unclear)
 	  "Global"            a veil over the whole overlay layer (`DialogScrim`) takes every press
 	  "None"              nothing is blocked (a find box left open while working)
 	Escape closes the dialog (the confirm helper: cancel). Hiding the window it was opened from (closing it) closes the
 	dialog too. `Window` is the root `Devui.Window` returns (its content surface): the veil covers that, and the title bar
-	stays live — the window can still be moved (the dialog follows) or closed (the dialog closes), as a macOS sheet. The veils use the NavWindowingDimBg tokens (Dear ImGui's dim colour), as the small-side veil does.
+	stays live - the window can still be moved (the dialog follows) or closed (the dialog closes), as a macOS sheet. The veils use the NavWindowingDimBg tokens (Dear ImGui's dim colour), as the small-side veil does.
 ]]
 
 local MenuM = require("./Menu")
@@ -261,7 +261,7 @@ function Dialog.OpenDialog(props: OpenDialogProps): DialogHandle
 		end)
 	end
 	-- Escape closes it; so does hiding the window it was opened from, or destroying it (a rebuilt UI or a Slot removal
-	-- destroys without hiding — the dialog must not outlive its window, and OpenConfirm's OnResult must still come)
+	-- destroys without hiding - the dialog must not outlive its window, and OpenConfirm's OnResult must still come)
 	table.insert(cleanups, if window ~= nil then PopupParts.whileOpen(window, close) else PopupParts.onEscape(close))
 	if window ~= nil then
 		local gone = window.Destroying:Connect(close)
@@ -437,7 +437,7 @@ function Dialog.OpenCopyDialog(props: OpenCopyDialogProps): DialogHandle
 						end
 					end),
 					-- not a close: a press on the scrollbar takes the focus; take it back with the selection (a tick
-					-- later — a press outside that closed the dialog has set `closed` by then)
+					-- later - a press outside that closed the dialog has set `closed` by then)
 					FocusLost = function()
 						local b = box
 						if b then

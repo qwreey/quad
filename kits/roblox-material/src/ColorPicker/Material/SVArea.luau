@@ -9,8 +9,8 @@
 	Input: `Interaction.drag` (three UserInputService connections only while a drag runs, closed on release /
 	focus loss / destroy). Press anywhere jumps the thumb there and continues as a drag; the position maps onto the
 	WHOLE area (the thumb center reaches every edge). Keys / D-pad: selecting the area does NOT trap the D-pad
-	(a gamepad can walk on past it); ButtonA / Return ENGAGES it — then the outline thickens, all four directions are
-	pinned to the area and the arrows move S/V by 2 %, PageUp/PageDown move V by 20 % — and ButtonA / ButtonB / Return /
+	(a gamepad can walk on past it); ButtonA / Return ENGAGES it - then the outline thickens, all four directions are
+	pinned to the area and the arrows move S/V by 2 %, PageUp/PageDown move V by 20 % - and ButtonA / ButtonB / Return /
 	Escape release it again. While engaged, B / Escape never dismiss a surrounding dialog (`KeyNav`, `Overlay.holdDismiss`).
 	Motion: the thumb never animates its position (it IS the pointer); its size tweens (20 px idle, 24 px focused,
 	28 px while dragging, Motion Short2), and the area's outline thickens + takes the focus-ring color on focus.

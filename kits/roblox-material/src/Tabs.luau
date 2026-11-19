@@ -13,7 +13,7 @@
 	K = string | nil and reject the call.
 
 	Props (all `read`):
-	  Tabs      { Tab<K> }?                      Tab = { Key: K, Label: string, Icon: string? }. A plain array — an inline
+	  Tabs      { Tab<K> }?                      Tab = { Key: K, Label: string, Icon: string? }. A plain array - an inline
 	                                             literal works (a `{ Tab<K> } | State<...>` union made strict reject it)
 	  TabsState State<{ Tab<K> }>?               the live alternative to `Tabs` (give exactly one). Keyed by `Key` (a tab
 	                                             is built once per key; Label/Icon changes arrive through a State)
@@ -22,7 +22,7 @@
 	  OnChange  ((key: K) -> ())?                called when a click CHANGES the selection (kit-wide meaning of OnChange)
 	  OnClick   ((key: K) -> ())?                called on every click, also on the already selected tab (after OnChange)
 	  Theme, Modifier (Frame Modifier, applied after the base style: width / position / LayoutOrder), Hooks
-	Returns the host `Frame` (width 100 %, height 48; Primary with icons 64 — decided from the tabs present at
+	Returns the host `Frame` (width 100 %, height 48; Primary with icons 64 - decided from the tabs present at
 	construction, icons above the label; Secondary: icon beside the label).
 
 	THE INDICATOR is a single Frame (not one per tab). Geometry is computed from the tab COUNT and the selected
@@ -31,15 +31,15 @@
 	(min 24 px), centered under the tab at `(index-0.5)/count`. So the slide needs NO AbsolutePosition reads and
 	survives resizes with no listener. The ONLY measured value is the Primary label width, read from the label's
 	`AbsoluteSize` through `q.OnChange` (an engine event, not polling) into a per-key table. Position and Size are
-	`q.Animate`d (Medium1 / Emphasized) — the first value snaps (mount), later ones slide.
+	`q.Animate`d (Medium1 / Emphasized) - the first value snaps (mount), later ones slide.
 	The indicator lives in a clipping 3 px "track" strip at the bottom, drawn 6 px high so only its top corners
-	round (UICorner rounds all four; the lower half is clipped away) — no extra frames per tab.
+	round (UICorner rounds all four; the lower half is clipped away) - no extra frames per tab.
 	A 1 px OutlineVariant divider runs under the row (M3).
 
 	Structure and cost (counted in test/spec.tabs.luau): host + Row (UIListLayout) + Divider + Track + Indicator
 	(+UICorner Primary) + per tab: TextButton, UIFlexItem, state layer (3), Content frame (+UIListLayout), Label
 	[+ icon] = 8 per tab (9 with an icon). The Content frame carries the layout so the state layer is not laid out.
-	Deviations: NOT scrollable (all tabs share the width; a scrollable variant needs measured tab geometry — left
+	Deviations: NOT scrollable (all tabs share the width; a scrollable variant needs measured tab geometry - left
 	out on purpose); a Tab cannot be individually disabled; the label colors animate with the Button motion.
 	M3 state layers: active tab = primary-tinted, inactive = onSurface-tinted (OnColor follows the selection).
 ]]

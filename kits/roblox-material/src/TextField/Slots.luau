@@ -6,7 +6,7 @@
 
 	AFFIX: the prefix / suffix fade with the input phase like Compose `internal/TextFieldImpl.kt` (androidx@26506f4)
 	`affixOpacity`: Focused 1, UnfocusedEmpty 0 under a label that rests in the field (1 without a label),
-	UnfocusedNotEmpty 1 — i.e. shown once the label has floated (they would otherwise sit under the resting label) —
+	UnfocusedNotEmpty 1 - i.e. shown once the label has floated (they would otherwise sit under the resting label) -
 	every change animated with `MotionSchemeKeyTokens.FastEffects` (damping 1.0 / stiffness 3800 -> 0.11 s = Short2, the
 	same mapping as the placeholder, Field.luau PLACEHOLDER), Standard easing; a disabled flip keeps the content
 	animation (Short4). Compose drops an affix from composition while its alpha is 0 (`showAffix`), so it also gives up
@@ -90,7 +90,7 @@ local function trailing(c: Ctx.Ctx): (Instance?, Instance?)
 			BorderSizePixel = 0,
 			Text = props.TrailingGlyph,
 			-- Select's dropdown arrow: "▼" fills its whole em box, so at 20 px it drew a triangle twice M3's
-			-- arrow_drop_down (a 10 x 5 triangle in the 24 px icon) — Studio QA 2026-10-07; 12 px is about that size
+			-- arrow_drop_down (a 10 x 5 triangle in the 24 px icon) - Studio QA 2026-10-07; 12 px is about that size
 			TextSize = 12,
 			TextColor3 = c.Colors.Trailing,
 			TextTransparency = c.ContentTransparency,
@@ -124,7 +124,7 @@ local AffixContent = Tokens.Motion.options("Short4", "Standard") -- a disabled f
 
 
 -- the text transparency both affixes share: without a label the affixes always show (opacity 1 in every phase), so the
--- plain content transparency; with one, Compose's `affixOpacity` — out only while the label rests in the field
+-- plain content transparency; with one, Compose's `affixOpacity` - out only while the label rests in the field
 local function affixTransparency(c: Ctx.Ctx): ThemeM.Animated
 	if not c.HasLabel then
 		return c.ContentTransparency

@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Common — small pieces shared by the widgets (internal; not exported from the kit root).
+	Common - small pieces shared by the widgets (internal; not exported from the kit root).
 
 		Common.enabled(disabled)              State<boolean>   `Disabled` prop (boolean | State<boolean> | nil) -> "is enabled"
 		Common.textLook(style, enabled)       { Color, Transparency }   Text / TextDisabled tokens by enabled

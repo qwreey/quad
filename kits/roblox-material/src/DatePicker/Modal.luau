@@ -8,7 +8,7 @@
 	        Locale = "ko",
 	        OnConfirm = function(date) ... end,      -- after OK
 	        OnCancel = function() ... end,           -- Cancel, scrim click, Escape / B, or the overlay layer dying
-	                                                 -- ("Destroyed") — i.e. every close that is not OK
+	                                                 -- ("Destroyed") - i.e. every close that is not OK
 	    })
 	    handle.Close()                              -- Overlay Handle (idempotent)
 
@@ -28,7 +28,7 @@
 	the locale: "Mon, Oct 5" / "10월 5일 (월)", "–" when nothing is picked) + a mode toggle button (edit glyph -> input
 	mode, calendar glyph -> calendar) / divider / the calendar (Body) or the text field (InputMode) / Cancel + OK
 	(Text buttons, right aligned; OK is disabled while nothing is picked or the typed text is invalid).
-	The toggle draws the `Icons` images "edit" / "calendar" (Material edit / date_range — Compose's DatePicker mode toggle
+	The toggle draws the `Icons` images "edit" / "calendar" (Material edit / date_range - Compose's DatePicker mode toggle
 	Icons.Filled.Edit / DateRange), or their text glyphs when either image is overridden away.
 
 	Motion (docs/how-to 09): the card is a CanvasGroup mounted snapped (transparent, scale .92) and animated in from a
@@ -41,7 +41,7 @@
 	Small screens: when the overlay layer is laid out and smaller than the 360 x 569 card (+16 px margin per side) the
 	card's UIScale is multiplied by the fitting factor (<= 1; measured at open, not re-measured).
 
-	CanvasGroup lifetime: the group (needed for the fade) stays a CanvasGroup for the card's whole life — an offscreen
+	CanvasGroup lifetime: the group (needed for the fade) stays a CanvasGroup for the card's whole life - an offscreen
 	texture composited every frame while it is up. Fine for one short-lived card; swapping to a plain Frame once the enter
 	animation ends is possible but not done (it would also lose the exit fade). Deviations: no UIShadow on the card (a
 	CanvasGroup clips its children; the scrim carries the separation).
@@ -180,7 +180,7 @@ local function card(o: OpenOptions, valueSource: Quad.Source<Date?>?, handle: Ov
 	local toggleGlyph: State<string> = mode:Compute(function(self)
 		return Icons.glyph(if self:Get() == "Input" then "calendar" else "edit")
 	end)
-	-- the Material images when both are registered (the default — Icons.luau), else the glyphs
+	-- the Material images when both are registered (the default - Icons.luau), else the glyphs
 	local editAsset, calendarAsset = Icons.asset("edit"), Icons.asset("calendar")
 	local toggleAsset: State<string>? = nil
 	if editAsset ~= nil and calendarAsset ~= nil then

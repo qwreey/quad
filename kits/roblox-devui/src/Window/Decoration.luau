@@ -1,7 +1,7 @@
 --!strict
 --[[
-	Window decoration (internal, compositor side): what the WindowManager draws AROUND a window's surface — the frame
-	(background, border, corner), the title bar and the resize grip — and the moving / resizing / staying-on-screen /
+	Window decoration (internal, compositor side): what the WindowManager draws AROUND a window's surface - the frame
+	(background, border, corner), the title bar and the resize grip - and the moving / resizing / staying-on-screen /
 	edge-docking behaviour that goes with them. Wayland's server-side decorations: Window (the client) returns only its
 	content surface, and the compositor (the manager) owns everything around it. Made by `Manager` through the
 	Compositor port, never by Window directly.
@@ -9,19 +9,19 @@
 	Instances (made here, placed by the manager as SIBLINGS of the surface root, in its parent):
 		WindowDecoration (Frame, the outer rectangle: Position / Size, title bar included; the panel while docked)
 			UICorner, UIStroke, ClickSink (TextButton, ZIndex 0), TitleBar (Window/TitleBar.luau)
-		WindowIcon (TextButton, the collapsed floating window — see COLLAPSED = ICON)
+		WindowIcon (TextButton, the collapsed floating window - see COLLAPSED = ICON)
 			UICorner, UIStroke, Image (ImageLabel, only with an `Icon` hint)
-		WindowDockStrip (TextButton, the docked window's strip at the screen edge — see DOCKED)
+		WindowDockStrip (TextButton, the docked window's strip at the screen edge - see DOCKED)
 			Arrow (ImageLabel)
 		WindowResizeGrip (ImageButton, anchored at the outer rectangle's bottom-right corner; floating only)
 		WindowDockResize (TextButton, the docked panel's width handle along its inner edge; docked only)
-		WindowTab (TextButton, this window's tab in its group's tab strip — see TABS)
+		WindowTab (TextButton, this window's tab in its group's tab strip - see TABS)
 			Title (TextLabel), CloseButton (ImageButton > Icon)
-		WindowDockPreview (Frame, the drop preview while a drag is over an edge or a window it would join or split — see
+		WindowDockPreview (Frame, the drop preview while a drag is over an edge or a window it would join or split - see
 			DOCKED, TABS and SPLITS)
-		WindowFoldBar (TextButton, this window's leaf folded inside a left | right split — see SPLITS)
+		WindowFoldBar (TextButton, this window's leaf folded inside a left | right split - see SPLITS)
 			Arrow (ImageLabel)
-		WindowSplitter (TextButton, the seam of a split this window's leaf draws — see SPLITS)
+		WindowSplitter (TextButton, the seam of a split this window's leaf draws - see SPLITS)
 	The grip and the dock handle are left out with NoResize, the preview with NoMove or NoTitleBar, the tab and the fold
 	bar with NoTitleBar, the splitter with NoTitleBar or NoResize, the tab's close button with NoClose. The frame sits
 	BELOW the surface (it paints the background the surface is drawn on) and the grip ABOVE it (it overlaps the
@@ -30,43 +30,43 @@
 	(`GroupView.TabZ`, the grip rank of the unit's highest window); the preview takes the one above the higher of the
 	two (the drag raised the window first, so it draws over every window).
 
-	COLLAPSED = ICON [2026-10-20 user decision — one `Collapsed`, its look decided by where the window is]: a collapsed
+	COLLAPSED = ICON [2026-10-20 user decision - one `Collapsed`, its look decided by where the window is]: a collapsed
 	floating window shows only a small square icon (2 x FrameHeight) at its `Position` (the outer rectangle's top-left,
 	so expanding opens the window right where the icon was). Its picture is the `Icon` hint (an image id), else the first
-	letter of the title on a rounded square — no uploaded image needed. Pressing the icon expands the window
+	letter of the title on a rounded square - no uploaded image needed. Pressing the icon expands the window
 	(`Collapsed:Set(false)`); dragging it moves the window (writes `Position`, kept on screen like a title-bar drag with
 	the icon as the window). Press and drag are told apart by a few pixels of movement (Window/PressOrDrag.luau). A
 	gamepad / keyboard activation of the selected icon expands too. There is no "title bar only" collapsed look.
 	Dragging the icon never docks.
 
-	DOCKED [2026-10-20 user decisions — docking stage 2, edge docking]: the manager says which screen edge the window is
+	DOCKED [2026-10-20 user decisions - docking stage 2, edge docking]: the manager says which screen edge the window is
 	docked on (`Control.Side`, nil = floating) and how wide its panel is (`Control.DockWidth`). A docked window is laid
 	out from the edge of its container (the surface root's parent): a strip `FrameHeight` wide over the container's
-	full height at the edge, then the panel (frame, title bar, surface) right inside it — `|strip|panel|` on the left,
+	full height at the edge, then the panel (frame, title bar, surface) right inside it -`|strip|panel|` on the left,
 	mirrored on the right. The panel's height is the container's (`UDim2` Y scale 1: the engine follows a resize; the
 	surface gets the rest under the title bar, so `AvailableSize` follows too). The Position / Size Sources keep the
 	FLOATING rectangle meanwhile and are not read for the layout (an app writing them moves nothing until the window
 	floats again). Collapsed while docked = the panel is hidden and only the strip stays (no icon). The strip's arrow
 	points to where the panel goes: `>` for a collapsed left dock, `<` for an expanded one, the other way round on the
 	right (Style.Icons.RightTriangle turned 180 degrees). Pressing the strip, by the focus BEFORE the press
-	(`Control.FocusedBeforePress` — the manager's global press focuses first, the strip's Activated comes after):
+	(`Control.FocusedBeforePress` - the manager's global press focuses first, the strip's Activated comes after):
 	collapsed -> expand, raise and focus; expanded without the focus -> raise and focus; expanded with the focus ->
 	collapse. A gamepad / keyboard activation (no global press) uses the current focus. The width handle along the
 	panel's inner edge sets the dock width, kept in [MinSize.X (default 2 x FrameHeight), half the container's width]
 	(also when the container shrinks).
-	Docking: while the title bar (or a tab — TABS) is dragged, a pointer within the strip width of the container's left
-	or right edge shows a preview of the strip and panel (a decoration part in the window's container, input-less — drawn by the
+	Docking: while the title bar (or a tab - TABS) is dragged, a pointer within the strip width of the container's left
+	or right edge shows a preview of the strip and panel (a decoration part in the window's container, input-less - drawn by the
 	compositor like the strip, so it shows whichever Overlay the app mounts, or none [2026-10-21 user decision; it
 	was a popup of the default Overlay and did not show where that layer was not mounted, e.g. a UI Labs story]),
 	and releasing there docks the window (its Position goes back to
-	where the drag began — the floating rectangle it keeps). The first dock width is the window's Size.X in the range
+	where the drag began - the floating rectangle it keeps). The first dock width is the window's Size.X in the range
 	above; docking again uses the dock width it keeps. Not offered when that edge is held by another open window or
-	group (then the drag JOINS that group as a tab when it may — TABS), with NoDock (any window of a dragged group), or
+	group (then the drag JOINS that group as a tab when it may - TABS), with NoDock (any window of a dragged group), or
 	from the icon; NoMove has no drag at all.
 	Undocking: dragging a docked window's title bar past the press-or-drag threshold makes it float again, at its kept
 	Size, placed so the pointer holds the same spot of its title bar, and the drag goes on (NoMove: no undock).
 
-	TABS [2026-10-21 user decisions — docking stage 3, tab groups]: the manager may put several windows in one GROUP —
+	TABS [2026-10-21 user decisions - docking stage 3, tab groups]: the manager may put several windows in one GROUP -
 	one rectangle, one decoration, one surface shown at a time. Nothing is reparented: every window of a group keeps
 	its own decoration, and the manager tells each one through `Control.Group` (a `GroupView`, nil = a plain window)
 	where the group is and whether it is the one DRAWN (the selected window: its frame, title bar / strip, grip, dock
@@ -74,12 +74,12 @@
 	rectangle (`GroupView.Position` / `Size`) and every move / resize writes the GROUP's rectangle (`Control.SetRect`),
 	never the window's own Position / Size Sources, which keep the rectangle it had before it joined.
 	The tab strip: with two or more OPEN windows in the group the drawn window's title bar becomes the strip (its title
-	and close button hide — Window/TitleBar.luau "TAB STRIP"; with one open window the group looks like a plain window — except inside a split, header SPLITS).
+	and close button hide - Window/TitleBar.luau "TAB STRIP"; with one open window the group looks like a plain window - except inside a split, header SPLITS).
 	Each open window shows its own `WindowTab` over that row, all laid out by `tabSlots` (the one place that decides
 	where the strip and its tabs sit): after the collapse arrow, as wide as `TAB_IDEAL` x FrameHeight each, shrinking
 	evenly down to `TAB_MIN` x FrameHeight when they do not fit (title truncated), and leaving `TAB_GRAB` x FrameHeight
 	at the strip's right end free (the empty area that drags the group). A tab that still does not fit (a frame narrower
-	than its tabs at TAB_MIN — the tabs are the frame's siblings, nothing clips them) is not drawn. A tab is `Tab` / `TabHovered` and the
+	than its tabs at TAB_MIN - the tabs are the frame's siblings, nothing clips them) is not drawn. A tab is `Tab` / `TabHovered` and the
 	selected one `TabActive`; its close button shows on the selected tab and on the hovered one (none with that
 	window's NoClose) and asks that window's OnCloseRequest like the title bar's. Pressing a tab selects it (and the
 	manager's press focuses the group); dragging it inside the strip row moves it among the tabs, and dragging it out of
@@ -88,18 +88,18 @@
 	goes on as a title-bar drag (it may dock or join elsewhere; NoMove: the tab only reorders).
 	Joining: during a title-bar drag (a window, or a group by the strip's empty area) or a dragged-out tab the pointer
 	is judged over the topmost OTHER window under it (`Control.DropAt`): only a window or group the manager's
-	eligibility rules let it join is judged — anything else on top (a NoTitleBar window, an icon, a window of another
+	eligibility rules let it join is judged - anything else on top (a NoTitleBar window, an icon, a window of another
 	container is not in the walk) covers what is beneath and nothing happens. On a joinable one:
 	its title-bar / strip row -> joins as a tab where the pointer is among the tabs (`InsertAt`); else its centre
-	(x and y in [0.2, 0.8] of its outer rectangle) -> joins as the last tab; the four 20% bands split it (SPLITS —
+	(x and y in [0.2, 0.8] of its outer rectangle) -> joins as the last tab; the four 20% bands split it (SPLITS -
 	[2026-10-21 user decision, docking stage 4]; they were empty in stage 3). The row wins over the top band. A
 	screen-edge band held by an open group joins that group (`Control.EdgeJoin`). The preview then covers the target's
-	whole outer rectangle (a leaf's, in a split); releasing there joins (`Control.Join` — the dragged window's Position
+	whole outer rectangle (a leaf's, in a split); releasing there joins (`Control.Join` - the dragged window's Position
 	goes back to where the drag began, its kept rectangle). A tab torn out and joined elsewhere in the same drag keeps
-	the tear-off point as its kept Position (the drag began there — the same as a window undocked and docked again in
+	the tear-off point as its kept Position (the drag began there - the same as a window undocked and docked again in
 	one drag).
 
-	SPLITS [2026-10-21 user decisions — docking stage 4, Dear ImGui's shape; the tree and its rules are Window/Manager
+	SPLITS [2026-10-21 user decisions - docking stage 4, Dear ImGui's shape; the tree and its rules are Window/Manager
 	header SPLITS]: in a split unit `GroupView.Box` places this window's leaf inside the unit's rectangle (each boundary
 	a fraction of the unit's length plus pixels: a docked panel's height is the container's), and the frame, strip,
 	tabs and surface follow that box; the unit's own rectangle (`UnitRect`) still holds the grip, and only the LEAD
@@ -107,13 +107,13 @@
 	shows its tab strip, even with one open window. Dropping on a 20% band of a leaf splits that leaf in half on that
 	side; on the band 2 x FrameHeight inside a split unit's outer edges, the whole unit (the strip row still wins); the
 	preview covers the half the dropped window will take (`Drop.Position` / `Size`). The splitter (`WindowSplitter`,
-	drawn by the second side's first leaf over the seam — over the second side's leading edge for a left | right split,
+	drawn by the second side's first leaf over the seam - over the second side's leading edge for a left | right split,
 	over the first side's bottom for a top / bottom one, so it covers neither a scrollbar nor a tab row; the
 	ResizeGrip look) moves the seam (`Control.Splitter`, in window units; the manager keeps both sides above their
-	floors); it hides while a side is folded (at most one side is — the manager's fold rule). A folded leaf (`GroupView.Fold`, its window's Collapsed): along a top /
+	floors); it hides while a side is folded (at most one side is - the manager's fold rule). A folded leaf (`GroupView.Fold`, its window's Collapsed): along a top /
 	bottom split its frame is just the strip row (the arrow points right, the surface hides); along a left | right split
 	it is a bar FrameHeight wide (`WindowFoldBar`, the strip's look, its arrow pointing where the leaf opens, the title
-	bar and tabs hidden) — pressing the bar unfolds it. In a split the window's Collapsed is its leaf's fold, so the
+	bar and tabs hidden) - pressing the bar unfolds it. In a split the window's Collapsed is its leaf's fold, so the
 	icon never shows for a floating split, and a docked split panel collapses as a whole by its strip
 	(`Control.CollapseUnit`; `GroupView.PanelCollapsed`). Dragging the strip's empty area moves the whole unit; off a
 	docked panel the whole unit floats, the pointer keeping its share of the unit's width and its place in the pressed
@@ -125,20 +125,20 @@
 	press on its empty area falls through to the frame's ClickSink right under it (still this window's chunk).
 
 	The surface's placement is answered here too (`Surface`): under the title bar, the rest of the frame, shown while
-	open and not collapsed. Position / Size keep their meaning — the floating window's OUTER rectangle, title bar
+	open and not collapsed. Position / Size keep their meaning - the floating window's OUTER rectangle, title bar
 	included (an app that sizes its content as `Size - <title allowance>` keeps working while it floats).
 
-	STAYING ON SCREEN (Dear ImGui `ClampWindowPos`, imgui.cpp — `DisplayWindowPadding` 19 at the default size, applied
+	STAYING ON SCREEN (Dear ImGui `ClampWindowPos`, imgui.cpp -`DisplayWindowPadding` 19 at the default size, applied
 	with the title bar as the window's height when the window moves by its title bar only): the window's top-left is
 	kept in [pad - width, W - pad] x [pad - band, H - pad] of its container (W x H = the container's size, pad =
-	max(FrameHeight, DisplaySafeAreaPadding) — FrameHeight is 19 at the default size like ImGui's padding and scales
+	max(FrameHeight, DisplaySafeAreaPadding) - FrameHeight is 19 at the default size like ImGui's padding and scales
 	with the style; band = the title bar height, or the window height without a title bar). With the title bar that
 	is: at least `pad` pixels of the title bar stay inside horizontally and the whole title bar vertically (its top
 	never goes above the container). A dock strip of another open window in the same container is a wall [2026-10-20
-	user decision — floating windows never enter the strip]: on that side the window's edge stops at the strip
+	user decision - floating windows never enter the strip]: on that side the window's edge stops at the strip
 	(`Control.Insets`), the panel itself is not a wall (it covers). Applied (1) while dragging the title bar, (2) when
 	the container SHRINKS (its AbsoluteSize gets smaller in either axis, not to zero) and (3) when a strip appears
-	(`Reclamp`, called by the manager) — then an out-of-bounds window is brought back in by writing the Position
+	(`Reclamp`, called by the manager) - then an out-of-bounds window is brought back in by writing the Position
 	Source. A position the program sets is otherwise left alone (also one outside the container), and a container
 	that grows clamps nothing. A docked window is not clamped (it is laid out from the edge).
 ]]
@@ -184,7 +184,7 @@ export type Placement = {
 	Size: State<UDim2>,
 	Visible: State<boolean>,
 	Dimmed: State<boolean>, -- the surface is the drawn one of a small side's leaf (Manager header SPLITS "SMALL SIDE")
-	DimStrength: State<number>, -- its veil's strength 0..1 (less than 1 while a seam drag previews — same header)
+	DimStrength: State<number>, -- its veil's strength 0..1 (less than 1 while a seam drag previews - same header)
 }
 -- where a folded leaf sits in its split (header SPLITS): the side of the split's rectangle it keeps
 export type FoldSide = "Left" | "Right" | "Top" | "Bottom"
@@ -200,7 +200,7 @@ export type SplitterView = {
 export type GroupView = {
 	Position: UDim2, -- the unit's floating outer rectangle
 	Size: Vector2,
-	-- this window's leaf in the unit's rectangle: { x0f, x0p, x1f, x1p, y0f, y0p, y1f, y1p } — each boundary a
+	-- this window's leaf in the unit's rectangle: { x0f, x0p, x1f, x1p, y0f, y0p, y1f, y1p } - each boundary a
 	-- fraction f of the unit's length plus p pixels; nil = the whole unit (a tab group, or a hidden leaf)
 	Box: { number }?,
 	Drawn: boolean, -- this window draws its leaf (the selected one)
@@ -209,7 +209,7 @@ export type GroupView = {
 	TabIndex: number?, -- this window's tab among the shown ones (0-based); nil = no tab (closed, or not tabbed)
 	TabCount: number, -- the shown tabs
 	TabZ: number, -- the ZIndex of the tabs and splitters (the unit's top grip rank)
-	-- the flags (any window's NoMove; any open window's NoResize; the leaf's open windows' NoCollapse — and a leaf of
+	-- the flags (any window's NoMove; any open window's NoResize; the leaf's open windows' NoCollapse - and a leaf of
 	-- a split with nothing to fold against; any window's NoDock)
 	NoMove: boolean,
 	NoResize: boolean,
@@ -217,7 +217,7 @@ export type GroupView = {
 	NoDock: boolean,
 	Split: boolean, -- the unit is split (its Collapsed is the docked panel's; a leaf folds)
 	Fold: FoldSide?, -- this window's leaf is folded inside its split
-	Dimmed: number, -- this window's leaf lies in a small side: veil strength 0..1, 0 = none (a press swaps — Manager header SPLITS)
+	Dimmed: number, -- this window's leaf lies in a small side: veil strength 0..1, 0 = none (a press swaps - Manager header SPLITS)
 	PanelCollapsed: boolean, -- (a split unit) its docked panel is collapsed
 	Splitter: SplitterView?,
 }
@@ -370,7 +370,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 	local titleHeight: State<number> = if hints.NoTitleBar then noHeight else style.FrameHeight
 
 	-- how far the Roblox top bar reaches into the container (window units): a docked panel starts below it, the strip
-	-- keeps the full height [2026-10-20 user decision — the top bar's buttons sit there]. 0 for a container already
+	-- keeps the full height [2026-10-20 user decision - the top bar's buttons sit there]. 0 for a container already
 	-- under the bar (a ScreenGui without IgnoreGuiInset)
 	local panelTop: Source<number> = q.Source(0)
 
@@ -419,7 +419,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 		local g = self:Get()
 		return g == nil or g.Drawn
 	end)
-	-- this window draws the unit's own parts (the grip, the dock strip and handle, the icon — header SPLITS)
+	-- this window draws the unit's own parts (the grip, the dock strip and handle, the icon - header SPLITS)
 	local lead: State<boolean> = view:Compute(function(self)
 		local g = self:Get()
 		return g == nil or g.Lead
@@ -443,7 +443,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 	end)
 
 	-- hidden behind its icon or its dock strip: a split unit's docked panel collapsed, else this window's Collapsed (in
-	-- a split the window's Collapsed is its leaf's fold — header SPLITS)
+	-- a split the window's Collapsed is its leaf's fold - header SPLITS)
 	local iconic: State<boolean> = collapsed:Compute(function(self, _prev, v)
 		local g = v:Get()
 		if g ~= nil and g.Split then
@@ -582,7 +582,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 		if container ~= nil and container.AbsoluteSize.X > 0 then
 			local half = container.AbsoluteSize.X / frameScale() / 2
 			w = math.min(w, half)
-			-- a split panel whose leaves' floors do not fit in half the container: they give way (header SPLITS — the
+			-- a split panel whose leaves' floors do not fit in half the container: they give way (header SPLITS - the
 			-- seams shrink both sides to the plain floor), so the width handle keeps a range down to that floor
 			local v = view:Get()
 			if v ~= nil and v.Split and floor > half then
@@ -613,7 +613,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 		end
 		local area = container.AbsoluteSize
 		if area.X <= 0 or area.Y <= 0 then
-			return pos -- (a zero-sized container: minimised / not laid out yet — Dear ImGui skips it too)
+			return pos -- (a zero-sized container: minimised / not laid out yet - Dear ImGui skips it too)
 		end
 		local s = rectSize:Get()
 		local titleH = titleHeight:Get()
@@ -670,7 +670,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 	end
 	local offTopbar = Input.onTopbarChanged(measureTop)
 
-	-- ── the tab strip (header TABS): where the strip's tabs sit — the ONE place that lays the strip out ──────────
+	-- ── the tab strip (header TABS): where the strip's tabs sit - the ONE place that lays the strip out ──────────
 	local buttonSize: State<number> = TitleBar.buttonSize(style)
 	-- (lead = where the first tab starts, after the frame padding and the collapse arrow; width = each tab's; window
 	-- units, from the frame's left edge; the strip is the title-bar row at the top of the frame)
@@ -752,7 +752,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 			previewPosition:SetIfChanged(if at == "Right" then UDim2.fromScale(1, 0) else UDim2.fromScale(0, 0))
 			previewSize:SetIfChanged(UDim2.new(0, stripWidth:Get() + dropWidth(), 1, 0))
 		elseif drop ~= nil then
-			-- (a target's leaf, the half a split gives the dropped window, or half the whole unit — header SPLITS)
+			-- (a target's leaf, the half a split gives the dropped window, or half the whole unit - header SPLITS)
 			previewAnchor:SetIfChanged(Vector2.zero)
 			previewPosition:SetIfChanged(drop.Position)
 			previewSize:SetIfChanged(drop.Size)
@@ -771,7 +771,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 	end
 
 	-- the edge band the pointer is in (nil = none): within the strip width inside the container's left or right edge
-	-- (a pointer outside the container — a Frame container smaller than the screen — is at no edge)
+	-- (a pointer outside the container - a Frame container smaller than the screen - is at no edge)
 	local function edgeAt(x: number, y: number): Side?
 		local container = containerOf(frame)
 		if container == nil then
@@ -854,7 +854,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 		local top = (pressY - grabY - origin.Y) / scale
 		startPos = UDim2.fromOffset(math.round(left), math.round(top))
 	end
-	-- where on the frame the press was (for placeUnder). `whole`: a split unit comes off its edge as a whole — the
+	-- where on the frame the press was (for placeUnder). `whole`: a split unit comes off its edge as a whole - the
 	-- pointer keeps its share of the unit's width and its place in the pressed leaf, that leaf's top taken in the
 	-- floating rectangle (header SPLITS)
 	local function grab(x: number, y: number, whole: boolean)
@@ -1183,7 +1183,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 		-- a grouped window's Collapsed and dock width are its unit's (the manager spreads a change to the others). Two
 		-- effects: in a split an app writing an EQUAL Collapsed (true on a collapsed panel) is still a request for its
 		-- leaf's fold, so the manager must know which one fired; the install run of the Collapsed one is skipped (it
-		-- reports nothing — the manager wrote that value)
+		-- reports nothing - the manager wrote that value)
 		q.Effect(function()
 			if not collapsedInstalled then
 				collapsedInstalled = true
@@ -1332,10 +1332,10 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 		)
 	end
 
-	-- (a NoTitleBar window is never in a unit: no fold bar, no splitter — and a NoResize one draws no splitter)
+	-- (a NoTitleBar window is never in a unit: no fold bar, no splitter - and a NoResize one draws no splitter)
 	if not hints.NoTitleBar then
 		-- a leaf folded in a left | right split (header SPLITS): a bar as wide as the strip row, its arrow pointing where the
-		-- leaf opens; pressing it unfolds the leaf (the window's Collapsed false — the manager maps it to the leaf)
+		-- leaf opens; pressing it unfolds the leaf (the window's Collapsed false - the manager maps it to the leaf)
 		local foldHover = Interaction.hover()
 		local foldBg: State<Color3> = restLook(foldHover, colorOf)
 		local foldAlpha: State<number> = restLook(foldHover, alphaOf)
@@ -1593,7 +1593,7 @@ function Decoration.new(hints: Hints, control: Control): Decoration
 		)
 	end
 
-	-- the drop preview: a window a drag can move (header DOCKED: also NoDock — it can still join a group)
+	-- the drop preview: a window a drag can move (header DOCKED: also NoDock - it can still join a group)
 	if titleDrag ~= nil and not hints.NoTitleBar then
 		table.insert(
 			parts,

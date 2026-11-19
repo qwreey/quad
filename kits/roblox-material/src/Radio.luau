@@ -25,7 +25,7 @@
 	RadioGroup props: Value, Options (`{ { Option: T, Label: string, Disabled: (boolean | State<boolean>)? } }`, fixed at
 	construction), Direction ("Vertical" default | "Horizontal"), Disabled, Error, OnChange, Theme, Modifier
 	(Frame Modifier), Hooks. Each row is a Radio with its `Label` (one host per row: the text hovers / clicks with the
-	radio and gamepad focus stops once per row). It builds one Radio per option — for a dynamic option list
+	radio and gamepad focus stops once per row). It builds one Radio per option - for a dynamic option list
 	build the rows yourself with `Slot:List` and plain `Radio`s.
 ]]
 

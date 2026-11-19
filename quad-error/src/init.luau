@@ -1,10 +1,10 @@
 --!strict
 --[[
-	quad-error — level-tag based error raising. Design and core API are the
+	quad-error - level-tag based error raising. Design and core API are the
 	user's own experiment, taken as-is (2026-08-31, round12 `H-231`).
 
 	Why: `error(msg, n)` counts frames, so the correct `n` depends on how many
-	wrappers sit between the raise site and the frame you mean — hand-counting
+	wrappers sit between the raise site and the frame you mean - hand-counting
 	(2 vs 3) breaks whenever a helper frame is added, and cannot reach through
 	a variable-depth pipeline at all. Instead, tag functions with a *layer
 	number* once (`setFuncLevel(level, fn, ...)`); at raise time the walker inspects the live
@@ -29,38 +29,38 @@
 	frames are *skipped*, never cut the scan short. No match falls back to the
 	raise site. Errors are cold paths, so the walk cost is irrelevant.
 
-	Load-bearing usage rule (2026-09-01, spike 27 — `H-250`, measured under
+	Load-bearing usage rule (2026-09-01, spike 27 -`H-250`, measured under
 	-O2/--codegen/both): tag ONLY functions that are stored in and called
 	through a table field. A local, directly-called function gets inlined
 	under -O2 and its tag disappears from the walk (the no-match fallback
-	fires — correct message, degraded position). Every tagged site in quad
+	fires - correct message, degraded position). Every tagged site in quad
 	already satisfies this (`q.Dispatch.*`, `h.process`/`h.isHandlable`,
 	`quad.bindLifetime`, the ns.error* themselves); keep it that way.
-	Coroutines: a raise walks only its own coroutine's stack — tags on the
+	Coroutines: a raise walks only its own coroutine's stack - tags on the
 	resumer's side cannot match, and the raise-site fallback holds (same
 	spike, section 4).
 
-	Known limits (2026-08-31, unit-4 explorer — `H-273`/`H-274`, measured):
+	Known limits (2026-08-31, unit-4 explorer -`H-273`/`H-274`, measured):
 	  - A C-frame caller of a tagged surface (`pcall(drive, ...)` passing the
 	    function directly) leaves errorBefore's target on the C frame: the
 	    message survives, the file:line prefix is dropped. Wrap the call in a
 	    closure when the prefix matters; messages are self-describing by
 	    contract (the `H-219` (a) rationale) so nothing is lost silently.
 	  - Same shape when the tagged frame IS the stack root (`task.spawn(drive,
-	    …)`, `coroutine.create(surface)`): `at + 1` is past the top, so the
+	    ...)`, `coroutine.create(surface)`): `at + 1` is past the top, so the
 	    prefix is dropped there too (2026-09-07 6순회 measured; `errorAt` is
-	    unaffected). No clamp — a clamp would blame the surface itself.
+	    unaffected). No clamp - a clamp would blame the surface itself.
 	  - Reentrant entries (dispatch invoked from inside an observer fn) make
-	    the OUTERMOST scan blame the outer entry's line, not the inner call —
+	    the OUTERMOST scan blame the outer entry's line, not the inner call -
 	    inherent to the approved direction. The Nearest pair exists for sites
 	    that must blame the inner frame (reentry guards). Exception (round1 Q7
-	    둘째·셋째, user decision 2026-09-07): a guard reached only THROUGH tagged
+	    둘째, 셋째, user decision 2026-09-07): a guard reached only THROUGH tagged
 	    internal frames (`_assertBindable` via `bindLifetime`, the lazy Compute
-	    Modifier check via `StateHandler`) raises OUTERMOST — nearest would name
+	    Modifier check via `StateHandler`) raises OUTERMOST - nearest would name
 	    quad's own frame there.
 
 	**Namespace shape (user decision)**: this module is a stateless
-	constructor — `require(quad_error).new()` returns a namespace holding its
+	constructor -`require(quad_error).new()` returns a namespace holding its
 	own weak-keyed tag map. Package copies are the reason: pesde gives each
 	depending package its own copy of this module, so a module-level map would
 	silently split the tag space between quad-base and its backends. The owner
@@ -99,11 +99,11 @@ function module.new(): Namespace
 
 	local ns = {} :: any
 
-	-- `setFuncLevel(level, fn1, fn2, ...)` — variadic since 2026-09-08 (user decision, Gemini
-	-- advisory 권고 2; the old `(func, level)` form is gone — no other project used it).
+	-- `setFuncLevel(level, fn1, fn2, ...)` - variadic since 2026-09-08 (user decision, Gemini
+	-- advisory 권고 2; the old `(func, level)` form is gone - no other project used it).
 	-- Beyond dropping the per-file `for _, fn in { ... }` loop, the vararg form closes a
 	-- silent hole: a renamed/missing method left a nil in that array literal, and the loop
-	-- skipped it — the tag quietly vanished (6순회 `H-410` list drift). `select("#")` counts
+	-- skipped it - the tag quietly vanished (6순회 `H-410` list drift). `select("#")` counts
 	-- nils, so the hole is a load-time error here.
 	function ns.setFuncLevel(level: number, ...: any)
 		if type(level) ~= "number" then
@@ -126,11 +126,11 @@ function module.new(): Namespace
 	-- the OUTERMOST frame tagged `level`. Scans from the stack top down.
 	-- No match -> 1, a sentinel the error* wrappers translate to the raise
 	-- site so blame never lands inside quad-error (`H-269`). (A genuine 1
-	-- would need a tagged ns.error* frame at i == 2 — ns functions are never
+	-- would need a tagged ns.error* frame at i == 2 - ns functions are never
 	-- tagged, so the sentinel is unambiguous in practice.)
 	function ns.getFirstMatch(level: number): number
 		-- getToplevel counted with its own frame still live; from this frame
-		-- the stack is one shorter, so start one below — starting AT it makes
+		-- the stack is one shorter, so start one below - starting AT it makes
 		-- the first probe a phantom nil frame, which getFuncLevel reads as
 		-- layer 0 and spuriously matches an ERROR_LEVEL_DEFAULT request
 		-- (`H-270`). ignore getFirstMatch (2)
@@ -143,7 +143,7 @@ function module.new(): Namespace
 		return 1
 	end
 
-	-- Same, but the NEAREST (innermost) tagged frame — ascends from the raise
+	-- Same, but the NEAREST (innermost) tagged frame - ascends from the raise
 	-- site outward, skipping untagged frames. Equivalent to a hand-written
 	-- level 2 on the tagged surface function, regardless of helper depth.
 	-- No match -> the same 1 sentinel as getFirstMatch (`H-269`).
@@ -163,13 +163,13 @@ function module.new(): Namespace
 	end
 
 	-- ⚠️ `H-283`: the four sentinel translations below are deliberately NOT
-	-- extracted into a shared local helper — error(msg, n) counts frames from
+	-- extracted into a shared local helper - error(msg, n) counts frames from
 	-- the function that calls error, so a helper adds a frame whose presence
 	-- is OPTIMIZATION-DEPENDENT: -O2 inlines local direct-called functions
 	-- (spike 27), which would shift blame by one frame only under -O2. The
 	-- duplication is load-bearing frame arithmetic.
 	-- `H-269`: the raw sentinel (1) as an error() level would blame the
-	-- ns.error* function's own line inside quad-error — the documented
+	-- ns.error* function's own line inside quad-error - the documented
 	-- fallback is the RAISE SITE, which sits at level 2 from these frames.
 	-- Both At/Before collapse to it (there is no matched frame to be
 	-- "before" of).

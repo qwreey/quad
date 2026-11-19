@@ -1,11 +1,11 @@
 --!strict
 --[[
-	quad devui — a developer/debug UI kit in quad's reactive, retained-mode idiom (the widget SET of Iris / Dear ImGui,
-	not its immediate-mode API). Look: Dear ImGui dark style — compact text, flat frames, blue accents (Style tokens).
+	quad devui - a developer/debug UI kit in quad's reactive, retained-mode idiom (the widget SET of Iris / Dear ImGui,
+	not its immediate-mode API). Look: Dear ImGui dark style - compact text, flat frames, blue accents (Style tokens).
 
-	READ FIRST FOR APP CODE: this header covers the kit only. quad's own idioms — module-level subscriptions
+	READ FIRST FOR APP CODE: this header covers the kit only. quad's own idioms - module-level subscriptions
 	(`:Subscribe()`), echo-free write-back (`q.Out`), `q.Debounce`/`q.Throttle`, `q.OnDestroyed` and Effect cleanup,
-	`q.OnChange`, Slot rules — are in the quad repo's `docs/skills/quad-ui-dev/SKILL.md` and `docs/how-to/`
+	`q.OnChange`, Slot rules - are in the quad repo's `docs/skills/quad-ui-dev/SKILL.md` and `docs/how-to/`
 	(README "앱 코드를 짤 때 먼저 볼 것" lists them by need).
 
 	QUICK START
@@ -34,28 +34,28 @@
 		}
 		-- widgets that open popups take `Overlay = overlay`; without it they use Devui.Overlay.getDefault(), whose
 		-- `.Layer` you must then put in the ONE ScreenGui that shows it (two live ScreenGuis cannot both hold the default
-		-- layer — Quad0156; a fresh default is made when the old layer died)
+		-- layer - Quad0156; a fresh default is made when the old layer died)
 		Devui.Style.default:SetScheme("Light")               -- repaints everything live
 
 	OVERLAY. `Overlay.new()` per ScreenGui is the explicit form; `Overlay.getDefault()` is the shared lazy one (created on
-	first use, recreated after its layer was destroyed — never a dead layer; its Layer belongs in ONE ScreenGui). There is no `Overlay.default` value.
+	first use, recreated after its layer was destroyed - never a dead layer; its Layer belongs in ONE ScreenGui). There is no `Overlay.default` value.
 
 	NAMING (kit-wide, Iris convention): the TRAILING LABEL of an input / combo / checkbox-like widget is the `Text` prop
 	(`InputNum { Text = "speed", Value = ... }`). `Value` is the Source the widget reads and writes, `Option` is what a
-	choice widget selects (RadioButton / SelectableOption: `Value: SourceMarker<T>` + `Option: T` — the caller passes a `q.Source`), `OnChange` reports a USER
+	choice widget selects (RadioButton / SelectableOption: `Value: SourceMarker<T>` + `Option: T` - the caller passes a `q.Source`), `OnChange` reports a USER
 	change, `Disabled` greys a widget out, `Hooks` is the escape hatch for hooks a leaf widget has no prop for.
 
 	HOW TO WRITE A DEVUI WIDGET (follow this so the kit stays uniform)
 	1. A widget is a plain function `Widget(props: WidgetProps): Frame | TextButton | ...` returning ONE instance
 	   (or a Slot when it produces siblings). Props type: `read` fields, optional ones `?`. A bad prop raises with
-	   `Util.fail("Widget", "what is wrong")` — never `error(msg, n)`; exports are tagged below, a method of a built
+	   `Util.fail("Widget", "what is wrong")` - never `error(msg, n)`; exports are tagged below, a method of a built
 	   object is tagged by its constructor (`Util.tagSurface(obj)`).
 	2. Standard props, in this order of appearance in the type: the widget's own data (`Text`, `Value`, ...), callbacks
-	   (`OnClick`, `OnChange` — plain functions, called from engine events), then `Style: Style?` and
-	   `Modifier: ModifierInto<Class>?` (`Quad.ModifierInto<Frame>` etc. — the generic re-exports in `src/Quad.luau`, the kit's type module;
+	   (`OnClick`, `OnChange` - plain functions, called from engine events), then `Style: Style?` and
+	   `Modifier: ModifierInto<Class>?` (`Quad.ModifierInto<Frame>` etc. - the generic re-exports in `src/Quad.luau`, the kit's type module;
 	   an inner element's slot is `FieldModifier`/`TrackModifier` beside `FieldSpread`/`TrackSpread: SpreadInto<Class>?`).
 	   The host's `Name` lives in a module-level base Modifier (`local fooName = q.Modifier "Frame" ():Name("Foo")`), first in the
-	   array part and BEFORE `props.Modifier` (later wins) — never `Name = "Foo"` inline on the host: an inline key always beats
+	   array part and BEFORE `props.Modifier` (later wins) - never `Name = "Foo"` inline on the host: an inline key always beats
 	   a Modifier, so the caller's `q.Modifier "Frame" ():Name("X")` could not rename it. Inner children keep inline names; a
 	   name that is an argument (Choice, Tree, NumberField) goes through a small per-name Modifier cache.
 	   Display values that can change take `T | StateMarker<T>` and a body that needs the methods gets them with
@@ -70,7 +70,7 @@
 	   NameActive tokens). Padding/spacing tokens are Vector2 States: turn them into UDim States with Util.pxX/pxY.
 	4. Interaction: `local hover = Interaction.hover()` / `Interaction.drag{...}` / `Interaction.pointerDown(fn)` return a
 	   handle whose `Hook` goes in the ARRAY PART of the element (`hover.Hook,`). One handle per element. Global
-	   connections (drag tracking) are opened only while dragging and closed on release, focus loss and destroy — never
+	   connections (drag tracking) are opened only while dragging and closed on release, focus loss and destroy - never
 	   open your own `UserInputService` connection at construction (and always reach the service via `Input.service()`).
 	5. Popups (Combo list, Menu, Tooltip): `local popup = (props.Overlay or Overlay.getDefault()):Open{ Content = ..., Position
 	   = absoluteScreenPos, Anchor = ..., CloseOnClickOutside = true }` (resolve the overlay when the popup OPENS, and bail
@@ -83,7 +83,7 @@
 	8. Instance budget: one GuiObject per visual part (+ UICorner / UIStroke / UIPadding helpers), no decorative frames.
 	9. Reactive rules: a Compute only reads (annotate the result: `local s: State<X> = src:Compute(...)`), Observers are
 	   final consumers, engine -> state write-back goes through `q.Out` / `q.OnChange` or Interaction callbacks.
-	10. Tests: `test/spec.<widget>.luau` under Lune (test/support/harness.luau) — mount, interact (`H.fire`, `H.input`),
+	10. Tests: `test/spec.<widget>.luau` under Lune (test/support/harness.luau) - mount, interact (`H.fire`, `H.input`),
 	   state round trip, `q.dispose(root)`, connection counts back to baseline, `H.assertNoDebugOutput`.
 	`const` and explicit instantiation `f<<T>>(x)` are fine: test/run.sh runs specs on a rewritten mirror because
 	Lune 0.10.5 cannot parse them (test/support/mirror.py).
@@ -91,7 +91,7 @@
 	ADDING AN EXPORT: one line in the table below (`Name = Module.Name`).
 
 	MODULE SHAPE (2026-10-22, research kit-packaging-plan): every module that uses quad is a factory of q, cached per
-	q — its body sits in `local function build(q: Quad.Q) … end` (not indented: `-- stylua: ignore` around the head
+	q - its body sits in `local function build(q: Quad.Q) … end` (not indented: `-- stylua: ignore` around the head
 	and the tail) and the module returns `function(q) return q:GetOrCreate(build, build) end` annotated
 	`: typeof(build(nil :: any))` (without it the result types are lost). A sibling is required at the top as
 	`local StyleM = require("./Style")` (its TYPES: `StyleM.Style`) and bound in the body as `local Style = StyleM(q)`.
@@ -195,7 +195,7 @@ export type TooltipProps = TooltipM.TooltipProps
 export type TooltipHandle = TooltipM.TooltipHandle
 export type VirtualRowsProps = VirtualRowsModuleM.VirtualRowsProps
 -- [2026-10-20 user decision] every devui type is reachable from this module; quad's own types (State, Source, Ref,
--- Slot, ...) are NOT re-exported here — the game takes them from its own setup module (README); inside the kit they
+-- Slot, ...) are NOT re-exported here - the game takes them from its own setup module (README); inside the kit they
 -- come from the kit's type module (`src/Quad.luau`)
 export type HoverHandle = InteractionM.HoverHandle
 export type DragOptions = InteractionM.DragOptions
@@ -322,12 +322,12 @@ return Devui
 end
 
 -- The kit's entry: `local Devui = require(<this folder>)(q)` with the game's q (the Roblox provider installed).
--- Every copy of this kit with the same API generation shares one build per q (the string key — research
+-- Every copy of this kit with the same API generation shares one build per q (the string key - research
 -- kit-packaging-plan 3.2: the key carries the generation B of the version A.B.C).
 -- The entry takes the game's q as a QuadMarker, not the full `Quad.Q`: the full type is invariant in itself and
 -- full of generic functions, so a q typed from another copy of quad_types fails the check even when it is the
 -- same quad (round16 H-973). The brand is checked here at run time; `Util.fail` needs a q, so this one raise
--- uses error level 2 — the entry is called directly by the game's code, so level 2 is that caller's line.
+-- uses error level 2 - the entry is called directly by the game's code, so level 2 is that caller's line.
 return function(marker: Quad.QuadMarker): typeof(build(nil :: any))
 	if type(marker) ~= "table" or (marker :: any).__quadModule ~= true then
 		error(`Devui: pass the game's q (the quad module your setup module returns, quad 4.1.0 or later) - got {typeof(marker)}`, 2)

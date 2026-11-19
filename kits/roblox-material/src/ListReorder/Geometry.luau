@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Geometry: the arithmetic of drag-to-reorder (internal to ListReorder) — pure: no engine, no quad, no globals except
+	Geometry: the arithmetic of drag-to-reorder (internal to ListReorder) - pure: no engine, no quad, no globals except
 	the standard library, so `test/spec.pure.listgeometry.luau` runs it under the plain `luau` CLI.
 
 	Every length is in the list's LOCAL units (screen pixels divided by the UIScale product), except where a name says

@@ -11,7 +11,7 @@
 	All date math (leap years, weekdays, month grids, clamping, parsing, formatting) lives in Calendar.luau and is
 	covered by test/spec.pure.calendar.luau; the UI never computes a date itself. Dates are the frozen
 	`Calendar.Date = { Year, Month, Day }` tables; compare them with `Calendar.equals`.
-	Time zones: there is none in the UI — "today" is `Calendar.today(nil, UtcOffset)` (UTC + the offset you pass in
+	Time zones: there is none in the UI - "today" is `Calendar.today(nil, UtcOffset)` (UTC + the offset you pass in
 	seconds) or the `Today` prop. The module never reads the machine's time zone.
 
 	Files: Calendar (math) / Strings (locale texts) / View (visible month + grid State) / Chip (round cell, 3

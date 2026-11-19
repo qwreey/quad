@@ -1,13 +1,15 @@
 ---
 format: 1
 title: test.sh에 스펙 -O2 실행을 더할까?
-description: test.sh에 스펙 -O2 실행을 더할까? 권장 a) 더한다(-O1과 -O2 둘 다)
-status: active
+description: test.sh에 스펙 -O2 실행을 더할까? 답 a) 더한다(-O1과 -O2 둘 다)
+status: archived; answered a) 더한다(-O1과 -O2 둘 다)
 id: Q6
 urgency: soon
 blocks: 줄 단언 에이전트 결과 병합 뒤 게이트 확정
 recommended: a
 created: 2026-11-19T07:55:56.029Z
+answered: 2026-11-19T08:05:43.999Z
+answer: a
 ---
 
 # Q6. test.sh에 스펙 -O2 실행을 더할까?
@@ -30,3 +32,7 @@ created: 2026-11-19T07:55:56.029Z
 
 **권장 a) 더한다(-O1과 -O2 둘 다)**
 -O1은 디버그(Studio 편집) 경로, -O2는 라이브 경로라 둘이 다른 실패를 잡는다. 비용이 작다.
+
+## 답
+
+a

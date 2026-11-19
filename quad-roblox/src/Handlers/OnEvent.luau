@@ -1,17 +1,17 @@
 --!strict
 --[[
-	OnEvent — an engine event binding as an ARRAY-PART VALUE (3.4.0): `q.OnEvent "Frame" "MouseEnter" (fn)` returns a
-	descriptor the children array carries, the event twin of `OnChange` (same shape, same handler idiom — this file
+	OnEvent - an engine event binding as an ARRAY-PART VALUE (3.4.0): `q.OnEvent "Frame" "MouseEnter" (fn)` returns a
+	descriptor the children array carries, the event twin of `OnChange` (same shape, same handler idiom - this file
 	mirrors `Handlers/OnChange.luau`; the hash-key form `MouseEnter = fn` stays and is `Handlers/Event.luau`).
 	Canon: `.claude/research/declaration-surface-plan.md` 5절 (OnEvent 디스크립터); plan `release-3.4.0-plan.md` 단위 4.
 
 	Why a descriptor beside the hash key: several bindings of the same event in one element (a hook's `MouseLeave`
-	and the element's own) — hash keys collide (a Spread keeps the first one in place), descriptors never do: every
+	and the element's own) - hash keys collide (a Spread keeps the first one in place), descriptors never do: every
 	call is a fresh value and binds once per array slot.
 
 	Descriptor = frozen `{ Event, Callback }` in a module-local weak-key set (quad-roblox never requires quad-base).
-	Handler ("OnEvent", `NORMAL - 2` — below OnChange's `NORMAL - 1`, disjoint predicates, own slot instead of a tie;
-	round10 Q58 (나) idiom): number key ∧ descriptor → `inst[event]:Connect(callback)`, retractor disconnects. Terminal,
+	Handler ("OnEvent", `NORMAL - 2` - below OnChange's `NORMAL - 1`, disjoint predicates, own slot instead of a tie;
+	round10 Q58 (나) idiom): number key ∧ descriptor -> `inst[event]:Connect(callback)`, retractor disconnects. Terminal,
 	`setEmpty` like OnChange. An unknown event name raises the engine's own error inside process (the typed surface
 	rejects it first).
 ]]

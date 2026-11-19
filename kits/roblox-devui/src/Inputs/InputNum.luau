@@ -1,6 +1,6 @@
 --!strict
 --[[
-	InputNum (Iris: InputNum) — a number box with `-` / `+` step buttons and an optional trailing label.
+	InputNum (Iris: InputNum) - a number box with `-` / `+` step buttons and an optional trailing label.
 
 		InputNum {
 			Text: string | State<string>?,         trailing label

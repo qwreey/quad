@@ -1,9 +1,9 @@
 --!strict
 --[[
-	M3 range slider: the M3 Slider look (`./init.luau`, `./Track.luau`) with TWO bar handles and THREE track pieces — an
+	M3 range slider: the M3 Slider look (`./init.luau`, `./Track.luau`) with TWO bar handles and THREE track pieces - an
 	inactive piece from the start to the Start handle (rounded 8 outside, 2 at the handle), the active piece between the
-	handles (rounded 2 at both ends), an inactive piece from the End handle to the end — plus a stop dot inside each outer
-	end. The M2 look is `Material.M2.RangeSlider` (`../M2/RangeSlider.luau`) — same props, same behaviour.
+	handles (rounded 2 at both ends), an inactive piece from the End handle to the end - plus a stop dot inside each outer
+	end. The M2 look is `Material.M2.RangeSlider` (`../M2/RangeSlider.luau`) - same props, same behaviour.
 
 	    local lo, hi = q.Source(20), q.Source(80)
 	    RangeSlider({ Start = lo, End = hi, Min = 0, Max = 100 })                           -- continuous
@@ -27,7 +27,7 @@
 	Active (Frame + UICorner), StopStart, StopEnd (Frame + UICorner each), HandleStart / HandleEnd (Frame + UICorner +
 	FocusRing UIStroke) > Label (TextLabel + UICorner + UIPadding) = 30 descendants; discrete adds 2 per inner tick.
 	M3 deviations: as Slider; no minimum distance between the handles; both handles share one selection stop (M3 web
-	focuses each thumb separately — a second stop would need its own D-pad pin).
+	focuses each thumb separately - a second stop would need its own D-pad pin).
 ]]
 
 local Quad = require("../Quad")
@@ -102,7 +102,7 @@ local function RangeSlider(props: Props)
 	end
 	-- piece lengths in px (0 before layout). Compose's range slider keeps the hard threshold (no enableCornerShrinking:
 	-- a piece no longer than its outer / inner radius is hidden); this kit shrinks a continuous range slider's pieces
-	-- like the single slider's instead (Track header "SHRINKING ENDS") — the same pop would show at its ends.
+	-- like the single slider's instead (Track header "SHRINKING ENDS") - the same pop would show at its ends.
 	local shrinks = r.Step == nil
 	local startRun: Quad.State<number> = width:Compute(function(self, _prev, f)
 		local w = self:Get()

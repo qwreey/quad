@@ -1,23 +1,23 @@
 --!strict
 --[[
-	M2 switch (`Material.M2.Switch`) — the Material 2 look: a thin 36 x 14 track (radius 7) and a 20 px round thumb with
+	M2 switch (`Material.M2.Switch`) - the Material 2 look: a thin 36 x 14 track (radius 7) and a 20 px round thumb with
 	a level-1 shadow that is WIDER than the track (it overhangs the track top and bottom), sliding 16 px; a 40 px halo
-	(state layer + ripple) around the thumb. Same props and behaviour as the M3 `Switch` — both build on
+	(state layer + ripple) around the thumb. Same props and behaviour as the M3 `Switch` - both build on
 	`../Switch/Behavior.luau` (on/off model, tap toggle, handle drag); this file only draws.
 
 	    M2.Switch({ Value = wifi })
 	    M2.Switch({ Checked = isDark, OnChange = apply })
 
 	Props: `SwitchBehavior.Props` (Value, Checked, Disabled, OnChange, Theme, Modifier = TextButton Modifier, Hooks).
-	`IconOn` / `IconOff` are accepted (shared props) and IGNORED — M2 thumbs carry no icon.
+	`IconOn` / `IconOff` are accepted (shared props) and IGNORED - M2 thumbs carry no icon.
 	Returns the host `TextButton` ("M2Switch"), 56 x 40 and transparent.
 
-	BOUNDED: the host is the whole drawn box, not the track — thumb centers at x = 20 (off) and 36 (on), y = 20, so the
+	BOUNDED: the host is the whole drawn box, not the track - thumb centers at x = 20 (off) and 36 (on), y = 20, so the
 	40 px halo spans x 0..40 / 16..56 and y 0..40, the thumb 10..30 / 26..46, the track 10..46 x 13..27. Nothing
 	reaches outside the host, so an `AutomaticSize` ancestor measures the switch at exactly 56 x 40 (`Ripple.luau`
-	"BOUNDED" — every descendant counts, clipped or not). The thumb overhangs only the TRACK.
-	Colors (M2 roles mapped onto the theme): on — thumb `Primary`, track `Primary` @ 50 %; off — thumb a near-white
-	(light: `Surface`; dark: `Surface` 70 % toward `OnSurface`, the M2 #BDBDBD), track `OnSurface` @ 38 %; disabled —
+	"BOUNDED" - every descendant counts, clipped or not). The thumb overhangs only the TRACK.
+	Colors (M2 roles mapped onto the theme): on - thumb `Primary`, track `Primary` @ 50 %; off - thumb a near-white
+	(light: `Surface`; dark: `Surface` 70 % toward `OnSurface`, the M2 #BDBDBD), track `OnSurface` @ 38 %; disabled -
 	thumb `Surface` 38 % (light) / 25 % (dark) toward `OnSurface` (on: toward `Primary`), opaque, track `OnSurface` @ 12 %.
 	Halo color `Primary` on / `OnSurface` off. Motion: thumb Short4 / Standard (M2's 150 ms-ish), colors Short4.
 	Drag: as the M3 Switch over the 16 px travel (past a 4 px slop the thumb follows the pointer; released past the half

@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Navigation destinations: the one item model the kit's navigation components share — the navigation drawer's
+	Navigation destinations: the one item model the kit's navigation components share - the navigation drawer's
 	`NavigationDrawerItems`, `ShortNavigationBar` and `WideNavigationRail` (the same `{ Key, Label, Icon, Badge }` items and
 	the same selection rule). Selection follows `Tabs`: ONE `Selected: Source<K>` for the whole set, a
 	click does `Selected:SetIfChanged(key)`, then `OnChange(key)` when that changed the selection (the kit-wide meaning of

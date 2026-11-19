@@ -1,6 +1,6 @@
 --!strict
 --[[
-	WindowManager — the COMPOSITOR of a group of windows: z-order, focus (focus-on-press, "bring to front") and every
+	WindowManager - the COMPOSITOR of a group of windows: z-order, focus (focus-on-press, "bring to front") and every
 	window's decoration. A window (Window) returns only its content SURFACE; the frame, title bar and resize grip around
 	it are made here (Window/Decoration.luau, Wayland's server-side decorations) and placed as siblings of the surface
 	root, in whatever parent the app gave it (they follow its `Parent`; nil parent = no decoration on screen; the
@@ -17,7 +17,7 @@
 	focus switches and draw windows over popups). The window that was focused last is `Focused` (its title bar draws in
 	the "active" colour). A window releases its slot when it is destroyed (Window does it), so ranks stay compact.
 	Supports up to 333 live windows below the default Overlay layer (the windows of a tab group or a split keep a chunk
-	each — headers TABS, SPLITS). A drag's drop preview sits one value above the dragged (raised, so top) window's chunk
+	each - headers TABS, SPLITS). A drag's drop preview sits one value above the dragged (raised, so top) window's chunk
 	or its unit's tabs and splitters [Window/Decoration.luau headers "DOCKED", "TABS"].
 
 	USAGE
@@ -29,7 +29,7 @@
 		slot.Hook     : GuiHook                        -- put in the window ROOT's array part (press-to-front, see below)
 		slot:Focus()                                   -- raise to front + focus (idempotent when already focused)
 		slot:Blur()                                    -- drop the focus if this window has it (no window focused; the
-		                                               -- order is kept) — the false side of Window's two-way `Focused`
+		                                               -- order is kept) - the false side of Window's two-way `Focused`
 		slot:Release()                                 -- leave the manager (idempotent); the others close ranks
 		manager.Focused : State<number>                -- id of the focused window (0 = none)
 	Window also talks to its slot through the internal Compositor port (Window/Compositor.luau): it hands over its
@@ -39,55 +39,55 @@
 
 	A newly registered window starts on top but does NOT steal focus (the first press focuses it).
 
-	LAYOUT [2026-10-20 user decision — devui does not store anything: it hands out and takes back plain JSON-ready
+	LAYOUT [2026-10-20 user decision - devui does not store anything: it hands out and takes back plain JSON-ready
 	tables, the app keeps them; format in Window/Layout.luau]. A window with a `Key` (its IDENTITY, unique among this
-	manager's live windows — a second one raises) is part of the layout; its `Kind` (its TYPE, default = the Key) is
+	manager's live windows - a second one raises) is part of the layout; its `Kind` (its TYPE, default = the Key) is
 	saved with it so a loader can make it again. A window without a Key behaves the same and is only left out of the
 	layout (with `q.debug`, one notice per manager once the app uses the layout API). What is saved per window: Open,
 	Collapsed, Position and Size (the floating outer rectangle, also for a docked window), the edge it is docked on and
 	its dock width (header DOCK), its tab group and split (the node tree: tabs and selection, splits and ratios, folded
-	leaves; the unit's rectangle, and the window's own kept rectangle — headers TABS, SPLITS), and the stacking order
+	leaves; the unit's rectangle, and the window's own kept rectangle - headers TABS, SPLITS), and the stacking order
 	of the keyed FLOATING units (the export order). Not saved: the title, the content, the focus, the stacking of the
 	docked units.
 		manager:ExportLayout() -> WindowLayout          every known key (live or pending): floating bottom first, docked
 		                                                on its edge (`Left` / `Right`)
 		manager:ImportLayout(layout, factories?)          put the windows where the layout says (rules below)
-		manager:ExportWindow(key) -> WindowState?         one window's state (nil = an unknown key; no group membership —
+		manager:ExportWindow(key) -> WindowState?         one window's state (nil = an unknown key; no group membership -
 		                                                other keys are involved, only ExportLayout carries it)
 		manager:ImportWindow(key, state)                  one window: the same rules, no factory, no stacking (a
 		                                                grouped window leaves its group first)
 		manager:ForgetWindow(key)                         drop a key from the layout (rules below)
 		manager.Layout : State<WindowLayout>              re-emitted when the layout changes (frozen tables; an Observer
-		                                                  on it is the app's auto-save — debounce it, a drag writes on
+		                                                  on it is the app's auto-save - debounce it, a drag writes on
 		                                                  every move)
 	Import rules (one API, callable at any time): a key whose window is registered moves there at once (the state is
-	written into the window's own Position / Size / Open / Collapsed Sources — the app's Sources change); a key with no
+	written into the window's own Position / Size / Open / Collapsed Sources - the app's Sources change); a key with no
 	window yet is PENDING and becomes that window's initial state the moment a window with that Key registers. Windows
 	the layout does not name are left as they are. Pending keys are exported again unchanged (an unknown key is never
 	dropped: a session without some window keeps its place). `factories` maps a Kind to `function(key)` = "make the
 	window of this identity exist" (the app builds it and puts it where it wants; devui never parents a root): it is
 	called once per key that was OPEN when saved and is not registered yet; a Kind missing from the map stays pending.
 	A keyed window that is destroyed leaves its last state pending (an app rebuilding its UI gets its windows back,
-	and the Layout output does not change). `ForgetWindow(key)` [2026-10-20 user decision — an app that really closes a
+	and the Layout output does not change). `ForgetWindow(key)` [2026-10-20 user decision - an app that really closes a
 	window (a File > Exit item) must be able to say so] drops a pending key at once, and a live one the moment its
 	window goes away (so "forget, then destroy" and "destroy, then forget" are the same); importing that key again
 	before then cancels it. An unknown key is a no-op.
-	STACKING [2026-10-20 user decision — a small window restored under a big one would have to be dug out]: the keys are
+	STACKING [2026-10-20 user decision - a small window restored under a big one would have to be dug out]: the keys are
 	kept bottom first (`known`); raising a keyed window moves its key to the top, and a keyed window that registers
 	takes its place among the other keyed windows by that order (an app that imports first and then builds its windows
 	in any order gets them stacked as saved). Windows without a Key keep their own slots. An import restacks the
-	windows it names into the layout's order — its docked keys first, then the `Floating` order, so the docked windows
-	start UNDER the floating ones [2026-10-20 user decision — their strip is never covered, so the docked windows'
+	windows it names into the layout's order - its docked keys first, then the `Floating` order, so the docked windows
+	start UNDER the floating ones [2026-10-20 user decision - their strip is never covered, so the docked windows'
 	stacking is not saved]; a known key it does not name rides with the named key it was above (or stays at the bottom).
 	A docked window raised at run time still moves its key to the top of `known`; that place only ever orders `Floating`
 	(where a docked key is not). The focus is not saved: an import moves nothing to the front by itself.
 
-	DOCK [2026-10-20 user decisions — docking stage 2, edge docking; the look and the drag rules are in
+	DOCK [2026-10-20 user decisions - docking stage 2, edge docking; the look and the drag rules are in
 	Window/Decoration.luau header "DOCKED"]. A docked window is still one window of `order`: the same ZIndex chunk, the
 	same raise / focus / succession rules (expanding it raises and focuses it, a press brings it to the front, a press on
-	another window brings that one up — a panel covers floating windows, nothing is pushed aside). Only its placement
-	differs. Per window the manager keeps the edge (`Side`, nil = floating) and the dock width; one OPEN window — or
-	tab group, whose windows share the edge and width — per edge per manager (a drag to a held edge does not dock: it
+	another window brings that one up - a panel covers floating windows, nothing is pushed aside). Only its placement
+	differs. Per window the manager keeps the edge (`Side`, nil = floating) and the dock width; one OPEN window - or
+	tab group, whose windows share the edge and width - per edge per manager (a drag to a held edge does not dock: it
 	joins that group as a tab when it may, header TABS). Closing a docked window hides its panel and
 	strip and frees the edge, but the window keeps the edge and width: `Open:Set(true)` docks it there again, or floats
 	it (its kept Position / Size) when another open window took that edge meanwhile. A layout state with a `Dock` docks
@@ -99,32 +99,32 @@
 	open window docked there, else the topmost known key that remembers that edge (closed or pending); any other key
 	remembering an edge is saved in `Floating`, so a saved layout never has two windows on one edge. A window without a
 	Key docks the same and is only left out of the layout. Strip press rule: the strip asks whether its window had the
-	focus BEFORE the press — the manager's global press (PRESS TO FRONT) focuses first and records that (`lastPress`,
+	focus BEFORE the press - the manager's global press (PRESS TO FRONT) focuses first and records that (`lastPress`,
 	read once by the strip's Activated); a gamepad / keyboard activation (no global press) reads the current focus.
 
-	TABS [2026-10-21 user decisions — docking stage 3, tab groups; the look and the drags are in Window/Decoration.luau
+	TABS [2026-10-21 user decisions - docking stage 3, tab groups; the look and the drags are in Window/Decoration.luau
 	header "TABS"]. A GROUP is several windows sharing one rectangle and one decoration, only the selected one's surface
 	shown. Nothing is reparented: the manager keeps a `Unit` per group (the floating rectangle, Collapsed, the edge and
-	dock width, and a tree of `Leaf` tab sets — one leaf for a tab group, more in a split, header SPLITS; a leaf holds
-	its members in tab order — a live window or a pending key — and the selected one) and tells each window's
+	dock width, and a tree of `Leaf` tab sets - one leaf for a tab group, more in a split, header SPLITS; a leaf holds
+	its members in tab order - a live window or a pending key - and the selected one) and tells each window's
 	decoration what it is in it (`GroupView`: the unit's rectangle, its leaf's box in it, whether it draws its leaf,
 	its tab slot, the flags). The drawn window is the selected one when it is open (else the first open one); it is the
 	focused window of the group (`Focused` / `slot.Focused`).
 	- Forming: a drag of a window (or of a whole group, by its strip's empty area, all its tabs in order, or of a tab
 	  torn out of one) released over another window's / group's title-bar row or centre, or over a held edge's band,
-	  joins its group (made when it is a plain window: its rectangle, edge and Collapsed become the group's) — the
-	  four 20% bands around the centre split instead [2026-10-21 user decision — docking stage 4, header SPLITS; they
+	  joins its group (made when it is a plain window: its rectangle, edge and Collapsed become the group's) - the
+	  four 20% bands around the centre split instead [2026-10-21 user decision - docking stage 4, header SPLITS; they
 	  were left empty in stage 3]. Eligible:
 	  the same manager and the same container (the surface roots' parent), both with a title bar (NoTitleBar never joins
 	  nor is joined), the target open and expanded (an icon is no target; a dragged icon never joins), the dragged one
-	  movable. NoDock does not stop joining [2026-10-21 user decision — it is edge docking only]. The window on top
+	  movable. NoDock does not stop joining [2026-10-21 user decision - it is edge docking only]. The window on top
 	  under the pointer decides: when it cannot be joined (a NoTitleBar window, an icon, a hand-made root) it covers
 	  what is beneath and nothing joins. The joined window is selected and the group raised and focused.
 	- The rectangle is the group's: while grouped nothing writes a window's Position / Size Sources, which keep the
 	  rectangle it had before it joined (its KEPT rectangle; a window grouped by a load gets it from the layout's
 	  `Windows[key].Position` / `Size`, or has none). Moving / resizing / docking the group changes only the group.
-	- Shared: Collapsed (writing any window's collapses the whole group — the manager spreads it; a collapsed floating
-	  group is the drawn window's icon; in a split a leaf folds instead — header SPLITS) and the edge. The dock width is shared only while the group is DOCKED: joining
+	- Shared: Collapsed (writing any window's collapses the whole group - the manager spreads it; a collapsed floating
+	  group is the drawn window's icon; in a split a leaf folds instead - header SPLITS) and the edge. The dock width is shared only while the group is DOCKED: joining
 	  a floating group leaves each window the dock width it keeps (header DOCK: docking again uses it), a floating group
 	  docked by a drag takes its drawn window's drop width and then every window follows, and a window leaving a docked
 	  group keeps the group's width. An import that docks a group stores the width that fits the container. Flags: a NoMove window stops the group's drag,
@@ -139,7 +139,7 @@
 	  first; a keyless window destroyed (or a forgotten key's) leaves; a keyed window destroyed stays a PENDING tab of
 	  its group (rebuilding the UI brings it back to its tab). A group left with one member (open or closed, live or
 	  pending) is no group: that window takes the group's rectangle into its own Position / Size and stays in place.
-	- Stacking: a group is one LUMP — its windows sit next to each other in `order` (tree and tab order, where its
+	- Stacking: a group is one LUMP - its windows sit next to each other in `order` (tree and tab order, where its
 	  topmost one was), keep a ZIndex chunk each (only the drawn ones' parts show) and the tabs and splitters take the
 	  lump's top grip rank, so nothing of another window interleaves; raising any window raises the lump. `known` keeps
 	  a group's keys together the same way (the saved `Floating` order is the groups' stacking).
@@ -147,13 +147,13 @@
 	  one, or the first keyed open one); `Windows[key].Position` / `Size` carry a member's kept rectangle when it has
 	  one and the node keeps two or more tabs (a node the keyless windows leave with one tab is a plain window). A layout's node of several tabs makes a group of the windows it names (each named window first leaves its
 	  group); a pending key joins its group at its saved slot when its window registers, and an open one cannot bring
-	  its group onto an edge another open window / group holds (the group floats — the same rule as one window). The
+	  its group onto an edge another open window / group holds (the group floats - the same rule as one window). The
 	  joining rules hold there too: a named NoTitleBar window, or one whose surface root sits (or is later put) in
 	  another container than the group's, is placed as a plain window as if alone in its node (its own rectangle, else
 	  the node's) and leaves the group; with fewer than two windows left there is no group. An import opens windows
 	  without selecting or focusing them (header STACKING).
 
-	SPLITS [2026-10-21 user decisions — docking stage 4, Dear ImGui's shape; the look and the drags are in
+	SPLITS [2026-10-21 user decisions - docking stage 4, Dear ImGui's shape; the look and the drags are in
 	Window/Decoration.luau header "SPLITS"]. A unit's tree is binary: a node is a LEAF (a tab set, as above) or a SPLIT
 	(`Axis` "LeftRight" | "TopBottom", `Ratio` = the first child's share, two children), nested to any depth. The unit
 	keeps one rectangle (floating, or the docked panel); each leaf's window draws its own frame and strip at its box in
@@ -173,35 +173,35 @@
 	  rectangle: the pointer keeps its share of the unit's width and its height in the pressed leaf's row, that leaf's
 	  top taken where it sits in the floating rectangle).
 	- Splitters: one per split (the `WindowSplitter` of its second side's first visible leaf); dragging it sets Ratio,
-	  kept so neither side goes below its floor — a leaf's floor is its windows' largest MinSize (a folded one: its row
+	  kept so neither side goes below its floor - a leaf's floor is its windows' largest MinSize (a folded one: its row
 	  along the fold); along a split's axis its floor is the sum of its sides', across it the larger. The unit's resize
 	  floor is its tree's. [2026-10-21 user decision] Floors that cannot both fit in a split give way: both sides may
 	  then shrink to the plain floor (2 x FrameHeight), so the seam always moves; a docked split panel whose tree floor
 	  is over half its container has the same plain floor for its width handle. A floating unit's and a docked panel's width are pixels (the seam is kept inside the floors
 	  and rounded as it is drawn); a docked panel's height is the container's (the ratio is a share of it; at the panel's
-	  current height a seam that would cross a floor stops at it, the saved Ratio unchanged — relaid on every container
+	  current height a seam that would cross a floor stops at it, the saved Ratio unchanged - relaid on every container
 	  size change through `Control.Resized`). Hidden while either side is a folded leaf, or with an open NoResize window in
 	  the unit.
-	- SMALL SIDE [2026-10-21 user decision — VS Code / One UI style, asked for devplorer on a short mobile screen]: a
+	- SMALL SIDE [2026-10-21 user decision - VS Code / One UI style, asked for devplorer on a short mobile screen]: a
 	  seam nearing a side's floor fades that side's veil in (from 3 FrameHeights before it to AT_FLOOR = 80 % at it),
 	  stops at the floor, and pushing on toward the far end adds the last 20 % (full within half a FrameHeight of the
-	  end); a RELEASE at the floor — up to SNAP_SLACK (6 px) short of it — or past it makes that side the split's small
+	  end); a RELEASE at the floor - up to SNAP_SLACK (6 px) short of it - or past it makes that side the split's small
 	  one [same day, two rounds after use: the first cut went small half a FrameHeight past the floor mid-drag and a
 	  small side gave no answer until its threshold; the second asked for the far end and the veil showed long before
-	  a release would do anything — user: "그 멈추는 지점보다 6px 정도까지는 접히게 … 넘기 전 80% 넘은 후 20%"]
+	  a release would do anything - user: "그 멈추는 지점보다 6px 정도까지는 접히게 ... 넘기 전 80% 넘은 후 20%"]
 	  (`Split.Small`, saved as the node's `Small = 1 | 2`; the preview is `Split.Pending`, never saved): it shrinks to a peek of PEEK x FrameHeight (never wider than its floor) and its
-	  leaves' surfaces are veiled (`WindowDim`, inside each Window root so every part — the splitter above all — stays on
+	  leaves' surfaces are veiled (`WindowDim`, inside each Window root so every part - the splitter above all - stays on
 	  top). The veil eats the press (nothing unseen under it is clicked); a press on a small side's window (veil, tab,
-	  strip) focuses it and every split whose small child holds it makes the other child small — the sides swap (an
+	  strip) focuses it and every split whose small child holds it makes the other child small - the sides swap (an
 	  app's `Focused:Set(true)` too). A press on a part that acts on the seam or the unit (KEEPS_SMALL) and a drag's raise
 	  keep it. Dragging a small side's seam open fades its veil out on the way to its floor; past the floor it is an
 	  ordinary seam at the pointer. The Ratio waits under the small side. Seams inside a small side are inactive. Exclusive with folding: folding a child of the split
 	  clears its Small, and a fold on either side takes the split over a Small read from a layout. Tabs switch windows
 	  within one leaf; this switches between two areas of windows.
-	- Folding: a leaf's collapse arrow folds only that leaf and its sibling takes the space — along a top / bottom
+	- Folding: a leaf's collapse arrow folds only that leaf and its sibling takes the space - along a top / bottom
 	  split it keeps its strip row, along a left | right split it is a bar FrameHeight wide holding the arrow. THE FOLD
 	  RULE [2026-10-21 user decision, after review]: a leaf may be folded only while its sibling subtree (the other side
-	  of its nearest split with a side still there) holds a visible UNFOLDED leaf to take the room — a pending key saved
+	  of its nearest split with a side still there) holds a visible UNFOLDED leaf to take the room - a pending key saved
 	  open counts as there, so a load whose windows register one by one keeps its folds. Where the rule refuses, the
 	  arrow is not offered and an app's true is written back to false; when it stops holding (the sibling closes, a
 	  load, a leaf torn out) the fold clears and the leaf's windows' Collapsed become false, and of two folded sides the
@@ -220,7 +220,7 @@
 	  that leaf's strip has the active colour; the strip rule (header DOCK) asks whether the focus was anywhere in the
 	  unit before the press. One lump (TABS).
 	- Saving (Window/Layout.luau header SPLITS): the node tree with keyed members only (a leaf without any is dropped,
-	  a split left with one side is that side — `Layout.prune`, the one rule saving, loading and the live tree use), `Ratio`, `Collapsed = true` on a folded leaf inside a split, the
+	  a split left with one side is that side -`Layout.prune`, the one rule saving, loading and the live tree use), `Ratio`, `Collapsed = true` on a folded leaf inside a split, the
 	  windows' own kept rectangles when the tree holds two or more keys. A floating split's group `Collapsed` is false.
 	  Loading builds the tree of the windows that may be tabs (the eligibility of TABS; the others are placed plainly
 	  and the rest of the tree still builds); a pending key joins its leaf at its saved slot. `ImportWindow` takes a
@@ -228,7 +228,7 @@
 
 	PRESS TO FRONT. A press stops at the first GuiButton / TextBox under the pointer (engine rule): the window frame
 	behind a button, a checkbox or a text box never sees an InputBegan. So the manager listens to ONE global press
-	(`UserInputService.InputBegan`, mouse button 1 / touch — through `Input.service()`, opened while at least one root is
+	(`UserInputService.InputBegan`, mouse button 1 / touch - through `Input.service()`, opened while at least one root is
 	hooked and closed when the last one leaves; `Input.use` moves it to the new service) and finds the window the press
 	went to. `gameProcessedEvent` is NOT filtered: a press on a widget is exactly the case that needs it. It focuses on
 	PRESS, not release, like the title bar and Dear ImGui (devui has no drag-and-drop between windows that would need
@@ -237,7 +237,7 @@
 	the top; the first object inside a hooked window root OR inside one of its decoration instances focuses that
 	window, and an object that TAKES THE CLICK before that (a button, a text box or an Active object outside every
 	window: an open popup's row or click-outside catcher, a HUD button of another ScreenGui) means the press is not the
-	window's — nothing changes. Objects that take no input (a tooltip, a transparent layer) are passed through, as the
+	window's - nothing changes. Objects that take no input (a tooltip, a transparent layer) are passed through, as the
 	engine passes the press. A window that is hidden or detached from the tree is never in that list.
 	Without a PlayerGui (a story host renders into a plugin widget) it falls back to rectangles: an open popup that
 	takes input (the internal PopupHits registry) changes nothing, else the highest-rank window on screen whose root
@@ -252,7 +252,7 @@
 	that must not pass the focus on. Still open = open AND its container on screen (shown, ancestors shown, in a
 	placed LayerCollector). An undecorated window (a hand-made root) keeps the older rule: its root's `Visible` going
 	false is a close, and "still open" = its root on screen. A closed window keeps its slot; when it is opened again
-	it comes to the front WITH the focus (Dear ImGui focuses an appearing window — user decision 2026-10-15), except
+	it comes to the front WITH the focus (Dear ImGui focuses an appearing window - user decision 2026-10-15), except
 	when a layout import opens it (header STACKING: an import moves nothing to the front). A window
 	that is open from the start does not steal the focus (the line above).
 ]]
@@ -310,14 +310,14 @@ type Entry = {
 	-- is told
 	Leaf: Leaf?,
 	View: Source<GroupView?>,
-	-- its Position / Size Sources hold a rectangle of its own (false: grouped by a load that did not carry one — it
+	-- its Position / Size Sources hold a rectangle of its own (false: grouped by a load that did not carry one - it
 	-- leaves its group at the group's Size)
 	KeptRect: boolean,
 }
 type SplitAxis = LayoutM.SplitAxis
 -- one tab of a leaf: a live window, or a key whose window is not registered (pending)
 type Member = { Key: string?, Entry: Entry? }
--- a LEAF of a unit's tree (header SPLITS): one tab set — its members in tab order and the selected one
+-- a LEAF of a unit's tree (header SPLITS): one tab set - its members in tab order and the selected one
 type Leaf = {
 	Tag: "Leaf",
 	Members: { Member },
@@ -339,7 +339,7 @@ type Split = {
 	Parent: Split?,
 }
 type Node = Leaf | Split
--- a UNIT (headers TABS, SPLITS): windows sharing one rectangle and one edge — a tab group when its tree is one leaf, a
+-- a UNIT (headers TABS, SPLITS): windows sharing one rectangle and one edge - a tab group when its tree is one leaf, a
 -- split unit otherwise. `Collapsed` is the whole group's while unsplit (icon / panel), the docked panel's while split
 type Unit = {
 	Root: Node,
@@ -348,7 +348,7 @@ type Unit = {
 	Collapsed: boolean,
 	Side: Side?,
 	Width: number,
-	-- the leaf its focus was last in (a held edge joins it — header SPLITS); nil = none yet
+	-- the leaf its focus was last in (a held edge joins it - header SPLITS); nil = none yet
 	FocusLeaf: Leaf?,
 }
 -- where every visible leaf of a split unit goes (header SPLITS), computed when its views are written
@@ -409,7 +409,7 @@ local SNAP_SLACK = 6
 -- the veil's strength at a floor: the rest comes pushing past it to the far end
 local AT_FLOOR = 0.8
 -- the parts whose press acts on the seam or the whole unit: pressing one keeps a small side small (any other press on
--- a small side's window — its veil, tab, strip — swaps the sides)
+-- a small side's window - its veil, tab, strip - swaps the sides)
 local KEEPS_SMALL: { [string]: boolean } = {
 	WindowSplitter = true,
 	WindowResizeGrip = true,
@@ -514,7 +514,7 @@ local function savedSplit(node: LayoutM.Node, first: LayoutM.Node, second: Layou
 	return out
 end
 
--- a group's saved Collapsed as a unit holds it (header SPLITS): a floating split unit is never collapsed — its leaves
+-- a group's saved Collapsed as a unit holds it (header SPLITS): a floating split unit is never collapsed - its leaves
 -- fold; a docked one's is its panel's. (`Unit.Collapsed` keeps this invariant; this reads it off saved data.)
 local function groupCollapsed(collapsed: boolean, side: Side?, split: boolean): boolean
 	return collapsed and (side ~= nil or not split)
@@ -698,7 +698,7 @@ function Manager.new(): Manager
 	end
 
 	-- the node as it shows: a leaf with an open window; a split whose two sides both show (else the side that shows
-	-- takes its place — a leaf whose windows are all closed is hidden and its sibling takes the space)
+	-- takes its place - a leaf whose windows are all closed is hidden and its sibling takes the space)
 	local function visibleOf(node: Node): Node?
 		if node.Tag == "Leaf" then
 			return if hasOpen(node) then node else nil
@@ -746,7 +746,7 @@ function Manager.new(): Manager
 	end
 
 	-- a leaf that stands in its unit for the fold rule: an open window, or a pending key saved open (a load whose
-	-- windows register one by one must not lose the folds it brought — the rest of the unit is on its way)
+	-- windows register one by one must not lose the folds it brought - the rest of the unit is on its way)
 	local function stands(leaf: Leaf): boolean
 		if hasOpen(leaf) then
 			return true
@@ -775,7 +775,7 @@ function Manager.new(): Manager
 		return hasUnfolded(node.Children[1]) or hasUnfolded(node.Children[2])
 	end
 
-	-- THE fold rule (header SPLITS — user decision): a leaf may be folded only while its sibling subtree (the other
+	-- THE fold rule (header SPLITS - user decision): a leaf may be folded only while its sibling subtree (the other
 	-- side of its nearest split that has a standing side there) holds a standing UNFOLDED leaf to take the room. A leaf
 	-- with no standing sibling (the rest closed) has nothing to fold against
 	local function canFold(leaf: Leaf): boolean
@@ -793,8 +793,8 @@ function Manager.new(): Manager
 	end
 
 	-- the fold rule kept after any change (a sibling closed, a load, a leaf torn out, both sides folded): a visible
-	-- leaf that may no longer be folded unfolds — the later side first (tree order backwards), so of two folded sides
-	-- the second one opens. Returns whether a fold changed (its windows' Collapsed follow — spreadCollapsed)
+	-- leaf that may no longer be folded unfolds - the later side first (tree order backwards), so of two folded sides
+	-- the second one opens. Returns whether a fold changed (its windows' Collapsed follow - spreadCollapsed)
 	local function normalizeFolds(u: Unit): boolean
 		local leaves = leavesOf(u)
 		local changed = false
@@ -834,7 +834,7 @@ function Manager.new(): Manager
 		local lx = if docked then u.Width else u.Size.X
 		local ly: number? = if docked then nil else u.Size.Y
 		-- a docked panel's height follows its container (a fraction); its current height in window units (0 = not
-		-- known yet) keeps a fractional seam off the sides' floors — the saved Ratio itself is left as it is, so the
+		-- known yet) keeps a fractional seam off the sides' floors - the saved Ratio itself is left as it is, so the
 		-- seam goes back to it when the container grows again
 		local panelH = 0
 		if docked then
@@ -861,7 +861,7 @@ function Manager.new(): Manager
 			local min1: number = if alongX then m1.X else m1.Y
 			local min2: number = if alongX then m2.X else m2.Y
 			-- [2026-10-21 user decision] floors that cannot both fit give way: both sides may then shrink to the plain
-			-- floor (2 x FrameHeight), so the seam (and the panel's width handle) always moves — a window narrower than
+			-- floor (2 x FrameHeight), so the seam (and the panel's width handle) always moves - a window narrower than
 			-- its MinSize is then the user's own choice. Ref: devplorer Output (MinSize 560) beside the 300-wide main
 			-- window on a docked panel pinned both handles
 			local span: number = if pixel
@@ -877,7 +877,7 @@ function Manager.new(): Manager
 			-- go that far); a fold on either side takes the split instead
 			local small = if fold1 or fold2 then nil else node.Small
 			local mf, mp
-			-- (never both: the fold rule — normalizeFolds — unfolds the second side first)
+			-- (never both: the fold rule - normalizeFolds - unfolds the second side first)
 			if fold1 and c1.Tag == "Leaf" then
 				mf, mp = iv[1], iv[2] + foldSize(c1)
 			elseif fold2 and c2.Tag == "Leaf" then
@@ -947,7 +947,7 @@ function Manager.new(): Manager
 		return out
 	end
 
-	-- every window of `u` takes its Collapsed (its leaf's fold, the panel's or the group's — no echo through Sync)
+	-- every window of `u` takes its Collapsed (its leaf's fold, the panel's or the group's - no echo through Sync)
 	local function spreadCollapsed(u: Unit)
 		quiet += 1
 		for _, leaf in leavesOf(u) do
@@ -1070,7 +1070,7 @@ function Manager.new(): Manager
 	end
 
 	-- the tree of `u` changed shape: a leaf that is the whole unit folds no more (the group's Collapsed is the whole
-	-- group's again — a floating split unit was never collapsed), and every window takes its Collapsed
+	-- group's again - a floating split unit was never collapsed), and every window takes its Collapsed
 	local function restructured(u: Unit)
 		local root = u.Root
 		if root.Tag == "Leaf" then
@@ -1080,7 +1080,7 @@ function Manager.new(): Manager
 		spreadCollapsed(u)
 	end
 
-	-- `e` takes `u`'s shared facts (its edge, its Collapsed, and the dock width while the unit is docked — a floating
+	-- `e` takes `u`'s shared facts (its edge, its Collapsed, and the dock width while the unit is docked - a floating
 	-- unit leaves each window the dock width it keeps) and joins `leaf` (no echo through Sync)
 	local function adopt(e: Entry, leaf: Leaf)
 		local u = leaf.Unit
@@ -1164,7 +1164,7 @@ function Manager.new(): Manager
 	end
 
 	-- drop member `at` of `leaf` (it left, or its window went away for good); the selection moves to a neighbour. An
-	-- emptied leaf leaves the tree (its sibling takes its parent's place — header SPLITS), a unit left with one window
+	-- emptied leaf leaves the tree (its sibling takes its parent's place - header SPLITS), a unit left with one window
 	-- dissolves
 	local function dropMember(leaf: Leaf, at: number)
 		local m = table.remove(leaf.Members, at) :: Member
@@ -1237,7 +1237,7 @@ function Manager.new(): Manager
 		end
 	end
 
-	-- the unit's edge (header DOCK: one unit per edge); every window of it follows — and takes the unit's dock width
+	-- the unit's edge (header DOCK: one unit per edge); every window of it follows - and takes the unit's dock width
 	-- while it is docked (undocked, each keeps the width it had). A split unit that floats is expanded (only its panel
 	-- collapses)
 	local function setUnitSide(u: Unit, side: Side?, width: number?)
@@ -1374,7 +1374,7 @@ function Manager.new(): Manager
 	-- write a saved state into a window's own Sources (the app's Sources change; the window follows them). The
 	-- window's Kind is its own: a saved Kind never renames a live window.
 	-- A state without a floating rectangle (an edge group of a layout saved without one) leaves Position / Size alone.
-	-- A docked state docks the window, except that an OPEN window cannot take an edge another open window holds — it
+	-- A docked state docks the window, except that an OPEN window cannot take an edge another open window holds - it
 	-- floats; a closed one keeps the edge remembered (header DOCK).
 	local function apply(entry: Entry, state: WindowState)
 		local h = entry.Hints :: DecorationM.Hints
@@ -1401,8 +1401,8 @@ function Manager.new(): Manager
 	end
 
 	-- a window of a unit gets its saved state: the unit's shared facts, its own kept rectangle when the state has
-	-- one (header TABS — `Windows[key].Position` / `Size`), and its Open. The edge follows `apply`'s rule for the
-	-- whole unit: an OPEN window cannot bring its unit onto an edge another open window / unit holds — the unit
+	-- one (header TABS -`Windows[key].Position` / `Size`), and its Open. The edge follows `apply`'s rule for the
+	-- whole unit: an OPEN window cannot bring its unit onto an edge another open window / unit holds - the unit
 	-- floats; a closed one keeps the edge remembered (header DOCK).
 	local function applyMember(entry: Entry, state: WindowState, leaf: Leaf)
 		local u = leaf.Unit
@@ -1490,7 +1490,7 @@ function Manager.new(): Manager
 		return out
 	end
 
-	-- a unit's tree as saved (header SPLITS): keyed members only (a leaf may come out empty — Layout.prune drops it); a
+	-- a unit's tree as saved (header SPLITS): keyed members only (a leaf may come out empty - Layout.prune drops it); a
 	-- leaf's Collapsed when it is folded (the caller drops it on a root leaf)
 	local function savedTree(node: Node, openKey: { [string]: boolean }): LayoutM.Node
 		if node.Tag == "Leaf" then
@@ -1813,7 +1813,7 @@ function Manager.new(): Manager
 		return changed
 	end
 
-	-- focus `target` (raise its unit, select its tab). `keepSmall`: a small side stays small — a drag's raise, or a
+	-- focus `target` (raise its unit, select its tab). `keepSmall`: a small side stays small - a drag's raise, or a
 	-- press on a part that acts on the seam or the unit (KEEPS_SMALL)
 	local function focus(target: Entry, keepSmall: boolean?)
 		local entry = target
@@ -2357,7 +2357,7 @@ function Manager.new(): Manager
 		refresh()
 	end
 
-	-- `entry` (a window, or the whole unit it is in — its tree as one side) splits the target's leaf, or the target's
+	-- `entry` (a window, or the whole unit it is in - its tree as one side) splits the target's leaf, or the target's
 	-- whole unit for an outer band, in half on the drop's side (header SPLITS: the target keeps its rectangle, Ratio 0.5)
 	local function splitInto(entry: Entry, drop: DecorationM.Drop)
 		local target: Entry = drop.Target
@@ -2692,7 +2692,7 @@ function Manager.new(): Manager
 						Side = node.Dock,
 						Width = node.Width or 0,
 					}
-					-- the saved tree with only the windows that may be tabs (Layout.prune — the rule saving uses: a leaf left
+					-- the saved tree with only the windows that may be tabs (Layout.prune - the rule saving uses: a leaf left
 					-- without any is dropped, a split left with one side is that side)
 					local kept = Layout.prune(node.Node, savedSides, function(leaf: LayoutM.Node): boolean
 						for _, key in (leaf :: LayoutM.TabNode).Tabs do
@@ -2742,7 +2742,7 @@ function Manager.new(): Manager
 							end
 						end
 					end
-					-- (applyMember keeps an open unit off an edge another open window / unit holds — header DOCK)
+					-- (applyMember keeps an open unit off an edge another open window / unit holds - header DOCK)
 					for _, m in all do
 						local e = m.Entry
 						if e ~= nil then
@@ -2954,7 +2954,7 @@ function Manager.new(): Manager
 					end
 					-- a keyed window that goes away leaves its last state pending (an app tearing its UI down and building
 					-- it again gets its windows back where they were; the Layout output does not change, except when a
-					-- docked window leaves its edge to another key that remembers it — below) — unless the app asked to
+					-- docked window leaves its edge to another key that remembers it - below) - unless the app asked to
 					-- forget it. A keyed tab stays a (pending) tab of its leaf; any other leaves it (header TABS).
 					local key = entry.Key
 					local g = entry.Leaf
@@ -3175,7 +3175,7 @@ function Manager.new(): Manager
 						end,
 						-- this window's Collapsed or dock width changed by the app or its own parts (header SPLITS). The dock
 						-- width is the unit's only while it is docked. Collapsed: unsplit, the whole group follows; in a split,
-						-- true folds its leaf where the fold rule allows (else it is refused — written back, as the arrow is not
+						-- true folds its leaf where the fold rule allows (else it is refused - written back, as the arrow is not
 						-- offered there; it is recorded also while the panel is collapsed) and false unfolds it and expands a
 						-- collapsed panel (the panel itself collapses by its strip: CollapseUnit)
 						Sync = function(what: "Collapsed" | "DockWidth")
@@ -3285,7 +3285,7 @@ function Manager.new(): Manager
 						local u = g.Unit
 						local m = memberOf(g, entry) :: Member
 						if open then
-							-- back in its leaf at its tab, selected (header TABS; an import selects nothing — its saved
+							-- back in its leaf at its tab, selected (header TABS; an import selects nothing - its saved
 							-- selection stands; a hidden leaf of a split shows again at its place); a unit whose edge another
 							-- one took while all its windows were closed opens floating
 							if importing == 0 then
@@ -3309,7 +3309,7 @@ function Manager.new(): Manager
 							entry.Side:Set(nil)
 						end
 						settle(entry)
-						-- opened (or asked again with `Open:Set(true)`): to the front with the focus — not when an import
+						-- opened (or asked again with `Open:Set(true)`): to the front with the focus - not when an import
 						-- opened it (header STACKING: an import moves nothing to the front)
 						if importing == 0 then
 							focus(entry)

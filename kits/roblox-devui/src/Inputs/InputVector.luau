@@ -1,6 +1,6 @@
 --!strict
 --[[
-	InputVector2 / InputUDim2 (Iris: InputVector2 / InputUDim2) — one row of number fields editing the components of a
+	InputVector2 / InputUDim2 (Iris: InputVector2 / InputUDim2) - one row of number fields editing the components of a
 	Vector2 / UDim2 Source.
 
 		InputVector2 {

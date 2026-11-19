@@ -3,7 +3,7 @@
 	Elevation: apply an M3 elevation level (0-5) to a surface.
 
 	DEFAULT = `UIShadow` (ONE child instance, drawn behind its parent via `ShowBehindParent`; follows the
-	parent's `UICorner`; GPU blur — no image asset, no 9-slice). Level numbers come from
+	parent's `UICorner`; GPU blur - no image asset, no 9-slice). Level numbers come from
 	`Tokens/Elevation.luau` (blur / y-offset / spread / transparency), the color is the theme's `Shadow` role.
 
 	    q.Elem "TextButton" {
@@ -14,21 +14,21 @@
 	    opts.Level   number | State<number>   0..5 (rounded, clamped). 0 = shadow disabled.
 	    opts.Theme   Theme?                   shadow color source (default theme)
 	    Animation: Motion Short4 / Standard on blur, offset, spread, transparency; `Enabled` is bound to
-	    "level > 0" and flips at once (a drop to 0 hides the shadow immediately — levels 1-5 tween).
+	    "level > 0" and flips at once (a drop to 0 hides the shadow immediately - levels 1-5 tween).
 
 	RISK / FALLBACK: `UIShadow` is the newest of the UI classes this kit uses. It exists in the engine API
 	dump quad generates its surface data from, but it could not be verified in a live Studio from this
-	environment (no Studio session was allowed) — if a place runs on a client without it, the instance is
+	environment (no Studio session was allowed) - if a place runs on a client without it, the instance is
 	inert/invalid, so keep the fallback in mind:
 	  Elevation.Backdrop(opts) -> ImageLabel     ONE 9-slice `ImageLabel` (not 8), `Config.BackdropImage`
 	    A GuiObject child is always drawn ABOVE its parent, so the image backdrop cannot be a child of the
 	    surface; place it as a SIBLING placed before the surface in a wrapper Frame that has the surface's
 	    size (`Size = UDim2.new(1, 2*spread, 1, 2*spread)` relative to that wrapper). It does not follow a
-	    `UICorner` automatically — pick the slice image whose corner radius matches (default image: a soft
+	    `UICorner` automatically - pick the slice image whose corner radius matches (default image: a soft
 	    generic rounded shadow, see Config). Default is `Shadow`; components of this kit only ever use
 	    `Shadow`. `Backdrop` is here so a project can swap `Elevation.Shadow` for it inside ONE module.
 	  Config.BackdropImage  asset id of the 9-slice shadow (default: the soft-shadow image used by the
-	    RoStrap/roact-material kits, "rbxassetid://1316045217" — third-party, not verified by this kit;
+	    RoStrap/roact-material kits, "rbxassetid://1316045217" - third-party, not verified by this kit;
 	    upload your own and set it)
 	  Config.BackdropSlice  its SliceCenter (default Rect.new(10, 10, 118, 118) for that image)
 ]]
@@ -97,7 +97,7 @@ local function Shadow(o: Options?)
 		Enabled = enabled,
 	}
 	-- `ShowBehindParent` is newer than the type definitions some checkers ship (the repo-pinned luau-lsp defs lack it), and
-	-- quad's typed surface is built from the checker's own class types — so it is set here, past the typed props table
+	-- quad's typed surface is built from the checker's own class types - so it is set here, past the typed props table
 	;(shadow :: any).ShowBehindParent = true
 	return shadow
 end

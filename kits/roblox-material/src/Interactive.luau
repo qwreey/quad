@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Interactive: the whole M3 interaction visual of a component in one call — hover/pressed/focus tracking
+	Interactive: the whole M3 interaction visual of a component in one call - hover/pressed/focus tracking
 	(Interaction), the state layer, the pressed ripple and the gamepad focus ring.
 
 	    local fx = Interactive.new({
@@ -17,16 +17,16 @@
 	        UICorner = fx.Corner,
 	    }
 	  .Hovered/.Pressed/.Focused  State<boolean>   for extra component logic (e.g. raise elevation on hover)
-	  .CancelPress()               end the press as cancelled (the ripple fades; OnRelease(true)) — an ancestor's drag took
+	  .CancelPress()               end the press as cancelled (the ripple fades; OnRelease(true)) - an ancestor's drag took
 	                               the pointer over (Interaction.luau)
 	  .Corner                      the UDim you passed (convenience for `UICorner = fx.Corner`)
 	Interactive.noSelectionImage() -> Frame   the shared invisible SelectionImageObject (for hosts that wire their
 	  own Interaction instead of `fx.Hook`; never parent it)
 	PLACEMENT: `fx.Layer` must be a DIRECT child of the host and the host must carry no UIPadding / UIListLayout
-	(put those on an inner Content frame) — see Button/init.luau.
+	(put those on an inner Content frame) - see Button/init.luau.
 
 	opts
-	  Theme       Theme?                  (default theme when nil) — used for the focus ring color (Secondary)
+	  Theme       Theme?                  (default theme when nil) - used for the focus ring color (Secondary)
 	  Disabled    boolean | State<boolean>
 	  OnColor     Color3 | State<Color3>  the component's "on" color
 	  Corner      UDim                    the host's corner radius

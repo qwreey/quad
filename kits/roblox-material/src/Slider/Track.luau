@@ -7,7 +7,7 @@
 	add one 4 px dot per step.
 
 	ONE GEOMETRY PER SLIDER: `Track.new({ Size, Vertical, Flip })` returns the constants and builders of that slider.
-	  Size      "XS" | "S" | "M" | "L" | "XL"   the M3 Expressive sizes (default XS — the classic 16 px slider):
+	  Size      "XS" | "S" | "M" | "L" | "XL"   the M3 Expressive sizes (default XS - the classic 16 px slider):
 	            material-components-android@60ff094 lib/java/com/google/android/material/slider/res/values/tokens.xml
 	            55~94 (md.comp.slider.xsmall .. xlarge) through styles.xml 21~52 `Widget.Material3Expressive.Slider.*`:
 	              size  track  outer corner  handle height  inset icon
@@ -20,12 +20,12 @@
 	            pressed / focused), handle-track space 6, inside corner 2, stop indicator / tick 4.
 	  Vertical  boolean?  the axis (MDC `android:orientation`, Compose `VerticalSlider`): the track is a column THICK px
 	            wide, the handle is HANDLE_H wide and 4 tall
-	  Flip      boolean?  Min at the axis' FAR end — the vertical slider with Min at the bottom (MDC's vertical; Compose
+	  Flip      boolean?  Min at the axis' FAR end - the vertical slider with Min at the bottom (MDC's vertical; Compose
 	            `topToBottom = false`). Horizontal sliders are never flipped (no right-to-left layout in this kit).
 
 	COORDINATES: every builder takes positions along the axis as a `UDim` of the host's length measured FROM THE MIN END
 	(Scale = fraction of the length, Offset = px). `g.x(f)` is the handle center at value fraction f:
-	UDim.new(f, INSET - 2 INSET f) — the handle travels from INSET to L - INSET, and INSET = 6 px for EVERY size: the
+	UDim.new(f, INSET - 2 INSET f) - the handle travels from INSET to L - INSET, and INSET = 6 px for EVERY size: the
 	stop dot's center sits 6 px from the track end (its edge 4 px from it) and the handle center at value 0 / 1 sits on
 	that dot. Source (user decision 2026-10-08, "m3.material.io Measurements first"): the m3.material.io slider specs
 	(Measurements: https://lh3.googleusercontent.com/WLMws1Xen6XFUKvbCJS2NM4jwTMVmQxFlh8QhTslZGI-TR2eoFPXUp-ck8i0FhO_U2cy0cW5qnNP6Qkrsu1kJ-eztl1sJ_o5lHzXSUtr4FAMPw=s0
@@ -40,11 +40,11 @@
 	outer radius is 28, the handle can sit 6 from the end). Compose `drawTrack` with `enableCornerShrinking` (the
 	`Track(trackCornerSize)` overload and `CenteredTrack`, no steps) draws a piece for any length > 0 (threshold 0
 	instead of `cornerSize` added, Slider.kt 2523-2526 / 2594-2597), so it narrows away instead of popping out. The user
-	(Android device, 2026-10-08) sees the outer curve stay FIXED while the piece is masked away — so here only the clip
+	(Android device, 2026-10-08) sees the outer curve stay FIXED while the piece is masked away - so here only the clip
 	windows move: the cap clip is min(OUTER, Run) long over a fill that keeps its 2 x OUTER size (anchored on the track
 	end), the body clip is the rest over a fill of at least 2 x INNER (anchored on the handle side), and a middle piece
 	is a clip window over a fill of at least 2 x INNER. A fill is never shorter than twice its UICorner radius, because
-	UICorner clamps its radius to half the frame's smaller side — a shrinking fill would change the curve. Stepped
+	UICorner clamps its radius to half the frame's smaller side - a shrinking fill would change the curve. Stepped
 	sliders keep Compose's hard threshold (a piece no longer than its outer radius, or inner radius for a middle piece,
 	is hidden); a continuous slider and (kit choice, Compose's range slider has no corner shrinking) a continuous range
 	slider show any piece longer than 0.
@@ -52,16 +52,16 @@
 	ASYMMETRIC ROUNDING (`g.outerPiece`): `UICorner` has ONE radius for all four corners, so a piece rounded OUTER at
 	one end and 2 at the other is composed from two non-overlapping rectangle clips:
 	  Cap   a `ClipsDescendants` Frame of the outer radius' length at the track end, holding a 2 x OUTER fill with
-	        UICorner OUTER — the clip keeps the fill's outer half: a half-pill, square on the inside.
+	        UICorner OUTER - the clip keeps the fill's outer half: a half-pill, square on the inside.
 	  Body  a `ClipsDescendants` Frame from there to the handle side, holding a fill 2 px longer than the clip with
-	        UICorner 2 — the clip cuts the overhanging (rounded) end: square where it meets the cap, rounded 2 at the
+	        UICorner 2 - the clip cuts the overhanging (rounded) end: square where it meets the cap, rounded 2 at the
 	        handle side.
 	The two clips touch at OUTER and never overlap, so a translucent piece (disabled: onSurface @ 38 % / 12 %) has no
-	darker seam. Cost: 6 instances per outer piece (2 clip Frames, 2 fill Frames, 2 UICorners), no per-frame work —
+	darker seam. Cost: 6 instances per outer piece (2 clip Frames, 2 fill Frames, 2 UICorners), no per-frame work -
 	a plain rectangle clip is not a CanvasGroup (no offscreen texture). Rejected: (a) two OVERLAPPING frames, a full
-	piece with radius OUTER and a radius-2 frame over its inner part (4 instances) — exact while opaque, but the overlap
-	doubles the alpha of a translucent (disabled) piece; (b) opaque colors precomposited over `Surface` to dodge (a) —
-	wrong on any other background (a card); (c) a 9-slice image — one more uploaded asset, and the radius would scale
+	piece with radius OUTER and a radius-2 frame over its inner part (4 instances) - exact while opaque, but the overlap
+	doubles the alpha of a translucent (disabled) piece; (b) opaque colors precomposited over `Surface` to dodge (a) -
+	wrong on any other background (a card); (c) a 9-slice image - one more uploaded asset, and the radius would scale
 	with nothing. A piece rounded 2 at both ends (the middle of a range, the active piece of a centered slider) is a clip
 	window over one fill + UICorner (2): 3 instances (see SHORT PIECES).
 	Every position and size below the host is Offset or a host fraction (the host is not auto-sized: its size comes
@@ -78,7 +78,7 @@
 	      `Primary` on the inactive (Compose `SliderDefaults.colors`: activeTickColor = InactiveTrackColor,
 	      inactiveTickColor = ActiveTrackColor). Empty for a continuous slider, `ShowTicks = false` or more than 100 steps.
 	    g.onActive(disabled, theme) / g.onInactive(disabled, theme) -> (State<Color3>, State<number>)
-	      the tick colors (raw) — also the inset icon colors (see Slider)
+	      the tick colors (raw) - also the inset icon colors (see Slider)
 	    g.x(f) -> UDim     the handle center (min-end coordinates)
 	    g.phys(u) -> UDim  min-end coordinates -> the host's own (left / top first)
 	    g.point(u) -> UDim2  a centered thing (anchor 0.5, 0.5) at u on the track's center line
@@ -290,7 +290,7 @@ local function new(o: GeometryOptions?): Geometry
 			return phys(self:Get())
 		end)
 		-- SHORT PIECES: only the clip windows change, the rounded fills keep their size (so their corner radii never
-		-- change — UICorner clamps its radius to half the frame's smaller side). The cap fill is always 2 x OUTER, kept
+		-- change - UICorner clamps its radius to half the frame's smaller side). The cap fill is always 2 x OUTER, kept
 		-- on the track end, and its clip window is min(OUTER, Run) long; the body clip is the rest. A body fill is at
 		-- least 2 x INNER long and kept on the handle side. Past SHORT the host-fraction formulas take over (the layout
 		-- owns the length of a long piece, not a px state).
@@ -510,7 +510,7 @@ local function new(o: GeometryOptions?): Geometry
 	}) :: any
 end
 
--- a look's geometry from its props, validated (`Util.fail` blames the caller of the look — Slider / RangeSlider)
+-- a look's geometry from its props, validated (`Util.fail` blames the caller of the look - Slider / RangeSlider)
 local function forLook(name: string, size: SizeName?, orientation: Orientation?, topToBottom: boolean?): Geometry
 	if size ~= nil and SIZES[size] == nil then
 		Util.fail(name, `Size must be "XS", "S", "M", "L" or "XL", got {tostring(size)}`)

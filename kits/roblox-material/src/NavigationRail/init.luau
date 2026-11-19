@@ -1,11 +1,11 @@
 --!strict
 --[[
-	M3 navigation rail — Compose material3 `WideNavigationRail` + `WideNavigationRailItem` (androidx/androidx@40ff481
+	M3 navigation rail - Compose material3 `WideNavigationRail` + `WideNavigationRailItem` (androidx/androidx@40ff481
 	compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/WideNavigationRail.kt 162-527 / 979-1021 /
 	1229-1466 / 1673-1711, the item layout NavigationItem.kt 439-553 / 879-993 / 1145-1241; tokens
 	NavigationRailCollapsedTokens.kt, NavigationRailExpandedTokens.kt, NavigationRailBaselineItemTokens.kt,
 	NavigationRailVerticalItemTokens.kt, NavigationRailHorizontalItemTokens.kt, NavigationRailColorTokens.kt). The M3
-	Expressive rail: collapsed (the original rail, now 96 wide) and expanded (it "replaces the navigation drawer" —
+	Expressive rail: collapsed (the original rail, now 96 wide) and expanded (it "replaces the navigation drawer" -
 	material-components/material-components-android@60ff094 docs/components/NavigationRail.md 46-104); Compose's baseline
 	`NavigationRail` (80 wide) is not in the kit.
 
@@ -16,13 +16,13 @@
 	        Header = Material.IconButton({ Icon = Material.Icons.asset("menu") or "", TouchTarget = true, OnClick = rail.Toggle,
 	            Modifier = q.Modifier "TextButton"():Position(UDim2.fromOffset(24, 0)) }),
 	        Selected = page,
-	        Items = { { Key = "home", Label = "Home", Icon = "rbxassetid://…" }, { Key = "search", Label = "Search", Icon = "…" } },
+	        Items = { { Key = "home", Label = "Home", Icon = "rbxassetid://..." }, { Key = "search", Label = "Search", Icon = "…" } },
 	    })
 
 	Props (`read`):
 	  Items, Selected, OnChange, OnClick   the destination model and the Tabs selection rule (as ShortNavigationBar)
 	  State        WideNavigationRailState?        default a fresh Collapsed one (rememberWideNavigationRailState)
-	  Header       Instance?                       Compose `header` — a menu button, a FAB or a logo, placed at the top-left of
+	  Header       Instance?                       Compose `header` - a menu button, a FAB or a logo, placed at the top-left of
 	                                               the content (the samples offset a menu IconButton by 24 so it centers on the
 	                                               collapsed rail); its height is its `Size.Y.Offset` (48 when it has none)
 	  Arrangement  ("Top" | "Center" | "Bottom")?  the items' vertical arrangement, default Top (WideNavigationRailDefaults.
@@ -32,7 +32,7 @@
 	Returns the rail Frame: the parent's height (`fillMaxHeight`), surface (NavigationRailCollapsedTokens.ContainerColor), no
 	shadow, rectangle; clips its content (a Surface clips to its shape).
 
-	GEOMETRY (all of it follows ONE expanded progress p, 0 collapsed .. 1 expanded — Compose animates the rail width, the item
+	GEOMETRY (all of it follows ONE expanded progress p, 0 collapsed .. 1 expanded - Compose animates the rail width, the item
 	spacing / height and every item's `iconPositionProgress` with the same DefaultSpatial spring; the kit: Navigation/
 	Motion.luau, Short4 0.2 s):
 	  rail width   collapsed 96 (ContainerWidth), expanded = the widest item + 20, clamped to 220..360 (ContainerWidthMinimum /
@@ -48,7 +48,7 @@
 	  indicator    grows from its START edge (x = 20, placeAnimatedLabelAndIcon places it there in both forms) with its alpha,
 	               on the selection progress (Short4)
 	Colors (WideNavigationRailItemDefaults.colors 1441-1465): icon onSecondaryContainer / onSurfaceVariant (not animated),
-	label secondary (icon on top) / onSecondaryContainer (icon at the start) / onSurfaceVariant — the rail item's label color
+	label secondary (icon on top) / onSecondaryContainer (icon at the start) / onSurfaceVariant - the rail item's label color
 	IS animated (AnimatedNavigationItem `animateColor = true`, Short4); indicator secondaryContainer; state layer onSurface
 	(the rail's content color, read by `ripple()`), over the full pill.
 	The item's click target is the item box: 96 wide collapsed, 20 + the pill expanded.

@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Checkbox (Iris: Checkbox) — a square box with a check mark and a label, bound to a boolean Source.
+	Checkbox (Iris: Checkbox) - a square box with a check mark and a label, bound to a boolean Source.
 
 		Checkbox {
 			Text: string | State<string>,
@@ -11,7 +11,7 @@
 			Style: Style?, Modifier: ModifierInto<TextButton>?,
 		}
 
-	One TextButton (the whole row is clickable) + box Frame + check ImageLabel — see Inputs/Choice.luau. Activated
+	One TextButton (the whole row is clickable) + box Frame + check ImageLabel - see Inputs/Choice.luau. Activated
 	(mouse, touch, gamepad) toggles; hover/press colours follow the FrameBg tokens; the mark follows `Value`.
 ]]
 

@@ -1,11 +1,11 @@
 --!strict
 --[[
-	SlotHandler — the top-level dispatch path for a Slot placed at a children
+	SlotHandler - the top-level dispatch path for a Slot placed at a children
 	array slot (`base/slot-plan.md` "Slot과 Store 바인드의 관계"). base owns the
 	reconciliation; the actual Parent ops are the injected native* layer.
 
 	[M6 fork, H6] `register(dispatch, module)` is called by Slot.Init (the
-	owning module — `H-278`), after `module._slotInternal` and `module.Dispatch`
+	owning module -`H-278`), after `module._slotInternal` and `module.Dispatch`
 	both exist. Observer.luau/Effect.luau's registerDispatchHandlers is the shape precedent.
 ]]
 
@@ -22,7 +22,7 @@ local function register(dispatch: any, module: any)
 		keyType = "number", -- `H-484`: only number keys can match (isHandlable checks it too)
 		isHandlable = function(_inst: any, k: any, v: any): boolean
 			-- `H-52` array-position guard (Tag/Attr handlers do the same):
-			-- a Slot at a NAME key must not match — otherwise claim/bindLifetime
+			-- a Slot at a NAME key must not match - otherwise claim/bindLifetime
 			-- commit before Bookkeeping.checkPosition throws an internal error
 			-- and the ownership/lifetime bind is orphaned (통합 리뷰 발견)
 			-- positive integer only (checkpoint code-review 2026-09-17): the public
@@ -31,7 +31,7 @@ local function register(dispatch: any, module: any)
 		end,
 		priority = dispatch.HANDLER_PRIORITY_HIGH,
 		process = function(inst: any, k: any, slotValue: any, _index: number): (any?, boolean) -> ()
-			-- 6순회 `H-407`: the `H6-19` pre-pass, top-level twin — a destroyed Slot
+			-- 6순회 `H-407`: the `H6-19` pre-pass, top-level twin - a destroyed Slot
 			-- must fail BEFORE `claimOwnerAt`/`bindLifetime` commit, or the corpse is
 			-- owned by `inst` for good (the `H-103` NOOP retractor never releases it)
 			if slotValue._destroyed then
@@ -47,7 +47,7 @@ local function register(dispatch: any, module: any)
 				-- nextValue is nil or a Slot the same handler will process (typed)
 				if slotValue == nextValue then return end
 				internal.unmountSlotTree(slotValue)
-				module.Bookkeeping.setEmpty(inst, k) -- `H-39` (한 본문 — Bookkeeping `setEmpty`)
+				module.Bookkeeping.setEmpty(inst, k) -- `H-39` (한 본문 - Bookkeeping `setEmpty`)
 				module.Backend.unbindLifetime(slotValue)
 				internal.releaseOwner(slotValue, inst)
 			end

@@ -7,7 +7,7 @@
 		PlotHistogram { same }
 
 	`Values` is the whole series, oldest first (replace the array to update: `values:Set(newArray)`; in-place edits are not
-	seen). Only the LAST `Plot.MaxPoints` (200) values are drawn — older ones are dropped, so a rolling graph can be fed an
+	seen). Only the LAST `Plot.MaxPoints` (200) values are drawn - older ones are dropped, so a rolling graph can be fed an
 	ever-growing array without growing the instance count. `Min` / `Max` default to the data range of the drawn values
 	(a flat series is padded to a 1-unit range); `Height` defaults to 80 px; `Text` is an optional centred overlay label.
 
@@ -18,14 +18,14 @@
 	LINES: one thin Frame per segment between consecutive points, keyed by the segment's index (also Slot:List); each is
 	positioned by its centre and rotated by atan2 of the pixel delta (one geometry Compute per segment, three cheap
 	projections of it for Position / Size / Rotation). That needs the plot's pixel size, which the widget
-	reads with `q.Out "Frame" "AbsoluteSize" (...)` — until the engine has laid the frame out (size 0) segments collapse to
+	reads with `q.Out "Frame" "AbsoluteSize" (...)` - until the engine has laid the frame out (size 0) segments collapse to
 	zero length and appear on the first layout pass. Segments are 1 px thick, PlotLines token colour. UDim offsets are whole pixels, so segment centres/lengths are
 	rounded to the pixel (the rotation is exact).
 
 	WIDTH: the widget fills its parent's width (`Size = UDim2.new(1, 0, 0, Height)`); put it in a frame of the width you want.
 
 	No per-frame work beyond the Compute nodes that depend on `Values`; the widget never polls. COST OF ONE `Values:Set`:
-	every drawn segment (bar) is recomputed — a rolling series moves all of them — so a full 200-point PlotLines runs
+	every drawn segment (bar) is recomputed - a rolling series moves all of them - so a full 200-point PlotLines runs
 	about 800 Compute nodes and rewrites up to 600 properties per Set (about 4 ms under the spec mock). Sample a live
 	series at a few Hz (gallery/Plots.luau: 10 Hz) rather than on every Heartbeat.
 ]]

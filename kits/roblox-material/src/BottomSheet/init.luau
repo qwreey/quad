@@ -1,8 +1,8 @@
 --!strict
 --[[
-	Bottom sheets (Material 3) — Compose material3 (androidx/androidx@40ff481 compose/material3/material3/src/commonMain/
+	Bottom sheets (Material 3) - Compose material3 (androidx/androidx@40ff481 compose/material3/material3/src/commonMain/
 	kotlin/androidx/compose/material3/): the standard sheet `BottomSheetScaffold` (BottomSheetScaffold.kt) and the modal
-	sheet `ModalBottomSheet` (ModalBottomSheet.kt + BottomSheet.kt), both driven by a `SheetState` (SheetDefaults.kt) —
+	sheet `ModalBottomSheet` (ModalBottomSheet.kt + BottomSheet.kt), both driven by a `SheetState` (SheetDefaults.kt) -
 	m3.material.io/components/bottom-sheets.
 
 	    Material.BottomSheetScaffold({ SheetContent = slot, Content = page })     -- docked in a host, no scrim

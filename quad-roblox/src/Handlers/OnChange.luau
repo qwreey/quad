@@ -1,10 +1,10 @@
 --!strict
 --[[
-	OnChange — the `GetPropertyChangedSignal` binding as an ARRAY-PART VALUE:
+	OnChange - the `GetPropertyChangedSignal` binding as an ARRAY-PART VALUE:
 	`q.OnChange "Frame" "Text" (fn)` (3.4.0 class-first stages in `Surface/Runtime.luau`; 3.3 wrote
 	`q.OnChange("Text", fn)`) returns a descriptor the children array
 	carries, like `Tag(...)` and the lifecycle hooks (`base/onchange-plan.md`
-	"확정" 절, as-is — the 2026-09-03 reversal from the hash-key form
+	"확정" 절, as-is - the 2026-09-03 reversal from the hash-key form
 	`[OnChange "x"] = fn`, `archive/onchange-hash-key-reversed.md`).
 	quad-roblox-owned because the signal lookup itself is the logic
 	(`architecture.md` "패키지 경계" 분할 기준).
@@ -17,32 +17,32 @@
 	  }
 
 	Descriptor = frozen `{ Name, Callback }`, branded in a module-local
-	weak-key set (Brand.luau's shape — quad-roblox never requires quad-base,
+	weak-key set (Brand.luau's shape - quad-roblox never requires quad-base,
 	round14 Q3 (a)). No cache, no equality contract: every call is a fresh
 	value, so the same name in two array slots binds twice instead of the
 	hash-key form's silent last-wins.
 
-	Handler ("OnChange", `NORMAL - 1` — one step below InstanceChild, round10 Q58 (나)): number key ∧ descriptor value
-	(`H-52` key guard). Terminal ⇒ registers its array position (`H-39`) as
-	None/0 like TagFallbackHandler — no physical element. process connects
+	Handler ("OnChange", `NORMAL - 1` - one step below InstanceChild, round10 Q58 (나)): number key ∧ descriptor value
+	(`H-52` key guard). Terminal => registers its array position (`H-39`) as
+	None/0 like TagFallbackHandler - no physical element. process connects
 	`inst:GetPropertyChangedSignal(name):Connect(function() fn(inst[name]) end)`
 	and the retractor closes over the Connection and disconnects it. The
 	array part is driven BEFORE the hash part (`F-4-1`), so the binding is
-	live when the same props' property writes land — the "초기값 발화"
+	live when the same props' property writes land - the "초기값 발화"
 	contract (onchange-plan; under Deferred signals that is one delivery per
 	write, reading the value at delivery time).
 
-	No `v == nil` case here (`H-27` is moot in this shape — a `None`/`nil`
+	No `v == nil` case here (`H-27` is moot in this shape - a `None`/`nil`
 	array element goes to NoneHandler/NilHandler, never to this handler), no
-	same-value dedup (`Connect` is not idempotent — Handlers/Event.luau
+	same-value dedup (`Connect` is not idempotent - Handlers/Event.luau
 	reasoning), no property-membership check (an unknown name raises the
-	engine's own error inside process — the surface type catches it
+	engine's own error inside process - the surface type catches it
 	statically first).
 
 	Typing lives in `Surface/init.luau` (3.4.0; the generated `OnChangeFn` before it): the curried
 	`q.OnChange "Class" "Name" (fn)` takes the name from the class's READ surface (Q19, 2026-09-07) and
-	types the callback parameter from it — `RobloxExtension.OnChange` carries that type over the
-	untyped runtime (`Surface/Runtime.luau` → `makeOnChange` here).
+	types the callback parameter from it -`RobloxExtension.OnChange` carries that type over the
+	untyped runtime (`Surface/Runtime.luau` -> `makeOnChange` here).
 ]]
 
 local QuadTypes = require("../../luau_packages/quad_types")
@@ -60,7 +60,7 @@ local function isOnChange(x: any): boolean
 	return descriptors[x] == true
 end
 
--- untagged bodies: the 3.4.0 curried stages (`Surface/Runtime.luau` — tagged) call these; a tagged stage calling a
+-- untagged bodies: the 3.4.0 curried stages (`Surface/Runtime.luau` - tagged) call these; a tagged stage calling a
 -- tagged factory would blame the stage's line, not the user's
 local function makeOnChange(name: string, fn: (any) -> (), ctx: any): OnChangeDescriptor
 	if type(name) ~= "string" or name == "" then
@@ -75,15 +75,15 @@ local function makeOnChange(name: string, fn: (any) -> (), ctx: any): OnChangeDe
 	return (d :: any) :: OnChangeDescriptor
 end
 
--- [2026-09-21 사용자 결정 — `archive/surveys/2026-09-21-upward-flow-plan.md` 8절] `Out(name, src)`: the write-back sugar. A pure
--- factory over `OnChange` — no brand, no handler, nothing here changes. The downward direction stays the
+-- [2026-09-21 사용자 결정 -`archive/surveys/2026-09-21-upward-flow-plan.md` 8절] `Out(name, src)`: the write-back sugar. A pure
+-- factory over `OnChange` - no brand, no handler, nothing here changes. The downward direction stays the
 -- ordinary property key (`Text = src`); this is the explicit "out" placed next to it:
 --     TextBox { Text = textSrc, Out("Text", textSrc) }
--- `src` must be WRITABLE (a Source — a `:Compute` State has no `__quadSource` brand, so the `SourceMarker` type
+-- `src` must be WRITABLE (a Source - a `:Compute` State has no `__quadSource` brand, so the `SourceMarker` type
 -- rejects it first). Same-value skip is not loop protection (the engine does not fire the changed signal
--- on a same-value re-assignment — `audit/studio-docs-2026-09-10.md` A절) but ECHO protection: the array
+-- on a same-value re-assignment -`audit/studio-docs-2026-09-10.md` A절) but ECHO protection: the array
 -- part connects before the hash part writes, so the initial `Text = src` write reaches this callback with
--- the value `src` already holds, and `Source:Set` emits even for an equal value (`H-68`) — every subscriber
+-- the value `src` already holds, and `Source:Set` emits even for an equal value (`H-68`) - every subscriber
 -- of `src` would re-run once per bind. Hence `Source:SetIfChanged` (no write, no emit when `==`).
 local function makeOut(name: string, src: any, ctx: any): OnChangeDescriptor
 	if type(name) ~= "string" or name == "" then
@@ -102,11 +102,11 @@ end
 -- [2026-10-06 user decision, round14 Q174 보강 2 (1)] the ONE function the engine's changed signal reaches quad
 -- through: it calls the `OnChange` callback (an `Out` callback is one). A write back from there is the engine
 -- round trip `docs/reference/core/05` defines as normal (`Text = src` + `Out("Text", src)`; under Immediate
--- signals — and the mock — it runs synchronously inside the property's dispatch), so `install` registers this
+-- signals - and the mock - it runs synchronously inside the property's dispatch), so `install` registers this
 -- function as a defined re-entry frame for quad-base's debug feedback check (`Observer.luau` `fedBackDirectly`;
 -- read only under `q.debug`). Held in a table field and always called through it (Q174 보강 2 (3)): `-O2`
 -- inlines a small local function at its direct call sites, and the frame the check looks for would be gone.
--- [round14 확인 패스 code-review 6] the field call costs one call level even with debug off — kept on purpose: the
+-- [round14 확인 패스 code-review 6] the field call costs one call level even with debug off - kept on purpose: the
 -- frame must be the same path always, or `q.debug` turned on after the connection is made would not find it.
 local Frames = {}
 function Frames.fireOnChange(callback: (any) -> (), inst: any, name: string)
@@ -123,12 +123,12 @@ local function install(quad: any)
 		isHandlable = function(_inst: any, k: any, v: any): boolean
 			return type(k) == "number" and isOnChange(v)
 		end,
-		-- round10 Q58 (나) (user decision 2026-09-17): one band step below InstanceChild — disjoint
+		-- round10 Q58 (나) (user decision 2026-09-17): one band step below InstanceChild - disjoint
 		-- predicates (Instance value vs OnChange marker), offset only to give each its own slot
 		-- instead of an undefined-order tie (and the `q.debug` tie line it printed).
 		priority = dispatch.HANDLER_PRIORITY_NORMAL - 1,
 		process = function(inst: any, k: any, v: any, _index: number): (any?, boolean) -> ()
-			-- `H-39`: terminal — no physical element, so the pair is None/0
+			-- `H-39`: terminal - no physical element, so the pair is None/0
 			quad.Bookkeeping.setEmpty(inst, k, inst)
 
 			local name = v.Name
@@ -144,7 +144,7 @@ local function install(quad: any)
 end
 
 return {
-	makeOnChange = makeOnChange, -- untagged — the tagged stages are `Surface/Runtime.luau`'s `q.OnChange "C" "Name" (fn)`
+	makeOnChange = makeOnChange, -- untagged - the tagged stages are `Surface/Runtime.luau`'s `q.OnChange "C" "Name" (fn)`
 	makeOut = makeOut,
 	isOnChange = isOnChange,
 	install = install,

@@ -1,6 +1,6 @@
 --!strict
 --[[
-	M3 bottom app bar and docked toolbar — Compose material3 `BottomAppBar` (the actions + FAB form) and `FlexibleBottomAppBar`
+	M3 bottom app bar and docked toolbar - Compose material3 `BottomAppBar` (the actions + FAB form) and `FlexibleBottomAppBar`
 	(androidx/androidx@40ff481 compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/AppBar.kt
 	1077-1112, 1194-1216, 1286-1389, 2308-2362 BottomAppBarDefaults, 2650-2656 the paddings; tokens BottomAppBarTokens.kt,
 	DockedToolbarTokens.kt). MDC calls the flexible one the DOCKED TOOLBAR and recommends it over the bottom app bar
@@ -8,12 +8,12 @@
 	kit keeps Compose's names.
 
 	    Material.BottomAppBar({
-	        Actions = { { Icon = "rbxassetid://…", Label = "Search", OnClick = search }, … },
-	        FloatingActionButton = { Icon = "rbxassetid://…", OnClick = compose },
+	        Actions = { { Icon = "rbxassetid://...", Label = "Search", OnClick = search }, ... },
+	        FloatingActionButton = { Icon = "rbxassetid://...", OnClick = compose },
 	    })
-	    Material.FlexibleBottomAppBar({ Actions = { … } })                       -- the docked toolbar
+	    Material.FlexibleBottomAppBar({ Actions = { ... } })                       -- the docked toolbar
 
-	BottomAppBar props (`read`): Actions ({ AppBarAction | Instance }?), FloatingActionButton ({ Icon, OnClick }? — a kit FAB
+	BottomAppBar props (`read`): Actions ({ AppBarAction | Instance }?), FloatingActionButton ({ Icon, OnClick }? - a kit FAB
 	  in bottomAppBarFabColor = secondaryContainer), Overlay, LayoutOrder, Theme, Modifier (Frame), Hooks.
 	  Geometry: full width, 80 high (BottomAppBarTokens.ContainerHeight), surfaceContainer, no shadow
 	  (BottomAppBarDefaults.ContainerElevation = 0). Content padding 4 start / 4 top / 4 end (16 - 12: the icon buttons' own
@@ -21,11 +21,11 @@
 	  end (FABVerticalPadding / FABHorizontalPadding). Icons in the bar's content color onSurface (contentColorFor
 	  (surfaceContainer)). The kit FAB keeps its own shadow (Compose's sample passes bottomAppBarFabElevation = 0).
 	FlexibleBottomAppBar props (`read`): Actions ({ AppBarAction | Instance }), HorizontalArrangement (("SpaceBetween" |
-	  "Fixed")? — BottomAppBarDefaults.FlexibleHorizontalArrangement = SpaceBetween (default) / FlexibleFixedHorizontal
-	  Arrangement = 32 apart around the center), ExpandedHeight (number?, default 64 — DockedToolbarTokens.ContainerHeight),
+	  "Fixed")? - BottomAppBarDefaults.FlexibleHorizontalArrangement = SpaceBetween (default) / FlexibleFixedHorizontal
+	  Arrangement = 32 apart around the center), ExpandedHeight (number?, default 64 - DockedToolbarTokens.ContainerHeight),
 	  Overlay, LayoutOrder, Theme, Modifier (Frame), Hooks. Surface container, rectangle, no shadow (tonalElevation Level0),
 	  16 start / end padding (FlexibleContentPadding), icons onSurface.
-	Not here: BottomAppBarScrollBehavior (exitAlways) — the bars do not hide on scroll.
+	Not here: BottomAppBarScrollBehavior (exitAlways) - the bars do not hide on scroll.
 	Instances: BottomAppBar = Frame + Actions holder (Frame + UIListLayout) + the actions + the FAB (7);
 	FlexibleBottomAppBar = Frame + Row (+ UIPadding + UIListLayout) + the actions.
 ]]

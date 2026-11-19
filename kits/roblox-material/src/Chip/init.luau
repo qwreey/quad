@@ -16,7 +16,7 @@
 	a level-1 shadow that rises to 2 on hover), Disabled (boolean | State<boolean>?), OnClick, Theme, Modifier
 	(TextButton Modifier applied AFTER the base style so a caller can resize / set LayoutOrder), Hooks (array-part values on the
 	host).
-	Filter:  Selected (REQUIRED `Source<boolean>` — the chip flips it itself on a click, then calls `OnChange(new)`
+	Filter:  Selected (REQUIRED `Source<boolean>` - the chip flips it itself on a click, then calls `OnChange(new)`
 	         and `OnClick`); selected = secondaryContainer fill, no outline, a leading check replaces `Icon`.
 	         `CheckIcon` (image asset id) overrides the default check glyph.
 	Input:   OnRemove (() -> ()?) adds a trailing remove button (18 px "x" glyph, 48 x 48 transparent TOUCH TARGET centered
@@ -26,7 +26,7 @@
 	Returns the host `TextButton` (height 32, shape Small = corner 8, width = content, AutomaticSize X, label LabelLarge).
 
 	Roblox deviations: (1) the check and the remove "x" are the `Icons` images check / close (Material Design Icons, the
-	kit defaults — Icons.luau) unless the chip's own `CheckIcon` / `RemoveIcon` is given; with an image overridden away
+	kit defaults - Icons.luau) unless the chip's own `CheckIcon` / `RemoveIcon` is given; with an image overridden away
 	(`Icons.override({ check = false })`) they fall back to TEXT GLYPHS. (2) The trailing remove button sits INSIDE the chip's button: hovering it
 	also lights the chip's state layer. Its hit target is 48 x 48 (it overhangs the 32 px chip vertically and 4 px at the
 	right edge, as M3's touch target does); the chip body itself stays 32 px high. (3) Filter/Input selected-with-elevation hover rises like the
@@ -358,7 +358,7 @@ local function build(p: Core): TextButton
 			UIListLayout {
 				FillDirection = Enum.FillDirection.Horizontal,
 				-- Left, not Center: Content is AutomaticSize X, and a centered layout places the label from the frame's
-				-- width — the width AutomaticSize derives from the label (a loop that settles over several layout passes;
+				-- width - the width AutomaticSize derives from the label (a loop that settles over several layout passes;
 				-- Studio QA 2026-10-07 saw chips hugging their text, see Button/init.luau "SIZING")
 				HorizontalAlignment = Enum.HorizontalAlignment.Left,
 				VerticalAlignment = Enum.VerticalAlignment.Center,
@@ -459,14 +459,14 @@ local chipSetBase = FrameModifier()
 
 --[[
 	ChipSet<T>({ Items, Key, Render, Gap?, Modifier?, Hooks? }) -> Frame
-	A WRAPPING row of chips, one element per `Key(item)` (the keyed `Slot:List` pattern — an element is built once
+	A WRAPPING row of chips, one element per `Key(item)` (the keyed `Slot:List` pattern - an element is built once
 	per key and reused; its row data and 1-based position arrive as `State<T>` / `State<number>`; plug the order
 	into the chip's `LayoutOrder` through its `Modifier`). A key that leaves `Items` destroys its chip.
 	Layout: one `UIListLayout` (horizontal, `Wraps = true`, `Padding = Gap` default 8, M3 chip spacing) in a Frame
-	that is full width and grows in height (`AutomaticSize = Y`) — the chips flow onto new lines at the Frame's
+	that is full width and grows in height (`AutomaticSize = Y`) - the chips flow onto new lines at the Frame's
 	width; give the Frame a width through `Modifier` for a narrower set. (UIGridLayout was rejected: it forces one
 	cell size on chips of different widths.)
-	The vertical gap between wrapped lines is `UIListLayout.Padding` as well — measured on the mock only (the mock
+	The vertical gap between wrapped lines is `UIListLayout.Padding` as well - measured on the mock only (the mock
 	has no layout engine); confirm on a device (kit README open item).
 ]]
 local function ChipSet<T>(props: ChipSetProps<T>): Frame

@@ -26,7 +26,7 @@
 	  ShowCounter     boolean?                                    default true; false keeps the MaxLength clipping but drops `n/max`
 	  Disabled        boolean | State<boolean>?                   not editable/focusable, M3 disabled opacities
 	  MultiLine       boolean?, Height: number?                   height default 56 (120 multi-line)
-	  OnChange        ((text: string) -> ())?                     after a USER edit (typing, paste, clip) — not on a
+	  OnChange        ((text: string) -> ())?                     after a USER edit (typing, paste, clip) - not on a
 	                                                              programmatic `Value:Set`; the new (clipped) text
 	  OnSubmit        ((text: string) -> ())?                     FocusLost with enterPressed
 	  OnFocusChanged  ((focused: boolean) -> ())?
@@ -38,17 +38,17 @@
 	  * MaxLength is enforced in the write-back path (see Field.luau header for why `value:Set`, not
 	    `SetIfChanged`, and why it is not an Observer/Effect).
 	  * A click anywhere on the container (label, padding, icons) focuses the TextBox (`CaptureFocus` on the container's
-	    press release, unless the click already focused it) — the TextBox itself covers only the row's padded box.
+	    press release, unless the click already focused it) - the TextBox itself covers only the row's padded box.
 	  * Hover is tracked on the container (Interaction hook). The editable TextBox covers the input area; whether
-	    the engine keeps `MouseEnter` alive over it is not verified on a device (미완 — see report).
+	    the engine keeps `MouseEnter` alive over it is not verified on a device (미완 - see report).
 
 	M3 deviations (Roblox / cost): the Filled container rounds only its TOP corners by drawing the rounded fill taller than
 	its clipping parent (Container.luau); the error "icon" is a bold "!" text mark; label animation interpolates TextSize (glyphs re-rasterize while it runs);
 	no text selection color/handle theming (engine-owned).
-	The Outlined outline is cut open where the label floats (nothing is painted over it — the field works on any
+	The Outlined outline is cut open where the label floats (nothing is painted over it - the field works on any
 	backdrop): three clipped copies of the outline, see Container.luau "OUTLINED NOTCH".
 	Instances at rest (asserted in the spec): Filled+label 14 incl. host; Outlined+label 22 incl. host (the notch: three
-	clip windows, each with its outline copy = Frame + UICorner + UIStroke, 12, plus one UISizeConstraint — in place of
+	clip windows, each with its outline copy = Frame + UICorner + UIStroke, 12, plus one UISizeConstraint - in place of
 	the one UICorner + UIStroke an Outlined field without a label keeps). A `Placeholder` adds one TextLabel (inside the TextBox).
 ]]
 

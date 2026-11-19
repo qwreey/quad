@@ -7,12 +7,12 @@
 
 	Props (all `read`)
 	  Value           Source<Date?>      the picked date (two-way: a click `:Set`s it; an external `:Set` shows it
-	                                     and — when it lies outside the visible month — moves the view to its
+	                                     and - when it lies outside the visible month - moves the view to its
 	                                     month, so "the picker shows the value"; the user's own navigation is not
 	                                     overridden by anything else)
 	  Min, Max        Date?              inclusive bounds; earlier/later days are disabled, prev/next stop at the
 	                                     bounds, the year grid spans [Min.Year, Max.Year] (open end: visible year -/+ 100)
-	  IsDisabled      (Date) -> boolean  extra disabled days (evaluated per cell when the month changes; static —
+	  IsDisabled      (Date) -> boolean  extra disabled days (evaluated per cell when the month changes; static -
 	                                     rebuild the picker to change the rule)
 	  FirstDayOfWeek  0..6               0 = Sunday (default), 1 = Monday ...
 	  Locale          "en" | "ko"        header text, weekday letters, patterns (default "en")
@@ -24,10 +24,10 @@
 	Returns the host Frame (360 x 396, surfaceContainerHigh, shape Large, elevation 3 UIShadow).
 
 	INSTANCES at rest (measured in test/spec.datepicker.luau): host Frame + UICorner + UIShadow, header
-	(label Button 7 + 2 GlyphButtons 6 each — the default `Icons` images: ImageButton + UICorner + state layer 3 + Icon;
-	4 each with the glyph fallback, whose text host has no UICorner — GlyphButton.luau "Glyph clipping"),
+	(label Button 7 + 2 GlyphButtons 6 each - the default `Icons` images: ImageButton + UICorner + state layer 3 + Icon;
+	4 each with the glyph fallback, whose text host has no UICorner - GlyphButton.luau "Glyph clipping"),
 	month view 135 (7 weekday labels + days Frame + 42 chips * 3 + wrapper),
-	year grid ~85 (windowed — see YearView.luau). The 42 day cells are created once and survive every month change.
+	year grid ~85 (windowed - see YearView.luau). The 42 day cells are created once and survive every month change.
 
 	M3 deviations: day chips are 40 px hit targets (M3: 48 dp touch slot); out-of-month days are hidden (as M3);
 	state layers are the chip's own background transparency (no separate layer Frame); arrow/dropdown glyphs

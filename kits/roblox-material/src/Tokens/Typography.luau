@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Material 3 type scale (m3.material.io/styles/typography/type-scale-tokens) — baseline values.
+	Material 3 type scale (m3.material.io/styles/typography/type-scale-tokens) - baseline values.
 
 	Every entry: `Size` (px, used as `TextSize`), `LineHeight` (px, spec value), `Weight` (400 regular /
 	500 medium), `Tracking` (px, spec letter-spacing; Roblox has no letter-spacing property, kept for
@@ -8,7 +8,7 @@
 
 	Font family: M3's reference face is Roboto. Roblox ships it as the built-in family
 	`rbxasset://fonts/families/Roboto.json` (no asset upload needed). If a place ever lacks it, use
-	`Typography.font(role, Typography.FallbackFamily)` (GothamSSm — closest geometric fallback that ships
+	`Typography.font(role, Typography.FallbackFamily)` (GothamSSm - closest geometric fallback that ships
 	with every client) or any family you own.
 
 	This module is pure data + one function that builds a `Font` at call time (no engine global is read at

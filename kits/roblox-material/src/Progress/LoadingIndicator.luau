@@ -1,25 +1,25 @@
 --!strict
 --[[
-	M3 Expressive LOADING INDICATOR: a shape that keeps morphing while it turns — for short waits whose progress is
+	M3 Expressive LOADING INDICATOR: a shape that keeps morphing while it turns - for short waits whose progress is
 	unknown (M3: use it under ~5 s; a progress indicator for longer or measurable work). Indeterminate only.
 
 	    Progress.LoadingIndicator({})                               -- 48 px, primary shape
 	    Progress.LoadingIndicator({ Contained = true, Size = 64 })   -- on a primaryContainer disc
 	    Progress.LoadingIndicator({ Visible = busy })                -- the loop stops while not Visible
 
-	Props (all `read`): Size (px, default 48 — M3's container; the shape is 38/48 of it), Contained (boolean?, default
+	Props (all `read`): Size (px, default 48 - M3's container; the shape is 38/48 of it), Contained (boolean?, default
 	false: draws the round `PrimaryContainer` container and tints the shape `OnPrimaryContainer`; otherwise the shape is
 	`Primary` on nothing), Visible (boolean | State<boolean>?, default true), Theme, Modifier (Frame Modifier after the base),
 	Hooks. Returns the host `Frame` (the container).
 
-	HOW (Roblox has no path rendering — M3 morphs seven polygon shapes, Soft Burst > Cookie 9 > Pentagon > Pill > Sunny >
+	HOW (Roblox has no path rendering - M3 morphs seven polygon shapes, Soft Burst > Cookie 9 > Pentagon > Pill > Sunny >
 	Cookie 4 > Oval). The shape here is the UNION of three rounded rectangles (same color, opaque, centered), rotated
 	against each other: three squares at 0/30/60 degrees with small corners read as a 12-point burst / sunny, two at
 	0/45 as an 8-lobe cookie, all three aligned as a rounded square (the 4-lobe cookie), a pill, or a circle. A morph
 	interpolates the offsets, the corner radius (`UICorner` scale) and the width / height between two such keyframes:
 	  burst (12, soft) > cookie (8) > rounded square > pill > sunny (12, sharp) > circle > (again)
 	so the pentagon and the 9-lobe cookie have no exact counterpart (odd lobe counts need a path). Timing follows
-	M3: a morph every 650 ms on a damped spring (damping ratio 0.6 — the shape overshoots a little and settles), each
+	M3: a morph every 650 ms on a damped spring (damping ratio 0.6 - the shape overshoots a little and settles), each
 	morph also turns the shape +90 degrees, on top of a constant spin of one turn per 4.666 s.
 	Cost: host + UICorner + 3 x (Frame + UICorner) = 8 instances; one Heartbeat (`Loop.luau`, only while mounted and
 	Visible) writing Size / Rotation / CornerRadius of the three frames (9 property writes per frame).

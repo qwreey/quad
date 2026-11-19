@@ -1,13 +1,13 @@
 --!strict
 --[[
-	Slider value-label bubble (shared by the M3 and M2 looks — each passes its own style): a pill with the formatted value,
+	Slider value-label bubble (shared by the M3 and M2 looks - each passes its own style): a pill with the formatted value,
 	visible while the handle is dragged or focused (and not disabled). It sits outside the host (above the handle), so an
 	ancestor with `ClipsDescendants` clips it. Cost: TextLabel + UICorner + UIPadding (3).
 
 	    Bubble.build({ Dragging, Focused, Disabled, Value, Format, Theme, Style })  -> TextLabel
-	The caller parents it under the handle (or the handle's halo) and gives the bottom-center `Position` in that parent —
+	The caller parents it under the handle (or the handle's halo) and gives the bottom-center `Position` in that parent -
 	or, with `AnchorPoint`, any other anchor: the vertical M3 slider puts it LEFT of the handle (AnchorPoint (1, 0.5),
-	12 px out — MDC BaseSlider `calculateLabelBounds`, vertical: the horizontal label box below the track center, turned
+	12 px out - MDC BaseSlider `calculateLabelBounds`, vertical: the horizontal label box below the track center, turned
 	90 degrees clockwise with the view, which lands it on the left).
 	Styles (`Bubble.M3`, `Bubble.M2`):
 	  M3  32 px tall pill (corner Full), 10 px side padding, `InverseSurface` / `InverseOnSurface`, text = `LabelLarge` size /
@@ -15,14 +15,14 @@
 	      md.comp.slider value-indicator.* (material-web tokens/versions/latest/sass/_md-comp-slider.scss, Material 3
 	      v34.0.21; androidx compose material3 SliderTokens.kt ValueIndicator*) gives the colors, the LabelLarge font /
 	      size / line height with label-text.weight = body-large-weight, and active.bottom-space 12 (the gap above the
-	      handle, see the looks) — it has NO container height / width / shape token. Those come from Google's own M3
+	      handle, see the looks) - it has NO container height / width / shape token. Those come from Google's own M3
 	      Android implementation, material-components-android slider/res/values/styles.xml `Widget.Material3.Slider.Label`:
 	      android:minHeight 32dp (the drawn height: TooltipDrawable.getIntrinsicHeight = max(textSize, minHeight)),
 	      paddingStart/End 10dp, shape from its parent `Widget.Material3.Tooltip` = ShapeAppearance.Material3.Corner.Full.
 	      Not taken: that style's paddingTop/Bottom 12dp and the drawable's 4dp `android:padding` / 28dp minWidth (the
 	      Tooltip styleable reads only `android:padding`, so on Android the stated 10dp side padding is not what draws),
 	      and its BodySmall text appearance (inherited from the plain tooltip; the slider token says LabelLarge).
-	      Until 2026-10-08 this was 44 px / 16 px from memory of a spec drawing — no source.
+	      Until 2026-10-08 this was 44 px / 16 px from memory of a spec drawing - no source.
 	  M2  28 px tall, 12 px side padding, `Primary` / `OnPrimary`, `LabelMedium` (the 2022 classic form)
 ]]
 

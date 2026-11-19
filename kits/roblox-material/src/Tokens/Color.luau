@@ -1,13 +1,13 @@
 --!strict
 --[[
-	Material 3 color tokens — the BASELINE scheme (seed #6750A4), light and dark, from the Material Theme
+	Material 3 color tokens - the BASELINE scheme (seed #6750A4), light and dark, from the Material Theme
 	Builder default (m3.material.io/styles/color/static/baseline). Static data only; the reactive/animated
 	view is `Theme.luau`.
 
 	Role names are PascalCase of the M3 role (`onPrimaryContainer` -> `OnPrimaryContainer`). Every role is
 	present in BOTH schemes (a theme can switch scheme without a role going missing).
 
-	Not included: dynamic-color generation (HCT) and the "tone" palettes — a game that wants another seed
+	Not included: dynamic-color generation (HCT) and the "tone" palettes - a game that wants another seed
 	passes `Overrides` to `Theme.new` with the roles it generated elsewhere.
 ]]
 
