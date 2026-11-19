@@ -1,23 +1,24 @@
 --[[
-	Dispatch core contract -`.claude/base/dispatch-core-plan.md` "Dispatch 체인" /
-	"핸들러 계약" / "우선순위 동률/매치 실패 처리", scoped by
-	`.claude/archive/v2-initial-implementation/m3-implementation-round12-brief.md` 6 (unit 1).
-	Test handlers are spec-local (no real handlers exist yet); `inst` is a mock
-	Instance -`H-229` anchors every chain via bindLifetime, so dispatch needs a
+	Dispatch core contract: the Dispatch chain, the handler contract, and
+	priority ties / match failures.
+	Test handlers are spec-local; `inst` is a mock
+	Instance - every chain is anchored via bindLifetime, so dispatch needs a
 	claimable inst.
+	Ref: H-229 dispatch-core-plan (Dispatch chain, handler contract, priority ties), round12 brief 6 (unit 1)
 ]]
 
 local Quad = require("../src")
 local QuadTypes = require("../luau_packages/quad_types")
 local mock = require("./mock")
 
--- `H-229`: process는 (inst,k) 체인 리스트를 만들 때 `bindLifetime(inst, list)`로
+-- process는 (inst,k) 체인 리스트를 만들 때 `bindLifetime(inst, list)`로
 -- gchold에 앵커하므로, 디스패치를 태우는 inst는 전부 mock Instance여야 한다.
+-- Ref: H-229
 local Instance = mock.Instance
 -- strict 모드에서 `collectgarbage`는 선언 안 된 전역 - 표준 luau CLI엔 있다(Roblox엔 없음)
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 
-local newQuad = mock.newQuad -- `H-261`: 공용 헬퍼는 mock이 소유
+local newQuad = mock.newQuad -- 공용 헬퍼는 mock이 소유
 
 type Handler = QuadTypes.Handler
 
@@ -80,10 +81,11 @@ do
 	assert(q.Dispatch.getHandler(inst, "k", "s") == high, "higher priority wins the scan")
 	assert(q.Dispatch.getHandler(inst, "k", 42) == nil, "no match -> nil (the error is process's job)")
 	assert(#log == 0, "getHandler is a pure scan — no process/retract side effects")
-	-- `H-603` (round13 E2): getHandler has no process/retractFrom in front of it, so a
-	-- nil inst/key used to fall straight into h.isHandlable and the VM error named a
+	-- getHandler has no process/retractFrom in front of it, so without its own gate a
+	-- nil inst/key would fall straight into h.isHandlable and the VM error would name a
 	-- leaf module (Handlers/Property.luau, Reflection.luau), not quad. Same gate
 	-- (checkInst/checkKey), same two Quad ids, as process/retractFrom.
+	-- Ref: H-603 E2 round13
 	local okInst, errInst = pcall(q.Dispatch.getHandler, nil, "Size", 1)
 	assert(not okInst and string.find(tostring(errInst), "Quad0072") ~= nil, "nil inst -> Quad0072, not a leaf-module VM error")
 	local okKey, errKey = pcall(q.Dispatch.getHandler, inst, nil, 1)
@@ -107,17 +109,19 @@ do
 
 	-- 브랜드 예시는 Blocker - Source는 M4부터 내장 StateHandler에 항상 매치돼
 	-- "핸들러 없는 브랜드 값"이 될 수 없다(언랩된 실제값이 대신 실패한다 -
-	-- round13 `H-287` 회귀의 자리)
+	-- 회귀를 고정하는 자리)
+	-- Ref: H-287 round13
 	local blocker = q.Blocker()
 	local ok2, err2 = pcall(function()
 		q.Dispatch.process(inst, "Size", blocker, 1)
 	end)
 	assert(not ok2, "branded value with no handler -> error")
 	assert(string.find(tostring(err2), "brand: Blocker", 1, true) ~= nil, `message names the brand: {tostring(err2)}`)
-	-- Q27 (2026-09-08): a PROVIDER brand is found by contract - the module-level `is<Brand>`
-	-- field (no Dispatch op). round13 Q106 (2026-09-28): the
+	-- A PROVIDER brand is found by contract - the module-level `is<Brand>`
+	-- field (no Dispatch op). The
 	-- predicate must also be registered in the module's `BrandPredicates` (unregistered `is*` fields
 	-- are ignored - a raising helper below is never even called)
+	-- Ref: 2026-09-08 Q27, 2026-09-28 Q106 round13
 	local spring = setmetatable({}, {})
 	local function isSpring(v: any): boolean
 		return v == spring
@@ -131,9 +135,10 @@ do
 		q.Dispatch.process(inst, "Size", spring, 1)
 	end)
 	assert(not ok3 and string.find(tostring(err3), "brand: Spring", 1, true) ~= nil, `provider brand named by contract: {tostring(err3)}`)
-	-- [2026-10-01 user decision] base predicates take the same registered path (no base list in Dispatch):
+	-- Base predicates take the same registered path (no base list in Dispatch):
 	-- every public `is*` field of a fresh module is a registered brand predicate - a base `is*` added
 	-- without its `brandPredicate(...)` registration fails here, not silently in a diagnostic
+	-- Ref: 2026-10-01
 	local qFresh: any = newQuad()
 	local baseIs = 0
 	for name, predicate in qFresh do
@@ -189,7 +194,8 @@ do
 		q.Dispatch.process(inst, 4, setmetatable({}, {}), 1)
 	end)
 	assert(not okN2 and string.find(tostring(errN2), "check that the provider for this value", 1, true) ~= nil, `unbranded at a numeric key: provider hint: {tostring(errN2)}`)
-	-- round15 `H-916`: a bare function at a numeric key is an uncalled constructor/component, not a setup problem
+	-- A bare function at a numeric key is an uncalled constructor/component, not a setup problem
+	-- Ref: H-916 round15
 	local okF, errF = pcall(function()
 		q.Dispatch.process(inst, 5, function() end, 1)
 	end)
@@ -403,7 +409,7 @@ do
 	q.Dispatch.addHandler(low)
 	q.Dispatch.addHandler(fallback)
 	q.Dispatch.addHandler(high)
-	high.name = "HighLeaf" -- 선택 진단 필드(`H-214` (a)) - 매치, 순서엔 무영향
+	high.name = "HighLeaf" -- 선택 진단 필드 - 매치, 순서엔 무영향
 	local listed = q.Dispatch.listHandlers()
 	local ours: { QuadTypes.Handler } = {}
 	for _, h in listed do
@@ -550,16 +556,17 @@ print()
 print("=== 16. H-419 (외부 리뷰 G-07) — drive의 props가 테이블이 아니면 표면 에러(flatten 안 VM 에러가 Dispatch/Modifier/init.luau를 blame하던 것) ===")
 do
 	local q = newQuad()
-	-- 7순회: `{ nil, … }` skipped the nil case under ipairs - spell the three cases out
+	-- `{ nil, ... }` would skip the nil case under ipairs - spell the three cases out
 	local thunkLine = (debug.info(1, "l") :: any) + 1
 	for _, thunk in { function() q.Dispatch.drive(mock.Instance.new("Frame"), nil :: any) end, function() q.Dispatch.drive(mock.Instance.new("Frame"), "x" :: any) end, function() q.Dispatch.drive(mock.Instance.new("Frame"), 5 :: any) end } do
 		local ok, err = pcall(thunk :: any)
 		assert(not ok and string.find(tostring(err), "props must be a table", 1, true) ~= nil, "non-table props rejected: " .. tostring(err))
 		mock.assertBlamesUser(err, "spec.dispatch.luau", "drive props blame", thunkLine)
 	end
-	-- `H-470` (탐사 A): a quad VALUE where the props table is due (braces forgotten) - metatable
+	-- A quad VALUE where the props table is due (braces forgotten) - metatable
 	-- brands and the frozen plain-branded ones (AttrKey -`{ Name = "x" }`, a silent rename
 	-- under quad-roblox) both refused, brand named, nothing dispatched
+	-- Ref: H-470 explore A
 	for _, bad in { q.Source(1), q.Tag("a"), q.AttrKey("x"), setmetatable({}, {}) } :: { any } do
 		local inst = mock.Instance.new("Frame")
 		local errLine = (debug.info(1, "l") :: any) + 1
@@ -569,8 +576,9 @@ do
 		assert(inst.Name == "Frame", "nothing was dispatched before the gate")
 	end
 	assert(string.find(select(2, pcall(function() q.Dispatch.drive(mock.Instance.new("Frame"), q.AttrKey("x")) end)) :: any, "got AttrKey", 1, true) ~= nil, "brand named")
-	-- [2026-10-01 user decision] the every-call half is O(1) (metatable / `Brand.isPlainBranded`); the full
+	-- The every-call half is O(1) (metatable / `Brand.isPlainBranded`); the full
 	-- `brandNameOf` scan is debug-only - the one thing only it catches is a PROVIDER brand with no metatable
+	-- Ref: 2026-10-01
 	local qp: any = newQuad()
 	local widgets = setmetatable({}, { __mode = "k" }) :: any
 	qp.isWidget = function(x: any): boolean
@@ -699,9 +707,10 @@ do
 		assert(not ok and string.find(tostring(err), "Dispatch.drive: array keys must be positive integers (got " .. tostring(k) .. ")", 1, true) ~= nil, "key " .. tostring(k) .. ": " .. tostring(err))
 		mock.assertBlamesUser(err, "spec.dispatch.luau", "drive key domain " .. tostring(k), errLine)
 	end
-	-- 2026-10-02: the check rides flatten's hash-part walk (`next(t, #t)`) instead of a
+	-- The check rides flatten's hash-part walk (`next(t, #t)`) instead of a
 	-- separate `pairs` pass - a bad key next to a real array part, in a literal or
 	-- assigned afterwards, is still caught with the same id and blame.
+	-- Ref: 2026-10-02
 	local mixed: { { any } } = {
 		{ "literal", function() return { q.Slot(), q.Slot(), [0] = q.Slot() } end },
 		{ "assigned", function()
@@ -729,7 +738,8 @@ print()
 print("=== 21. round11 H-563/H-564/H-565/H-567/H-568 (2026-09-17) — 비브랜드 is* 헬퍼 무시·체인 구멍 index 거부·nil 키 게이트·base 브랜드 no-match 안내·priority NaN·addHandler dedup ===")
 do
 	local q: any = newQuad()
-	-- H-563: a module-level `is*` helper that is not a brand predicate must not kill drive
+	-- A module-level `is*` helper that is not a brand predicate must not kill drive
+	-- Ref: H-563
 	q.isEmpty = function(t: any): boolean
 		return type(t) == "table" and next(t) == nil
 	end
@@ -738,15 +748,17 @@ do
 	end
 	local inst = Instance.new("Frame")
 	q.Dispatch.drive(inst, {}) -- used to die with "props must be a plain { ... } table (got Empty)"
-	-- round13 H-698 / Q106 (2026-09-28): helpers that are false on `{}` and `0` slipped past the old
-	-- probe and killed every non-empty props table; only registered predicates count now
+	-- Pins helpers that are false on `{}` and `0`: a probe of every `is*` field would let them
+	-- kill every non-empty props table; only registered predicates count
+	-- Ref: 2026-09-28 H-698 Q106 round13
 	q.isNonEmptyList = function(t: any): boolean
 		return type(t) == "table" and next(t) ~= nil
 	end
 	q.isHasName = function(t: any): boolean
 		return type(t) == "table" and t.Name ~= nil
 	end
-	-- both modes: since 2026-10-01 the module scan runs on every drive only with q.debug on
+	-- both modes: the module scan runs on every drive only with q.debug on
+	-- Ref: 2026-10-01
 	for _, debugOn in { false, true } do
 		q.debug = debugOn
 		q.Dispatch.drive(inst, {})
@@ -762,7 +774,8 @@ do
 	end
 	q.debug = false
 	q.isEmpty, q.isMobile, q.isNonEmptyList, q.isHasName = nil, nil, nil, nil
-	-- H-564: an index that would leave a gap in the chain is refused
+	-- An index that would leave a gap in the chain is refused
+	-- Ref: H-564
 	q.Dispatch.addHandler({
 		name = "OnlyK",
 		keyType = "string",
@@ -780,7 +793,8 @@ do
 	assert(not okG and string.find(tostring(errG), "Dispatch.process: index 3 would leave a gap in the chain", 1, true) ~= nil, tostring(errG))
 	q.Dispatch.process(inst, "K", 1, 1)
 	q.Dispatch.process(inst, "K", 1, 2) -- #list + 1 is fine (a delegating handler's index + 1)
-	-- H-565: nil key fails fast with a Dispatch message, not a Relate leaf line
+	-- nil key fails fast with a Dispatch message, not a Relate leaf line
+	-- Ref: H-565
 	local okK, errK = pcall(function()
 		q.Dispatch.process(inst, nil, 1, 1)
 	end)
@@ -789,8 +803,9 @@ do
 		q.Dispatch.retractFrom(inst, nil, 1)
 	end)
 	assert(not okR and string.find(tostring(errR), "Dispatch.retractFrom: key must not be nil", 1, true) ~= nil, tostring(errR))
-	-- H-567: a BASE brand at a string key does not blame the provider. [2026-10-02] The Slot's own
-	-- FALLBACK guard (Quad0141) is retired - the no-match message's string-key tail says the same thing.
+	-- A BASE brand at a string key does not blame the provider. The Slot has no
+	-- FALLBACK guard of its own (Quad0141 is retired) - the no-match message's string-key tail says it.
+	-- Ref: H-567, 2026-10-02
 	local errSLine = 0
 	local okS, errS = pcall(function()
 		errSLine = (debug.info(1, "l") :: any) + 1
@@ -804,7 +819,8 @@ do
 		q.Dispatch.drive(Instance.new("Frame"), { Thing = q.Tag() })
 	end)
 	assert(not okT and string.find(tostring(errT), "brand: Tag", 1, true) ~= nil and string.find(tostring(errT), "belongs in a numeric (array) slot", 1, true) ~= nil and string.find(tostring(errT), "provider", 1, true) == nil, "base brand hint: " .. tostring(errT))
-	-- H-613: Context/Provider are base leaves too - must not get the "provider not initialized" hint
+	-- Context/Provider are base leaves too - must not get the "provider not initialized" hint
+	-- Ref: H-613
 	local okCtx, errCtx = pcall(function()
 		q.Dispatch.drive(Instance.new("Frame"), { Thing = q.Context() })
 	end)
@@ -813,7 +829,8 @@ do
 		q.Dispatch.drive(Instance.new("Frame"), { q.Store({ x = q.Source(1) }) })
 	end)
 	assert(not okU and string.find(tostring(errU), "a Store is not a value for any key", 1, true) ~= nil and string.find(tostring(errU), "string key", 1, true) == nil, "Store hint at a numeric key (탐사 I′ 3): " .. tostring(errU))
-	-- H-568: NaN/inf priority refused; the same handler table twice registers once
+	-- NaN/inf priority refused; the same handler table twice registers once
+	-- Ref: H-568
 	local okN, errN = pcall(function()
 		q.Dispatch.addHandler({ isHandlable = function() return false end, priority = 0 / 0, process = function() return Quad.Void end })
 	end)
@@ -1039,7 +1056,8 @@ do
 		assert(not ok and string.find(tostring(err), "Quad0076", 1, true) ~= nil, tostring(err))
 		return tostring(err)
 	end
-	-- each brand's own sentence (Q182 (a): Blocker / AttrKey were "belongs in a numeric slot" - which raised again there)
+	-- each brand's own sentence (pins Blocker / AttrKey not saying "belongs in a numeric slot", which raises again there)
+	-- Ref: Q182 (a)
 	local cases: { { any } } = {
 		{ "Thing", blocker, "a Blocker is not a value for any key: apply it to a State (state:Apply(blocker))" },
 		{ "Thing", key, "an AttrKey is a key, not a value: use it as the key ([q.AttrKey(name)] = value)" },
@@ -1069,9 +1087,10 @@ do
 	local stray = setmetatable({ say = true }, Thing)
 	assert(string.find(noMatch("Thing", stray), "custom sentence", 1, true) == nil, "not a member → not asked")
 	-- the name branches are gone from Dispatch: a Store's and a Context's sentence is exactly what their own hook
-	-- returns (the brand asks the value). round14 확인 패스 code-review 3: Dispatch reads the brand object itself
+	-- returns (the brand asks the value). Dispatch reads the brand object itself
 	-- (`Brand.luau`), not the public `q.Protocols` table - a user who overwrites that table entry (here: the whole
 	-- table with an empty one, then nil) still gets `Quad0076` with the hook's sentence, not a nil-index crash
+	-- Ref: round14 check pass code-review 3
 	local q2 = newQuad()
 	for _, replaced in { { DispatchHint = QuadTypes.Brand() }, false } :: { any } do
 		local q2any: any = q2
@@ -1083,7 +1102,8 @@ do
 				and string.find(tostring(err), "a quad value at a string key: it belongs in a numeric (array) slot", 1, true) == nil, label .. ": the hook's own sentence: " .. tostring(err))
 		end
 	end
-	-- the nil-value tail (`H-257`) stays in Dispatch
+	-- the nil-value tail stays in Dispatch
+	-- Ref: H-257
 	local okNil, errNil = pcall(function() q.Dispatch.process(Instance.new("Frame"), "Thing", nil, 1) end)
 	assert(not okNil and string.find(tostring(errNil), "may be an unwrapped None", 1, true) ~= nil, tostring(errNil))
 	print("PASS")
@@ -1123,8 +1143,9 @@ do
 	assert(count() == 1, "never claimed by quad: one line")
 	capture(function() q.Dispatch.drive(Instance.new("Frame"), { K = 1 }) end)
 	assert(count() == 0, "a live claimed instance: 0 lines")
-	-- round14 확인 패스 code-review 2: once per key - the delegating handlers (StateHandler, NoneHandler) re-dispatch
-	-- the same key at index + 1; only the chain's index 1 asks (`Source(Source(None))` printed four lines before)
+	-- Once per key - the delegating handlers (StateHandler, NoneHandler) re-dispatch
+	-- the same key at index + 1; only the chain's index 1 asks (pins `Source(Source(None))` printing four lines)
+	-- Ref: round14 check pass code-review 2
 	q.Dispatch.addHandler({ name = "NilN", isHandlable = function(_i: any, k: any, v: any) return k == "N" and v == nil end, priority = 1,
 		process = function() return Quad.Void end })
 	capture(function() q.Dispatch.drive(dead, { N = q.Source(q.Source(q.None)) }) end)
@@ -1137,9 +1158,10 @@ end
 
 print()
 print("=== round14 Q154 — Dispatch.process의 index는 그 자리 체인의 다음 깊이(#list + 1)까지: 건너뛰면 핸들러가 불리기 전에 Quad0075(빈 체인의 2, 한 층짜리 체인의 3) ===")
--- Contract: errors/02 Quad0075 ("`index`가 그 자리 체인의 다음 자연스러운 깊이(`#list + 1`)보다 클 때"),
--- `.claude/base/dispatch-core-plan.md` (the chain list is a sequence without holes). Mutant (E69 DI07):
+-- Contract: errors/02 Quad0075 (`index` is past the next natural depth of that seat's chain, `#list + 1`),
+-- dispatch-core-plan (the chain list is a sequence without holes). Mutant:
 -- the gate one slot late (`#list + 2`) - a hole no unwind ever visits.
+-- Ref: E69 DI07
 do
 	local q = newQuad()
 	local log: { string } = {}
@@ -1167,9 +1189,10 @@ end
 
 print()
 print("=== round14 Q154 (2026-10-13 사용자 결정) — Slot은 양의 정수 키 자리에만 놓인다: 0·음수·소수 키는 Quad0076(brand: Slot), 양의 정수 키는 놓인다 ===")
--- Contract: extend/02 `q.Dispatch.process` ("`Slot`은 양의 정수 키 자리에만 놓입니다 ..."), `Slot/Handler.luau`
--- condition. The sentence used to live with the retired `Quad0141` guard and was lost with it (2026-10-02).
+-- Contract: extend/02 `q.Dispatch.process` (a `Slot` goes only at a positive integer key), `Slot/Handler.luau`
+-- condition. Pins the sentence the retired `Quad0141` guard carried, so it is not lost with the guard.
 -- What the refused Slot can still be used for afterwards is not asserted (observed, not a contract).
+-- Ref: 2026-10-02
 do
 	local q = newQuad()
 	for _, key in { 0, -2, 1.5 } do

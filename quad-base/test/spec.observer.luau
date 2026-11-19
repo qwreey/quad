@@ -1,8 +1,9 @@
 --[[
-	Observer 계약 -`.claude/base/source-state-plan.md` "전파 루프 - 확정 의사코드"(`_receive`/`_catchUp`/
-	생성자 순서) / "`state:Observer(fn)`" 절(등록 즉시 1회, `fn(targetState, self, emitFrom?)`, `nil` 계약),
-	`.claude/base/lifecycle-pattern.md` "(2) 전역 경로"(네 진입점, `H-183` `_running`) / "(1)"(`bindLifetime`의
-	커밋 전 `_assertBindable` 문의 -`H-184`) / "(4) 실제 호출부"(`canExecute` 게이팅).
+	Observer 계약 - source-state-plan 문서의 전파 루프 의사코드(`_receive`/`_catchUp`/
+	생성자 순서)와 `state:Observer(fn)`(등록 즉시 1회, `fn(targetState, self, emitFrom?)`, `nil` 계약),
+	lifecycle-pattern 문서의 (2) 전역 경로(네 진입점, `_running`) / (1)(`bindLifetime`의
+	커밋 전 `_assertBindable` 문의) / (4) 실제 호출부(`canExecute` 게이팅).
+	Ref: H-183 H-184 source-state-plan, lifecycle-pattern (1) (2) (4)
 ]]
 
 local Quad = require("../src")
@@ -33,8 +34,9 @@ do
 	assert((s :: any)._subs[o] == true, "joined the subscriber set (before the install run — round13 3′)")
 	assert((o :: any)._rerunRequired == false, "no hold after the install run (seeded false — one meaning: a change while unexecutable)")
 	assert(o.Subscribed == false, "Subscribed starts false (shared flag, same as Effect — H-189)")
-	-- 설치 발화 도중 온 변경은 그 자리에서 다시 돌지 않고 보류된다(2026-10-01 사용자 결정 "설치 중 즉시 도는거 아님") -
+	-- 설치 발화 도중 온 변경은 그 자리에서 다시 돌지 않고 보류된다 -
 	-- 세부는 10절. 여기선 보류 장치가 Effect의 `_pending`을 따로 두지 않는다는 것만(하나의 뜻: `_rerunRequired`)
+	-- Ref: 2026-10-01
 	assert((o :: any)._pending == nil, "no `_pending` field — the install window holds through `_rerunRequired`")
 	print("PASS")
 end
@@ -207,8 +209,9 @@ end
 print()
 print("=== 9a. H-332 — 재진입 파동(fn 안에서 자기 Source를 Set)이 바깥 fn 꼬리의 _running 가드를 풀지 않는다 — 관측, 계약 아님 ===")
 do
-	-- [2026-10-01] Observer가 자기 상류를 되먹이는 것은 UB(레퍼런스 core/05). 저장/복원(H-332)은 비용이 0이라 남긴
+	-- Observer가 자기 상류를 되먹이는 것은 UB(레퍼런스 core/05). 저장/복원은 비용이 0이라 남긴
 	-- 내부 동작이고, 이 절은 그 회귀 검사일 뿐 사용자에게 약속하는 동작이 아니다.
+	-- Ref: 2026-10-01 H-332
 	local s = Source(1)
 	local n = 0
 	local tailErr: any = nil
@@ -251,7 +254,8 @@ do
 	end)
 	assert(subErr ~= nil and string.find(subErr, "inside its own fn", 1, true) ~= nil, "Subscribe inside the install fire errors: " .. tostring(subErr))
 	assert(bindErr ~= nil and string.find(bindErr, "inside its own fn", 1, true) ~= nil, "bindLifetime inside the install fire errors: " .. tostring(bindErr))
-	-- H-184: the refused bind committed NOTHING - the handle binds cleanly afterwards
+	-- The refused bind committed NOTHING - the handle binds cleanly afterwards
+	-- Ref: H-184
 	assert(quad.Backend.canBound(o), "not half-bound after the refusal")
 	quad.Backend.bindLifetime(inst, o)
 	assert(quad.Backend.canExecute(o), "binds cleanly after construction")
@@ -273,7 +277,8 @@ do
 	s3:Set(1)
 	assert(recvErr ~= nil and string.find(recvErr, "inside its own fn", 1, true) ~= nil, "entry point inside a _receive fn errors: " .. tostring(recvErr))
 	-- fn이 error로 죽으면 _running이 선 채 남는다 - 진입점은 막히지만 발화는 계속
-	-- (오류 시 구조 깨짐은 설계상 인정 - 사용자 확정 2026-08-31)
+	-- (오류 시 구조 깨짐은 설계상 인정한다)
+	-- Ref: 2026-08-31
 	local s4 = Source(0)
 	local fires = 0
 	local o4: any = s4:Observer(function(_, _, from)
@@ -290,7 +295,8 @@ do
 	assert(not pcall(function()
 		o4:Subscribe()
 	end), "(re)subscribing refuses while the flag is up")
-	-- round11 Q63 (b): releasing is NOT gated - a thrown-and-stuck handle can still be unsubscribed
+	-- Releasing is NOT gated - a thrown-and-stuck handle can still be unsubscribed
+	-- Ref: Q63 (b) round11
 	local s5 = Source(0)
 	local o5: any = s5:Observer(function(_, _, from) if from ~= nil then error("boom") end end):Subscribe()
 	assert(not pcall(function() s5:Set(1) end), "propagates")
@@ -326,8 +332,8 @@ print("=== 10. 설치 창 — 합류가 먼저라 설치 fn 도중 온 변경은
 do
 	-- 관측 - 계약 아님(트리거 쪽): 설치 창에 변경을 들이는 길은 그 fn 자신(이나 그 fn이 깨운 핸들)이 자기 상류를
 	-- 되먹이는 것뿐이고 그건 Observer에게 UB다. 보류 자체는 "실행할 수 없을 때 온 변경은 보류, 묶일 때 한 번"
-	-- (H-159)이고, 사용자 결정(2026-10-01): "설치 발화 중에 변경을 계속 받을 필요 없고 ... pending 으로 끝날 수 있음.
-	-- 설치 중 즉시 도는거 아님".
+	-- 이고, 설치 발화 중에는 변경을 즉시 다시 돌리지 않고 보류로 끝날 수 있다.
+	-- Ref: 2026-10-01 H-159
 	-- (1) the install fn clamps its own target: fn runs once, the change is held, the bind replays it once
 	local s = Source(50)
 	local seen: { number } = {}
@@ -408,8 +414,9 @@ end
 print()
 print("=== 11. round13 3′ C6 (2026-09-30) — Source를 직접 보는 Observer는 중첩 파동에서 같은 리비전을 두 번 돌지 않는다(_seenRevision); 순서 의존이라 해시 순서를 흔들어 반복 ===")
 do
-	-- 2026-10-01: the nested wave comes from an Effect setting its own dep (defined - its re-run is deferred);
+	-- The nested wave comes from an Effect setting its own dep (defined - its re-run is deferred);
 	-- an Observer feeding its own target is undefined, so that shape is not pinned here
+	-- Ref: 2026-10-01
 	local twice = 0
 	for trial = 1, 100 do
 		local s = Source(0)
@@ -582,9 +589,10 @@ do
 		end
 		return table.concat(seen, ",")
 	end
-	-- 2026-10-01: "install"/"clamp" are an fn writing its own dep - defined for an Effect (deferred re-run),
+	-- "install"/"clamp" are an fn writing its own dep - defined for an Effect (deferred re-run),
 	-- undefined for an Observer (own-upstream feedback). Compared on the defined scenarios only; the
 	-- Effect side of the other two is pinned, the Observer side is not
+	-- Ref: 2026-10-01
 	local expected = { held = "0,2,3", revive = "0" }
 	for _, name in { "held", "revive" } do
 		local o, e = scenario("Observer", name), scenario("Effect", name)
@@ -648,7 +656,8 @@ do
 	assert(countOf(LINE) == 1, "debug on: one line per Observer: " .. table.concat(lines, " | "))
 	-- normal paths stay silent: setting OTHER targets, an Effect downstream writing its upstream, a thrown
 	-- fn's stuck `_running` on the next change (the `q.Out`/`OnChange` round trip involves no user Observer - the property
-	-- binding's handle is StateHandler's, marked `_internal`; a debug-forced test.sh run on 2026-10-01 printed no line for it)
+	-- binding's handle is StateHandler's, marked `_internal`; a debug-forced test.sh run printed no line for it)
+	-- Ref: 2026-10-01
 	capture(function()
 		local a, b = dq.Source(0), dq.Source(0)
 		local oa = a:Observer(function(target)
@@ -696,9 +705,10 @@ do
 		o:Unsubscribe()
 	end)
 	assert(countOf(LINE) == 0, "an `_internal` handle is skipped")
-	-- 2026-10-01 (user decision): a callback on a Slot's `Length`/`Offset` that CRUDs a Slot so the value
+	-- A callback on a Slot's `Length`/`Offset` that CRUDs a Slot so the value
 	-- moves again goes through the bookkeeping recompute (the Slot settles it) - defined, no line. Both
-	-- shapes nest this handle's run (measured: each printed before the bookkeeping skip existed).
+	-- shapes nest this handle's run (measured: each printed a line without the bookkeeping skip).
+	-- Ref: 2026-10-01
 	capture(function()
 		local Instance = mock.Instance
 		-- (1) Length of sB, CRUD inside it (a header that depends on the list's length)
@@ -733,8 +743,9 @@ do
 		p2:Destroy()
 	end)
 	assert(countOf(LINE) == 0, "a loop routed through the Slot bookkeeping is skipped: " .. table.concat(lines, " | "))
-	-- round14 `H-886`: the same rule for the mount/re-seat write - an Offset callback that re-seats its own
+	-- The same rule for the mount/re-seat write - an Offset callback that re-seats its own
 	-- Slot (Extract + Add) reaches the Offset Source through `setOffsetSource`, not `recompute`; skipped too
+	-- Ref: H-886 round14
 	capture(function()
 		local Instance = mock.Instance
 		local host = Instance.new("Frame")
@@ -819,8 +830,9 @@ do
 		o:Unsubscribe()
 	end)
 	assert(countOf(LINE) == 0, "an internal handle's install window is skipped: " .. table.concat(lines, " | "))
-	-- Q174: a State placed in props - its handler's Observer is not internal; a Ref callback its dispatch
-	-- set off writes the State back during the install (Q5 - undefined): one line
+	-- A State placed in props - its handler's Observer is not internal; a Ref callback its dispatch
+	-- set off writes the State back during the install (undefined): one line
+	-- Ref: Q174 Q5
 	capture(function()
 		local inst = mock.Instance.new("Frame")
 		local r = dq.Ref(nil :: any)
@@ -859,9 +871,10 @@ end
 print()
 print("=== 15. round14 Q154 — 게이트 아래의 Observer는 flush 통지를 받는다(Q109의 건너뜀은 Source가 직접 보낸 통지에만 적용): Gate 바로 아래 / 그 아래 Compute / Blocker 아래 ===")
 -- Contract: a gate holds emits and hands them on at flush (core/03 `state:Gate`, sugar/06 Blocker) - an
--- Observer subscribed below it runs on every flush. Q109's "already ran on this revision" skip is for a
--- delivery a Source makes itself (`Observer.luau` `_receive`). Mutant (round14 explore E, O03): the
+-- Observer subscribed below it runs on every flush. The "already ran on this revision" skip is for a
+-- delivery a Source makes itself (`Observer.luau` `_receive`). Mutant: the
 -- `from == self._state` half of that test dropped - every flush below a gate was discarded.
+-- Ref: Q109 round14 explore E O03
 do
 	-- a gate that passes while `open`, holds otherwise; `flush()` hands on what it held
 	local function switchGate(upstream: any): (any, { open: boolean, flush: () -> () })

@@ -1,9 +1,10 @@
 --!strict
 --[[
-	에러 식별자(`QuadNNNN`) - 사용자 결정 2026-09-22(`base/error-id-plan.md`): 모든 quad 에러 메시지는
+	에러 식별자(`QuadNNNN`): 모든 quad 에러 메시지는
 	Luau의 `파일:줄: ` 접두 바로 뒤 첫 토큰으로 4자리 식별자를 단다. 여기서는 (1) 던진 문자열의 모양,
 	(2) `Fallback`이 그 문자열을 그대로 넘겨 `err`에서 번호로 분기할 수 있다는 것만 본다 - 번호와 raise 자리의 대응(같은 번호를 여러 자리에서 던지면 `-- error-code: shared`)과
 	문서 절 존재는 `scripts/error-codes.py`(test.sh 게이트)가 검사한다.
+	Ref: 2026-09-22 error-id-plan
 ]]
 
 local Quad = require("../src")

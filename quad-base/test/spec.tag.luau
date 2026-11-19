@@ -1,9 +1,10 @@
 --[[
-	Tag 계약 (M10, round16 spike) - 값 API(`base/tag-plan.md` "값 모양") +
+	Tag 계약 - 값 API(`base/tag-plan.md` "값 모양") +
 	TagFallbackHandler 참조 카운트(같은 문서 "메커니즘" 절: addTag는 process,
 	removeTag는 retractor, 위치(k) 기준 홀더 집합, 배치 호출, 깜빡임 방지) +
 	미주입 스텁 안내 에러. mock의 tag op(`installTagAttrOps`)와 호출
 	로그로 "실제 엔진 호출은 진짜 바뀐 이름에만"을 직접 관측한다.
+	Ref: M10 round16 spike
 ]]
 
 local Quad = require("../src")
@@ -27,7 +28,7 @@ do
 	assert(m:Contains("selected") and m:Contains("primary") and m:Contains("hover"), "Merged = lossless union")
 	assert(q.isTag(q.Tag()), "empty Tag is valid")
 	local n = 0
-	for name, present in a do -- 2026-09-15: `__iter` replaced `:Names()`
+	for name, present in a do -- iterates with `__iter`
 		local s: string = name
 		assert(type(s) == "string" and present == true, "__iter yields (name, true)")
 		n += 1
@@ -47,11 +48,12 @@ print()
 print("=== 2. 미주입 스텁 — 백엔드 없는 quad에서 Tag를 걸면 안내 에러(blame은 사용자 줄) ===")
 do
 	local q = Quad.NewModule()
-	-- [M10 엔진 축] mockProvider가 이제 tag op까지 심으므로(installLifetime은
-	-- 그 위임 래퍼) "생명주기만 설치"가 불가능해졌다 - 모듈 자신의 스텁을
+	-- mockProvider가 tag op까지 심으므로(installLifetime은
+	-- 그 위임 래퍼) "생명주기만 설치"가 불가능하다 - 모듈 자신의 스텁을
 	-- 붙잡아 뒀다가 프로바이더 설치 뒤 그 op만 되돌린다(Tag.luau는
-	-- `module.Backend.addTag`를 호출 시점에 읽는다, `H-174`). 그래야 디스패치 경유
-	-- blame 경로(핸들러 프레임을 지나 사용자 줄까지)가 계속 검증된다(통합 리뷰).
+	-- `module.Backend.addTag`를 호출 시점에 읽는다). 그래야 디스패치 경유
+	-- blame 경로(핸들러 프레임을 지나 사용자 줄까지)가 계속 검증된다.
+	-- Ref: M10 engine axis, H-174, integration review
 	local stub = q.Backend.addTag
 	mock.installLifetime(q)
 	q.Backend.addTag = stub
@@ -64,7 +66,8 @@ do
 	assert(not ok, "must error without a backend")
 	assert(string.find(tostring(err), "addTag is not available", 1, true) ~= nil, "guidance message: " .. tostring(err))
 	mock.assertBlamesUser(err, "spec.tag.luau", "stub blame", errLine)
-	-- 통합 감사 2라운드: 생성자, 합성 검증도 사용자 줄을 blame(H-238 태깅)
+	-- 생성자, 합성 검증도 사용자 줄을 blame(표면 태깅)
+	-- Ref: H-238 integration audit 2
 	local errCLine = 0
 	local okC, errC = pcall(function()
 		errCLine = (debug.info(1, "l") :: any) + 1
@@ -72,7 +75,8 @@ do
 	end)
 	assert(not okC and string.find(tostring(errC), "names must be strings", 1, true) ~= nil, "constructor validates: " .. tostring(errC))
 	mock.assertBlamesUser(errC, "spec.tag.luau", "constructor blame", errCLine)
-	-- 핸드오버 리뷰 `H-344`: Removed도 Added와 같은 검증 - 비문자열은 조용한 no-op이 아니다
+	-- Removed도 Added와 같은 검증 - 비문자열은 조용한 no-op이 아니다
+	-- Ref: H-344 handover review
 	local errRLine = 0
 	local okR, errR = pcall(function()
 		errRLine = (debug.info(1, "l") :: any) + 1
@@ -80,8 +84,9 @@ do
 	end)
 	assert(not okR and string.find(tostring(errR), "names must be strings", 1, true) ~= nil, "Removed validates: " .. tostring(errR))
 	mock.assertBlamesUser(errR, "spec.tag.luau", "Removed blame", errRLine)
-	-- [2026-09-21 user decision] a nil ARGUMENT is "nothing" -`Added`/`Removed`/constructor slots/`Merged` slots;
+	-- A nil ARGUMENT is "nothing" -`Added`/`Removed`/constructor slots/`Merged` slots;
 	-- the immutable idiom `tag:Added(if cond then "x" else nil)` stays an expression that must be assigned
+	-- Ref: 2026-09-21
 	local nilAdded = q.Tag("a"):Added(nil)
 	assert(nilAdded:Contains("a") and not nilAdded:Contains("x"), "Added(nil) = clone with nothing added")
 	local nilRemoved = q.Tag("a"):Removed(nil)
@@ -108,10 +113,10 @@ do
 	end)
 	assert(not okM, "Merged validates")
 	mock.assertBlamesUser(errM, "spec.tag.luau", "Merged blame", errMLine)
-	-- 3순회 `H-380`: a Source / AttrKey / hash table / nil-hole list used to pass
-	-- `ipairs` as an EMPTY list (silent no-op) - still validation errors. A Tag VALUE
-	-- left this set on 2026-09-07 (user decision, `archive/surveys/2026-09-07-source-layout-plan.md` 3절
-	-- (b)): `names` is `string | Tag | { names }` everywhere, see the positives below.
+	-- A Source / AttrKey / hash table / nil-hole list must not pass
+	-- `ipairs` as an EMPTY list (silent no-op) - validation errors. A Tag VALUE
+	-- is not in this set: `names` is `string | Tag | { names }` everywhere, see the positives below.
+	-- Ref: H-380, 2026-09-07 archive/surveys/2026-09-07-source-layout-plan.md 3 (b)
 	local a = q.Tag("alpha")
 	for label, bad in { source = q.Source(1), attrKey = q.AttrKey("k"), hash = { gamma = true }, hole = { "b", nil, "c" }, nested = { "b", { 42 } } } :: { [string]: any } do
 		local errLLine = 0
@@ -125,8 +130,9 @@ do
 		assert(not pcall(function() q.Tag(bad) end), label .. ": constructor validates too")
 	end
 	assert(a:Added({ "b", "c" }):Contains("c") and not a:Added({}):Contains("b"), "a real {string} list (and an empty one) still works")
-	-- 2026-09-07 (3절 (b)): the three shapes through every door - constructor, Added, Removed -
+	-- The three shapes through every door - constructor, Added, Removed -
 	-- and nested to any depth; Tag.Merged stays the Tags-only strict spelling
+	-- Ref: 2026-09-07 source-layout-plan 3 (b)
 	local g = q.Tag("gamma", "delta")
 	local mixed = q.Tag(a, "x", { "y", g, { "w" } }, { "list", "only" })
 	for _, name in { "alpha", "x", "y", "gamma", "delta", "w", "list", "only" } do
@@ -136,15 +142,17 @@ do
 	assert(a:Added(g):Contains("delta") and a:Added({ g, "z" }):Contains("z"), "Added takes a Tag / a list holding a Tag")
 	assert(not mixed:Removed(g):Contains("gamma") and mixed:Removed({ "x", g }):Contains("alpha"), "Removed takes the same union")
 	assert(not pcall(function() q.Tag.Merged(g, "x" :: any) end), "Merged stays Tags-only")
-	-- `H-417` (외부 리뷰 G-01): an empty name is rejected at the surface, not inside the engine op
+	-- An empty name is rejected at the surface, not inside the engine op
+	-- Ref: H-417 G-01 external review
 	local errELine = (debug.info(1, "l") :: any) + 1
 	for label, f in { ctor = function() q.Tag("") end, added = function() a:Added("") end, list = function() a:Added({ "b", "" }) end } :: { [string]: () -> () } do
 		local okE, errE = pcall(f)
 		assert(not okE and string.find(tostring(errE), "empty string", 1, true) ~= nil, label .. ": empty tag name rejected: " .. tostring(errE))
 		mock.assertBlamesUser(errE, "spec.tag.luau", label .. " empty-name blame", errELine)
 	end
-	-- 4순회 `H-389` (ii)/(iii) kept: the metatable message names the shape, the plain-branded
+	-- The metatable message names the shape, the plain-branded
 	-- message names its kind - neither mentions a metatable it has not got
+	-- Ref: H-389 (ii) (iii)
 	local _, errMT = pcall(function() a:Added(setmetatable({ "b" }, {}) :: any) end)
 	assert(string.find(tostring(errMT), "table with a metatable", 1, true) ~= nil, "non-Tag metatable table: shape message: " .. tostring(errMT))
 	local _, errAK = pcall(function() a:Added(q.AttrKey("k") :: any) end)

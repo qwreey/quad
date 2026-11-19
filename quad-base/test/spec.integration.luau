@@ -1,9 +1,10 @@
 --[[
-	M3 종합 - mock 대상 테스트 (`ROADMAP.md` M3 마지막 항목). 디스패치 엔진
+	디스패치 종합 - mock 대상 테스트. 디스패치 엔진
 	전체(process/drive/부기/내장 핸들러 4종 + spec-로컬 소비자)를 mock
 	Instance에 대고 end-to-end로 돌린다. 개별 계약의 정본 spec은 각자
-	(spec.dispatch/drive/lengthoffset/nonenil/leaf) - 여기는 그 조합이 실제
+	(`spec.{dispatch,drive,lengthoffset,nonenil,leaf}`) - 여기는 그 조합이 실제
 	트리 하나에서 같이 굴러가는지만 본다.
+	Ref: M3
 ]]
 
 local QuadTypes = require("../luau_packages/quad_types")
@@ -14,7 +15,8 @@ local newQuad = mock.newQuad
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 
 -- spec-로컬 소비자 둘 - 해시 키는 mock property에 그대로 쓰는 핸들러,
--- 배열 문자열은 mock 공유 leaf(`H-271` - SpecElement 복사본을 접음).
+-- 배열 문자열은 mock 공유 leaf.
+-- Ref: H-271
 local function addConsumers(q: any, sources: { any })
 	q.Dispatch.addHandler({
 		name = "SpecProperty",

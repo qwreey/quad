@@ -1,4 +1,7 @@
---[[ Relate 계약 -`.claude/base/relate-plan.md` "API (확정)" / "실제 구조 (확정, 2026-08-08 세션)" ]]
+--[[
+	Relate 계약 - API와 실제 구조.
+	Ref: 2026-08-08 relate-plan
+]]
 
 local Relate = require("../src/Relate")
 local Quad = require("../src")
@@ -103,10 +106,12 @@ do
 		local ok2, err2 = pcall(function() return (r :: any)[m](r, {}, nil, 1) end)
 		assert(not ok2 and string.find(tostring(err2), `Relate:{m}: key must not be nil`, 1, true) ~= nil, m .. " key: " .. tostring(err2))
 	end
-	-- (the batch Blocker accessor left the public surface 2026-10-01 -`_getBlocker`, internal)
+	-- (the batch Blocker accessor is not public surface -`_getBlocker`, internal)
+	-- Ref: 2026-10-01
 	local q = Quad.NewModule()
 	assert((q.Bookkeeping :: any).getBlocker == nil, "getBlocker is not public")
-	-- `H-504` (round8 K-2): the sibling public surfaces too - no leaf-module name (`Relate:`) in the message
+	-- The sibling public surfaces too - no leaf-module name (`Relate:`) in the message
+	-- Ref: H-504 K-2 round8
 	local cases: { { any } } = { { "getBookkeeping", 1 }, { "getOffsetAt", 1 }, { "setLength", 1, 1 }, { "setOffsetSource", 1, q.None }, { "setEmpty", 1 } }
 	for _, c in cases do
 		local name = c[1] :: string

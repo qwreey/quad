@@ -1,9 +1,9 @@
 --[[
-	Length/Offset bookkeeping -`.claude/base/dispatch-core-plan.md`
-	"Length/Offset" / "두 필드" / "배치 등록을 안전하게 만드는 Blocker 게이팅"
-	sections (M3 unit 2). Handlers don't exist yet, so registrations are called
-	directly the way leaf handlers will call them; `inst` is a mock Instance
-	(the bk itself is gchold-anchored -`H-229` pattern).
+	Length/Offset bookkeeping: the Length/Offset rules, the two cursor fields, and
+	Blocker gating for batch registration. Registrations are called
+	directly the way leaf handlers call them; `inst` is a mock Instance
+	(the bk itself is gchold-anchored).
+	Ref: H-229 dispatch-core-plan (Length/Offset, two fields, Blocker gating), M3 unit 2
 ]]
 
 local QuadTypes = require("../luau_packages/quad_types")
@@ -13,7 +13,7 @@ local Instance = mock.Instance
 -- strict 모드에서 `collectgarbage`는 선언 안 된 전역 - 표준 luau CLI엔 있다(Roblox엔 없음)
 local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 
-local newQuad = mock.newQuad -- `H-261`: 공용 헬퍼는 mock이 소유
+local newQuad = mock.newQuad -- 공용 헬퍼는 mock이 소유
 
 -- 값 변경을 세는 프로브 - Source에 Observer를 달아 Set 횟수를 센다
 local function probe(q: QuadTypes.Quad, src: any): () -> number
@@ -68,7 +68,7 @@ do
 	local inst = Instance.new("Frame")
 	local len1 = q.Source(2)
 	local s1, s2, s3 = q.Source(-1), q.Source(-1), q.Source(-1)
-	local elem1 = Instance.new("Frame") -- 그 자리 요소(H-141: gatedRecompute가 조회할 키)
+	local elem1 = Instance.new("Frame") -- 그 자리 요소(gatedRecompute가 조회할 키)
 	q.Bookkeeping.setOffsetSource(inst, 1, s1)
 	q.Bookkeeping.setLength(inst, 1, len1, inst, elem1)
 	q.Bookkeeping.setOffsetSource(inst, 2, s2)
@@ -82,7 +82,8 @@ do
 	assert(s2:Get() == 5 and s3:Get() == 6, "trailing offsets follow the State length")
 	assert(s1:Get() == 0 and s1Sets() == 0, "positions at or before the change don't re-Set")
 
-	-- 같은 값 재-Set: Source는 항상 emit(H-68)하지만 recompute의 ~= 가드가 offset 쓰기를 거른다
+	-- 같은 값 재-Set: Source는 항상 emit하지만 recompute의 ~= 가드가 offset 쓰기를 거른다
+	-- Ref: H-68
 	local s3Sets = probe(q, s3)
 	len1:Set(5)
 	assert(s3Sets() == 0, "unchanged offsets are not re-Set (Get ~= abs guard)")
@@ -105,7 +106,8 @@ do
 			local src = q.Source(-1)
 			sources[k] = src
 			-- 프로브를 **등록 전에** 설치해야 배치 중의 모든 Set이 세어진다 -
-			-- drive가 끝난 뒤 달면 vacuous(리뷰 지적, `H-239`)
+			-- drive가 끝난 뒤 달면 vacuous
+			-- Ref: H-239
 			setCounts[k] = 0
 			local obs = (src :: any):Observer(function()
 				setCounts[k] += 1
@@ -189,10 +191,11 @@ do
 	local bk = q.Bookkeeping.getBookkeeping(inst)
 	assert(bk.offsetCacheValidUpTo == 4, "cache valid to the pulled position")
 	q.Bookkeeping.setLength(inst, 3, 7)
-	-- 무효화는 둘 다 i까지 당긴다. [2026-09-08 `H-483`] setLength 꼬리의 동기 recompute는
-	-- None 자리(발행 채널 없음)에서 더 이상 캐시를 데우지 않으므로 캐시 커서는 당겨진
+	-- 무효화는 둘 다 i까지 당긴다. setLength 꼬리의 동기 recompute는
+	-- None 자리(발행 채널 없음)에서 캐시를 데우지 않으므로 캐시 커서는 당겨진
 	-- 그대로 관측된다 - 값은 getOffsetAt이 온디맨드로 채워 답한다: 뒤 자리는 새
 	-- 길이를 반영하고, i 이전 접두는 살아남은 캐시 그대로다.
+	-- Ref: 2026-09-08 H-483
 	assert(bk.offsetCacheValidUpTo == 3, "pulled to i and left there (flat recompute no longer warms the cache): " .. bk.offsetCacheValidUpTo)
 	assert(q.Bookkeeping.getOffsetAt(inst, 4) == 9, "positions after i reflect the new length")
 	assert(bk.offsetCacheValidUpTo == 4, "the pull refilled the cache on demand")
@@ -262,7 +265,7 @@ do
 			`setLength rejects {tostring(bad)}: {tostring(err)}`
 		)
 		-- errorBeforeNearest(사용자 입력) - 부른 쪽(이 파일)을 blame
-		mock.assertBlamesUser(err, "spec.lengthoffset.luau", "gate blame", errLine) -- `H-282`: 내부-제외까지
+		mock.assertBlamesUser(err, "spec.lengthoffset.luau", "gate blame", errLine) -- 내부-제외까지
 		local ok2, err2 = pcall(function()
 			q.Bookkeeping.setOffsetSource(owner, bad :: any, q.None)
 		end)
@@ -270,8 +273,9 @@ do
 			not ok2 and string.find(tostring(err2), "positive integer", 1, true) ~= nil,
 			`setOffsetSource rejects {tostring(bad)}: {tostring(err2)}`
 		)
-		-- round3 `H-434`: setEmpty는 Dispatch 표면(H-242 태그)이라 자기 앞에서 검증한다 - 안쪽 setOffsetSource가
-		-- 던지면 nearest+1이 setEmpty 본문(quad 내부)을 blame했다
+		-- setEmpty는 Dispatch 표면(표면 태그)이라 자기 앞에서 검증한다 - 안쪽 setOffsetSource가
+		-- 던지면 nearest+1이 setEmpty 본문(quad 내부)을 blame하기 때문이다
+		-- Ref: H-434 H-242 round3
 		local err4Line = 0
 		local ok4, err4 = pcall(function()
 			err4Line = (debug.info(1, "l") :: any) + 1
@@ -296,7 +300,8 @@ do
 		`contiguity is still recompute's own error, not this gate's: {tostring(err3)}`
 	)
 	assert(bk.N == 3, "the sparse position itself passed the gate before recompute objected")
-	-- `H-280`: 공개 표면 셋째(getOffsetAt)도 같은 게이트 - 0이면 cache[0](nil) 반환이었다
+	-- 공개 표면 셋째(getOffsetAt)도 같은 게이트 - 게이트가 없으면 0에서 cache[0](nil)을 돌려준다
+	-- Ref: H-280
 	local ok4, err4 = pcall(function()
 		q.Bookkeeping.getOffsetAt(owner, 0)
 	end)
@@ -307,11 +312,12 @@ end
 print()
 print("=== 10. H-240의 원 재현(길이 Compute의 fn이 같은 owner의 앞자리를 setLength)은 round10 Q50 (a)부터 Compute 재진입 error다 — 그 fn이 중첩 recompute를 통해 자기 값을 다시 읽으므로 ===")
 do
-	-- Before Q50 the nested recompute re-ran len2's fn inside itself (twice per generation) and
-	-- the H-240 cursor rewind hid it. The read-window rewinds (H-240 checks 1) 2), getOffsetAt's
-	-- restart) were removed in round14 Q171 (a) (2026-10-06): a Compute length's fn that lowers a
+	-- Pins that the nested recompute does not re-run len2's fn inside itself (twice per generation).
+	-- There are no read-window rewinds (cursor checks 1) 2), getOffsetAt's
+	-- restart): a Compute length's fn that lowers a
 	-- cursor is undefined (Compute purity). The defined rewind is spec 5 (the offset:Set window).
 	-- Handler-author rule: a length Compute must not mutate its own owner's bookkeeping.
+	-- Ref: 2026-10-06 Q50 H-240 Q171 (a) round14
 	local q = newQuad()
 	local inst = Instance.new("Frame")
 	local s1 = q.Source(1)
@@ -345,8 +351,9 @@ do
 		q.Bookkeeping.setOffsetSource(inst, 1, {} :: any) -- not a Source and not None
 	end)
 	assert(not okBad, "a non-Source offset target errors")
-	-- bookkeeping untouched - before H-392 `sourceList[1]` held the bad table and
+	-- bookkeeping untouched - pins the case where `sourceList[1]` held the bad table and
 	-- the next setLength died inside recomputeBlocker:On(), freezing the owner
+	-- Ref: H-392
 	assert((q :: any).Bookkeeping.getBookkeeping(inst).sourceList[1] == nil, "nothing was written before the read raised")
 	q.Bookkeeping.setOffsetSource(inst, 1, q.None)
 	q.Bookkeeping.setLength(inst, 1, 5)
@@ -362,8 +369,9 @@ do
 		q.Bookkeeping.getOffsetAt(inst, 3)
 	end)
 	assert(not okFar and string.find(tostring(errFar), "past N+1", 1, true) ~= nil and string.find(tostring(errFar), "skipped its position registration", 1, true) ~= nil, "past N+1 names both causes (range / missing registration): " .. tostring(errFar))
-	-- 6순회 `H-408`: the same range fault through the sibling surface `setOffsetSource`
-	-- blames the caller too (nearest used to land on Bookkeeping.luau itself)
+	-- The same range fault through the sibling surface `setOffsetSource`
+	-- blames the caller too (pins nearest landing on Bookkeeping.luau itself)
+	-- Ref: H-408
 	local errViaLine = 0
 	local okVia, errVia = pcall(function()
 		errViaLine = (debug.info(1, "l") :: any) + 1
@@ -404,11 +412,12 @@ do
 	local errRLine = 0
 	local okR, errR = pcall(function()
 		errRLine = (debug.info(1, "l") :: any) + 1
-		len:Set(-4) -- the length observer validates BEFORE recomputing (round3 `H-445`)
+		len:Set(-4) -- the length observer validates BEFORE recomputing
 	end)
 	assert(not okR and string.find(tostring(errR), "length must be a non-negative integer", 1, true) ~= nil, "State length checked in its observer: " .. tostring(errR))
 	mock.assertBlamesUser(errR, "spec.lengthoffset.luau", "State length blame is the :Set line", errRLine)
-	-- `H-445`: the throw happened outside the recomputeBlocker window - the owner is NOT frozen
+	-- The throw happened outside the recomputeBlocker window - the owner is NOT frozen
+	-- Ref: H-445 round3
 	len:Set(3)
 	assert(q.Bookkeeping.getOffsetAt(inst, 3) == 3, "offsets keep flowing after the rejected value")
 	print("PASS")
@@ -417,7 +426,7 @@ end
 print("=== 13. 탐사 A H-472 — recompute의 sourceList nil 메시지가 빠뜨린 등록 절반(setOffsetSource)을 짚는다(H-427 lengthList 형제와 대칭) ===")
 do
 	local q = newQuad()
-	q.Dispatch.addHandler({ -- an `H-39` leaf that registers only half
+	q.Dispatch.addHandler({ -- a leaf that registers only half
 		name = "BadLeaf",
 		isHandlable = function(_i: any, k: any, v: any): boolean return type(k) == "number" and v == "bad-leaf" end,
 		priority = q.Dispatch.HANDLER_PRIORITY_NORMAL,
@@ -432,10 +441,11 @@ print()
 print()
 print("=== 14. 2026-09-08 감사 A-3 — H-483 None 분기 + 되감기: 커서가 None 자리로 내려가도 그 자리부터 다시 돈다 ===")
 do
-	-- 5절, 10절은 모든 자리가 Source라 `H-483`이 가른 None 분기(검사 1) 생략, 커서만 전진)를
-	-- 되감기 경로에서 한 번도 밟지 않았다. 여기선 None과 Source를 섞고, 재진입 setLength가
+	-- 5절, 10절은 모든 자리가 Source라 None 분기(검사 1) 생략, 커서만 전진)를
+	-- 되감기 경로에서 밟지 않는다. 여기선 None과 Source를 섞고, 재진입 setLength가
 	-- 커서를 정확히 None 자리(2)로 내린다 - 검사 2) 가 잡아 i=2에서 재개하고, None 분기는
 	-- 진입 스냅샷 뒤 사용자 코드 창 없이 커서만 올린 뒤 뒤 Source들이 새 베이스로 Set된다.
+	-- Ref: H-483
 	local q = newQuad()
 	local inst = Instance.new("Frame")
 	local src1, src3, src5 = q.Source(-1), q.Source(-1), q.Source(-1)
@@ -597,10 +607,11 @@ end
 
 print()
 print("=== round14 Q154 — 되감기 한도는 자리 계산 한 번의 것: 수렴하는 고리가 여러 번의 계산에 걸쳐 합쳐서 1만 번 넘게 되감아도 던지지 않는다 ===")
--- Contract: core/06 `slot.Offset` ("한 번의 자리 계산이 1만 번 넘게 되감으면 ... `Quad0267`"), errors/02
--- Quad0267 ("한 번의 자리 계산이"). The section above pins the limit inside ONE pass ((a) divergent,
+-- Contract: core/06 `slot.Offset` (one offset pass that rewinds more than 10,000 times raises `Quad0267`),
+-- errors/02 Quad0267. The section above pins the limit inside ONE pass ((a) divergent,
 -- (b) convergent, (c) a long pass without rewinds); this pins that the count starts over with every
--- pass. Mutant (round14 explore E, K10b): the rewind counter kept on the owner's bookkeeping.
+-- pass. Mutant: the rewind counter kept on the owner's bookkeeping.
+-- Ref: round14 explore E K10b
 do
 	local q = newQuad()
 	local inst = Instance.new("Frame")

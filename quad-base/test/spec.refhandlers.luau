@@ -1,10 +1,10 @@
 --!nocheck
 --[[
-	M8 단위 2) - Ref leaf handler / PreRef, PostRef pre-pass / Processed* / 동적
-	경로 가드 (`base/ref-plan.md` "`Ref`의 retract" 절(round18 Q4 순서) / "이중
+	Ref leaf handler / PreRef, PostRef pre-pass / Processed* / 동적
+	경로 가드 (`base/ref-plan.md` "`Ref`의 retract" 절 / "이중
 	배치 방지" 절 / "PreRef" 절 / "`PostRef`" 절, `dispatch-core-plan.md`
-	Length/Offset 등록 책임). mock quad 위 CLI - 실물 gcconn, 자식 부착은 Studio
-	(`audit/m8-unit2-studio-*.md`).
+	Length/Offset 등록 책임). mock quad 위 CLI - 실물 gcconn, 자식 부착은 Studio 실측.
+	Ref: M8 unit 2, Q4 round18 (retract order), audit/m8-unit2-studio-*.md
 ]]
 
 local mock = require("./mock")
@@ -99,9 +99,10 @@ end
 
 print()
 print("=== 4. [Q4 (a)] 재진입 — 콜백이 같은 자리를 같은 Ref로 재드라이브해도 dedup(SetWeak가 Set 앞) ===")
--- 관측 - 계약 아님(round14 Q162 (a), 2026-10-06): 같은 (inst, k)의 간접 재진입은 round1 Q5 (a)대로 UB다. 같은 값을
--- 되쓰는 정의된 경로는 `src:SetIfChanged(r)`(전파 자체가 없어 재진입이 없다). 2026-10-01 Observer 설치 창 보류 뒤로
--- 마운트 중의 이 장면은 중첩되지 않아 옛 순서로도 통과한다 - 순서(bindLifetime -> SetWeak -> Set)는 비용 0이라 코드에 둔다.
+-- 관측 - 계약 아님: 같은 (inst, k)의 간접 재진입은 UB다. 같은 값을
+-- 되쓰는 정의된 경로는 `src:SetIfChanged(r)`(전파 자체가 없어 재진입이 없다). Observer 설치 창 보류 때문에
+-- 마운트 중의 이 장면은 중첩되지 않아 다른 순서로도 통과한다 - 순서(bindLifetime -> SetWeak -> Set)는 비용 0이라 코드에 둔다.
+-- Ref: 2026-10-06 Q162 (a) round14, Q5 (a) round1, 2026-10-01
 do
 	local q = newQuad()
 	local inst = Instance.new("Frame")
@@ -157,7 +158,8 @@ do
 		q.Dispatch.drive(Instance.new("Frame"), { p1 })
 	end)
 	assert(not ok and string.find(tostring(err), "one%-shot") ~= nil, "fired PreRef placed again errors: " .. tostring(err))
-	-- round13 Q83 (2026-10-01): "used", not "fired" - the mark is set when quad places it, fired or not
+	-- "used", not "fired" - the mark is set when quad places it, fired or not
+	-- Ref: 2026-10-01 Q83 round13
 	assert(string.find(tostring(err), "Quad0069 PreRef: already used", 1, true) ~= nil, "Quad0069 wording: " .. tostring(err))
 	assertBlamesUser(err, SPEC, "PreRef reuse", errLine)
 	print("PASS")
@@ -176,7 +178,7 @@ do
 		if v then
 			table.insert(log, "post1")
 			parentAtFire = v.Parent
-			gateOnAtFire = (q.Bookkeeping :: any)._getBlocker(v).Blocking -- H-17: 배치 게이트가 켜진 채로 실행
+			gateOnAtFire = (q.Bookkeeping :: any)._getBlocker(v).Blocking -- 배치 게이트가 켜진 채로 실행
 		end
 	end)
 	local post2 = q.PostRef(nil :: any):Callback(function(v)

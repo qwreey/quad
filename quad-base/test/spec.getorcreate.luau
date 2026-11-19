@@ -1,10 +1,11 @@
 --[[
 	`q:GetOrCreate(key, build)` / `q:AssertProvider(name, versionPattern)` - the two surfaces for consumers that
-	are not providers (component kits as factories of q). Contract: research/kit-packaging-plan.md 3.7
-	(user decisions 2026-10-22): the cache lives in the instance (strong key, strong value - gone with it), a
+	are not providers (component kits as factories of q). Contract: the cache lives in the instance
+	(strong key, strong value - gone with it), a
 	build that asks for its own key errors, a build that threw can be retried, nil is not a cacheable result;
 	the assert compares the provider's declared `Backend.provider` record (name + version pattern), not the
 	provider function.
+	Ref: 2026-10-22 research/kit-packaging-plan.md 3.7
 ]]
 
 local Quad = require("../src")
