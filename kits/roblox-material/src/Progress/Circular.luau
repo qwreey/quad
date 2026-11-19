@@ -1,8 +1,9 @@
 --!strict
 --[[
-	M3 CircularProgress, determinate and indeterminate, drawn from ARC PIECES of a sprite sheet (user design 2026-10-07):
+	M3 CircularProgress, determinate and indeterminate, drawn from ARC PIECES of a sprite sheet:
 	every arc is a sum of power-of-two pieces (1, 2, 4, ... 256 degrees), each one ImageLabel turned into place with
 	`Rotation`, and its two round ends are separate round Frames.
+	Ref: 2026-10-07 feedback/consumer-kits-studio-qa-2026-10-07.md (circular progress)
 
 	    Progress.CircularProgress({ Value = loaded })              -- Value: number | State<number>, 0..1
 	    Progress.CircularProgress({ Value = 0.4, Size = 48, Thickness = 6 })
@@ -114,8 +115,7 @@
 	Deviations from M3: the gap is measured as Compose does but on the drawn stroke and snapped to the step (above);
 	near 100 % the track is clamped instead of Compose's negative sweep; Thickness snaps to four ratios; ends and gap
 	move in 2 degree steps (1 on big rings); the circular WAVY (M3 Expressive) form is not built - binary pieces cannot
-	compose a wave whose phase must be continuous along the arc; it needs a different generator (user, 2026-10-07:
-	later).
+	compose a wave whose phase must be continuous along the arc; it needs a different generator (not planned yet).
 ]]
 
 local Quad = require("../Quad")
@@ -158,7 +158,8 @@ local FrameModifier = q.Modifier "Frame"
 local circularName = FrameModifier():Name("CircularProgress")
 
 
--- assets/circular-arc-sheet-1024.png, uploaded by the kit author (2026-10-07): the IMAGE id, not the Decal id
+-- assets/circular-arc-sheet-1024.png, uploaded by the kit author: the IMAGE id, not the Decal id
+-- Ref: 2026-10-07
 local SHEET_IMAGE = "rbxassetid://97823357785454"
 local CELL, PITCH, PAD, ROWS = 160, 170, 5, 6
 local THICK = { 0.05, 0.10, 0.15, 0.20 }

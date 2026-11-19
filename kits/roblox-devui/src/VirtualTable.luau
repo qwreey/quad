@@ -2,9 +2,9 @@
 --[[
 	VirtualTable - a table whose rows are virtualized (VirtualRows underneath): a header row, then fixed-height rows
 	of text cells; tens of thousands of rows, only the ones on screen exist. Ported in shape from devplorer
-	(`InspectUi.listRows` / `header`) - 2026-10-21 user decision with the candidate list, kept apart from `Table`
-	(which builds every row and lets a cell be any Instance: a different model); names by a three-model review,
-	audit/naming-devui-2026-10-21e/.
+	(`InspectUi.listRows` / `header`), kept apart from `Table`
+	(which builds every row and lets a cell be any Instance: a different model).
+	Ref: 2026-10-21 audit/naming-devui-2026-10-21e/
 
 		VirtualTable<T> {
 			Columns: { VirtualColumn<T> },

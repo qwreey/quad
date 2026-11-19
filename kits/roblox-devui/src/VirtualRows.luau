@@ -1,9 +1,9 @@
 --!strict
 --[[
 	VirtualRows - a virtualized list of fixed-height rows: tens of thousands of rows, but only the rows the viewport
-	touches exist as Instances, and scrolling creates and destroys nothing. Ported from devplorer (the user's project)
-	- 2026-10-20 user decision: "목록 가상화는 그대로 올려도 될 듯해. 좀만 폴리싱 하고". The arithmetic lives in the internal
-	RowWindow module (visible range, slot reuse) and has its own pure spec.
+	touches exist as Instances, and scrolling creates and destroys nothing. Ported from devplorer (the user's project).
+	The arithmetic lives in the internal RowWindow module (visible range, slot reuse) and has its own pure spec.
+	Ref: 2026-10-20 feedback/devplorer-2026-10-20.md
 
 		VirtualRows {
 			Count: State<number>,                      -- how many rows there are
@@ -23,9 +23,10 @@
 	    list moves the least it takes to bring the row to the nearest edge.
 	  - Rows have one fixed height (no variable heights) and touch each other (no ItemSpacing between them).
 
-	FOLLOW [2026-10-21 - devplorer `follower`; name by a three-model review, audit/naming-devui-2026-10-21d/]: a log-like
+	FOLLOW (devplorer's `follower`): a log-like
 	list. While the list is scrolled to its end (it starts there), a grown Count or a resized viewport scrolls to the
 	new end; scrolling up stops it, scrolling back to the end resumes it.
+	Ref: 2026-10-21 audit/naming-devui-2026-10-21d/
 
 	ROW AT A POINT: `Devui.RowIndexAt(list, y) -> number?` - the row index under screen Y (AbsolutePosition space, as
 	the mouse is `UserInputService:GetMouseLocation() - GuiService:GetGuiInset()`), for drag-select and drop targets; nil outside 1..Count or for an Instance VirtualRows did
@@ -47,7 +48,8 @@
 	(a Modifier cannot carry the UIFlexItem child - Quad0059):
 		q.Elem "Frame" ({ Size = UDim2.new(1, 0, 0, 0), BackgroundTransparency = 1,
 			q.Elem "UIFlexItem" ({ FlexMode = Enum.UIFlexMode.Fill }), Devui.VirtualRows({ ... }) })
-	(Studio 2026-10-20: 10,000 rows in a 300 x 300 window made 20 row slots; wheel scrolling rebound them, none made.)
+	(Measured in Studio: 10,000 rows in a 300 x 300 window make 20 row slots; wheel scrolling rebinds them and makes none.)
+	Ref: 2026-10-20 feedback/devplorer-2026-10-20.md
 ]]
 
 local Quad = require("./Quad")
@@ -219,7 +221,8 @@ local function VirtualRows(props: VirtualRowsProps): ScrollingFrame
 
 	local list = ScrollingFrame({
 		rootName,
-		-- a shown scrollbar takes its width from the rows instead of covering their right end (a row's ▾ / +). Ref: devplorer U30
+		-- a shown scrollbar takes its width from the rows instead of covering their right end (a row's arrow or +)
+		-- Ref: 2026-10-21 U30 feedback/devplorer-2026-10-21.md
 		VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
 		props.Modifier or q.None,
 		scrollToObserver,

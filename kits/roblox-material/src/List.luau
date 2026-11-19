@@ -210,8 +210,9 @@ local function ListItem(props: ItemProps): GuiObject
 	table.insert(textParts, label("Headline", headlineStyle, props.Headline, headlineColor, contentTransparency, 24, false, 2))
 	if hasSupporting then
 		-- two supporting lines only when there is no overline: the three-line row's 64 px content box (88 - 2 x 12) holds
-		-- headline 24 + supporting 40, or overline 16 + headline 24 + supporting 20 - the overline + 40 px form was 80 px and
-		-- ran out of the row onto its bottom edge (Studio QA 2026-10-07, 2nd)
+		-- headline 24 + supporting 40, or overline 16 + headline 24 + supporting 20 - the overline + 40 px form is 80 px and
+		-- runs out of the row onto its bottom edge (seen in Studio QA)
+		-- Ref: 2026-10-07 feedback/consumer-kits-studio-qa-2026-10-07.md (2nd round)
 		local twoLines = threeLine and not hasOverline
 		table.insert(
 			textParts,

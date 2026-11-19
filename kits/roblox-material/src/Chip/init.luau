@@ -209,7 +209,7 @@ local function build(p: Core): TextButton
 	local corner = Tokens.Shape.corner("Small")
 	local interactable: Quad.State<boolean> = Util.interactable(disabled)
 
-	-- ── colors (M3 chip roles; selected = secondaryContainer family) ─────────────
+	-- -- colors (M3 chip roles; selected = secondaryContainer family) -------------
 	local labelRole: ColorTokens.Role = if kind == "Assist" then "OnSurface" else "OnSurfaceVariant"
 	local labelRaw = Style.choose(selected, R.OnSecondaryContainer, R[labelRole])
 	local labelColor = Style.disabledPick(disabled, labelRaw, R.OnSurface)
@@ -263,7 +263,7 @@ local function build(p: Core): TextButton
 		}
 	end
 
-	-- ── leading / trailing elements ─────────────────────────────────────────────
+	-- -- leading / trailing elements ---------------------------------------------
 	local isFilter = kind == "Filter"
 	local hasIcon = p.Icon ~= nil
 	local hasRemove = kind == "Input" and p.OnRemove ~= nil
@@ -359,7 +359,8 @@ local function build(p: Core): TextButton
 				FillDirection = Enum.FillDirection.Horizontal,
 				-- Left, not Center: Content is AutomaticSize X, and a centered layout places the label from the frame's
 				-- width - the width AutomaticSize derives from the label (a loop that settles over several layout passes;
-				-- Studio QA 2026-10-07 saw chips hugging their text, see Button/init.luau "SIZING")
+				-- Studio QA saw chips hugging their text, see Button/init.luau "SIZING")
+				-- Ref: 2026-10-07 feedback/consumer-kits-studio-qa-2026-10-07.md
 				HorizontalAlignment = Enum.HorizontalAlignment.Left,
 				VerticalAlignment = Enum.VerticalAlignment.Center,
 				SortOrder = Enum.SortOrder.LayoutOrder,

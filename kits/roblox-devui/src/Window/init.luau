@@ -30,7 +30,7 @@
 			Modifier: ModifierInto<Frame>?,           -- extra styling of the returned surface root (inline props still win)
 		}
 
-	SURFACE AND DECORATION [2026-10-20 user decision - the WindowManager is a compositor]: the returned root is the
+	SURFACE AND DECORATION (the WindowManager is a compositor): the returned root is the
 	window's content SURFACE only (the scrolling content area). The frame (background, border), the title bar and the
 	resize grip are DECORATION that the window's manager draws (Window/Decoration.luau, like Wayland's server-side
 	decorations) as SIBLINGS of the root, in whatever parent you give the root: they follow its `Parent` (nil parent =
@@ -39,12 +39,14 @@
 	them yourself. Title, the No* flags and MinSize are hints the surface gives its compositor (same names, same
 	meaning). Position / Size are the window's OUTER rectangle, title bar included (the root sits under the title bar
 	and gets the rest).
+	Ref: 2026-10-20 research/devui-docking-plan.md 8
 
-	COLLAPSED [2026-10-20 user decision]: a collapsed floating window is a small square icon drawn by the compositor at
+	COLLAPSED: a collapsed floating window is a small square icon drawn by the compositor at
 	`Position` (the outer top-left) - the `Icon` image, or the title's first letter on a rounded square. Pressing it
 	expands the window; dragging it moves the window. There is no "title bar only" look any more.
+	Ref: 2026-10-20 research/devui-docking-plan.md 2.7 8
 
-	DOCKED AT A SCREEN EDGE [2026-10-20 user decisions - docking stage 2]: drag the title bar until the pointer is at the
+	DOCKED AT A SCREEN EDGE: drag the title bar until the pointer is at the
 	left or right edge of the container (a preview shows) and release: the window docks there - a strip over the
 	container's full height at the edge (`WindowDockStrip`, floating windows of that container never enter it) and the
 	panel right inside it, as wide as the dock width and as tall as the container (below the Roblox top bar when the
@@ -56,8 +58,9 @@
 	keeps the edge: `Open:Set(true)` docks it there again, or opens it floating when another window took that edge.
 	`NoDock` stops the drag from docking (a layout may still dock it); `NoMove` stops docking and undocking by drag.
 	Rules in Window/Decoration.luau header "DOCKED" and Window/Manager header "DOCK".
+	Ref: 2026-10-20 research/devui-docking-plan.md 8 (stage 2)
 
-	TAB GROUPS [2026-10-21 user decisions - docking stage 3]: drag a window's title bar onto another window of the same
+	TAB GROUPS: drag a window's title bar onto another window of the same
 	manager and container - its title bar (where among the tabs) or its centre (the last tab), a preview shows - and
 	release: both become one GROUP, one rectangle with a tab strip in the title bar's place (`WindowTab` per window,
 	shown while two or more are open; in a split always - SPLITS below), only the selected window's surface shown. Press a tab to select it, drag it
@@ -66,8 +69,9 @@
 	joined (the group's rectangle is the manager's); closing a tab hides it and keeps its slot (`Open:Set(true)` brings
 	it back there, selected); `Collapsed` is the whole group's (the selected window's icon). NoTitleBar windows never
 	group; NoDock does not stop grouping. Rules in Window/Manager header "TABS" and Window/Decoration.luau "TABS".
+	Ref: 2026-10-21 research/devui-docking-plan.md 8 (stage 3)
 
-	SPLITS [2026-10-21 user decisions - docking stage 4]: release over the 20% band along one side of another window (or
+	SPLITS: release over the 20% band along one side of another window (or
 	of one leaf of a split) and that window is cut in half there, the dropped one taking the half the preview shows;
 	over the band 2 x frame height inside a split's outer edge, the whole split is cut. Every part (LEAF) of a split
 	shows its tab strip, even with one window; the splitter between two parts (`WindowSplitter`) moves the seam; a
@@ -75,26 +79,29 @@
 	room, so a window's `Collapsed` in a split is its part's fold (or its docked panel's collapse). Dragging a strip's
 	empty area moves the whole split; dragging a tab out takes that window out (a split left with one part is a tab
 	group again). Rules in Window/Manager header "SPLITS" and Window/Decoration.luau "SPLITS".
+	Ref: 2026-10-21 research/devui-docking-plan.md 8 (stage 4)
 
 	SAVING THE LAYOUT: give a window `Key` (its identity - unique among its manager's live windows, a duplicate raises)
 	and optionally `Kind` (its type, default = the Key; two windows of one type get the same Kind and different Keys).
 	The manager then exports / imports its Position, Size, Open and Collapsed, its edge and its tab group and split as plain
 	JSON-ready tables (Window/Manager header "LAYOUT"). A window without a Key works the same and is just left out of the layout.
 
-	FILLING THE HEIGHT [2026-10-20, Studio-confirmed]: give one child `q.Elem "UIFlexItem" ({ FlexMode = Enum.UIFlexMode.Fill })`
+	FILLING THE HEIGHT (measured in Studio): give one child `q.Elem "UIFlexItem" ({ FlexMode = Enum.UIFlexMode.Fill })`
 	and it takes the height the other children leave (the content list is a UIListLayout): a 300 x 300 window gave a
 	20 px-tall fill 258 px, and it follows a resize; when the window is smaller than the children it shrinks below its
 	own Size instead of scrolling. `AvailableSize` (an output Source the window writes; named after ImGui's content region
 	"avail" - Roblox's AbsoluteContentSize means the children's total, the opposite) is the room the children get - the
 	content area's visible size (AbsoluteWindowSize: a shown scrollbar is left out) minus the window padding - for
 	layouts that need a number; a docked panel (sized by its edge, not by `Size`) moves both the same way.
+	Ref: 2026-10-20 feedback/devplorer-2026-10-20.md
 
-	MENU BAR [2026-10-21 user decision - devplorer U21; the name `MenuBar` after a three-model review]: `MenuBar = an
+	MENU BAR: `MenuBar = an
 	element` (usually `Devui.MenuBar({ ... })`, which is built for this slot but works anywhere; any GuiObject fits - a
 	row of icon buttons too) is put at the top of the surface, outside the window padding, full width (its own Size
 	decides; `Devui.MenuBar` is the full width and its rows' height) and not scrolling. The content starts under it:
 	the window follows the bar's AbsoluteSize, so the content area and `AvailableSize` lose its height by themselves. In
 	a tab group each window's bar comes with its surface, so the selected tab's bar shows.
+	Ref: 2026-10-21 U21 feedback/devplorer-2026-10-21.md audit/naming-devui-2026-10-21/
 
 	Returns the surface root Frame (named "Window"): root > [MenuBar] + Content (ScrollingFrame + UIListLayout + UIPadding). It is
 	shown while the window is open and not collapsed. Closing keeps the instances and hides them -`Open:Set(true)`
@@ -214,15 +221,17 @@ local function Window(props: WindowProps): Frame
 		Kind = props.Kind,
 	})
 
-	-- [2026-10-15 user decision] the owner drives the window through the Sources it already holds, no handle:
+	-- The owner drives the window through the Sources it already holds, no handle:
 	-- `open:Set(true)` raises (quad's `Set` re-emits an equal value, `SetIfChanged` does not). The install run of the
 	-- Observer is skipped - a window open from the start does not steal the focus. Every later emission is reported
 	-- to the compositor (open raises with the focus, closed passes the focus on): the window's open state, not its
 	-- root's Visible, is what "closed" means to the manager.
-	-- [2026-10-20 user decision] `Focused` is TWO-WAY like InputText's (one meaning for `Focused` across the kit, after a
-	-- three-model naming review flagged the output-only / two-way split): the window writes its focus state, and a
-	-- write from outside asks - true raises and focuses (`slot:Focus()`), false drops the focus (`slot:Blur()`). A
+	-- Ref: 2026-10-15 session/2026-10-15-01-release-recheck-kits-list-lazy.md
+	-- `Focused` is TWO-WAY like InputText's (one meaning for `Focused` across the kit): the window writes its focus
+	-- state, and a write from outside asks - true raises and focuses (`slot:Focus()`), false drops the focus
+	-- (`slot:Blur()`). A
 	-- `true` the Source already holds when the window is built is a request too (an explicit ask, unlike the default).
+	-- Ref: 2026-10-20 feedback/devplorer-2026-10-20.md audit/naming-devui-2026-10-20/
 	local openInstalled = false
 	local reportOpen = open:Observer(function(self)
 		if not openInstalled then
@@ -252,10 +261,11 @@ local function Window(props: WindowProps): Frame
 		end)
 		else q.None
 
-	-- [2026-10-21 user decision - devplorer U21; name by a three-model review] the menu bar: drawn at the top of the
+	-- The menu bar: drawn at the top of the
 	-- surface, outside the window padding, full width and not scrolling; the content starts under it, so the content
 	-- area (and `AvailableSize`, which is measured from it) loses its height by itself. In a tab group each window's
 	-- bar comes with its surface (the selected tab's shows)
+	-- Ref: 2026-10-21 U21 feedback/devplorer-2026-10-21.md
 	local menuBar = props.MenuBar
 	local barHeight: Source<number> = q.Source(0)
 	if menuBar ~= nil then
@@ -336,9 +346,10 @@ local function Window(props: WindowProps): Frame
 			}),
 			props.Children or q.None,
 		}),
-		-- [2026-10-21 user decision] a small side's veil (Manager header SPLITS "SMALL SIDE"): it eats the press so
+		-- A small side's veil (Manager header SPLITS "SMALL SIDE"): it eats the press so
 		-- nothing unseen under it is clicked - the press focuses this window, which swaps the sides. Inside the root
 		-- (under every decoration part, so the seam's splitter stays on top)
+		-- Ref: 2026-10-21 research/devui-docking-plan.md 8
 		TextButton({
 			Name = "WindowDim",
 			Size = UDim2.fromScale(1, 1),

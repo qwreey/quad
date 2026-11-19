@@ -52,7 +52,7 @@ function Util.offset2(s: State<Vector2>): State<UDim2>
 	return out
 end
 
--- ── usage errors ────────────────────────────────────────────────────────────────────────────────────────────────────
+-- -- usage errors ----------------------------------------------------------------------------------------------------
 -- Errors go through quad's shared error namespace (`q.errorNamespace`, the one quad tags its own public functions
 -- in) instead of `error(msg, n)`: a hand-counted level is right only for one call depth, and a helper frame between the
 -- check and the widget silently moves the blame onto a kit line. Here every public kit function is TAGGED once, and

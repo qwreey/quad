@@ -6,7 +6,7 @@
 	READ FIRST FOR APP CODE: this header covers the kit only. quad's own idioms - module-level subscriptions
 	(`:Subscribe()`), echo-free write-back (`q.Out`), `q.Debounce`/`q.Throttle`, `q.OnDestroyed` and Effect cleanup,
 	`q.OnChange`, Slot rules - are in the quad repo's `docs/skills/quad-ui-dev/SKILL.md` and `docs/how-to/`
-	(README "앱 코드를 짤 때 먼저 볼 것" lists them by need).
+	(the first section of the kit README lists them by need).
 
 	QUICK START
 		local q = require(<the game's setup module>)         -- quad-base with Quad:UseProvider(QuadRoblox) done
@@ -90,12 +90,13 @@
 
 	ADDING AN EXPORT: one line in the table below (`Name = Module.Name`).
 
-	MODULE SHAPE (2026-10-22, research kit-packaging-plan): every module that uses quad is a factory of q, cached per
-	q - its body sits in `local function build(q: Quad.Q) … end` (not indented: `-- stylua: ignore` around the head
+	MODULE SHAPE: every module that uses quad is a factory of q, cached per
+	q - its body sits in `local function build(q: Quad.Q) ... end` (not indented: `-- stylua: ignore` around the head
 	and the tail) and the module returns `function(q) return q:GetOrCreate(build, build) end` annotated
 	`: typeof(build(nil :: any))` (without it the result types are lost). A sibling is required at the top as
 	`local StyleM = require("./Style")` (its TYPES: `StyleM.Style`) and bound in the body as `local Style = StyleM(q)`.
 	Modules with no quad use stay plain (Input, Pointer, Selection, ...).
+	Ref: 2026-10-22 research/kit-packaging-plan.md
 ]]
 
 local StyleM = require("@self/Style")
@@ -194,9 +195,10 @@ export type VirtualColumn<T> = VirtualTableM.VirtualColumn<T>
 export type TooltipProps = TooltipM.TooltipProps
 export type TooltipHandle = TooltipM.TooltipHandle
 export type VirtualRowsProps = VirtualRowsModuleM.VirtualRowsProps
--- [2026-10-20 user decision] every devui type is reachable from this module; quad's own types (State, Source, Ref,
+-- Every devui type is reachable from this module; quad's own types (State, Source, Ref,
 -- Slot, ...) are NOT re-exported here - the game takes them from its own setup module (README); inside the kit they
 -- come from the kit's type module (`src/Quad.luau`)
+-- Ref: 2026-10-20 S17 feedback/devplorer-2026-10-20.md
 export type HoverHandle = InteractionM.HoverHandle
 export type DragOptions = InteractionM.DragOptions
 export type DragHandle = InteractionM.DragHandle
@@ -326,8 +328,9 @@ end
 -- kit-packaging-plan 3.2: the key carries the generation B of the version A.B.C).
 -- The entry takes the game's q as a QuadMarker, not the full `Quad.Q`: the full type is invariant in itself and
 -- full of generic functions, so a q typed from another copy of quad_types fails the check even when it is the
--- same quad (round16 H-973). The brand is checked here at run time; `Util.fail` needs a q, so this one raise
+-- same quad. The brand is checked here at run time; `Util.fail` needs a q, so this one raise
 -- uses error level 2 - the entry is called directly by the game's code, so level 2 is that caller's line.
+-- Ref: 2026-11-10 H-973 research/kit-packaging-plan.md 4.5
 return function(marker: Quad.QuadMarker): typeof(build(nil :: any))
 	if type(marker) ~= "table" or (marker :: any).__quadModule ~= true then
 		error(`Devui: pass the game's q (the quad module your setup module returns, quad 4.1.0 or later) - got {typeof(marker)}`, 2)

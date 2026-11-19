@@ -14,7 +14,7 @@
 		                the same, but the Source holds the 1-based INDEX into Options (duplicates are fine)
 		ComboEnum     { Text, Value: Source<EnumItem>, Enum: Enum, Format?, OnChange: ((EnumItem) -> ())?, ... }
 		              options = Enum:GetEnumItems()
-		SearchCombo<T> { the Combo props + Placeholder: string? }   [2026-10-21] the box opens OpenSearchList under it
+		SearchCombo<T> { the Combo props + Placeholder: string? }   the box opens OpenSearchList under it
 		              (SearchList.luau: a search box over a VIRTUALIZED list - thousands of options; Up / Down / Enter);
 		              MaxHeight defaults to 320 there
 
@@ -30,8 +30,9 @@
 	list is a ScrollingFrame of rows (PopupParts.row, `Slot:List` over the options) as tall as its rows, capped at
 	MaxHeight (default 200) and at the room left in the layer - above the box instead when the list needs more than the
 	room below and there is more above. The height is set from the rows' content size, not left to AutomaticSize: an
-	automatically sized ScrollingFrame ignores a UISizeConstraint (Studio 2026-10-21: 61 rows under a 163 cap grew to
-	1159 px - devplorer U20).
+	automatically sized ScrollingFrame ignores a UISizeConstraint (measured in Studio: 61 rows under a 163 cap grew to
+	1159 px).
+	Ref: 2026-10-21 U20 feedback/devplorer-2026-10-21.md audit/naming-devui-2026-10-21e/
 	Choosing a row writes the Source and closes; Escape, a click outside (the Overlay's catcher) and destroying the Combo
 	close it too. Every open builds a fresh list (the Overlay owns and destroys it), so a closed Combo holds nothing but
 	the box. While open, a changing `Options` State updates the list in place.
@@ -213,7 +214,8 @@ local function core(spec: CoreSpec): Frame
 
 		return ScrollingFrame({
 			Name = "ComboList",
-			-- a shown scrollbar takes its width from the rows instead of covering their right end (a row's ▾ / +). Ref: devplorer U30
+			-- a shown scrollbar takes its width from the rows instead of covering their right end (a row's arrow or +)
+			-- Ref: 2026-10-21 U30 feedback/devplorer-2026-10-21.md
 			VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
 			Size = listSize,
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,

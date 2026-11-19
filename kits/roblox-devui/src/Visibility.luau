@@ -7,7 +7,7 @@
 		                                    is found: an unmounted element is not judged here)
 		Visibility.isOnScreen(inst)         isShown AND a LayerCollector that is itself parented is above it (a detached
 		                                    element, or one in a ScreenGui not yet placed, is not on screen - CaptureFocus
-		                                    on a box there is lost at once, Studio 2026-10-20)
+		                                    on a box there is lost at once, measured in Studio)
 		Visibility.layerOf(inst)            the nearest LayerCollector at or above inst, or nil
 		Visibility.isGuiObject(inst)        inst is one of the GuiObject classes below
 		Visibility.hasArea(inst)            inst is a GuiObject or a LayerCollector (it has AbsolutePosition / AbsoluteSize)

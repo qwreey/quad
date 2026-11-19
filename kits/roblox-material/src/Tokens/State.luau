@@ -22,8 +22,9 @@ local Opacity = {
 	-- opacity - Compose Desktop's default scrollbar (JetBrains/compose-multiplatform-core@289cb59
 	-- compose/foundation/foundation/src/skikoMain/kotlin/androidx/compose/foundation/Scrollbar.skiko.kt 105-111) is black
 	-- at .12 at rest and .50 hovered; a Roblox thumb has no hover state, so the visible one (.50), with onSurface for
-	-- black so it reads on a dark scheme too. Studio QA 2026-10-08 (9th): the engine default thumb is white - invisible
-	-- on a light menu.
+	-- black so it reads on a dark scheme too. The engine default thumb is white - invisible
+	-- on a light menu (seen in Studio QA).
+	-- Ref: 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md (9th round)
 	ScrollBar = 0.50,
 }
 

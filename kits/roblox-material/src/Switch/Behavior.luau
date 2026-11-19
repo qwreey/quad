@@ -25,7 +25,7 @@
 	    keyboard activation are taps too - they never start a drag).
 	  * Past 4 px it is a DRAG: the handle follows the pointer (`DragFrac`, clamped to the two ends) with no tween. The
 	    drag's ORIGIN is the pointer at the moment it crosses the slop, not the press point: measured from the press point
-	    the handle jumped by the slop on the first drag frame (Studio QA 2026-10-08, "툭 튐") - re-based there, it starts
+	    the handle jumps by the slop on the first drag frame (seen in Studio QA) - re-based there, it starts
 	    from where it rests (displacement 0) and then moves 1:1 with the pointer. On
 	    release the switch takes the far state only if the handle passed the HALF (off -> on needs frac > 0.5, on -> off
 	    needs frac < 0.5; exactly half stays), otherwise it springs back; the handle then animates from the pointer to its

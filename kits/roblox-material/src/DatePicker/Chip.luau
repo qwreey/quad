@@ -34,9 +34,10 @@
 	  OnFocused / OnBlurred      (() -> ())?  engine selection (gamepad / keyboard focus) entered / left
 	  Hooks                      Hooks?       extra array-part values on the host (the month grid seats a KeyNav hook here)
 	Animation: container color / transparency and text color tween (Short2) - except, on Band chips, joining the band,
-	becoming the END circle and clearing a circle or the band, which snap like Compose's range picker (`snaps`; the
-	Studio QA 2026-10-08 dark flicker).
+	becoming the END circle and clearing a circle or the band, which snap like Compose's range picker (`snaps`; a
+	tween there flickers dark, seen in Studio QA).
 	Cost: 3 instances, 12 status-derived States (one `look` record feeds the 3 tweened properties); Band chips +3.
+	Ref: 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md
 ]]
 
 local Quad = require("../Quad")
@@ -132,11 +133,12 @@ local function new(o: Options): TextButton
 	-- `drawRangeBackground`), an in-range day's content color is not animated (DatePicker.kt `dayContentColor`:
 	-- `if (inRange) rememberUpdatedState(target)`), and only the START date's container animates
 	-- (`animateChecked = startDateSelected`: "important to disable when drawing a range marker behind the days on an
-	-- end-date selection"). Animating them was the Studio QA 2026-10-08 flicker: the idle container color is the onSurface
-	-- state-layer color at transparency 1, so tweening color AND transparency together drew a half-opaque near-black
-	-- shape over every in-range day before it settled into the band (and again when a range was cleared).
+	-- end-date selection"). Animating them flickers (seen in Studio QA): the idle container color is the onSurface
+	-- state-layer color at transparency 1, so tweening color AND transparency together draws a half-opaque near-black
+	-- shape over every in-range day before it settles into the band (and again when a range is cleared).
 	-- Hover / press / focus changes, scheme switches, the start circle and the whole single-date picker keep the Short2
 	-- animation. (Compose also animates the start circle in from Color.Transparent; that path stays as it was.)
+	-- Ref: 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md
 	local isBand = o.Band == true
 	local look: Quad.State<Look> = status:Compute(function(self, prev: Look?, hovered, pressed, focused, primary, onPrimary, onSurface, bandColor, onBand): Look
 		local s = self:Get()

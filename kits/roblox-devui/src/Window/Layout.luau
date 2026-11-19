@@ -33,13 +33,12 @@
 		WindowState = { Kind = "outline", Open = true, Collapsed = false, Position = { 0, 60, 0, 60 }, Size = { 300, 200 },
 		                Dock = "Left", DockWidth = 280 }   -- Dock / DockWidth: nil = floating
 
-	The layout is a TREE from the start (`.claude/research/devui-docking-plan.md` 2.5): a node is a tab set or a two-way
-	split, and a floating window is a group whose node is a tab set with one tab. [2026-10-21 user decisions - docking
-	stage 3] A tab set may hold several tabs (a tab group: unique keys, `Selected` one of them; a closed tab stays in its
+	The layout is a TREE from the start: a node is a tab set or a two-way
+	split, and a floating window is a group whose node is a tab set with one tab. A tab set may hold several tabs (a tab group: unique keys, `Selected` one of them; a closed tab stays in its
 	node with `Windows[key].Open = false`). A window's own facts (its Kind, whether it is open) live in `Windows`, the
 	group's (rectangle, collapsed, edge) in `Floating`, `Left` and `Right`. Every key of `Windows` has exactly one place
 	(one tab set somewhere in one node tree of a floating group or an edge).
-	SPLITS [2026-10-21 user decisions - docking stage 4]: a node is either a tab set (a LEAF)
+	SPLITS: a node is either a tab set (a LEAF)
 		{ Tabs = { key, ... }, Selected = key, Collapsed = true? }
 	or a split
 		{ Split = "LeftRight" | "TopBottom", Ratio = 0.5, Children = { <node>, <node> }, Small = 1 | 2? }
@@ -48,23 +47,24 @@
 	and 1, and `Children` holds exactly two nodes (splits nest to any depth). A leaf's `Collapsed` says that leaf is
 	folded inside its split (written only when true and only for a leaf inside a split; read as false when absent, and
 	ignored on a leaf that is the whole node). The group-level `Collapsed` of a node with a split is the docked panel's
-	(a floating split unit is never an icon - read as false there). A split's `Small` [2026-10-21 user decision] names
+	(a floating split unit is never an icon - read as false there). A split's `Small` names
 	the child shrunk to a peek (dimmed; a press on it swaps the two - Manager header SPLITS); absent = none, and the
 	`Ratio` is kept for when it is dragged out. A key may appear only once in the whole layout.
 	The saved rectangles of a split unit follow the tab-group rule below with "the node" = the whole tree: a key gets its
 	own kept rectangle in `Windows[key]` when the tree holds two or more saved keys.
-	A TAB'S OWN RECTANGLE [2026-10-21 user decision]: while grouped, a window's Position / Size Sources keep the
+	A TAB'S OWN RECTANGLE: while grouped, a window's Position / Size Sources keep the
 	rectangle it had before it joined (the group's rectangle is the node's). `Windows[key].Position` / `Size` carry
 	that kept rectangle - written only in a node (tree) of two or more saved (keyed) tabs, for a member that has one
 	(a window that joined by a drag has one; one grouped by a load without these fields has none), read back as that
 	window's kept rectangle (it goes back to it when its tab is dragged out). A window without them is dragged out at
 	the group's Size. A single window's rectangle stays in its node's group, as before.
 	`Floating` is in stacking order, bottom first (the keyed groups' z-order; Window/Manager header STACKING). The
-	edge-docked groups' stacking is not saved: a load puts them under the floating ones [2026-10-20 user decision -
-	their strip at the screen edge is never covered, so they cannot get buried]. An edge group carries the docked
-	group's floating rectangle too [2026-10-20 user decision], optional on read: a group without it leaves the
+	edge-docked groups' stacking is not saved: a load puts them under the floating ones (their
+	strip at the screen edge is never covered, so they cannot get buried). An edge group carries the docked
+	group's floating rectangle too, optional on read: a group without it leaves the
 	window's Position / Size Sources as they are, which is why `WindowState.Position` / `Size` are optional. The focus
 	is not saved; neither is the content.
+	Ref: 2026-10-20 2026-10-21 research/devui-docking-plan.md 2.5 8 (stages 3 and 4)
 ]]
 
 local UtilM = require("../Util")
@@ -284,7 +284,7 @@ function Layout.freeze<T>(t: T): T
 	return t
 end
 
--- ── reading what the app hands back (it may come from JSON or from an old save: checked, never trusted) ─────────
+-- -- reading what the app hands back (it may come from JSON or from an old save: checked, never trusted) ---------
 
 local function isFinite(x: any): boolean
 	return type(x) == "number" and x == x and x ~= math.huge and x ~= -math.huge

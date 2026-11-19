@@ -23,8 +23,9 @@
 	                                             two half-band Frames (`BandStart` / `BandEnd`, under the chips) join each
 	                                             end circle to the in-range strip, as M3's range picker draws it: the start
 	                                             circle sits on a band from its center to the slot's right edge, the end
-	                                             circle on one from the left edge to its center (Studio QA 2026-10-07, 2nd:
-	                                             the circles floated apart from the strip by the 4 px slot margin)
+	                                             circle on one from the left edge to its center (without them the
+	                                             circles float apart from the strip by the 4 px slot margin, Studio QA)
+	                                             Ref: 2026-10-07 feedback/consumer-kits-studio-qa-2026-10-07.md (2nd round)
 	  Visible      boolean | State<boolean>?     the Frame's Visible (hidden while the year grid shows)
 
 	KEYBOARD (hardware keyboard): while ANY cell holds engine selection the grid listens (the shared `KeyNav` hook, one per
@@ -208,8 +209,9 @@ local function new(o: Options): MonthView
 				GuiService.SelectedObject = cell
 			end
 		-- Enter / KeypadEnter is NOT handled here: the engine activates the selected cell on Return (its `Activated`
-		-- picks - Chip.luau). Handling it here as well picked TWICE per press (Studio 2026-10-13: Docked `OnChange`
+		-- picks - Chip.luau). Handling it here as well picks TWICE per press (measured in Studio: Docked `OnChange`
 		-- twice; a range closed start = end on one Enter).
+		-- Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md
 		end
 	end
 

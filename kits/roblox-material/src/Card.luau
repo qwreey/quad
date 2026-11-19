@@ -32,7 +32,7 @@
 	Instances at rest: Frame + UICorner + Content (+ UIShadow when Elevated, + UIStroke when Outlined, + UIPadding/
 	UIListLayout when asked); interactive adds the state layer (Frame + UICorner + UIStroke focus ring = 3).
 
-	DISABLED (interactive cards) - canon: Compose `Card.kt` `CardDefaults` (androidx-main, read 2026-10-13) with
+	DISABLED (interactive cards) - canon: Compose `Card.kt` `CardDefaults` (androidx-main) with
 	`FilledCardTokens` / `ElevatedCardTokens` / `OutlinedCardTokens`. The disabled colors are COMPOSITED, opaque colors
 	(`a.copy(alpha).compositeOver(b)` = `b:Lerp(a, alpha)` in sRGB), not a translucent "onSurface @ 12 %" container:
 	              container                                              outline                              shadow
@@ -53,6 +53,7 @@
 	level change of the kit.
 	M3 deviations: Filled/Outlined do not raise on hover (no shadow instance; canon: Hover Level1); disabled
 	non-interactive cards do not exist; the disabled content color is the caller's.
+	Ref: 2026-10-13 token audit, audit/kit-studio-2026-10-13/REPORT.md 12
 ]]
 
 local Quad = require("./Quad")

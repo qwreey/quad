@@ -25,7 +25,7 @@
 	Returns the Overlay `Handle`.
 
 	Anatomy (360 x 569): supporting text ("Select date" / "Enter date") + headline (the draft date formatted in
-	the locale: "Mon, Oct 5" / "10월 5일 (월)", "–" when nothing is picked) + a mode toggle button (edit glyph -> input
+	the locale: "Mon, Oct 5" / "10월 5일 (월)", an en dash (U+2013) when nothing is picked) + a mode toggle button (edit glyph -> input
 	mode, calendar glyph -> calendar) / divider / the calendar (Body) or the text field (InputMode) / Cancel + OK
 	(Text buttons, right aligned; OK is disabled while nothing is picked or the typed text is invalid).
 	The toggle draws the `Icons` images "edit" / "calendar" (Material edit / date_range - Compose's DatePicker mode toggle

@@ -19,7 +19,7 @@
 	MouseLeave / Destroying. On enter a `task.delay` is scheduled; on leave or destroy it is cancelled and an open
 	tooltip is closed - nothing is left behind. When the timer fires the target must still be shown (its own and its
 	ancestors' `Visible`, the ScreenGui's `Enabled`): hiding an ancestor - closing the window the target is in - sends
-	no MouseLeave, so without that check a hint would appear for a closed window. `Enabled` [2026-10-21 user decision] is
+	no MouseLeave, so without that check a hint would appear for a closed window. `Enabled` is
 	read on enter and again when the timer fires (a hint for a window title that is cut off only - the window kit's tab
 	and title bar); turning it false while the tooltip shows does not close it - the next MouseLeave does. It must also be ON TOP under the
 	pointer (the internal Pointer rule - the engine sends MouseEnter to covered elements too): no hint for a row under
@@ -27,6 +27,7 @@
 	window closes goes on the next mouse move (the engine re-evaluates hover and sends MouseLeave - Studio-confirmed). The tooltip appears at the mouse position read when it SHOWS
 	(`UserInputService:GetMouseLocation()`) and does not follow the mouse. It has no click-outside catcher and takes no
 	input: a press through it reaches the UI underneath, and a window behind it comes to the front. Text may be a State: the open tooltip follows it.
+	Ref: 2026-10-21 (Enabled)
 
 	PLACEMENT [unverified on a device]: `UserInputService:GetMouseLocation()` does NOT account for the GUI inset (it is
 	measured from the very top-left of the screen), while a GuiObject's `AbsolutePosition` is in inset-adjusted GUI space.

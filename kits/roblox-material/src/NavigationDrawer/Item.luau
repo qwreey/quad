@@ -36,7 +36,7 @@
 	data, with ONE selection like `Tabs`: `Selected: Source<K>`; a click selects that key (Navigation/Destination.luau rule:
 	`OnChange` only when the selection changed, `OnClick` on every click). Items are
 	  { Key, Label, Icon?, Badge? }   a destination (Navigation.Destination<K>)
-	  { Headline = "…" }             a section headline
+	  { Headline = "..." }            a section headline
 	  "divider"                       a divider
 	Returns a transparent Frame (full width, AutomaticSize Y, a centered vertical list) - put it in a drawer sheet's
 	`Children`. Built once from the array (static, like Menu items).

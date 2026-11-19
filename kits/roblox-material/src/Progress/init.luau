@@ -22,9 +22,10 @@
 	starts 35 % into the cycle; each bar's tail lags its head, so the bars stretch then shrink - an approximation of
 	the M3 keyframes). 6 instances (host + UICorner + 2 bars with UICorner).
 
-	CIRCULAR (Circular.luau, 2026-10-07): arcs built from power-of-two arc pieces of a sprite sheet (one ImageLabel
+	CIRCULAR (Circular.luau): arcs built from power-of-two arc pieces of a sprite sheet (one ImageLabel
 	per bit, turned with `Rotation`) + round cap Frames; M3's gap between indicator and track, round ends, the
-	indeterminate 10 %..87 % arc - see that file's header. (The earlier UIStroke + UIGradient half-plane rings are gone.)
+	indeterminate 10 %..87 % arc - see that file's header.
+	Ref: 2026-10-07 feedback/consumer-kits-studio-qa-2026-10-07.md (circular progress)
 
 	Indeterminate loops (`Loop.luau`): ONE Heartbeat connection per live instance, connected only after the host is
 	mounted and while `Visible` is true, disconnected when it hides or the host dies (the determinate circular uses
@@ -92,7 +93,7 @@ local function smooth(x: number): number
 	return x * x * (3 - 2 * x)
 end
 
--- ── Linear ───────────────────────────────────────────────────────────────────────────────────────────────────
+-- -- Linear ---------------------------------------------------------------------------------------------------
 
 local linearBase = FrameModifier():Size(UDim2.new(1, 0, 0, LINEAR_HEIGHT)):BackgroundTransparency(1):BorderSizePixel(0)
 local full = UDim.new(0.5, 0)
@@ -214,7 +215,8 @@ end
 return {
 	LinearProgress = LinearProgress,
 	CircularProgress = CircularModule.CircularProgress,
-	-- M3 Expressive additions (2026-10-07): see LoadingIndicator.luau / Wavy.luau
+	-- M3 Expressive additions: see LoadingIndicator.luau / Wavy.luau
+	-- Ref: 2026-10-07
 	LoadingIndicator = LoadingModule.LoadingIndicator,
 	WavyProgress = WavyModule.WavyProgress,
 }

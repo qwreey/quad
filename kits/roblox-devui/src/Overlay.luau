@@ -27,9 +27,10 @@
 		overlay:CloseAll()                       -- close every popup (e.g. when the owning window closes)
 		overlay.Count                            -- State<number> of open popups (tooltips included)
 		overlay.BlockingCount                    -- State<number> of open popups that take input: menus, combo lists,
-		                                         -- dialogs - not tooltips [2026-10-21 user decision: an app asking
-		                                         -- "is a menu or dialog open?" must not see a tooltip]
+		                                         -- dialogs - not tooltips, so an app asking "is a menu or
+		                                         -- dialog open?" does not see a tooltip
 		overlay.Alive                            -- State<boolean>: false once the layer was destroyed
+	Ref: 2026-10-21 feedback/devplorer-handover-2026-10-21.md (BlockingCount)
 
 	A popup with CloseOnClickOutside gets a transparent full-screen button behind its content; pressing it closes the
 	popup (the press does not reach the UI underneath - standard modal-popup behaviour). Each popup is ONE entry
@@ -44,10 +45,10 @@ under Deferred signals) (the ScreenGui was rebuilt, e.g. ResetOnSpawn) makes a f
 	`Overlay.getDefault().Layer` into the ONE ScreenGui that shows popups (the layer is a single instance: two live
 	ScreenGuis cannot both hold it - Quad0156); for several ScreenGuis create your own `Overlay.new()` per ScreenGui and pass
 	it to the widgets (`Overlay = overlay`). The first `Open` on a layer that is not mounted (`Layer.Parent == nil`) warns
-	once per overlay, with or without `q.debug` (the popup would be invisible and nothing else says so - user decision
-	2026-10-20, a consumer lost time on it); with `q.debug` on, one line (once per overlay) also says when the ScreenGui
+	once per overlay, with or without `q.debug` (the popup would be invisible and nothing else says so); with `q.debug` on, one line (once per overlay) also says when the ScreenGui
 	above the layer is not `ZIndexBehavior = Sibling` (see below). Always create the ScreenGui with `ResetOnSpawn = false` (the layer is a
 	quad-made instance, a respawn would destroy it behind quad's back).
+	Ref: 2026-10-20 S12 feedback/devplorer-2026-10-20.md
 
 	WHEN THE LAYER DIES every popup still open is closed on the spot: `IsOpen` goes false, `OnClose` runs once (so owners
 	drop their Escape listeners and bookkeeping), `Count` goes to 0. Slot operations are skipped when the layer is dead OR the
@@ -61,18 +62,20 @@ under Deferred signals) (the ScreenGui was rebuilt, e.g. ResetOnSpawn) makes a f
 
 	Positioning: `Position` is converted into layer space at open time (minus Layer.AbsolutePosition), so the layer may
 	sit under a ScreenGui with or without GuiInset. Anchor the content with `Anchor` to open upward/leftward.
-	STAYING ON SCREEN [2026-10-21 user decision - research/devui-popup-model-plan.md 3.1, like Wayland's xdg_positioner]:
+	STAYING ON SCREEN (like Wayland's xdg_positioner):
 	once the content has a size (and again whenever it or the layer is resized) the popup is kept inside the layer -
 	given `AnchorRect` (the screen rectangle it is attached to: a menu title, a dropdown box, a zero-size rect at the
 	mouse), an axis it overflows is FLIPPED to the other side of that rectangle when that overflows less (below ->
 	above, right -> left); then it is SLID inside. Content larger than the layer is not shrunk here - a list that can
 	scroll caps its own height (Combo, Menu). With no size yet (a layer not laid out, the spec mock) the requested place stays.
+	Ref: 2026-10-21 research/devui-popup-model-plan.md 3.1
 
-	WHEEL [2026-10-21 - devplorer U19 (b), Studio-measured there]: the engine scrolls a ScrollingFrame under the pointer
+	WHEEL (measured in Studio by devplorer): the engine scrolls a ScrollingFrame under the pointer
 	even when a popup covers it (an Active root, even a transparent ScrollingFrame over it, did not stop it); only that
 	frame's ScrollingEnabled = false did. So while the pointer is over a popup that takes input, the ScrollingFrames of
 	the layer's ScreenGui outside the layer have ScrollingEnabled off; the ones turned off are turned back on when the
 	pointer leaves or the last popup closes. A tooltip (takes no input) does not count.
+	Ref: 2026-10-21 U19 feedback/devplorer-handover-2026-10-21.md
 ]]
 
 local Input = require("./Input")
@@ -311,10 +314,11 @@ function Overlay.new(options: { ZIndex: number? }?): Overlay
 
 		local closeImpl: () -> () = function() end
 
-		-- [2026-10-21 - devplorer U19 (a), Studio-confirmed there] a press on the content's empty area (a menu panel's
-		-- padding: a Frame, even Active, does not stop a click) fell through to the catcher and closed the popup. A
-		-- transparent button under the content takes it. Sized from the content's AbsoluteSize, not by scale: a scale
-		-- child of the auto-sized holder would grow the holder to the layer
+		-- A press on the content's empty area (a menu panel's padding: a Frame, even Active, does not stop a click)
+		-- would fall through to the catcher and close the popup (measured in Studio by devplorer). A transparent button
+		-- under the content takes it. Sized from the content's AbsoluteSize, not by scale: a scale child of the
+		-- auto-sized holder would grow the holder to the layer
+		-- Ref: 2026-10-21 U19 feedback/devplorer-handover-2026-10-21.md
 		local sink: Instance | typeof(q.None) = q.None
 		if closeOutside and Visibility.isGuiObject(opts.Content) then
 			local content = opts.Content :: GuiObject

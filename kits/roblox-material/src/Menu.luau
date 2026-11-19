@@ -22,7 +22,7 @@
 	  Items      { Item | "divider" }            fixed for the lifetime of the open menu (it is rebuilt per open)
 	  Overlay    Overlay.Overlay?                default `Overlay.default()`
 	  Theme      Theme?
-	  Width      number?                         fixed panel width (labels truncate with "…"). nil = fit the widest item
+	  Width      number?                         fixed panel width (labels truncate with an ellipsis). nil = fit the widest item
 	                                             (leading + label + trailing + padding), at least 112 - see WIDTH below
 	  MaxHeight  number?                         the list scrolls past this (default: the room left on screen)
 	  OnClose    Overlay.OnCloseFn?      once, at the start of closing (item click, outside click, Escape, `.Close()`,
@@ -40,15 +40,16 @@
 	`AutomaticSize` X (label `AutomaticSize` X + a right UIPadding that reserves the trailing room - for a trailing text,
 	its laid-out width + 12 + 16, measured like the panel) and stretched to the
 	widest row (`UIFlexItem` `ItemLineAlignment = Stretch`), and a 0-high 112-wide spacer in the list sets the floor
-	(a `UISizeConstraint.MinSize` on the panel does grow it, but the rows only stretch to the widest SIBLING - Studio
-	2026-10-15). Deviation: no 280 maximum (user decision 2026-10-15 - a long label shows in full rather than "…").
+	(a `UISizeConstraint.MinSize` on the panel does grow it, but the rows only stretch to the widest SIBLING - measured
+	in Studio). Deviation: no 280 maximum (a long label shows in full rather than truncated).
 	The width is read back from the laid-out panel (`AbsoluteSize` / its UIScale) right after the overlay mounts it (the
 	engine lays out on read), and the panel is re-placed when that width later changes by 2 px or more (a FontFace that
 	loads). Every reading - the panel's and the trailing texts' - is taken at the panel's FULL scale only: text under a
 	UIScale renders at whole font sizes, so a width read during the open animation is up to ~4 % off and not proportional
-	(Studio 2026-10-15), and following those readings fed back through the re-placing into "Maximum event re-entrancy
+	(measured in Studio), and following those readings fed back through the re-placing into "Maximum event re-entrancy
 	depth exceeded". The first reading sets the panel's UIScale to 1 and back to the closed scale in the same step (nothing
 	is drawn in between). While it animates open the panel's width breathes with the text's whole font sizes.
+	Ref: 2026-10-15 audit/kit-studio-2026-10-15/REPORT.md session/2026-10-15-01-release-recheck-kits-list-lazy.md
 
 	Placement: below the anchor, flipped above when the list does not fit below and there is more room above;
 	clamped horizontally into the overlay layer (so the layer's AbsoluteSize must be laid out - with a zero
@@ -181,8 +182,9 @@ local function itemRow(
 		Corner = UDim.new(0, 0),
 		-- a bounded ripple over the whole row, as Compose's DropdownMenuItem (clickable(indication = ripple(true)) BEFORE
 		-- fillMaxWidth / padding: androidx/androidx@5ac4c7c compose/material3/material3/src/commonMain/kotlin/androidx/
-		-- compose/material3/Menu.kt 2141-2160). Until 2026-10-08 the kit had `Ripple = false` ("the menu closes on click") -
-		-- but a press is held before the click, and the user saw only the static darkening (Studio QA 2026-10-08, 9th).
+		-- compose/material3/Menu.kt 2141-2160). Not `Ripple = false` on the grounds that the menu closes on click: a
+		-- press is held before the click, and without the ripple it shows only the static darkening (seen in Studio QA).
+		-- Ref: 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md (9th round)
 	})
 	local textColor = if selected then theme.Color.OnSecondaryContainer else theme.Color.OnSurface
 	local iconColor = if selected then theme.Color.OnSecondaryContainer else theme.Color.OnSurfaceVariant
@@ -254,9 +256,10 @@ local function itemRow(
 				if fit
 					then Util.preHook(function(inst: GuiObject)
 						-- read only while the panel is at FULL scale: text under a UIScale renders at whole font sizes, so
-						-- a reading during the open animation is not proportional (Studio 2026-10-15 - following those
-						-- readings fed back through the panel's re-placing into "Maximum event re-entrancy depth
+						-- a reading during the open animation is not proportional (measured in Studio - following those
+						-- readings feeds back through the panel's re-placing into "Maximum event re-entrancy depth
 						-- exceeded"); a change under 2 px is ignored (sub-pixel jitter)
+						-- Ref: 2026-10-15 audit/kit-studio-2026-10-15/REPORT.md
 						local function measure()
 							local sc = fit.Scale
 							local abs = inst.AbsoluteSize
@@ -326,8 +329,9 @@ end
 local function dividerRow(theme: ThemeM.Theme, fit: boolean)
 	return Frame {
 		Name = "Divider",
-		-- (fit) a scale width inside the automatic-width list feeds back into it (Studio 2026-10-15: the panel grew to
-		-- half the layer); stretched like the rows instead
+		-- (fit) a scale width inside the automatic-width list feeds back into it (measured in Studio: the panel grows
+		-- to half the layer); stretched like the rows instead
+		-- Ref: 2026-10-15 audit/kit-studio-2026-10-15/REPORT.md
 		Size = if fit then UDim2.fromOffset(0, DividerHeight) else UDim2.new(1, 0, 0, DividerHeight),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -496,7 +500,8 @@ local function open(o: OpenOptions): OverlayM.Handle
 			local built = Frame {
 				Name = "Menu",
 				-- pivot at the TOP-CENTER (bottom-center when flipped): UIScale scales about the AnchorPoint, so a left
-				-- pivot made the opening scale look glued to the left edge (Studio QA 2026-10-07)
+				-- pivot makes the opening scale look glued to the left edge (seen in Studio QA)
+				-- Ref: 2026-10-07 feedback/consumer-kits-studio-qa-2026-10-07.md
 				AnchorPoint = Vector2.new(0.5, if flipUp then 1 else 0),
 				Position = position,
 				Size = UDim2.fromOffset(if fit then 0 else width, panelH),

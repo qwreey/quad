@@ -6,8 +6,9 @@
 	an Active GuiObject. So a hover look agrees with where a press would go.
 
 	Why it is needed: the engine sends MouseEnter / MouseLeave to COVERED elements too - a TextButton, an Active Frame
-	or a ScrollingFrame on top does not stop them; only clicks are taken by what is on top (Studio-confirmed
-	2026-10-20). `PlayerGui:GetGuiObjectsAtPosition` lists the objects topmost first (Studio-confirmed the same day).
+	or a ScrollingFrame on top does not stop them; only clicks are taken by what is on top (measured in Studio).
+	`PlayerGui:GetGuiObjectsAtPosition` lists the objects topmost first (measured in Studio).
+	Ref: 2026-10-20
 
 		Pointer.takesClick(inst)           GuiButton / TextBox / Active GuiObject
 		Pointer.containsTaker(inst)        inst or a descendant takes the click
@@ -139,8 +140,9 @@ function Pointer.invalidate()
 	end
 	scheduled = true
 	-- the engine's list changes only after the next render: a judge in task.defer, on the same frame's Heartbeat or in
-	-- the next PreRender still sees the old list; the Heartbeat after the next PreRender sees the new one (Studio
-	-- 2026-10-20, a window hidden and shown under a still mouse)
+	-- the next PreRender still sees the old list; the Heartbeat after the next PreRender sees the new one (measured in
+	-- Studio with a window hidden and shown under a still mouse)
+	-- Ref: 2026-10-20
 	local RunService = game:GetService("RunService")
 	local onRender: RBXScriptConnection? = nil
 	onRender = RunService.PreRender:Connect(function()

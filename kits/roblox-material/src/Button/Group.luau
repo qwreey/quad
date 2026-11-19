@@ -44,7 +44,8 @@
 	callback written in the table literal takes its parameter type from the FIRST member of a union of function types, so
 	`OnChange = function(v) ... end` of the multiple form would see `string?`; and nothing ties a `Multiple = true` to
 	the shape of the Source next to it. Two props are each one type: the call site needs no annotation and a wrong
-	Source or callback is a type error (probed with the kit's strict flag set, 2026-10-13).
+	Source or callback is a type error (probed with the kit's strict flag set).
+	Ref: 2026-10-13
 
 	SOURCES - androidx/androidx@b6bfe62 compose/material3 (commonMain .../material3/):
 	  tokens/ConnectedButtonGroupSmallTokens.kt 24~36: BetweenSpace 2, ContainerHeight 40, ContainerShape CornerFull,

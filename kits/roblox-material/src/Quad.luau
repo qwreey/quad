@@ -1,9 +1,10 @@
 --!strict
 --[[
-	The kit's type module - it holds no quad instance. The kit is a factory of the game's q (`Material(q)`, research
-	kit-packaging-plan 2026-10-22): every module is `build(q)` cached per q (`q:GetOrCreate`), so the kit never finds
+	The kit's type module - it holds no quad instance. The kit is a factory of the game's q (`Material(q)`): every
+	module is `build(q)` cached per q (`q:GetOrCreate`), so the kit never finds
 	or installs quad itself and two installed copies of quad cannot split the kit from the game. `Q` is the q a module
 	receives - quad-base with the Roblox provider installed (`UseProvider(QuadRoblox)` in the game's setup module).
+	Ref: 2026-10-22 research/kit-packaging-plan.md
 
 	These two requires are the ONLY place that knows where quad's types live: the linkers pesde writes for the
 	kit's own dependencies (pesde.toml - quad_roblox_types, quad_types; the publish staging moves quad_types to its

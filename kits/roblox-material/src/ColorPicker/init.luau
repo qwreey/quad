@@ -212,8 +212,9 @@ local function Panel(props: PanelProps)
 			if props.ShowChannels == false then q.None else Fields({ Model = model, Theme = theme, Disabled = disabled, LayoutOrder = 4 }),
 			SwatchesModule.Swatches({ Model = model, Theme = theme, Swatches = props.Swatches, Disabled = disabled, LayoutOrder = 5 }),
 		},
-		-- a TextButton, not a Frame: on Roblox only a GuiButton sinks a GUI click (Util.luau clickSink, Studio 2026-10-08) -
-		-- a Frame veil let presses through to the swatches and the mode toggle below it
+		-- a TextButton, not a Frame: on Roblox only a GuiButton sinks a GUI click (Util.luau clickSink, measured in
+		-- Studio) - a Frame veil lets presses through to the swatches and the mode toggle below it
+		-- Ref: 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md
 		TextButton {
 			Name = "DisabledVeil",
 			Size = UDim2.fromScale(1, 1),
@@ -256,7 +257,8 @@ local function open(o: ModalOptions): DialogM.Handle
 		Theme = theme,
 		DismissResult = false,
 		-- a small layer scales the whole card down (Dialog `Fit`, as the DatePicker modal does) rather than scrolling a body
-		-- of drag surfaces (Studio QA 2026-10-08, 9th: the modal was cut off on a small screen)
+		-- of drag surfaces (Studio QA: a scrolling modal was cut off on a small screen)
+		-- Ref: 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md (9th round)
 		Fit = true,
 		Actions = {
 			{ Label = o.CancelLabel or "Cancel", Result = false },

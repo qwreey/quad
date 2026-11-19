@@ -27,7 +27,8 @@
 	AbsolutePosition, which is why `guiInset()` is zero while overridden. A story finds it under the global
 	`__hotreload_env_global_injection__` of ITS OWN function environment (UI Labs setfenv's every virtual module) -
 	read it with a plain `getfenv()`, never `pcall(getfenv, 1)` (level 1 is then pcall itself, a C function, and the
-	thread's globals come back: the injection is invisible - stories/StoryKit.luau, 2026-10-08).
+	thread's globals come back: the injection is invisible - stories/StoryKit.luau).
+	Ref: 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md (devui story injection)
 
 	GuiService selection / gamepad APIs are NOT substituted - they are verified in play mode only.
 ]]

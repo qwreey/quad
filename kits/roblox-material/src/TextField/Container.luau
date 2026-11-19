@@ -15,7 +15,7 @@
 	edge, `internal/TextFieldImpl.kt` `endY = -(label height / 2)`); MDC `TextInputLayout.openCutout` / `CutoutDrawable`.
 	The engine has no "difference" clip, so the outline is drawn THREE times, each copy (a transparent Frame + UICorner +
 	UIStroke, `BorderStrokePosition = Inner`: the border is inside the 56 px like Compose's, 1 -> 2 px grows inward) inside
-	its own `ClipsDescendants` window (Studio 2026-10-13: a clipping Frame cuts a descendant's UIStroke cleanly at its
+	its own `ClipsDescendants` window (measured in Studio: a clipping Frame cuts a descendant's UIStroke cleanly at its
 	edge):
 	    OutlineBottom   everything below the top band (y >= Band): both sides and the bottom line. Its box is the field's
 	                    own rectangle.
@@ -38,7 +38,8 @@
 	label itself still overflows the field (canon constrains the label to the field's inner width - not done here).
 	Deviation (mid-tween frames only): the cut is `(label width + 8) x progress` - it opens from nothing. Compose's is
 	`label width x progress + 8` (8 px wide from the first frame, gone on the last), MDC's opens whole at once.
-	A field WITHOUT a label has no notch: one UICorner + UIStroke on the container, as before.
+	A field WITHOUT a label has no notch: one UICorner + UIStroke on the container.
+	Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md 12
 ]]
 
 local Quad = require("../Quad")
@@ -134,9 +135,10 @@ local function label(c: Ctx.Ctx, inset: number): (Instance?, Notch?)
 	local floated = c.Floated
 	-- resting label: its 16 px text box centered on the container (a single-line field) or on the first line (multi-line,
 	-- whose text starts 16 px down). The label's LineHeight is forced to 1 (below), so its auto-sized box IS the text size
-	-- and these offsets do not depend on how the engine spreads BodyLarge's 1.5 line height around one line. (The first
-	-- version put the resting label at y = 16, assuming a 24 px line box; the auto-sized box was the 16 px text, so the
-	-- label sat 4 px above the container's center - Studio QA 2026-10-07.)
+	-- and these offsets do not depend on how the engine spreads BodyLarge's 1.5 line height around one line. (A resting
+	-- label at y = 16 assumes a 24 px line box; the auto-sized box is the 16 px text, so the label would sit 4 px above
+	-- the container's center - seen in Studio QA.)
+	-- Ref: 2026-10-07 feedback/consumer-kits-studio-qa-2026-10-07.md
 	local restY = if c.Multi then 16 else c.Height // 2 - 8
 	local labelPos: Quad.State<UDim2> = floated:Compute(function(self)
 		if not self:Get() then
@@ -248,8 +250,9 @@ local function notchedOutline(c: Ctx.Ctx, notch: Notch, look: StrokeLook): (Inst
 		ClipsDescendants = true,
 		Visible = endVisible,
 		-- a label wider than the field: the window's width would go negative (a negative-size window draws mirrored,
-		-- past the field's right edge - Studio 2026-10-13). A UISizeConstraint holds it at 0: the cut then reaches the
+		-- past the field's right edge - measured in Studio). A UISizeConstraint holds it at 0: the cut then reaches the
 		-- field's right edge, as Compose's does (`right.coerceAtMost(size.width)`).
+		-- Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md 12
 		UISizeConstraint {},
 		outlineBox(look, Vector2.new(1, 0), UDim2.new(1, -Margin, 0, Margin), UDim2.fromOffset(BoxSpan, 32)),
 	}

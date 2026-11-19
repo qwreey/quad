@@ -1,7 +1,8 @@
 --!strict
 --[[
 	RowWindow - the pure arithmetic of VirtualRows (internal, not exported from init.luau; no Roblox API, no quad).
-	Ported from devplorer (the user's project, 2026-10-20 user decision: "목록 가상화는 그대로 올려도 될 듯해").
+	Ported from devplorer (the user's project).
+	Ref: 2026-10-20 feedback/devplorer-2026-10-20.md
 
 		RowWindow.visible(rowCount, rowHeight, viewport, offset, overscan) -> (first, last)
 			the rows the viewport touches (1-based, clamped to [1, rowCount], overscan included); empty = (1, 0)

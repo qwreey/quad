@@ -27,7 +27,7 @@
 	(Scale = fraction of the length, Offset = px). `g.x(f)` is the handle center at value fraction f:
 	UDim.new(f, INSET - 2 INSET f) - the handle travels from INSET to L - INSET, and INSET = 6 px for EVERY size: the
 	stop dot's center sits 6 px from the track end (its edge 4 px from it) and the handle center at value 0 / 1 sits on
-	that dot. Source (user decision 2026-10-08, "m3.material.io Measurements first"): the m3.material.io slider specs
+	that dot. Source (m3.material.io Measurements first): the m3.material.io slider specs
 	(Measurements: https://lh3.googleusercontent.com/WLMws1Xen6XFUKvbCJS2NM4jwTMVmQxFlh8QhTslZGI-TR2eoFPXUp-ck8i0FhO_U2cy0cW5qnNP6Qkrsu1kJ-eztl1sJ_o5lHzXSUtr4FAMPw=s0
 	and Configurations: https://lh3.googleusercontent.com/FH3TsHZ1NpVLh--XKKb2ygB9rd0bgZ6ig1vGxWhQu5HOFVbk_8CXIxMAVdJnPxKj3fojh8jFh6qDqm41tD0R3YRaK0luWcktoURO5RZfBsuO=s0)
 	show the dot at the same ~6 dp from the end for XS .. XL, a static padding independent of the track thickness and the
@@ -39,8 +39,8 @@
 	SHORT PIECES (`Run`): the piece beyond a handle gets shorter than its outer radius over a long stretch (XL: the
 	outer radius is 28, the handle can sit 6 from the end). Compose `drawTrack` with `enableCornerShrinking` (the
 	`Track(trackCornerSize)` overload and `CenteredTrack`, no steps) draws a piece for any length > 0 (threshold 0
-	instead of `cornerSize` added, Slider.kt 2523-2526 / 2594-2597), so it narrows away instead of popping out. The user
-	(Android device, 2026-10-08) sees the outer curve stay FIXED while the piece is masked away - so here only the clip
+	instead of `cornerSize` added, Slider.kt 2523-2526 / 2594-2597), so it narrows away instead of popping out. On an
+	Android device the outer curve stays FIXED while the piece is masked away - so here only the clip
 	windows move: the cap clip is min(OUTER, Run) long over a fill that keeps its 2 x OUTER size (anchored on the track
 	end), the body clip is the rest over a fill of at least 2 x INNER (anchored on the handle side), and a middle piece
 	is a clip window over a fill of at least 2 x INNER. A fill is never shorter than twice its UICorner radius, because
@@ -48,6 +48,7 @@
 	sliders keep Compose's hard threshold (a piece no longer than its outer radius, or inner radius for a middle piece,
 	is hidden); a continuous slider and (kit choice, Compose's range slider has no corner shrinking) a continuous range
 	slider show any piece longer than 0.
+	Ref: 2026-10-08 feedback/consumer-kits-studio-qa-2026-10-07.md (slider end pieces)
 
 	ASYMMETRIC ROUNDING (`g.outerPiece`): `UICorner` has ONE radius for all four corners, so a piece rounded OUTER at
 	one end and 2 at the other is composed from two non-overlapping rectangle clips:

@@ -55,10 +55,11 @@
 	never goes under 72 (`ScrollBodyMin`): on a layer too small for that the card overflows rather than leaving the body
 	no window. During the enter / exit scale the headline's local height wobbles like any text (BODY HEIGHT below), so
 	the cap of an overflowing body can move by a pixel for those frames.
-	KNOWN LIMITS (decided 2026-10-13, not handled): (1) the layer is read ONCE, at open - a window resized while the
+	KNOWN LIMITS (not handled): (1) the layer is read ONCE, at open - a window resized while the
 	dialog is open keeps the open-time width cap and body cap; (2) the layer size is in screen pixels while the caps
 	are used in the card's local units, so under an ancestor UIScale above 1 the card can come out larger than the
 	layer by that factor (below 1: smaller than it had to be).
+	Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md 1
 	BODY HEIGHT (the scroll wrapper): the kit WRITES the wrapper's height; the engine's automatic sizing is not used for
 	it. The body (`Body`, AutomaticSize Y) is laid out in `BodyRoom`, a transparent frame of a fixed, very tall height
 	inside the wrapper; its laid-out height H is read from its AbsoluteSize (re-read whenever that changes, so a body
@@ -74,8 +75,7 @@
 	auto-sized label outside the wrapper takes its parent along the same way). No loop: the body's height does not
 	depend on the wrapper's (only on its width, and a visible scrollbar can only make a body that already overflows
 	taller).
-	Why not `AutomaticSize = Y` + `AutomaticCanvasSize = Y` + a UISizeConstraint on the wrapper (the form until
-	2026-10-13) - engine behaviours measured in Studio with hand-built instances (no kit):
+	Why not `AutomaticSize = Y` + `AutomaticCanvasSize = Y` + a UISizeConstraint on the wrapper - engine behaviours measured in Studio with hand-built instances (no kit):
 	  1. an auto-sized ScrollingFrame that is a direct child of an auto-sized, UIListLayout-laid frame WITH a UIPadding
 	     makes that parent lose min(its vertical padding, the scroll frame's height) of its own automatic height (the
 	     card was 48 short - Content's 24 + 24 - and the actions row hung out of it; 14 short with a one-line body).
@@ -89,6 +89,7 @@
 	     while a UIScale animates, none for a TextLabel whose text changes; the first signal of a text body can carry
 	     height 0), so a wrapper that started at 0 could stay there. Hence the 1 px floor - the one visible trace: a
 	     body that is 0 tall (an empty element) still gets a 1 px window.
+	Ref: 2026-10-13 feedback/consumer-kits-studio-qa-2026-10-07.md (auto-size engine rules)
 	`Fit = true` instead: no caps, no scroll wrapper; the card keeps its width and natural height and its UIScale is
 	multiplied by fit = min(1, (layer width - 48) / width, (layer height - 48) / natural height), floored at 0.25 (the
 	DatePicker modal's floor - below it the card would be unusable anyway, so it is left to clip rather than adding a
@@ -223,8 +224,8 @@ local function open(o: OpenOptions): Handle
 			return if self:Get() and not closing:Get() then 0 else 1
 		end, h.Closing)
 		-- exit: also shrinks a little (to .92 - Quint Out reaches almost all of it within the 0.2 s exit), like the
-		-- DatePicker modal's card, instead of a fade alone (Studio QA 2026-10-07, 2nd: "vanishes ambiguously, unlike the
-		-- date picker")
+		-- DatePicker modal's card, instead of a fade alone, which reads as an ambiguous vanish next to the date picker
+		-- Ref: 2026-10-07 feedback/consumer-kits-studio-qa-2026-10-07.md (2nd round)
 		local scaleTarget: Quad.State<number> = entered:Compute(function(self, _prev, closing, fitFactor)
 			local f = fitFactor:Get()
 			if not self:Get() then

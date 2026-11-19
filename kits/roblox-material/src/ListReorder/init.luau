@@ -19,7 +19,7 @@
 	       Geometry.luau - its arithmetic (resting places, the nearest place, giving way, the drag range, re-stacking,
 	       the edge-scroll curve), pure so `test/spec.pure.listgeometry.luau` runs it without an engine.
 
-	SOURCES (read 2026-10-13; m3.material.io/components/lists is script-rendered and returned no text - "site not compared")
+	SOURCES (m3.material.io/components/lists is script-rendered and returned no text - "site not compared")
 	  Compose material3 has no reorderable list component. What it does have is the DRAGGED state of a list item:
 	    androidx/androidx@b6bfe62 compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/
 	      tokens/ReorderListTokens.kt 22-47   ItemContainerColor TertiaryContainer, ItemShape CornerLarge, every content
@@ -73,7 +73,7 @@
 	  After release   the row settles into the gap and the list WAITS for `Items`: the next change of `Items` (inside the
 	                  callback, or later - a server answer) re-seats every row from where it IS on screen to where the new
 	                  order puts it, in the same frame as the LayoutOrder change (below), so nothing jumps. How long it
-	                  waits (user decision 2026-10-13):
+	                  waits:
 	                    * `Reordering: State<boolean>?` - the owner's "an answer is on its way". While it is true the
 	                      rows wait, with no time limit. When it turns false and `Items` has not changed, the move was
 	                      REFUSED: the rows glide back.
@@ -96,7 +96,7 @@
 	                  selection stop; ButtonA / Return engages it (the row looks lifted), Up / Down then call `OnReorder(i,
 	                  i -+ 1)` at once, ButtonA / ButtonB / Return / Escape disengage. Unengaged, the D-pad walks on.
 	                  A row moved by a key is scrolled into view when the new order arrives: the selection does not
-	                  change, so the engine does not scroll for it (Studio 2026-10-13: two Up presses took the engaged
+	                  change, so the engine does not scroll for it (measured in Studio: two Up presses take the engaged
 	                  row out of a 240 px ScrollingFrame's window).
 
 	HOW (the engine constraints behind the shape)
@@ -126,7 +126,7 @@
 	  * Offsets are integers (UDim): under a fractional UIScale the frozen heights round, the rows may sit a pixel off
 	    during a session.
 
-	STUDIO (quad-test, Play Client, SignalBehavior Immediate, UIScale 1, 2026-10-13 - positions logged every frame from a
+	STUDIO (quad-test, Play Client, SignalBehavior Immediate, UIScale 1 - positions logged every frame from a
 	RenderStep bound after `Last`): at the release frame every row is drawn where it was the frame before (0 px), with
 	`Items` set in the callback, 0.1 s later (the dropped row mid-tween: 178 -> 177), 0.4 s and 2 s later; the thaw to
 	automatic height moves nothing; the largest step of a giving-way row is one tween frame (18 px of 72). Edge scroll:
@@ -136,6 +136,7 @@
 	stays on the handle; unengaged Down walks to the next handle. Seen, not changed: a lifted row at the edge of a
 	ScrollingFrame loses its shadow there (a UIShadow is cut by an ancestor's clip). NOT verified: touch (no touch input
 	through the tooling), a UIScale other than 1, Deferred signals.
+	Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md 11 (sources read, the wait rule, the Studio run)
 ]]
 
 local Quad = require("./Quad")

@@ -150,8 +150,9 @@ local function build(props: Props): Parts
 
 	-- the editable TextBox, once mounted: a click anywhere on the container (label, padding, icons, the strip under the
 	-- text) focuses it, like M3's whole-container tap target. The TextBox only covers the row's padded box (24 px high in
-	-- a Filled field with a label), and the engine focuses a TextBox only on a click inside its own bounds - Studio QA
-	-- 2026-10-07 (2nd): "had to click the text part".
+	-- a Filled field with a label), and the engine focuses a TextBox only on a click inside its own bounds (seen in
+	-- Studio QA: the text part had to be clicked).
+	-- Ref: 2026-10-07 feedback/consumer-kits-studio-qa-2026-10-07.md (2nd round)
 	local inputInst: TextBox? = nil
 
 	local ix = Interaction.new({
@@ -209,7 +210,7 @@ local function build(props: Props): Parts
 		Colors = Palette.colors(status, theme, filled),
 	}
 
-	-- ── slots + row geometry ────────────────────────────────────────────────
+	-- -- slots + row geometry ------------------------------------------------
 	local leading = Slots.leading(c)
 	local trailing, errorMark = Slots.trailing(c)
 	local hasTrailing = props.TrailingIcon ~= nil or props.TrailingGlyph ~= nil

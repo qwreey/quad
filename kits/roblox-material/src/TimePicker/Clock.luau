@@ -91,7 +91,7 @@ local function now(clock: (() -> number)?, offsetSeconds: number?): Time
 	return time(math.floor(s / 3600), math.floor((s % 3600) / 60))
 end
 
--- ── hours ────────────────────────────────────────────────────────────────
+-- -- hours ----------------------------------------------------------------
 local function isPm(hour: number): boolean
 	return hour >= 12
 end
@@ -139,7 +139,7 @@ local function format(t: Time, is24: boolean, am: string?, pm: string?): string
 	return `{hourForDisplay(t.Hour, false)}:{pad2(t.Minute)} {period}`
 end
 
--- ── dial ─────────────────────────────────────────────────────────────────
+-- -- dial -----------------------------------------------------------------
 local function dialAngle(dx: number, dy: number): number
 	-- math.atan2 measures from +x toward +y; with screen y down that is clockwise from 3 o'clock
 	local a = math.atan2(dy, dx) + math.pi / 2
@@ -227,7 +227,7 @@ local function shortestDegrees(current: number, target: number): number
 	return current + diff
 end
 
--- ── text input ───────────────────────────────────────────────────────────
+-- -- text input -----------------------------------------------------------
 local function editField(old: string, new: string): (string?, boolean)
 	if new == "" then
 		return "", false

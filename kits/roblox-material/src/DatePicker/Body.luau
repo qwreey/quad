@@ -3,11 +3,11 @@
 	Body: the calendar part shared by Docked, Modal and RangeDocked - header row (month/year toggle + prev/next),
 	the month view and the year grid - on a transparent 360 x 396 Frame. It owns the visible month.
 
-	    ┌ 360 ─────────────────────────────────────────┐
-	    │ [October 2026 ▾]                    ‹   ›    │ 56   header (label = text button; arrows hidden in year mode)
-	    │  S   M   T   W   T   F   S                    │ 40   weekday row
-	    │,, 1   2   3   4   5   ...             │ 6*48 day grid (fixed six rows)
-	    └ 12 px bottom padding ────────────────────────┘   = 396 total
+	    + 360 -----------------------------------------+
+	    | [October 2026 v]                    <   >    | 56   header (label = text button; arrows hidden in year mode)
+	    |  S   M   T   W   T   F   S                    | 40   weekday row
+	    |  .   .   1   2   3   4   5   ...             | 6*48 day grid (fixed six rows)
+	    + 12 px bottom padding ------------------------+   = 396 total
 
 	Options
 	  Min, Max, IsDisabled, FirstDayOfWeek, Locale, Today, Theme   (see Docked)
@@ -26,11 +26,11 @@
 	same cell instances"). The year grid is windowed (YearView.luau).
 	The month-year button is a Text Button with a TRAILING ICON (10th QA): `Icons` arrowDown, arrowUp while the year grid
 	is open (Compose DatePicker.kt `YearPickerMenuButton`: Icons.Filled.ArrowDropDown rotated 180 degrees when expanded -
-	arrow_drop_up is the same triangle turned); when either image is overridden away, the "▼"/"▲" glyphs go back into the
-	label text (both in Roboto). Compose's button keeps the plain TextButton padding 12 / 12 and a 24 dp icon; the kit
+	arrow_drop_up is the same triangle turned); when either image is overridden away, the arrowDown / arrowUp glyphs (U+25BC /
+	U+25B2) go back into the label text (both in Roboto). Compose's button keeps the plain TextButton padding 12 / 12 and a 24 dp icon; the kit
 	Button's trailing icon is 18 px with the material-web Text-button padding 16 / 12 - a deviation of the kit Button,
 	not reproduced here by hand. The month arrows are GlyphButtons given `Icons.asset("chevronLeft"/"chevronRight")` - the
-	Material keyboard_arrow_left / right images by default (icon size 24), the ‹ › glyphs when overridden away.
+	Material keyboard_arrow_left / right images by default (icon size 24), the chevronLeft / chevronRight glyphs when overridden away.
 ]]
 
 local Quad = require("../Quad")
