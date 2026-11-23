@@ -1,6 +1,6 @@
 # 클래스 맵 탈출구 이름 검토 — 세 모델 계열 (2026-10-20)
 
-같은 프롬프트(`prompt.md`)를 세 계열에 줬다. 대상: 사용자 클래스 맵을 받아 같은 커리 표면을 돌려주는 탈출구(가칭 `With`, `research/declaration-surface-plan.md` 5절 끝 2026-10-20 문단).
+같은 프롬프트(`prompt.md`)를 세 계열에 줬다. 대상: 사용자 클래스 맵을 받아 같은 커리 표면을 돌려주는 탈출구(가칭 `With`, `archive/surveys/2026-09-30-declaration-surface-plan.md` 5절 끝 2026-10-20 문단).
 
 - `codex-gpt-6-luna.md` — codex-cli 0.163.0, `gpt-6-luna`, effort medium, uid 61000·빈 디렉터리·read-only.
 - `sonnet.md` — Claude sonnet 서브에이전트(다른 파일을 읽지 말라고 지시).

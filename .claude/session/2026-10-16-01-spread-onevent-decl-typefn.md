@@ -42,7 +42,7 @@
   보임, `New`는 즉시 생성으로 읽힘), `Elem`으로 기울고 지금 타입 쪽 `Elem`을 비키게. 배열 자리 타입 — sonnet `Entry`, Gemini `Content`(Roblox `Content` 타입과 충돌, 메인 확인); 사용자:
   `Entry`는 *"작지만 네이밍을 소진시켜"*, 그리고 질문을 넓힘 — *"새로 들어올 Build 를 쓰는 네이밍들이 모두 자기서술적이고, 사용 빈도에 비해서 네이밍이 그게 맞는가"*.
 
-## 5. 이름표 — `research/declaration-naming-table.md`
+## 5. 이름표 — `archive/surveys/2026-10-16-declaration-naming-table.md`
 
 메인이 실제 사용 빈도(킷·문서)를 세어 원칙(빈도에 맞춘 길이·자기서술·부모 접두·값과 타입 같은 이름·안 쓰는 부품 비노출)으로 표를 짰다. 검토 `audit/naming/table-review-2026-10-16/`(Gemini
 체계 검토 + sonnet 찬반 토론 — 사용자: *"Elem 관해서는 토론을 붙여보는 쪽이 맞아보임"*). 사용자 근거 *"type Elem<T> = Ctor<T> … 다만 이것은 커링 함수가 생성자 결과인것이고, Modifier 는

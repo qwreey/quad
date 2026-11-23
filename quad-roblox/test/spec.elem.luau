@@ -2,7 +2,7 @@
 	3.4.0 element constructors — the runtime contract of `q.Elem "Class"` (`Surface/Runtime.luau`; until 3.3 this file
 	was spec.d, the generated `Declaration`'s structure contract). The typed side (which names exist, scope rules,
 	Parent / read-only refusals) is the type functions' and is gated by `scripts/surface-gate.py`.
-	Plan `.claude/research/release-3.4.0-plan.md` 단위 6.
+	Plan `.claude/archive/surveys/2026-10-20-release-3.4.0-plan.md` 단위 6.
 ]]
 
 local Quad = require("../luau_packages/quad_base")

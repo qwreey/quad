@@ -22,7 +22,7 @@
 
 - `spread-into-2026-10-20/` — **[2026-10-20, Gemini·sonnet·codex luna 이름 검토]** Spread 입력 이름 — `SpreadInto<C>`(셋 다 유지)·`FieldSpread`/`TrackSpread` 유지·`:Add`→`:Append`(먼저가 이김 규칙에서 `Add`는 덮어쓰기로 읽힘), 사용자 확정(`research/component-flatten-sugar-plan.md` 5절 끝).
 
-- `classmap-escape-2026-10-20/` — **[2026-10-20, Gemini·sonnet·codex luna 이름 검토]** 사용자 클래스 맵 탈출구 — 셋 다 `With` 변경, 1순위 `For`·`Classes`·`ForClasses`로 갈림 → `q.ForClasses` 사용자 확정(`research/declaration-surface-plan.md` 5절 끝).
+- `classmap-escape-2026-10-20/` — **[2026-10-20, Gemini·sonnet·codex luna 이름 검토]** 사용자 클래스 맵 탈출구 — 셋 다 `With` 변경, 1순위 `For`·`Classes`·`ForClasses`로 갈림 → `q.ForClasses` 사용자 확정(`archive/surveys/2026-09-30-declaration-surface-plan.md` 5절 끝).
 
 - `onevent-2026-10-16/` — **[2026-10-16, sonnet·Gemini 이름 탐색]** `OnChange`의 짝인 배열부 이벤트 디스크립터 — 둘 다 `OnEvent` 추천(차선 sonnet `On`, Gemini `Connect`).
 

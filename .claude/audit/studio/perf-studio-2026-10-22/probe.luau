@@ -7,7 +7,7 @@
 	Returns a JSON string. Every scenario has a raw-engine twin ("-raw") doing the same thing with Instance.new /
 	direct writes / TweenService, so the quad overhead reads off the same run.
 
-	SAFETY (release-4.0.0-plan.md §2 — Studio runs outside the container, prlimit does not reach it): caps live here.
+	SAFETY (archive/surveys/2026-10-22-release-4.0.0-plan.md §2 — Studio runs outside the container, prlimit does not reach it): caps live here.
 	Every loop checks a wall deadline and the Lua heap; past either it stops and returns what it has with
 	`aborted = <reason>`. The caller doubles N only when the previous step's time and memory extrapolate under the caps.
 

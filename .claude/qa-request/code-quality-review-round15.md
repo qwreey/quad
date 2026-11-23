@@ -187,7 +187,7 @@
 
 상황: `kits/roblox-material/src/Quad.luau`와 `kits/roblox-devui/src/Quad.luau`는 diff가 없다(65줄). `<C>Modifier`·`Into<C>` 재수출을 손으로 적는다.
 
-판정자 확인: 3.4.0 Declaration 트랙이 클래스별 재수출 125개를 타입 함수 제네릭으로 대체하기로 이미 정했다(`research/declaration-surface-plan.md` 96~98행). 그러니 목록 자체는 그 트랙이 줄인다. 남는 빈칸은 "quad 위에 라이브러리를 얹는 법" how-to다(`feedback/consumer-kits-2026-10-05.md` C1). 라이브러리도 자기 설정 모듈에서 `UseProvider`를 거는지, require 경로를 어떻게 바깥에 맡기는지, 설치본이 다르면 값이 안 섞인다는 것을 어떻게 알리는지 — 아직 문서가 없다.
+판정자 확인: 3.4.0 Declaration 트랙이 클래스별 재수출 125개를 타입 함수 제네릭으로 대체하기로 이미 정했다(`archive/surveys/2026-09-30-declaration-surface-plan.md` 96~98행). 그러니 목록 자체는 그 트랙이 줄인다. 남는 빈칸은 "quad 위에 라이브러리를 얹는 법" how-to다(`feedback/consumer-kits-2026-10-05.md` C1). 라이브러리도 자기 설정 모듈에서 `UseProvider`를 거는지, require 경로를 어떻게 바깥에 맡기는지, 설치본이 다르면 값이 안 섞인다는 것을 어떻게 알리는지 — 아직 문서가 없다.
 
 제안: 3.4 뒤 how-to 한 절을 쓴다.
 

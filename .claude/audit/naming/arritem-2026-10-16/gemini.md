@@ -40,7 +40,7 @@ local card = Frame {
 
 ### 1.2 이름 변경의 필요성과 제약 조건
 1. **기존 이름 `Elem`의 한계 [추정]**:
-   - 저자 판단: 기존 이름 `Elem`은 *"자기서술적이지 못했다"* — 배열 자리에 놓인다는 점이 드러나야 합니다 (`.claude/research/declaration-surface-plan.md:66-68` [실측]).
+   - 저자 판단: 기존 이름 `Elem`은 *"자기서술적이지 못했다"* — 배열 자리에 놓인다는 점이 드러나야 합니다 (`.claude/archive/surveys/2026-09-30-declaration-surface-plan.md:66-68` [실측]).
    - `FrameElem`은 "Frame 요소 그 자체(생성자 또는 인스턴스)"처럼 읽혀, 실제 역할인 "Frame의 속성 테이블 배열 자리에 들어가는 부속물"임이 드러나지 않았습니다.
 2. **`Elem`의 값 쪽 이동 [추정]**:
    - 저자는 값 쪽 생성자 꺼내기 함수(`Elem "Frame"`)에 `Elem`을 사용하고자 합니다.
@@ -208,7 +208,7 @@ local card = Frame {
 ### 4.2 `SlotElement<T>`가 존재함에도 `Elem`/`Element`를 피해야 하는 이유 [추정]
 - `SlotElement<T>`는 quad-base 내부의 `Slot<T>` 전용 입력 타입입니다.
 - 반면 props의 배열 자리 타입 `X<C>`는 사용자가 컴포넌트를 정의할 때마다 주석에 직접 작성하는 핵심 사용자 표면입니다.
-- 저자는 값 쪽 생성자 꺼내기 함수를 `local Frame = Elem "Frame"`으로 확정하고자 합니다 (`.claude/research/declaration-surface-plan.md:66-68` [실측]).
+- 저자는 값 쪽 생성자 꺼내기 함수를 `local Frame = Elem "Frame"`으로 확정하고자 합니다 (`.claude/archive/surveys/2026-09-30-declaration-surface-plan.md:66-68` [실측]).
 - 만약 타입 쪽에 `Element<Frame>`이나 `ElemOf<Frame>` 같은 단어가 들어가면:
   - 값: `local Frame = Elem "Frame"`
   - 타입: `local function Badge(): Element<Frame>`

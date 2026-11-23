@@ -2,8 +2,8 @@
 
 결정이 아니라 발견을 내는 과제다. 결정은 라이브러리 저자(사용자)가 한다.
 
-먼저 읽을 것: `.claude/research/declaration-naming-table.md`(이 과제의 대상 — 원칙·빈도 실측·이름표 초안·Elem 토론). 배경이 필요하면
-`.claude/research/declaration-surface-plan.md` 5절(오늘 결정들), `.claude/audit/types/decl-typefn-probe-2026-10-16/REPORT.md`(실측), `.claude/audit/types/decl-typefn-probe-2026-10-16/src/Lib.luau`(타입 함수 프로브),
+먼저 읽을 것: `.claude/archive/surveys/2026-10-16-declaration-naming-table.md`(이 과제의 대상 — 원칙·빈도 실측·이름표 초안·Elem 토론). 배경이 필요하면
+`.claude/archive/surveys/2026-09-30-declaration-surface-plan.md` 5절(오늘 결정들), `.claude/audit/types/decl-typefn-probe-2026-10-16/REPORT.md`(실측), `.claude/audit/types/decl-typefn-probe-2026-10-16/src/Lib.luau`(타입 함수 프로브),
 `quad-roblox/src/init.luau`·`quad-types/src/init.luau`(지금 공개 이름). 결정된 것(값은 이름·커리, 백엔드 계약, `q.Raw`, `NewModule`, 공용 모듈 `D`, Spread 커리·누적)은 다시 열지 말 것.
 
 ## 낼 것

@@ -102,7 +102,7 @@ code-review가 짚은 둘(quad-types 전역이라 사본이 갈리면 등록이 
 - **3′ 원천 원인 조사**(opus, `audit/round13/obs-eff-root/`): 원인 셋 — (A) Observer 설치 창(Q73·F6; Q110은 Effect가 이미 옳게 도는 같은 규칙), (B) catch-up·중첩 실행이 읽은 리비전을 안 남김(Q109 + Source 직접 대상 Observer만 중첩 파동에서 두 번 — C6), (C) Observer 중첩 대 Effect 지연(clamp 꼬리 stale; Observer를 지연으로 바꾸면 Effect의 내부 Observer 경로가 깨짐). 처방 D1(설치 루프 — Effect 어휘 `_pending`·`force`)·D2(Observer Source 리비전 숫자)·D3(Effect catch-up Source·Ref Sync). 옛 말 *"observer 에는 epoch 란게 존재하지 않음"*은 `H-107` 클로저 이질성 맥락.
 - 사용자 2차: *"사실 이건 보면 observer 가 epochmap 없이 접근했던게 실수 아니였을까 싶긴하네 진동은 상한 없어도 되고, effect 의 두 필드를 사용하는것도 나쁘지 않아보여. 처방에서 epochmap 을 똑같이 observer 에도 쓰는건 어때? … 그냥 effect 가 온전한 요소로 보여서 그래. observer 와 effect 가 거의 유사한 방식으로(effect 의 잘 정의된 방식을 따라가고) 정의하고 effect 는 그냥 제거처리를 추가한다, destroying 을 구독한다는, 여러 소스/ref/state 를 구독 가능하다는 점으로 차이를 두는게 어떤지."* → 통합안 U 평가·프로토타입(opus, 격리 워크트리) — "이질 타입 본문 공유 금지" 규약과의 양립, 중첩→지연 동작 변화, D1+D2+D3 대비.
 - **8a** (a) — 사용자: *"내가 원했던 방향임. nil이 가능한 프롭에 대해서 nil|None 을 허용하는것. 타입은 가급적 런타입 동작을 따라가고, 얹혀지는게 맞아보여."* → 모양 스파이크(opus, 격리 워크트리).
-- **8b** 보류 → `research/declaration-surface-plan.md` 신설(사용자 원문 전체). 요지: `<Class>(Out|OnChange|Modifier|)` 복제와 재수출 증가는 생성기 자체의 문제, 타입 함수 조립(`Out<Frame>`)·사용자가 파일 위에서 꺼내 쓰는 표면으로 재검토. Q87 보조 맵 verbose 여부 질문에는 C4 = `OutFn`에 여섯 줄(verbose하지 않음)로 답.
+- **8b** 보류 → `archive/surveys/2026-09-30-declaration-surface-plan.md` 신설(사용자 원문 전체). 요지: `<Class>(Out|OnChange|Modifier|)` 복제와 재수출 증가는 생성기 자체의 문제, 타입 함수 조립(`Out<Frame>`)·사용자가 파일 위에서 꺼내 쓰는 표면으로 재검토. Q87 보조 맵 verbose 여부 질문에는 C4 = `OutFn`에 여섯 줄(verbose하지 않음)로 답.
 
 ### 2026-09-30 — 문서화 묶음·게이트 여섯·8a 반영 결정
 

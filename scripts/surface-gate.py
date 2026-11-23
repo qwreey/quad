@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""surface-gate.py — the 3.4.0 typed-surface gate (`.claude/research/release-3.4.0-plan.md` 단위 2), run by test.sh.
+"""surface-gate.py — the 3.4.0 typed-surface gate (`.claude/archive/surveys/2026-10-20-release-3.4.0-plan.md` 단위 2), run by test.sh.
 
 1. NEG/OK fixture: `quad-roblox-types/test/surface/cases.luau` is analyzed with the repo-pinned luau-lsp + defs (the same
    flags as test.sh's quad-roblox pass). Every line marked `-- NEG` must carry a diagnostic, and no other line may

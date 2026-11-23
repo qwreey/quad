@@ -4,7 +4,7 @@
 	constructors `q.Elem "Frame" {...}`, `q.Modifier "Frame" (...)`, `q.Spread "Frame" {...}`, `q.Mapper "Frame" (key) {...}`,
 	`q.OnChange "Frame" "Text" (fn)`, `q.OnEvent "Frame" "MouseEnter" (fn)`, `q.Out "Frame" "Text" (src)`, and
 	`q.ForClasses<<Map>>()` returning the same functions (only the types differ - the class map is the user's).
-	Ref: research/declaration-surface-plan.md 5, research/release-3.4.0-plan.md unit 4
+	Ref: archive/surveys/2026-09-30-declaration-surface-plan.md 5, archive/surveys/2026-10-20-release-3.4.0-plan.md unit 4
 
 	The run-time check on the curried first argument is "a string" and nothing more - an unknown class fails where the
 	engine meets it (`Instance.new`, the signal lookup). The class never reaches the Spread/Mapper runtime: it lives in

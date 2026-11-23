@@ -140,11 +140,11 @@ local function New(): Quad
 	end
 	local module = {
 		-- a new independent instance (named `New` up to 3.3)
-		-- Ref: 2026-10-16 2026-10-20 declaration-surface-plan.md 5
+		-- Ref: 2026-10-16 2026-10-20 archive/surveys/2026-09-30-declaration-surface-plan.md 5
 		NewModule = New,
 		-- base raw materials - the untyped constructors a backend builds its typed surface on.
 		-- `Mapper` is filled by Claim's Init (per instance).
-		-- Ref: 2026-10-16 2026-10-20 declaration-surface-plan.md 5 (q.Raw)
+		-- Ref: 2026-10-16 2026-10-20 archive/surveys/2026-09-30-declaration-surface-plan.md 5 (q.Raw)
 		Raw = {
 			Modifier = ModifierModule.Modifier,
 			Spread = SpreadModule.Spread,

@@ -1,6 +1,6 @@
 --!strict
 --[[
-	quad-roblox root type names (3.4.0 — `research/declaration-naming-table.md` 5절): one generic per axis, the class is
+	quad-roblox root type names (3.4.0 — `archive/surveys/2026-10-16-declaration-naming-table.md` 5절): one generic per axis, the class is
 	the type argument. Positive only; the body is not executed (spec.modifiertypes convention). Negatives live in the
 	surface gate fixture (`test/surface/cases.luau`). Until 3.3 this file pinned the generated per-class names
 	(`FrameModifier`, `IntoFrame`, `FrameElem`, `Field`).

@@ -138,7 +138,7 @@ id: a406edbc-2 · summary: quad 4.0.0 준비: 킷 Kit(q) 전환·패키지화, T
 - d0800199: 두 킷 `Kit(q)` 전환, origin 푸시 (L11400)
 - 340472f7: `docs/how-to/11-library-on-quad.md`, 계획서, ROADMAP, 세션 기록 (L11446)
 - fa34d46c: 킷 `pesde.toml`, 루트 워크스페이스 `kits/*`, `scripts/check-version.py`(bump-kit), `scripts/publish.py`(--kits), `scripts/relink.sh`, `scripts/check-kit-surface.py`, `consumer-kits.project.json`, 태그 `quad_kit_roblox_*/3.0.0` (L11676, L11712, L11720, L11829, L11874, L12163)
-- 8404d7dd: `.claude/research/release-4.0.0-plan.md`, 킷 3.0.0 CHANGELOG 절단 되돌림, 3.0.0 태그 삭제 시도 (L12345, L12375, L12389)
+- 8404d7dd: `.claude/archive/surveys/2026-10-22-release-4.0.0-plan.md`, 킷 3.0.0 CHANGELOG 절단 되돌림, 3.0.0 태그 삭제 시도 (L12345, L12375, L12389)
 - 1270cbae: `.claude/audit/studio/perf-studio-2026-10-22/` 성능 실측 (L12625, L12665)
 - Tween 파보기 커밋(해시 미기록): `.claude/research/tween-callback-structure.md` §11, `.claude/audit/tween/premises-2026-10-22/` (L12824, L12837)
 - 2e8130f7: 에러 번호 통합, `scripts/error-codes.py` 공유 표시 규칙, CHANGELOG 대응표, `Property.luau` 정산 (L13186, L13277, L13302)

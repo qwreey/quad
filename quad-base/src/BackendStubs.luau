@@ -5,7 +5,7 @@
 	and friends): base declares these names in no type (the backend's extension type carries them), only this
 	runtime stub. The `Backend.*` ops still install their stubs in `LifetimeHandle.luau`/`Tag.luau`/`Attr/Key.luau`;
 	moving them here is deferred (no BREAKING either way).
-	Ref: 2026-10-20 H-929 round15 declaration-surface-plan.md 5 (backend contract)
+	Ref: 2026-10-20 H-929 round15 archive/surveys/2026-09-30-declaration-surface-plan.md 5 (backend contract)
 ]]
 
 local NotInstalled = require("./NotInstalled")

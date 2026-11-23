@@ -1,4 +1,4 @@
-# 이름표 검토 2026-10-16 — `research/declaration-naming-table.md` 초안의 체계 검토와 값 쪽 `Elem` 토론
+# 이름표 검토 2026-10-16 — `archive/surveys/2026-10-16-declaration-naming-table.md` 초안의 체계 검토와 값 쪽 `Elem` 토론
 
 Gemini(`gemini.md`, 과제 `prompt.md` — 표 전체 체계·Elem 판정·빠진 축)와 sonnet 둘의 토론(찬성·반대, 표 파일 하나만 읽음 — 아래 요약). 결정이 아니라 재료다.
 
@@ -17,4 +17,4 @@ Gemini(`gemini.md`, 과제 `prompt.md` — 표 전체 체계·Elem 판정·빠�
 `FieldV`…), 공용 모듈 레코드 타입(`Declaration`·`DeclarationMapper`·`DeclarationModifier`), `OnChangeFn`·`OutFn`(·`OnEventFn`), 동적 탈출구 `D.New(name)`(프로브 `NewLoose`), `MapperRoot` 타입.
 
 **메인 검증**: Field 변형 열·`Declaration`/`DeclarationMapper`/`DeclarationModifier`(생성 D 4841·4875·4924행)·마커 정의 주석은 사실. **Gemini 오류 하나**: "OnEvent가 커리 꼴로 확정"이라 썼으나
-OnEvent 모양(커리 여부)은 미정(`research/declaration-naming-table.md` 3.1). Roblox 충돌 실측(`Content` 7845·19014행 충돌, `Spread`는 UIShadow·SunRaysEffect 프로퍼티일 뿐 전역 타입 아님)은 메인 grep과 일치.
+OnEvent 모양(커리 여부)은 미정(`archive/surveys/2026-10-16-declaration-naming-table.md` 3.1). Roblox 충돌 실측(`Content` 7845·19014행 충돌, `Spread`는 UIShadow·SunRaysEffect 프로퍼티일 뿐 전역 타입 아님)은 메인 grep과 일치.

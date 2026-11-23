@@ -1,6 +1,6 @@
 # 엔진 Tween 전제 실측 — `Play`의 동기 쓰기·던짐, 연결 에러 격리, 같은 프레임 통지 순서, 통지 대기 창 (2026-10-22)
 
-`research/release-4.0.0-plan.md` 단위 2, `research/tween-callback-structure.md` 머리의 "다시 팔 때의 출발점" 중 실기기 전제를 닫는다.
+`archive/surveys/2026-10-22-release-4.0.0-plan.md` 단위 2, `research/tween-callback-structure.md` 머리의 "다시 팔 때의 출발점" 중 실기기 전제를 닫는다.
 데스크톱 Studio Play 클라이언트, 엔진만(quad 없음), 측정 커밋 `1270cbae`. 스크립트 `probe-premises.luau`·`probe-window.luau`.
 앞선 실측 `audit/tween/completed-2026-09-21/REPORT.md`(1~8)의 사실은 다시 재지 않았다.
 

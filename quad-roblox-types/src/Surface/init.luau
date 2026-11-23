@@ -2,7 +2,7 @@
 --[[
 	quad-roblox typed surface - the type functions behind `q.Elem`/`q.Modifier`/`q.Spread`/`q.Mapper`/`q.OnChange`/
 	`q.OnEvent`/`q.Out`/`q.ForClasses`.
-	Ref: research/release-3.4.0-plan.md unit 2, research/declaration-surface-plan.md 5, research/declaration-naming-table.md 5
+	Ref: archive/surveys/2026-10-20-release-3.4.0-plan.md unit 2, archive/surveys/2026-09-30-declaration-surface-plan.md 5, archive/surveys/2026-10-16-declaration-naming-table.md 5
 
 	The CLASS types come from the checker the user runs (Studio / luau-lsp / CLI) - a class surface is whatever that
 	checker declares, and checkers differ (documented, not absorbed). The DATA beside this file
@@ -604,7 +604,7 @@ export type function Build(mode: type, cls: type, policy: type)
 end
 
 -- public aliases, under the decided public names
--- Ref: research/declaration-naming-table.md 5 (the 3.4.0 names)
+-- Ref: archive/surveys/2026-10-16-declaration-naming-table.md 5 (the 3.4.0 names)
 export type Props<C> = Build<"props", C, Policy>
 export type PropsHashPart<C> = Build<"hashpart", C, Policy>
 export type PropsArrayItem<C> = Build<"elem", C, Policy>

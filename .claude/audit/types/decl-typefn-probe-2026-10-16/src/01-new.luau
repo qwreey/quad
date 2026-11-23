@@ -1,7 +1,7 @@
 --!strict
 -- [P1] 클래스 매개 타입 함수로 만든 요소 생성자 — `local Frame = New<<Frame>>("Frame")`.
 -- 지금의 생성 D(`D.Frame { ... }`)를 대신해, 파일 위에서 쓸 클래스를 꺼내 두는 표면(사용자 원문
--- declaration-surface-plan.md 1절). props 타입은 `Lib.Props<C>`(타입 함수 `Build<"props", C, Policy>`)가
+-- archive/surveys/2026-09-30-declaration-surface-plan.md 1절). props 타입은 `Lib.Props<C>`(타입 함수 `Build<"props", C, Policy>`)가
 -- 클래스 타입의 properties()/readparent()를 걸어 올라가며 만든다.
 -- 보고할 것(파일 번호 + 항목, 예: "1-b Back 자동완성 뜸"):
 --   (1-a) 아래 만드는 형태 넷 — 어느 줄에 빨간 줄이 뜨는가.

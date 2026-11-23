@@ -10,7 +10,7 @@
 
 ## 3. 사용자 회신 — 결정
 
-결정 본문은 `research/declaration-surface-plan.md` 5절 끝 문단(2026-10-19)이 소스. 원문 요지:
+결정 본문은 `archive/surveys/2026-09-30-declaration-surface-plan.md` 5절 끝 문단(2026-10-19)이 소스. 원문 요지:
 - 원천: *"아에 덤프를 걷어내는건 아니고, 클래스맵, 기타 policy, hidden 같은걸 살려내기 위해서만 쓰고, 체커에 따라 다른 일부 요소들은 그냥 문서화로 두고 인정"* — 근거는 `p: Part`도 체커마다 달라지는 것이라 원래 사용자가 인지할 부분.
 - 클래스 맵: 사용자 이해 확인 질문(*"상속 관계도를 타입에 두는 경우 크기 한도가 생기기에 그 부분을 타입 함수로 처리하도록 돕겠다는것"*) — 메인 답은 회신 본문(31은 생성 D가 클래스마다 타입을 써 넣던 크기에서 왔고, 타입 함수 꼴은 체커의 클래스를 그 자리에서 읽어 맵은 가리키기만 함). Elem/Mapper 만들 수 있는 클래스만, Modifier/Spread 추상 포함 — 동의.
 - `Out` 커리 동의(*"OnChange Class Prop (Fn) … Out Class Prop (Source) 모양의 유사 짝"*), Q127·Q122 확인.
@@ -28,7 +28,7 @@
 
 ## 6. 2026-10-20 — 마커 결정, 킷 규모 시험
 
-사용자: M3 추천 (가) 동의(`ModifierInto<C>`가 마커, 옛 Rust식 인터페이스는 물러남), M4 (가) 동의(GUI 중심 맵 유지), *"그냥 입력 받는 부는 전부 Into 를 마커 필드로써 될 수 있는걸로 두고 많은 부분이 해결될 것으로 보이긴함. 시도해보자"*. 결정은 `research/declaration-surface-plan.md` 5절 끝 문단(2026-10-20), `base/modifier-plan.md` 11절 Into 자리에 3.4.0 변경 배너. 시험: opus 서브에이전트가 변환 스크립트 시제품으로 두 킷 전체를 새 표면 사본(스크래치)으로 바꿔 sync·vsc·pin 타입 검사 — 기준선(변환 전) 대비, 입력 Modifier에 메소드가 필요한 자리 수, 기계 변환 실패 목록.
+사용자: M3 추천 (가) 동의(`ModifierInto<C>`가 마커, 옛 Rust식 인터페이스는 물러남), M4 (가) 동의(GUI 중심 맵 유지), *"그냥 입력 받는 부는 전부 Into 를 마커 필드로써 될 수 있는걸로 두고 많은 부분이 해결될 것으로 보이긴함. 시도해보자"*. 결정은 `archive/surveys/2026-09-30-declaration-surface-plan.md` 5절 끝 문단(2026-10-20), `base/modifier-plan.md` 11절 Into 자리에 3.4.0 변경 배너. 시험: opus 서브에이전트가 변환 스크립트 시제품으로 두 킷 전체를 새 표면 사본(스크래치)으로 바꿔 sync·vsc·pin 타입 검사 — 기준선(변환 전) 대비, 입력 Modifier에 메소드가 필요한 자리 수, 기계 변환 실패 목록.
 같은 날: devplorer 상향 보고 프롬프트를 사용자에게 써 줌(devplorer `.claude/feedback/devui.md`를 출발점으로 층 다섯 — quad 코어·quad-roblox/타입·devui 빈칸·devui 상향 후보·문서 공백; 출력 `devplorer/.claude/feedback/quad-upstream-2026-10-20.md`), 사용자가 넣어 둠.
 
 ## 7. 2026-10-20 — devplorer 상향 보고서 판정

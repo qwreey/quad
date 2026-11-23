@@ -1,7 +1,7 @@
 --!strict
 --[[
 	Lib — stand-in for a quad-roblox module that would ship the TYPE-FUNCTION surface
-	(declaration-surface-plan.md). Type-level only: every runtime value is a `nil :: any`
+	(archive/surveys/2026-09-30-declaration-surface-plan.md). Type-level only: every runtime value is a `nil :: any`
 	stub, the probe asks only the checker (Studio / VSCode luau-lsp / CLI).
 
 	One dispatcher type function `Build<Mode, C, Policy>` builds every axis from the engine

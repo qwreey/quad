@@ -1,6 +1,6 @@
 --!strict
 -- [P5] 체커 간 클래스 데이터 차이를 타입 함수 안의 예외 처리(Lib의 Policy — Deny/DenyIn/Inject 데이터)로 흡수할 수 있는가
--- (사용자 가설, declaration-surface-plan.md 1절 "타입 함수에서 예외처리를 넣어가며 처리하는게 더 나을지도").
+-- (사용자 가설, archive/surveys/2026-09-30-declaration-surface-plan.md 1절 "타입 함수에서 예외처리를 넣어가며 처리하는게 더 나을지도").
 -- 9/16 실측 차이: Hidden `Transparency`(사용자 VSCode defs엔 없음), Studio `keyof<Frame>`의 deprecated `BackgroundColor`·`DataCost`,
 -- 이벤트 표현(defs 테이블 vs Studio extern), deprecated `FontSize`/`TextWrap`(luau-lsp defs 어디에도 없음, Studio엔 있음),
 -- 읽기 전용 표시 없음(전 환경 rw).

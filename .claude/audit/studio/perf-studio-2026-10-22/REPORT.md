@@ -1,6 +1,6 @@
 # Studio 성능 회차 1 — P1 대량 마운트 · P4 프로퍼티 폭주 · P5 Tween 다수 · P6 GC 잔존 (2026-10-22)
 
-`research/perf-measurement-plan.md` §2의 Studio 몫 첫 회차. `research/release-4.0.0-plan.md` 단위 1 — 4.0 전에 "공개 표면을 건드려야 하는
+`research/perf-measurement-plan.md` §2의 Studio 몫 첫 회차. `archive/surveys/2026-10-22-release-4.0.0-plan.md` 단위 1 — 4.0 전에 "공개 표면을 건드려야 하는
 병목이 있는가"를 보는 것이 목적이다. 측정 커밋 `8404d7dd`(quad 3.5.0 + 킷 패키지화), quad는 devui 킷의 패키지 사본
 (`kits/roblox-devui/{luau,roblox}_packages`)에서, 데스크톱 Studio Play 클라이언트(60 fps 상한 — 유휴 프레임 16.6 ms), 갤러리 둘은 끈 상태.
 모바일 실기기는 기기가 없어 범위 밖. 비교는 **같은 회차의 엔진 직접 조작**(`Instance.new`·직접 대입·`TweenService`) 하나뿐이다 — 다른

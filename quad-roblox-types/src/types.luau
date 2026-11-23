@@ -20,7 +20,7 @@
 	The per-class array item (`PropsArrayItem<C>`, `Surface/init.luau`) is
 	`NewChild` plus the descriptor kinds and the class-tag markers -
 	array-part descriptor kinds join THAT item, not this union.
-	Ref: research/declaration-surface-plan.md 5, onchange-plan.md (typing), modifier-plan.md 11, claim-plan 7-12
+	Ref: archive/surveys/2026-09-30-declaration-surface-plan.md 5, onchange-plan.md (typing), modifier-plan.md 11, claim-plan 7-12
 	The union holds what actually works through `drive`: a static child
 	Instance (InstanceChildHandler) or a reactive one (StateHandler -> unwrap),
 	plus the members later handlers added (Tag/Attr - see the declaration

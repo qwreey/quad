@@ -3,7 +3,7 @@
 	OnEvent - an engine event binding as an ARRAY-PART VALUE (3.4.0): `q.OnEvent "Frame" "MouseEnter" (fn)` returns a
 	descriptor the children array carries, the event twin of `OnChange` (same shape, same handler idiom - this file
 	mirrors `Handlers/OnChange.luau`; the hash-key form `MouseEnter = fn` stays and is `Handlers/Event.luau`).
-	Ref: research/declaration-surface-plan.md 5 (OnEvent descriptor), release-3.4.0-plan.md unit 4
+	Ref: archive/surveys/2026-09-30-declaration-surface-plan.md 5 (OnEvent descriptor), archive/surveys/2026-10-20-release-3.4.0-plan.md unit 4
 
 	Why a descriptor beside the hash key: several bindings of the same event in one element (a hook's `MouseLeave`
 	and the element's own) - hash keys collide (a Spread keeps the first one in place), descriptors never do: every

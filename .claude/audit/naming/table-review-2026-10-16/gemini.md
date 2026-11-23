@@ -7,9 +7,9 @@
 
 ## 1. 검토 개요 및 분석 기준
 
-- **검토 대상**: `.claude/research/declaration-naming-table.md` (2026-10-16 초안)
+- **검토 대상**: `.claude/archive/surveys/2026-10-16-declaration-naming-table.md` (2026-10-16 초안)
 - **배경 자료**:
-  - `.claude/research/declaration-surface-plan.md` 5절 (2026-10-16 결정 사항)
+  - `.claude/archive/surveys/2026-09-30-declaration-surface-plan.md` 5절 (2026-10-16 결정 사항)
   - `.claude/audit/types/decl-typefn-probe-2026-10-16/REPORT.md` 및 `src/Lib.luau` (타입 함수 프로브)
   - `quad-roblox/src/init.luau`, 옛 `quad-roblox/src/Declaration/init.luau`, `quad-types/src/init.luau` (현재 공개 표면)
   - `scripts/roblox-defs/globalTypes.d.luau` (Roblox 엔진 전역 정의)
@@ -25,7 +25,7 @@
 ## 2. 표 전체 체계 검토 (행별 원칙 대조 및 분석)
 
 ### 2.1 `Into<C>` — 자주 쓰이는데 서술성이 결여됨
-- **현재 표기**: `Into<C>` (빈도: 자주 — 킷 47회, material 25, devui 22) **[실측: declaration-naming-table.md:24]**
+- **현재 표기**: `Into<C>` (빈도: 자주 — 킷 47회, material 25, devui 22) **[실측: archive/surveys/2026-10-16-declaration-naming-table.md:24]**
 - **원칙 대조**:
   - **원칙 1 (빈도)**: 4글자로 짧아 컴포넌트 prop 작성 시 타이핑 부담이 적음 (준수).
   - **원칙 2 (자기서술성) [위반]**: "무엇으로 변환(Into)되는가?"가 이름에 전혀 드러나지 않습니다. Rust/Luau의 범용 `Into`처럼 보이지만, 실제 타입 정의는 `{ As<C>: (self: any) -> <C>Modifier }`로 **오직 Modifier로의 변환 인터페이스**입니다. **[실측: quad-roblox/src/Declaration/init.luau:28, 2446]**
@@ -40,7 +40,7 @@
 ---
 
 ### 2.2 `SpreadMarker<C>` — 누적형 객체인데 `Marker`라는 명칭의 모순
-- **현재 표기**: `SpreadMarker<C>` (빈도: 가끔 — 팩토리 반환 주석) **[추정: declaration-naming-table.md:64]**
+- **현재 표기**: `SpreadMarker<C>` (빈도: 가끔 — 팩토리 반환 주석) **[추정: archive/surveys/2026-10-16-declaration-naming-table.md:64]**
 - **원칙 대조**:
   - **원칙 4 (값과 타입 일치) [위반]**: 값 표면은 `Spread "Frame" { ... }`인데 결과 타입은 `SpreadMarker<Frame>`으로 이름이 갈립니다.
   - **quad 마커 철학과의 충돌 [위반]**:
@@ -57,7 +57,7 @@
 ---
 
 ### 2.3 `Field<T>` → `ModifierField<T>` — 드문 타입의 흔한 단어 점유 해소
-- **현재 표기**: `Field<T>` / `FieldOut<T>` → 초안 `ModifierField<T>` / `ModifierFieldOut<T>` (빈도: 가끔 — 킷 전체 8회, material 4, devui 4) **[실측: declaration-naming-table.md:25]**
+- **현재 표기**: `Field<T>` / `FieldOut<T>` → 초안 `ModifierField<T>` / `ModifierFieldOut<T>` (빈도: 가끔 — 킷 전체 8회, material 4, devui 4) **[실측: archive/surveys/2026-10-16-declaration-naming-table.md:25]**
 - **원칙 대조**:
   - **원칙 1 (길이/소진 방지) [초안 적극 지지]**: 킷 전체에서 단 8회 쓰이는 극히 드문 타입인데, 범용 명사 `Field`를 독점하고 있었습니다.
   - **원칙 2 (자기서술성) [초안 적극 지지]**: `Field`만으로는 이것이 레코드의 필드인지, 폼 입력 필드인지, Modifier의 세터 인자 타입인지 알 수 없었습니다.
@@ -68,7 +68,7 @@
 ---
 
 ### 2.4 `PropTypes` / `PropTypesRead` — 복수형 모호성과 읽기/쓰기 비대칭
-- **현재 표기**: `PropTypes` / `PropTypesRead` (빈도: 드묾 — 킷 0회, 테스트 3회, 문서 21회) **[실측: declaration-naming-table.md:30]**
+- **현재 표기**: `PropTypes` / `PropTypesRead` (빈도: 드묾 — 킷 0회, 테스트 3회, 문서 21회) **[실측: archive/surveys/2026-10-16-declaration-naming-table.md:30]**
 - **원칙 대조**:
   - **원칙 2 (자기서술성) [위반]**: React의 런타임 유효성 검사 라이브러리(`prop-types`)를 연상시키며, 특정 컴포넌트의 props 집합으로 오해하기 쉽습니다. 실제 역할은 **"스코프 내 전체 31개 클래스의 프로퍼티 이름 → 타입 맵"**입니다. **[실측: quad-roblox/src/Declaration/init.luau:13-14]**
   - **대칭성 결여 [위반]**: 쓰기 쪽은 접미사가 없는데 읽기 쪽만 `Read`가 붙어 비대칭적입니다 (`PropTypes` vs `PropTypesRead`).
@@ -84,7 +84,7 @@
 ### 2.5 `PropsArrayItem<C>` vs `PropsHashPart<C>` — 원칙과 길이의 균형
 - **현재 표기**:
   - 배열 자리 원소: `PropsArrayItem<C>` (기존 `<C>Elem`, 킷 0회)
-  - 해시 자리 필드: `PropsHashPart<C>` (기존 없음, 킷 0회) **[실측: declaration-naming-table.md:61-62]**
+  - 해시 자리 필드: `PropsHashPart<C>` (기존 없음, 킷 0회) **[실측: archive/surveys/2026-10-16-declaration-naming-table.md:61-62]**
 - **원칙 대조**:
   - **원칙 1, 2, 3 준수**: 킷 사용 0회의 드문 타입이므로 14~16자의 긴 이름이라도 정확한 자기서술성과 부모 접두(`Props...`)를 갖추는 것이 원칙에 맞습니다.
   - **`Item` vs `Part`의 차이**:
@@ -101,7 +101,7 @@
 표 3.2에서 "내보내지 않음?"으로 분류된 후보들을 사용자가 필요로 하게 될 경우의 비용을 분석합니다.
 
 1. **안 내보내도 비용이 0인 것 (완전 은닉 권장)**:
-   - `<C>RefMarker`: 사용자는 항상 `Ref<Frame?>`과 같은 구체형을 작성합니다. 내부 조언용 반공변 팬텀 마커를 외부에서 타입 주석할 일은 킷에서도 0회였으며, 타입 함수 체계에서도 노출할 이유가 전혀 없습니다. **[실측: declaration-naming-table.md:29]**
+   - `<C>RefMarker`: 사용자는 항상 `Ref<Frame?>`과 같은 구체형을 작성합니다. 내부 조언용 반공변 팬텀 마커를 외부에서 타입 주석할 일은 킷에서도 0회였으며, 타입 함수 체계에서도 노출할 이유가 전혀 없습니다. **[실측: archive/surveys/2026-10-16-declaration-naming-table.md:29]**
    - `<C>OnChange`: `q.OnChange`의 호출 결과는 `OnChangeDescriptor`로 단일화되므로 클래스별 내부 유니언은 불필요합니다.
    - `Build`, `Policy`, `ClassMap`: 엔진 덤프 및 타입 함수 내부 메커니즘이므로 노출 비용이 오히려 큽니다.
 2. **안 내보내면 고급 추상화 작성자에게 비용이 발생하는 것**:
@@ -215,7 +215,7 @@ flowchart TD
 
 ## 4. 표에 빠진 축 전수 조사 (기존 생성 D 및 타입 함수 프로브 실측 기반)
 
-초안 표(`.claude/research/declaration-naming-table.md`)에 누락되어 있어 새 표면 설계 시 반드시 자리를 정해야 하는 축들입니다.
+초안 표(`.claude/archive/surveys/2026-10-16-declaration-naming-table.md`)에 누락되어 있어 새 표면 설계 시 반드시 자리를 정해야 하는 축들입니다.
 
 ### 4.1 네임스페이스 / 공용 모듈 자체의 타입 축
 - **현재 생성 D [실측: quad-roblox/src/Declaration/init.luau:4820-4840, quad-roblox/src/init.luau:184-185]**:

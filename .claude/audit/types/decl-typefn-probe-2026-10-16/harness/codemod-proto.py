@@ -4,7 +4,7 @@
   codemod-proto.py <repo-root> <dest-root> <kit-dir>... [--parts src,stories,gallery,test] [--report <json>]
 
 Copies <repo-root>/<kit>/<part> to <dest-root>/<kit>/<part> and rewrites every .luau file to the new surface
-(`research/declaration-surface-plan.md` 5절, `research/declaration-naming-table.md` 5절, 2026-10-20 marker decision):
+(`archive/surveys/2026-09-30-declaration-surface-plan.md` 5절, `archive/surveys/2026-10-16-declaration-naming-table.md` 5절, 2026-10-20 marker decision):
 
   * `local D = q.Declaration` → per-file header `local Frame = q.Elem "Frame"` / `local FrameModifier = q.Modifier "Frame"`
     (only the classes the file uses); `D.Frame` → `Frame`, `D.Modifier.Frame` → `FrameModifier`

@@ -15,8 +15,8 @@ answer: a
 
 ## 맥락
 
-- `research/declaration-surface-plan.md`, `research/declaration-naming-table.md` — 3.4.0에서 구현, 지금 설계는 `base/surface-plan.md`가 소스. 문서 머리에 "결정 과정의 원문으로 남는다"고 적혀 있음.
-- `research/release-3.4.0-plan.md`, `research/release-4.0.0-plan.md` — 두 릴리즈 모두 게시 끝.
+- `archive/surveys/2026-09-30-declaration-surface-plan.md`, `archive/surveys/2026-10-16-declaration-naming-table.md` — 3.4.0에서 구현, 지금 설계는 `base/surface-plan.md`가 소스. 문서 머리에 "결정 과정의 원문으로 남는다"고 적혀 있음.
+- `archive/surveys/2026-10-20-release-3.4.0-plan.md`, `archive/surveys/2026-10-22-release-4.0.0-plan.md` — 두 릴리즈 모두 게시 끝.
 - 닫으면: 상태 줄 `landed in base/surface-plan.md`(앞 둘) / `archived`(뒤 둘), `archive/research/`로 옮기고 인용 경로를 고친다. coderag 기본 검색에서는 빠지고 `--layer`·archive 검색으로만 나온다.
 - 남기면: research에 "착수 전 논의"가 아닌 것이 섞여 있는 채로 둔다.
 

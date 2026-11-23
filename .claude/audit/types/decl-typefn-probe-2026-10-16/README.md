@@ -1,6 +1,6 @@
 # Declaration 타입 함수 조립 실측 팩 (2026-10-16)
 
-`research/declaration-surface-plan.md`(생성 `Declaration`을 클래스별 타입 복제 대신 타입 함수로 조립)의 첫 실측.
+`archive/surveys/2026-09-30-declaration-surface-plan.md`(생성 `Declaration`을 클래스별 타입 복제 대신 타입 함수로 조립)의 첫 실측.
 **결정이 아니라 재료**다 — 표면 결정은 사용자. 9월 16일 팩(`audit/studio/d-factory-studio-probe-2026-09-16/`)이 "타입 함수로 props·Modifier
 테이블을 만들 수 있다"까지 봤다면, 이번엔 사용자 원문 꼴(`local Frame = New<<Frame>>("Frame")`)·`Modifier<Frame>`·`Spread<<C>>`·
 `OnEvent(name, fn)`를 한 라이브러리 모듈(`src/Lib.luau`)에 실제 모양으로 올리고, 체커 간 데이터 차이를 타입 함수 안의 예외 데이터

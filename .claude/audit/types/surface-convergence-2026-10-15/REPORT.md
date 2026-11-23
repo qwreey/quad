@@ -46,7 +46,7 @@ HEAD `752cbc1c` 사이, 판정 기준은 `audit/round14/principle-audit/PRINCIPL
 닫힌 것 확인(실측): `research/public-surface-pre-adoption-review.md` 전부 닫힘, round14 §0 23문항·Q160~Q187 닫힘, `archive/surveys/2026-09-21-upward-flow-plan.md` 구현됨,
 `research/drive-hook-plan.md`는 "표면 무변경" 백로그, `question.md` 열린 항목은 추가·무관, 소스 `TODO` 0.
 
-- **3-1. 생성 Declaration 표면 재검토와 이번에 처음 게시하는 클래스 타입 109개.** `research/declaration-surface-plan.md`(09-30, 결정 없음)가 클래스별 복제를 생성기 문제로 보고
+- **3-1. 생성 Declaration 표면 재검토와 이번에 처음 게시하는 클래스 타입 109개.** `archive/surveys/2026-09-30-declaration-surface-plan.md`(09-30, 결정 없음)가 클래스별 복제를 생성기 문제로 보고
   타입 함수 조립을 다시 열었고 그 4절이 "기존 재수출의 운명(BREAKING 허용 여부)"을 정할 것으로 둔다. `[Unreleased]` 29행이 바로 그 재수출(`quad-roblox/src/init.luau` GENERATED 블록)을
   처음 게시한다. 묶여 보류된 round13 Q122 (a)·Q127 (a)·Q87 (a)도 결정되면 타입 BREAKING. bump 전에 "그대로 / 잠정 표시 / 빼기"를 정할 것(추론).
 - **3-2. Tween 콜백 — 사용자가 "잠정"이라 한 표면이 Added에 있음.** `research/tween-callback-structure.md` 머리(09-29 사용자 *"잠정 변경이 있어서 나중에 더 파봐야할 표면"*). 16·17·112행.

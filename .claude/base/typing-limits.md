@@ -1326,7 +1326,7 @@ E56). 무주석 매개변수를 가진 함수 값은 제네릭 함수라 `any` �
 
 ## 8.38. luau-lsp 1.70.1에서 새로 걸리는 꼴 셋 — 레포 핀을 1.69.0에서 올리며 밟음 (2026-10-20 실측)
 
-3.4.0 단위 0 뒤 핀을 1.70.1로 올리자(사용자 동의, `research/release-3.4.0-plan.md` 4절) 1.69.0이 통과시키던 자리가 셋 걸렸다. 고친 방법이 곧 레시피다.
+3.4.0 단위 0 뒤 핀을 1.70.1로 올리자(사용자 동의, `archive/surveys/2026-10-20-release-3.4.0-plan.md` 4절) 1.69.0이 통과시키던 자리가 셋 걸렸다. 고친 방법이 곧 레시피다.
 1. **고의 오용 스펙의 정적 거부가 늘었다** — `q.Tag(123)`, `q.Tag({ "a", nil, "c" })`, `Operator.Band(Source(nil :: any))`(`Source<any>`를 `StateData<number>` 자리에서 거부). 런타임 게이트를 재는 줄이라 `:: any` 캐스트(이미 쓰던 관용구).
 2. **재대입되는 옵셔널 함수 업밸류를 `~= nil`로 좁혀 부르면 "Cannot call a value of type `((GuiObject) -> ()) & ~nil` in union"** — 지역 사본으로 옮겨도 같다. 옵셔널 대신 아무 일도 안 하는 기본 함수로 둔다(material `Dialog.luau`).
 3. **제네릭 함수 `live<T>` 안의 인라인 람다 `return true`가 바깥의 `T`와 대조된다**("Expected this to be 'T', but got 'boolean'") — 람다를 제네릭 함수 밖 지역 함수로 꺼낸다(material `test/spec.progress.luau`).

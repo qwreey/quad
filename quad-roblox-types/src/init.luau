@@ -5,7 +5,7 @@
 	under the same name; a library that only takes the game's q (`require(kit)(q)`) depends on this package instead,
 	so its tree does not need the provider's runtime to load.
 
-	The public type names (`research/declaration-naming-table.md` 5절): one generic per axis, the class is the type
+	The public type names (`archive/surveys/2026-10-16-declaration-naming-table.md` 5절): one generic per axis, the class is the type
 	argument (`Modifier<Frame>`), computed by the type functions in `Surface/init.luau` from the checker's own class
 	types + the policy data `Surface/Data.luau` (`scripts/gen-d.py emit`).
 ]]

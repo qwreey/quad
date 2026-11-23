@@ -8,7 +8,7 @@
 ## 1. `With`에 대한 판정 (Verdict)
 - **판정**: **change (변경 권고)** [제안]
 - **판정 근거**:
-  1. **자기서술성(Self-descriptiveness) 결여**: quad 명명 원칙 2("자기서술적일 것 — 이름만으로 무엇이 들어가는지 읽혀야 한다")에 정면으로 위배됩니다 [실측: [`.claude/research/declaration-naming-table.md:14`](file:///code/Projects/quad-agy/naming-classmap-escape/.claude/research/declaration-naming-table.md#L14)]. `q.With`만으로는 플러그인(`WithPlugin`), 옵션/설정(`WithOptions`), 테마, 백엔드 중 무엇을 'With'하는지 전혀 유추할 수 없습니다 [추정].
+  1. **자기서술성(Self-descriptiveness) 결여**: quad 명명 원칙 2("자기서술적일 것 — 이름만으로 무엇이 들어가는지 읽혀야 한다")에 정면으로 위배됩니다 [실측: [`.claude/archive/surveys/2026-10-16-declaration-naming-table.md:14`](file:///code/Projects/quad-agy/naming-classmap-escape/.claude/archive/surveys/2026-10-16-declaration-naming-table.md#L14)]. `q.With`만으로는 플러그인(`WithPlugin`), 옵션/설정(`WithOptions`), 테마, 백엔드 중 무엇을 'With'하는지 전혀 유추할 수 없습니다 [추정].
   2. **런타임 인자 기대와 빈 호출 `()`의 인지 부조화**: `With`는 전치사 특성상 런타임에 주입할 값 인자(`q.With(options)`)를 강하게 기대하게 만듭니다. 그러나 이 탈출구는 런타임 인자가 없는 순수 타입 바인딩(`q.With<<Map>>()`)이므로 호출 형태가 어색합니다 [추정].
   3. **과거 명칭 충돌 및 철회 이력**: quad는 이미 `State:With(...)`가 "무엇을 With하는가?"라는 모호성 때문에 `State:Depend(...)`로 개명된 전력이 있습니다 [실측: [`quad-types/src/init.luau:205`](file:///code/Projects/quad-agy/naming-classmap-escape/quad-types/src/init.luau#L205)]. 최상위 API에서 다시 모호한 `With`를 채택하는 것은 일관성에 역행합니다 [추정].
 
@@ -44,7 +44,7 @@
   ```
 - **Confusion Risk**: **Medium**
   - 복수 명사 `Classes`는 클래스 객체들의 딕셔너리(`{ Part = ... }`)를 반환할 것으로 기대하기 쉬우나, 실제 반환값은 `Elem`/`Modifier`를 담은 선언 표면이므로 `W.Part`로 접근하려는 직관적 오류를 유발할 수 있음 [추정].
-  - 단수 `Class`는 이미 사용자가 Luau `class` RFC와의 혼동을 이유로 기각한 바 있어 [실측: [`.claude/research/declaration-naming-table.md:45`](file:///code/Projects/quad-agy/naming-classmap-escape/.claude/research/declaration-naming-table.md#L45)], 복수형도 유사한 어감 부담이 일부 잔존함 [추정].
+  - 단수 `Class`는 이미 사용자가 Luau `class` RFC와의 혼동을 이유로 기각한 바 있어 [실측: [`.claude/archive/surveys/2026-10-16-declaration-naming-table.md:45`](file:///code/Projects/quad-agy/naming-classmap-escape/.claude/archive/surveys/2026-10-16-declaration-naming-table.md#L45)], 복수형도 유사한 어감 부담이 일부 잔존함 [추정].
 
 ---
 
@@ -75,7 +75,7 @@
 ---
 
 ### 기타 기각 후보군 검토 메모
-- **`Extend` (Risk: High)**: 기존 내장 30개 GUI 맵에 신규 클래스가 "확장/추가(merge)"된다는 인상을 강하게 줌. 하지만 실제로는 솔버 부하("Code is too complex") 방지를 위해 **기존 맵과 합쳐지지 않는 독립 바인딩**이므로, 사용자가 `W.Elem "Frame"`을 함께 쓰려다 겪는 오류 위험이 극도로 큼 [실측: [`.claude/research/declaration-surface-plan.md:119`](file:///code/Projects/quad-agy/naming-classmap-escape/.claude/research/declaration-surface-plan.md#L119) / 추정].
+- **`Extend` (Risk: High)**: 기존 내장 30개 GUI 맵에 신규 클래스가 "확장/추가(merge)"된다는 인상을 강하게 줌. 하지만 실제로는 솔버 부하("Code is too complex") 방지를 위해 **기존 맵과 합쳐지지 않는 독립 바인딩**이므로, 사용자가 `W.Elem "Frame"`을 함께 쓰려다 겪는 오류 위험이 극도로 큼 [실측: [`.claude/archive/surveys/2026-09-30-declaration-surface-plan.md:119`](file:///code/Projects/quad-agy/naming-classmap-escape/.claude/archive/surveys/2026-09-30-declaration-surface-plan.md#L119) / 추정].
 - **`Bind` (Risk: High)**: quad의 핵심 반응형 도메인(`StoreBind`, 프로퍼티 바인딩)과 용어가 겹쳐 극심한 개념 혼선 유발 [실측: `bind-system-plan.md`].
 - **`Using` (Risk: Medium)**: C# `using`이나 React hooks(`use...`)와 혼동되어 런타임 스코프/리소스 관리자로 오독됨 [추정].
 - **`ClassMap` (Risk: Medium)**: 입력값 형태의 명칭이라 반환되는 빌더 표면(`Elem`, `Modifier`)과의 범주 불일치가 발생함 [추정].
@@ -85,4 +85,4 @@
 ## 3. 메커니즘 자체에 대해 이름/문서가 경고해야 할 점 (종합 3줄)
 1. **독립 치환(No Merge)**: 내장 GUI 맵(30개)과 자동 합병되지 않고 전달받은 타입 맵만으로 제한되므로, GUI와 3D를 혼용하려면 사용자가 해당 맵 타입에 양쪽을 모두 선언해야 함 [추정].
 2. **런타임 무검증(Zero Runtime Guard)**: 런타임에는 아무런 인자도 받지 않고 검증도 수행하지 않으므로, `{ Part: Frame }`이나 오타처럼 잘못된 매핑 타입을 넘겨도 타입 시스템과 런타임이 이를 감지하지 못함 [추정].
-3. **솔버 복잡도 한계(Solver Complexity)**: 탈출구라 하더라도 수백 개의 클래스를 한 맵에 대량 등록하면 quad가 내장 맵을 30개로 축소했던 원인인 Luau의 "Code is too complex" 오류가 사용자 코드에서 재발함 [실측: [`.claude/research/declaration-surface-plan.md:119`](file:///code/Projects/quad-agy/naming-classmap-escape/.claude/research/declaration-surface-plan.md#L119) / 추정].
+3. **솔버 복잡도 한계(Solver Complexity)**: 탈출구라 하더라도 수백 개의 클래스를 한 맵에 대량 등록하면 quad가 내장 맵을 30개로 축소했던 원인인 Luau의 "Code is too complex" 오류가 사용자 코드에서 재발함 [실측: [`.claude/archive/surveys/2026-09-30-declaration-surface-plan.md:119`](file:///code/Projects/quad-agy/naming-classmap-escape/.claude/archive/surveys/2026-09-30-declaration-surface-plan.md#L119) / 추정].

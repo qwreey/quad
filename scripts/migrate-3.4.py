@@ -4,10 +4,10 @@
   python3 scripts/migrate-3.4.py [--check] [--report <json>] <path>...
 
 <path> is a .luau file or a directory (walked for .luau files). Files are rewritten IN PLACE unless --check (then only
-the report is printed). Re-running on converted code changes nothing. Plan `.claude/research/release-3.4.0-plan.md`
+the report is printed). Re-running on converted code changes nothing. Plan `.claude/archive/surveys/2026-10-20-release-3.4.0-plan.md`
 단위 5 (ported from the kit-trial prototype `.claude/audit/types/decl-typefn-probe-2026-10-16/harness/codemod-proto.py`
-with the eleven fixes of that REPORT's "킷 규모 시험" 8절). Surface canon: `research/declaration-surface-plan.md` 5절,
-names `research/declaration-naming-table.md` 5절.
+with the eleven fixes of that REPORT's "킷 규모 시험" 8절). Surface canon: `archive/surveys/2026-09-30-declaration-surface-plan.md` 5절,
+names `archive/surveys/2026-10-16-declaration-naming-table.md` 5절.
 
 Rewrites (Q = any name bound to a quad module instance — see `quad_names`):
   * `local D = Q.Declaration` → per-file header locals `local Frame = Q.Elem "Frame"` / `local FrameModifier =

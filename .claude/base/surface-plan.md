@@ -9,9 +9,9 @@ status: active
 
 > **[2026-10-20 신설 — research에서 승격]** 3.3까지의 생성 `Declaration`(`D.Frame {…}`, 생성 파일 `quad-roblox/src/Declaration/`)을
 > 대체한 공개 표면의 확정 설계. 결정의 논쟁 원문과 날짜별 사용자 인용은 그대로 research 문서에 있다 — 표면·원천은
-> `research/declaration-surface-plan.md` 5절, 이름은 `research/declaration-naming-table.md` 5절, Spread는
+> `archive/surveys/2026-09-30-declaration-surface-plan.md` 5절, 이름은 `archive/surveys/2026-10-16-declaration-naming-table.md` 5절, Spread는
 > `research/component-flatten-sugar-plan.md` 5절, 실측은 `audit/types/decl-typefn-probe-2026-10-16/REPORT.md`. 실행 경과는
-> `research/release-3.4.0-plan.md`(단위 0~8)와 `session/2026-10-20-01-spread-add-crud.md`. 사용자 문서 정본은
+> `archive/surveys/2026-10-20-release-3.4.0-plan.md`(단위 0~8)와 `session/2026-10-20-01-spread-add-crud.md`. 사용자 문서 정본은
 > `docs/reference/roblox/02-elem.md`·`03-modifier-spread.md`·`04-claim-mapper.md`·`05-onchange.md`.
 > 이 문서는 **지금 유효한 결정과 그 이유 한 줄**만 쥔다.
 

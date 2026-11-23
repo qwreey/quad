@@ -1,6 +1,6 @@
 # 결과 — Declaration 타입 함수 조립 첫 실측 (2026-10-16, CLI·LSP 하네스 — Studio·VSCode는 사용자 몫, `README.md`)
 
-opus 서브에이전트가 만들고 돌렸다(보고 본문을 메인이 요약해 저장). 결정이 아니라 재료다 — 정할 것은 `research/declaration-surface-plan.md` 4·5절.
+opus 서브에이전트가 만들고 돌렸다(보고 본문을 메인이 요약해 저장). 결정이 아니라 재료다 — 정할 것은 `archive/surveys/2026-09-30-declaration-surface-plan.md` 4·5절.
 
 **환경 재구성(실측).** 사용자 VSCode = code-server의 luau-lsp 확장 1.70.1, `--no-flags-enabled` + 확장 globalStorage defs. 확장 `dist/extension.js`의 플래그 동기 로직을 옮겨(PCStudioApp `Luau` 키 633개, 2026-10-16) 네 모드로 돌렸다:
 `vsc`(확장 1.70.1 + 동기 + 워크스페이스 한도 override = 사용자 VSCode), `sync`(override 없음 — Roblox 동기값 그대로), `pin`/`pinsync`(레포 핀 1.69.0 + `scripts/roblox-defs`). 하네스 `harness/lspc.py`는 stdio JSON-RPC로 completion·hover·진단을 받는다.
@@ -780,7 +780,7 @@ raw 덤프는 레포 밖 스크래치패드에 있습니다. 다시 받는 방�
 
 ## 3.4.0 단위 0 — 섞인 대형 파일 — `harness/gen-bigmix.py`, `harness/run-bigmix.py`, `harness/compare/bigmix/`, `src/Lib5.luau` [2026-10-20, 메인]
 
-`research/release-3.4.0-plan.md` 단위 0. `Lib5` = Lib4 + 모드 `spreadinto`(`SpreadInto<C>`)·`ctor`·`spreadctor`·`modctor`. `Ext5`는 결정된 Spread(`:Append(SpreadInto<C>) -> ()`)를 쓴다.
+`archive/surveys/2026-10-20-release-3.4.0-plan.md` 단위 0. `Lib5` = Lib4 + 모드 `spreadinto`(`SpreadInto<C>`)·`ctor`·`spreadctor`·`modctor`. `Ext5`는 결정된 Spread(`:Append(SpreadInto<C>) -> ()`)를 쓴다.
 생성 파일 한 블록(19줄) = 꺼내 둔 생성자·Modifier·Spread·OnEvent·OnChange·Out을 섞은 컴포넌트 둘(요소 6, Spread 생성 3·`:Append` 2, Modifier 3, 이벤트·변화 디스크립터 4, `Out` 1). 끝에 심은 NEG 8줄(값·Spread 값·형제 Spread `:Append`·이벤트 이름·콜백 타입·`Out` 소스·Modifier 세터·형제 Spread를 요소에).
 - **지금 꼴(제네릭 `Elem: <K>(…) -> (Props<EM<K>>) -> EM<K>`)은 한 모듈 약 2300줄에서 무너진다** — 블록 120(2310줄) sync·vsc·pin 깨끗·NEG 8/8, 블록 150(2870줄)부터 too complex(모듈 전체 추론 실패, NEG는 그래도 8/8). 대조군(같은 모양의 평범한 엔진 코드 300블록, 손으로 쓴 60필드 props 타입 6000호출)은 깨끗 — quad 쪽 원인.
 - **원인은 Studio가 동기화하는 `LuauSolverConstraintLimit=1500`** — 이 값만 올리면 사라진다(다른 한도 플래그·타입 함수 힙 한도는 무관). 요소만 쓴 파일도 같은 문턱(호출 2000 깨끗, 3000 실패 — 1502행에서). 꺼내 둔 생성자의 인자 타입이 줄지 않은 타입 함수 적용(`Props<…>`)으로 남아 **호출마다 제약 하나**가 쌓이는 것으로 보인다(추정).

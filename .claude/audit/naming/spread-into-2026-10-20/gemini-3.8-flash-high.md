@@ -8,7 +8,7 @@
 ## 1. `SpreadInto<C>`
 - **verdict**: keep
 - **best name**: `SpreadInto<C>`
-  - 제안 이유: quad의 기존 입력 위치 마커 타입 규약(`ModifierInto<C>`)과 완벽한 구조적 대칭을 이루어 "클래스 C에 들어갈 수 있는 Spread"라는 입력 제약(공변 서브타이핑 마커)을 직관적으로 전달함 [실측: `.claude/research/declaration-naming-table.md:46`, `.claude/research/declaration-surface-plan.md:105-115`].
+  - 제안 이유: quad의 기존 입력 위치 마커 타입 규약(`ModifierInto<C>`)과 완벽한 구조적 대칭을 이루어 "클래스 C에 들어갈 수 있는 Spread"라는 입력 제약(공변 서브타이핑 마커)을 직관적으로 전달함 [실측: `.claude/archive/surveys/2026-10-16-declaration-naming-table.md:46`, `.claude/archive/surveys/2026-09-30-declaration-surface-plan.md:105-115`].
 - **alternatives**:
   - `SpreadMarker<C>`: `StateMarker<T>`(`quad-types/src/init.luau:55`)의 명명 패턴을 따라 메서드가 거세된 순수 입력 마커임을 강조하나, 특정 대상 클래스 C로 향한다는 진입(target placement) 관계(`Into`)가 축약됨 [추정].
   - `SpreadIn<C>`: 전치사를 줄여 더 간결하나, 이미 확정된 `ModifierInto<C>`와의 대칭성이 깨져 사용자에게 불필요한 어휘 분기를 유발함 [추정].
