@@ -3,6 +3,8 @@
   - `origin` (`https://git.qwreey.moe/qwreey-bot/quad.git`) — **메인
     작업 공간.** 모델이 어디로 튈지 모르니 기본 작업은 GitHub이 아닌
     여기(비-GitHub 제한 계정)에서만 함. 자유롭게 push 가능.
+    `git.qwreey.moe/qwreey-bot`은 운영 레포가 아니라 온전히 에이전트 몫이라 태그 이동(지우고 다시
+    push)도 자유롭다. 운영 쪽 싱크는 사용자가 샌드박스 밖에서 한다(2026-11-05 사용자).
   - `github` (`https://github.com/qwreey-bot/quad`) — `upstream`을 포크한,
     같은 `qwreey-bot` 계정 소유 레포. **사용자가 명시적으로 "싱크"를
     요청할 때만** push — 그 후 사용자가 GitHub 웹 GUI에서 이 포크 기준

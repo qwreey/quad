@@ -20,6 +20,7 @@ status: active
 | `docs/`의 luau 블록 | `rules/doc-snippets.md` |
 | test.sh·pesde·솔버·Studio 실측 절차 | `rules/test-gates.md` |
 | 세션 기록 들여오기 | `rules/session-records.md` |
+| 문서 사이트(`docs/site`) dev·build·mermaid | `rules/docs-site.md` |
 | 핸드오버·감사 루프·`/code-review` | 스킬 `quad-handover-audit` |
 | CHANGELOG·버전 bump·태그·게시 | 스킬 `quad-release` |
 | 벤치·퍼저·대량 프로브(메모리 큰 실행) | 스킬 `quad-heavy-runs` |
