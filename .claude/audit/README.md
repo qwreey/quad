@@ -15,7 +15,7 @@
 - `tween/` — Tween 실측 (4행)
 - `perf/` — 성능 실측(CLI 벤치) (2행)
 
-- `docs-readability-2026-11-23/` — **[2026-11-23, desk Q15 a]** 사용자 문서 가독성 진단: sonnet 독자 셋(Roblox 개발자·React/Fusion 경험자·한국어 편집자)이 시작하기 00~04·11장과 README를 읽음 — 가장 해로운 건 독자 본문에 섞인 내부 기록, 한 단락 과밀, 정의 전 용어, 기호·굵게 과다, 곁가지 퀴즈. 유형표·지킬 것·리라이트 예는 `REPORT.md`.
+- `docs-readability-2026-11-23/` — **[2026-11-23, desk Q15 a]** 사용자 문서 가독성 진단: sonnet 독자 셋(Roblox 개발자·React/Fusion 경험자·한국어 편집자)이 시작하기 00~04·11장과 README를 읽음 — 가장 해로운 건 독자 본문에 섞인 내부 기록, 한 단락 과밀, 정의 전 용어, 기호·굵게 과다, 곁가지 퀴즈. 유형표·지킬 것·리라이트 예는 `REPORT.md`. Gemini 외부 독자 한 번은 `gemini-reader.md`(근본 원인 여섯 — 장 경계·strict 혼재·예제 끊김이 새 시각, 00장에 `pesde install` 명령 없음).
 
 - `coderag-pilot-2026-11-23/` — **[2026-11-23, desk Q10]** coderag 시범: `base/`·`conventions.md`에 헤딩·프론트매터만 넣고(본문 불변 기계 확인) 전후 검색 품질 — 보류 질문 상위 3 적중 11/24 -> 17/24, conventions 0/6 -> 5/6, base는 큰 절 크기가 주로 줄었다. `####`는 coderag가 절로 안 본다. 결론과 남은 것은 `REPORT.md`.
 
