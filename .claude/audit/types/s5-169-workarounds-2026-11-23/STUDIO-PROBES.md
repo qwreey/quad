@@ -41,3 +41,9 @@ local ctrl: number = "x"
 ```
 
 기대: `okc` 진단 없음, `badc` `version "4.0.0" does not match pattern "3.*.*"`, `ctrl` 타입 에러.
+
+## 결과 (2026-11-23, quad-test, Studio Script Analysis — `studio-analysis`로 읽음)
+
+- P1: 3행 진단 없음, 4행 `type-version-check: version "3.0.0" does not match pattern "2.*.*"`, 5행 `expected a string literal type for the actual version`, 6행 음성 대조 타입 에러 — 기대대로.
+- P2: `okc` 진단 없음, `badc` `version "4.0.0" does not match pattern "3.*.*"`, `ctrl` 타입 에러 — 기대대로.
+- 그래서 priming 별칭과 그 게이트 제거를 병합했다(desk Q20 a). 프로브는 Studio에서 지웠다.

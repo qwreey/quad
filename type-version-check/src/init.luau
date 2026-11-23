@@ -128,10 +128,10 @@ end
 -- selene: allow(undefined_variable) - `types` is a special global injected only inside a `type function` block
 -- (a false positive for the same reason as in quad-types/src/init.luau).
 export type function CheckVersion(actual: type, pattern: type): type
-	-- Probe with `tag` + `:value()`, not `pcall`: luau-lsp 1.69.0 had no `pcall` in type functions (it reported
-	-- `Unknown global 'pcall'` and skipped this function, so a wrong pattern produced no diagnostic). 1.70.1 and
-	-- current Studio do have it; the tag probe stays because it works on both.
-	-- Ref: 2026-11-19 typing-limits 8.18
+	-- Check `tag` before `:value()` so a non-literal argument gets its own message. A `pcall` around `:value()`
+	-- gives the same diagnostics on luau-lsp 1.70.1 and luau-analyze 0.734, but it is longer and would also
+	-- swallow errors it was not meant for.
+	-- Ref: 2026-11-19 2026-11-23 typing-limits 8.18
 	local actualValue = if actual.tag == "singleton" then actual:value() else nil
 	if type(actualValue) ~= "string" then
 		print("type-version-check: expected a string literal type for the actual version")
@@ -216,15 +216,6 @@ export type function CheckVersion(actual: type, pattern: type): type
 
 	return types.singleton(true)
 end
-
--- Priming: an exported type function that its own module never instantiates is not
--- exported when `LuauDoNotExportBrokenTypeFunction` is on (luau-lsp `analyze` enables every FFlag by
--- default; the flag is off in Luau's defaults and in Roblox's synced values today, so editors were
--- fine - but it may ship). One instantiation here opens the function for consumers with any
--- arguments. Not exported on purpose - a local alias primes just as well (measured), and an
--- exported one would become a public name.
--- Ref: 2026-09-16 typing-limits 8.18 (correction), 8.22
-type _Prime = CheckVersion<"0.0.0", "0.*.*">
 
 return {
 	matchesPattern = matchesPattern,

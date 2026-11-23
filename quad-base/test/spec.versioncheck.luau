@@ -6,12 +6,9 @@
 
 	**왜 quad-base/test에 두나**: `type-version-check`는 엔진 무관 패키지고
 	자기 test 디렉토리가 없다(워크스페이스 멤버 중 test를 가진 건 quad-base와
-	quad-roblox뿐). 그런데 `scripts/test.sh`의 두 검사 그룹 중 **컴파일 타임
-	`CheckVersion`이 실제로 평가되는 건 quad-base 쪽(`luau-analyze`)뿐이다** -
-	quad-roblox 그룹이 쓰는 `luau-lsp analyze`는 `type function` 본문의
-	`pcall`을 "Unknown global"로 보고 그 type function을 아예 평가하지 않는다
-	(실측: 틀린 버전을 넣어도 진단이 안 뜬다). 그래서 타입 층
-	케이스가 vacuous해지지 않도록 여기 둔다. 소스는 워크스페이스 멤버라
+	quad-roblox뿐). 이 파일은 test.sh의 엔진 무관 그룹이라 `luau-analyze`와
+	`luau-lsp analyze` 신 솔버 두 패스가 모두 본다(둘 다 `CheckVersion`을 평가한다 -
+	luau-lsp 1.69.0에서 평가가 빠지던 원인은 `typing-limits.md` 8.18). 소스는 워크스페이스 멤버라
 	`../../type-version-check/src`로 직접 require한다(spec.*가 이미 쓰는
 	크로스 멤버 상대 경로 관례 - quad-roblox/test가 mock을 그렇게 집는다).
 

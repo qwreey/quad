@@ -14,10 +14,12 @@
 	bottom). Grown from the probe `Lib5`; measured there:
 	kit scale (330 files), the M1~M4 rounds, unit 0's large mixed file.
 	Ref: 2026-10-16 audit/types/decl-typefn-probe-2026-10-16/src/Lib5.luau
-	NOTE: A member whose type makes `parameters()`/`properties()` fail turns that class's whole surface into `never`:
-	luau-lsp 1.69.0 had no pcall in type functions, so such members are denied in `gen-d.py` and the surface gate
-	stays green. 1.70.1 and current Studio have pcall; catching here instead is a separate change.
-	Ref: 2026-11-19 typing-limits 8.18
+	NOTE: An error inside `Build` turns the whole surface into `never`. The `parameters()`/`properties()` calls below
+	all sit behind a `tag` check, and no member of the pinned definitions trips one: with the deny tables emptied,
+	every class surface still builds. The deny tables are policy (dump tags, security, ReadOnly, Parent), not a guard
+	against such members. A checker with other class data could still trip one; `scripts/surface-gate.py` catches it
+	for the pinned definitions. `Build` does not catch with `pcall`, although luau-lsp 1.70.1 and Studio have it.
+	Ref: 2026-11-19 2026-11-23 typing-limits 8.18
 ]]
 
 local QuadTypes = require("../luau_packages/quad_types")

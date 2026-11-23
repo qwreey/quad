@@ -15,7 +15,6 @@ status: active
 ## 사용자 몫
 
 - 문서 사이트 배포는 **보류** — 사람이 읽기 편한 문서로 다듬기 전에는 올리지 않는다(사용자: *"사람이 보기 편한 문서로 다듬기 전에는 당장은 올리지 말고 대기"* — 다른 회사원이 읽기 힘들다고 함: 사람이 쓴 것 같지 않은 서술, 어색한 퀴즈, 맥락 단위 크기·분절). 다듬는 방법은 desk 결정.
-- 다음 Studio 세션에서(사용자가 켜 줄 때) 메인이 직접: 빈 `ServerStorage.QuadQ3Probe` 지우기, 3.4.0 시절 킷 사본 갱신, 그리고 S5 프로브 P1·P2(`audit/types/s5-169-workarounds-2026-11-23/STUDIO-PROBES.md`) — 통과하면 브랜치 `worktree-agent-a27c62ffcd41c5a9e` 병합(priming 별칭과 그 게이트 제거는 desk Q20 a로 동의됨).
 - 아이콘 팩 결정 — `research/icon-pack-plan.md`.
 - table-sim 리뷰 후속 — `feedback/table-sim-2026-10-16.md`.
 - round15 코드 품질 후보의 남은 것 — `qa-request/code-quality-review-round15.md` §7.
