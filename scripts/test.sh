@@ -10,6 +10,9 @@ if [ "${#files[@]}" -eq 0 ]; then
 	exit 1
 fi
 fail=0
+# Format gate: run from the repo root so stylua finds stylua.toml (syntax = "Luau" keeps f<<T>> intact).
+echo "=== stylua --check ."
+mise exec -- stylua --check . > /tmp/quad-stylua.log 2>&1 || { grep "^Diff in\|^error" /tmp/quad-stylua.log; echo "FAIL: stylua - run \`mise exec -- stylua .\` at the repo root"; fail=1; }
 # 커밋된 Surface/Data.luau == 새 emit(생성기의 SystemExit 게이트 전부 포함) - 손 편집,
 # 재생성 누락 차단. (Parent 누출은 surface-gate 고정물의 `Parent = ...` NEG 줄이 본다.)
 # Ref: 2026-10-20 H-423 7순회 3.4.0

@@ -1,0 +1,5 @@
+# Commits that only reformat code; git blame skips them.
+# Local clones: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: stylua 도입 - 저장소 전체 재포맷
+42bc42900cfc93047da8369d5b48d938c0c57564

@@ -67,7 +67,7 @@ status: active
 - 문서를 바꾸면 커밋 전에 `python3 .claude/tools/doc-check.py` ERROR 0. 확정 결정을 뒤집거나 문서를 쪼갠 뒤, 핸드오버·큰 문서 커밋
   전에는 스킬 `quad-handover-audit`.
 - 공개 표면·동작이 바뀌는 커밋은 같은 커밋에서 `CHANGELOG.md` `[Unreleased]`에 한 줄(킷은 각 킷의 CHANGELOG) — 절차는 스킬 `quad-release`.
-- `.luau` 포맷은 저장소 루트에서 `mise exec -- stylua .`(설정 `stylua.toml`, 제외 `.styluaignore`) — 하위 폴더에서 돌리면 설정을 못 찾아 `f<<T>>`가 시프트로 바뀐다.
+- `.luau` 포맷은 저장소 루트에서 `mise exec -- stylua .`(설정 `stylua.toml`, 제외 `.styluaignore`, test.sh가 `--check`로 막는다) — 하위 폴더에서 돌리면 설정을 못 찾아 `f<<T>>`가 시프트로 바뀐다.
 - `git commit`은 메인이 diff를 보고 직접 한다. `git stash`/`checkout`/`restore`/`reset`은 쓰지 않는다(서브에이전트 지시문에도 적는다).
   커밋 트레일러는 하네스가 주는 줄을 그대로 둔다.
 - 이 문서·`project-context.md`·`todos.md`를 고친 세션은 그 세션 컨텍스트에 반영되지 않는다 — 고친 뒤엔 파일을 직접 읽고 따른다.
