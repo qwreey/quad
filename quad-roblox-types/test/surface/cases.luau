@@ -134,4 +134,21 @@ local qm1: QuadTypes.QuadMarker = (nil :: any) :: QuadTypes.Quad -- OK
 local qm2: QuadTypes.QuadMarker = 5 -- NEG not a q
 local qm3: QuadTypes.QuadMarker = { Version = "4.0.0" } -- NEG a table without the brand
 
+-- Method fields are read-only: assigning over a method of a quad value is a type error (a read-write method field lets it pass).
+-- An Observer callback's target is the full State, so a user may annotate it as one.
+-- Ref: 2026-11-23 Q17 research/quad-types-shape-plan.md 3
+local anyFn = (nil :: any) :: (...any) -> any
+local numRef = (nil :: any) :: QuadTypes.Ref<number>
+local numSrc = (nil :: any) :: QuadTypes.Source<number>
+local blocker = (nil :: any) :: QuadTypes.Blocker
+local fullQ = (nil :: any) :: QuadTypes.Quad
+numRef.Callback = anyFn -- NEG Ref method is read-only
+numSrc.Set = anyFn -- NEG Source method is read-only
+numSrc.Observer = anyFn -- NEG State method is read-only
+blocker.On = anyFn -- NEG Blocker method is read-only
+fullQ.RunInit = anyFn -- NEG Quad method is read-only
+local ob1 = numSrc:Observer(function(t: QuadTypes.State<number>) local _n: number = t:Get() end) -- OK full State annotation
+local ob2 = numSrc:Observer(function(t) local _n: number = t:Get() end) -- OK unannotated still infers
+local ob3 = numSrc:Observer(function(t) local _s: string = t:Get() end) -- NEG target value type
+
 return {}

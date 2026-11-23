@@ -21,8 +21,8 @@ local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 Store: (() -> Store<{}>) & (<T>(defaults: T) -> Store<T>)
 
 export type Store<T> = T & {
-	Of: <U>(self: any, name: string) -> Source<U>,
-	Names: (self: any) -> { string },
+	read Of: <U>(self: any, name: string) -> Source<U>,
+	read Names: (self: any) -> { string },
 	__reservedCheck: CheckReservedKeys<keyof<T>>,
 }
 ```

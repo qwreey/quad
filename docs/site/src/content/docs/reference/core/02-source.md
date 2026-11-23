@@ -25,10 +25,10 @@ Source: <T>(v: T) -> Source<T>
 export type Source<T> = State<T> & {
 	read __quadSource: true, -- 브랜드 필드: 컴포넌트가 쓰는 입력 자리(`SourceMarker<T>`)가 Source만 받게 한다
 	read Revision: number,
-	Set: (self: Source<T>, v: T) -> Source<T>,
-	SetIfChanged: (self: Source<T>, v: T) -> Source<T>,
-	SetAndDispose: (self: Source<T>, v: T) -> Source<T>,
-	Emit: (self: Source<T>) -> Source<T>,
+	read Set: (self: Source<T>, v: T) -> Source<T>,
+	read SetIfChanged: (self: Source<T>, v: T) -> Source<T>,
+	read SetAndDispose: (self: Source<T>, v: T) -> Source<T>,
+	read Emit: (self: Source<T>) -> Source<T>,
 }
 ```
 

@@ -12,6 +12,8 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 ### Changed
 
 - 지원하는 luau-lsp 최소 버전을 1.70.1로 올렸습니다(Roblox Studio 스크립트 분석기와 같은 동작). 1.69.0에서만 필요했던 우회는 아직 그대로 있어 1.69.0에서도 깨지지는 않습니다.
+- 공개 타입의 메소드(`self`를 받는 필드 — `Ref`·`Source`/`State`·`Observer`/`Effect`·`Blocker`·`Slot`·`Tag`·`Modifier`·`q:RunInit` 등)가 읽기 전용(`read`) 필드가 되어, `ref.Callback = f`나 `src.Set = f`처럼 메소드를 덮어쓰는 대입이 타입 에러입니다(전에는 조용히 통과했습니다). 호출은 그대로이고, 킷 정도 크기의 strict 검사가 몇 % 빨라집니다. `q.Source` 같은 생성자·판별 함수 필드는 바뀌지 않았습니다.
+- `state:Observer(fn)` 콜백의 첫 인자(`targetState`)가 전체 `State<T>` 타입이 되어 `function(t: q.State<number>)`처럼 주석을 달 수 있습니다(전에는 타입 에러). 주석 없는 콜백은 그대로 추론됩니다.
 
 ### Added
 

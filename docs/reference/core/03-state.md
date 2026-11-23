@@ -16,14 +16,14 @@ local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 **타입 표기** — 타입의 출처는 `quad-types` 패키지이고, [01장의 설정 모듈](../../getting-started/01-setup.md)이 자주 쓰는 아홉을 다시 내보내므로 이 문서는 `q.State<T>`처럼 적습니다. `quad-base`를 직접 require한 모듈에는 `State`라는 값도, `State<T>`라는 타입도 없습니다 — 설정 모듈을 안 거친다면 `QuadTypes.State<T>`로 적으세요.
 
 ```luau skip
-export type StateData<T> = { read __quadState: true, read __quadStateValue: T, Get: (self: StateData<T>) -> T }
+export type StateData<T> = { read __quadState: true, read __quadStateValue: T, read Get: (self: StateData<T>) -> T }
 
 export type State<T> = StateData<T> & {
-	Compute: <U>(self: StateData<T>, fn: (self: StateData<T>, previous: U?, ...any) -> U, ...any) -> State<U>,
-	Depend: (self: StateData<T>, ...any) -> State<T>,
-	Apply: (<U>(self: StateData<T>, factory: (State<T>) -> U) -> U) & ((self: StateData<T>, factory: { __apply: (self: any, state: any) -> any }) -> any),
-	Observer: (self: StateData<T>, fn: ObserverFn<T>?) -> Observer,
-	Gate: (self: StateData<T>, setup: GateSetup) -> State<T>,
+	read Compute: <U>(self: StateData<T>, fn: (self: StateData<T>, previous: U?, ...any) -> U, ...any) -> State<U>,
+	read Depend: (self: StateData<T>, ...any) -> State<T>,
+	read Apply: (<U>(self: StateData<T>, factory: (State<T>) -> U) -> U) & ((self: StateData<T>, factory: { __apply: (self: any, state: any) -> any }) -> any),
+	read Observer: (self: StateData<T>, fn: ObserverFn<T>?) -> Observer,
+	read Gate: (self: StateData<T>, setup: GateSetup) -> State<T>,
 }
 ```
 
@@ -181,7 +181,7 @@ local gated: q.State<number> = raw:Apply(blocker)
 
 ```luau
 Observer: (self: StateData<T>, fn: ObserverFn<T>?) -> Observer
-export type ObserverFn<T> = (targetState: StateData<T>, self: Observer, emitFrom: (Epoch | EpochSet)?) -> ()
+export type ObserverFn<T> = (targetState: State<T>, self: Observer, emitFrom: (Epoch | EpochSet)?) -> ()
 ```
 
 값을 실어주지 않는 leaf 구독 핸들을 만듭니다. 콜백은 **값이 아니라 관측 대상 핸들·자기 자신·출처**를 받고, 등록 시점에 즉시 한 번 발화합니다. 전체 계약(구독 네 진입점, 보류와 캐치업)은 **[05-observer-effect](./05-observer-effect.md#stateobserverfn)** 가 정본입니다.
