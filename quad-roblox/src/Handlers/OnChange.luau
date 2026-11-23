@@ -70,7 +70,10 @@ local function makeOnChange(name: string, fn: (any) -> (), ctx: any): OnChangeDe
 		ctx.errNS.errorBeforeNearest("Quad0221 OnChange: property name must be a non-empty string", SURFACE)
 	end
 	if type(fn) ~= "function" then
-		ctx.errNS.errorBeforeNearest(`Quad0222 OnChange: callback for "{name}" must be a function (got {typeof(fn)})`, SURFACE)
+		ctx.errNS.errorBeforeNearest(
+			`Quad0222 OnChange: callback for "{name}" must be a function (got {typeof(fn)})`,
+			SURFACE
+		)
 	end
 	local d = table.freeze({ Name = name, Callback = fn })
 	descriptors[d] = true
@@ -100,7 +103,6 @@ local function makeOut(name: string, src: any, ctx: any): OnChangeDescriptor
 		src:SetIfChanged(v) -- the echo skip above (the opt-in comparing write, same `==`)
 	end)
 end
-
 
 -- The ONE function the engine's changed signal reaches quad
 -- through: it calls the `OnChange` callback (an `Out` callback is one). A write back from there is the engine

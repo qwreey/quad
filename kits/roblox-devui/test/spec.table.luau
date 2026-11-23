@@ -15,7 +15,9 @@ type Row = { Id: string, Name: string, Hp: number }
 
 local UIS = H.UserInputService
 local function conns(): number
-	return #(UIS.InputChanged :: any).connections + #(UIS.InputEnded :: any).connections + #(UIS.WindowFocusReleased :: any).connections
+	return #(UIS.InputChanged :: any).connections
+		+ #(UIS.InputEnded :: any).connections
+		+ #(UIS.WindowFocusReleased :: any).connections
 end
 local function get(root: Instance, name: string): any
 	local found = H.find(root, name)
@@ -62,7 +64,7 @@ type Opts = { RowBg: boolean?, Borders: boolean?, Header: boolean? }
 local function newTable(rows: any, opts: Opts?): Frame
 	local o: Opts = opts or {}
 	return Table({
-		Columns = ({ { Title = "Name", Width = 80 }, { Title = q.Source("HP") :: any } } :: { TableModuleM.Column }),
+		Columns = { { Title = "Name", Width = 80 }, { Title = q.Source("HP") :: any } } :: { TableModuleM.Column },
 		Rows = rows,
 		Key = function(r: Row)
 			return r.Id
@@ -127,9 +129,11 @@ H.section("Table: insert / remove / reorder keep surviving rows (instance identi
 	-- identify rows by their name label
 	local function find(name: string): any
 		for _, row in rowChildren(list) do
-			for _, lbl in H.findAll(row, function(i: any)
-				return i.ClassName == "TextLabel" and i.Text == name
-			end) do
+			for _, lbl in
+				H.findAll(row, function(i: any)
+					return i.ClassName == "TextLabel" and i.Text == name
+				end)
+			do
 				return row
 			end
 		end
@@ -222,47 +226,56 @@ H.section("Table: RowBg zebra, Borders, Header=false, plain array data, duplicat
 	H.resetOutput()
 end)
 
-H.section("Table: Borders rules are never children of a list-layout parent (a horizontal row would lay them out as items)", function()
-	local tbl = newTable(data(), { Borders = true, RowBg = true })
-	local function hasLayout(parent: any): boolean
-		for _, c in parent:GetChildren() do
-			if c.ClassName == "UIListLayout" or c.ClassName == "UIGridLayout" then
-				return true
+H.section(
+	"Table: Borders rules are never children of a list-layout parent (a horizontal row would lay them out as items)",
+	function()
+		local tbl = newTable(data(), { Borders = true, RowBg = true })
+		local function hasLayout(parent: any): boolean
+			for _, c in parent:GetChildren() do
+				if c.ClassName == "UIListLayout" or c.ClassName == "UIGridLayout" then
+					return true
+				end
+			end
+			return false
+		end
+		local rules = H.findAll(tbl, function(i: any)
+			return i.Name == "RowRule" or i.Name == "ColumnRule"
+		end)
+		assert(#rules == 8, `header: 1 row rule + 1 column rule; rows: 3 + 3 (got {#rules})`)
+		for _, rule in rules do
+			local parent = (rule :: any).Parent
+			assert(
+				parent ~= nil and not hasLayout(parent),
+				`a {(rule :: any).Name} sits under a list-layout parent ({parent.Name})`
+			)
+		end
+		-- column rules sit on the cell's full edge: shifted out by the CellPadding tokens (the cell frame is padded)
+		local pad = (require("../src/Style")(q) :: any).default.Metrics.CellPadding:Get()
+		local cols = H.findAll(tbl, function(i: any)
+			return i.Name == "ColumnRule"
+		end)
+		assert(#cols == 4)
+		for _, rule in cols do
+			local r: any = rule
+			assert(r.Position == UDim2.new(1, pad.X, 0, -pad.Y), "rule x/y offset by the padding")
+			assert(r.Size == UDim2.new(0, 1, 1, 2 * pad.Y), "rule height = padded area + both vertical paddings")
+		end
+		-- the cells' own list is a separate Frame: it holds only cells
+		local cellLists: { any } = H.findAll(tbl, function(i: any): boolean
+			return i.Name == "Cells"
+		end)
+		for _, cells in cellLists do
+			assert(hasLayout(cells))
+			for _, c in (cells :: any):GetChildren() do
+				assert(
+					c.ClassName == "UIListLayout" or c.Name == "Cell" or c.Name == "HeaderCell",
+					`only cells (and the layout) in the list, got {c.Name}`
+				)
 			end
 		end
-		return false
+		q.dispose(tbl)
+		H.assertNoDebugOutput("table rules")
 	end
-	local rules = H.findAll(tbl, function(i: any)
-		return i.Name == "RowRule" or i.Name == "ColumnRule"
-	end)
-	assert(#rules == 8, `header: 1 row rule + 1 column rule; rows: 3 + 3 (got {#rules})`)
-	for _, rule in rules do
-		local parent = (rule :: any).Parent
-		assert(parent ~= nil and not hasLayout(parent), `a {(rule :: any).Name} sits under a list-layout parent ({parent.Name})`)
-	end
-	-- column rules sit on the cell's full edge: shifted out by the CellPadding tokens (the cell frame is padded)
-	local pad = (require("../src/Style")(q) :: any).default.Metrics.CellPadding:Get()
-	local cols = H.findAll(tbl, function(i: any)
-		return i.Name == "ColumnRule"
-	end)
-	assert(#cols == 4)
-	for _, rule in cols do
-		local r: any = rule
-		assert(r.Position == UDim2.new(1, pad.X, 0, -pad.Y), "rule x/y offset by the padding")
-		assert(r.Size == UDim2.new(0, 1, 1, 2 * pad.Y), "rule height = padded area + both vertical paddings")
-	end
-	-- the cells' own list is a separate Frame: it holds only cells
-	local cellLists: { any } = H.findAll(tbl, function(i: any): boolean
-		return i.Name == "Cells"
-	end)
-	for _, cells in cellLists do
-		assert(hasLayout(cells))
-		for _, c in (cells :: any):GetChildren() do
-			assert(c.ClassName == "UIListLayout" or c.Name == "Cell" or c.Name == "HeaderCell", `only cells (and the layout) in the list, got {c.Name}`)
-		end
-	end
-	q.dispose(tbl)
-	H.assertNoDebugOutput("table rules")
-end)
+)
 
 H.done()

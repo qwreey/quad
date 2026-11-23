@@ -57,12 +57,21 @@ return function(ctx: Ctx): Instance
 	for _, v in VARIANTS do
 		table.insert(disabledSet, Material.Button({ Theme = theme, Variant = v, Label = v, Disabled = disabled }))
 	end
-	table.insert(disabledSet, Material.Button({ Theme = theme, Label = "With icon", Icon = ctx.Icon, Disabled = disabled }))
-	table.insert(disabledSet, Material.Button({ Theme = theme, Variant = "Outlined", Label = "Always disabled", Disabled = true }))
+	table.insert(
+		disabledSet,
+		Material.Button({ Theme = theme, Label = "With icon", Icon = ctx.Icon, Disabled = disabled })
+	)
+	table.insert(
+		disabledSet,
+		Material.Button({ Theme = theme, Variant = "Outlined", Label = "Always disabled", Disabled = true })
+	)
 
 	local iconButtons: { Instance } = {}
 	for _, v in ICON_VARIANTS do
-		table.insert(iconButtons, Material.IconButton({ Theme = theme, Variant = v, Icon = ctx.Icon, Disabled = disabled }))
+		table.insert(
+			iconButtons,
+			Material.IconButton({ Theme = theme, Variant = v, Icon = ctx.Icon, Disabled = disabled })
+		)
 	end
 	local toggles: { Instance } = {
 		Material.IconButton({
@@ -106,9 +115,21 @@ return function(ctx: Ctx): Instance
 	-- icons: leading / trailing, an `Icons` name, an image URL, a text glyph
 	local iconButtons2: { Instance } = {
 		Material.Button({ Theme = theme, Label = "Leading", Icon = "check" }),
-		Material.Button({ Theme = theme, Variant = "Tonal", Label = "Trailing", Icon = "arrowDown", IconPosition = "Trailing" }),
+		Material.Button({
+			Theme = theme,
+			Variant = "Tonal",
+			Label = "Trailing",
+			Icon = "arrowDown",
+			IconPosition = "Trailing",
+		}),
 		Material.Button({ Theme = theme, Variant = "Outlined", Label = "Image id", Icon = ctx.Icon }),
-		Material.Button({ Theme = theme, Variant = "Text", Label = "Next", Icon = "chevronRight", IconPosition = "Trailing" }),
+		Material.Button({
+			Theme = theme,
+			Variant = "Text",
+			Label = "Next",
+			Icon = "chevronRight",
+			IconPosition = "Trailing",
+		}),
 		Material.Button({ Theme = theme, Variant = "Text", Label = "Glyph", Icon = "\u{266A}" }),
 		Material.Button({ Theme = theme, Variant = "Elevated", Label = "Disabled", Icon = "edit", Disabled = disabled }),
 	}
@@ -144,9 +165,24 @@ return function(ctx: Ctx): Instance
 						Overlay = ctx.Overlay,
 						Theme = theme,
 						Items = {
-							{ Label = "Save", OnClick = function() splitPicked:Set("Save") end },
-							{ Label = "Save as", OnClick = function() splitPicked:Set("Save as") end },
-							{ Label = "Export", OnClick = function() splitPicked:Set("Export") end },
+							{
+								Label = "Save",
+								OnClick = function()
+									splitPicked:Set("Save")
+								end,
+							},
+							{
+								Label = "Save as",
+								OnClick = function()
+									splitPicked:Set("Save as")
+								end,
+							},
+							{
+								Label = "Export",
+								OnClick = function()
+									splitPicked:Set("Export")
+								end,
+							},
 						},
 						OnClose = function()
 							open:Set(false)
@@ -195,21 +231,29 @@ return function(ctx: Ctx): Instance
 			Value = view,
 			Required = false,
 		}),
-		Common.Caption(ctx, Common.text<<string?>>(view, function(v: string?)
-			return `Value: {v or "nil"}`
-		end), false),
+		Common.Caption(
+			ctx,
+			Common.text<<string?>>(view, function(v: string?)
+				return `Value: {v or "nil"}`
+			end),
+			false
+		),
 	}
 	local groupMultiple: { Instance } = {
 		Material.ButtonGroup({ Theme = theme, Items = dayItems, Values = days }),
-		Common.Caption(ctx, Common.text<<{ [string]: boolean }>>(days, function(set: { [string]: boolean })
-			local keys: { string } = {}
-			for _, item in dayItems do
-				if set[item.Key] then
-					table.insert(keys, item.Key)
+		Common.Caption(
+			ctx,
+			Common.text<<{ [string]: boolean }>>(days, function(set: { [string]: boolean })
+				local keys: { string } = {}
+				for _, item in dayItems do
+					if set[item.Key] then
+						table.insert(keys, item.Key)
+					end
 				end
-			end
-			return `Values: {if #keys == 0 then "(none)" else table.concat(keys, ", ")}`
-		end), false),
+				return `Values: {if #keys == 0 then "(none)" else table.concat(keys, ", ")}`
+			end),
+			false
+		),
 	}
 	local groupVariants: { Instance } = {}
 	for _, v in { "Filled", "Tonal", "Elevated", "Outlined" } :: { MaterialM.ButtonGroupVariant } do
@@ -246,21 +290,30 @@ return function(ctx: Ctx): Instance
 		Common.Group(ctx, "Button: five variants", variants),
 		Common.Group(ctx, "Disable switch", {
 			Material.Switch({ Theme = theme, Value = disabled }),
-			Common.Caption(ctx, Common.text<<boolean>>(disabled, function(v: boolean)
-				return if v then "Disabled: the buttons below ignore input" else "Enabled"
-			end), false),
+			Common.Caption(
+				ctx,
+				Common.text<<boolean>>(disabled, function(v: boolean)
+					return if v then "Disabled: the buttons below ignore input" else "Enabled"
+				end),
+				false
+			),
 		}, "One Source<boolean> feeds the Disabled State of every button below."),
 		Common.Group(ctx, "Button: disabled, icon", disabledSet),
-		Common.Group(ctx, "Button: fixed width", {
-			Material.Button({ Theme = theme, Label = "OK", Width = 160 }),
-			Material.Button({ Theme = theme, Variant = "Outlined", Label = "Cancel", Width = 160 }),
-			Material.Button({ Theme = theme, Variant = "Tonal", Label = "With icon", Icon = ctx.Icon, Width = 200 }),
-		}, "`Width = 160` (pixels) or a UDim such as `UDim.new(1, 0)`: the label stays centered. Without `Width` a button is as wide as its label."),
+		Common.Group(
+			ctx,
+			"Button: fixed width",
+			{
+				Material.Button({ Theme = theme, Label = "OK", Width = 160 }),
+				Material.Button({ Theme = theme, Variant = "Outlined", Label = "Cancel", Width = 160 }),
+				Material.Button({ Theme = theme, Variant = "Tonal", Label = "With icon", Icon = ctx.Icon, Width = 200 }),
+			},
+			"`Width = 160` (pixels) or a UDim such as `UDim.new(1, 0)`: the label stays centered. Without `Width` a button is as wide as its label."
+		),
 		Common.Group(
 			ctx,
 			"Button: icons — leading / trailing",
 			iconButtons2,
-			"`Icon` takes an Icons name (\"check\"), an image id, or text drawn as a glyph; `IconPosition = \"Trailing\"` puts it after the label (padding 24 / 16, Text 16 / 12)."
+			'`Icon` takes an Icons name ("check"), an image id, or text drawn as a glyph; `IconPosition = "Trailing"` puts it after the label (padding 24 / 16, Text 16 / 12).'
 		),
 		Common.Group(
 			ctx,
@@ -274,16 +327,31 @@ return function(ctx: Ctx): Instance
 			groupSingle,
 			"A connected button group — the segmented button's place. `Value` is a Source<string?> of the selected Key; both groups share it. The second one has `Required = false`: a click on its selected cell clears the selection. Inner corners 8, 4 while pressed; the selected cell is a pill."
 		),
-		Common.Group(ctx, "ButtonGroup: multiple selection", groupMultiple, "`Values` is a Source<{ [string]: boolean }>: every cell toggles on its own."),
+		Common.Group(
+			ctx,
+			"ButtonGroup: multiple selection",
+			groupMultiple,
+			"`Values` is a Source<{ [string]: boolean }>: every cell toggles on its own."
+		),
 		Common.Group(
 			ctx,
 			"ButtonGroup: variants, a disabled cell",
 			groupVariants,
 			"Filled / Tonal / Elevated / Outlined toggle colors; the last cell of each is always disabled, the disable switch above disables the whole group."
 		),
-		Common.Group(ctx, "ButtonGroup: fixed width", groupWidth, "`Width = 360`: the cells share the width equally, labels centered."),
+		Common.Group(
+			ctx,
+			"ButtonGroup: fixed width",
+			groupWidth,
+			"`Width = 360`: the cells share the width equally, labels centered."
+		),
 		Common.Group(ctx, "IconButton: variants", iconButtons),
-		Common.Group(ctx, "IconButton: toggles (Selected)", toggles, "Standard/Outlined share `liked`, Filled/Tonal share `bookmarked`."),
+		Common.Group(
+			ctx,
+			"IconButton: toggles (Selected)",
+			toggles,
+			"Standard/Outlined share `liked`, Filled/Tonal share `bookmarked`."
+		),
 		Common.Group(ctx, "FAB: sizes, colors, extended", fabs),
 	})
 end

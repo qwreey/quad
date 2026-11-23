@@ -28,9 +28,24 @@ return StoryKit.story({
 					Overlay = ctx.Overlay,
 					Children = function(scope)
 						return Kids(
-							Devui.MenuItem({ Text = "Open", Shortcut = "Ctrl+O", Scope = scope, OnClick = chose("Open") }),
-							Devui.MenuItem({ Text = "Save", Shortcut = "Ctrl+S", Scope = scope, OnClick = chose("Save") }),
-							Devui.MenuItem({ Text = "Disabled item", Disabled = true, Scope = scope, OnClick = chose("never") }),
+							Devui.MenuItem({
+								Text = "Open",
+								Shortcut = "Ctrl+O",
+								Scope = scope,
+								OnClick = chose("Open"),
+							}),
+							Devui.MenuItem({
+								Text = "Save",
+								Shortcut = "Ctrl+S",
+								Scope = scope,
+								OnClick = chose("Save"),
+							}),
+							Devui.MenuItem({
+								Text = "Disabled item",
+								Disabled = true,
+								Scope = scope,
+								OnClick = chose("never"),
+							}),
 							Devui.Menu({
 								Text = "Recent",
 								Scope = scope,
@@ -48,7 +63,9 @@ return StoryKit.story({
 					Text = "View",
 					Overlay = ctx.Overlay,
 					Children = function(scope)
-						return Kids(Devui.MenuToggle({ Text = "Show grid", Value = grid, Shortcut = "G", Scope = scope }))
+						return Kids(
+							Devui.MenuToggle({ Text = "Show grid", Value = grid, Shortcut = "G", Scope = scope })
+						)
 					end,
 				})
 			),

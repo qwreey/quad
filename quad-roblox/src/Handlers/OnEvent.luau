@@ -32,7 +32,10 @@ local function OnEvent(name: any, fn: any, ctx: any): any
 		ctx.errNS.errorBeforeNearest("Quad0279 OnEvent: event name must be a non-empty string", SURFACE)
 	end
 	if type(fn) ~= "function" then
-		ctx.errNS.errorBeforeNearest(`Quad0280 OnEvent: callback for "{name}" must be a function (got {typeof(fn)})`, SURFACE)
+		ctx.errNS.errorBeforeNearest(
+			`Quad0280 OnEvent: callback for "{name}" must be a function (got {typeof(fn)})`,
+			SURFACE
+		)
 	end
 	local d = table.freeze({ Event = name, Callback = fn, __quadEvent = name })
 	descriptors[d] = true

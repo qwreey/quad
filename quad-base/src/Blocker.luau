@@ -54,7 +54,6 @@ function BlockerImpl.__dispatchHint(_self: any, _key: any): string?
 	return "a Blocker is not a value for any key: apply it to a State (state:Apply(blocker)) and place that State"
 end
 
-
 function BlockerImpl.On(self: any): any
 	self.Blocking = true
 	return self
@@ -142,6 +141,14 @@ end
 
 -- public surface joins the shared error-namespace tag layer
 -- Ref: H-231
-Err.setFuncLevel(SURFACE, BlockerImpl.On, BlockerImpl.Off, BlockerImpl.OffWithoutEmit, BlockerImpl.Policy, BlockerImpl.__apply, Blocker)
+Err.setFuncLevel(
+	SURFACE,
+	BlockerImpl.On,
+	BlockerImpl.Off,
+	BlockerImpl.OffWithoutEmit,
+	BlockerImpl.Policy,
+	BlockerImpl.__apply,
+	Blocker
+)
 
 return Blocker

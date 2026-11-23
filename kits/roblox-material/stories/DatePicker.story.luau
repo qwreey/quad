@@ -61,15 +61,28 @@ return StoryKit.story({
 		local rangeEnd = q.Source<<Date?>>(nil)
 		local modalValue = q.Source<<Date?>>(nil)
 
-		local config: q.State<Config> = c.Locale:Compute(function(self: q.StateData<any>, _prev: Config?, first: q.State<any>, minOn: q.State<any>, maxOn: q.State<any>, offset: q.State<any>): Config
-			return {
-				Locale = self:Get(),
-				FirstDayOfWeek = first:Get(),
-				Min = if minOn:Get() == true then MIN else nil,
-				Max = if maxOn:Get() == true then MAX else nil,
-				UtcOffset = offset:Get() * 3600,
-			}
-		end, c.FirstDayOfWeek, c.MinOn, c.MaxOn, c.UtcOffsetHours)
+		local config: q.State<Config> = c.Locale:Compute(
+			function(
+				self: q.StateData<any>,
+				_prev: Config?,
+				first: q.State<any>,
+				minOn: q.State<any>,
+				maxOn: q.State<any>,
+				offset: q.State<any>
+			): Config
+				return {
+					Locale = self:Get(),
+					FirstDayOfWeek = first:Get(),
+					Min = if minOn:Get() == true then MIN else nil,
+					Max = if maxOn:Get() == true then MAX else nil,
+					UtcOffset = offset:Get() * 3600,
+				}
+			end,
+			c.FirstDayOfWeek,
+			c.MinOn,
+			c.MaxOn,
+			c.UtcOffsetHours
+		)
 
 		local calendars = StoryKit.rebuild<<Config>>(config, function(cfg: Config)
 			return Frame {
@@ -115,15 +128,27 @@ return StoryKit.story({
 			UIPaddingOffset = 24,
 			UIListLayout { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 12) },
 			calendars,
-			text(theme, docked:Compute(function(self: q.StateData<Date?>): string
-				return `Docked: {iso(self:Get())}`
-			end), 2),
-			text(theme, rangeStart:Compute(function(self: q.StateData<Date?>, _prev: string?, finish: q.State<Date?>): string
-				return `Range: {iso(self:Get())} to {iso(finish:Get())}`
-			end, rangeEnd), 3),
-			text(theme, modalValue:Compute(function(self: q.StateData<Date?>): string
-				return `Modal (committed on OK): {iso(self:Get())}`
-			end), 4),
+			text(
+				theme,
+				docked:Compute(function(self: q.StateData<Date?>): string
+					return `Docked: {iso(self:Get())}`
+				end),
+				2
+			),
+			text(
+				theme,
+				rangeStart:Compute(function(self: q.StateData<Date?>, _prev: string?, finish: q.State<Date?>): string
+					return `Range: {iso(self:Get())} to {iso(finish:Get())}`
+				end, rangeEnd),
+				3
+			),
+			text(
+				theme,
+				modalValue:Compute(function(self: q.StateData<Date?>): string
+					return `Modal (committed on OK): {iso(self:Get())}`
+				end),
+				4
+			),
 			Material.Button({
 				Theme = theme,
 				Variant = "Tonal",

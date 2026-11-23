@@ -85,44 +85,47 @@ local ScaffoldModule = ScaffoldModuleM(q)
 local Calendar = DatePicker.Calendar
 
 -- controlled Checked form -------------------------------------------------
-H.section("Checkbox / Switch `Checked`: displayed only, a click calls OnChange and writes nothing; Value + Checked errors", function()
-	for _, which in { "Checkbox", "Switch" } do
-		local make = function(props: any): any
-			return if which == "Checkbox" then Checkbox(props) else Switch(props)
+H.section(
+	"Checkbox / Switch `Checked`: displayed only, a click calls OnChange and writes nothing; Value + Checked errors",
+	function()
+		for _, which in { "Checkbox", "Switch" } do
+			local make = function(props: any): any
+				return if which == "Checkbox" then Checkbox(props) else Switch(props)
+			end
+			local owner = q.Source(false)
+			local calls: { boolean } = {}
+			local c = make({
+				Checked = owner,
+				OnChange = function(v: boolean)
+					table.insert(calls, v)
+				end,
+			})
+			H.fire(c, "Activated", H.input({}), 1)
+			assert(#calls == 1 and calls[1] == true, which .. ": the click reports the NEW value")
+			assert(owner:Get() == false, which .. ": nothing was written")
+			H.finishTweens()
+			local track = if which == "Checkbox" then H.find(c, "Box").BackgroundTransparency else c.BackgroundColor3
+			-- the owner decides: write it, and the control follows
+			owner:Set(true)
+			H.advance(0.4) -- the Checkbox toggle motion swaps its look at the midpoint (Heartbeat)
+			H.finishTweens()
+			local trackOn = if which == "Checkbox" then H.find(c, "Box").BackgroundTransparency else c.BackgroundColor3
+			assert(trackOn ~= track, which .. ": follows the State")
+			H.fire(c, "Activated", H.input({}), 1)
+			assert(calls[2] == false, which .. ": from true the next click reports false")
+			assert(not pcall(make, { Value = q.Source(false), Checked = owner }), which .. ": both forms is an error")
+			-- a State derived from something else (the Gallery's theme switch)
+			local derived: Q.State<boolean> = owner:Compute(function(self)
+				return not self:Get()
+			end)
+			local d = make({ Checked = derived })
+			H.fire(d, "Activated", H.input({}), 1) -- no OnChange: harmless
+			q.dispose(c)
+			q.dispose(d)
 		end
-		local owner = q.Source(false)
-		local calls: { boolean } = {}
-		local c = make({
-			Checked = owner,
-			OnChange = function(v: boolean)
-				table.insert(calls, v)
-			end,
-		})
-		H.fire(c, "Activated", H.input({}), 1)
-		assert(#calls == 1 and calls[1] == true, which .. ": the click reports the NEW value")
-		assert(owner:Get() == false, which .. ": nothing was written")
-		H.finishTweens()
-		local track = if which == "Checkbox" then H.find(c, "Box").BackgroundTransparency else c.BackgroundColor3
-		-- the owner decides: write it, and the control follows
-		owner:Set(true)
-		H.advance(0.4) -- the Checkbox toggle motion swaps its look at the midpoint (Heartbeat)
-		H.finishTweens()
-		local trackOn = if which == "Checkbox" then H.find(c, "Box").BackgroundTransparency else c.BackgroundColor3
-		assert(trackOn ~= track, which .. ": follows the State")
-		H.fire(c, "Activated", H.input({}), 1)
-		assert(calls[2] == false, which .. ": from true the next click reports false")
-		assert(not pcall(make, { Value = q.Source(false), Checked = owner }), which .. ": both forms is an error")
-		-- a State derived from something else (the Gallery's theme switch)
-		local derived: Q.State<boolean> = owner:Compute(function(self)
-			return not self:Get()
-		end)
-		local d = make({ Checked = derived })
-		H.fire(d, "Activated", H.input({}), 1) -- no OnChange: harmless
-		q.dispose(c)
-		q.dispose(d)
+		H.assertNoDebugOutput("controlled")
 	end
-	H.assertNoDebugOutput("controlled")
-end)
+)
 
 -- Hooks on every host -----------------------------------------------------
 H.section("every host component takes `Hooks` (array-part values) and the hook sees the returned host", function()
@@ -140,104 +143,260 @@ H.section("every host component takes `Hooks` (array-part values) and the hook s
 		q.dispose(host)
 	end
 	local TODAY = Calendar.date(2026, 2, 10)
-	probe("Button", function(h) return Button({ Label = "x", Hooks = h }) end)
-	probe("IconButton", function(h) return IconButton({ Icon = "rbxassetid://1", Hooks = h }) end)
-	probe("FAB", function(h) return FAB({ Icon = "rbxassetid://1", Hooks = h }) end)
-	probe("SplitButton", function(h) return SplitButton({ Label = "x", Hooks = h }) end)
+	probe("Button", function(h)
+		return Button({ Label = "x", Hooks = h })
+	end)
+	probe("IconButton", function(h)
+		return IconButton({ Icon = "rbxassetid://1", Hooks = h })
+	end)
+	probe("FAB", function(h)
+		return FAB({ Icon = "rbxassetid://1", Hooks = h })
+	end)
+	probe("SplitButton", function(h)
+		return SplitButton({ Label = "x", Hooks = h })
+	end)
 	probe("ButtonGroup", function(h)
-		return ButtonGroup({ Items = { { Key = "a", Label = "A" }, { Key = "b", Label = "B" } }, Value = q.Source(nil :: string?), Hooks = h })
+		return ButtonGroup({
+			Items = { { Key = "a", Label = "A" }, { Key = "b", Label = "B" } },
+			Value = q.Source(nil :: string?),
+			Hooks = h,
+		})
 	end)
-	probe("Checkbox", function(h) return Checkbox({ Hooks = h }) end)
-	probe("Switch", function(h) return Switch({ Hooks = h }) end)
-	probe("Radio", function(h) return RadioModule.Radio<<string>>({ Value = q.Source("a") :: any, Option = "a", Hooks = h }) end)
+	probe("Checkbox", function(h)
+		return Checkbox({ Hooks = h })
+	end)
+	probe("Switch", function(h)
+		return Switch({ Hooks = h })
+	end)
+	probe("Radio", function(h)
+		return RadioModule.Radio<<string>>({ Value = q.Source("a") :: any, Option = "a", Hooks = h })
+	end)
 	probe("RadioGroup", function(h)
-		return RadioModule.RadioGroup<<string>>({ Value = q.Source("a") :: any, Options = { { Option = "a", Label = "A" } }, Hooks = h })
+		return RadioModule.RadioGroup<<string>>({
+			Value = q.Source("a") :: any,
+			Options = { { Option = "a", Label = "A" } },
+			Hooks = h,
+		})
 	end)
-	probe("Slider", function(h) return Slider({ Hooks = h }) end)
-	probe("RangeSlider", function(h) return RangeSlider({ Hooks = h }) end)
-	probe("M2.Slider", function(h) return M2.Slider({ Hooks = h }) end)
-	probe("M2.RangeSlider", function(h) return M2.RangeSlider({ Hooks = h }) end)
-	probe("M2.Switch", function(h) return M2.Switch({ Hooks = h }) end)
-	probe("TextField", function(h) return TextField({ Label = "x", Hooks = h }) end)
-	probe("Select", function(h) return Select<<string>>({ Options = { "a" }, Value = q.Source(nil :: string?), Hooks = h }) end)
-	probe("Menu.Button", function(h) return Menu.Button({ Label = "m", Items = { "divider" }, Hooks = h }) end)
-	probe("Card", function(h) return Card({ Hooks = h }) end)
-	probe("Card (interactive)", function(h) return Card({ OnClick = function() end, Hooks = h }) end)
-	probe("Divider", function(h) return Divider({ Hooks = h }) end)
-	probe("Divider (inset)", function(h) return Divider({ Inset = "Start", Hooks = h }) end)
-	probe("List", function(h) return ListModule.List({ Hooks = h }) end)
+	probe("Slider", function(h)
+		return Slider({ Hooks = h })
+	end)
+	probe("RangeSlider", function(h)
+		return RangeSlider({ Hooks = h })
+	end)
+	probe("M2.Slider", function(h)
+		return M2.Slider({ Hooks = h })
+	end)
+	probe("M2.RangeSlider", function(h)
+		return M2.RangeSlider({ Hooks = h })
+	end)
+	probe("M2.Switch", function(h)
+		return M2.Switch({ Hooks = h })
+	end)
+	probe("TextField", function(h)
+		return TextField({ Label = "x", Hooks = h })
+	end)
+	probe("Select", function(h)
+		return Select<<string>>({ Options = { "a" }, Value = q.Source(nil :: string?), Hooks = h })
+	end)
+	probe("Menu.Button", function(h)
+		return Menu.Button({ Label = "m", Items = { "divider" }, Hooks = h })
+	end)
+	probe("Card", function(h)
+		return Card({ Hooks = h })
+	end)
+	probe("Card (interactive)", function(h)
+		return Card({ OnClick = function() end, Hooks = h })
+	end)
+	probe("Divider", function(h)
+		return Divider({ Hooks = h })
+	end)
+	probe("Divider (inset)", function(h)
+		return Divider({ Inset = "Start", Hooks = h })
+	end)
+	probe("List", function(h)
+		return ListModule.List({ Hooks = h })
+	end)
 	probe("ListData", function(h)
 		return ListModule.ListData<<number>>({
 			Items = q.Source({ 1 }),
-			Key = function(n: number) return n end,
-			Render = function(item: Q.State<number>) return Frame {} end,
+			Key = function(n: number)
+				return n
+			end,
+			Render = function(item: Q.State<number>)
+				return Frame {}
+			end,
 			Hooks = h,
 		})
 	end)
-	probe("ListItem", function(h) return ListModule.ListItem({ Headline = "x", Hooks = h }) end)
-	probe("ListItem (interactive)", function(h) return ListModule.ListItem({ Headline = "x", OnClick = function() end, Hooks = h }) end)
-	probe("Chip.Assist", function(h) return Chip.Assist({ Label = "x", Hooks = h }) end)
-	probe("Chip.Filter", function(h) return Chip.Filter({ Label = "x", Selected = q.Source(false), Hooks = h }) end)
-	probe("Chip.Input", function(h) return Chip.Input({ Label = "x", Hooks = h }) end)
-	probe("Chip.Suggestion", function(h) return Chip.Suggestion({ Label = "x", Hooks = h }) end)
+	probe("ListItem", function(h)
+		return ListModule.ListItem({ Headline = "x", Hooks = h })
+	end)
+	probe("ListItem (interactive)", function(h)
+		return ListModule.ListItem({ Headline = "x", OnClick = function() end, Hooks = h })
+	end)
+	probe("Chip.Assist", function(h)
+		return Chip.Assist({ Label = "x", Hooks = h })
+	end)
+	probe("Chip.Filter", function(h)
+		return Chip.Filter({ Label = "x", Selected = q.Source(false), Hooks = h })
+	end)
+	probe("Chip.Input", function(h)
+		return Chip.Input({ Label = "x", Hooks = h })
+	end)
+	probe("Chip.Suggestion", function(h)
+		return Chip.Suggestion({ Label = "x", Hooks = h })
+	end)
 	probe("ChipSet", function(h)
 		return Chip.ChipSet<<number>>({
 			Items = q.Source({ 1 }),
-			Key = function(n: number) return n end,
-			Render = function() return Frame {} end,
+			Key = function(n: number)
+				return n
+			end,
+			Render = function()
+				return Frame {}
+			end,
 			Hooks = h,
 		})
 	end)
-	probe("Tabs", function(h) return Tabs<<string>>({ Selected = q.Source("a"), Tabs = { { Key = "a", Label = "A" } }, Hooks = h }) end)
-	probe("LinearProgress", function(h) return Progress.LinearProgress({ Value = 0.5, Hooks = h }) end)
-	probe("LinearProgress (indeterminate)", function(h) return Progress.LinearProgress({ Hooks = h }) end)
-	probe("CircularProgress", function(h) return Progress.CircularProgress({ Value = 0.5, Hooks = h }) end)
-	probe("CircularProgress (indeterminate)", function(h) return Progress.CircularProgress({ Hooks = h }) end)
-	probe("LoadingIndicator", function(h) return Progress.LoadingIndicator({ Hooks = h }) end)
-	probe("WavyProgress", function(h) return Progress.WavyProgress({ Value = 0.5, Hooks = h }) end)
-	probe("DatePicker.Docked", function(h) return DatePicker.Docked({ Value = q.Source(nil :: DatePickerM.Date?), Today = TODAY, Hooks = h }) end)
-	probe("DatePicker.RangeDocked", function(h)
-		return DatePicker.RangeDocked({ Start = q.Source(nil :: DatePickerM.Date?), End = q.Source(nil :: DatePickerM.Date?), Today = TODAY, Hooks = h })
+	probe("Tabs", function(h)
+		return Tabs<<string>>({ Selected = q.Source("a"), Tabs = { { Key = "a", Label = "A" } }, Hooks = h })
 	end)
-	probe("ColorPicker.Panel", function(h) return ColorPicker.Panel({ Hooks = h }) end)
-	probe("Tooltip.Plain", function(h) return Tooltip.Plain({ Text = "t", Hooks = h }) end)
-	probe("TimePicker.Dial", function(h) return TimePicker.Dial({ Value = q.Source(TimePicker.Clock.time(9, 0)), Hooks = h }) end)
-	probe("TimePicker.Input", function(h) return TimePicker.Input({ Value = q.Source(TimePicker.Clock.time(9, 0)), Hooks = h }) end)
-	probe("BottomSheetScaffold", function(h) return BottomSheet.BottomSheetScaffold({ Hooks = h }) end)
-	probe("SideSheet", function(h) return SideSheetModule.SideSheet({ Hooks = h }) end)
-	probe("ModalNavigationDrawer", function(h) return Nav.ModalNavigationDrawer({ DrawerContent = Nav.ModalDrawerSheet(), Hooks = h }) end)
+	probe("LinearProgress", function(h)
+		return Progress.LinearProgress({ Value = 0.5, Hooks = h })
+	end)
+	probe("LinearProgress (indeterminate)", function(h)
+		return Progress.LinearProgress({ Hooks = h })
+	end)
+	probe("CircularProgress", function(h)
+		return Progress.CircularProgress({ Value = 0.5, Hooks = h })
+	end)
+	probe("CircularProgress (indeterminate)", function(h)
+		return Progress.CircularProgress({ Hooks = h })
+	end)
+	probe("LoadingIndicator", function(h)
+		return Progress.LoadingIndicator({ Hooks = h })
+	end)
+	probe("WavyProgress", function(h)
+		return Progress.WavyProgress({ Value = 0.5, Hooks = h })
+	end)
+	probe("DatePicker.Docked", function(h)
+		return DatePicker.Docked({ Value = q.Source(nil :: DatePickerM.Date?), Today = TODAY, Hooks = h })
+	end)
+	probe("DatePicker.RangeDocked", function(h)
+		return DatePicker.RangeDocked({
+			Start = q.Source(nil :: DatePickerM.Date?),
+			End = q.Source(nil :: DatePickerM.Date?),
+			Today = TODAY,
+			Hooks = h,
+		})
+	end)
+	probe("ColorPicker.Panel", function(h)
+		return ColorPicker.Panel({ Hooks = h })
+	end)
+	probe("Tooltip.Plain", function(h)
+		return Tooltip.Plain({ Text = "t", Hooks = h })
+	end)
+	probe("TimePicker.Dial", function(h)
+		return TimePicker.Dial({ Value = q.Source(TimePicker.Clock.time(9, 0)), Hooks = h })
+	end)
+	probe("TimePicker.Input", function(h)
+		return TimePicker.Input({ Value = q.Source(TimePicker.Clock.time(9, 0)), Hooks = h })
+	end)
+	probe("BottomSheetScaffold", function(h)
+		return BottomSheet.BottomSheetScaffold({ Hooks = h })
+	end)
+	probe("SideSheet", function(h)
+		return SideSheetModule.SideSheet({ Hooks = h })
+	end)
+	probe("ModalNavigationDrawer", function(h)
+		return Nav.ModalNavigationDrawer({ DrawerContent = Nav.ModalDrawerSheet(), Hooks = h })
+	end)
 	probe("DismissibleNavigationDrawer", function(h)
 		return Nav.DismissibleNavigationDrawer({ DrawerContent = Nav.DismissibleDrawerSheet(), Hooks = h })
 	end)
-	probe("PermanentNavigationDrawer", function(h) return Nav.PermanentNavigationDrawer({ DrawerContent = Nav.PermanentDrawerSheet(), Hooks = h }) end)
-	probe("ModalDrawerSheet", function(h) return Nav.ModalDrawerSheet({ Hooks = h }) end)
-	probe("DismissibleDrawerSheet", function(h) return Nav.DismissibleDrawerSheet({ Hooks = h }) end)
-	probe("PermanentDrawerSheet", function(h) return Nav.PermanentDrawerSheet({ Hooks = h }) end)
-	probe("NavigationDrawerItem", function(h) return Nav.NavigationDrawerItem({ Label = "x", Hooks = h }) end)
+	probe("PermanentNavigationDrawer", function(h)
+		return Nav.PermanentNavigationDrawer({ DrawerContent = Nav.PermanentDrawerSheet(), Hooks = h })
+	end)
+	probe("ModalDrawerSheet", function(h)
+		return Nav.ModalDrawerSheet({ Hooks = h })
+	end)
+	probe("DismissibleDrawerSheet", function(h)
+		return Nav.DismissibleDrawerSheet({ Hooks = h })
+	end)
+	probe("PermanentDrawerSheet", function(h)
+		return Nav.PermanentDrawerSheet({ Hooks = h })
+	end)
+	probe("NavigationDrawerItem", function(h)
+		return Nav.NavigationDrawerItem({ Label = "x", Hooks = h })
+	end)
 	probe("NavigationDrawerItems", function(h)
-		return Nav.NavigationDrawerItems<<string>>({ Items = { { Key = "a", Label = "A" } }, Selected = q.Source("a"), Hooks = h })
+		return Nav.NavigationDrawerItems<<string>>({
+			Items = { { Key = "a", Label = "A" } },
+			Selected = q.Source("a"),
+			Hooks = h,
+		})
 	end)
-	probe("NavigationDrawerHeadline", function(h) return Nav.NavigationDrawerHeadline({ Text = "x", Hooks = h }) end)
-	probe("NavigationDrawerDivider", function(h) return Nav.NavigationDrawerDivider({ Hooks = h }) end)
+	probe("NavigationDrawerHeadline", function(h)
+		return Nav.NavigationDrawerHeadline({ Text = "x", Hooks = h })
+	end)
+	probe("NavigationDrawerDivider", function(h)
+		return Nav.NavigationDrawerDivider({ Hooks = h })
+	end)
 	local dests: { any } = { { Key = "a", Label = "A" } }
-	probe("ShortNavigationBar", function(h) return ShortNavigationBar<<string>>({ Items = dests, Selected = q.Source("a"), Hooks = h }) end)
-	probe("WideNavigationRail", function(h) return Rail.WideNavigationRail<<string>>({ Items = dests, Selected = q.Source("a"), Hooks = h }) end)
-	probe("Badge", function(h) return BadgeModule.Badge({ Hooks = h }) end)
-	probe("Badge (large)", function(h) return BadgeModule.Badge({ Text = "1", Hooks = h }) end)
-	probe("TopAppBar", function(h) return AppBar.TopAppBar({ Title = "x", Hooks = h }) end)
-	probe("CenterAlignedTopAppBar", function(h) return AppBar.CenterAlignedTopAppBar({ Title = "x", Hooks = h }) end)
-	probe("MediumTopAppBar", function(h) return AppBar.MediumTopAppBar({ Title = "x", Hooks = h }) end)
-	probe("MediumFlexibleTopAppBar", function(h) return AppBar.MediumFlexibleTopAppBar({ Title = "x", Hooks = h }) end)
-	probe("LargeTopAppBar", function(h) return AppBar.LargeTopAppBar({ Title = "x", Hooks = h }) end)
-	probe("LargeFlexibleTopAppBar", function(h) return AppBar.LargeFlexibleTopAppBar({ Title = "x", Hooks = h }) end)
-	probe("BottomAppBar", function(h) return AppBar.BottomAppBar({ Hooks = h }) end)
-	probe("FlexibleBottomAppBar", function(h) return AppBar.FlexibleBottomAppBar({ Actions = {}, Hooks = h }) end)
-	probe("HorizontalFloatingToolbar", function(h) return Toolbar.HorizontalFloatingToolbar({ Expanded = true, Content = {}, Hooks = h }) end)
-	probe("VerticalFloatingToolbar", function(h) return Toolbar.VerticalFloatingToolbar({ Expanded = true, Content = {}, Hooks = h }) end)
-	probe("HorizontalFloatingToolbar (FAB)", function(h)
-		return Toolbar.HorizontalFloatingToolbar({ Expanded = true, Content = {}, FloatingActionButton = { Icon = "x" }, Hooks = h })
+	probe("ShortNavigationBar", function(h)
+		return ShortNavigationBar<<string>>({ Items = dests, Selected = q.Source("a"), Hooks = h })
 	end)
-	probe("Scaffold", function(h) return ScaffoldModule.Scaffold({ Content = Frame {}, Hooks = h }) end)
+	probe("WideNavigationRail", function(h)
+		return Rail.WideNavigationRail<<string>>({ Items = dests, Selected = q.Source("a"), Hooks = h })
+	end)
+	probe("Badge", function(h)
+		return BadgeModule.Badge({ Hooks = h })
+	end)
+	probe("Badge (large)", function(h)
+		return BadgeModule.Badge({ Text = "1", Hooks = h })
+	end)
+	probe("TopAppBar", function(h)
+		return AppBar.TopAppBar({ Title = "x", Hooks = h })
+	end)
+	probe("CenterAlignedTopAppBar", function(h)
+		return AppBar.CenterAlignedTopAppBar({ Title = "x", Hooks = h })
+	end)
+	probe("MediumTopAppBar", function(h)
+		return AppBar.MediumTopAppBar({ Title = "x", Hooks = h })
+	end)
+	probe("MediumFlexibleTopAppBar", function(h)
+		return AppBar.MediumFlexibleTopAppBar({ Title = "x", Hooks = h })
+	end)
+	probe("LargeTopAppBar", function(h)
+		return AppBar.LargeTopAppBar({ Title = "x", Hooks = h })
+	end)
+	probe("LargeFlexibleTopAppBar", function(h)
+		return AppBar.LargeFlexibleTopAppBar({ Title = "x", Hooks = h })
+	end)
+	probe("BottomAppBar", function(h)
+		return AppBar.BottomAppBar({ Hooks = h })
+	end)
+	probe("FlexibleBottomAppBar", function(h)
+		return AppBar.FlexibleBottomAppBar({ Actions = {}, Hooks = h })
+	end)
+	probe("HorizontalFloatingToolbar", function(h)
+		return Toolbar.HorizontalFloatingToolbar({ Expanded = true, Content = {}, Hooks = h })
+	end)
+	probe("VerticalFloatingToolbar", function(h)
+		return Toolbar.VerticalFloatingToolbar({ Expanded = true, Content = {}, Hooks = h })
+	end)
+	probe("HorizontalFloatingToolbar (FAB)", function(h)
+		return Toolbar.HorizontalFloatingToolbar({
+			Expanded = true,
+			Content = {},
+			FloatingActionButton = { Icon = "x" },
+			Hooks = h,
+		})
+	end)
+	probe("Scaffold", function(h)
+		return ScaffoldModule.Scaffold({ Content = Frame {}, Hooks = h })
+	end)
 	assert(checked == 71, "probed " .. checked)
 	H.assertNoDebugOutput("hooks")
 end)
@@ -330,9 +489,25 @@ H.section("MenuM.Item: `Label`, `Disabled` as a State (skipped by keyboard navig
 		Anchor = anchor,
 		Overlay = overlay,
 		Items = {
-			{ Label = "First", OnClick = function() table.insert(log, "first") end },
-			{ Label = "Locked", Disabled = locked, OnClick = function() table.insert(log, "locked") end },
-			{ Label = "Last", OnClick = function() table.insert(log, "last") end },
+			{
+				Label = "First",
+				OnClick = function()
+					table.insert(log, "first")
+				end,
+			},
+			{
+				Label = "Locked",
+				Disabled = locked,
+				OnClick = function()
+					table.insert(log, "locked")
+				end,
+			},
+			{
+				Label = "Last",
+				OnClick = function()
+					table.insert(log, "last")
+				end,
+			},
 		},
 	})
 	local items = H.findAll(screen, function(c: any)
@@ -341,7 +516,10 @@ H.section("MenuM.Item: `Label`, `Disabled` as a State (skipped by keyboard navig
 	assert(#items == 3 and H.find(items[2], "Label").Text == "Locked")
 	assert(items[2].Interactable == false, "the State drives Interactable")
 	local function key(code: Enum.KeyCode)
-		H.UserInputService.InputBegan:Fire(H.input({ KeyCode = code, UserInputType = Enum.UserInputType.Keyboard }), false)
+		H.UserInputService.InputBegan:Fire(
+			H.input({ KeyCode = code, UserInputType = Enum.UserInputType.Keyboard }),
+			false
+		)
 	end
 	H.fire(items[1], "SelectionGained")
 	key(Enum.KeyCode.Down)
@@ -379,129 +557,139 @@ H.section("RadioGroup option `Disabled` accepts a State (group OR option)", func
 	H.assertNoDebugOutput("radio group")
 end)
 
-H.section("OnChange: TextField (user edits only), Select (item click), Chip.Filter, Tabs, DatePicker.Docked, TimePicker", function()
-	-- TextField
-	local text = q.Source("")
-	local edits: { string } = {}
-	local tf = TextField({
-		Value = text,
-		MaxLength = 5,
-		OnChange = function(s: string)
-			table.insert(edits, s)
-		end,
-	})
-	local input = H.find(tf, "Input")
-	input.Text = "abc"
-	assert(text:Get() == "abc" and edits[1] == "abc", "user edit: written and reported")
-	text:Set("xyz") -- programmatic
-	assert(#edits == 1, "a programmatic write is not a user edit")
-	input.Text = "abcdefgh" -- over the limit: clipped, reported once
-	assert(text:Get() == "abcde" and edits[2] == "abcde" and #edits == 2)
-	input.Text = "abcdefgh" -- the same overflow again: nothing changed
-	assert(#edits == 2, "no change, no report")
-	q.dispose(tf)
-	-- Select
-	local overlay = Overlay.new()
-	local screen = Frame { overlay.Layer }
-	H.setAbs(overlay.Layer, 0, 0, 800, 600)
-	local choice = q.Source(nil :: string?)
-	local picked: { string } = {}
-	local sel = Select<<string>>({
-		Options = { "Apple", "Pear" },
-		Value = choice,
-		Overlay = overlay,
-		OnChange = function(o: string)
-			table.insert(picked, o)
-		end,
-	})
-	local root = Frame { sel }
-	H.setAbs(H.find(sel, "Container"), 100, 50, 200, 56)
-	H.fire(H.find(sel, "Container"), "InputBegan", H.input({ UserInputType = Enum.UserInputType.MouseButton1 }))
-	H.fire(H.find(sel, "Container"), "InputEnded", H.input({ UserInputType = Enum.UserInputType.MouseButton1 }))
-	local opts = H.findAll(screen, function(c: any)
-		return c.Name == "Item"
-	end)
-	assert(#opts == 2, "the menu opened with both options: " .. #opts)
-	H.fire(opts[2], "Activated", H.input({}), 1)
-	assert(choice:Get() == "Pear" and picked[1] == "Pear", "Select OnChange after the item click")
-	choice:Set("Apple")
-	assert(#picked == 1, "programmatic Value writes do not report")
-	H.advance(0.5)
-	q.dispose(root)
-	q.dispose(screen)
-	-- Chip.Filter
-	local on = q.Source(false)
-	local toggles: { boolean } = {}
-	local chip = Chip.Filter({
-		Label = "x",
-		Selected = on,
-		OnChange = function(v: boolean)
-			table.insert(toggles, v)
-		end,
-	})
-	H.fire(chip, "Activated", H.input({}), 1)
-	assert(on:Get() == true and toggles[1] == true)
-	q.dispose(chip)
-	-- Tabs: inline literal, OnChange, TabsState
-	local page = q.Source("a")
-	local pages: { string } = {}
-	local tabs = Tabs<<string>>({
-		Selected = page,
-		Tabs = { { Key = "a", Label = "Alpha" }, { Key = "b", Label = "Beta" } },
-		OnChange = function(k: string)
-			table.insert(pages, k)
-		end,
-	})
-	local buttons = H.findAll(tabs, function(c: any)
-		return c.Name == "Tab"
-	end)
-	assert(H.find(buttons[2], "Label").Text == "Beta", "tab `Label`")
-	H.fire(buttons[2], "Activated", H.input({}), 1)
-	assert(page:Get() == "b" and pages[1] == "b")
-	q.dispose(tabs)
-	local live = q.Source({ { Key = "a", Label = "A" } } :: { TabsM.Tab<string> })
-	local tabs2 = Tabs<<string>>({ Selected = page, TabsState = live })
-	live:Set({ { Key = "a", Label = "A" }, { Key = "b", Label = "B" } })
-	assert(#H.findAll(tabs2, function(c: any)
-		return c.Name == "Tab"
-	end) == 2, "TabsState follows the State")
-	assert(not pcall(Tabs :: any, { Selected = page }), "neither Tabs nor TabsState is an error")
-	q.dispose(tabs2)
-	-- DatePicker.Docked
-	local day = q.Source(nil :: DatePickerM.Date?)
-	local days: { DatePickerM.Date } = {}
-	local docked = DatePicker.Docked({
-		Value = day,
-		Today = Calendar.date(2026, 2, 10),
-		OnChange = function(d: DatePickerM.Date)
-			table.insert(days, d)
-		end,
-	})
-	local cells = H.findAll(docked, function(c: any)
-		return c.Name == "Day"
-	end)
-	H.fire(cells[15], "Activated", H.input({}), 1)
-	assert(#days == 1 and Calendar.equals(days[1], day:Get() :: DatePickerM.Date))
-	q.dispose(docked)
-	-- TimePicker.Dial / Input: a programmatic write never calls OnChange, a user action does
-	local time = q.Source(TimePicker.Clock.time(7, 0))
-	local times = 0
-	local dial = TimePicker.Dial({ Value = time, OnChange = function()
-		times += 1
-	end })
-	time:Set(TimePicker.Clock.time(8, 0))
-	assert(times == 0, "TimePicker: no OnChange for a programmatic write")
-	H.fire(H.find(dial, "PM"), "Activated", H.input({}), 1)
-	assert(times == 1 and time:Get().Hour == 20, "TimePicker: the AM/PM click reports")
-	q.dispose(dial)
-	local input = TimePicker.Input({ Value = time, Is24Hour = true, OnChange = function()
-		times += 1
-	end })
-	H.find(input, "MinuteField").Text = "30"
-	assert(times == 2 and time:Get().Minute == 30, "TimePicker.Input: typing reports")
-	q.dispose(input)
-	H.assertNoDebugOutput("onchange")
-end)
+H.section(
+	"OnChange: TextField (user edits only), Select (item click), Chip.Filter, Tabs, DatePicker.Docked, TimePicker",
+	function()
+		-- TextField
+		local text = q.Source("")
+		local edits: { string } = {}
+		local tf = TextField({
+			Value = text,
+			MaxLength = 5,
+			OnChange = function(s: string)
+				table.insert(edits, s)
+			end,
+		})
+		local input = H.find(tf, "Input")
+		input.Text = "abc"
+		assert(text:Get() == "abc" and edits[1] == "abc", "user edit: written and reported")
+		text:Set("xyz") -- programmatic
+		assert(#edits == 1, "a programmatic write is not a user edit")
+		input.Text = "abcdefgh" -- over the limit: clipped, reported once
+		assert(text:Get() == "abcde" and edits[2] == "abcde" and #edits == 2)
+		input.Text = "abcdefgh" -- the same overflow again: nothing changed
+		assert(#edits == 2, "no change, no report")
+		q.dispose(tf)
+		-- Select
+		local overlay = Overlay.new()
+		local screen = Frame { overlay.Layer }
+		H.setAbs(overlay.Layer, 0, 0, 800, 600)
+		local choice = q.Source(nil :: string?)
+		local picked: { string } = {}
+		local sel = Select<<string>>({
+			Options = { "Apple", "Pear" },
+			Value = choice,
+			Overlay = overlay,
+			OnChange = function(o: string)
+				table.insert(picked, o)
+			end,
+		})
+		local root = Frame { sel }
+		H.setAbs(H.find(sel, "Container"), 100, 50, 200, 56)
+		H.fire(H.find(sel, "Container"), "InputBegan", H.input({ UserInputType = Enum.UserInputType.MouseButton1 }))
+		H.fire(H.find(sel, "Container"), "InputEnded", H.input({ UserInputType = Enum.UserInputType.MouseButton1 }))
+		local opts = H.findAll(screen, function(c: any)
+			return c.Name == "Item"
+		end)
+		assert(#opts == 2, "the menu opened with both options: " .. #opts)
+		H.fire(opts[2], "Activated", H.input({}), 1)
+		assert(choice:Get() == "Pear" and picked[1] == "Pear", "Select OnChange after the item click")
+		choice:Set("Apple")
+		assert(#picked == 1, "programmatic Value writes do not report")
+		H.advance(0.5)
+		q.dispose(root)
+		q.dispose(screen)
+		-- Chip.Filter
+		local on = q.Source(false)
+		local toggles: { boolean } = {}
+		local chip = Chip.Filter({
+			Label = "x",
+			Selected = on,
+			OnChange = function(v: boolean)
+				table.insert(toggles, v)
+			end,
+		})
+		H.fire(chip, "Activated", H.input({}), 1)
+		assert(on:Get() == true and toggles[1] == true)
+		q.dispose(chip)
+		-- Tabs: inline literal, OnChange, TabsState
+		local page = q.Source("a")
+		local pages: { string } = {}
+		local tabs = Tabs<<string>>({
+			Selected = page,
+			Tabs = { { Key = "a", Label = "Alpha" }, { Key = "b", Label = "Beta" } },
+			OnChange = function(k: string)
+				table.insert(pages, k)
+			end,
+		})
+		local buttons = H.findAll(tabs, function(c: any)
+			return c.Name == "Tab"
+		end)
+		assert(H.find(buttons[2], "Label").Text == "Beta", "tab `Label`")
+		H.fire(buttons[2], "Activated", H.input({}), 1)
+		assert(page:Get() == "b" and pages[1] == "b")
+		q.dispose(tabs)
+		local live = q.Source({ { Key = "a", Label = "A" } } :: { TabsM.Tab<string> })
+		local tabs2 = Tabs<<string>>({ Selected = page, TabsState = live })
+		live:Set({ { Key = "a", Label = "A" }, { Key = "b", Label = "B" } })
+		assert(#H.findAll(tabs2, function(c: any)
+			return c.Name == "Tab"
+		end) == 2, "TabsState follows the State")
+		assert(not pcall(Tabs :: any, { Selected = page }), "neither Tabs nor TabsState is an error")
+		q.dispose(tabs2)
+		-- DatePicker.Docked
+		local day = q.Source(nil :: DatePickerM.Date?)
+		local days: { DatePickerM.Date } = {}
+		local docked = DatePicker.Docked({
+			Value = day,
+			Today = Calendar.date(2026, 2, 10),
+			OnChange = function(d: DatePickerM.Date)
+				table.insert(days, d)
+			end,
+		})
+		local cells = H.findAll(docked, function(c: any)
+			return c.Name == "Day"
+		end)
+		H.fire(cells[15], "Activated", H.input({}), 1)
+		assert(#days == 1 and Calendar.equals(days[1], day:Get() :: DatePickerM.Date))
+		q.dispose(docked)
+		-- TimePicker.Dial / Input: a programmatic write never calls OnChange, a user action does
+		local time = q.Source(TimePicker.Clock.time(7, 0))
+		local times = 0
+		local dial = TimePicker.Dial({
+			Value = time,
+			OnChange = function()
+				times += 1
+			end,
+		})
+		time:Set(TimePicker.Clock.time(8, 0))
+		assert(times == 0, "TimePicker: no OnChange for a programmatic write")
+		H.fire(H.find(dial, "PM"), "Activated", H.input({}), 1)
+		assert(times == 1 and time:Get().Hour == 20, "TimePicker: the AM/PM click reports")
+		q.dispose(dial)
+		local input = TimePicker.Input({
+			Value = time,
+			Is24Hour = true,
+			OnChange = function()
+				times += 1
+			end,
+		})
+		H.find(input, "MinuteField").Text = "30"
+		assert(times == 2 and time:Get().Minute == 30, "TimePicker.Input: typing reports")
+		q.dispose(input)
+		H.assertNoDebugOutput("onchange")
+	end
+)
 
 H.section("Util helpers: negate / interactable / visible / hooks", function()
 	local s = q.Source(true)

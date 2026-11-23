@@ -62,7 +62,6 @@ local function run(test: (string, () -> ()) -> ())
 		local set = Selection.toSet({ "a", "c" })
 		assert(set.a == true and set.c == true and set.b == nil)
 	end)
-
 end
 
 run(function(name: string, fn: () -> ())

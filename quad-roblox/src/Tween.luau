@@ -125,9 +125,13 @@ local function warnInfoOverlap(who: string, opts: { [any]: any }, infoIsState: b
 	end
 	local list, verb = table.concat(ignored, ", "), if #ignored == 1 then "is" else "are"
 	if infoIsState then
-		debugPrint(`{who}: Info is a State, so {list} {verb} ignored while it holds a value (Info wins over the convenience fields; they apply only while Info holds nil - put them in the TweenInfo, or drop Info)`)
+		debugPrint(
+			`{who}: Info is a State, so {list} {verb} ignored while it holds a value (Info wins over the convenience fields; they apply only while Info holds nil - put them in the TweenInfo, or drop Info)`
+		)
 	else
-		debugPrint(`{who}: Info is given, so {list} {verb} ignored (Info wins over the convenience fields - put them in the TweenInfo, or drop Info)`)
+		debugPrint(
+			`{who}: Info is given, so {list} {verb} ignored (Info wins over the convenience fields - put them in the TweenInfo, or drop Info)`
+		)
 	end
 end
 local function warnUnknownOptions(opts: any)
@@ -232,7 +236,10 @@ local function install(quad: any): any
 			-- every Tween field is a plain value (the tween-plan invariant) -
 			-- a State here would reach the engine as a table. Put the Tween in the State instead.
 			-- Ref: 2026-09-07 Q16 (b), H-398
-			fail("Quad0250 Tween: Value must be a plain value, not a State (animate the State instead - state:Apply(Animate{...}) or state:Compute(function() return Tween{...} end))", SURFACE)
+			fail(
+				"Quad0250 Tween: Value must be a plain value, not a State (animate the State instead - state:Apply(Animate{...}) or state:Compute(function() return Tween{...} end))",
+				SURFACE
+			)
 		end
 		if opts.Value == None or isTween(opts.Value) then
 			-- the same invariant, the other two non-plain quad values - None (the frozen
@@ -240,7 +247,10 @@ local function install(quad: any): any
 			-- `Property.process`'s Tween branch. To release a property, emit None ITSELF
 			-- (`Animate` passes nil/None through untouched - Q8 (a)).
 			-- Ref: H-463
-			fail("Quad0251 Tween: Value must be a plain value, not None or another Tween (emit None itself to release the property)", SURFACE)
+			fail(
+				"Quad0251 Tween: Value must be a plain value, not None or another Tween (emit None itself to release the property)",
+				SURFACE
+			)
 		end
 		validateFields(opts, raise)
 	end
@@ -302,7 +312,10 @@ local function install(quad: any): any
 		end
 		local set = wrap(handle)
 		if type(set) ~= "table" then
-			Err.errorBeforeNearest(`Quad0257 Tween:{method}: wrap must return a callback set table (got {typeof(set)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0257 Tween:{method}: wrap must return a callback set table (got {typeof(set)})`,
+				SURFACE
+			)
 		end
 		return set
 	end
@@ -336,7 +349,11 @@ local function install(quad: any): any
 	-- Ref: 2026-09-28 round13 bundle 1, round3 Q25
 	function TweenImpl.Wrapped(self: any, wrap: any): any
 		local set = callWrap("Wrapped", self, wrap)
-		if rawequal(set.Started, self.Started) and rawequal(set.Completed, self.Completed) and rawequal(set.Cancelled, self.Cancelled) then
+		if
+			rawequal(set.Started, self.Started)
+			and rawequal(set.Completed, self.Completed)
+			and rawequal(set.Cancelled, self.Cancelled)
+		then
 			return self -- compared before cloning: the unchanged path allocates nothing here
 		end
 		local opts = table.clone(self)
@@ -365,7 +382,14 @@ local function install(quad: any): any
 		return newTween(opts, Err.errorBefore)
 	end
 	-- `warnInfoOverlap` - the debug Info-overlap line (file head), shared with `Animate` the same way
-	return { Tween = Tween, isTween = isTween, validateFields = validateFields, tweenOutermost = tweenOutermost, warnInfoOverlap = warnInfoOverlap, debugPrint = debugPrint }
+	return {
+		Tween = Tween,
+		isTween = isTween,
+		validateFields = validateFields,
+		tweenOutermost = tweenOutermost,
+		warnInfoOverlap = warnInfoOverlap,
+		debugPrint = debugPrint,
+	}
 end
 
 return install

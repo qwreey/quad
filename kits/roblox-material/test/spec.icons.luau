@@ -39,14 +39,36 @@ local EXPECTED: { [string]: string } = {
 }
 
 H.section("defaults are Material icon images, each with a text glyph fallback; error stays a glyph", function()
-	for _, name in { "check", "close", "arrowDown", "arrowUp", "chevronLeft", "chevronRight", "chevronDown", "edit", "calendar", "keyboard", "schedule", "menu", "moreVert", "error" } do
+	for _, name in
+		{
+			"check",
+			"close",
+			"arrowDown",
+			"arrowUp",
+			"chevronLeft",
+			"chevronRight",
+			"chevronDown",
+			"edit",
+			"calendar",
+			"keyboard",
+			"schedule",
+			"menu",
+			"moreVert",
+			"error",
+		}
+	do
 		assert(#Icons.glyph(name :: any) > 0, name .. ": glyph fallback")
-		assert(Icons.asset(name :: any) == EXPECTED[name], name .. ": default image " .. tostring(Icons.asset(name :: any)))
+		assert(
+			Icons.asset(name :: any) == EXPECTED[name],
+			name .. ": default image " .. tostring(Icons.asset(name :: any))
+		)
 		assert(Icons.Defaults[name] == EXPECTED[name], name .. ": Defaults table")
 	end
 	assert(table.isfrozen(Icons.Defaults), "Defaults is read-only")
 	-- the reorderable list's handle: a name with a glyph and NO built-in image (no id was verified for it)
-	assert(Icons.glyph("dragHandle") == "=" and Icons.asset("dragHandle") == nil and Icons.Defaults["dragHandle"] == nil)
+	assert(
+		Icons.glyph("dragHandle") == "=" and Icons.asset("dragHandle") == nil and Icons.Defaults["dragHandle"] == nil
+	)
 	local kind, drawn = Icons.resolve("dragHandle")
 	assert(kind == "Glyph" and drawn == "=")
 	H.assertNoDebugOutput("defaults")
@@ -59,9 +81,15 @@ H.section("glyph fallback: with the images overridden away every icon place draw
 	end
 	Icons.override(all :: any)
 	local chip: any = Chip.Filter({ Label = "F", Selected = q.Source(true) })
-	assert(H.find(chip, "Check").ClassName == "TextLabel" and H.find(chip, "Check").Text == "\u{221A}", "chip check glyph")
+	assert(
+		H.find(chip, "Check").ClassName == "TextLabel" and H.find(chip, "Check").Text == "\u{221A}",
+		"chip check glyph"
+	)
 	local input: any = Chip.Input({ Label = "I", OnRemove = function() end })
-	assert(H.find(input, "Remove").ClassName == "TextButton" and H.find(input, "Remove").Text == "\u{00D7}", "chip remove glyph")
+	assert(
+		H.find(input, "Remove").ClassName == "TextButton" and H.find(input, "Remove").Text == "\u{00D7}",
+		"chip remove glyph"
+	)
 	local overlay = Overlay.new()
 	local screen = Frame { overlay.Layer }
 	local select: any = Select({ Label = "S", Options = { "a" }, Value = q.Source(nil :: string?), Overlay = overlay })
@@ -99,49 +127,77 @@ H.section("default images reach every icon place", function()
 	assert(toggle.ClassName == "ImageButton" and H.find(toggle, "Icon").Image == EXPECTED.edit, "edit image")
 	H.fire(toggle, "Activated", H.input({}), 1)
 	assert(H.find(toggle, "Icon").Image == EXPECTED.calendar, "input mode: the calendar image")
-	assert(H.find(H.find(screen, "Prev"), "Icon").Image == EXPECTED.chevronLeft and H.find(H.find(screen, "Next"), "Icon").Image == EXPECTED.chevronRight)
+	assert(
+		H.find(H.find(screen, "Prev"), "Icon").Image == EXPECTED.chevronLeft
+			and H.find(H.find(screen, "Next"), "Icon").Image == EXPECTED.chevronRight
+	)
 	q.dispose(chip)
 	q.dispose(select)
 	q.dispose(screen)
 	H.assertNoDebugOutput("default images")
 end)
 
-H.section("Icons.resolve: a name -> its image (glyph without one), an asset URL -> image, other text -> glyph; imageOf", function()
-	local k, v = Icons.resolve("check")
-	assert(k == "Image" and v == EXPECTED.check)
-	k, v = Icons.resolve("error")
-	assert(k == "Glyph" and v == "!", "error has no image")
-	for _, url in { "rbxassetid://5", "rbxasset://textures/x.png", "rbxthumb://type=Asset&id=1&w=150&h=150", "https://x.y/z.png", "http://www.roblox.com/asset/?id=6" } do
-		k, v = Icons.resolve(url)
-		assert(k == "Image" and v == url, url)
+H.section(
+	"Icons.resolve: a name -> its image (glyph without one), an asset URL -> image, other text -> glyph; imageOf",
+	function()
+		local k, v = Icons.resolve("check")
+		assert(k == "Image" and v == EXPECTED.check)
+		k, v = Icons.resolve("error")
+		assert(k == "Glyph" and v == "!", "error has no image")
+		for _, url in
+			{
+				"rbxassetid://5",
+				"rbxasset://textures/x.png",
+				"rbxthumb://type=Asset&id=1&w=150&h=150",
+				"https://x.y/z.png",
+				"http://www.roblox.com/asset/?id=6",
+			}
+		do
+			k, v = Icons.resolve(url)
+			assert(k == "Image" and v == url, url)
+		end
+		k, v = Icons.resolve("\u{266A}")
+		assert(k == "Glyph" and v == "\u{266A}")
+		Icons.override({ check = false })
+		k, v = Icons.resolve("check")
+		assert(k == "Glyph" and v == Icons.glyph("check"), "overridden away: the glyph")
+		assert(
+			Icons.imageOf("check") == ""
+				and Icons.imageOf("close") == EXPECTED.close
+				and Icons.imageOf("rbxassetid://5") == "rbxassetid://5"
+		)
+		Icons.override({ check = EXPECTED.check })
+		-- every icon prop goes through it: Button / SplitButton `Icon`, Slider `TrackIcon*`
+		local s: any = Slider({ Size = "M", TrackIconActiveStart = "close" })
+		assert(H.find(s, "TrackIconActiveStart").Image == EXPECTED.close)
+		q.dispose(s)
+		H.assertNoDebugOutput("resolve")
 	end
-	k, v = Icons.resolve("\u{266A}")
-	assert(k == "Glyph" and v == "\u{266A}")
-	Icons.override({ check = false })
-	k, v = Icons.resolve("check")
-	assert(k == "Glyph" and v == Icons.glyph("check"), "overridden away: the glyph")
-	assert(Icons.imageOf("check") == "" and Icons.imageOf("close") == EXPECTED.close and Icons.imageOf("rbxassetid://5") == "rbxassetid://5")
-	Icons.override({ check = EXPECTED.check })
-	-- every icon prop goes through it: Button / SplitButton `Icon`, Slider `TrackIcon*`
-	local s: any = Slider({ Size = "M", TrackIconActiveStart = "close" })
-	assert(H.find(s, "TrackIconActiveStart").Image == EXPECTED.close)
-	q.dispose(s)
-	H.assertNoDebugOutput("resolve")
-end)
+)
 
 H.section("override swaps in another image without touching components; false removes it", function()
 	Icons.override({ check = "rbxassetid://11", close = "rbxassetid://12", arrowDown = "rbxassetid://13" })
 	assert(Icons.asset("check") == "rbxassetid://11" and Icons.asset("close") == "rbxassetid://12")
 	local chip: any = Chip.Filter({ Label = "F", Selected = q.Source(true) })
-	assert(H.find(chip, "Check").ClassName == "ImageLabel" and H.find(chip, "Check").Image == "rbxassetid://11", "Chip check follows the registry")
+	assert(
+		H.find(chip, "Check").ClassName == "ImageLabel" and H.find(chip, "Check").Image == "rbxassetid://11",
+		"Chip check follows the registry"
+	)
 	local input: any = Chip.Input({ Label = "I", OnRemove = function() end })
-	assert(H.find(input, "Remove").ClassName == "ImageButton" and H.find(H.find(input, "Remove"), "Icon").Image == "rbxassetid://12")
+	assert(
+		H.find(input, "Remove").ClassName == "ImageButton"
+			and H.find(H.find(input, "Remove"), "Icon").Image == "rbxassetid://12"
+	)
 	local own: any = Chip.Input({ Label = "I", OnRemove = function() end, RemoveIcon = "rbxassetid://99" })
 	assert(H.find(H.find(own, "Remove"), "Icon").Image == "rbxassetid://99", "the chip's own prop wins")
 	local overlay = Overlay.new()
 	local screen = Frame { overlay.Layer }
 	local select: any = Select({ Label = "S", Options = { "a" }, Value = q.Source(nil :: string?), Overlay = overlay })
-	assert(H.find(select, "TrailingIcon") ~= nil and H.find(select, "TrailingIcon").Image == "rbxassetid://13" and H.find(select, "TrailingGlyph") == nil)
+	assert(
+		H.find(select, "TrailingIcon") ~= nil
+			and H.find(select, "TrailingIcon").Image == "rbxassetid://13"
+			and H.find(select, "TrailingGlyph") == nil
+	)
 	Icons.override({ check = false, close = false, arrowDown = false })
 	assert(Icons.asset("check") == nil and Icons.asset("close") == nil and Icons.glyph("check") ~= "")
 	Icons.override(Icons.Defaults :: any)

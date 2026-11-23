@@ -16,7 +16,10 @@ local function eq(a: any, b: any, msg: string)
 end
 local function throws(f: () -> (), needle: string, msg: string)
 	local ok, err = pcall(f)
-	check(not ok and string.find(tostring(err), needle, 1, true) ~= nil, msg .. " should raise \"" .. needle .. "\" (got " .. tostring(err) .. ")")
+	check(
+		not ok and string.find(tostring(err), needle, 1, true) ~= nil,
+		msg .. ' should raise "' .. needle .. '" (got ' .. tostring(err) .. ")"
+	)
 end
 
 local percent: Unit = { Scale = 0.01, Suffix = "%" }
@@ -76,7 +79,11 @@ do
 	local t0 = os.clock()
 	local long = "1" .. string.rep(" ", 200000) .. "1"
 	eq(Unit.parse(percent, long), nil, "a long blank run inside is not a number")
-	eq(Unit.parse(percent, string.rep(" ", 200000) .. "7" .. string.rep(" ", 200000)), 700, "long blank runs around are trimmed")
+	eq(
+		Unit.parse(percent, string.rep(" ", 200000) .. "7" .. string.rep(" ", 200000)),
+		700,
+		"long blank runs around are trimmed"
+	)
 	check(os.clock() - t0 < 0.5, "trimming is linear (took " .. tostring(os.clock() - t0) .. " s)")
 end
 
@@ -99,16 +106,36 @@ eq(bad, 0, "format -> parse is the identity on -500..500 at Scale 0.1")
 -- check
 Unit.check(percent)
 Unit.check(half)
-throws(function() Unit.check(nil :: any) end, "expected a table", "nil")
-throws(function() Unit.check({ Scale = 0 }) end, "Scale must be a positive", "zero scale")
-throws(function() Unit.check({ Scale = -1 }) end, "Scale must be a positive", "negative scale")
-throws(function() Unit.check({ Scale = math.huge }) end, "Scale must be a positive", "infinite scale")
-throws(function() Unit.check({ Scale = "1" } :: any) end, "Scale must be a positive", "string scale")
-throws(function() Unit.check({ Scale = 0.5 }) end, "Decimals is required", "non power of ten without Decimals")
-throws(function() Unit.check({ Scale = 1, Decimals = 1.5 }) end, "Decimals must be a whole number", "fractional decimals")
-throws(function() Unit.check({ Scale = 1, Decimals = 16 }) end, "Decimals must be a whole number", "too many decimals")
-throws(function() Unit.check({ Scale = 1, Prefix = 1 } :: any) end, "Prefix must be a string", "prefix type")
-throws(function() Unit.check({ Scale = 1, Suffix = true } :: any) end, "Suffix must be a string", "suffix type")
+throws(function()
+	Unit.check(nil :: any)
+end, "expected a table", "nil")
+throws(function()
+	Unit.check({ Scale = 0 })
+end, "Scale must be a positive", "zero scale")
+throws(function()
+	Unit.check({ Scale = -1 })
+end, "Scale must be a positive", "negative scale")
+throws(function()
+	Unit.check({ Scale = math.huge })
+end, "Scale must be a positive", "infinite scale")
+throws(function()
+	Unit.check({ Scale = "1" } :: any)
+end, "Scale must be a positive", "string scale")
+throws(function()
+	Unit.check({ Scale = 0.5 })
+end, "Decimals is required", "non power of ten without Decimals")
+throws(function()
+	Unit.check({ Scale = 1, Decimals = 1.5 })
+end, "Decimals must be a whole number", "fractional decimals")
+throws(function()
+	Unit.check({ Scale = 1, Decimals = 16 })
+end, "Decimals must be a whole number", "too many decimals")
+throws(function()
+	Unit.check({ Scale = 1, Prefix = 1 } :: any)
+end, "Prefix must be a string", "prefix type")
+throws(function()
+	Unit.check({ Scale = 1, Suffix = true } :: any)
+end, "Suffix must be a string", "suffix type")
 
 print(("unit: %d checks, %d failed"):format(count, failed))
 if failed > 0 then

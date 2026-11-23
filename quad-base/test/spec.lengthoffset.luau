@@ -21,16 +21,20 @@ local newQuad = mock.newQuad -- 공용 헬퍼는 mock이 소유
 local function probe(q: QuadTypes.Quad, src: any): () -> number
 	local count = 0
 	-- 등록만으로는 발화하지 않는다(canExecute 게이트) - 강한 구독을 세운다
-	local obs = (src :: any):Observer(function()
-		count += 1
-	end):Subscribe()
+	local obs = (src :: any)
+		:Observer(function()
+			count += 1
+		end)
+		:Subscribe()
 	local _ = obs -- 강참조 유지(테스트 스코프)
 	return function()
 		return count - 1 -- 등록 즉시 1회 실행은 세지 않는다
 	end
 end
 
-print("=== 1. 등록 + 즉시 계산 — 배치 밖 순차 등록에서 각 자리 offset이 그 자리에서 맞는다 ===")
+print(
+	"=== 1. 등록 + 즉시 계산 — 배치 밖 순차 등록에서 각 자리 offset이 그 자리에서 맞는다 ==="
+)
 do
 	local q = newQuad()
 	local inst = Instance.new("Frame")
@@ -95,7 +99,9 @@ do
 end
 
 print()
-print("=== 4. drive 배치 게이팅 — 등록 중 recompute 0회, 닫힌 뒤 한 번(offset은 즉시 계산이 이미 정확) ===")
+print(
+	"=== 4. drive 배치 게이팅 — 등록 중 recompute 0회, 닫힌 뒤 한 번(offset은 즉시 계산이 이미 정확) ==="
+)
 do
 	local q = newQuad()
 	local sources: { any } = {}
@@ -113,9 +119,11 @@ do
 			-- drive가 끝난 뒤 달면 vacuous
 			-- Ref: H-239
 			setCounts[k] = 0
-			local obs = (src :: any):Observer(function()
-				setCounts[k] += 1
-			end):Subscribe()
+			local obs = (src :: any)
+				:Observer(function()
+					setCounts[k] += 1
+				end)
+				:Subscribe()
 			local _ = obs
 			setCounts[k] = 0 -- 등록 즉시 1회 실행 보정
 			q.Bookkeeping.setOffsetSource(inst, k, src)
@@ -136,7 +144,10 @@ do
 
 	local inst = Instance.new("Frame")
 	q.Dispatch.drive(inst, { 2, 3, 1, Size = "s" })
-	assert(sources[1]:Get() == 0 and sources[2]:Get() == 2 and sources[3]:Get() == 5, "immediate calc filled offsets in order")
+	assert(
+		sources[1]:Get() == 0 and sources[2]:Get() == 2 and sources[3]:Get() == 5,
+		"immediate calc filled offsets in order"
+	)
 	assert((q.Bookkeeping :: any)._getBlocker(inst).Blocking == false, "batch blocker closed after drive")
 	assert(q.Bookkeeping.getBookkeeping(inst).N == 3, "bk.N = registered array positions")
 
@@ -149,7 +160,9 @@ do
 end
 
 print()
-print("=== 5. 되감기 + 재진입 게이트 — offset:Set 콜백이 앞자리를 바꾸면 그 자리부터 다시 돈다 ===")
+print(
+	"=== 5. 되감기 + 재진입 게이트 — offset:Set 콜백이 앞자리를 바꾸면 그 자리부터 다시 돈다 ==="
+)
 do
 	local q = newQuad()
 	local inst = Instance.new("Frame")
@@ -166,12 +179,14 @@ do
 	-- 바꾼다 - 중첩 gatedRecompute는 recomputeBlocker에 막히고, 바깥 루프가
 	-- offsetSetUpTo(1)로 되감아 2, 3을 새 베이스로 다시 Set해야 한다.
 	local once = false
-	local obs = (s2 :: any):Observer(function()
-		if not once and s2:Get() == 2 then
-			once = true
-			q.Bookkeeping.setLength(inst, 1, 5) -- 콜백 안 재진입 - 게이트 + 되감기 경로
-		end
-	end):Subscribe()
+	local obs = (s2 :: any)
+		:Observer(function()
+			if not once and s2:Get() == 2 then
+				once = true
+				q.Bookkeeping.setLength(inst, 1, 5) -- 콜백 안 재진입 - 게이트 + 되감기 경로
+			end
+		end)
+		:Subscribe()
 	local _ = obs
 
 	q.Bookkeeping.setLength(inst, 1, 2) -- 트리거: s2가 2로 Set되는 recompute
@@ -200,7 +215,10 @@ do
 	-- 그대로 관측된다 - 값은 getOffsetAt이 온디맨드로 채워 답한다: 뒤 자리는 새
 	-- 길이를 반영하고, i 이전 접두는 살아남은 캐시 그대로다.
 	-- Ref: 2026-09-08 H-483
-	assert(bk.offsetCacheValidUpTo == 3, "pulled to i and left there (flat recompute no longer warms the cache): " .. bk.offsetCacheValidUpTo)
+	assert(
+		bk.offsetCacheValidUpTo == 3,
+		"pulled to i and left there (flat recompute no longer warms the cache): " .. bk.offsetCacheValidUpTo
+	)
 	assert(q.Bookkeeping.getOffsetAt(inst, 4) == 9, "positions after i reflect the new length")
 	assert(bk.offsetCacheValidUpTo == 4, "the pull refilled the cache on demand")
 	assert(q.Bookkeeping.getOffsetAt(inst, 2) == 1, "positions before i kept their prefix")
@@ -310,12 +328,17 @@ do
 	local ok4, err4 = pcall(function()
 		q.Bookkeeping.getOffsetAt(owner, 0)
 	end)
-	assert(not ok4 and string.find(tostring(err4), "positive integer", 1, true) ~= nil, `getOffsetAt gated too: {tostring(err4)}`)
+	assert(
+		not ok4 and string.find(tostring(err4), "positive integer", 1, true) ~= nil,
+		`getOffsetAt gated too: {tostring(err4)}`
+	)
 	print("PASS")
 end
 
 print()
-print("=== 10. H-240의 원 재현(길이 Compute의 fn이 같은 owner의 앞자리를 setLength)은 round10 Q50 (a)부터 Compute 재진입 error다 — 그 fn이 중첩 recompute를 통해 자기 값을 다시 읽으므로 ===")
+print(
+	"=== 10. H-240의 원 재현(길이 Compute의 fn이 같은 owner의 앞자리를 setLength)은 round10 Q50 (a)부터 Compute 재진입 error다 — 그 fn이 중첩 recompute를 통해 자기 값을 다시 읽으므로 ==="
+)
 do
 	-- Pins that the nested recompute does not re-run len2's fn inside itself (twice per generation).
 	-- There are no read-window rewinds (cursor checks 1) 2), getOffsetAt's
@@ -341,14 +364,21 @@ do
 	q.Bookkeeping.setLength(inst, 2, len2)
 	assert(src1:Get() == 0 and src2:Get() == 1, "steady state (len2 == 1)")
 	poison = true
-	local ok, err = pcall(function() s1:Set(2) end)
-	assert(not ok and string.find(tostring(err), "State: Compute fn is already running for this value", 1, true) ~= nil, "self-read through the nested recompute is the Q50 cycle error: " .. tostring(err))
+	local ok, err = pcall(function()
+		s1:Set(2)
+	end)
+	assert(
+		not ok and string.find(tostring(err), "State: Compute fn is already running for this value", 1, true) ~= nil,
+		"self-read through the nested recompute is the Q50 cycle error: " .. tostring(err)
+	)
 	print("PASS")
 end
 
 print()
 print()
-print("=== 11. 5순회 H-392/H-397 — setOffsetSource는 부기를 만지기 전에 source를 읽는다(H-256 (a)); getOffsetAt은 N+1 너머를 사용자 입력 에러로 ===")
+print(
+	"=== 11. 5순회 H-392/H-397 — setOffsetSource는 부기를 만지기 전에 source를 읽는다(H-256 (a)); getOffsetAt은 N+1 너머를 사용자 입력 에러로 ==="
+)
 do
 	local q = newQuad()
 	local inst = Instance.new("Frame")
@@ -359,7 +389,10 @@ do
 	-- bookkeeping untouched - pins the case where `sourceList[1]` held the bad table and
 	-- the next setLength died inside recomputeBlocker:On(), freezing the owner
 	-- Ref: H-392
-	assert((q :: any).Bookkeeping.getBookkeeping(inst).sourceList[1] == nil, "nothing was written before the read raised")
+	assert(
+		(q :: any).Bookkeeping.getBookkeeping(inst).sourceList[1] == nil,
+		"nothing was written before the read raised"
+	)
 	q.Bookkeeping.setOffsetSource(inst, 1, q.None)
 	q.Bookkeeping.setLength(inst, 1, 5)
 	assert(q.Bookkeeping.getOffsetAt(inst, 2) == 5, "offset arithmetic works after the rejected call")
@@ -373,7 +406,12 @@ do
 		errFarLine = (debug.info(1, "l") :: any) + 1
 		q.Bookkeeping.getOffsetAt(inst, 3)
 	end)
-	assert(not okFar and string.find(tostring(errFar), "past N+1", 1, true) ~= nil and string.find(tostring(errFar), "skipped its position registration", 1, true) ~= nil, "past N+1 names both causes (range / missing registration): " .. tostring(errFar))
+	assert(
+		not okFar
+			and string.find(tostring(errFar), "past N+1", 1, true) ~= nil
+			and string.find(tostring(errFar), "skipped its position registration", 1, true) ~= nil,
+		"past N+1 names both causes (range / missing registration): " .. tostring(errFar)
+	)
 	-- The same range fault through the sibling surface `setOffsetSource`
 	-- blames the caller too (pins nearest landing on Bookkeeping.luau itself)
 	-- Ref: H-408
@@ -382,22 +420,43 @@ do
 		errViaLine = (debug.info(1, "l") :: any) + 1
 		q.Bookkeeping.setOffsetSource(inst, 5, q.Source(0))
 	end)
-	assert(not okVia and string.find(tostring(errVia), "past N+1", 1, true) ~= nil, "setOffsetSource past N+1 errors with the range message: " .. tostring(errVia))
-	mock.assertBlamesUser(errVia, "spec.lengthoffset.luau", "range error via setOffsetSource blames the caller", errViaLine)
+	assert(
+		not okVia and string.find(tostring(errVia), "past N+1", 1, true) ~= nil,
+		"setOffsetSource past N+1 errors with the range message: " .. tostring(errVia)
+	)
+	mock.assertBlamesUser(
+		errVia,
+		"spec.lengthoffset.luau",
+		"range error via setOffsetSource blames the caller",
+		errViaLine
+	)
 	mock.assertBlamesUser(errFar, "spec.lengthoffset.luau", "getOffsetAt range blame", errFarLine)
 	print("PASS")
 end
 
-print("=== 12. 회신 3차(2026-09-07) — Q13 (b) setOffsetSource의 source 게이트(Source | None), Q15 (a) setLength 길이 도메인: 상수는 등록 시, State는 읽을 때(비음수 정수) ===")
+print(
+	"=== 12. 회신 3차(2026-09-07) — Q13 (b) setOffsetSource의 source 게이트(Source | None), Q15 (a) setLength 길이 도메인: 상수는 등록 시, State는 읽을 때(비음수 정수) ==="
+)
 do
 	local q = newQuad()
 	local inst = mock.Instance.new("Frame")
 	local errSLine = 0
 	local okS, errS = pcall(function()
 		errSLine = (debug.info(1, "l") :: any) + 1
-		q.Bookkeeping.setOffsetSource(inst, 1, { Get = function() return 0 end } :: any)
+		q.Bookkeeping.setOffsetSource(
+			inst,
+			1,
+			{
+				Get = function()
+					return 0
+				end,
+			} :: any
+		)
 	end)
-	assert(not okS and string.find(tostring(errS), "source must be a Source<number> or None", 1, true) ~= nil, "plain table rejected: " .. tostring(errS))
+	assert(
+		not okS and string.find(tostring(errS), "source must be a Source<number> or None", 1, true) ~= nil,
+		"plain table rejected: " .. tostring(errS)
+	)
 	mock.assertBlamesUser(errS, "spec.lengthoffset.luau", "setOffsetSource gate blame", errSLine)
 	for _, bad in { -1, 1.5, "3" } :: { any } do
 		local errLine = 0
@@ -405,7 +464,10 @@ do
 			errLine = (debug.info(1, "l") :: any) + 1
 			q.Bookkeeping.setLength(inst, 1, bad)
 		end)
-		assert(not ok and string.find(tostring(err), "length must be a non-negative integer", 1, true) ~= nil, `setLength rejects {tostring(bad)}: {tostring(err)}`)
+		assert(
+			not ok and string.find(tostring(err), "length must be a non-negative integer", 1, true) ~= nil,
+			`setLength rejects {tostring(bad)}: {tostring(err)}`
+		)
 		mock.assertBlamesUser(err, "spec.lengthoffset.luau", "setLength domain blame", errLine)
 	end
 	q.Bookkeeping.setOffsetSource(inst, 1, q.None)
@@ -419,7 +481,10 @@ do
 		errRLine = (debug.info(1, "l") :: any) + 1
 		len:Set(-4) -- the length observer validates BEFORE recomputing
 	end)
-	assert(not okR and string.find(tostring(errR), "length must be a non-negative integer", 1, true) ~= nil, "State length checked in its observer: " .. tostring(errR))
+	assert(
+		not okR and string.find(tostring(errR), "length must be a non-negative integer", 1, true) ~= nil,
+		"State length checked in its observer: " .. tostring(errR)
+	)
 	mock.assertBlamesUser(errR, "spec.lengthoffset.luau", "State length blame is the :Set line", errRLine)
 	-- The throw happened outside the recomputeBlocker window - the owner is NOT frozen
 	-- Ref: H-445 round3
@@ -428,25 +493,39 @@ do
 	print("PASS")
 end
 
-print("=== 13. 탐사 A H-472 — recompute의 sourceList nil 메시지가 빠뜨린 등록 절반(setOffsetSource)을 짚는다(H-427 lengthList 형제와 대칭) ===")
+print(
+	"=== 13. 탐사 A H-472 — recompute의 sourceList nil 메시지가 빠뜨린 등록 절반(setOffsetSource)을 짚는다(H-427 lengthList 형제와 대칭) ==="
+)
 do
 	local q = newQuad()
 	-- A leaf that registers only half of the bookkeeping pair.
 	-- Ref: H-39
 	q.Dispatch.addHandler({ -- a leaf that registers only half
 		name = "BadLeaf",
-		isHandlable = function(_i: any, k: any, v: any): boolean return type(k) == "number" and v == "bad-leaf" end,
+		isHandlable = function(_i: any, k: any, v: any): boolean
+			return type(k) == "number" and v == "bad-leaf"
+		end,
 		priority = q.Dispatch.HANDLER_PRIORITY_NORMAL,
-		process = function(inst: any, k: any): any q.Bookkeeping.setLength(inst, k, 1); return q.Void end,
+		process = function(inst: any, k: any): any
+			q.Bookkeeping.setLength(inst, k, 1)
+			return q.Void
+		end,
 	})
-	local ok, err = pcall(function() q.Dispatch.drive(Instance.new("Frame"), { "bad-leaf" }) end)
-	assert(not ok and string.find(tostring(err), "setLength without setOffsetSource?", 1, true) ~= nil, "mirror named: " .. tostring(err))
+	local ok, err = pcall(function()
+		q.Dispatch.drive(Instance.new("Frame"), { "bad-leaf" })
+	end)
+	assert(
+		not ok and string.find(tostring(err), "setLength without setOffsetSource?", 1, true) ~= nil,
+		"mirror named: " .. tostring(err)
+	)
 	print("PASS")
 end
 
 print()
 print()
-print("=== 14. 2026-09-08 감사 A-3 — H-483 None 분기 + 되감기: 커서가 None 자리로 내려가도 그 자리부터 다시 돈다 ===")
+print(
+	"=== 14. 2026-09-08 감사 A-3 — H-483 None 분기 + 되감기: 커서가 None 자리로 내려가도 그 자리부터 다시 돈다 ==="
+)
 do
 	-- 5절, 10절은 모든 자리가 Source라 None 분기(검사 1) 생략, 커서만 전진)를
 	-- 되감기 경로에서 밟지 않는다. 여기선 None과 Source를 섞고, 재진입 setLength가
@@ -456,20 +535,27 @@ do
 	local q = newQuad()
 	local inst = Instance.new("Frame")
 	local src1, src3, src5 = q.Source(-1), q.Source(-1), q.Source(-1)
-	q.Bookkeeping.setOffsetSource(inst, 1, src1); q.Bookkeeping.setLength(inst, 1, 1)
-	q.Bookkeeping.setOffsetSource(inst, 2, q.None); q.Bookkeeping.setLength(inst, 2, 1)
-	q.Bookkeeping.setOffsetSource(inst, 3, src3); q.Bookkeeping.setLength(inst, 3, 1)
-	q.Bookkeeping.setOffsetSource(inst, 4, q.None); q.Bookkeeping.setLength(inst, 4, 1)
-	q.Bookkeeping.setOffsetSource(inst, 5, src5); q.Bookkeeping.setLength(inst, 5, 1)
+	q.Bookkeeping.setOffsetSource(inst, 1, src1)
+	q.Bookkeeping.setLength(inst, 1, 1)
+	q.Bookkeeping.setOffsetSource(inst, 2, q.None)
+	q.Bookkeeping.setLength(inst, 2, 1)
+	q.Bookkeeping.setOffsetSource(inst, 3, src3)
+	q.Bookkeeping.setLength(inst, 3, 1)
+	q.Bookkeeping.setOffsetSource(inst, 4, q.None)
+	q.Bookkeeping.setLength(inst, 4, 1)
+	q.Bookkeeping.setOffsetSource(inst, 5, src5)
+	q.Bookkeeping.setLength(inst, 5, 1)
 	assert(src1:Get() == 0 and src3:Get() == 2 and src5:Get() == 4, "steady state (mixed None/Source)")
 
 	local once = false
-	local obs = (src3 :: any):Observer(function()
-		if not once and src3:Get() == 3 then
-			once = true
-			q.Bookkeeping.setLength(inst, 2, 5) -- 커서를 None 자리 2로 내림 (재진입 -> 게이트 + 되감기)
-		end
-	end):Subscribe()
+	local obs = (src3 :: any)
+		:Observer(function()
+			if not once and src3:Get() == 3 then
+				once = true
+				q.Bookkeeping.setLength(inst, 2, 5) -- 커서를 None 자리 2로 내림 (재진입 -> 게이트 + 되감기)
+			end
+		end)
+		:Subscribe()
 	local _ = obs
 
 	q.Bookkeeping.setLength(inst, 1, 2) -- 트리거: src3이 3으로 Set되는 recompute
@@ -482,7 +568,9 @@ do
 	print("PASS")
 end
 
-print("=== round13 Q151 (가) (2026-10-01) — State 길이의 초기값도 부기를 쓰기 전에 검사: 거부된 등록은 lengthList·N·오프셋을 건드리지 않고, 같은 자리에 유효한 State를 다시 등록하면 흐른다 ===")
+print(
+	"=== round13 Q151 (가) (2026-10-01) — State 길이의 초기값도 부기를 쓰기 전에 검사: 거부된 등록은 lengthList·N·오프셋을 건드리지 않고, 같은 자리에 유효한 State를 다시 등록하면 흐른다 ==="
+)
 do
 	local q = newQuad()
 	local inst = mock.Instance.new("Frame")
@@ -496,14 +584,31 @@ do
 		errLine = (debug.info(1, "l") :: any) + 1
 		q.Bookkeeping.setLength(inst, 2, bad)
 	end)
-	assert(not ok and string.find(tostring(err), "Quad0021 Bookkeeping.setLength: length must be a non-negative integer (got -1)", 1, true) ~= nil, tostring(err))
+	assert(
+		not ok
+			and string.find(
+					tostring(err),
+					"Quad0021 Bookkeeping.setLength: length must be a non-negative integer (got -1)",
+					1,
+					true
+				)
+				~= nil,
+		tostring(err)
+	)
 	mock.assertBlamesUser(err, "spec.lengthoffset.luau", "blames the setLength line", errLine)
 	local bk = q.Bookkeeping.getBookkeeping(inst)
-	assert(bk.lengthList[2] == nil and bk.N == 1 and bk.observers[2] == nil, "no bookkeeping written for the rejected registration")
+	assert(
+		bk.lengthList[2] == nil and bk.N == 1 and bk.observers[2] == nil,
+		"no bookkeeping written for the rejected registration"
+	)
 	local good = q.Source(2)
 	q.Bookkeeping.setLength(inst, 2, good)
 	q.Bookkeeping.setLength(inst, 3, 1)
-	assert(q.Bookkeeping.getOffsetAt(inst, 4) == 4, "a valid State at the same position registers, offsets unpolluted: " .. tostring(q.Bookkeeping.getOffsetAt(inst, 4)))
+	assert(
+		q.Bookkeeping.getOffsetAt(inst, 4) == 4,
+		"a valid State at the same position registers, offsets unpolluted: "
+			.. tostring(q.Bookkeeping.getOffsetAt(inst, 4))
+	)
 	bad:Set(3)
 	assert(q.Bookkeeping.getOffsetAt(inst, 4) == 4, "the rejected State left no observer behind")
 	good:Set(5)
@@ -512,7 +617,9 @@ do
 end
 
 print()
-print("=== round14 (2026-10-02 사용자 — Effect와 같은 한도) — 부기 되감기 한 패스 1만 회 상한(Quad0267): 발산하는 고리는 멈추고, 수렴하는 고리·긴 목록은 그대로 ===")
+print(
+	"=== round14 (2026-10-02 사용자 — Effect와 같은 한도) — 부기 되감기 한 패스 1만 회 상한(Quad0267): 발산하는 고리는 멈추고, 수렴하는 고리·긴 목록은 그대로 ==="
+)
 do
 	-- (a) divergent: position 2's offset subscriber flips position 1's length on every value it
 	-- sees - each flip lowers the cursor below 2, the pass rewinds, re-Sets position 2, and so on.
@@ -526,12 +633,14 @@ do
 	q.Bookkeeping.setOffsetSource(inst, 3, s3)
 	q.Bookkeeping.setLength(inst, 3, 1)
 	local armed, runs = false, 0
-	local obs = (s2 :: any):Observer(function()
-		if armed then
-			runs += 1
-			q.Bookkeeping.setLength(inst, 1, if s2:Get() == 2 then 1 else 2)
-		end
-	end):Subscribe()
+	local obs = (s2 :: any)
+		:Observer(function()
+			if armed then
+				runs += 1
+				q.Bookkeeping.setLength(inst, 1, if s2:Get() == 2 then 1 else 2)
+			end
+		end)
+		:Subscribe()
 	local _ = obs
 	armed = true
 	local errLine = 0
@@ -539,7 +648,17 @@ do
 		errLine = (debug.info(1, "l") :: any) + 1
 		q.Bookkeeping.setLength(inst, 1, 2) -- the user line that starts the pass
 	end)
-	assert(not ok and string.find(tostring(err), "Quad0267 Bookkeeping.recompute: rewound 10000 times in one pass", 1, true) ~= nil, tostring(err))
+	assert(
+		not ok
+			and string.find(
+					tostring(err),
+					"Quad0267 Bookkeeping.recompute: rewound 10000 times in one pass",
+					1,
+					true
+				)
+				~= nil,
+		tostring(err)
+	)
 	mock.assertBlamesUser(err, "spec.lengthoffset.luau", "blames the line that started the pass", errLine)
 	-- negative control on the count: the subscriber ran past the limit, not earlier
 	assert(runs > 10000 and runs <= 10002, `stopped at the limit (subscriber runs: {runs})`)
@@ -555,12 +674,14 @@ do
 	q.Bookkeeping.setOffsetSource(inst, 2, s2)
 	q.Bookkeeping.setLength(inst, 2, 1)
 	local armed, runs = false, 0
-	local obs = (s2 :: any):Observer(function()
-		if armed and s2:Get() < 500 then
-			runs += 1
-			q.Bookkeeping.setLength(inst, 1, s2:Get() + 1)
-		end
-	end):Subscribe()
+	local obs = (s2 :: any)
+		:Observer(function()
+			if armed and s2:Get() < 500 then
+				runs += 1
+				q.Bookkeeping.setLength(inst, 1, s2:Get() + 1)
+			end
+		end)
+		:Subscribe()
 	local _ = obs
 	armed = true
 	q.Bookkeeping.setLength(inst, 1, 2)
@@ -580,8 +701,8 @@ do
 		q.Bookkeeping.setLength(inst, i, 1)
 	end
 	blocker:OffWithoutEmit()
-	local bk = q.Bookkeeping.getBookkeeping(inst)
-	;(q.Bookkeeping :: any)._recompute(inst, bk)
+	local bk = q.Bookkeeping.getBookkeeping(inst);
+	(q.Bookkeeping :: any)._recompute(inst, bk)
 	assert(last:Get() == 11999 and bk.offsetSetUpTo == 12000, "a long ordinary pass is not capped")
 end
 do
@@ -591,15 +712,17 @@ do
 	local host = Instance.new("Frame")
 	q.Dispatch.drive(host, { a, b })
 	local armed = false
-	local obs = b.Offset:Observer(function()
-		if armed then
-			if b.Offset:Get() == 0 then
-				a:Add(Instance.new("Frame"))
-			else
-				a:Remove(1)
+	local obs = b.Offset
+		:Observer(function()
+			if armed then
+				if b.Offset:Get() == 0 then
+					a:Add(Instance.new("Frame"))
+				else
+					a:Remove(1)
+				end
 			end
-		end
-	end):Subscribe()
+		end)
+		:Subscribe()
 	local _ = obs
 	armed = true
 	local errLine = 0
@@ -613,7 +736,9 @@ do
 end
 
 print()
-print("=== round14 Q154 — 되감기 한도는 자리 계산 한 번의 것: 수렴하는 고리가 여러 번의 계산에 걸쳐 합쳐서 1만 번 넘게 되감아도 던지지 않는다 ===")
+print(
+	"=== round14 Q154 — 되감기 한도는 자리 계산 한 번의 것: 수렴하는 고리가 여러 번의 계산에 걸쳐 합쳐서 1만 번 넘게 되감아도 던지지 않는다 ==="
+)
 -- Contract: core/06 `slot.Offset` (one offset pass that rewinds more than 10,000 times raises `Quad0267`),
 -- errors/02 Quad0267. The section above pins the limit inside ONE pass ((a) divergent,
 -- (b) convergent, (c) a long pass without rewinds); this pins that the count starts over with every
@@ -629,12 +754,14 @@ do
 	q.Bookkeeping.setLength(inst, 2, 1)
 	-- the (b) shape: position 2's offset subscriber grows position 1 until the offset reaches `target`
 	local target, runs = 0, 0
-	local obs = (s2 :: any):Observer(function()
-		if s2:Get() < target then
-			runs += 1
-			q.Bookkeeping.setLength(inst, 1, s2:Get() + 1)
-		end
-	end):Subscribe()
+	local obs = (s2 :: any)
+		:Observer(function()
+			if s2:Get() < target then
+				runs += 1
+				q.Bookkeeping.setLength(inst, 1, s2:Get() + 1)
+			end
+		end)
+		:Subscribe()
 	local _ = obs
 	for pass = 1, 25 do
 		target = pass * 500

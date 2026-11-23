@@ -60,7 +60,9 @@ do
 end
 
 print()
-print("=== 3. dedup — 같은 값 재발행에 bindLifetime 재호출 없음(있으면 already-bound error가 난다) ===")
+print(
+	"=== 3. dedup — 같은 값 재발행에 bindLifetime 재호출 없음(있으면 already-bound error가 난다) ==="
+)
 do
 	local q = newQuad()
 	local inst = Instance.new("Frame")
@@ -153,7 +155,14 @@ do
 		q.Dispatch.drive(inst, { MyThing = o })
 	end)
 	assert(
-		not ok and string.find(tostring(err), "Observer: must be an array item, not the value of a string key", 1, true) ~= nil,
+		not ok
+			and string.find(
+					tostring(err),
+					"Observer: must be an array item, not the value of a string key",
+					1,
+					true
+				)
+				~= nil,
 		`observer guard message: {tostring(err)}`
 	)
 	-- errorBefore(최외곽 표면)라 drive를 뚫고 사용자 호출부(이 파일)를 blame
@@ -163,7 +172,9 @@ do
 		q.Dispatch.drive(inst, { OtherThing = e })
 	end)
 	assert(
-		not ok2 and string.find(tostring(err2), "Effect: must be an array item, not the value of a string key", 1, true) ~= nil,
+		not ok2
+			and string.find(tostring(err2), "Effect: must be an array item, not the value of a string key", 1, true)
+				~= nil,
 		`effect guard message: {tostring(err2)}`
 	)
 	print("PASS")
@@ -194,7 +205,9 @@ do
 end
 
 print()
-print("=== 8. 이중 배치 — 디스패치 경유 designed error가 quad 내부가 아니라 사용자를 blame(H-272) ===")
+print(
+	"=== 8. 이중 배치 — 디스패치 경유 designed error가 quad 내부가 아니라 사용자를 blame(H-272) ==="
+)
 do
 	local q = newQuad()
 	local inst = Instance.new("Frame")
@@ -205,7 +218,10 @@ do
 		errLine = (debug.info(1, "l") :: any) + 1
 		q.Dispatch.drive(inst, { o, o })
 	end)
-	assert(not ok and string.find(tostring(err), "already bound", 1, true) ~= nil, `double placement errors: {tostring(err)}`)
+	assert(
+		not ok and string.find(tostring(err), "already bound", 1, true) ~= nil,
+		`double placement errors: {tostring(err)}`
+	)
 	-- 리터럴 level 2였다면 Observer.luau(핸들러 소유 모듈) 줄이 찍혔다 - errorBefore가 drive를 뚫는다
 	assertBlamesUser(err, "spec.leaf.luau", "double-placement blame", errLine)
 	print("PASS")

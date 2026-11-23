@@ -25,7 +25,9 @@ do
 end
 
 print()
-print("=== 2. Sum/Product — self + deps(State), 이름 붙여 재사용해도 deps가 따라간다(왜 :Apply인가 1번); plain 숫자 혼용 ===")
+print(
+	"=== 2. Sum/Product — self + deps(State), 이름 붙여 재사용해도 deps가 따라간다(왜 :Apply인가 1번); plain 숫자 혼용 ==="
+)
 do
 	local tax, shipping = Source(2), Source(3)
 	local addTaxAndShipping = Operator.Sum(tax, shipping)
@@ -81,7 +83,9 @@ do
 end
 
 print()
-print("=== 4b. Indexed<<V>>(key) — 반응형 필드 읽기, 결과 타입은 호출자가 직접 지정; 테이블이 아니면 에러 ===")
+print(
+	"=== 4b. Indexed<<V>>(key) — 반응형 필드 읽기, 결과 타입은 호출자가 직접 지정; 테이블이 아니면 에러 ==="
+)
 do
 	type Theme = { Primary: string, Size: number }
 	local theme = Source({ Primary = "red", Size = 10 } :: Theme)
@@ -101,19 +105,27 @@ do
 	ok, err = pcall(function()
 		return bad:Get()
 	end)
-	assert(not ok and string.find(tostring(err), "Operator.Indexed: value is not a table (got number)", 1, true), tostring(err))
+	assert(
+		not ok and string.find(tostring(err), "Operator.Indexed: value is not a table (got number)", 1, true),
+		tostring(err)
+	)
 	print("PASS")
 end
 
 print()
-print("=== 5. 게이트 — 인자 타입·nil 인자(H-199 관용구)는 팩토리 호출 즉시 에러(blame은 그 줄), Apply 대상 State(직접 호출 폴백), Alternative nil default ===")
+print(
+	"=== 5. 게이트 — 인자 타입·nil 인자(H-199 관용구)는 팩토리 호출 즉시 에러(blame은 그 줄), Apply 대상 State(직접 호출 폴백), Alternative nil default ==="
+)
 do
 	local errLine = 0
 	local ok, err = pcall(function()
 		errLine = (debug.info(1, "l") :: any) + 1
 		return Operator.Sum("3" :: any)
 	end)
-	assert(not ok and string.find(tostring(err), "Operator.Sum: argument #1 must be a number or a State<number>", 1, true), tostring(err))
+	assert(
+		not ok and string.find(tostring(err), "Operator.Sum: argument #1 must be a number or a State<number>", 1, true),
+		tostring(err)
+	)
 	mock.assertBlamesUser(err, SPEC_FILE, "arg blame", errLine)
 	ok, err = pcall(function()
 		return (Operator.Sum :: any)(1, nil, 2)
@@ -135,7 +147,9 @@ do
 end
 
 print()
-print("=== 6. round10 H-1 — 인자 State의 현재값이 nil/비숫자면 조용히 건너뛰지 않고 읽는 줄을 blame ===")
+print(
+	"=== 6. round10 H-1 — 인자 State의 현재값이 nil/비숫자면 조용히 건너뛰지 않고 읽는 줄을 blame ==="
+)
 -- 일시적 검증 raise 뒤 새 세대에 다시 도는 것(7절 "recovers")은 관측 - 계약 아님.
 -- Ref: 2026-10-06 Q160 round14
 do
@@ -143,38 +157,106 @@ do
 	local total = price:Apply(Operator.Sum(tax, ship))
 	assert(total:Get() == 1150, "sanity")
 	tax:Set(nil)
-	local errLine = (debug.info(1, "l") :: any) + 1
-	local ok, err = pcall(function() return total:Get() end)
-	assert(not ok and string.find(tostring(err), "Operator.Sum: argument #1 is a State whose current value is nil", 1, true) ~= nil, "nil current value is an error, not a skipped term: " .. tostring(err))
-	assert(string.find(tostring(err), "Operator.luau", 1, true) == nil, "no quad file on the blame line: " .. tostring(err))
+	local errLine = (debug.info(1, "l") :: any) + 2
+	local ok, err = pcall(function()
+		return total:Get()
+	end)
+	assert(
+		not ok
+			and string.find(
+					tostring(err),
+					"Operator.Sum: argument #1 is a State whose current value is nil",
+					1,
+					true
+				)
+				~= nil,
+		"nil current value is an error, not a skipped term: " .. tostring(err)
+	)
+	assert(
+		string.find(tostring(err), "Operator.luau", 1, true) == nil,
+		"no quad file on the blame line: " .. tostring(err)
+	)
 	mock.assertBlamesUser(err, "spec.operator.luau", "nil-value error blames the reading line", errLine)
 	tax:Set("x")
-	local ok2, err2 = pcall(function() return total:Get() end)
-	assert(not ok2 and string.find(tostring(err2), "current value must be a number (got string)", 1, true) ~= nil, "wrong-type current value: " .. tostring(err2))
+	local ok2, err2 = pcall(function()
+		return total:Get()
+	end)
+	assert(
+		not ok2 and string.find(tostring(err2), "current value must be a number (got string)", 1, true) ~= nil,
+		"wrong-type current value: " .. tostring(err2)
+	)
 	local mask = Source(0xFF)
 	local band = mask:Apply(Operator.Band(Source(nil :: any) :: any)) -- luau-lsp 1.70.1 no longer accepts Source<any> for StateData<number>
-	local ok3, err3 = pcall(function() return band:Get() end)
-	assert(not ok3 and string.find(tostring(err3), "Operator.Band: argument #1 is a State whose current value is nil", 1, true) ~= nil, "bitwise too: " .. tostring(err3))
+	local ok3, err3 = pcall(function()
+		return band:Get()
+	end)
+	assert(
+		not ok3
+			and string.find(
+					tostring(err3),
+					"Operator.Band: argument #1 is a State whose current value is nil",
+					1,
+					true
+				)
+				~= nil,
+		"bitwise too: " .. tostring(err3)
+	)
 	local selfNil = (Source(nil :: any) :: any):Apply(Operator.Sum(1))
-	local ok4, err4 = pcall(function() return selfNil:Get() end)
-	assert(not ok4 and string.find(tostring(err4), "the Apply target's current value must be a number (got nil)", 1, true) ~= nil, "target's own value checked: " .. tostring(err4))
+	local ok4, err4 = pcall(function()
+		return selfNil:Get()
+	end)
+	assert(
+		not ok4
+			and string.find(tostring(err4), "the Apply target's current value must be a number (got nil)", 1, true)
+				~= nil,
+		"target's own value checked: " .. tostring(err4)
+	)
 	-- code-review: the same check for the non-fold operators (Clamp/Shl/Shr/Bnot) - no raw VM error blaming Operator.luau
 	local ops: { [string]: any } = { Clamp = Operator.Clamp(0, 10), Shl = Operator.Shl(1), Bnot = Operator.Bnot }
 	for label, f in ops do
 		local node = (Source(nil :: any) :: any):Apply(f)
-		local okN, errN = pcall(function() return node:Get() end)
-		assert(not okN and string.find(tostring(errN), "the Apply target's current value must be a number (got nil)", 1, true) ~= nil, label .. ": " .. tostring(errN))
-		assert(string.find(tostring(errN), "Operator.luau", 1, true) == nil, label .. " blames the user: " .. tostring(errN))
+		local okN, errN = pcall(function()
+			return node:Get()
+		end)
+		assert(
+			not okN
+				and string.find(
+						tostring(errN),
+						"the Apply target's current value must be a number (got nil)",
+						1,
+						true
+					)
+					~= nil,
+			label .. ": " .. tostring(errN)
+		)
+		assert(
+			string.find(tostring(errN), "Operator.luau", 1, true) == nil,
+			label .. " blames the user: " .. tostring(errN)
+		)
 	end
 	-- Alternative: a default State whose current value is nil is an error, like a plain nil default at the factory
 	local alt = (Source(nil :: any) :: any):Apply(Operator.Alternative(Source(nil :: any)))
-	local okA, errA = pcall(function() return alt:Get() end)
-	assert(not okA and string.find(tostring(errA), "Operator.Alternative: the default State's current value is nil", 1, true) ~= nil, "Alternative default nil: " .. tostring(errA))
+	local okA, errA = pcall(function()
+		return alt:Get()
+	end)
+	assert(
+		not okA
+			and string.find(
+					tostring(errA),
+					"Operator.Alternative: the default State's current value is nil",
+					1,
+					true
+				)
+				~= nil,
+		"Alternative default nil: " .. tostring(errA)
+	)
 	print("PASS")
 end
 
 print()
-print("=== 7. round11 H-553 (2026-09-17) — Clamp 경계 엇갈림은 사용자 줄 blame의 Operator 메시지; Indexed 키에 State는 거부 ===")
+print(
+	"=== 7. round11 H-553 (2026-09-17) — Clamp 경계 엇갈림은 사용자 줄 blame의 Operator 메시지; Indexed 키에 State는 거부 ==="
+)
 do
 	local v = Source(5)
 	local hi = Source(10)
@@ -194,32 +276,51 @@ do
 		errnLine = (debug.info(1, "l") :: any) + 1
 		return c:Get()
 	end)
-	assert(not okn and string.find(tostring(errn), "Operator.Clamp: min must be <= max and neither NaN", 1, true) ~= nil, "NaN bound: " .. tostring(errn))
+	assert(
+		not okn and string.find(tostring(errn), "Operator.Clamp: min must be <= max and neither NaN", 1, true) ~= nil,
+		"NaN bound: " .. tostring(errn)
+	)
 	mock.assertBlamesUser(errn, SPEC_FILE, "NaN bound blames the user's :Get line", errnLine)
 	hi:Set(3)
 	assert(c:Get() == 3, "recovers on the next generation (observation, not a contract — round14 Q160)")
 	local ok2, err2 = pcall(function()
 		return Operator.Indexed(Source("k"))
 	end)
-	assert(not ok2 and string.find(tostring(err2), "Operator.Indexed: key must be a plain value, not a State", 1, true) ~= nil, tostring(err2))
+	assert(
+		not ok2
+			and string.find(tostring(err2), "Operator.Indexed: key must be a plain value, not a State", 1, true)
+				~= nil,
+		tostring(err2)
+	)
 	print("PASS")
 end
 
-print("=== round13 Q141 ① (2026-09-30) — 인자 0개 비트 fold도 bit32 규칙으로 정규화; ② 넘친 인자 거부(Quad0261)는 2026-10-01 되돌림 — 조용히 무시 ===")
+print(
+	"=== round13 Q141 ① (2026-09-30) — 인자 0개 비트 fold도 bit32 규칙으로 정규화; ② 넘친 인자 거부(Quad0261)는 2026-10-01 되돌림 — 조용히 무시 ==="
+)
 do
 	local neg = Source(-1)
 	assert(neg:Apply(Operator.Band()):Get() == 4294967295, "Band() normalizes like Band(x) and Bnot")
-	assert(neg:Apply(Operator.Bor()):Get() == 4294967295 and neg:Apply(Operator.Bxor()):Get() == 4294967295, "Bor()/Bxor() too")
+	assert(
+		neg:Apply(Operator.Bor()):Get() == 4294967295 and neg:Apply(Operator.Bxor()):Get() == 4294967295,
+		"Bor()/Bxor() too"
+	)
 	assert(neg:Apply(Operator.Band(-1)):Get() == 4294967295, "one argument unchanged")
 	assert(Source(3):Apply(Operator.Sum()):Get() == 3, "arithmetic folds untouched")
 	-- extra arguments to the fixed-arity factories are ignored, like any Lua function (strict catches them)
 	assert((Source(5) :: any):Apply((Operator.Clamp :: any)(0, 3, "junk")):Get() == 3, "Clamp ignores a third argument")
-	assert((Source(1) :: any):Apply((Operator.Shl :: any)(2, "junk")):Get() == 4 and (Source(8) :: any):Apply((Operator.Shr :: any)(1, "junk")):Get() == 4, "Shl/Shr ignore a second argument")
+	assert(
+		(Source(1) :: any):Apply((Operator.Shl :: any)(2, "junk")):Get() == 4
+			and (Source(8) :: any):Apply((Operator.Shr :: any)(1, "junk")):Get() == 4,
+		"Shl/Shr ignore a second argument"
+	)
 	print("PASS")
 end
 
 print()
-print("=== round14 Q154 — 경계값: Clamp(lo, lo)는 허용(lo > hi만 Quad0124), Shr는 논리 시프트(bit32.rshift — 최상위 비트가 부호로 번지지 않는다) ===")
+print(
+	"=== round14 Q154 — 경계값: Clamp(lo, lo)는 허용(lo > hi만 Quad0124), Shr는 논리 시프트(bit32.rshift — 최상위 비트가 부호로 번지지 않는다) ==="
+)
 -- Contract: sugar/02 `q.Operator.Clamp` (`lo > hi` when read raises Quad0124, message "min must be <= max")
 -- and the operator table (`Shr` = `bit32.rshift`). Mutants: `>` -> `>=`, `rshift` -> `arshift`.
 -- Ref: E69 OP03 OP05
@@ -236,7 +337,10 @@ do
 	end)
 	assert(not ok and string.find(tostring(err), "Quad0124", 1, true) ~= nil, "lo > hi still raises: " .. tostring(err))
 	local high = Source(0x80000000)
-	assert(high:Apply(Operator.Shr(4)):Get() == 0x08000000, "logical shift of a high-bit value: " .. tostring(high:Apply(Operator.Shr(4)):Get()))
+	assert(
+		high:Apply(Operator.Shr(4)):Get() == 0x08000000,
+		"logical shift of a high-bit value: " .. tostring(high:Apply(Operator.Shr(4)):Get())
+	)
 	assert(Source(-1):Apply(Operator.Shr(28)):Get() == 0xF, "-1 is 2^32 - 1: zeros come in from the left")
 	print("PASS")
 end

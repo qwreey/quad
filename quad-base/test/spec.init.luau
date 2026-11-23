@@ -15,28 +15,51 @@ type Quad = QuadTypes.Quad
 print("=== 1. New()마다 M2 첫 단위 탑레벨 값이 실려 있음 ===")
 do
 	local m: Quad = Quad.NewModule()
-	assert(type(m.Relate) == "function" and type(m.Void) == "function" and type(m.Ref) == "function", "Relate/Void/Ref constructors")
-	assert(type(m.Source) == "function" and type(m.Store) == "function", "Source/Store constructors (unit 2, per instance)")
+	assert(
+		type(m.Relate) == "function" and type(m.Void) == "function" and type(m.Ref) == "function",
+		"Relate/Void/Ref constructors"
+	)
+	assert(
+		type(m.Source) == "function" and type(m.Store) == "function",
+		"Source/Store constructors (unit 2, per instance)"
+	)
 	assert(type(m.Effect) == "function" and m.Effect ~= Quad.Effect, "Effect constructor (unit 3, per instance)")
 	assert(type(m.Blocker) == "function" and m.Blocker == Quad.Blocker, "Blocker constructor (unit 4, shared leaf)")
 	assert(type(m.Backend.onDestroying) == "function", "onDestroying engine-op stub")
 	assert(m.Source ~= Quad.Source, "Source is an instance-level factory (H-174), not a shared leaf")
 	local predicates: { (any) -> boolean } = {
-		m.isEpoch, m.isSource, m.isState, m.isStore, m.isObserver, m.isEffect,
-		m.isBlocker, m.isModifier, m.isRef, m.isPreRef, m.isPostRef,
+		m.isEpoch,
+		m.isSource,
+		m.isState,
+		m.isStore,
+		m.isObserver,
+		m.isEffect,
+		m.isBlocker,
+		m.isModifier,
+		m.isRef,
+		m.isPreRef,
+		m.isPostRef,
 	}
 	for i, p in predicates do
 		assert(type(p) == "function", "predicate #" .. i .. " must be a function")
 		assert(p({}) == false, "predicate #" .. i .. " is false for an unregistered table")
 	end
-	assert(type(m.Backend.bindLifetime) == "function" and type(m.Backend.unbindLifetime) == "function", "lifetime stubs")
+	assert(
+		type(m.Backend.bindLifetime) == "function" and type(m.Backend.unbindLifetime) == "function",
+		"lifetime stubs"
+	)
 	assert(type(m.Backend.canBound) == "function" and type(m.Backend.canExecute) == "function", "lifetime stubs")
-	assert(m.Void == Quad.Void and m.Ref == Quad.Ref and m.Relate == Quad.Relate, "leaf modules are shared across instances")
+	assert(
+		m.Void == Quad.Void and m.Ref == Quad.Ref and m.Relate == Quad.Relate,
+		"leaf modules are shared across instances"
+	)
 	print("PASS")
 end
 
 print()
-print("=== 2. [H-181] New() 인스턴스는 참조를 놓으면 수거된다 — 임플을 모듈 비공개 필드에 두므로 순환이 자기완결 ===")
+print(
+	"=== 2. [H-181] New() 인스턴스는 참조를 놓으면 수거된다 — 임플을 모듈 비공개 필드에 두므로 순환이 자기완결 ==="
+)
 do
 	local collectgarbage = (_G :: any).collectgarbage :: () -> ()
 	local weak = setmetatable({}, { __mode = "v" }) :: { any }
@@ -55,13 +78,18 @@ do
 end
 
 print()
-print("=== 3. round11 H-566 (2026-09-17) — RunInit 인자 게이트(형제 AddPlugin/UseProvider와 같은 모양) ===")
+print(
+	"=== 3. round11 H-566 (2026-09-17) — RunInit 인자 게이트(형제 AddPlugin/UseProvider와 같은 모양) ==="
+)
 do
 	local q = Quad.NewModule()
 	local ok, err = pcall(function()
 		q:RunInit(nil :: any)
 	end)
-	assert(not ok and string.find(tostring(err), "Quad0208 RunInit: initFn must be a function (got nil)", 1, true) ~= nil, tostring(err))
+	assert(
+		not ok and string.find(tostring(err), "Quad0208 RunInit: initFn must be a function (got nil)", 1, true) ~= nil,
+		tostring(err)
+	)
 	assert(string.find(tostring(err), "Relate", 1, true) == nil, "no leaf module: " .. tostring(err))
 	local ok2, err2 = pcall(function()
 		q:RunInit(5 :: any)

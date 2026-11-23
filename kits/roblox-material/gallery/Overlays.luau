@@ -47,7 +47,12 @@ return function(ctx: Ctx): Instance
 			Theme = theme,
 			Label = "Alert",
 			OnClick = function()
-				Material.Dialog.alert({ Headline = "Saved", Body = "Your changes were saved.", Overlay = overlay, Theme = theme })
+				Material.Dialog.alert({
+					Headline = "Saved",
+					Body = "Your changes were saved.",
+					Overlay = overlay,
+					Theme = theme,
+				})
 			end,
 		}),
 		Material.Button({
@@ -61,7 +66,9 @@ return function(ctx: Ctx): Instance
 					Overlay = overlay,
 					Theme = theme,
 					OnClose = function(ok: any?)
-						lastDialog:Set(if ok == true then "confirmed" elseif ok == false then "cancelled" else "dismissed")
+						lastDialog:Set(
+							if ok == true then "confirmed" elseif ok == false then "cancelled" else "dismissed"
+						)
 					end,
 				})
 			end,
@@ -89,9 +96,13 @@ return function(ctx: Ctx): Instance
 				})
 			end,
 		}),
-		Common.Caption(ctx, lastDialog:Compute(function(self)
-			return `Last dialog result: {self:Get()}`
-		end), false),
+		Common.Caption(
+			ctx,
+			lastDialog:Compute(function(self)
+				return `Last dialog result: {self:Get()}`
+			end),
+			false
+		),
 	}
 
 	local bar = ctx.Snackbar
@@ -178,9 +189,13 @@ return function(ctx: Ctx): Instance
 				end
 			end,
 		}),
-		Common.Caption(ctx, lastSnack:Compute(function(self)
-			return `Last snackbar: {self:Get()}`
-		end), false),
+		Common.Caption(
+			ctx,
+			lastSnack:Compute(function(self)
+				return `Last snackbar: {self:Get()}`
+			end),
+			false
+		),
 	}
 
 	local menus: { Instance } = {
@@ -206,9 +221,13 @@ return function(ctx: Ctx): Instance
 				{ Label = "Locked", Leading = ctx.Icon, Disabled = true },
 			},
 		}),
-		Common.Caption(ctx, lastMenu:Compute(function(self)
-			return `Last menu item: {self:Get()}`
-		end), false),
+		Common.Caption(
+			ctx,
+			lastMenu:Compute(function(self)
+				return `Last menu item: {self:Get()}`
+			end),
+			false
+		),
 	}
 
 	local function tipped(label: string, text: string): Instance
@@ -260,7 +279,8 @@ return function(ctx: Ctx): Instance
 			end,
 		})
 	end
-	local bottomState = Material.SheetState({ InitialValue = "PartiallyExpanded", EnabledValues = { "PartiallyExpanded", "Expanded" } })
+	local bottomState =
+		Material.SheetState({ InitialValue = "PartiallyExpanded", EnabledValues = { "PartiallyExpanded", "Expanded" } })
 	local bottomSheets: { Instance } = {
 		Material.Button({
 			Theme = theme,
@@ -277,17 +297,27 @@ return function(ctx: Ctx): Instance
 				openBottom(14)
 			end,
 		}),
-		Common.Caption(ctx, lastSheet:Compute(function(self)
-			return `Last sheet pick: {self:Get()}`
-		end), false),
+		Common.Caption(
+			ctx,
+			lastSheet:Compute(function(self)
+				return `Last sheet pick: {self:Get()}`
+			end),
+			false
+		),
 		Common.Screen(ctx, "BottomSheetScreen", 360, 420, {
 			Material.BottomSheetScaffold({
 				Theme = theme,
 				SheetState = bottomState,
 				Content = q.Slot<<Instance>>({
-					Common.Caption(ctx, Common.text<<MaterialM.SheetValue>>(bottomState.CurrentValue, function(v: MaterialM.SheetValue): string
-						return `Standard bottom sheet (BottomSheetScaffold) — {v}. Drag the sheet or tap its handle.`
-					end)),
+					Common.Caption(
+						ctx,
+						Common.text<<MaterialM.SheetValue>>(
+							bottomState.CurrentValue,
+							function(v: MaterialM.SheetValue): string
+								return `Standard bottom sheet (BottomSheetScaffold) — {v}. Drag the sheet or tap its handle.`
+							end
+						)
+					),
 				}),
 				SheetContent = sheetRows(4, function(label: string)
 					lastSheet:Set(label .. " (standard)")
@@ -343,7 +373,10 @@ return function(ctx: Ctx): Instance
 				Detached = true,
 				Headline = "Details",
 				Children = q.Slot<<Instance>>({
-					Common.Caption(ctx, "Detached: 16 px off the top, the bottom and its edge, four corners 16. Drag it to its edge to hide."),
+					Common.Caption(
+						ctx,
+						"Detached: 16 px off the top, the bottom and its edge, four corners 16. Drag it to its edge to hide."
+					),
 				}),
 			}),
 		})
@@ -399,7 +432,10 @@ return function(ctx: Ctx): Instance
 				SheetState = sideState,
 				Headline = "Details",
 				Children = q.Slot<<Instance>>({
-					Common.Caption(ctx, "A standard side sheet (MDC SideSheetBehavior): beside the content, no scrim. Drag it right to hide."),
+					Common.Caption(
+						ctx,
+						"A standard side sheet (MDC SideSheetBehavior): beside the content, no scrim. Drag it right to hide."
+					),
 				}),
 			}),
 		}),
@@ -408,11 +444,31 @@ return function(ctx: Ctx): Instance
 	}
 
 	return Common.Section(ctx, "Overlays", "Overlays", {
-		Common.Group(ctx, "Dialog", dialogs, "A scrim, a 28 px surface that fades and scales in; Escape and the scrim dismiss."),
-		Common.Group(ctx, "Snackbar", snacks, "One at a time; the rest wait in the queue. A host can be placed at the top (Position = \"Top\")."),
+		Common.Group(
+			ctx,
+			"Dialog",
+			dialogs,
+			"A scrim, a 28 px surface that fades and scales in; Escape and the scrim dismiss."
+		),
+		Common.Group(
+			ctx,
+			"Snackbar",
+			snacks,
+			'One at a time; the rest wait in the queue. A host can be placed at the top (Position = "Top").'
+		),
 		Common.Group(ctx, "Menu", menus),
 		Common.Group(ctx, "Tooltip", tooltips),
-		Common.Group(ctx, "Bottom sheet", bottomSheets, "Modal: a scrim, rises from the bottom; drag it, tap the scrim or press Escape / B (an expanded sheet steps down to half first)."),
-		Common.Group(ctx, "Side sheet", sideSheets, "Modal: slides in from the right over a scrim, 256 px wide, inner corners 16. Detached: 16 px off the edge, all four corners."),
+		Common.Group(
+			ctx,
+			"Bottom sheet",
+			bottomSheets,
+			"Modal: a scrim, rises from the bottom; drag it, tap the scrim or press Escape / B (an expanded sheet steps down to half first)."
+		),
+		Common.Group(
+			ctx,
+			"Side sheet",
+			sideSheets,
+			"Modal: slides in from the right over a scrim, 256 px wide, inner corners 16. Detached: 16 px off the edge, all four corners."
+		),
 	})
 end

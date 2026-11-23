@@ -44,10 +44,16 @@ do
 	local store = q.Store({ Name = q.Source("x"), Health = q.Source(1) })
 	assert(tostring(store) == "Store{Health, Name}", tostring(store))
 	assert(tostring(q.Store()) == "Store{}", tostring(q.Store()))
-	assert(tostring(q.Tag("selected", "primary")) == 'Tag("primary", "selected")', tostring(q.Tag("selected", "primary")))
+	assert(
+		tostring(q.Tag("selected", "primary")) == 'Tag("primary", "selected")',
+		tostring(q.Tag("selected", "primary"))
+	)
 	assert(tostring(q.Tag()) == "Tag()", tostring(q.Tag()))
 	assert(tostring(q.Attr({ Hp = 1, Name = "a" })) == "Attr{Hp, Name}", tostring(q.Attr({ Hp = 1, Name = "a" })))
-	assert(getmetatable(q.AttrKey("Hp")) == nil, "AttrKey stays metatable-less (isPlainBranded) — no __tostring by design")
+	assert(
+		getmetatable(q.AttrKey("Hp")) == nil,
+		"AttrKey stays metatable-less (isPlainBranded) — no __tostring by design"
+	)
 end
 
 print("=== 3. Ref / PreRef / PostRef / Slot / Modifier ===")
@@ -72,7 +78,10 @@ do
 	local m = q.Raw.Modifier():Size(1)
 	assert(tostring(m) == "Modifier(1 fields)", tostring(m))
 	local Label = q.Raw.Modifier.TypedFactory("SpecTostringLabel")
-	assert(tostring(Label({ Text = "a", Size = 1 })) == "Modifier<SpecTostringLabel>(2 fields)", tostring(Label({ Text = "a", Size = 1 })))
+	assert(
+		tostring(Label({ Text = "a", Size = 1 })) == "Modifier<SpecTostringLabel>(2 fields)",
+		tostring(Label({ Text = "a", Size = 1 }))
+	)
 end
 
 print("=== 4. Observer / Effect / Blocker — 구독·차단 상태 ===")
@@ -98,7 +107,9 @@ do
 	assert(tostring(b) == "Blocker(on)", tostring(b))
 end
 
-print("=== 5. round14 Q154 — 구독을 푼 Observer는 어느 길로 풀었든 Observer(unsubscribed): 강한 구독을 :Unsubscribe로, 약한 구독을 :WeakUnsubscribe로 ===")
+print(
+	"=== 5. round14 Q154 — 구독을 푼 Observer는 어느 길로 풀었든 Observer(unsubscribed): 강한 구독을 :Unsubscribe로, 약한 구독을 :WeakUnsubscribe로 ==="
+)
 -- Contract: the architecture `__tostring` list -`Observer(subscribed|weak|unsubscribed)`.
 -- Mutant: `Observer:Unsubscribe` left the weak record up, so a released handle printed
 -- `Observer(weak)` (section 4 only prints the state after `:WeakUnsubscribe`).

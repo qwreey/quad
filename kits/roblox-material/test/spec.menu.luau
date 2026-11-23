@@ -32,7 +32,13 @@ local function items(log: { string }): { MenuM.Entry }
 				table.insert(log, "rename")
 			end,
 		},
-		{ Label = "Copy", Trailing = "Ctrl+C", OnClick = function() table.insert(log, "copy") end },
+		{
+			Label = "Copy",
+			Trailing = "Ctrl+C",
+			OnClick = function()
+				table.insert(log, "copy")
+			end,
+		},
 		"divider",
 		{
 			Label = "Delete",
@@ -70,8 +76,14 @@ H.section("open: panel under the anchor, items, divider, scrim is transparent", 
 	local menu = H.find(screen, "Menu")
 	-- no Width: the panel fits its items (AutomaticSize X); until the engine lays it out (the mock never does) it is
 	-- placed for the 112 minimum, NOT the anchor's width (Compose DropdownMenu does not follow the anchor)
-	assert(menu.Size == UDim2.fromOffset(0, 16 + 48 * 4 + 17) and menu.AutomaticSize == Enum.AutomaticSize.X, "fits the items, content height")
-	assert(menu.Position == UDim2.fromOffset(100 + 56, 106) and menu.AnchorPoint == Vector2.new(0.5, 0), "below the anchor (top-center pivot)")
+	assert(
+		menu.Size == UDim2.fromOffset(0, 16 + 48 * 4 + 17) and menu.AutomaticSize == Enum.AutomaticSize.X,
+		"fits the items, content height"
+	)
+	assert(
+		menu.Position == UDim2.fromOffset(100 + 56, 106) and menu.AnchorPoint == Vector2.new(0.5, 0),
+		"below the anchor (top-center pivot)"
+	)
 	assert(menu.BackgroundColor3 == L.SurfaceContainer and menu.Active == true)
 	ClickSink.assertClickSink(menu, "the menu panel (opens with a scrim)")
 	assert(#itemsOf(screen) == 4 and H.find(screen, "Divider") ~= nil)
@@ -92,11 +104,17 @@ H.section("open: panel under the anchor, items, divider, scrim is transparent", 
 	local spacer = H.find(list, "MinWidth")
 	assert(spacer ~= nil and spacer.Size == UDim2.fromOffset(112, 0), "the 112 floor is a 0-high spacer")
 	local divider = H.find(list, "Divider")
-	assert(divider.Size == UDim2.fromOffset(0, 17), "no scale width inside the automatic-width list (it fed back: half the layer wide)")
+	assert(
+		divider.Size == UDim2.fromOffset(0, 17),
+		"no scale width inside the automatic-width list (it fed back: half the layer wide)"
+	)
 	local divFlex = H.findAll(divider, function(c: any)
 		return c.ClassName == "UIFlexItem"
 	end)[1]
-	assert(divFlex ~= nil and divFlex.ItemLineAlignment == Enum.ItemLineAlignment.Stretch, "the divider is stretched like the rows")
+	assert(
+		divFlex ~= nil and divFlex.ItemLineAlignment == Enum.ItemLineAlignment.Stretch,
+		"the divider is stretched like the rows"
+	)
 	assert(first.Size == UDim2.fromOffset(0, 48) and first.AutomaticSize == Enum.AutomaticSize.X)
 	local flex = H.findAll(first, function(c: any)
 		return c.ClassName == "UIFlexItem"
@@ -107,9 +125,15 @@ H.section("open: panel under the anchor, items, divider, scrim is transparent", 
 	local copyPad = H.findAll(copyLabel, function(c: any)
 		return c.ClassName == "UIPadding"
 	end)[1]
-	assert(copyPad.PaddingRight == UDim.new(0, 16 + 64), "the label reserves the trailing text room (64 until measured)")
+	assert(
+		copyPad.PaddingRight == UDim.new(0, 16 + 64),
+		"the label reserves the trailing text room (64 until measured)"
+	)
 	local copyTrailing = H.find(copy, "Trailing")
-	assert(copyTrailing.Size == UDim2.fromScale(0, 1) and copyTrailing.AutomaticSize == Enum.AutomaticSize.X, "trailing text fits its text")
+	assert(
+		copyTrailing.Size == UDim2.fromScale(0, 1) and copyTrailing.AutomaticSize == Enum.AutomaticSize.X,
+		"trailing text fits its text"
+	)
 	local uiScale = H.findAll(menu, function(c: any)
 		return c.ClassName == "UIScale"
 	end)[1]
@@ -153,7 +177,10 @@ H.section("open: panel under the anchor, items, divider, scrim is transparent", 
 	assert(H.find(m2, "MinWidth") == nil and H.find(m2, "List").Size == UDim2.fromScale(1, 1))
 	local row = itemsOf(screen)[1]
 	assert(row.Size == UDim2.new(1, 0, 0, 48) and row.AutomaticSize == Enum.AutomaticSize.None)
-	assert(H.find(row, "Label").Size == UDim2.new(1, -(48 + 16), 1, 0) and H.find(row, "Label").TextTruncate == Enum.TextTruncate.AtEnd)
+	assert(
+		H.find(row, "Label").Size == UDim2.new(1, -(48 + 16), 1, 0)
+			and H.find(row, "Label").TextTruncate == Enum.TextTruncate.AtEnd
+	)
 	H.setAbs(m2, 0, 0, 500, 225)
 	assert(m2.Position == UDim2.fromOffset(200, 106), "a fixed width is not re-placed")
 	fixed.Close()
@@ -168,7 +195,10 @@ H.section("open animation: snapped at .9, animates to 1, back on close", functio
 	local scale = H.findAll(H.find(screen, "Menu"), function(c: any)
 		return c.ClassName == "UIScale"
 	end)[1]
-	assert(scale.Scale == 0.9, "the full-scale measuring read at open restores the closed scale: " .. tostring(scale.Scale))
+	assert(
+		scale.Scale == 0.9,
+		"the full-scale measuring read at open restores the closed scale: " .. tostring(scale.Scale)
+	)
 	H.finishTweens()
 	assert(scale.Scale == 1, "opened: " .. tostring(scale.Scale))
 	handle.Close()
@@ -216,7 +246,10 @@ H.section("flip up when it does not fit below; clamp horizontally; scroll when t
 	local h = Menu.open({ Anchor = anchor, Items = items({}), Overlay = overlay })
 	local menu = H.find(screen, "Menu")
 	-- placed for the 112 guess (x clamped to 800 - 112), then for the laid-out 200 (x clamped to 800 - 200)
-	assert(menu.AnchorPoint == Vector2.new(0.5, 1) and menu.Position == UDim2.fromOffset(688 + 56, 520), "flipped, clamped: " .. tostring(menu.Position))
+	assert(
+		menu.AnchorPoint == Vector2.new(0.5, 1) and menu.Position == UDim2.fromOffset(688 + 56, 520),
+		"flipped, clamped: " .. tostring(menu.Position)
+	)
 	H.finishTweens() -- (readings are taken at full scale)
 	H.setAbs(menu, 0, 0, 200, 100)
 	assert(menu.Position == UDim2.fromOffset(700, 520), "clamped for the real width: " .. tostring(menu.Position))
@@ -233,9 +266,17 @@ H.section("flip up when it does not fit below; clamp horizontally; scroll when t
 	end
 	local h2 = Menu.open({ Anchor = anchor, Items = many, Overlay = overlay })
 	local m2 = H.find(screen, "Menu")
-	assert(m2.Size.Y.Offset == 600 - 156 - 8 and H.find(m2, "Scroll") ~= nil and H.find(m2, "Scroll").ClassName == "ScrollingFrame", "scrolls: " .. m2.Size.Y.Offset)
+	assert(
+		m2.Size.Y.Offset == 600 - 156 - 8
+			and H.find(m2, "Scroll") ~= nil
+			and H.find(m2, "Scroll").ClassName == "ScrollingFrame",
+		"scrolls: " .. m2.Size.Y.Offset
+	)
 	local scroller = H.find(m2, "Scroll")
-	assert(scroller.Size == UDim2.fromScale(0, 1) and scroller.AutomaticSize == Enum.AutomaticSize.X, "a scrolling list fits its rows too")
+	assert(
+		scroller.Size == UDim2.fromScale(0, 1) and scroller.AutomaticSize == Enum.AutomaticSize.X,
+		"a scrolling list fits its rows too"
+	)
 	assert(#itemsOf(screen) == 20)
 	h2.Close()
 	H.advance(0.3)
@@ -252,13 +293,22 @@ H.section("items ripple over the whole row; a scrolling list has a themed thumb 
 	local h = Menu.open({ Anchor = anchor, Items = many, Overlay = overlay })
 	local scroll = H.find(screen, "Scroll")
 	assert(scroll ~= nil and scroll.ClassName == "ScrollingFrame")
-	assert(scroll.ScrollBarImageColor3 == L.OnSurface and math.abs(scroll.ScrollBarImageTransparency - 0.5) < 1e-9, "themed thumb, not the engine's white")
-	assert(scroll.VerticalScrollBarInset == Enum.ScrollBarInset.None, "rows keep the full width under the overlaid thumb")
+	assert(
+		scroll.ScrollBarImageColor3 == L.OnSurface and math.abs(scroll.ScrollBarImageTransparency - 0.5) < 1e-9,
+		"themed thumb, not the engine's white"
+	)
+	assert(
+		scroll.VerticalScrollBarInset == Enum.ScrollBarInset.None,
+		"rows keep the full width under the overlaid thumb"
+	)
 	local row = itemsOf(screen)[1]
 	local stretch = H.findAll(row, function(c: any)
 		return c.ClassName == "UIFlexItem"
 	end)[1]
-	assert(stretch ~= nil and stretch.ItemLineAlignment == Enum.ItemLineAlignment.Stretch, "full-width row (stretched to the widest)")
+	assert(
+		stretch ~= nil and stretch.ItemLineAlignment == Enum.ItemLineAlignment.Stretch,
+		"full-width row (stretched to the widest)"
+	)
 	local layer = H.find(row, "StateLayer")
 	H.setAbs(row, 108, 106, 200, 48)
 	H.setAbs(layer, 108, 106, 200, 48)
@@ -282,7 +332,10 @@ H.section("Menu.Button opens the menu under itself", function()
 	H.setAbs(btn, 10, 20, 120, 40)
 	H.fire(btn, "Activated", H.input({}), 1)
 	local menu = H.find(screen, "Menu")
-	assert(menu ~= nil and menu.Position == UDim2.fromOffset(10 + 56, 60) and menu.AutomaticSize == Enum.AutomaticSize.X, "fits its items by default")
+	assert(
+		menu ~= nil and menu.Position == UDim2.fromOffset(10 + 56, 60) and menu.AutomaticSize == Enum.AutomaticSize.X,
+		"fits its items by default"
+	)
 	H.fire(itemsOf(screen)[2], "Activated", H.input({}), 1)
 	assert(log[1] == "copy")
 	H.advance(0.3)
@@ -292,7 +345,11 @@ H.section("Menu.Button opens the menu under itself", function()
 	H.setAbs(wide, 10, 20, 120, 40)
 	H.fire(wide, "Activated", H.input({}), 1)
 	local m2 = H.find(screen, "Menu")
-	assert(m2.Size.X.Offset == 240 and m2.AutomaticSize == Enum.AutomaticSize.None and m2.Position == UDim2.fromOffset(10 + 120, 60))
+	assert(
+		m2.Size.X.Offset == 240
+			and m2.AutomaticSize == Enum.AutomaticSize.None
+			and m2.Position == UDim2.fromOffset(10 + 120, 60)
+	)
 	H.fire(H.find(screen, "Scrim"), "Activated", H.input({}), 1)
 	H.advance(0.3)
 	q.dispose(screen)
@@ -324,7 +381,9 @@ H.section("D5 Escape / B close the menu; items are the selection group; the prev
 	local overlay, screen, anchor = setup()
 	local log: { string } = {}
 	local reasons: { string } = {}
-	;(UIS :: any).GetLastInputType = function() return Enum.UserInputType.Gamepad1 end
+	(UIS :: any).GetLastInputType = function()
+		return Enum.UserInputType.Gamepad1
+	end
 	local prev = TextButton { Name = "Prev" }
 	local prevHost = Frame { prev }
 	GS.SelectedObject = prev
@@ -347,44 +406,50 @@ H.section("D5 Escape / B close the menu; items are the selection group; the prev
 	local h2 = Menu.open({ Anchor = anchor, Items = items(log), Overlay = overlay })
 	UIS.InputBegan:Fire(H.input({ KeyCode = Enum.KeyCode.ButtonB, UserInputType = Enum.UserInputType.Gamepad1 }), true)
 	assert(not h2.IsOpen:Get(), "gamepad B closes even when processed")
-	H.advance(0.3)
-	;(UIS :: any).GetLastInputType = nil
+	H.advance(0.3);
+	(UIS :: any).GetLastInputType = nil
 	GS.SelectedObject = nil
 	q.dispose(screen)
 	q.dispose(prevHost)
 	H.assertNoDebugOutput("menu escape")
 end)
 
-H.section("D5 Up/Down move through the enabled items (wrapping), Return activates; processed keys are left to the engine", function()
-	local overlay, screen, anchor = setup()
-	local log: { string } = {}
-	local handle = Menu.open({ Anchor = anchor, Items = items(log), Overlay = overlay })
-	local its = itemsOf(screen) -- Rename, Copy, Delete (disabled, no nav), Pick
-	key(Enum.KeyCode.Down, true)
-	assert(GS.SelectedObject ~= its[1] or GS.SelectedObject == nil, "processed: ignored")
-	key(Enum.KeyCode.Down)
-	assert(GS.SelectedObject == its[1], "first Down lands on the first item")
-	key(Enum.KeyCode.Down)
-	assert(GS.SelectedObject == its[2])
-	key(Enum.KeyCode.Down)
-	assert(GS.SelectedObject == its[4], "the disabled item is skipped")
-	key(Enum.KeyCode.Down)
-	assert(GS.SelectedObject == its[1], "wraps")
-	key(Enum.KeyCode.Up)
-	assert(GS.SelectedObject == its[4], "Up wraps the other way")
-	key(Enum.KeyCode.Up)
-	key(Enum.KeyCode.Up)
-	assert(GS.SelectedObject == its[1])
-	key(Enum.KeyCode.Down)
-	key(Enum.KeyCode.Return)
-	assert(log[1] == "copy" and not handle.IsOpen:Get(), "Return activates the highlighted item and closes")
-	assert(#(UIS :: any).InputBegan.connections == baseKeyConns + 0 or true)
-	H.advance(0.3)
-	assert(#(UIS :: any).InputBegan.connections == baseKeyConns, "the panel's key connection is gone with the panel")
-	GS.SelectedObject = nil
-	q.dispose(screen)
-	H.assertNoDebugOutput("menu keys")
-end)
+H.section(
+	"D5 Up/Down move through the enabled items (wrapping), Return activates; processed keys are left to the engine",
+	function()
+		local overlay, screen, anchor = setup()
+		local log: { string } = {}
+		local handle = Menu.open({ Anchor = anchor, Items = items(log), Overlay = overlay })
+		local its = itemsOf(screen) -- Rename, Copy, Delete (disabled, no nav), Pick
+		key(Enum.KeyCode.Down, true)
+		assert(GS.SelectedObject ~= its[1] or GS.SelectedObject == nil, "processed: ignored")
+		key(Enum.KeyCode.Down)
+		assert(GS.SelectedObject == its[1], "first Down lands on the first item")
+		key(Enum.KeyCode.Down)
+		assert(GS.SelectedObject == its[2])
+		key(Enum.KeyCode.Down)
+		assert(GS.SelectedObject == its[4], "the disabled item is skipped")
+		key(Enum.KeyCode.Down)
+		assert(GS.SelectedObject == its[1], "wraps")
+		key(Enum.KeyCode.Up)
+		assert(GS.SelectedObject == its[4], "Up wraps the other way")
+		key(Enum.KeyCode.Up)
+		key(Enum.KeyCode.Up)
+		assert(GS.SelectedObject == its[1])
+		key(Enum.KeyCode.Down)
+		key(Enum.KeyCode.Return)
+		assert(log[1] == "copy" and not handle.IsOpen:Get(), "Return activates the highlighted item and closes")
+		assert(#(UIS :: any).InputBegan.connections == baseKeyConns + 0 or true)
+		H.advance(0.3)
+		assert(
+			#(UIS :: any).InputBegan.connections == baseKeyConns,
+			"the panel's key connection is gone with the panel"
+		)
+		GS.SelectedObject = nil
+		q.dispose(screen)
+		H.assertNoDebugOutput("menu keys")
+	end
+)
 
 H.section("A-H2 menu: layer death reports Destroyed and leaves nothing behind", function()
 	local overlay, screen, anchor = setup()

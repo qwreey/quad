@@ -14,7 +14,9 @@ local Kids = Layout.Kids
 
 local UIS = H.UserInputService
 local function conns(): number
-	return #(UIS.InputChanged :: any).connections + #(UIS.InputEnded :: any).connections + #(UIS.WindowFocusReleased :: any).connections
+	return #(UIS.InputChanged :: any).connections
+		+ #(UIS.InputEnded :: any).connections
+		+ #(UIS.WindowFocusReleased :: any).connections
 end
 local function get(root: Instance, name: string): any
 	local found = H.find(root, name)
@@ -72,8 +74,11 @@ H.section("Tree: hover highlight (transparent until hovered), Span / NoIndent fl
 	assert(indentPad.PaddingLeft == UDim.new(0, style.Metrics.IndentSpacing:Get()), "children indented")
 	q.dispose(tree)
 
-	local span = Tree.Tree({ Text = "n", SpanAvailWidth = true, NoIndent = true, Children = Kids(Text.Text({ Text = "x" })) })
-	assert(get(span, "Header").AutomaticSize == Enum.AutomaticSize.Y and get(span, "Header").Size == UDim2.new(1, 0, 0, 0))
+	local span =
+		Tree.Tree({ Text = "n", SpanAvailWidth = true, NoIndent = true, Children = Kids(Text.Text({ Text = "x" })) })
+	assert(
+		get(span, "Header").AutomaticSize == Enum.AutomaticSize.Y and get(span, "Header").Size == UDim2.new(1, 0, 0, 0)
+	)
 	assert(get(get(span, "Children"), "UIPadding").PaddingLeft == UDim.new(0, 0), "NoIndent")
 	q.dispose(span)
 
@@ -107,23 +112,30 @@ end)
 H.section("OnChange reports a user toggle, not an outside :Set", function()
 	local open = q.Source(false)
 	local log: { boolean } = {}
-	local tree = Tree.Tree({ Text = "n", Open = open, Children = Kids(Text.Text({ Text = "leaf" })), OnChange = function(o: boolean)
-		table.insert(log, o)
-	end })
+	local tree = Tree.Tree({
+		Text = "n",
+		Open = open,
+		Children = Kids(Text.Text({ Text = "leaf" })),
+		OnChange = function(o: boolean)
+			table.insert(log, o)
+		end,
+	})
 	H.fire(get(tree, "Header"), "Activated", H.input({}), 1)
 	open:Set(false)
 	H.fire(get(tree, "Header"), "Activated", H.input({}), 1)
 	assert(#log == 2 and log[1] == true and log[2] == true, "two user toggles, the outside write is silent")
 	q.dispose(tree)
 	local seen = 0
-	local ch = Tree.CollapsingHeader({ Text = "c", OnChange = function()
-		seen += 1
-	end })
+	local ch = Tree.CollapsingHeader({
+		Text = "c",
+		OnChange = function()
+			seen += 1
+		end,
+	})
 	H.fire(get(ch, "Header"), "Activated", H.input({}), 1)
 	assert(seen == 1)
 	q.dispose(ch)
 	H.assertNoDebugOutput("tree onchange")
 end)
-
 
 H.done()

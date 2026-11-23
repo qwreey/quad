@@ -108,9 +108,12 @@ return StoryKit.story({
 				BorderSizePixel = 0,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextColor3 = theme.Color.OnSurface,
-				Text = bar.Pending:Compute(function(self: q.StateData<number>, _prev: string?, top: q.State<number>): string
-					return `Waiting in the queue: {self:Get() + top:Get()}`
-				end, topBar.Pending),
+				Text = bar.Pending:Compute(
+					function(self: q.StateData<number>, _prev: string?, top: q.State<number>): string
+						return `Waiting in the queue: {self:Get() + top:Get()}`
+					end,
+					topBar.Pending
+				),
 			},
 			TextLabel {
 				Material.Text.Label("BodyMedium"),

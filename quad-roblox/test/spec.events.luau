@@ -38,10 +38,10 @@ mock.declareEvents("TextButton", { "MouseButton1Click", "Activated" })
 mock.declareEvents("Frame", { "MouseEnter" })
 local gameShim = mock.gameShim(REFLECTED)
 
-local q = Quad.NewModule():UseProvider(QuadRoblox)
-;(getfenv(installProperty)).game = gameShim
-;(getfenv(installEvent)).game = gameShim
-;(getfenv(q.Elem)).Instance = { new = mock.Instance.new }
+local q = Quad.NewModule():UseProvider(QuadRoblox);
+(getfenv(installProperty)).game = gameShim;
+(getfenv(installEvent)).game = gameShim;
+(getfenv(q.Elem)).Instance = { new = mock.Instance.new }
 q.Backend.isInst = mock.isMockInstance
 q.errorNamespace.setFuncLevel(require("../luau_packages/quad_types").ERROR_LEVEL_SURFACE, q.Backend.isInst)
 
@@ -62,12 +62,17 @@ do
 	})
 	assert(b.Name == "Btn", "sibling property still assigned (Property/Event sets disjoint)")
 	b.Activated:Fire("inputObject", 2)
-	assert(got and got.n == 2 and got[1] == "inputObject" and got[2] == 2, "callback received exactly the engine args — no self prepended")
+	assert(
+		got and got.n == 2 and got[1] == "inputObject" and got[2] == 2,
+		"callback received exactly the engine args — no self prepended"
+	)
 	print("PASS")
 end
 
 print()
-print("=== 2. 클래스별 판별 — 다른 클래스의 이벤트 이름은 매치 안 됨(no-match error, 사용자 blame) ===")
+print(
+	"=== 2. 클래스별 판별 — 다른 클래스의 이벤트 이름은 매치 안 됨(no-match error, 사용자 blame) ==="
+)
 do
 	local errLine = 0
 	local ok, err = pcall(function()
@@ -118,21 +123,26 @@ do
 end
 
 print()
-print("=== 4. OnChange — 배열부 디스크립터, 초기값 발화 계약(배열→해시 순서), 같은 이름 둘 ===")
+print(
+	"=== 4. OnChange — 배열부 디스크립터, 초기값 발화 계약(배열→해시 순서), 같은 이름 둘 ==="
+)
 do
 	local OnChange = q.OnChange "TextButton"
 	local seen = {}
 	local seen2 = {}
 	local b = q.Elem "TextButton"({
 		Text = "a", -- 해시 파트 - 배열부의 Connect 뒤에 대입되므로 초기값도 콜백에 닿는다(계약)
-		OnChange "Text" (function(v)
+		OnChange "Text"(function(v)
 			table.insert(seen, v)
 		end),
-		OnChange "Text" (function(v)
+		OnChange "Text"(function(v)
 			table.insert(seen2, v)
 		end),
 	})
-	assert(#seen == 1 and seen[1] == "a", "initial-value firing: the same props' property write reaches the callback (array before hash)")
+	assert(
+		#seen == 1 and seen[1] == "a",
+		"initial-value firing: the same props' property write reaches the callback (array before hash)"
+	)
 	assert(#seen2 == 1 and seen2[1] == "a", "same name twice — both bound (no silent last-wins)")
 	b.Text = "b"
 	assert(#seen == 2 and seen[2] == "b" and #seen2 == 2, "later changes reach both")
@@ -142,20 +152,20 @@ do
 	-- Ref: H-39
 	assert(q.Bookkeeping.getOffsetAt(b, 3) == 0, "descriptors contribute length 0")
 
-	local d = OnChange "Text" (function() end)
+	local d = OnChange "Text"(function() end)
 	assert(d.Name == "Text" and type(d.Callback) == "function", "descriptor shape { Name, Callback }")
-	assert(OnChange "Text" (function() end) ~= d, "no cache — every call is a fresh value")
+	assert(OnChange "Text"(function() end) ~= d, "no cache — every call is a fresh value")
 	local errLine = 0
 	local ok, err = pcall(function()
 		errLine = (debug.info(1, "l") :: any) + 1
-		return OnChange (42)(function() end)
+		return OnChange(42)(function() end)
 	end)
 	assert(not ok, "non-string name rejected")
 	mock.assertBlamesUser(err, SPEC_FILE, "OnChange(42)", errLine)
 	local err2Line = 0
 	local ok2, err2 = pcall(function()
 		err2Line = (debug.info(1, "l") :: any) + 1
-		return OnChange "Text" ("nope")
+		return OnChange "Text"("nope")
 	end)
 	assert(not ok2, "non-function callback rejected")
 	mock.assertBlamesUser(err2, SPEC_FILE, "OnChange (name)(non-fn)", err2Line)
@@ -163,7 +173,9 @@ do
 end
 
 print()
-print("=== 4b. Out — Source에 되쓰는 슈거(OnChange 위): 초기 echo·같은 값 건너뜀, Source만 받음 ===")
+print(
+	"=== 4b. Out — Source에 되쓰는 슈거(OnChange 위): 초기 echo·같은 값 건너뜀, Source만 받음 ==="
+)
 do
 	local src = q.Source("a")
 	local emits = 0 -- Observer fires once at registration, then once per emit (`Revision` is an unsigned countdown, so count emits instead)
@@ -173,27 +185,41 @@ do
 	assert(emits == 1, "observer baseline")
 	local b = q.Elem "TextButton"({
 		Text = src, -- in
-		q.Out "TextButton" "Text" (src), -- out
+		q.Out "TextButton" "Text"(src), -- out
 	})
-	assert(b.Text == "a" and emits == 1, "initial write echoes back the value src already holds — skipped, no extra emit")
+	assert(
+		b.Text == "a" and emits == 1,
+		"initial write echoes back the value src already holds — skipped, no extra emit"
+	)
 	b.Text = "typed" -- the engine side changes the property
 	assert(src:Get() == "typed" and emits == 2, "engine change lands in the Source once")
 	b.Text = "typed" -- the mock fires on a same-value write (the engine does not) - the sugar skips either way
 	assert(emits == 2, "same value again: skipped")
 	src:Set("ext") -- Source -> property -> signal -> callback sees its own value -> skipped
 	assert(b.Text == "ext" and emits == 3, "no echo emit on the way back")
-	local d = q.Out "TextButton" "Text" (src)
+	local d = q.Out "TextButton" "Text"(src)
 	assert(d.Name == "Text" and type(d.Callback) == "function", "an OnChange descriptor — no new brand")
-	local errNLine = (debug.info(1, "l") :: any) + 1
-	local okN, errN = pcall(function() return q.Out "TextButton" (42)(src) end)
+	local errNLine = (debug.info(1, "l") :: any) + 2
+	local okN, errN = pcall(function()
+		return q.Out "TextButton"(42)(src)
+	end)
 	assert(not okN, "non-string name rejected")
 	mock.assertBlamesUser(errN, SPEC_FILE, "Out(42)", errNLine)
-	local errVLine = (debug.info(1, "l") :: any) + 1
-	local okV, errV = pcall(function() return q.Out "TextButton" "Text" (5) end)
+	local errVLine = (debug.info(1, "l") :: any) + 2
+	local okV, errV = pcall(function()
+		return q.Out "TextButton" "Text"(5)
+	end)
 	assert(not okV and string.find(errV, "needs a Source", 1, true) ~= nil, "non-Source rejected: " .. tostring(errV))
 	mock.assertBlamesUser(errV, SPEC_FILE, "Out(name, 5)", errVLine)
-	local okS, errS = pcall(function() return q.Out "TextButton" "Text" (src:Compute(function(s) return s:Get() end)) end)
-	assert(not okS and string.find(errS, "read-only State", 1, true) ~= nil, "a :Compute State is named as read-only: " .. tostring(errS))
+	local okS, errS = pcall(function()
+		return q.Out "TextButton" "Text"(src:Compute(function(s)
+			return s:Get()
+		end))
+	end)
+	assert(
+		not okS and string.find(errS, "read-only State", 1, true) ~= nil,
+		"a :Compute State is named as read-only: " .. tostring(errS)
+	)
 	-- The write is `src:SetIfChanged(v)`. An error raised deep in the wave that write starts blames that
 	-- write line inside the Out callback (a tagged surface).
 	-- Ref: 2026-10-01
@@ -201,12 +227,18 @@ do
 	q.Elem "Frame"({ slot })
 	local seat = q.Source(nil :: any)
 	q.Elem "Frame"({ seat })
-	local dOut = q.Out "TextButton" "Text" (seat :: any)
+	local dOut = q.Out "TextButton" "Text"(seat :: any)
 	local okW, errW = pcall(function()
 		dOut.Callback(slot) -- as the engine would call it; the Slot is already mounted -> Quad0156 inside the wave
 	end)
-	assert(not okW and string.find(tostring(errW), "Quad0156", 1, true) ~= nil, "wave error surfaces: " .. tostring(errW))
-	assert(string.find(tostring(errW), "OnChange.luau:", 1, true) ~= nil, "blames the Out callback's write line: " .. tostring(errW))
+	assert(
+		not okW and string.find(tostring(errW), "Quad0156", 1, true) ~= nil,
+		"wave error surfaces: " .. tostring(errW)
+	)
+	assert(
+		string.find(tostring(errW), "OnChange.luau:", 1, true) ~= nil,
+		"blames the Out callback's write line: " .. tostring(errW)
+	)
 	print("PASS")
 end
 
@@ -214,7 +246,7 @@ print()
 print("=== 5. OnChange store-bind — State<디스크립터> 교체·None으로 끄기·재연결·철거 ===")
 do
 	local calls = 0
-	local src = q.Source(q.OnChange "TextButton" "Text" (function()
+	local src = q.Source(q.OnChange "TextButton" "Text"(function()
 		calls += 1
 	end))
 	local b = q.Elem "TextButton"({ src })
@@ -228,7 +260,7 @@ do
 	b.Text = "c"
 	assert(calls == 1, "off: nothing runs, nothing crashes")
 
-	src:Set(q.OnChange "TextButton" "Text" (function()
+	src:Set(q.OnChange "TextButton" "Text"(function()
 		calls += 10
 	end))
 	b.Text = "d"
@@ -240,7 +272,9 @@ do
 end
 
 print()
-print("=== 6. 교대 — 같은 이벤트 자리의 평문/State 교체가 연결을 하나로 유지, OnChange 팩토리는 quad 간 공유 ===")
+print(
+	"=== 6. 교대 — 같은 이벤트 자리의 평문/State 교체가 연결을 하나로 유지, OnChange 팩토리는 quad 간 공유 ==="
+)
 do
 	local b = q.Elem "TextButton"({ MouseButton1Click = function() end })
 	local sig = b.MouseButton1Click
@@ -255,39 +289,65 @@ do
 	print("PASS")
 end
 
-print("=== 7. round3 H-440 (외부 리뷰 G-10, H-417 짝) — OnChange (\"\")(fn)은 생성자에서 거부(엔진 GetPropertyChangedSignal에 디스패치 깊이로 닿던 것) ===")
+print(
+	'=== 7. round3 H-440 (외부 리뷰 G-10, H-417 짝) — OnChange ("")(fn)은 생성자에서 거부(엔진 GetPropertyChangedSignal에 디스패치 깊이로 닿던 것) ==='
+)
 do
 	local errLine = 0
 	local ok, err = pcall(function()
 		errLine = (debug.info(1, "l") :: any) + 1
-		return q.OnChange "TextButton" "" (function() end)
+		return q.OnChange "TextButton" ""(function() end)
 	end)
-	assert(not ok and string.find(tostring(err), "must be a non-empty string", 1, true) ~= nil, "empty name rejected: " .. tostring(err))
+	assert(
+		not ok and string.find(tostring(err), "must be a non-empty string", 1, true) ~= nil,
+		"empty name rejected: " .. tostring(err)
+	)
 	mock.assertBlamesUser(err, "spec.events.luau", "OnChange empty-name blame", errLine)
 	print("PASS")
 end
 
 print()
 print()
-print("=== 8. round8 H-507 (Studio 실측 2026-09-08) — 비함수 핸들러는 quad가 거부(엔진은 던지지 않고 콘솔에만 남긴다) ===")
+print(
+	"=== 8. round8 H-507 (Studio 실측 2026-09-08) — 비함수 핸들러는 quad가 거부(엔진은 던지지 않고 콘솔에만 남긴다) ==="
+)
 do
 	for label, v in { number = 5, str = "str", tbl = {} } :: { [string]: any } do
-		local errLine = (debug.info(1, "l") :: any) + 1
-		local ok, err = pcall(function() return q.Elem "TextButton"({ MouseButton1Click = v }) end)
-		assert(not ok and string.find(tostring(err), 'Event: handler for "MouseButton1Click" must be a function (got', 1, true) ~= nil, label .. ": " .. tostring(err))
+		local errLine = (debug.info(1, "l") :: any) + 2
+		local ok, err = pcall(function()
+			return q.Elem "TextButton"({ MouseButton1Click = v })
+		end)
+		assert(
+			not ok
+				and string.find(
+						tostring(err),
+						'Event: handler for "MouseButton1Click" must be a function (got',
+						1,
+						true
+					)
+					~= nil,
+			label .. ": " .. tostring(err)
+		)
 		mock.assertBlamesUser(err, SPEC_FILE, "Event value gate (" .. label .. ")", errLine)
 	end
 	-- a State that later carries a non-function: the gate fires at that Set (StateHandler re-dispatch)
 	local st = q.Source(function() end)
 	local b = q.Elem "TextButton"({ MouseButton1Click = st })
 	assert(liveConnections(b.MouseButton1Click) == 1, "function via State connects")
-	local ok2, err2 = pcall(function() st:Set(5) end)
-	assert(not ok2 and string.find(tostring(err2), "must be a function (got number)", 1, true) ~= nil, "State-carried non-function rejected: " .. tostring(err2))
+	local ok2, err2 = pcall(function()
+		st:Set(5)
+	end)
+	assert(
+		not ok2 and string.find(tostring(err2), "must be a function (got number)", 1, true) ~= nil,
+		"State-carried non-function rejected: " .. tostring(err2)
+	)
 	print("PASS")
 end
 
 print()
-print("=== 9. round13 3′ (2026-09-30) — :List updateFn이 만든 원소의 OnChange가 마운트 창 안에서 동기 발화해 data를 Set해도 유실되지 않는다(목록 Observer의 설치 발화 창 — Immediate 시그널과 같은 동기 전달; 2026-10-01: 관측 고정 — 계약 아님, updateFn 재진입은 UB) ===")
+print(
+	"=== 9. round13 3′ (2026-09-30) — :List updateFn이 만든 원소의 OnChange가 마운트 창 안에서 동기 발화해 data를 Set해도 유실되지 않는다(목록 Observer의 설치 발화 창 — Immediate 시그널과 같은 동기 전달; 2026-10-01: 관측 고정 — 계약 아님, updateFn 재진입은 UB) ==="
+)
 do
 	local data = q.Source({ "a" })
 	local outer = q.Slot()
@@ -301,7 +361,7 @@ do
 		end
 		return q.Elem "TextButton"({
 			Text = ctx.Item,
-			q.OnChange "TextButton" "Text" (function(v)
+			q.OnChange "TextButton" "Text"(function(v)
 				if v == "a" and not fired then
 					fired = true
 					data:Set({ "a", "b" }) -- inside the mount (initial-value firing, synchronous)
@@ -313,12 +373,17 @@ do
 	end)
 	local host = q.Elem "Frame"({ outer })
 	assert(fired, "the OnChange fired during the mount")
-	assert(outer.Length:Get() == 2 and #host:GetChildren() == 2, `the Set made inside the mount window is applied (Length {outer.Length:Get()}, children {#host:GetChildren()})`)
+	assert(
+		outer.Length:Get() == 2 and #host:GetChildren() == 2,
+		`the Set made inside the mount window is applied (Length {outer.Length:Get()}, children {#host:GetChildren()})`
+	)
 	print("PASS")
 end
 
 print()
-print("=== 10. round14 Q174 보강 2 (2026-10-06) — q.debug 되먹임 감지기: OnChange·Out 엔진 왕복(속성 쓰기 → 동기 Changed → 콜백이 상류를 되씀)은 core/05가 정의한 정상 경로 — 0줄; 같은 State를 Ref 콜백이 되쓰는 진짜 되먹임은 1줄(음성 대조) ===")
+print(
+	"=== 10. round14 Q174 보강 2 (2026-10-06) — q.debug 되먹임 감지기: OnChange·Out 엔진 왕복(속성 쓰기 → 동기 Changed → 콜백이 상류를 되씀)은 core/05가 정의한 정상 경로 — 0줄; 같은 State를 Ref 콜백이 되쓰는 진짜 되먹임은 1줄(음성 대조) ==="
+)
 do
 	local LINE = "Observer: a change reached this Observer while its own fn was running"
 	-- every quad-base `q.debug` line leaves through DebugPrint.luau - capture that module's env
@@ -352,7 +417,7 @@ do
 	capture(function()
 		b = q.Elem "TextButton"({
 			Text = src,
-			q.OnChange "TextButton" "Text" (function(v)
+			q.OnChange "TextButton" "Text"(function(v)
 				src:SetIfChanged(string.lower(v))
 			end),
 		})
@@ -368,7 +433,7 @@ do
 			Text = raw:Compute(function(s)
 				return string.upper(s:Get())
 			end),
-			q.Out "TextButton" "Text" (raw),
+			q.Out "TextButton" "Text"(raw),
 		})
 		raw:Set("y")
 	end)

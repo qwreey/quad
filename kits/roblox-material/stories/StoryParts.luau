@@ -58,7 +58,12 @@ function StoryParts.page(theme: MaterialM.Theme, follow: q.Effect, children: { I
 	}
 end
 
-function StoryParts.scrollPage(theme: MaterialM.Theme, follow: q.Effect, children: { Instance }, gap: number?): ScrollingFrame
+function StoryParts.scrollPage(
+	theme: MaterialM.Theme,
+	follow: q.Effect,
+	children: { Instance },
+	gap: number?
+): ScrollingFrame
 	return ScrollingFrame {
 		Name = "Story",
 		Size = UDim2.fromScale(1, 1),

@@ -33,6 +33,9 @@ end
 print("=== 1. 프로바이더 설치 뒤 모듈 표면과 Tween 메소드가 전부 SURFACE 태그 ===")
 do
 	local untagged = mock.untaggedSurface(q, { Tween = q.Tween({ Value = 1 }) }, exempt)
-	assert(#untagged == 0, "untagged public functions (add them to their setFuncLevel call): " .. table.concat(untagged, ", "))
+	assert(
+		#untagged == 0,
+		"untagged public functions (add them to their setFuncLevel call): " .. table.concat(untagged, ", ")
+	)
 	print("PASS")
 end

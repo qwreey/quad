@@ -13,7 +13,9 @@ local mock = require("../../quad-base/test/mock")
 local q: any = Quad.NewModule():UseProvider(QuadRoblox)
 local SURFACE = QuadTypes.ERROR_LEVEL_SURFACE
 
-print("=== 1. 설치 — 클래스 먼저 생성자 일곱 + ForClasses, 전부 SURFACE 태그, 갓 만든 단계도 태그 ===")
+print(
+	"=== 1. 설치 — 클래스 먼저 생성자 일곱 + ForClasses, 전부 SURFACE 태그, 갓 만든 단계도 태그 ==="
+)
 do
 	for _, name in { "Elem", "Modifier", "Spread", "Mapper", "OnChange", "OnEvent", "Out", "ForClasses" } do
 		assert(type(q[name]) == "function", name .. " installed")
@@ -30,14 +32,19 @@ print("=== 2. Modifier 간선 — 설치 때 Superclass 표 전부(스코프 밖
 do
 	local gui = q.Modifier "GuiObject"
 	assert(gui():Visible(true):AsTextLabel().__quadModifier == "TextLabel", "checked descent on a GUI chain")
-	assert(q.Modifier "Instance" ().__quadModifier == "Instance", "the chain root has a constructor too")
+	assert(q.Modifier "Instance"().__quadModifier == "Instance", "the chain root has a constructor too")
 	assert(q.Modifier "Frame" == q.Raw.Modifier.TypedFactory("Frame"), "TypedFactory dedup: same name, same ctor")
-	assert(q.Modifier "PVInstance" ():AsPart().__quadModifier == "Part", "a non-GUI chain (q.ForClasses classes) has its edges")
+	assert(
+		q.Modifier "PVInstance"():AsPart().__quadModifier == "Part",
+		"a non-GUI chain (q.ForClasses classes) has its edges"
+	)
 	print("PASS")
 end
 
 print()
-print("=== 3. 파이프라인 CLI e2e — getfenv 주입으로 ① 생성 + ② nativeClaim 실주행, 스코프 밖 클래스도 같은 길 ===")
+print(
+	"=== 3. 파이프라인 CLI e2e — getfenv 주입으로 ① 생성 + ② nativeClaim 실주행, 스코프 밖 클래스도 같은 길 ==="
+)
 do
 	-- the stage reads the global `Instance` lazily — injecting a mock into the runtime module's env runs the pipeline
 	getfenv(q.Elem :: any).Instance = { new = mock.Instance.new }
@@ -46,7 +53,10 @@ do
 	local ok, err = pcall(function()
 		q.Backend.nativeClaim(frame)
 	end)
-	assert(not ok and string.find(tostring(err), "already claimed", 1, true) ~= nil, "② Elem이 nativeClaim을 이미 걸었다: " .. tostring(err))
+	assert(
+		not ok and string.find(tostring(err), "already claimed", 1, true) ~= nil,
+		"② Elem이 nativeClaim을 이미 걸었다: " .. tostring(err)
+	)
 	local part = q.Elem "Part" {} :: any
 	assert(mock.isMockInstance(part) and part.ClassName == "Part", "a class outside the GUI map runs the same pipeline")
 	print("PASS")

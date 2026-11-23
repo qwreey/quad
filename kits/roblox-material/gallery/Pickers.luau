@@ -30,7 +30,12 @@ local function formatDate(d: Date?): string
 end
 
 local function hex(c: Color3): string
-	return string.format("#%02X%02X%02X", math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5))
+	return string.format(
+		"#%02X%02X%02X",
+		math.floor(c.R * 255 + 0.5),
+		math.floor(c.G * 255 + 0.5),
+		math.floor(c.B * 255 + 0.5)
+	)
 end
 
 return function(ctx: Ctx): Instance
@@ -110,7 +115,12 @@ return function(ctx: Ctx): Instance
 			Variant = "Outlined",
 			Label = "Start in text input",
 			OnClick = function()
-				Material.DatePicker.Modal.open({ Value = modalDay, StartInInput = true, Overlay = ctx.Overlay, Theme = theme })
+				Material.DatePicker.Modal.open({
+					Value = modalDay,
+					StartInInput = true,
+					Overlay = ctx.Overlay,
+					Theme = theme,
+				})
 			end,
 		}),
 		Common.Caption(ctx, modalText, false),
@@ -154,7 +164,13 @@ return function(ctx: Ctx): Instance
 			Variant = "Tonal",
 			Label = "시간 선택 (ko, 24 h)",
 			OnClick = function()
-				Material.TimePicker.Modal.open({ Value = modalTime, Is24Hour = true, Locale = "ko", Overlay = ctx.Overlay, Theme = theme })
+				Material.TimePicker.Modal.open({
+					Value = modalTime,
+					Is24Hour = true,
+					Locale = "ko",
+					Overlay = ctx.Overlay,
+					Theme = theme,
+				})
 			end,
 		}),
 		Material.Button({
@@ -162,7 +178,12 @@ return function(ctx: Ctx): Instance
 			Variant = "Outlined",
 			Label = "Start in text input",
 			OnClick = function()
-				Material.TimePicker.Modal.open({ Value = modalTime, DisplayMode = "Input", Overlay = ctx.Overlay, Theme = theme })
+				Material.TimePicker.Modal.open({
+					Value = modalTime,
+					DisplayMode = "Input",
+					Overlay = ctx.Overlay,
+					Theme = theme,
+				})
 			end,
 		}),
 		Common.Caption(ctx, modalTimeText, false),
@@ -215,12 +236,37 @@ return function(ctx: Ctx): Instance
 	}
 
 	return Common.Section(ctx, "Pickers", "Pickers", {
-		Common.Group(ctx, "DatePicker: docked and range", docked, "Docked: Monday first, 2026-2027 only, even Sundays disabled. Range: Korean."),
+		Common.Group(
+			ctx,
+			"DatePicker: docked and range",
+			docked,
+			"Docked: Monday first, 2026-2027 only, even Sundays disabled. Range: Korean."
+		),
 		Common.Group(ctx, "DatePicker: modal", modals, "Cancel and the scrim keep the old value; OK writes it."),
-		Common.Group(ctx, "TimePicker: dial (12 h, 24 h)", timeDials, "Tap or drag the dial; an hour pick moves on to the minutes. The boxes above switch hour / minute; 24 h has an inner ring for 12-23."),
-		Common.Group(ctx, "TimePicker: input (12 h, 24 h)", timeInputs, "Digits only; 12 h takes 1-12 in the period of the AM / PM toggle. All four pickers share one value."),
-		Common.Group(ctx, "TimePicker: modal", timeModals, "The keyboard / clock button switches input and dial; Cancel and the scrim keep the old value; OK writes it."),
-		Common.Group(ctx, "ColorPicker: panel", panel, "One Source<Color3> in; the picker keeps its own HSV so hue survives black and grey."),
+		Common.Group(
+			ctx,
+			"TimePicker: dial (12 h, 24 h)",
+			timeDials,
+			"Tap or drag the dial; an hour pick moves on to the minutes. The boxes above switch hour / minute; 24 h has an inner ring for 12-23."
+		),
+		Common.Group(
+			ctx,
+			"TimePicker: input (12 h, 24 h)",
+			timeInputs,
+			"Digits only; 12 h takes 1-12 in the period of the AM / PM toggle. All four pickers share one value."
+		),
+		Common.Group(
+			ctx,
+			"TimePicker: modal",
+			timeModals,
+			"The keyboard / clock button switches input and dial; Cancel and the scrim keep the old value; OK writes it."
+		),
+		Common.Group(
+			ctx,
+			"ColorPicker: panel",
+			panel,
+			"One Source<Color3> in; the picker keeps its own HSV so hue survives black and grey."
+		),
 		Common.Group(ctx, "ColorPicker: modal", colorModal, "Edits a draft; only OK commits."),
 	})
 end

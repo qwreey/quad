@@ -1,0 +1,14 @@
+# Agent records and probes are snapshots, not shipped code.
+.claude/
+# Installed packages.
+**/luau_packages/
+**/roblox_packages/
+**/lune_packages/
+# Generated files: change the generator instead (headers name it).
+quad-roblox-types/src/Surface/Data.luau
+quad-roblox/src/Surface/Superclass.luau
+kits/*/test/support/reflection.luau
+# Copy of the luau-kb Roblox definitions (stylua 2.5.2 panics on it).
+scripts/roblox-defs/
+# Type fixtures: one case per line with a trailing NEG/OK note that the gate reads by line.
+quad-roblox-types/test/surface/cases.luau

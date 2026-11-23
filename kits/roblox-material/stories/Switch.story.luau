@@ -42,7 +42,7 @@ return StoryKit.story({
 				end)
 			),
 			caption(theme, show<<boolean>>(value, "Value = ", tostr)),
-			caption(theme, "Checked (controlled by the control panel's \"On\")"),
+			caption(theme, 'Checked (controlled by the control panel\'s "On")'),
 			Material.Switch({ Checked = c.On, Disabled = c.Disabled, Theme = theme }),
 			caption(theme, show<<any>>(c.On, "On = ", tostr)),
 		})

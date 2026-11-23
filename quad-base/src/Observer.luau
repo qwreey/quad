@@ -109,7 +109,13 @@ local WEAK_KEY_MT = { __mode = "k" }
 -- An Observer fn frame is recognised the way this walk finds this handle's own: by the frame that called it -
 -- one of `runners` (the private `run` below, or the three Impl entries that call it, should `-O2` inline it).
 -- Ref: 2026-10-06 round14 code-review 1
-local function fedBackDirectly(fn: any, recompute: any, setOffsetSource: any, frames: { [any]: true }, runners: { [any]: true }): boolean
+local function fedBackDirectly(
+	fn: any,
+	recompute: any,
+	setOffsetSource: any,
+	frames: { [any]: true },
+	runners: { [any]: true }
+): boolean
 	local exempt = false -- a defined re-entry frame was passed; the nearest Observer fn outside it is exempt
 	local level = 1
 	while true do
@@ -135,10 +141,22 @@ end
 -- Ref: 2026-10-06 round14 debug detector 1
 local function checkUpstreamFeedback(observer: any, warned: { [any]: true }, module: any, runners: { [any]: true })
 	local bookkeeping = module.Bookkeeping
-	if observer._running and not observer._internal and warned[observer] == nil
-		and fedBackDirectly(observer.fn, bookkeeping._recompute, bookkeeping.setOffsetSource, module._reentryFrames, runners) then
+	if
+		observer._running
+		and not observer._internal
+		and warned[observer] == nil
+		and fedBackDirectly(
+			observer.fn,
+			bookkeeping._recompute,
+			bookkeeping.setOffsetSource,
+			module._reentryFrames,
+			runners
+		)
+	then
 		warned[observer] = true
-		debugPrint("Observer: a change reached this Observer while its own fn was running - the fn (for a State placed in props: quad's dispatch of its value, with the callbacks and engine signals it set off) fed its own upstream, directly or through other handles (undefined; set other targets, or use an Effect for a self-correcting write)")
+		debugPrint(
+			"Observer: a change reached this Observer while its own fn was running - the fn (for a State placed in props: quad's dispatch of its value, with the callbacks and engine signals it set off) fed its own upstream, directly or through other handles (undefined; set other targets, or use an Effect for a self-correcting write)"
+		)
 	end
 end
 
@@ -247,7 +265,10 @@ local function createImpl(module: any)
 	-- Ref: H-184 H-378 H-384 effect-plan.md (pseudocode)
 	function Impl._assertBindable(self: any)
 		if self._running then
-			Err.errorBefore("Quad0087 Observer: cannot bind an Observer from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)", SURFACE) -- error-code: shared
+			Err.errorBefore(
+				"Quad0087 Observer: cannot bind an Observer from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)", -- error-code: shared
+				SURFACE
+			)
 		end
 	end
 
@@ -265,11 +286,16 @@ local function createImpl(module: any)
 	-- Ref: H-111 H-147 H-159 H-183
 	function Impl.WeakSubscribe(self: any): any
 		if self._running then
-			Err.errorBeforeNearest("Quad0088 Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)", SURFACE) -- error-code: shared
+			Err.errorBeforeNearest(
+				"Quad0088 Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)", -- error-code: shared
+				SURFACE
+			)
 		end
 		if not module.Backend.canBound(self) then -- same gate as bindLifetime (shared isBoundAlive)
 			Err.errorBeforeNearest( -- error-code: inline if
-				if self.Subscribed then "Quad0089 Observer: already subscribed" else "Quad0230 Observer: already bound to an Instance", -- error-code: shared
+				if self.Subscribed
+					then "Quad0089 Observer: already subscribed" -- error-code: shared
+					else "Quad0230 Observer: already bound to an Instance", -- error-code: shared
 				SURFACE
 			)
 		end
@@ -298,14 +324,19 @@ local function createImpl(module: any)
 
 	function Impl.Subscribe(self: any): any
 		if self._running then
-			Err.errorBeforeNearest("Quad0088 Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)", SURFACE) -- error-code: shared
+			Err.errorBeforeNearest(
+				"Quad0088 Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)", -- error-code: shared
+				SURFACE
+			)
 		end
 		-- NOT delegated to WeakSubscribe - level 2 must point at the user's call,
 		-- and colon delegation would resolve to a subtype's override.
 		-- Ref: H-149
 		if not module.Backend.canBound(self) then
 			Err.errorBeforeNearest( -- error-code: inline if
-				if self.Subscribed then "Quad0089 Observer: already subscribed" else "Quad0230 Observer: already bound to an Instance", -- error-code: shared
+				if self.Subscribed
+					then "Quad0089 Observer: already subscribed" -- error-code: shared
+					else "Quad0230 Observer: already bound to an Instance", -- error-code: shared
 				SURFACE
 			)
 		end
@@ -319,7 +350,10 @@ local function createImpl(module: any)
 	function Impl.Unsubscribe(self: any): any -- no `_running` gate - see WeakUnsubscribe
 		-- Symmetric with WeakUnsubscribe's guard: release through the path you subscribed by.
 		if Subscribed[self] == nil then
-			Err.errorBeforeNearest("Quad0093 Observer: only a strongly subscribed Observer can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat", SURFACE) -- error-code: shared
+			Err.errorBeforeNearest(
+				"Quad0093 Observer: only a strongly subscribed Observer can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat", -- error-code: shared
+				SURFACE
+			)
 		end
 		Subscribed[self] = nil
 		WeakSubscribed[self] = nil -- both tables, directly (no delegation)

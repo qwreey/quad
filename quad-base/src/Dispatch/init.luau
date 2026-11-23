@@ -98,8 +98,9 @@ end
 -- `process` arms check nil inline (every call, hot path); the full shape is a debug-only check below.
 -- Ref: H-222
 local function noRetractorMessage(h: Handler, k: any, index: number, retractor: any): string
-	return `Quad0077 Dispatch: handler {describeHandler(h)} must return a retractor function at key {tostring(k)}, index {index} (got {typeof(retractor)})`
-		.. " - return Void when there is nothing to undo"
+	return `Quad0077 Dispatch: handler {describeHandler(h)} must return a retractor function at key {tostring(k)}, index {index} (got {typeof(
+		retractor
+	)})` .. " - return Void when there is nothing to undo"
 end
 
 -- Debug-only checks (the debug layer; kept out of the logic below).
@@ -126,7 +127,11 @@ end
 -- Ref: 2026-10-06 H-877 Q166 round14 code-review 2
 local function checkClaimedTarget(inst: any, k: any, isClaimed: (any) -> boolean)
 	if inst ~= nil and not isClaimed(inst) then
-		debugPrint(`Dispatch: process on an instance that is not claimed by quad (destroyed - by q.dispose or outside quad - or not made by quad) at key {tostring(k)} - what the handlers do there is undefined; build a new instance`)
+		debugPrint(
+			`Dispatch: process on an instance that is not claimed by quad (destroyed - by q.dispose or outside quad - or not made by quad) at key {tostring(
+				k
+			)} - what the handlers do there is undefined; build a new instance`
+		)
 	end
 end
 
@@ -213,9 +218,15 @@ local function Init(module: any)
 	local function fill(into: Buckets, list: { Handler })
 		for _, h in list do
 			local kt = h.keyType
-			if kt == nil or kt == "number" then table.insert(into.number, h) end
-			if kt == nil or kt == "string" then table.insert(into.string, h) end
-			if kt == nil then table.insert(into.other, h) end
+			if kt == nil or kt == "number" then
+				table.insert(into.number, h)
+			end
+			if kt == nil or kt == "string" then
+				table.insert(into.string, h)
+			end
+			if kt == nil then
+				table.insert(into.other, h)
+			end
 		end
 	end
 	-- production order merged with the debug handlers: a stable merge, so the relative order of the
@@ -276,7 +287,10 @@ local function Init(module: any)
 		for i = #list, index, -1 do
 			local slot = list[i]
 			if slot == nil then
-				error(`Quad0071 Dispatch.retractFrom: no slot at index {i} - the chain array has a hole, bookkeeping is broken`, 1)
+				error(
+					`Quad0071 Dispatch.retractFrom: no slot at index {i} - the chain array has a hole, bookkeeping is broken`,
+					1
+				)
 			end
 			slot.retractor(nil, true)
 			list[i] = nil
@@ -304,7 +318,10 @@ local function Init(module: any)
 	-- Ref: 2026-09-16 H-256
 	local function checkIndex(fnName: string, index: any)
 		if type(index) ~= "number" or index % 1 ~= 0 or index < 1 then
-			Err.errorBeforeNearest(`Quad0073 Dispatch.{fnName}: index must be a positive integer (got {tostring(index)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0073 Dispatch.{fnName}: index must be a positive integer (got {tostring(index)})`,
+				SURFACE
+			)
 		end
 	end
 
@@ -363,7 +380,9 @@ local function Init(module: any)
 	end
 
 	local function process(inst: any, k: any, v: any, index: number)
-		if module.debug and index == 1 then checkClaimedTarget(inst, k, module.Backend.isClaimed) end -- debug detector 3 (file head; once per key)
+		if module.debug and index == 1 then
+			checkClaimedTarget(inst, k, module.Backend.isClaimed)
+		end -- debug detector 3 (file head; once per key)
 		checkInst("process", inst)
 		checkKey("process", k)
 		checkIndex("process", index)
@@ -389,7 +408,10 @@ local function Init(module: any)
 			-- and `release and #list == 0` would then drop the list with a live retractor in it -
 			-- the list must be a hole-free sequence
 			-- Ref: H-256 H-564 round11 G 2 dispatch-core-plan.md
-			Err.errorBeforeNearest(`Quad0075 Dispatch.process: index {index} would leave a gap in the chain (the chain has {#list} slots - a delegating handler passes index + 1)`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0075 Dispatch.process: index {index} would leave a gap in the chain (the chain has {#list} slots - a delegating handler passes index + 1)`,
+				SURFACE
+			)
 		end
 
 		local slot = list[index]
@@ -463,9 +485,18 @@ local function Init(module: any)
 		-- would reach the setFuncLevel tagging below, whose "renamed or missing method?"
 		-- diagnostic is about quad's own tables, not a provider's input.
 		-- Ref: 2026-09-08 H-493 I-3
-		if type(handler) ~= "table" or type(handler.isHandlable) ~= "function"
-			or type(handler.process) ~= "function" or type(handler.priority) ~= "number" then
-			Err.errorBeforeNearest(`Quad0079 Dispatch.addHandler: handler must be a table with isHandlable/process functions and a numeric priority (got {typeof(handler)})`, SURFACE)
+		if
+			type(handler) ~= "table"
+			or type(handler.isHandlable) ~= "function"
+			or type(handler.process) ~= "function"
+			or type(handler.priority) ~= "number"
+		then
+			Err.errorBeforeNearest(
+				`Quad0079 Dispatch.addHandler: handler must be a table with isHandlable/process functions and a numeric priority (got {typeof(
+					handler
+				)})`,
+				SURFACE
+			)
 		end
 		-- Tie detection is free at registration time (the registry is sorted
 		-- here, statically). No tiebreak rule is enforced - ties are usually a
@@ -474,7 +505,10 @@ local function Init(module: any)
 		if pr ~= pr or pr == math.huge or pr == -math.huge then
 			-- NaN would sort anywhere and defeat the tie print (`==` false)
 			-- Ref: H-568 round11 G 7
-			Err.errorBeforeNearest(`Quad0080 Dispatch.addHandler: priority must be a finite number (got {tostring(pr)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0080 Dispatch.addHandler: priority must be a finite number (got {tostring(pr)})`,
+				SURFACE
+			)
 		end
 		-- Identity dedup, like RunInit/AddPlugin/UseProvider
 		-- Ref: H-568 round11 G 8
@@ -494,13 +528,19 @@ local function Init(module: any)
 			-- from every bucket - say so where the provider registered it (and before
 			-- the tie print below, so a rejected handler leaves no misleading line)
 			-- Ref: H-484
-			Err.errorBeforeNearest(`Quad0081 Dispatch.addHandler: keyType must be "number", "string" or nil (got {tostring(kt)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0081 Dispatch.addHandler: keyType must be "number", "string" or nil (got {tostring(kt)})`,
+				SURFACE
+			)
 		end
 		local fd = handler.debugOnly
 		if fd ~= nil and type(fd) ~= "boolean" then
 			-- same posture as Quad0081: a truthy non-boolean (`"yes"`, `1`) would
 			-- otherwise silently land in the production buckets (only `== true` moves a handler out)
-			Err.errorBeforeNearest(`Quad0266 Dispatch.addHandler: debugOnly must be a boolean or nil (got {typeof(fd)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0266 Dispatch.addHandler: debugOnly must be a boolean or nil (got {typeof(fd)})`,
+				SURFACE
+			)
 		end
 		if module.debug then
 			for _, existing in merged() do -- `debugOnly` handlers compete only in debug, and this print is debug-only too

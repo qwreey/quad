@@ -90,7 +90,7 @@ if printf '%s' "$lsp_out" | grep -q "GlobalUsedAsLocal"; then echo "FAIL: implic
 # Ref: 2026-11-19 desk Q6
 for f in "${files[@]}"; do
 	echo "=== $f"
-	luau "$f" || fail=1
+	luau "$f" || { echo "FAIL at -O1: $f"; fail=1; }
 	echo "=== $f (-O2)"
 	luau -O2 "$f" > /tmp/quad-spec-o2.log 2>&1 || { cat /tmp/quad-spec-o2.log; echo "FAIL at -O2: $f"; fail=1; }
 done

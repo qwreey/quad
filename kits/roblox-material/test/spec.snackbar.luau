@@ -39,7 +39,9 @@ H.section("show: structure, snapped mount then slide/fade in, auto-dismiss after
 		end,
 	})
 	local s = snack(screen)
-	assert(s.ClassName == "CanvasGroup" and s.BackgroundColor3 == L.InverseSurface and s.AnchorPoint == Vector2.new(0.5, 1))
+	assert(
+		s.ClassName == "CanvasGroup" and s.BackgroundColor3 == L.InverseSurface and s.AnchorPoint == Vector2.new(0.5, 1)
+	)
 	assert(s.Size == UDim2.fromOffset(344, 0) and s.AutomaticSize == Enum.AutomaticSize.Y)
 	local msg = H.find(s, "Message")
 	assert(msg.Text == "Saved" and msg.TextColor3 == L.InverseOnSurface and msg.TextSize == 14)
@@ -70,11 +72,15 @@ H.section("queue: one at a time, in order, next opens after the previous is gone
 	local b = bar:Show({ Text = "B", Duration = 2 })
 	local c = bar:Show({ Text = "C", Duration = 1 })
 	assert(bar.Pending:Get() == 2 and a.Visible:Get() and not b.Visible:Get())
-	assert(#H.findAll(screen, function(x: any) return x.Name == "Snackbar" end) == 1)
+	assert(#H.findAll(screen, function(x: any)
+		return x.Name == "Snackbar"
+	end) == 1)
 	assert(H.find(snack(screen), "Message").Text == "A")
 	H.advance(1.05) -- A times out, exit phase
 	assert(H.find(snack(screen), "Message").Text == "A", "A still exiting, B not on top of it")
-	assert(#H.findAll(screen, function(x: any) return x.Name == "Snackbar" end) == 1)
+	assert(#H.findAll(screen, function(x: any)
+		return x.Name == "Snackbar"
+	end) == 1)
 	H.advance(0.3)
 	assert(H.find(snack(screen), "Message").Text == "B" and b.Visible:Get() and bar.Pending:Get() == 1)
 	H.advance(2.3)
@@ -137,7 +143,11 @@ H.section("action and close buttons; infinite Duration; State Duration", functio
 	assert(H.pendingTimers() == 0, "no timer for an infinite duration")
 	local s = snack(screen)
 	local act = H.find(s, "Action")
-	assert(act.ClassName == "TextButton" and H.find(act, "Label").Text == "Undo" and H.find(act, "Label").TextColor3 == L.InversePrimary)
+	assert(
+		act.ClassName == "TextButton"
+			and H.find(act, "Label").Text == "Undo"
+			and H.find(act, "Label").TextColor3 == L.InversePrimary
+	)
 	assert(H.find(act, "StateLayer").BackgroundColor3 == L.InversePrimary)
 	do
 		local cc: { [string]: number } = {}
@@ -145,19 +155,42 @@ H.section("action and close buttons; infinite Duration; State Duration", functio
 			cc[c.ClassName] = (cc[c.ClassName] or 0) + 1
 		end
 		local visual = H.find(act, "Visual")
-		assert(cc.UIPadding == nil and cc.UIListLayout == nil and visual.Parent == act and H.find(act, "StateLayer").Parent == visual, "layer is a direct child of the unpadded 36 px visual inside the 48 px hit host")
+		assert(
+			cc.UIPadding == nil
+				and cc.UIListLayout == nil
+				and visual.Parent == act
+				and H.find(act, "StateLayer").Parent == visual,
+			"layer is a direct child of the unpadded 36 px visual inside the 48 px hit host"
+		)
 		assert(act.Size.Y.Offset == 48 and visual.Size.Y.Offset == 36, "48 px touch target around a 36 px visual")
 		local content = H.find(act, "Content")
-		assert(content.Parent == visual and H.find(act, "Label").Parent == content and H.findAll(content, function(x: any) return x.ClassName == "UIPadding" end)[1] ~= nil, "padding on Content")
+		assert(
+			content.Parent == visual
+				and H.find(act, "Label").Parent == content
+				and H.findAll(content, function(x: any)
+					return x.ClassName == "UIPadding"
+				end)[1] ~= nil,
+			"padding on Content"
+		)
 	end
 	local close = H.find(s, "Close")
 	-- the Material close image (Icons default; glyph fallback in spec.icons), tinted like the text was
-	assert(H.find(close, "Icon").Image == "rbxassetid://6031094678" and H.find(close, "Icon").ImageColor3 == L.InverseOnSurface)
+	assert(
+		H.find(close, "Icon").Image == "rbxassetid://6031094678"
+			and H.find(close, "Icon").ImageColor3 == L.InverseOnSurface
+	)
 	H.fire(act, "Activated", H.input({}), 1)
 	assert(undone == 1 and reasons[1] == "Action" and item.Done:Get())
 	H.advance(0.3)
 	layerClean(overlay)
-	local second = bar:Show({ Text = "x", Close = true, Duration = math.huge, OnDismiss = function(r: string) table.insert(reasons, r) end })
+	local second = bar:Show({
+		Text = "x",
+		Close = true,
+		Duration = math.huge,
+		OnDismiss = function(r: string)
+			table.insert(reasons, r)
+		end,
+	})
 	H.fire(H.find(snack(screen), "Close"), "Activated", H.input({}), 1)
 	assert(reasons[2] == "Close" and second.Done:Get())
 	H.advance(0.3)
@@ -217,7 +250,13 @@ H.section("the overlay layer dying while an item is up: timer cancelled, no stuc
 	local overlay, screen = setup()
 	local bar = Snackbar.new({ Overlay = overlay })
 	local reasons: { string } = {}
-	local item = bar:Show({ Text = "A", Duration = 5, OnDismiss = function(r: string) table.insert(reasons, r) end })
+	local item = bar:Show({
+		Text = "A",
+		Duration = 5,
+		OnDismiss = function(r: string)
+			table.insert(reasons, r)
+		end,
+	})
 	assert(H.pendingTimers() == 1)
 	q.dispose(screen)
 	assert(H.pendingTimers() == 0, "all timers cancelled with the layer")
@@ -267,67 +306,75 @@ H.section("D9 an Action keeps the snackbar up for 10 s by default; Duration 4 wi
 	H.assertNoDebugOutput("duration 10")
 end)
 
-H.section("D9 the countdown pauses while the pointer is over the snackbar or a button holds selection, then resumes", function()
-	-- the harness clock is virtual: hand it to the host as its Clock
-	local overlay, screen = setup()
-	local bar = Snackbar.new({ Overlay = overlay, Clock = H.now })
-	local reasons: { string } = {}
-	local item = bar:Show({
-		Text = "hold",
-		Duration = 4,
-		Action = { Label = "Undo", OnClick = function() end },
-		OnDismiss = function(r: string) table.insert(reasons, r) end,
-	})
-	local s = snack(screen)
-	H.advance(1)
-	H.fire(s, "MouseEnter")
-	assert(H.pendingTimers() == 0, "paused: no timer")
-	H.advance(30)
-	assert(not item.Done:Get() and item.Visible:Get(), "hovered: stays")
-	H.fire(s, "MouseLeave")
-	assert(H.pendingTimers() == 1)
-	H.advance(2.9)
-	assert(not item.Done:Get(), "resumed with about 3 s left, not a fresh 4")
-	-- gamepad selection on the action button also holds it
-	local act = H.find(s, "Action")
-	H.fire(act, "SelectionGained")
-	assert(H.pendingTimers() == 0)
-	H.advance(10)
-	assert(not item.Done:Get())
-	H.fire(act, "SelectionLost")
-	H.advance(0.2)
-	assert(item.Done:Get() and reasons[1] == "Timeout")
-	H.advance(0.3)
-	bar:Destroy()
-	q.dispose(screen)
-	H.assertNoDebugOutput("pause")
-end)
-
-H.section("A-H2 layer death in the Shown phase: Visible false, nothing current, queue dropped, Show errors loudly", function()
-	local overlay, screen = setup()
-	local bar = Snackbar.new({ Overlay = overlay })
-	local reasons: { string } = {}
-	local function track(tag: string): (string) -> ()
-		return function(r: string)
-			table.insert(reasons, tag .. ":" .. r)
-		end
+H.section(
+	"D9 the countdown pauses while the pointer is over the snackbar or a button holds selection, then resumes",
+	function()
+		-- the harness clock is virtual: hand it to the host as its Clock
+		local overlay, screen = setup()
+		local bar = Snackbar.new({ Overlay = overlay, Clock = H.now })
+		local reasons: { string } = {}
+		local item = bar:Show({
+			Text = "hold",
+			Duration = 4,
+			Action = { Label = "Undo", OnClick = function() end },
+			OnDismiss = function(r: string)
+				table.insert(reasons, r)
+			end,
+		})
+		local s = snack(screen)
+		H.advance(1)
+		H.fire(s, "MouseEnter")
+		assert(H.pendingTimers() == 0, "paused: no timer")
+		H.advance(30)
+		assert(not item.Done:Get() and item.Visible:Get(), "hovered: stays")
+		H.fire(s, "MouseLeave")
+		assert(H.pendingTimers() == 1)
+		H.advance(2.9)
+		assert(not item.Done:Get(), "resumed with about 3 s left, not a fresh 4")
+		-- gamepad selection on the action button also holds it
+		local act = H.find(s, "Action")
+		H.fire(act, "SelectionGained")
+		assert(H.pendingTimers() == 0)
+		H.advance(10)
+		assert(not item.Done:Get())
+		H.fire(act, "SelectionLost")
+		H.advance(0.2)
+		assert(item.Done:Get() and reasons[1] == "Timeout")
+		H.advance(0.3)
+		bar:Destroy()
+		q.dispose(screen)
+		H.assertNoDebugOutput("pause")
 	end
-	local a = bar:Show({ Text = "A", Duration = 5, OnDismiss = track("a") })
-	local b = bar:Show({ Text = "B", OnDismiss = track("b") })
-	assert(bar.Pending:Get() == 1 and a.Visible:Get())
-	q.dispose(screen)
-	H.advance(0.1)
-	assert(not a.Visible:Get() and a.Done:Get() and b.Done:Get(), "both finalized")
-	assert(table.concat(reasons, ",") == "a:Destroyed,b:Destroyed", table.concat(reasons, ","))
-	assert(bar.Pending:Get() == 0 and H.pendingTimers() == 0)
-	local ok, err = pcall(function()
-		bar:Show({ Text = "late" })
-	end)
-	assert(not ok and string.find(tostring(err), "overlay layer was destroyed", 1, true) ~= nil, tostring(err))
-	assert(bar.Pending:Get() == 0, "the failed Show queued nothing")
-	bar:Destroy()
-	H.assertNoDebugOutput("shown death")
-end)
+)
+
+H.section(
+	"A-H2 layer death in the Shown phase: Visible false, nothing current, queue dropped, Show errors loudly",
+	function()
+		local overlay, screen = setup()
+		local bar = Snackbar.new({ Overlay = overlay })
+		local reasons: { string } = {}
+		local function track(tag: string): (string) -> ()
+			return function(r: string)
+				table.insert(reasons, tag .. ":" .. r)
+			end
+		end
+		local a = bar:Show({ Text = "A", Duration = 5, OnDismiss = track("a") })
+		local b = bar:Show({ Text = "B", OnDismiss = track("b") })
+		assert(bar.Pending:Get() == 1 and a.Visible:Get())
+		q.dispose(screen)
+		H.advance(0.1)
+		assert(not a.Visible:Get() and a.Done:Get() and b.Done:Get(), "both finalized")
+		assert(table.concat(reasons, ",") == "a:Destroyed,b:Destroyed", table.concat(reasons, ","))
+		assert(bar.Pending:Get() == 0 and H.pendingTimers() == 0)
+		local ok, err = pcall(function()
+			bar:Show({ Text = "late" })
+		end)
+		assert(not ok and string.find(tostring(err), "overlay layer was destroyed", 1, true) ~= nil, tostring(err))
+		assert(bar.Pending:Get() == 0, "the failed Show queued nothing")
+		bar:Destroy()
+		H.assertNoDebugOutput("shown death")
+	end
+)
 
 H.section("A-H2 layer death in the Done (exit) phase: the host is released too", function()
 	local overlay, screen = setup()
@@ -365,53 +412,69 @@ H.section("the default host follows Overlay.default(): rebuilt after its layer d
 	H.assertNoDebugOutput("default rebuild")
 end)
 
-H.section("Position = Top: the bottom host mirrored (top anchor, same gap, slides down), queue unchanged; Bottom stays the default", function()
-	local overlay, screen = setup()
-	local bar = Snackbar.new({ Overlay = overlay, Position = "Top" })
-	local a = bar:Show({ Text = "A", Duration = 1 })
-	local b = bar:Show({ Text = "B", Duration = 1 })
-	local s = snack(screen)
-	assert(s.AnchorPoint == Vector2.new(0.5, 0), "anchored at its top edge")
-	assert(s.Size == UDim2.fromOffset(344, 0), "the same width rule")
-	assert(s.GroupTransparency == 1 and s.Position == UDim2.new(0.5, 0, 0, -8), "mounted snapped: transparent and 24 px high")
-	H.finishTweens()
-	assert(s.GroupTransparency == 0 and s.Position == UDim2.new(0.5, 0, 0, 16), "slid down to 16 under the top edge")
-	-- still one at a time
-	assert(bar.Pending:Get() == 1 and a.Visible:Get() and not b.Visible:Get())
-	assert(#H.findAll(screen, function(x: any) return x.Name == "Snackbar" end) == 1)
-	H.advance(1.05)
-	H.finishTweens()
-	assert(s.GroupTransparency == 1 and s.Position == UDim2.new(0.5, 0, 0, -8), "leaves upwards, fading")
-	H.advance(0.3)
-	local s2 = snack(screen)
-	assert(H.find(s2, "Message").Text == "B" and b.Visible:Get() and bar.Pending:Get() == 0, "the next one after the first is gone")
-	assert(s2.AnchorPoint == Vector2.new(0.5, 0))
-	H.advance(1.5)
-	layerClean(overlay)
-	bar:Destroy()
-	-- Offset is the gap to whichever edge the host sits at
-	local far = Snackbar.new({ Overlay = overlay, Position = "Top", Offset = 40 })
-	far:Show({ Text = "far" })
-	H.finishTweens()
-	assert(snack(screen).Position == UDim2.new(0.5, 0, 0, 40))
-	far:Destroy()
-	H.advance(0.5)
-	-- a top host and a bottom host on one overlay are two queues: one snackbar each at the same time
-	local top = Snackbar.new({ Overlay = overlay, Position = "Top" })
-	local bottom = Snackbar.new({ Overlay = overlay, Position = "Bottom" })
-	top:Show({ Text = "t" })
-	bottom:Show({ Text = "b" })
-	local both = H.findAll(screen, function(x: any) return x.Name == "Snackbar" end)
-	assert(#both == 2 and both[1].AnchorPoint ~= both[2].AnchorPoint, "one at each edge")
-	top:Destroy()
-	bottom:Destroy()
-	H.advance(0.5)
-	layerClean(overlay)
-	assert(H.pendingTimers() == 0)
-	local bad: any = { Overlay = overlay, Position = "Left" }
-	assert(not pcall(Snackbar.new, bad), "an unknown Position is refused")
-	q.dispose(screen)
-	H.assertNoDebugOutput("top")
-end)
+H.section(
+	"Position = Top: the bottom host mirrored (top anchor, same gap, slides down), queue unchanged; Bottom stays the default",
+	function()
+		local overlay, screen = setup()
+		local bar = Snackbar.new({ Overlay = overlay, Position = "Top" })
+		local a = bar:Show({ Text = "A", Duration = 1 })
+		local b = bar:Show({ Text = "B", Duration = 1 })
+		local s = snack(screen)
+		assert(s.AnchorPoint == Vector2.new(0.5, 0), "anchored at its top edge")
+		assert(s.Size == UDim2.fromOffset(344, 0), "the same width rule")
+		assert(
+			s.GroupTransparency == 1 and s.Position == UDim2.new(0.5, 0, 0, -8),
+			"mounted snapped: transparent and 24 px high"
+		)
+		H.finishTweens()
+		assert(
+			s.GroupTransparency == 0 and s.Position == UDim2.new(0.5, 0, 0, 16),
+			"slid down to 16 under the top edge"
+		)
+		-- still one at a time
+		assert(bar.Pending:Get() == 1 and a.Visible:Get() and not b.Visible:Get())
+		assert(#H.findAll(screen, function(x: any)
+			return x.Name == "Snackbar"
+		end) == 1)
+		H.advance(1.05)
+		H.finishTweens()
+		assert(s.GroupTransparency == 1 and s.Position == UDim2.new(0.5, 0, 0, -8), "leaves upwards, fading")
+		H.advance(0.3)
+		local s2 = snack(screen)
+		assert(
+			H.find(s2, "Message").Text == "B" and b.Visible:Get() and bar.Pending:Get() == 0,
+			"the next one after the first is gone"
+		)
+		assert(s2.AnchorPoint == Vector2.new(0.5, 0))
+		H.advance(1.5)
+		layerClean(overlay)
+		bar:Destroy()
+		-- Offset is the gap to whichever edge the host sits at
+		local far = Snackbar.new({ Overlay = overlay, Position = "Top", Offset = 40 })
+		far:Show({ Text = "far" })
+		H.finishTweens()
+		assert(snack(screen).Position == UDim2.new(0.5, 0, 0, 40))
+		far:Destroy()
+		H.advance(0.5)
+		-- a top host and a bottom host on one overlay are two queues: one snackbar each at the same time
+		local top = Snackbar.new({ Overlay = overlay, Position = "Top" })
+		local bottom = Snackbar.new({ Overlay = overlay, Position = "Bottom" })
+		top:Show({ Text = "t" })
+		bottom:Show({ Text = "b" })
+		local both = H.findAll(screen, function(x: any)
+			return x.Name == "Snackbar"
+		end)
+		assert(#both == 2 and both[1].AnchorPoint ~= both[2].AnchorPoint, "one at each edge")
+		top:Destroy()
+		bottom:Destroy()
+		H.advance(0.5)
+		layerClean(overlay)
+		assert(H.pendingTimers() == 0)
+		local bad: any = { Overlay = overlay, Position = "Left" }
+		assert(not pcall(Snackbar.new, bad), "an unknown Position is refused")
+		q.dispose(screen)
+		H.assertNoDebugOutput("top")
+	end
+)
 
 H.done()

@@ -36,7 +36,10 @@ H.section("Text family binds style tokens and State text", function()
 	local labels = H.findAll(l, function(i)
 		return i.Name == "Text"
 	end)
-	assert(#labels == 2 and (labels[1] :: any).Text == "Value" and (labels[2] :: any).Text == "Name", "value then label")
+	assert(
+		#labels == 2 and (labels[1] :: any).Text == "Value" and (labels[2] :: any).Text == "Name",
+		"value then label"
+	)
 	assert(#kids >= 3)
 
 	for _, i in { t, w, c, d, l } do
@@ -160,11 +163,11 @@ H.section("Layout containers take Slot children", function()
 	local sep = Devui.Separator({})
 	assert(sep.Size == UDim2.new(1, 0, 0, 1) and sep.BackgroundColor3 == Color3.fromRGB(110, 110, 128))
 	-- under a parent that sizes its width to its children (a menu panel): 0 wide, stretched to the widest sibling
-	local panel = q.Elem "Frame" ({ AutomaticSize = Enum.AutomaticSize.XY })
+	local panel = q.Elem "Frame"({ AutomaticSize = Enum.AutomaticSize.XY })
 	sep.Parent = panel
 	H.fire(sep, "AncestryChanged", sep, panel) -- (the mock fires none)
 	assert(sep.Size == UDim2.new(0, 0, 0, 1), `stretched under an auto-width parent ({sep.Size})`)
-	local fixed = q.Elem "Frame" ({ AutomaticSize = Enum.AutomaticSize.Y })
+	local fixed = q.Elem "Frame"({ AutomaticSize = Enum.AutomaticSize.Y })
 	sep.Parent = fixed
 	H.fire(sep, "AncestryChanged", sep, fixed)
 	assert(sep.Size == UDim2.new(1, 0, 0, 1), "the parent's width again")
@@ -193,57 +196,84 @@ H.section("Layout containers take Slot children", function()
 	H.assertNoDebugOutput("layout")
 end)
 
-H.section("Button Icon: icon only (square padding), icon + text (icon first), tinted and dimmed like the text", function()
-	local only = Devui.Button({ Icon = "rbxassetid://1", OnClick = function() end })
-	local icon = H.find(only, "Icon") :: any
-	assert(only.Text == "" and icon ~= nil and icon.Image == "rbxassetid://1" and icon.Size == UDim2.fromOffset(15, 15), "an inner ImageLabel, a pixel bigger on every side than TextSize")
-	local pad = H.findAll(only, function(i: any)
-		return i.ClassName == "UIPadding"
-	end)[1] :: any
-	assert(pad.PaddingLeft == UDim.new(0, 2) and pad.PaddingLeft == pad.PaddingTop and pad.PaddingRight == pad.PaddingBottom, "even padding (FramePadding.Y - 1): square, the frame height kept")
-	assert(H.find(Devui.Button({ Icon = "rbxassetid://1", Text = "x" }), "Icon").Size == UDim2.fromOffset(13, 13), "with text: TextSize")
-	assert(H.find(only, "Label") == nil)
-	local on = q.Source(false)
-	local both = Devui.Button({ Icon = q.Source("rbxassetid://2"), Text = "Copy", Disabled = on })
-	local label = H.find(both, "Label") :: any
-	local icon2 = H.find(both, "Icon") :: any
-	assert(label.Text == "Copy" and icon2.LayoutOrder < label.LayoutOrder, "icon, then text")
-	assert(icon2.ImageColor3 == label.TextColor3 and icon2.ImageTransparency == label.TextTransparency, "the text colour")
-	local before = icon2.ImageColor3
-	on:Set(true)
-	assert(icon2.ImageColor3 == label.TextColor3 and icon2.ImageColor3 ~= before, "dimmed together (the disabled text colour)")
-	local ok, e = pcall(function()
-		Devui.Button({})
-	end)
-	assert(not ok and string.find(tostring(e), "give Text, Icon or both", 1, true) ~= nil, tostring(e))
-	q.dispose(only)
-	q.dispose(both)
-	H.assertNoDebugOutput("button icon")
-end)
+H.section(
+	"Button Icon: icon only (square padding), icon + text (icon first), tinted and dimmed like the text",
+	function()
+		local only = Devui.Button({ Icon = "rbxassetid://1", OnClick = function() end })
+		local icon = H.find(only, "Icon") :: any
+		assert(
+			only.Text == "" and icon ~= nil and icon.Image == "rbxassetid://1" and icon.Size == UDim2.fromOffset(15, 15),
+			"an inner ImageLabel, a pixel bigger on every side than TextSize"
+		)
+		local pad = H.findAll(only, function(i: any)
+			return i.ClassName == "UIPadding"
+		end)[1] :: any
+		assert(
+			pad.PaddingLeft == UDim.new(0, 2)
+				and pad.PaddingLeft == pad.PaddingTop
+				and pad.PaddingRight == pad.PaddingBottom,
+			"even padding (FramePadding.Y - 1): square, the frame height kept"
+		)
+		assert(
+			H.find(Devui.Button({ Icon = "rbxassetid://1", Text = "x" }), "Icon").Size == UDim2.fromOffset(13, 13),
+			"with text: TextSize"
+		)
+		assert(H.find(only, "Label") == nil)
+		local on = q.Source(false)
+		local both = Devui.Button({ Icon = q.Source("rbxassetid://2"), Text = "Copy", Disabled = on })
+		local label = H.find(both, "Label") :: any
+		local icon2 = H.find(both, "Icon") :: any
+		assert(label.Text == "Copy" and icon2.LayoutOrder < label.LayoutOrder, "icon, then text")
+		assert(
+			icon2.ImageColor3 == label.TextColor3 and icon2.ImageTransparency == label.TextTransparency,
+			"the text colour"
+		)
+		local before = icon2.ImageColor3
+		on:Set(true)
+		assert(
+			icon2.ImageColor3 == label.TextColor3 and icon2.ImageColor3 ~= before,
+			"dimmed together (the disabled text colour)"
+		)
+		local ok, e = pcall(function()
+			Devui.Button({})
+		end)
+		assert(not ok and string.find(tostring(e), "give Text, Icon or both", 1, true) ~= nil, tostring(e))
+		q.dispose(only)
+		q.dispose(both)
+		H.assertNoDebugOutput("button icon")
+	end
+)
 
-H.section("Button Disabled: no OnClick, resting colours under hover, dim text; LabelText Modifier targets the row Frame", function()
-	local clicks = 0
-	local off = q.Source(true)
-	local b = Devui.Button({ Text = "x", Disabled = off, OnClick = function()
-		clicks += 1
-	end })
-	local rest = b.BackgroundTransparency
-	H.fire(b, "MouseEnter", 1, 1)
-	assert(b.BackgroundTransparency == rest, "hover look suppressed")
-	H.fire(b, "Activated", H.input({}), 1)
-	assert(clicks == 0)
-	assert(b.TextColor3 == Style.default.Color.TextDisabled:Get())
-	off:Set(false)
-	assert(b.BackgroundTransparency ~= rest, "enabled again: the live hover look shows")
-	H.fire(b, "Activated", H.input({}), 1)
-	assert(clicks == 1)
-	q.dispose(b)
+H.section(
+	"Button Disabled: no OnClick, resting colours under hover, dim text; LabelText Modifier targets the row Frame",
+	function()
+		local clicks = 0
+		local off = q.Source(true)
+		local b = Devui.Button({
+			Text = "x",
+			Disabled = off,
+			OnClick = function()
+				clicks += 1
+			end,
+		})
+		local rest = b.BackgroundTransparency
+		H.fire(b, "MouseEnter", 1, 1)
+		assert(b.BackgroundTransparency == rest, "hover look suppressed")
+		H.fire(b, "Activated", H.input({}), 1)
+		assert(clicks == 0)
+		assert(b.TextColor3 == Style.default.Color.TextDisabled:Get())
+		off:Set(false)
+		assert(b.BackgroundTransparency ~= rest, "enabled again: the live hover look shows")
+		H.fire(b, "Activated", H.input({}), 1)
+		assert(clicks == 1)
+		q.dispose(b)
 
-	local l = Devui.LabelText({ Label = "k", Text = "v", Modifier = q.Modifier "Frame"():Visible(false) })
-	assert((l :: any).Visible == false and (l :: any).Name == "LabelText", "the Modifier lands on the row Frame")
-	q.dispose(l)
-	H.assertNoDebugOutput("button disabled")
-end)
+		local l = Devui.LabelText({ Label = "k", Text = "v", Modifier = q.Modifier "Frame"():Visible(false) })
+		assert((l :: any).Visible == false and (l :: any).Name == "LabelText", "the Modifier lands on the row Frame")
+		q.dispose(l)
+		H.assertNoDebugOutput("button disabled")
+	end
+)
 
 H.section("usage errors: `Devui.<Widget>: ` prefix, the caller's line is blamed at any depth", function()
 	local QuadTypes = require("../luau_packages/quad_types")

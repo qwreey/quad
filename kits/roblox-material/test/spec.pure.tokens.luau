@@ -27,26 +27,62 @@ for role, e in Typography.Scale do
 end
 check(n == 15, "15 type roles, got " .. n)
 check(Typography.Scale.LabelLarge.Size == 14 and Typography.Scale.LabelLarge.LineHeight == 20, "label large 14/20")
-check(Typography.Scale.DisplayLarge.Size == 57 and Typography.Scale.DisplayLarge.LineHeight == 64, "display large 57/64")
+check(
+	Typography.Scale.DisplayLarge.Size == 57 and Typography.Scale.DisplayLarge.LineHeight == 64,
+	"display large 57/64"
+)
 check(near(Typography.lineHeightScale("LabelLarge"), 20 / 14), "line height multiplier")
 check(Typography.FontFamily == "rbxasset://fonts/families/Roboto.json", "roboto family")
 
 -- motion: durations monotonic in name order, spec spots, every easing has a mapping
-local order = { "Short1", "Short2", "Short3", "Short4", "Medium1", "Medium2", "Medium3", "Medium4", "Long1", "Long2", "Long3", "Long4", "ExtraLong1", "ExtraLong2", "ExtraLong3", "ExtraLong4" }
+local order = {
+	"Short1",
+	"Short2",
+	"Short3",
+	"Short4",
+	"Medium1",
+	"Medium2",
+	"Medium3",
+	"Medium4",
+	"Long1",
+	"Long2",
+	"Long3",
+	"Long4",
+	"ExtraLong1",
+	"ExtraLong2",
+	"ExtraLong3",
+	"ExtraLong4",
+}
 local prev = 0
 for _, name in order do
 	local d = (Motion.Duration :: any)[name]
 	check(d ~= nil and d > prev, name .. " increasing")
 	prev = d
 end
-check(near(Motion.Duration.Short1, 0.05) and near(Motion.Duration.Medium2, 0.3) and near(Motion.Duration.ExtraLong4, 1.0), "duration spots")
-for _, e in { "Standard", "StandardDecelerate", "StandardAccelerate", "Emphasized", "EmphasizedDecelerate", "EmphasizedAccelerate", "Linear" } do
+check(
+	near(Motion.Duration.Short1, 0.05) and near(Motion.Duration.Medium2, 0.3) and near(Motion.Duration.ExtraLong4, 1.0),
+	"duration spots"
+)
+for _, e in
+	{
+		"Standard",
+		"StandardDecelerate",
+		"StandardAccelerate",
+		"Emphasized",
+		"EmphasizedDecelerate",
+		"EmphasizedAccelerate",
+		"Linear",
+	}
+do
 	check((Motion.Easing :: any)[e] ~= nil, e .. " mapped")
 end
 
 -- state layer opacities
 local O = StateTokens.Opacity
-check(near(O.Hover, 0.08) and near(O.Focus, 0.10) and near(O.Pressed, 0.10) and near(O.Dragged, 0.16), "state opacities")
+check(
+	near(O.Hover, 0.08) and near(O.Focus, 0.10) and near(O.Pressed, 0.10) and near(O.Dragged, 0.16),
+	"state opacities"
+)
 check(near(StateTokens.layerOpacity({}), 0), "idle 0")
 check(near(StateTokens.layerOpacity({ Hovered = true }), 0.08), "hover")
 check(near(StateTokens.layerOpacity({ Hovered = true, Focused = true }), 0.10), "highest wins, not additive")
@@ -64,11 +100,17 @@ for i = 0, Elevation.MaxLevel do
 	check(Elevation.Levels[i].Dp == dps[i], "dp level " .. i)
 	if i > 0 then
 		local a, b = Elevation.Levels[i - 1], Elevation.Levels[i]
-		check(b.BlurRadius >= a.BlurRadius and b.OffsetY >= a.OffsetY and b.Spread >= a.Spread, "level " .. i .. " geometry grows")
+		check(
+			b.BlurRadius >= a.BlurRadius and b.OffsetY >= a.OffsetY and b.Spread >= a.Spread,
+			"level " .. i .. " geometry grows"
+		)
 		check(b.Transparency <= a.Transparency, "level " .. i .. " darker")
 	end
 end
-check(Elevation.levelOf(-3).Dp == 0 and Elevation.levelOf(99).Dp == 12 and Elevation.levelOf(2.4).Dp == 3, "levelOf clamps and rounds")
+check(
+	Elevation.levelOf(-3).Dp == 0 and Elevation.levelOf(99).Dp == 12 and Elevation.levelOf(2.4).Dp == 3,
+	"levelOf clamps and rounds"
+)
 
 if failed > 0 then
 	error(failed .. " check(s) failed")

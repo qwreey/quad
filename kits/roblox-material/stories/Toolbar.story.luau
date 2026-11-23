@@ -34,9 +34,15 @@ return StoryKit.story({
 		local function a(icon: string, label: string): MaterialM.AppBarAction
 			return { Icon = icon, Label = label, OnClick = did(label) }
 		end
-		local config: q.State<Config> = c.Colors:Compute(function(self: q.StateData<any>, _prev: Config?, start: q.State<any>): Config
-			return { Colors = if self:Get() == "Vibrant" then "Vibrant" else "Standard", FabAtStart = start:Get() == true }
-		end, c.FabAtStart)
+		local config: q.State<Config> = c.Colors:Compute(
+			function(self: q.StateData<any>, _prev: Config?, start: q.State<any>): Config
+				return {
+					Colors = if self:Get() == "Vibrant" then "Vibrant" else "Standard",
+					FabAtStart = start:Get() == true,
+				}
+			end,
+			c.FabAtStart
+		)
 		local screen = StoryKit.rebuild<<Config>>(config, function(cfg: Config)
 			return Frame {
 				Name = "Screen",
@@ -49,9 +55,14 @@ return StoryKit.story({
 					Colors = cfg.Colors,
 					Modifier = FrameModifier():Position(UDim2.fromOffset(16, 16)),
 					LeadingContent = {
-						{ Icon = "edit", Label = "Bold", Checked = bold, OnCheckedChange = function(v: boolean)
-							bold:Set(v)
-						end },
+						{
+							Icon = "edit",
+							Label = "Bold",
+							Checked = bold,
+							OnCheckedChange = function(v: boolean)
+								bold:Set(v)
+							end,
+						},
 					},
 					Content = { a("check", "Done"), a("calendar", "Calendar") },
 					TrailingContent = { a("close", "Close") },

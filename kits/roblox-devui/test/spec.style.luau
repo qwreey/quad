@@ -59,24 +59,54 @@ H.section("overrides (Iris names), icons, and typo guards", function()
 		assert(not ok, "expected an error")
 		return tostring(err)
 	end
-	assert(string.find(throws(function()
-		Style.new({ Dark = { ButtonColour = Color3.new() } })
-	end), "must end in", 1, true) ~= nil)
-	assert(string.find(throws(function()
-		Style.new({ Dark = { NopeColor = Color3.new() } })
-	end), "unknown token", 1, true) ~= nil)
-	assert(string.find(throws(function()
-		Style.new({ Dark = { ButtonColor = 1 } })
-	end), "must be a Color3", 1, true) ~= nil)
-	assert(string.find(throws(function()
-		Style.new({ Metrics = { Nope = 1 } })
-	end), "unknown metric", 1, true) ~= nil)
-	assert(string.find(throws(function()
-		local _ = s:ColorOf("Nope")
-	end), "unknown colour token", 1, true) ~= nil)
-	assert(string.find(throws(function()
-		s:SetScheme("Purple" :: any)
-	end), "expected", 1, true) ~= nil)
+	assert(string.find(
+		throws(function()
+			Style.new({ Dark = { ButtonColour = Color3.new() } })
+		end),
+		"must end in",
+		1,
+		true
+	) ~= nil)
+	assert(string.find(
+		throws(function()
+			Style.new({ Dark = { NopeColor = Color3.new() } })
+		end),
+		"unknown token",
+		1,
+		true
+	) ~= nil)
+	assert(string.find(
+		throws(function()
+			Style.new({ Dark = { ButtonColor = 1 } })
+		end),
+		"must be a Color3",
+		1,
+		true
+	) ~= nil)
+	assert(string.find(
+		throws(function()
+			Style.new({ Metrics = { Nope = 1 } })
+		end),
+		"unknown metric",
+		1,
+		true
+	) ~= nil)
+	assert(string.find(
+		throws(function()
+			local _ = s:ColorOf("Nope")
+		end),
+		"unknown colour token",
+		1,
+		true
+	) ~= nil)
+	assert(string.find(
+		throws(function()
+			s:SetScheme("Purple" :: any)
+		end),
+		"expected",
+		1,
+		true
+	) ~= nil)
 end)
 
 H.section("lazy tokens: one cached State per name", function()

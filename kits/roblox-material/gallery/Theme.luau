@@ -78,9 +78,13 @@ return function(ctx: Ctx): Instance
 				theme:Toggle()
 			end,
 		}),
-		Common.Caption(ctx, theme.Scheme:Compute(function(self)
-			return `Scheme: {self:Get()}`
-		end), false),
+		Common.Caption(
+			ctx,
+			theme.Scheme:Compute(function(self)
+				return `Scheme: {self:Get()}`
+			end),
+			false
+		),
 	}
 
 	local swatches: { Instance } = {}
@@ -125,6 +129,11 @@ return function(ctx: Ctx): Instance
 	return Common.Section(ctx, "Theme", "Theme", {
 		Common.Group(ctx, "Scheme", switchRow, "Every bound property tweens to the new role over 300 ms."),
 		Common.Group(ctx, "Role preview", swatches, "Each swatch is `theme.Color.<Role>`, an animated State<Color3>."),
-		Common.Group(ctx, "Overrides", branded, "`Theme.new{ Overrides = { Light = { Primary = ... }, Dark = { ... } } }`; the scheme follows the panel through an Effect."),
+		Common.Group(
+			ctx,
+			"Overrides",
+			branded,
+			"`Theme.new{ Overrides = { Light = { Primary = ... }, Dark = { ... } } }`; the scheme follows the panel through an Effect."
+		),
 	})
 end

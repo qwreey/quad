@@ -21,7 +21,10 @@ local Input = require("../src/Input")
 local UIS = H.UserInputService
 local function mouseAt(x: number, y: number)
 	H.setMouse(x, y)
-	UIS.InputChanged:Fire(H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(x, y, 0) }), false)
+	UIS.InputChanged:Fire(
+		H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(x, y, 0) }),
+		false
+	)
 end
 local function pressOn(signal: any, x: number, y: number)
 	signal:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(x, y, 0) }), true)
@@ -53,40 +56,43 @@ local function fixture()
 	return pg, gui, manager, win
 end
 
-H.section("hover: a row covered by another window is not hovered; raising / moving re-judges; leave stops watching", function()
-	local moves0 = moveConns()
-	local _pg, gui, manager, win = fixture()
-	local a = win("A", 0, 0)
-	local b = win("B", 50, 0) -- registered later: on top, covers A's row from x = 50
-	H.setMouse(60, 20)
-	H.fire(a.Row, "MouseEnter", 60, 20)
-	assert(a.Hover.Hovered:Get() == false, "covered by B: the engine's MouseEnter is not a hover")
-	assert(moveConns() == moves0 + 1, "one global move listener while something is entered")
-	a.Slot:Focus()
-	H.advance(0)
-	assert(a.Hover.Hovered:Get() == true, "A raised under a still mouse: re-judged")
-	b.Slot:Focus()
-	H.advance(0)
-	assert(a.Hover.Hovered:Get() == false)
-	mouseAt(20, 20) -- off B
-	assert(a.Hover.Hovered:Get() == true, "moved off the cover")
-	mouseAt(60, 20)
-	assert(a.Hover.Hovered:Get() == false, "moved back under it")
-	H.fire(a.Row, "MouseLeave")
-	assert(a.Hover.Hovered:Get() == false and moveConns() == moves0, "leave: the move listener is closed")
-	-- a hidden cover: B's Visible goes false (Window binds it to Open)
-	H.setMouse(60, 20)
-	H.fire(a.Row, "MouseEnter", 60, 20)
-	assert(a.Hover.Hovered:Get() == false)
-	b.Root.Visible = false
-	H.advance(0)
-	assert(a.Hover.Hovered:Get() == true, "the cover was hidden")
-	H.fire(a.Row, "MouseLeave")
-	assert(manager.Focused:Get() ~= nil)
-	gui:Destroy()
-	assert(moveConns() == moves0)
-	H.assertNoDebugOutput("hover")
-end)
+H.section(
+	"hover: a row covered by another window is not hovered; raising / moving re-judges; leave stops watching",
+	function()
+		local moves0 = moveConns()
+		local _pg, gui, manager, win = fixture()
+		local a = win("A", 0, 0)
+		local b = win("B", 50, 0) -- registered later: on top, covers A's row from x = 50
+		H.setMouse(60, 20)
+		H.fire(a.Row, "MouseEnter", 60, 20)
+		assert(a.Hover.Hovered:Get() == false, "covered by B: the engine's MouseEnter is not a hover")
+		assert(moveConns() == moves0 + 1, "one global move listener while something is entered")
+		a.Slot:Focus()
+		H.advance(0)
+		assert(a.Hover.Hovered:Get() == true, "A raised under a still mouse: re-judged")
+		b.Slot:Focus()
+		H.advance(0)
+		assert(a.Hover.Hovered:Get() == false)
+		mouseAt(20, 20) -- off B
+		assert(a.Hover.Hovered:Get() == true, "moved off the cover")
+		mouseAt(60, 20)
+		assert(a.Hover.Hovered:Get() == false, "moved back under it")
+		H.fire(a.Row, "MouseLeave")
+		assert(a.Hover.Hovered:Get() == false and moveConns() == moves0, "leave: the move listener is closed")
+		-- a hidden cover: B's Visible goes false (Window binds it to Open)
+		H.setMouse(60, 20)
+		H.fire(a.Row, "MouseEnter", 60, 20)
+		assert(a.Hover.Hovered:Get() == false)
+		b.Root.Visible = false
+		H.advance(0)
+		assert(a.Hover.Hovered:Get() == true, "the cover was hidden")
+		H.fire(a.Row, "MouseLeave")
+		assert(manager.Focused:Get() ~= nil)
+		gui:Destroy()
+		assert(moveConns() == moves0)
+		H.assertNoDebugOutput("hover")
+	end
+)
 
 H.section("hover and tooltip: an open popup's click-outside catcher covers everything; closing it re-judges", function()
 	local _pg, gui, _manager, win = fixture()
@@ -126,51 +132,54 @@ H.section("hover and tooltip: an open popup's click-outside catcher covers every
 	H.assertNoDebugOutput("popup and tooltip")
 end)
 
-H.section("press-to-front: through a tooltip raises the window; a popup row or another ScreenGui's button does not", function()
-	local pg, gui, manager, win = fixture()
-	local o = Overlay.new()
-	o.Layer.Parent = gui
-	local a = win("A", 0, 0)
-	local b = win("B", 50, 0)
-	b.Slot:Focus()
-	-- a tooltip-like popup (no catcher, takes no input) over A only
-	local label = TextLabel({ Name = "Hint", Text = "hint" })
-	local tipPopup = o:Open({ Content = label, Position = Vector2.new(0, 0), CloseOnClickOutside = false })
-	H.setAbs(label, 0, 0, 40, 40)
-	pressOn(UIS.InputBegan, 20, 20)
-	assert(manager.Focused:Get() == a.Slot.Id, "a press through a tooltip reaches window A")
-	tipPopup:Close()
+H.section(
+	"press-to-front: through a tooltip raises the window; a popup row or another ScreenGui's button does not",
+	function()
+		local pg, gui, manager, win = fixture()
+		local o = Overlay.new()
+		o.Layer.Parent = gui
+		local a = win("A", 0, 0)
+		local b = win("B", 50, 0)
+		b.Slot:Focus()
+		-- a tooltip-like popup (no catcher, takes no input) over A only
+		local label = TextLabel({ Name = "Hint", Text = "hint" })
+		local tipPopup = o:Open({ Content = label, Position = Vector2.new(0, 0), CloseOnClickOutside = false })
+		H.setAbs(label, 0, 0, 40, 40)
+		pressOn(UIS.InputBegan, 20, 20)
+		assert(manager.Focused:Get() == a.Slot.Id, "a press through a tooltip reaches window A")
+		tipPopup:Close()
 
-	-- a popup without catcher that holds a button (a submenu) over B: the press is the popup's
-	b.Slot:Focus()
-	local rowBtn = TextButton({ Name = "Item", Text = "" })
-	local sub = o:Open({ Content = Frame({ rowBtn }), Position = Vector2.new(0, 0), CloseOnClickOutside = false })
-	H.setAbs(rowBtn, 0, 0, 40, 40)
-	pressOn(UIS.InputBegan, 20, 20)
-	assert(manager.Focused:Get() == b.Slot.Id, "a press on a popup's button changes nothing")
-	sub:Close()
+		-- a popup without catcher that holds a button (a submenu) over B: the press is the popup's
+		b.Slot:Focus()
+		local rowBtn = TextButton({ Name = "Item", Text = "" })
+		local sub = o:Open({ Content = Frame({ rowBtn }), Position = Vector2.new(0, 0), CloseOnClickOutside = false })
+		H.setAbs(rowBtn, 0, 0, 40, 40)
+		pressOn(UIS.InputBegan, 20, 20)
+		assert(manager.Focused:Get() == b.Slot.Id, "a press on a popup's button changes nothing")
+		sub:Close()
 
-	-- a HUD button in a ScreenGui drawn above
-	local hud = Instance.new("ScreenGui")
-	hud.DisplayOrder = 10
-	hud.Parent = pg
-	local hudButton = TextButton({ Name = "Hud", Text = "" })
-	H.setAbs(hudButton, 0, 0, 40, 40)
-	hudButton.Parent = hud
-	pressOn(UIS.InputBegan, 20, 20)
-	assert(manager.Focused:Get() == b.Slot.Id, "another ScreenGui's button above takes the press")
-	hud:Destroy()
+		-- a HUD button in a ScreenGui drawn above
+		local hud = Instance.new("ScreenGui")
+		hud.DisplayOrder = 10
+		hud.Parent = pg
+		local hudButton = TextButton({ Name = "Hud", Text = "" })
+		H.setAbs(hudButton, 0, 0, 40, 40)
+		hudButton.Parent = hud
+		pressOn(UIS.InputBegan, 20, 20)
+		assert(manager.Focused:Get() == b.Slot.Id, "another ScreenGui's button above takes the press")
+		hud:Destroy()
 
-	-- a detached window is never hit
-	a.Root.Parent = nil
-	pressOn(UIS.InputBegan, 20, 20)
-	assert(manager.Focused:Get() == b.Slot.Id, "detached A is not in the engine's list")
-	a.Root.Parent = gui
-	pressOn(UIS.InputBegan, 20, 20)
-	assert(manager.Focused:Get() == a.Slot.Id)
-	gui:Destroy()
-	H.assertNoDebugOutput("press")
-end)
+		-- a detached window is never hit
+		a.Root.Parent = nil
+		pressOn(UIS.InputBegan, 20, 20)
+		assert(manager.Focused:Get() == b.Slot.Id, "detached A is not in the engine's list")
+		a.Root.Parent = gui
+		pressOn(UIS.InputBegan, 20, 20)
+		assert(manager.Focused:Get() == a.Slot.Id)
+		gui:Destroy()
+		H.assertNoDebugOutput("press")
+	end
+)
 
 H.section("Input.use moves the press and move listeners to the new service", function()
 	local _pg, gui, manager, win = fixture()

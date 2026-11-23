@@ -222,7 +222,10 @@ function methods.Peek(self: any, key: any): any
 		-- The setter path refuses these keys, so Peek must not answer nil for them as if the
 		-- field were absent
 		-- Ref: H-448 H-469 G-21 Q32
-		Err.errorBeforeNearest(`Quad0049 Modifier:Peek: key must be a non-empty string (got {if key == "" then '""' else typeof(key)})`, SURFACE)
+		Err.errorBeforeNearest(
+			`Quad0049 Modifier:Peek: key must be a non-empty string (got {if key == "" then '""' else typeof(key)})`,
+			SURFACE
+		)
 	end
 	return self[FieldsKey][key] -- raw: State handle stays a handle, None stays None
 end
@@ -249,7 +252,10 @@ function methods.As(self: any, name: any): any
 		Err.errorBeforeNearest(`Quad0051 Modifier:As: name must be a class name string (got {typeof(name)})`, SURFACE)
 	end
 	if not known[name] then
-		Err.errorBeforeNearest(`Quad0052 Modifier: unknown modifier class "{name}" - Modifier.TypedFactory/DefineSubtype it first`, SURFACE)
+		Err.errorBeforeNearest(
+			`Quad0052 Modifier: unknown modifier class "{name}" - Modifier.TypedFactory/DefineSubtype it first`,
+			SURFACE
+		)
 	end
 	return retag(self, name)
 end
@@ -267,7 +273,10 @@ local function Overridden(...: any): any
 	for i = 1, n do
 		local arg = select(i, ...)
 		if not isModifier(arg) then
-			Err.errorBeforeNearest(`Quad0054 Modifier.Overridden: argument #{i} is not a Modifier (got {typeof(arg)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0054 Modifier.Overridden: argument #{i} is not a Modifier (got {typeof(arg)})`,
+				SURFACE
+			)
 		end
 		for k, v in arg[FieldsKey] do
 			merged[k] = v -- baked values only - no State/function branching (modifier-plan 9)
@@ -296,11 +305,17 @@ local function castClosure(target: string): (any) -> any
 		if not known[target] then
 			-- Do not send the user to :As(name): it raises Quad0052 for the same class
 			-- Ref: H-954
-			Err.errorBeforeNearest(`Quad0055 Modifier: unknown modifier class "{target}" - Modifier.TypedFactory/DefineSubtype it first - :As(name) needs the same registration`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0055 Modifier: unknown modifier class "{target}" - Modifier.TypedFactory/DefineSubtype it first - :As(name) needs the same registration`,
+				SURFACE
+			)
 		end
 		local tag = selfArg.__quadModifier
 		if tag ~= true and tag ~= target and not isAncestorOrSelf(tag, target) then
-			Err.errorBeforeNearest(`Quad0056 Modifier: cannot cast a "{tag}" modifier to "{target}" - not an ancestor (use :As(name) to force)`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0056 Modifier: cannot cast a "{tag}" modifier to "{target}" - not an ancestor (use :As(name) to force)`,
+				SURFACE
+			)
 		end
 		return retag(selfArg, target)
 	end
@@ -342,7 +357,10 @@ local function setterClosure(key: string): (any, any) -> any
 			-- level 2 = the user's `mod:Field(...)` line (the closure is not
 			-- table-reached, so no tag)
 			-- Ref: H-250
-			error(`Quad0057 Modifier: field "{key}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)`, 2) -- error-code: shared
+			error(
+				`Quad0057 Modifier: field "{key}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)`, -- error-code: shared
+				2
+			)
 		end
 		if type(value) == "function" then
 			-- A transform that RETURNS a function would store a raw function in the field, which the
@@ -351,7 +369,10 @@ local function setterClosure(key: string): (any, any) -> any
 			-- plain-field branch can get here (a State field's transform makes a State; a literal
 			-- function is always a transform).
 			-- Ref: 2026-10-01 Q79 round13 modifier-plan 3
-			error(`Quad0063 Modifier: the transform for field "{key}" returned a function - a field cannot hold a function (an event handler does not belong in a Modifier; put it as an inline key on the element, or wrap it in a State)`, 2) -- error-code: shared
+			error(
+				`Quad0063 Modifier: the transform for field "{key}" returned a function - a field cannot hold a function (an event handler does not belong in a Modifier; put it as an inline key on the element, or wrap it in a State)`, -- error-code: shared
+				2
+			)
 		end
 		local newFields = table.clone(oldFields)
 		newFields[key] = value
@@ -387,7 +408,12 @@ function ModifierMT.__index(_self: any, key: any): any
 		-- `construct` in turn refuses the keys this path can never make into setters.
 		-- Non-string keys (AttrKey/MapperDescriptor) go in the props table directly.
 		-- Ref: 2026-09-07 H-310 H-448 Q11
-		Err.errorBeforeNearest("Quad0058 Modifier: setter keys must be strings (got " .. typeof(key) .. ") - put a non-string key in the props table itself (Frame { [key] = value })", SURFACE)
+		Err.errorBeforeNearest(
+			"Quad0058 Modifier: setter keys must be strings (got "
+				.. typeof(key)
+				.. ") - put a non-string key in the props table itself (Frame { [key] = value })",
+			SURFACE
+		)
 	end
 	return setterClosure(key)
 end
@@ -429,39 +455,62 @@ local function construct(tag: any, ...: any): any
 		elseif isPlainFieldTable(arg) then
 			for k, v in arg :: { [any]: any } do
 				if type(k) ~= "string" or k == "" then
-					Err.errorBeforeNearest(`Quad0059 Modifier: initial-field table keys must be non-empty field names (got {if k == "" then '""' else typeof(k)} at argument #{i})`, SURFACE)
+					Err.errorBeforeNearest(
+						`Quad0059 Modifier: initial-field table keys must be non-empty field names (got {if k == ""
+							then '""'
+							else typeof(k)} at argument #{i})`,
+						SURFACE
+					)
 				end
 				-- The same keys the setter path can never produce - a cast-prefix
 				-- name (`AsTextLabl` - the header's typo case) or a reserved method name would land
 				-- as a field here and be unreachable through `mod:X(...)`
 				-- Ref: H-448 round3
 				if methods[k] ~= nil then
-					Err.errorBeforeNearest(`Quad0060 Modifier: field "{k}" collides with a reserved Modifier method`, SURFACE)
+					Err.errorBeforeNearest(
+						`Quad0060 Modifier: field "{k}" collides with a reserved Modifier method`,
+						SURFACE
+					)
 				end
 				if string.match(k, "^As%u") ~= nil then
-					Err.errorBeforeNearest(`Quad0061 Modifier: field "{k}" matches the reserved cast prefix As<Class> - casts are methods, not fields`, SURFACE)
+					Err.errorBeforeNearest(
+						`Quad0061 Modifier: field "{k}" matches the reserved cast prefix As<Class> - casts are methods, not fields`,
+						SURFACE
+					)
 				end
 				if string.sub(k, 1, 2) == "__" then
 					-- The `__index` twin of this gate - both creation paths must refuse the same keys;
 					-- a `__apply` field here would die much later in Dispatch with "no handler matched
 					-- key __apply"
 					-- Ref: H-310 H-552 H-561 round11
-					Err.errorBeforeNearest(`Quad0062 Modifier: field "{k}" starts with "__" - metamethod-looking names are never properties`, SURFACE)
+					Err.errorBeforeNearest(
+						`Quad0062 Modifier: field "{k}" starts with "__" - metamethod-looking names are never properties`,
+						SURFACE
+					)
 				end
 				if type(v) == "function" then
 					-- A bare "use mod:{k}(fn)" hint would point an EVENT handler at the transform-function
 					-- arm (the setter would call it once with old=nil and store nil), so the message says
 					-- Modifiers carry no events (the backend's `Modifier<C>` type omits them).
 					-- Ref: 2026-09-16 modifier-plan.md
-					Err.errorBeforeNearest(`Quad0063 Modifier: field "{k}" in an initial-field table cannot be a function - a transform goes through mod:{k}(fn); an event handler does not belong in a Modifier (put it as an inline key on the element, or wrap it in a State)`, SURFACE) -- error-code: shared
+					Err.errorBeforeNearest(
+						`Quad0063 Modifier: field "{k}" in an initial-field table cannot be a function - a transform goes through mod:{k}(fn); an event handler does not belong in a Modifier (put it as an inline key on the element, or wrap it in a State)`, -- error-code: shared
+						SURFACE
+					)
 				end
 				if isHandlerLayerValue(v) then
-					Err.errorBeforeNearest(`Quad0057 Modifier: field "{k}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)`, SURFACE) -- error-code: shared
+					Err.errorBeforeNearest(
+						`Quad0057 Modifier: field "{k}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)`, -- error-code: shared
+						SURFACE
+					)
 				end
 				merged[k] = v
 			end
 		else
-			Err.errorBeforeNearest(`Quad0065 Modifier: argument #{i} must be a Modifier or a plain field table (got {typeof(arg)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0065 Modifier: argument #{i} must be a Modifier or a plain field table (got {typeof(arg)})`,
+				SURFACE
+			)
 		end
 	end
 	return newModifier(merged, tag)
@@ -469,7 +518,10 @@ end
 
 local function checkName(fn: string, what: string, name: any)
 	if type(name) ~= "string" or name == "" then
-		Err.errorBeforeNearest(`Quad0066 Modifier.{fn}: {what} must be a non-empty class name string (got {typeof(name)})`, SURFACE)
+		Err.errorBeforeNearest(
+			`Quad0066 Modifier.{fn}: {what} must be a non-empty class name string (got {typeof(name)})`,
+			SURFACE
+		)
 	end
 end
 
@@ -506,7 +558,10 @@ local function DefineSubtype(parent: any, subtype: any)
 	checkName("DefineSubtype", "parent", parent)
 	checkName("DefineSubtype", "subtype", subtype)
 	if parent == subtype or isAncestorOrSelf(subtype, parent) then
-		Err.errorBeforeNearest(`Quad0067 Modifier.DefineSubtype: cannot make "{subtype}" a subtype of "{parent}" - that would make a cycle`, SURFACE)
+		Err.errorBeforeNearest(
+			`Quad0067 Modifier.DefineSubtype: cannot make "{subtype}" a subtype of "{parent}" - that would make a cycle`,
+			SURFACE
+		)
 	end
 	known[parent] = true
 	known[subtype] = true
@@ -586,12 +641,18 @@ local function flatten(input: { [any]: any }): { [any]: any }
 		-- so most prop values (numbers, strings, userdata) skip the brand lookup
 		-- Ref: 2026-10-06 Q167 round14
 		if type(v) == "table" and isModifier(v) then
-			Err.errorBefore(`Quad0068 Modifier: a Modifier cannot be a value of key "{tostring(k)}" - place it in the array part`, SURFACE) -- error-code: shared
+			Err.errorBefore(
+				`Quad0068 Modifier: a Modifier cannot be a value of key "{tostring(k)}" - place it in the array part`, -- error-code: shared
+				SURFACE
+			)
 		end
 		-- The Spread twin of Quad0068 (the array-part Spreads were expanded just before - Dispatch drive)
 		-- Ref: 2026-10-20 3.4.0
 		if type(v) == "table" and isSpread(v) then
-			Err.errorBefore(`Quad0068 Dispatch.drive: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part`, SURFACE) -- error-code: shared
+			Err.errorBefore(
+				`Quad0068 Dispatch.drive: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part`, -- error-code: shared
+				SURFACE
+			)
 		end
 	end
 	for i = n, 1, -1 do -- NOTE: reverse - the LAST modifier must write first

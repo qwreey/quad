@@ -143,8 +143,16 @@ export type function Build(mode: type, cls: type, policy: type)
 		return out
 	end
 	local tweenable = {
-		number = true, boolean = true, CFrame = true, Rect = true, Color3 = true,
-		UDim = true, UDim2 = true, Vector2 = true, Vector2int16 = true, Vector3 = true,
+		number = true,
+		boolean = true,
+		CFrame = true,
+		Rect = true,
+		Color3 = true,
+		UDim = true,
+		UDim2 = true,
+		Vector2 = true,
+		Vector2int16 = true,
+		Vector3 = true,
 	}
 	-- a union value type (a shorthand's `number | UDim`) is tweenable when every member is (gen-d's earlier rule)
 	-- Ref: Q34 (a)
@@ -356,18 +364,30 @@ export type function Build(mode: type, cls: type, policy: type)
 			t:setproperty(types.singleton("Peek"), peek)
 		end
 		local U = types.generic("U")
-		t:setproperty(types.singleton("Apply"),
-			types.newfunction({ head = { types.any, types.newfunction({ head = { types.any } }, { head = { U } }) } },
-				{ head = { U } }, { U }))
-		t:setproperty(types.singleton("Overridden"),
-			types.newfunction({ head = { t }, tail = types.any }, { head = { types.any } }))
+		t:setproperty(
+			types.singleton("Apply"),
+			types.newfunction(
+				{ head = { types.any, types.newfunction({ head = { types.any } }, { head = { U } }) } },
+				{ head = { U } },
+				{ U }
+			)
+		)
+		t:setproperty(
+			types.singleton("Overridden"),
+			types.newfunction({ head = { t }, tail = types.any }, { head = { types.any } })
+		)
 		local AT = types.generic("T")
-		t:setproperty(types.singleton("As"),
-			types.newfunction({ head = { t, types.optional(types.string) } }, { head = { AT } }, { AT }))
+		t:setproperty(
+			types.singleton("As"),
+			types.newfunction({ head = { t, types.optional(types.string) } }, { head = { AT } }, { AT })
+		)
 		t:setproperty(types.singleton("As" .. key), types.newfunction({ head = { t } }, { head = { t } }))
 		for _, d in descendantsOf(c) do
 			if tostring(d) ~= key then
-				t:setproperty(types.singleton("As" .. tostring(d)), types.newfunction({ head = { t } }, { head = { modOf(d) } }))
+				t:setproperty(
+					types.singleton("As" .. tostring(d)),
+					types.newfunction({ head = { t } }, { head = { modOf(d) } })
+				)
 			end
 		end
 		for _, n in names do
@@ -385,13 +405,21 @@ export type function Build(mode: type, cls: type, policy: type)
 					stored = types.unionof(i.ty, tw)
 				end
 				local view = rotbl({ __quadState = TRUE, __quadStateValue = stored })
-				view:setproperty(types.singleton("Get"), types.newfunction({ head = { types.any } }, { head = { stored } }))
+				view:setproperty(
+					types.singleton("Get"),
+					types.newfunction({ head = { types.any } }, { head = { stored } })
+				)
 				oldArms[#oldArms + 1] = view
 				oldArms[#oldArms + 1] = NONE
 				oldArms[#oldArms + 1] = NIL
-				local transform = types.newfunction({ head = { types.unionof(table.unpack(oldArms)) } }, { head = { v } })
-				t:setproperty(types.singleton(n),
-					types.newfunction({ head = { t, types.unionof(v, transform) } }, { head = { t } }))
+				local transform = types.newfunction(
+					{ head = { types.unionof(table.unpack(oldArms)) } },
+					{ head = { v } }
+				)
+				t:setproperty(
+					types.singleton(n),
+					types.newfunction({ head = { t, types.unionof(v, transform) } }, { head = { t } })
+				)
 			end
 		end
 		return t
@@ -435,7 +463,10 @@ export type function Build(mode: type, cls: type, policy: type)
 		local t = types.newtable()
 		spreadCache[key] = t
 		t:setreadproperty(types.singleton("__quadSpread"), types.singleton(key))
-		t:setproperty(types.singleton("Append"), types.newfunction({ head = { t, intoOf(c, "__quadSpread") } }, { head = {} }))
+		t:setproperty(
+			types.singleton("Append"),
+			types.newfunction({ head = { t, intoOf(c, "__quadSpread") } }, { head = {} })
+		)
 		return t
 	end
 
@@ -468,8 +499,10 @@ export type function Build(mode: type, cls: type, policy: type)
 		-- `(key) -> (MapperProps<C>) -> MapperDescriptor` (policy = MapperPolicy: its Child admits nested descriptors)
 		local key = sub(policy, "MapperKey") or types.string
 		local result = sub(policy, "MapperResult") or types.any
-		return types.newfunction({ head = { key } },
-			{ head = { types.newfunction({ head = { propsOf(cls) } }, { head = { result } }) } })
+		return types.newfunction(
+			{ head = { key } },
+			{ head = { types.newfunction({ head = { propsOf(cls) } }, { head = { result } }) } }
+		)
 	elseif M == "events" then
 		local classes: { type } = {}
 		if cls.tag == "union" then
@@ -546,12 +579,20 @@ export type function Build(mode: type, cls: type, policy: type)
 			local np, ne, ns = 0, 0, 0
 			for _, n in names do
 				local k = info[n].kind
-				if k == "event" then ne += 1 elseif k == "shorthand" then ns += 1 else np += 1 end
+				if k == "event" then
+					ne += 1
+				elseif k == "shorthand" then
+					ns += 1
+				else
+					np += 1
+				end
 			end
 			local rn, ri = collect(c, true)
 			local nr = 0
 			for _, n in rn do
-				if ri[n].kind == "prop" then nr += 1 end
+				if ri[n].kind == "prop" then
+					nr += 1
+				end
 			end
 			out[#out + 1] = tostring(c) .. " " .. np .. "/" .. ne .. "/" .. ns .. " r" .. nr
 		end
@@ -561,7 +602,6 @@ export type function Build(mode: type, cls: type, policy: type)
 	print("Build: unknown mode " .. tostring(M))
 	return types.never
 end
-
 
 -- public aliases, under the decided public names
 -- Ref: research/declaration-naming-table.md 5 (the 3.4.0 names)
@@ -585,12 +625,21 @@ export type Surface<CM, MM, P, MP> = {
 	Modifier: <K>(name: K & keyof<MM>) -> Build<"modctor", index<MM, K>, P>,
 	Spread: <K>(name: K & keyof<MM>) -> Build<"spreadctor", index<MM, K>, P>,
 	Mapper: <K>(name: K & keyof<CM>) -> Build<"mapperctor", index<CM, K>, MP>,
-	OnChange: <C0>(class: C0 & keyof<MM>) -> <K>(name: K & keyof<Build<"readmap", index<MM, C0>, P>>)
-		-> (fn: (index<Build<"readmap", index<MM, C0>, P>, K>) -> ()) -> OnChangeDescriptor<K>,
-	OnEvent: <C0>(class: C0 & keyof<MM>) -> <K>(name: K & keyof<Build<"events", index<MM, C0>, P>>)
-		-> (fn: index<Build<"events", index<MM, C0>, P>, K>) -> OnEventDescriptor<K>,
-	Out: <C0>(class: C0 & keyof<MM>) -> <K>(name: K & keyof<Build<"readmap", index<MM, C0>, P>>)
-		-> (src: QuadTypes.SourceMarker<index<Build<"readmap", index<MM, C0>, P>, K>>) -> OnChangeDescriptor<K>, -- writable input: the invariant SourceMarker (typing-limits 8.25's blocker was the marker + Set shape)
+	OnChange: <C0>(
+		class: C0 & keyof<MM>
+	) -> <K>(
+		name: K & keyof<Build<"readmap", index<MM, C0>, P>>
+	) -> (fn: (index<Build<"readmap", index<MM, C0>, P>, K>) -> ()) -> OnChangeDescriptor<K>,
+	OnEvent: <C0>(
+		class: C0 & keyof<MM>
+	) -> <K>(
+		name: K & keyof<Build<"events", index<MM, C0>, P>>
+	) -> (fn: index<Build<"events", index<MM, C0>, P>, K>) -> OnEventDescriptor<K>,
+	Out: <C0>(
+		class: C0 & keyof<MM>
+	) -> <K>(
+		name: K & keyof<Build<"readmap", index<MM, C0>, P>>
+	) -> (src: QuadTypes.SourceMarker<index<Build<"readmap", index<MM, C0>, P>, K>>) -> OnChangeDescriptor<K>, -- writable input: the invariant SourceMarker (typing-limits 8.25's blocker was the marker + Set shape)
 }
 export type BuiltinSurface = Surface<Data.CreatableMap, Data.ModClassMap, Policy, MapperPolicy>
 export type ForClasses = <M>() -> Surface<M, M, PolicyFor<M>, MapperPolicyFor<M>>
@@ -607,6 +656,8 @@ export type ModifierFieldOut<T> = Types.ModifierFieldOut<T>
 -- Ref: 2026-11-06
 export type ModifierField<T> =
 	(T | Types.TweenView<T> | QuadTypes.StateMarker<T | Types.TweenView<T>> | QuadTypes.None)?
-	| ((old: ModifierFieldOut<T>?) -> (T | Types.TweenView<T> | QuadTypes.StateMarker<T | Types.TweenView<T>> | QuadTypes.None)?)
+	| ((
+		old: ModifierFieldOut<T>?
+	) -> (T | Types.TweenView<T> | QuadTypes.StateMarker<T | Types.TweenView<T>> | QuadTypes.None)?)
 
 return {}

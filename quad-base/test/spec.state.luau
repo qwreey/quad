@@ -57,7 +57,10 @@ do
 	local d: State<number> = s:Compute(function(x)
 		return x:Get()
 	end)
-	assert(Brand.StateBrand:Is(d) and Quad.isState(d) and not Quad.isSource(d) and not Quad.isEpoch(d), "a derived node is a State, not a Source/Epoch")
+	assert(
+		Brand.StateBrand:Is(d) and Quad.isState(d) and not Quad.isSource(d) and not Quad.isEpoch(d),
+		"a derived node is a State, not a Source/Epoch"
+	)
 	local p = probe(d)
 	s:Set(2)
 	assert(p.count == 1 and p.last == s, "downstream receives the SAME source epoch, not the node")
@@ -72,7 +75,10 @@ do
 	end
 	(d :: any)._subs[joiner] = true
 	s:Set(3)
-	assert(joiner.count == 1 and late ~= nil and (late :: any).count == 0, "a subscriber added mid-wave is not visited in that wave")
+	assert(
+		joiner.count == 1 and late ~= nil and (late :: any).count == 0,
+		"a subscriber added mid-wave is not visited in that wave"
+	)
 	s:Set(4)
 	assert((late :: any).count == 1, "…but from the next wave on")
 	print("PASS")
@@ -122,7 +128,9 @@ do
 end
 
 print()
-print("=== 5. 규칙 2 — 값은 이미 최신(앞당겨 읽음)인데 emit이 오면 통지만 하고 재계산 없음 ===")
+print(
+	"=== 5. 규칙 2 — 값은 이미 최신(앞당겨 읽음)인데 emit이 오면 통지만 하고 재계산 없음 ==="
+)
 do
 	local s = Source(1)
 	local runs = 0
@@ -136,7 +144,7 @@ do
 	s:Set(2)
 	assert(d:Get() == 2 and runs == 2, "advanced the value via Refresh")
 	local p = probe(d)
-	subs[d] = true;
+	subs[d] = true
 	(d :: any):_receive(s) -- the late emit for the same revision arrives
 	assert(p.count == 1, "rule 2: notify downstream")
 	assert(d:Get() == 2 and runs == 2, "…without recomputing (value was already current)")
@@ -192,14 +200,19 @@ do
 	local okSame, errSame = pcall(function()
 		e:Get()
 	end)
-	assert(not okSame and string.find(tostring(errSame), "an earlier read that threw", 1, true) ~= nil, "same generation: the stamp stays")
+	assert(
+		not okSame and string.find(tostring(errSame), "an earlier read that threw", 1, true) ~= nil,
+		"same generation: the stamp stays"
+	)
 	s:Set(3)
 	assert(e:Get() == 3, "a thrown fn never marked the cache valid — recomputed on the next generation")
 	print("PASS")
 end
 
 print()
-print("=== 7. :Depend — pass-through 새 노드, 구독만 넓힘; :Compute(fn, ...deps) — 노드 1개, positional lazy deps ===")
+print(
+	"=== 7. :Depend — pass-through 새 노드, 구독만 넓힘; :Compute(fn, ...deps) — 노드 1개, positional lazy deps ==="
+)
 do
 	local a, b = Source(1), Source(10)
 	local w: State<number> = a:Depend(b)
@@ -248,7 +261,9 @@ do
 end
 
 print()
-print("=== 9. self는 리시버의 lazy 핸들 — 결과 노드가 아니다; 조건부로 self:Get을 건너뛰면 계산 안 됨 ===")
+print(
+	"=== 9. self는 리시버의 lazy 핸들 — 결과 노드가 아니다; 조건부로 self:Get을 건너뛰면 계산 안 됨 ==="
+)
 do
 	local runs = 0
 	local s = Source(1)
@@ -288,7 +303,10 @@ do
 		local ok, err = pcall(function()
 			(s :: any):Apply(bad) -- `any` 인자는 오버로드를 못 고르므로 리시버 쪽을 캐스트
 		end)
-		assert(not ok and string.find(tostring(err), "__apply", 1, true) ~= nil, "non-factory rejected with level 2: " .. tostring(err))
+		assert(
+			not ok and string.find(tostring(err), "__apply", 1, true) ~= nil,
+			"non-factory rejected with level 2: " .. tostring(err)
+		)
 		assert(string.find(tostring(err), "spec.state.luau", 1, true) ~= nil, "points at the caller")
 	end
 	print("PASS")
@@ -330,7 +348,9 @@ do
 end
 
 print()
-print("=== 12. 가드 — Compute 결과가 Modifier면 캐싱 전에 error(level 3, H-205); dep이 State가 아니면 error ===")
+print(
+	"=== 12. 가드 — Compute 결과가 Modifier면 캐싱 전에 error(level 3, H-205); dep이 State가 아니면 error ==="
+)
 do
 	local mod = {}
 	Brand.ModifierBrand:Register(mod)
@@ -346,7 +366,10 @@ do
 	-- 방향은 outermost - 디스패치가 lazy recompute를 처음 강제하는 경로에선 nearest가
 	-- StateHandler의 내부 프레임에 걸리므로; 그 경로의 검사는 `spec.dispatch` 18절
 	-- Ref: 2026-08-31 H-205, 2026-09-07 Q7 (a) H-416
-	assert(string.find(tostring(err), "spec.state.luau", 1, true) ~= nil, "direct Get: blames the caller, not quad internals")
+	assert(
+		string.find(tostring(err), "spec.state.luau", 1, true) ~= nil,
+		"direct Get: blames the caller, not quad internals"
+	)
 	assert((d :: any)._cache == nil, "nothing was cached")
 	local ok2, err2 = pcall(function()
 		s:Compute(function(x)
@@ -370,7 +393,10 @@ do
 			return x:Get()
 		end, nil :: any)
 	end)
-	assert(not ok and string.find(tostring(err), "dep #2 is nil", 1, true) ~= nil, "trailing nil dep: " .. tostring(err))
+	assert(
+		not ok and string.find(tostring(err), "dep #2 is nil", 1, true) ~= nil,
+		"trailing nil dep: " .. tostring(err)
+	)
 	assert(string.find(tostring(err), "spec.state.luau", 1, true) ~= nil, "points at the caller")
 	local other = Source(2)
 	local ok2, err2 = pcall(function()
@@ -378,7 +404,10 @@ do
 			return x:Get()
 		end, other, nil :: any, other)
 	end)
-	assert(not ok2 and string.find(tostring(err2), "dep #3 is nil", 1, true) ~= nil, "mid-list nil dep: " .. tostring(err2))
+	assert(
+		not ok2 and string.find(tostring(err2), "dep #3 is nil", 1, true) ~= nil,
+		"mid-list nil dep: " .. tostring(err2)
+	)
 	local ok3 = pcall(function()
 		s:Depend(nil :: any)
 	end)
@@ -388,13 +417,18 @@ do
 	local ok4, err4 = pcall(function()
 		(s :: any):Compute(42)
 	end)
-	assert(not ok4 and string.find(tostring(err4), "Compute fn must be a function", 1, true) ~= nil, "non-function fn: " .. tostring(err4))
+	assert(
+		not ok4 and string.find(tostring(err4), "Compute fn must be a function", 1, true) ~= nil,
+		"non-function fn: " .. tostring(err4)
+	)
 	assert(string.find(tostring(err4), "spec.state.luau", 1, true) ~= nil, "points at the caller")
 	print("PASS")
 end
 
 print()
-print("=== 14. round10 Q50 (a) (2026-09-17) — Compute 재진입 가드: 순환은 사용자 줄 blame으로 즉시 error; fn이 던지면 같은 세대의 재읽기도 error, 상류가 바뀌면 다시 돈다 ===")
+print(
+	"=== 14. round10 Q50 (a) (2026-09-17) — Compute 재진입 가드: 순환은 사용자 줄 blame으로 즉시 error; fn이 던지면 같은 세대의 재읽기도 error, 상류가 바뀌면 다시 돈다 ==="
+)
 do
 	-- (1) direct cycle: fn reads the result node through an upvalue
 	local src = Source(1)
@@ -402,21 +436,43 @@ do
 	cyc = src:Compute(function(self: any)
 		return self:Get() + cyc:Get()
 	end)
-	local ok, err = pcall(function() return cyc:Get() end)
-	assert(not ok and string.find(tostring(err), "State: Compute fn is already running for this value", 1, true) ~= nil, "cycle detected: " .. tostring(err))
-	assert(string.find(tostring(err), "spec.state.luau", 1, true) ~= nil and string.find(tostring(err), "EpochMap", 1, true) == nil, "blames the user's Get line, not EpochMap: " .. tostring(err))
+	local ok, err = pcall(function()
+		return cyc:Get()
+	end)
+	assert(
+		not ok and string.find(tostring(err), "State: Compute fn is already running for this value", 1, true) ~= nil,
+		"cycle detected: " .. tostring(err)
+	)
+	assert(
+		string.find(tostring(err), "spec.state.luau", 1, true) ~= nil
+			and string.find(tostring(err), "EpochMap", 1, true) == nil,
+		"blames the user's Get line, not EpochMap: " .. tostring(err)
+	)
 	-- (2) indirect cycle through a downstream State
 	local a: any
 	local b: any
-	a = src:Compute(function(self: any) return self:Get() + b:Get() end)
-	b = a:Compute(function(self: any) return self:Get() * 2 end)
-	local ok2, err2 = pcall(function() return b:Get() end)
-	assert(not ok2 and string.find(tostring(err2), "already running", 1, true) ~= nil, "indirect cycle detected: " .. tostring(err2))
+	a = src:Compute(function(self: any)
+		return self:Get() + b:Get()
+	end)
+	b = a:Compute(function(self: any)
+		return self:Get() * 2
+	end)
+	local ok2, err2 = pcall(function()
+		return b:Get()
+	end)
+	assert(
+		not ok2 and string.find(tostring(err2), "already running", 1, true) ~= nil,
+		"indirect cycle detected: " .. tostring(err2)
+	)
 	-- (3) the cyclic node keeps raising while its generation stands (the stamp was never cleared)
-	local ok3 = pcall(function() return cyc:Get() end)
+	local ok3 = pcall(function()
+		return cyc:Get()
+	end)
 	assert(not ok3, "still raises on the next read (fn never returned — stamp stays)")
 	-- (4) a normal Compute is unaffected: same-generation re-reads and Set-driven recompute
-	local n = src:Compute(function(self: any) return self:Get() * 10 end)
+	local n = src:Compute(function(self: any)
+		return self:Get() * 10
+	end)
 	assert(n:Get() == 10, "plain Compute reads")
 	assert(n:Get() == 10, "same-generation re-read is cached, not re-entrant")
 	src:Set(2)
@@ -436,10 +492,17 @@ do
 	assert(boom:Get() == 2, "sane before")
 	bad = true
 	src:Set(3)
-	local ok4, err4 = pcall(function() return boom:Get() end)
+	local ok4, err4 = pcall(function()
+		return boom:Get()
+	end)
 	assert(not ok4 and string.find(tostring(err4), "boom", 1, true) ~= nil, "fn's own error first")
-	local ok5, err5 = pcall(function() return boom:Get() end)
-	assert(not ok5 and string.find(tostring(err5), "an earlier read that threw", 1, true) ~= nil, "same generation re-read: " .. tostring(err5))
+	local ok5, err5 = pcall(function()
+		return boom:Get()
+	end)
+	assert(
+		not ok5 and string.find(tostring(err5), "an earlier read that threw", 1, true) ~= nil,
+		"same generation re-read: " .. tostring(err5)
+	)
 	bad = false
 	src:Set(4)
 	assert(boom:Get() == 4, "runs again after an upstream change")
@@ -447,7 +510,9 @@ do
 end
 
 print()
-print("=== 15. round11 H-540 (2026-09-17) — fn이 던진 뒤 닫힌 게이트 너머의 상류 변경(드리프트)도 새 세대: 고친 값으로 다시 돈다 (관측 — 계약 아님, round14 Q160) ===")
+print(
+	"=== 15. round11 H-540 (2026-09-17) — fn이 던진 뒤 닫힌 게이트 너머의 상류 변경(드리프트)도 새 세대: 고친 값으로 다시 돈다 (관측 — 계약 아님, round14 Q160) ==="
+)
 do
 	local s = Source(1)
 	local open = true
@@ -470,7 +535,10 @@ do
 	local ok1, err1 = pcall(function()
 		return c:Get()
 	end)
-	assert(not ok1 and string.find(tostring(err1), "transient", 1, true), "first read throws the fn's own error: " .. tostring(err1))
+	assert(
+		not ok1 and string.find(tostring(err1), "transient", 1, true),
+		"first read throws the fn's own error: " .. tostring(err1)
+	)
 	open = false -- the gate withholds: no _receive, no new generation for c
 	s:Set(2)
 	assert(c:Get() == 20, "the withheld upstream change is drift — fn runs again with the corrected value")
@@ -483,7 +551,10 @@ do
 	local ok2, err2 = pcall(function()
 		return cyc:Get()
 	end)
-	assert(not ok2 and string.find(tostring(err2), "already running", 1, true), "cycle still raises: " .. tostring(err2))
+	assert(
+		not ok2 and string.find(tostring(err2), "already running", 1, true),
+		"cycle still raises: " .. tostring(err2)
+	)
 	print("PASS")
 end
 
@@ -492,7 +563,9 @@ print()
 -- Ref: 2026-10-01 Q93 Q98 round13
 print()
 print()
-print("=== 17. round13 2026-10-01 — Compute debug 감지기 두 신호(q.debug일 때만 print, 던지지 않음): (b) 계산 함수 도중의 Source:Set/Emit, (a) 옛 실행이 안 돌아왔는데 새 실행 시작; 정상 경로는 0줄 ===")
+print(
+	"=== 17. round13 2026-10-01 — Compute debug 감지기 두 신호(q.debug일 때만 print, 던지지 않음): (b) 계산 함수 도중의 Source:Set/Emit, (a) 옛 실행이 안 돌아왔는데 새 실행 시작; 정상 경로는 0줄 ==="
+)
 do
 	-- Observer/Effect need a lifetime backend - this section uses the mock provider's instance
 	local mock: any = require("./mock")
@@ -519,7 +592,8 @@ do
 		return n
 	end
 	local SET = "Source: Set/Emit inside a Compute fn - a Compute only reads and combines (undefined)"
-	local RUN = "State: Compute fn entered while an earlier run of this node has not returned - the fn yielded or re-entered (undefined)"
+	local RUN =
+		"State: Compute fn entered while an earlier run of this node has not returned - the fn yielded or re-entered (undefined)"
 
 	-- (b1) debug off: a Set inside the fn prints nothing (behavior as before)
 	q.debug = false
@@ -693,7 +767,9 @@ do
 	print("PASS")
 end
 
-print("=== q.Marker.toRef / toRefOut / toRefIn: a Ref (or its marker) back as the full type or a one-way view; a non-Ref raises Quad0292 ===")
+print(
+	"=== q.Marker.toRef / toRefOut / toRefIn: a Ref (or its marker) back as the full type or a one-way view; a non-Ref raises Quad0292 ==="
+)
 do
 	local q = Quad.NewModule()
 	local ref = q.Ref<<number?>>(nil)
@@ -714,7 +790,10 @@ do
 	assert(seen == 7 and out.Value == 7 and ref:Unwrap() == 7, "a write through the In view reaches the Out view")
 	local direct: QuadTypes.RefOut<number?> = ref -- a full Ref fits a view slot without a cast
 	assert(direct.Value == 7, "full Ref read as a view")
-	assert((ref :: any).__quadRefIn ~= nil and (ref :: any).__quadRefOut ~= nil, "the phantom fields the markers promise are on the value")
+	assert(
+		(ref :: any).__quadRefIn ~= nil and (ref :: any).__quadRefOut ~= nil,
+		"the phantom fields the markers promise are on the value"
+	)
 	local fns: { any } = { q.Marker.toRef :: any, q.Marker.toRefOut :: any, q.Marker.toRefIn :: any }
 	for _, f in fns do
 		local pre = q.PreRef<<number?>>(nil)

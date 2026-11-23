@@ -26,7 +26,7 @@ return StoryKit.story({
 			caption(theme, "Value (two-way) — drag the thumb or tap"),
 			holder(40, Material.M2.Switch({ Value = value, Disabled = c.Disabled, Theme = theme })),
 			caption(theme, show<<boolean>>(value, "Value = ", tostr)),
-			caption(theme, "Checked (controlled by the control panel's \"On\")"),
+			caption(theme, 'Checked (controlled by the control panel\'s "On")'),
 			Material.M2.Switch({ Checked = c.On, Disabled = c.Disabled, Theme = theme }),
 			caption(theme, show<<any>>(c.On, "On = ", tostr)),
 		})

@@ -57,7 +57,10 @@ do
 		Blocker = q.Blocker(),
 	}
 	local untagged = mock.untaggedSurface(q, values, exempt)
-	assert(#untagged == 0, "untagged public functions (add them to their setFuncLevel call): " .. table.concat(untagged, ", "))
+	assert(
+		#untagged == 0,
+		"untagged public functions (add them to their setFuncLevel call): " .. table.concat(untagged, ", ")
+	)
 	print("PASS")
 end
 
@@ -65,7 +68,14 @@ print()
 print("=== 2. 검사기 자체 — 태그를 빠뜨린 함수를 실제로 잡는다 ===")
 do
 	local probe: any = { Fresh = function() end }
-	local untagged = mock.untaggedSurface({ errorNamespace = q.errorNamespace, Probe = probe }, {}, { ["q.errorNamespace"] = true })
-	assert(#untagged == 1 and untagged[1] == "q.Probe.Fresh", "an untagged function is reported: " .. table.concat(untagged, ", "))
+	local untagged = mock.untaggedSurface(
+		{ errorNamespace = q.errorNamespace, Probe = probe },
+		{},
+		{ ["q.errorNamespace"] = true }
+	)
+	assert(
+		#untagged == 1 and untagged[1] == "q.Probe.Fresh",
+		"an untagged function is reported: " .. table.concat(untagged, ", ")
+	)
 	print("PASS")
 end

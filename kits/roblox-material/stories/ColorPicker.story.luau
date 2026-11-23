@@ -15,7 +15,12 @@ local themed = StoryParts.themed
 type Config = { ShowChannels: boolean, AreaHeight: number }
 
 local function hex(c: Color3): string
-	return string.format("#%02X%02X%02X", math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5))
+	return string.format(
+		"#%02X%02X%02X",
+		math.floor(c.R * 255 + 0.5),
+		math.floor(c.G * 255 + 0.5),
+		math.floor(c.B * 255 + 0.5)
+	)
 end
 
 return StoryKit.story({
@@ -30,9 +35,12 @@ return StoryKit.story({
 		local brand = q.Source(Color3.fromRGB(103, 80, 164))
 		local changes = q.Source(0)
 
-		local config: q.State<Config> = c.ShowChannels:Compute(function(self: q.StateData<any>, _prev: Config?, height: q.State<any>): Config
-			return { ShowChannels = self:Get() == true, AreaHeight = height:Get() }
-		end, c.AreaHeight)
+		local config: q.State<Config> = c.ShowChannels:Compute(
+			function(self: q.StateData<any>, _prev: Config?, height: q.State<any>): Config
+				return { ShowChannels = self:Get() == true, AreaHeight = height:Get() }
+			end,
+			c.AreaHeight
+		)
 
 		local panel = StoryKit.rebuild<<Config>>(config, function(cfg: Config)
 			return Material.ColorPicker.Panel({

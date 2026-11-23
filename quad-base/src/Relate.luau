@@ -28,7 +28,9 @@ RelateImpl.__index = RelateImpl
 -- then skips past the user's frame.
 -- Ref: 2026-09-08 H-499 I-6 architecture.md leaf modules; 2026-11-19 quadnomicon 11
 local function argError(method: string, inst: any): string
-	if inst == nil then return `Quad0138 Relate:{method}: inst must not be nil` end
+	if inst == nil then
+		return `Quad0138 Relate:{method}: inst must not be nil`
+	end
 	return `Quad0139 Relate:{method}: key must not be nil`
 end
 
@@ -46,7 +48,9 @@ local function getOrCreateBucket(self, inst: any): Bucket
 end
 
 function RelateImpl:SetStrong(inst: any, key: any, value: any)
-	if inst == nil or key == nil then error(argError("SetStrong", inst), 2) end -- error-code: via argError
+	if inst == nil or key == nil then
+		error(argError("SetStrong", inst), 2) -- error-code: via argError
+	end
 	local bucket = getOrCreateBucket(self, inst)
 	local strongMap = bucket.StrongMap
 	if strongMap == nil then
@@ -59,7 +63,9 @@ function RelateImpl:SetStrong(inst: any, key: any, value: any)
 end
 
 function RelateImpl:GetStrong(inst: any, key: any): any?
-	if inst == nil or key == nil then error(argError("GetStrong", inst), 2) end -- error-code: via argError
+	if inst == nil or key == nil then
+		error(argError("GetStrong", inst), 2) -- error-code: via argError
+	end
 	local bucket = getBucket(self, inst)
 	if bucket == nil then
 		return nil
@@ -72,7 +78,9 @@ function RelateImpl:GetStrong(inst: any, key: any): any?
 end
 
 function RelateImpl:SetWeak(inst: any, key: any, value: any)
-	if inst == nil or key == nil then error(argError("SetWeak", inst), 2) end -- error-code: via argError
+	if inst == nil or key == nil then
+		error(argError("SetWeak", inst), 2) -- error-code: via argError
+	end
 	local bucket = getOrCreateBucket(self, inst)
 	local weakMap = bucket.WeakMap
 	if weakMap == nil then
@@ -88,7 +96,9 @@ function RelateImpl:SetWeak(inst: any, key: any, value: any)
 end
 
 function RelateImpl:GetWeak(inst: any, key: any): any?
-	if inst == nil or key == nil then error(argError("GetWeak", inst), 2) end -- error-code: via argError
+	if inst == nil or key == nil then
+		error(argError("GetWeak", inst), 2) -- error-code: via argError
+	end
 	local bucket = getBucket(self, inst)
 	if bucket == nil then
 		return nil

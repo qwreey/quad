@@ -54,8 +54,7 @@ local function run(dt: number)
 	end
 	clock = target
 end
-
-;(getfenv(installEngineOps) :: any).task = taskShim
+(getfenv(installEngineOps) :: any).task = taskShim
 
 local q = Quad.NewModule():UseProvider(QuadRoblox)
 
@@ -83,7 +82,9 @@ do
 end
 
 print()
-print("=== 2. clearTimeout — task.cancel; 이미 발화한 핸들도 그냥 넘긴다(dead thread cancel은 무해 — Studio 실측); 마커 없는 값 거부 ===")
+print(
+	"=== 2. clearTimeout — task.cancel; 이미 발화한 핸들도 그냥 넘긴다(dead thread cancel은 무해 — Studio 실측); 마커 없는 값 거부 ==="
+)
 do
 	local fired = 0
 	local t = q.Backend.setTimeout(function()
@@ -108,7 +109,9 @@ do
 end
 
 print()
-print("=== 3. Debounce 끝까지 — base 슈거가 이 배선 위에서 돈다(Time 0.3, 신호 둘 → 0.3 뒤 1회) ===")
+print(
+	"=== 3. Debounce 끝까지 — base 슈거가 이 배선 위에서 돈다(Time 0.3, 신호 둘 → 0.3 뒤 1회) ==="
+)
 do
 	local s = q.Source(0)
 	local g: State<number> = s:Apply(q.Debounce({ Time = 0.3 }))
@@ -116,7 +119,7 @@ do
 	function p._receive(self: Probe, _from: any)
 		self.count += 1
 	end
-	;(g :: any)._subs[p] = true
+	(g :: any)._subs[p] = true
 	s:Set(1)
 	s:Set(2)
 	assert(p.count == 0 and g:Get() == 2, "withheld")
@@ -128,7 +131,9 @@ do
 end
 
 print()
-print("=== 4. round14 Q154 — setTimeout의 delay 게이트는 Quad0216: NaN·음수·숫자 아님 모두, task.delay에 닿기 전 ===")
+print(
+	"=== 4. round14 Q154 — setTimeout의 delay 게이트는 Quad0216: NaN·음수·숫자 아님 모두, task.delay에 닿기 전 ==="
+)
 -- Contract: errors/07 Quad0216 ("`delay`가 숫자가 아니거나, NaN이거나, 음수일 때"). Mutant this block
 -- kills: the NaN term dropped - NaN went on to `task.delay`.
 -- Ref: E73 EO12
@@ -138,7 +143,10 @@ do
 		local ok, err = pcall(function()
 			return q.Backend.setTimeout(function() end, bad)
 		end)
-		assert(not ok and string.find(tostring(err), "Quad0216", 1, true) ~= nil, "delay " .. tostring(bad) .. ": " .. tostring(err))
+		assert(
+			not ok and string.find(tostring(err), "Quad0216", 1, true) ~= nil,
+			"delay " .. tostring(bad) .. ": " .. tostring(err)
+		)
 	end
 	assert(#log == scheduled, "nothing reached task.delay: " .. table.concat(log, ","))
 	print("PASS")

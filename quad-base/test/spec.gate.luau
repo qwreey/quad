@@ -63,7 +63,10 @@ do
 		end
 	end)
 	assert(setups == 1, "setup ran once")
-	assert(Brand.StateBrand:Is(g) and Quad.isState(g) and not Quad.isEpoch(g), "a GateNode is a State (H-152), not an Epoch")
+	assert(
+		Brand.StateBrand:Is(g) and Quad.isState(g) and not Quad.isEpoch(g),
+		"a GateNode is a State (H-152), not an Epoch"
+	)
 	assert(g:Get() == 1, "value passes through")
 	s:Set(2)
 	assert(g:Get() == 2, "…and follows the upstream")
@@ -106,7 +109,10 @@ do
 	local p = probe(g)
 	s:Set(2)
 	assert(p.count == 1, "passed through once")
-	assert(type(p.last) == "table" and p.last[s] == true and next(p.last, s) == nil, "payload is the detached batch set {[s]=true}, not the source itself")
+	assert(
+		type(p.last) == "table" and p.last[s] == true and next(p.last, s) == nil,
+		"payload is the detached batch set {[s]=true}, not the source itself"
+	)
 	print("PASS")
 end
 
@@ -122,13 +128,18 @@ do
 	s:Set(3)
 	assert(p.count == 0, "withheld: no downstream notification")
 	assert(g:Get() == 3, "…but the value is visible through Get (gate is emit-only)")
-	assert(ctl.flush() == true and p.count == 1 and p.last[s] == true, "flush: one batch with the source; returned true")
+	assert(
+		ctl.flush() == true and p.count == 1 and p.last[s] == true,
+		"flush: one batch with the source; returned true"
+	)
 	assert(ctl.flush() == false and p.count == 1, "empty batch: nothing happens, returns false (8번)")
 	print("PASS")
 end
 
 print()
-print("=== 4. emit(false) — 배치를 버린다: 전파도 Sync도 없음, 다음 진짜 emit이 스스로 낫는다 ===")
+print(
+	"=== 4. emit(false) — 배치를 버린다: 전파도 Sync도 없음, 다음 진짜 emit이 스스로 낫는다 ==="
+)
 do
 	local s = Source(1)
 	local ctl = switchPolicy()
@@ -145,7 +156,9 @@ do
 end
 
 print()
-print("=== 5. 규칙 3 — 같은 리비전이 두 경로로 와도 정책은 한 번(다이아몬드), 유보 중엔 Peek이라 재도착은 정책 재실행(무해) ===")
+print(
+	"=== 5. 규칙 3 — 같은 리비전이 두 경로로 와도 정책은 한 번(다이아몬드), 유보 중엔 Peek이라 재도착은 정책 재실행(무해) ==="
+)
 do
 	local s = Source(1)
 	local a: State<number> = s:Compute(function(x): number
@@ -175,15 +188,20 @@ do
 		end
 	end)
 	local p2 = probe(g2)
-	s:Set(3)
-	;(g2 :: any):_receive(s) -- 같은 리비전이 다른 경로로 또 옴
+	s:Set(3);
+	(g2 :: any):_receive(s) -- 같은 리비전이 다른 경로로 또 옴
 	assert(runs2 == 2, "while withheld, the same revision re-arriving runs the policy again (Peek, not Update)")
-	assert(held() == true and p2.count == 1 and p2.last[s] == true, "…but the batch still carries the source once (set)")
+	assert(
+		held() == true and p2.count == 1 and p2.last[s] == true,
+		"…but the batch still carries the source once (set)"
+	)
 	print("PASS")
 end
 
 print()
-print("=== 6. flush 순서 — 스왑 → Sync(배치) → 전파: 전파 중 재진입 flush는 새 테이블에 쌓인다(하류 Effect가 상류를 Set — 정의된 경로) ===")
+print(
+	"=== 6. flush 순서 — 스왑 → Sync(배치) → 전파: 전파 중 재진입 flush는 새 테이블에 쌓인다(하류 Effect가 상류를 Set — 정의된 경로) ==="
+)
 do
 	-- 재진입은 하류 Effect가 낸다 - Effect의 자기 의존성(상류 포함) Set은 지연 재실행이 푸는
 	-- 정의된 경로다. 맨 구독자/Observer 하류가 상류를 되먹이는 것은 UB라 그 모양으로는 고정하지 않는다.
@@ -197,7 +215,7 @@ do
 	function sub._receive(_self: any, from: any)
 		table.insert(seen, from)
 	end
-	;(g :: any)._subs[sub] = true
+	(g :: any)._subs[sub] = true
 	local reenter = true
 	local e = q.Effect(function()
 		if reenter and g:Get() == 2 then
@@ -216,7 +234,9 @@ do
 end
 
 print()
-print("=== 7. 게이트 안 게이트 — 받은 배치를 풀어 자기 집합에 합친다(참조를 들고 있지 않는다) ===")
+print(
+	"=== 7. 게이트 안 게이트 — 받은 배치를 풀어 자기 집합에 합친다(참조를 들고 있지 않는다) ==="
+)
 do
 	local s, t = Source(1), Source(1)
 	local outerCtl, innerCtl = switchPolicy(), switchPolicy()
@@ -235,7 +255,9 @@ do
 end
 
 print()
-print("=== 8. 유보 중 Get으로 앞당겨 읽은 하류 — 풀릴 때 통지만 오고 재계산 없음(규칙 2) ===")
+print(
+	"=== 8. 유보 중 Get으로 앞당겨 읽은 하류 — 풀릴 때 통지만 오고 재계산 없음(규칙 2) ==="
+)
 do
 	local s = Source(1)
 	local ctl = switchPolicy()
@@ -270,7 +292,9 @@ do
 end
 
 print()
-print("=== 10. H-198 — 닫힌 게이트 너머의 상류 변경: Get이 Refresh 드리프트로 따라잡는다; fn 도중의 Set(UB)은 관측만 ===")
+print(
+	"=== 10. H-198 — 닫힌 게이트 너머의 상류 변경: Get이 Refresh 드리프트로 따라잡는다; fn 도중의 Set(UB)은 관측만 ==="
+)
 do
 	-- 정의된 경로: 닫힌 게이트 너머의 Set은 N의 _receive에 안 오지만 다음 Get의 Refresh 드리프트가 잡는다
 	local S0 = Source(1)

@@ -70,9 +70,12 @@ return StoryKit.story({
 					})
 				end)
 			),
-			caption(theme, show<<number>>(value, "Value = ", function(v: number)
-				return string.format("%.2f", v)
-			end)),
+			caption(
+				theme,
+				show<<number>>(value, "Value = ", function(v: number)
+					return string.format("%.2f", v)
+				end)
+			),
 			caption(theme, show<<number>>(ended, "Last drag ended at ", tostr)),
 		})
 	end,

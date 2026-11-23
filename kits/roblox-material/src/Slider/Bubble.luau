@@ -38,7 +38,7 @@ export type BubbleStyle = {
 	Padding: number,
 	Container: ThemeM.Role,
 	Content: ThemeM.Role,
-	Text: (typeof(TextM(nil :: any).Label("LabelLarge"))),
+	Text: typeof(TextM(nil :: any).Label("LabelLarge")),
 }
 export type Options = {
 	Dragging: Quad.StateMarker<boolean>,

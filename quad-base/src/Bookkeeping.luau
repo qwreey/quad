@@ -83,7 +83,10 @@ local function Init(module: any)
 	-- Ref: H-256
 	local function checkPosition(fnName: string, i: any)
 		if type(i) ~= "number" or i % 1 ~= 0 or i <= 0 then
-			Err.errorBeforeNearest(`Quad0019 Bookkeeping.{fnName}: position must be a positive integer (got {tostring(i)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0019 Bookkeeping.{fnName}: position must be a positive integer (got {tostring(i)})`,
+				SURFACE
+			)
 		end
 	end
 	-- A nil owner on any public bookkeeping entry would otherwise die in Relate
@@ -157,7 +160,6 @@ local function Init(module: any)
 		return bk
 	end
 
-
 	-- The length domain is the non-negative integers - a negative/fractional length would flow
 	-- into `nativeInsert(target, negative)` silently and a non-number State value would die in
 	-- recompute's arithmetic with the blocker locked.
@@ -168,7 +170,10 @@ local function Init(module: any)
 	-- Ref: 2026-09-07 H-394 H-445 Q15 round3
 	local function checkLengthValue(fnName: string, n: any)
 		if type(n) ~= "number" or n % 1 ~= 0 or n < 0 then
-			Err.errorBeforeNearest(`Quad0021 Bookkeeping.{fnName}: length must be a non-negative integer (got {tostring(n)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0021 Bookkeeping.{fnName}: length must be a non-negative integer (got {tostring(n)})`,
+				SURFACE
+			)
 		end
 	end
 
@@ -267,7 +272,10 @@ local function Init(module: any)
 				-- and this runs at dispatch depth where a level-1 error named this file. The handler-author cause shares the
 				-- check (same message).
 				-- Ref: H-472 H-972
-				Err.errorBefore(`Quad0023 Bookkeeping.recompute: sourceList[{i}] is nil - a nil hole in the numeric-key part of props (\{ a, nil, b })? fill the optional slot with q.None (the children placed before this raise stay seated in the half-built Instance, reachable as child.Parent - q.dispose that Instance to clean up; it takes those children with it, so build the retry with new ones); if you are writing a handler, bookkeeping is broken (setLength without setOffsetSource? the contract says None)`, SURFACE)
+				Err.errorBefore(
+					`Quad0023 Bookkeeping.recompute: sourceList[{i}] is nil - a nil hole in the numeric-key part of props (\{ a, nil, b })? fill the optional slot with q.None (the children placed before this raise stay seated in the half-built Instance, reachable as child.Parent - q.dispose that Instance to clean up; it takes those children with it, so build the retry with new ones); if you are writing a handler, bookkeeping is broken (setLength without setOffsetSource? the contract says None)`,
+					SURFACE
+				)
 			end
 			if offset == None then
 				-- No publish channel (a leaf) - nothing to Set, so no `abs` is needed and
@@ -304,7 +312,10 @@ local function Init(module: any)
 			-- inside recomputeBlocker:On, freezing the owner. Internal invariant.
 			-- Ref: H-244 H-427 C-6
 			if bk.lengthList[i] == nil then
-				error(`Quad0024 Bookkeeping.recompute: lengthList[{i}] is nil - bookkeeping is broken (setOffsetSource without setLength?)`, 1)
+				error(
+					`Quad0024 Bookkeeping.recompute: lengthList[{i}] is nil - bookkeeping is broken (setOffsetSource without setLength?)`,
+					1
+				)
 			end
 			sum += contribution(bk, i)
 			i += 1
@@ -380,12 +391,14 @@ local function Init(module: any)
 		bk.offsetSetUpTo = math.min(bk.offsetSetUpTo, i)
 
 		if Brand.isState(len) then
-			local observer = len:_internalObserver(function() -- quad's own: `_internal` from birth (Observer debug check skips it)
-				-- Outside the blocker window; nearest = the `:Set` line
-				-- Ref: H-445
-				checkLengthValue("setLength", len:Get())
-				gatedRecompute(bk, blocker, ownerKey, element, i)
-			end) -- immediate first run is gated too
+			local observer = len:_internalObserver(
+				function() -- quad's own: `_internal` from birth (Observer debug check skips it)
+					-- Outside the blocker window; nearest = the `:Set` line
+					-- Ref: H-445
+					checkLengthValue("setLength", len:Get())
+					gatedRecompute(bk, blocker, ownerKey, element, i)
+				end
+			) -- immediate first run is gated too
 			module.Backend.bindLifetime(anchor, observer) -- physical target's lifetime, not :Subscribe()
 			bk.observers[i] = observer
 		else
@@ -406,7 +419,10 @@ local function Init(module: any)
 			-- `checkPosition`'s sibling - a wrong `source` would otherwise die at `:Get()` with a
 			-- Bookkeeping.luau line
 			-- Ref: 2026-09-07 Q13
-			Err.errorBeforeNearest(`Quad0025 Bookkeeping.setOffsetSource: source must be a Source<number> or None (got {typeof(source)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0025 Bookkeeping.setOffsetSource: source must be a Source<number> or None (got {typeof(source)})`,
+				SURFACE
+			)
 		end
 		local bk = getBookkeeping(ownerKey)
 		if source == None then

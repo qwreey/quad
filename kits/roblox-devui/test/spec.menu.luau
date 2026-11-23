@@ -98,7 +98,9 @@ local function build(o: OverlayM.Overlay): (Frame, Probe)
 				Text = "Edit",
 				Overlay = o,
 				Children = function(scope)
-					return q.Slot<<Instance>>({ MenuModule.MenuItem({ Text = "Undo", Scope = scope, OnClick = function() end }) })
+					return q.Slot<<Instance>>({
+						MenuModule.MenuItem({ Text = "Undo", Scope = scope, OnClick = function() end }),
+					})
 				end,
 			}),
 		}),
@@ -135,10 +137,14 @@ H.section("click opens under the item; item click runs OnClick after closing the
 		local holder = get(o.Layer, "PopupHolder")
 		assert(holder.Position == UDim2.fromOffset(10, 24), "under the bar item")
 		local open = byName(o.Layer, "MenuItem")
-		assert(open[1].Text == "" and get(open[1], "Label").Text == "Open" and get(open[1], "Shortcut").Text == "Ctrl+O")
+		assert(
+			open[1].Text == "" and get(open[1], "Label").Text == "Open" and get(open[1], "Shortcut").Text == "Ctrl+O"
+		)
 		-- the label sizes itself (a Fill label is not counted by an automatically sized row: a menu of toggle rows was
 		-- as wide as its check column); an empty Fill spacer pushes the shortcut right
-		assert(H.find(get(open[1], "Label"), "UIFlexItem") == nil and H.find(get(open[1], "Spacer"), "UIFlexItem") ~= nil)
+		assert(
+			H.find(get(open[1], "Label"), "UIFlexItem") == nil and H.find(get(open[1], "Spacer"), "UIFlexItem") ~= nil
+		)
 		click(open[1])
 		assert(probe.opened == cycle, "OnClick ran")
 		assert(o.Count:Get() == 0 and #o.Layer:GetChildren() == 0 and nBegan() == base, "chain closed, layer empty")
@@ -176,37 +182,46 @@ H.section("a bar item toggles its own menu; the catcher / Escape close; disabled
 	H.assertNoDebugOutput("close paths")
 end)
 
-H.section("hover to switch: while a bar menu is open, entering another title opens that one; closed, hovering does nothing", function()
-	local o = Overlay.new()
-	local bar = build(o)
-	local file, edit = titles(bar)[1], titles(bar)[2]
-	H.fire(edit, "MouseEnter", 0, 0)
-	assert(o.Count:Get() == 0, "nothing open: hovering a title opens nothing")
-	click(file)
-	assert(rowText(byName(o.Layer, "MenuItem")[1]) == "Open")
-	H.fire(edit, "MouseEnter", 0, 0)
-	assert(o.Count:Get() == 1 and rowText(byName(o.Layer, "MenuItem")[1]) == "Undo", "switched to Edit")
-	H.fire(edit, "MouseEnter", 0, 0)
-	assert(o.Count:Get() == 1, "the open one's own title: no change")
-	H.fire(file, "MouseEnter", 0, 0)
-	assert(rowText(byName(o.Layer, "MenuItem")[1]) == "Open", "and back")
-	escape()
-	assert(o.Count:Get() == 0)
-	H.fire(edit, "MouseEnter", 0, 0)
-	assert(o.Count:Get() == 0, "closed again: hovering opens nothing")
-	-- a press (touch: no hover) on another title while one is open switches at once - the catcher does not eat it
-	H.setAbs(file, 0, 0, 40, 19)
-	H.setAbs(edit, 40, 0, 40, 19)
-	click(file)
-	UIS.InputBegan:Fire(H.input({ UserInputType = Enum.UserInputType.Touch, Position = Vector3.new(50, 10, 0) }), false)
-	assert(o.Count:Get() == 1 and rowText(byName(o.Layer, "MenuItem")[1]) == "Undo", "pressed Edit: Edit open")
-	UIS.InputBegan:Fire(H.input({ UserInputType = Enum.UserInputType.Touch, Position = Vector3.new(300, 300, 0) }), false)
-	assert(o.Count:Get() == 1, "a press elsewhere is left to the catcher")
-	escape()
-	q.dispose(bar)
-	q.dispose(o.Layer)
-	H.assertNoDebugOutput("hover switch")
-end)
+H.section(
+	"hover to switch: while a bar menu is open, entering another title opens that one; closed, hovering does nothing",
+	function()
+		local o = Overlay.new()
+		local bar = build(o)
+		local file, edit = titles(bar)[1], titles(bar)[2]
+		H.fire(edit, "MouseEnter", 0, 0)
+		assert(o.Count:Get() == 0, "nothing open: hovering a title opens nothing")
+		click(file)
+		assert(rowText(byName(o.Layer, "MenuItem")[1]) == "Open")
+		H.fire(edit, "MouseEnter", 0, 0)
+		assert(o.Count:Get() == 1 and rowText(byName(o.Layer, "MenuItem")[1]) == "Undo", "switched to Edit")
+		H.fire(edit, "MouseEnter", 0, 0)
+		assert(o.Count:Get() == 1, "the open one's own title: no change")
+		H.fire(file, "MouseEnter", 0, 0)
+		assert(rowText(byName(o.Layer, "MenuItem")[1]) == "Open", "and back")
+		escape()
+		assert(o.Count:Get() == 0)
+		H.fire(edit, "MouseEnter", 0, 0)
+		assert(o.Count:Get() == 0, "closed again: hovering opens nothing")
+		-- a press (touch: no hover) on another title while one is open switches at once - the catcher does not eat it
+		H.setAbs(file, 0, 0, 40, 19)
+		H.setAbs(edit, 40, 0, 40, 19)
+		click(file)
+		UIS.InputBegan:Fire(
+			H.input({ UserInputType = Enum.UserInputType.Touch, Position = Vector3.new(50, 10, 0) }),
+			false
+		)
+		assert(o.Count:Get() == 1 and rowText(byName(o.Layer, "MenuItem")[1]) == "Undo", "pressed Edit: Edit open")
+		UIS.InputBegan:Fire(
+			H.input({ UserInputType = Enum.UserInputType.Touch, Position = Vector3.new(300, 300, 0) }),
+			false
+		)
+		assert(o.Count:Get() == 1, "a press elsewhere is left to the catcher")
+		escape()
+		q.dispose(bar)
+		q.dispose(o.Layer)
+		H.assertNoDebugOutput("hover switch")
+	end
+)
 
 H.section("Hooks on MenuItem / MenuToggle ride on the row", function()
 	local seen: { string } = {}
@@ -227,165 +242,243 @@ H.section("Hooks on MenuItem / MenuToggle ride on the row", function()
 	H.assertNoDebugOutput("menu hooks")
 end)
 
-H.section("OpenMenu: opens now at a point with the Menu factory; Escape / Close close it; KeepOpen leaves it open", function()
-	local o = Overlay.new()
-	local ran, flag = 0, q.Source(false)
-	local m = MenuModule.OpenMenu({
-		At = Vector2.new(50, 60),
-		Overlay = o,
-		Children = function(scope)
-			return q.Slot<<Instance>>({
-				MenuModule.MenuItem({ Text = "Run", Scope = scope, OnClick = function()
-					ran += 1
-				end }),
-				MenuModule.MenuToggle({ Text = "Wrap", Value = flag, KeepOpen = true, Scope = scope }),
-				MenuModule.MenuItem({ Text = "Again", Scope = scope, KeepOpen = true, OnClick = function()
-					ran += 1
-				end }),
-			})
-		end,
-	})
-	assert(m.IsOpen:Get() and o.Count:Get() == 1 and get(o.Layer, "PopupHolder").Position == UDim2.fromOffset(50, 60), "at the point")
-	click(byName(o.Layer, "MenuToggle")[1])
-	assert(flag:Get() == true and o.Count:Get() == 1, "KeepOpen toggle: flipped, still open")
-	click(byName(o.Layer, "MenuItem")[2])
-	assert(ran == 1 and o.Count:Get() == 1, "KeepOpen item: ran, still open")
-	click(byName(o.Layer, "MenuItem")[1])
-	assert(ran == 2 and o.Count:Get() == 0 and not m.IsOpen:Get(), "an ordinary item closes it")
-	local m2 = MenuModule.OpenMenu({ At = Rect.new(10, 10, 110, 29), Overlay = o, Children = function(scope)
-		return q.Slot<<Instance>>({ MenuModule.MenuItem({ Text = "x", Scope = scope, OnClick = function() end }) })
-	end })
-	assert(get(o.Layer, "PopupHolder").Position == UDim2.fromOffset(10, 29), "under a rectangle")
-	local base = nBegan()
-	escape()
-	assert(not m2.IsOpen:Get() and nBegan() == base - 1, "Escape closes and disconnects")
-	local m3 = MenuModule.OpenMenu({ At = Vector2.zero, Overlay = o, Children = function(_scope)
-		return q.Slot<<Instance>>({})
-	end })
-	m3:Close()
-	assert(o.Count:Get() == 0 and not m3.IsOpen:Get())
-	q.dispose(o.Layer)
-	H.assertNoDebugOutput("open menu")
-end)
+H.section(
+	"OpenMenu: opens now at a point with the Menu factory; Escape / Close close it; KeepOpen leaves it open",
+	function()
+		local o = Overlay.new()
+		local ran, flag = 0, q.Source(false)
+		local m = MenuModule.OpenMenu({
+			At = Vector2.new(50, 60),
+			Overlay = o,
+			Children = function(scope)
+				return q.Slot<<Instance>>({
+					MenuModule.MenuItem({
+						Text = "Run",
+						Scope = scope,
+						OnClick = function()
+							ran += 1
+						end,
+					}),
+					MenuModule.MenuToggle({ Text = "Wrap", Value = flag, KeepOpen = true, Scope = scope }),
+					MenuModule.MenuItem({
+						Text = "Again",
+						Scope = scope,
+						KeepOpen = true,
+						OnClick = function()
+							ran += 1
+						end,
+					}),
+				})
+			end,
+		})
+		assert(
+			m.IsOpen:Get() and o.Count:Get() == 1 and get(o.Layer, "PopupHolder").Position == UDim2.fromOffset(50, 60),
+			"at the point"
+		)
+		click(byName(o.Layer, "MenuToggle")[1])
+		assert(flag:Get() == true and o.Count:Get() == 1, "KeepOpen toggle: flipped, still open")
+		click(byName(o.Layer, "MenuItem")[2])
+		assert(ran == 1 and o.Count:Get() == 1, "KeepOpen item: ran, still open")
+		click(byName(o.Layer, "MenuItem")[1])
+		assert(ran == 2 and o.Count:Get() == 0 and not m.IsOpen:Get(), "an ordinary item closes it")
+		local m2 = MenuModule.OpenMenu({
+			At = Rect.new(10, 10, 110, 29),
+			Overlay = o,
+			Children = function(scope)
+				return q.Slot<<Instance>>({
+					MenuModule.MenuItem({ Text = "x", Scope = scope, OnClick = function() end }),
+				})
+			end,
+		})
+		assert(get(o.Layer, "PopupHolder").Position == UDim2.fromOffset(10, 29), "under a rectangle")
+		local base = nBegan()
+		escape()
+		assert(not m2.IsOpen:Get() and nBegan() == base - 1, "Escape closes and disconnects")
+		local m3 = MenuModule.OpenMenu({
+			At = Vector2.zero,
+			Overlay = o,
+			Children = function(_scope)
+				return q.Slot<<Instance>>({})
+			end,
+		})
+		m3:Close()
+		assert(o.Count:Get() == 0 and not m3.IsOpen:Get())
+		q.dispose(o.Layer)
+		H.assertNoDebugOutput("open menu")
+	end
+)
 
-H.section("a menu taller than the layer scrolls (rows in MenuScroll capped at the layer's height); a short one stays a plain list", function()
-	local o = Overlay.new()
-	H.setAbs(o.Layer, 0, 0, 800, 300)
-	local function items(n: number): any
-		return function(scope: any): any
-			local t: { Instance } = {}
-			for i = 1, n do
-				table.insert(t, MenuModule.MenuItem({ Text = `item {i}`, Scope = scope, OnClick = function() end }))
+H.section(
+	"a menu taller than the layer scrolls (rows in MenuScroll capped at the layer's height); a short one stays a plain list",
+	function()
+		local o = Overlay.new()
+		H.setAbs(o.Layer, 0, 0, 800, 300)
+		local function items(n: number): any
+			return function(scope: any): any
+				local t: { Instance } = {}
+				for i = 1, n do
+					table.insert(t, MenuModule.MenuItem({ Text = `item {i}`, Scope = scope, OnClick = function() end }))
+				end
+				return q.Slot<<Instance>>(t)
 			end
-			return q.Slot<<Instance>>(t)
 		end
-	end
-	local long = MenuModule.OpenMenu({ At = Vector2.new(10, 10), Overlay = o, Children = items(40) })
-	local scroll = H.find(o.Layer, "MenuScroll") :: any
-	assert(scroll ~= nil and #byName(scroll, "MenuItem") == 40, "the rows are in the scroll")
-	local layout: any = nil
-	for _, child in scroll:GetChildren() do
-		if child.ClassName == "UIListLayout" then
-			layout = child
+		local long = MenuModule.OpenMenu({ At = Vector2.new(10, 10), Overlay = o, Children = items(40) })
+		local scroll = H.find(o.Layer, "MenuScroll") :: any
+		assert(scroll ~= nil and #byName(scroll, "MenuItem") == 40, "the rows are in the scroll")
+		local layout: any = nil
+		for _, child in scroll:GetChildren() do
+			if child.ClassName == "UIListLayout" then
+				layout = child
+			end
 		end
+		layout.AbsoluteContentSize = Vector2.new(120, 40 * 19) -- (the engine lays the rows out)
+		assert(
+			scroll.Size.Y.Offset < 300 and scroll.Size.Y.Offset > 250 and scroll.ScrollBarThickness > 0,
+			`capped ({scroll.Size})`
+		)
+		layout.AbsoluteContentSize = Vector2.new(120, 3 * 19)
+		assert(scroll.Size.Y.Offset == 57 and scroll.ScrollBarThickness == 0, "fits: no bar (it would widen the menu)")
+		long:Close()
+		q.dispose(o.Layer)
+		H.assertNoDebugOutput("menu scroll")
 	end
-	layout.AbsoluteContentSize = Vector2.new(120, 40 * 19) -- (the engine lays the rows out)
-	assert(scroll.Size.Y.Offset < 300 and scroll.Size.Y.Offset > 250 and scroll.ScrollBarThickness > 0, `capped ({scroll.Size})`)
-	layout.AbsoluteContentSize = Vector2.new(120, 3 * 19)
-	assert(scroll.Size.Y.Offset == 57 and scroll.ScrollBarThickness == 0, "fits: no bar (it would widen the menu)")
-	long:Close()
-	q.dispose(o.Layer)
-	H.assertNoDebugOutput("menu scroll")
-end)
+)
 
-H.section("MenuButton: split (body runs OnClick, the arrow opens, a disabled body still opens) and whole (it all opens)", function()
-	local o = Overlay.new()
-	local clicked = 0
-	local function items(scope: any): any
-		return q.Slot<<Instance>>({ MenuModule.MenuItem({ Text = "Copy filtered", Scope = scope, OnClick = function() end }) })
+H.section(
+	"MenuButton: split (body runs OnClick, the arrow opens, a disabled body still opens) and whole (it all opens)",
+	function()
+		local o = Overlay.new()
+		local clicked = 0
+		local function items(scope: any): any
+			return q.Slot<<Instance>>({
+				MenuModule.MenuItem({ Text = "Copy filtered", Scope = scope, OnClick = function() end }),
+			})
+		end
+		local splitButton = MenuModule.MenuButton({
+			Text = "Copy",
+			OnClick = function()
+				clicked += 1
+			end,
+			Disabled = false,
+			Overlay = o,
+			Children = items,
+		})
+		H.setAbs(splitButton, 20, 30, 80, 19)
+		click(get(splitButton, "MenuButtonBody"))
+		assert(clicked == 1 and o.Count:Get() == 0, "the body runs OnClick")
+		click(get(splitButton, "MenuButtonArrow"))
+		assert(
+			o.Count:Get() == 1 and get(o.Layer, "PopupHolder").Position == UDim2.fromOffset(20, 49),
+			"the arrow opens it under the button"
+		)
+		click(get(splitButton, "MenuButtonArrow"))
+		assert(o.Count:Get() == 0, "and closes it")
+		H.fire(splitButton, "InputBegan", H.input({ UserInputType = Enum.UserInputType.MouseButton2 }))
+		assert(o.Count:Get() == 1, "a right-click opens it")
+		o:CloseAll()
+		local off = MenuModule.MenuButton({
+			Text = "Copy",
+			OnClick = function()
+				clicked += 1
+			end,
+			Disabled = true,
+			Overlay = o,
+			Children = items,
+		})
+		click(get(off, "MenuButtonBody"))
+		assert(clicked == 1, "a disabled body does not run")
+		click(get(off, "MenuButtonArrow"))
+		assert(o.Count:Get() == 1, "but its menu opens")
+		o:CloseAll()
+		local whole = MenuModule.MenuButton({ Icon = "rbxassetid://1", Overlay = o, Children = items })
+		assert(
+			H.find(whole, "MenuButtonArrow") == nil and H.find(get(whole, "MenuButtonBody"), "Arrow") ~= nil,
+			"one piece with a ▾"
+		)
+		-- the arrow is a small glyph; the split form's arrow part a narrow column (14 / 24 of the frame height), not a square button
+		assert(
+			(H.find(get(whole, "MenuButtonBody"), "Arrow") :: any).Size == UDim2.fromOffset(6, 6),
+			"a 0.45 TextSize ▾"
+		)
+		local column = get(splitButton, "MenuButtonArrow") :: any
+		assert(column.Size == UDim2.fromOffset(11, 19), `a narrow ▾ column ({column.Size})`)
+		click(get(whole, "MenuButtonBody"))
+		assert(o.Count:Get() == 1, "the whole button opens it")
+		o:CloseAll()
+		local wholeOff = MenuModule.MenuButton({ Text = "Filter", Disabled = true, Overlay = o, Children = items })
+		click(get(wholeOff, "MenuButtonBody"))
+		H.fire(wholeOff, "InputBegan", H.input({ UserInputType = Enum.UserInputType.MouseButton2 }))
+		assert(o.Count:Get() == 0, "a disabled one-piece button opens nothing")
+		for _, b in { splitButton, off, whole, wholeOff } do
+			q.dispose(b)
+		end
+		q.dispose(o.Layer)
+		H.assertNoDebugOutput("menu button")
 	end
-	local splitButton = MenuModule.MenuButton({ Text = "Copy", OnClick = function()
-		clicked += 1
-	end, Disabled = false, Overlay = o, Children = items })
-	H.setAbs(splitButton, 20, 30, 80, 19)
-	click(get(splitButton, "MenuButtonBody"))
-	assert(clicked == 1 and o.Count:Get() == 0, "the body runs OnClick")
-	click(get(splitButton, "MenuButtonArrow"))
-	assert(o.Count:Get() == 1 and get(o.Layer, "PopupHolder").Position == UDim2.fromOffset(20, 49), "the arrow opens it under the button")
-	click(get(splitButton, "MenuButtonArrow"))
-	assert(o.Count:Get() == 0, "and closes it")
-	H.fire(splitButton, "InputBegan", H.input({ UserInputType = Enum.UserInputType.MouseButton2 }))
-	assert(o.Count:Get() == 1, "a right-click opens it")
-	o:CloseAll()
-	local off = MenuModule.MenuButton({ Text = "Copy", OnClick = function()
-		clicked += 1
-	end, Disabled = true, Overlay = o, Children = items })
-	click(get(off, "MenuButtonBody"))
-	assert(clicked == 1, "a disabled body does not run")
-	click(get(off, "MenuButtonArrow"))
-	assert(o.Count:Get() == 1, "but its menu opens")
-	o:CloseAll()
-	local whole = MenuModule.MenuButton({ Icon = "rbxassetid://1", Overlay = o, Children = items })
-	assert(H.find(whole, "MenuButtonArrow") == nil and H.find(get(whole, "MenuButtonBody"), "Arrow") ~= nil, "one piece with a ▾")
-	-- the arrow is a small glyph; the split form's arrow part a narrow column (14 / 24 of the frame height), not a square button
-	assert((H.find(get(whole, "MenuButtonBody"), "Arrow") :: any).Size == UDim2.fromOffset(6, 6), "a 0.45 TextSize ▾")
-	local column = get(splitButton, "MenuButtonArrow") :: any
-	assert(column.Size == UDim2.fromOffset(11, 19), `a narrow ▾ column ({column.Size})`)
-	click(get(whole, "MenuButtonBody"))
-	assert(o.Count:Get() == 1, "the whole button opens it")
-	o:CloseAll()
-	local wholeOff = MenuModule.MenuButton({ Text = "Filter", Disabled = true, Overlay = o, Children = items })
-	click(get(wholeOff, "MenuButtonBody"))
-	H.fire(wholeOff, "InputBegan", H.input({ UserInputType = Enum.UserInputType.MouseButton2 }))
-	assert(o.Count:Get() == 0, "a disabled one-piece button opens nothing")
-	for _, b in { splitButton, off, whole, wholeOff } do
+)
+
+H.section(
+	"MenuButton: its open menu follows the button — hiding or destroying the button closes it (kit audit 2026-11-08)",
+	function()
+		local o = Overlay.new()
+		local fired = 0
+		local function items(scope: any): any
+			return q.Slot<<Instance>>({
+				MenuModule.MenuItem({
+					Text = "One",
+					Scope = scope,
+					OnClick = function()
+						fired += 1
+					end,
+				}),
+			})
+		end
+		local b = MenuModule.MenuButton({ Text = "Filter", Overlay = o, Children = items })
+		H.setAbs(b, 20, 30, 80, 19)
+		click(get(b, "MenuButtonBody"))
+		assert(o.Count:Get() == 1, "open")
+		b.Visible = false
+		assert(o.Count:Get() == 0, "hiding the button closes its menu")
+		b.Visible = true
+		click(get(b, "MenuButtonBody"))
+		assert(o.Count:Get() == 1, "reopened")
 		q.dispose(b)
+		assert(o.Count:Get() == 0 and fired == 0, "destroying the button closes its menu; nothing ran")
+		q.dispose(o.Layer)
+		H.assertNoDebugOutput("menu button owner")
 	end
-	q.dispose(o.Layer)
-	H.assertNoDebugOutput("menu button")
-end)
+)
 
-H.section("MenuButton: its open menu follows the button — hiding or destroying the button closes it (kit audit 2026-11-08)", function()
-	local o = Overlay.new()
-	local fired = 0
-	local function items(scope: any): any
-		return q.Slot<<Instance>>({ MenuModule.MenuItem({ Text = "One", Scope = scope, OnClick = function()
-			fired += 1
-		end }) })
+H.section(
+	"MenuButton / PopupPanel: the host name comes from a base Modifier, so the caller's :Name() wins (rule 2)",
+	function()
+		local o = Overlay.new()
+		local b = MenuModule.MenuButton({
+			Text = "Filter",
+			Overlay = o,
+			Children = function(_scope: any): any
+				return q.Slot<<Instance>>({})
+			end,
+			Modifier = q.Modifier "Frame"():Name("MyFilter"),
+		})
+		assert(b.Name == "MyFilter", `caller's name ({b.Name})`)
+		local plain = MenuModule.MenuButton({
+			Text = "Filter",
+			Overlay = o,
+			Children = function(_scope: any): any
+				return q.Slot<<Instance>>({})
+			end,
+		})
+		assert(plain.Name == "MenuButton", "default name")
+		local panel = MenuModule.PopupPanel({ Modifier = q.Modifier "Frame"():Name("MyPanel") })
+		assert(panel.Name == "MyPanel", `panel caller's name ({panel.Name})`)
+		for _, x in { b, plain, panel } do
+			q.dispose(x)
+		end
+		q.dispose(o.Layer)
+		H.assertNoDebugOutput("menu names")
 	end
-	local b = MenuModule.MenuButton({ Text = "Filter", Overlay = o, Children = items })
-	H.setAbs(b, 20, 30, 80, 19)
-	click(get(b, "MenuButtonBody"))
-	assert(o.Count:Get() == 1, "open")
-	b.Visible = false
-	assert(o.Count:Get() == 0, "hiding the button closes its menu")
-	b.Visible = true
-	click(get(b, "MenuButtonBody"))
-	assert(o.Count:Get() == 1, "reopened")
-	q.dispose(b)
-	assert(o.Count:Get() == 0 and fired == 0, "destroying the button closes its menu; nothing ran")
-	q.dispose(o.Layer)
-	H.assertNoDebugOutput("menu button owner")
-end)
-
-H.section("MenuButton / PopupPanel: the host name comes from a base Modifier, so the caller's :Name() wins (rule 2)", function()
-	local o = Overlay.new()
-	local b = MenuModule.MenuButton({ Text = "Filter", Overlay = o, Children = function(_scope: any): any
-		return q.Slot<<Instance>>({})
-	end, Modifier = q.Modifier "Frame" ():Name("MyFilter") })
-	assert(b.Name == "MyFilter", `caller's name ({b.Name})`)
-	local plain = MenuModule.MenuButton({ Text = "Filter", Overlay = o, Children = function(_scope: any): any
-		return q.Slot<<Instance>>({})
-	end })
-	assert(plain.Name == "MenuButton", "default name")
-	local panel = MenuModule.PopupPanel({ Modifier = q.Modifier "Frame" ():Name("MyPanel") })
-	assert(panel.Name == "MyPanel", `panel caller's name ({panel.Name})`)
-	for _, x in { b, plain, panel } do
-		q.dispose(x)
-	end
-	q.dispose(o.Layer)
-	H.assertNoDebugOutput("menu names")
-end)
+)
 
 H.section("PopupPanel: the menu's popup body for app-made popups", function()
 	local body = MenuModule.PopupPanel({ Children = q.Slot<<Instance>>({ Frame({ Name = "Row" }) }) })
@@ -413,55 +506,58 @@ H.section("MenuToggle flips its Source and closes; the check mark follows the So
 	H.assertNoDebugOutput("toggle")
 end)
 
-H.section("submenu: opens right of its item on hover, sibling hover closes it, an item closes the whole chain", function()
-	local o = Overlay.new()
-	local bar, probe = build(o)
-	local file = titles(bar)[1]
-	click(file)
-	local recent = byName(o.Layer, "Menu")[1]
-	H.setAbs(recent, 100, 60, 80, 19)
-	H.fire(recent, "MouseEnter", 0, 0)
-	assert(o.Count:Get() == 2)
-	local holders = byName(o.Layer, "PopupHolder")
-	assert(holders[2].Position == UDim2.fromOffset(180, 60), "right of the item")
-	assert(#byName(o.Layer, "Catcher") == 1, "only the root has a catcher")
-	H.fire(recent, "MouseEnter", 0, 0)
-	assert(o.Count:Get() == 2, "hovering again does not reopen")
+H.section(
+	"submenu: opens right of its item on hover, sibling hover closes it, an item closes the whole chain",
+	function()
+		local o = Overlay.new()
+		local bar, probe = build(o)
+		local file = titles(bar)[1]
+		click(file)
+		local recent = byName(o.Layer, "Menu")[1]
+		H.setAbs(recent, 100, 60, 80, 19)
+		H.fire(recent, "MouseEnter", 0, 0)
+		assert(o.Count:Get() == 2)
+		local holders = byName(o.Layer, "PopupHolder")
+		assert(holders[2].Position == UDim2.fromOffset(180, 60), "right of the item")
+		assert(#byName(o.Layer, "Catcher") == 1, "only the root has a catcher")
+		H.fire(recent, "MouseEnter", 0, 0)
+		assert(o.Count:Get() == 2, "hovering again does not reopen")
 
-	-- hovering a sibling closes the submenu
-	H.fire(byName(o.Layer, "MenuItem")[1], "MouseEnter", 0, 0)
-	assert(o.Count:Get() == 1)
-	-- reopen by click, then choose inside: both popups close, then OnClick runs
-	click(recent)
-	assert(o.Count:Get() == 2)
-	local all = byName(o.Layer, "MenuItem")
-	local a: any = nil
-	for _, i in all do
-		if rowText(i) == "a.txt" then
-			a = i
+		-- hovering a sibling closes the submenu
+		H.fire(byName(o.Layer, "MenuItem")[1], "MouseEnter", 0, 0)
+		assert(o.Count:Get() == 1)
+		-- reopen by click, then choose inside: both popups close, then OnClick runs
+		click(recent)
+		assert(o.Count:Get() == 2)
+		local all = byName(o.Layer, "MenuItem")
+		local a: any = nil
+		for _, i in all do
+			if rowText(i) == "a.txt" then
+				a = i
+			end
 		end
-	end
-	assert(a ~= nil)
-	click(a)
-	assert(#probe.recent == 1 and probe.recent[1] == "a")
-	assert(o.Count:Get() == 0 and #o.Layer:GetChildren() == 0)
-	H.assertNoDebugOutput("submenu")
+		assert(a ~= nil)
+		click(a)
+		assert(#probe.recent == 1 and probe.recent[1] == "a")
+		assert(o.Count:Get() == 0 and #o.Layer:GetChildren() == 0)
+		H.assertNoDebugOutput("submenu")
 
-	-- Escape closes the root and with it the submenu
-	click(file)
-	H.fire(byName(o.Layer, "Menu")[1], "MouseEnter", 0, 0)
-	assert(o.Count:Get() == 2)
-	escape()
-	assert(o.Count:Get() == 0 and #o.Layer:GetChildren() == 0)
-	-- the catcher closes the root and the submenu
-	click(file)
-	H.fire(byName(o.Layer, "Menu")[1], "MouseEnter", 0, 0)
-	click(get(o.Layer, "Catcher"))
-	assert(o.Count:Get() == 0)
-	q.dispose(bar)
-	q.dispose(o.Layer)
-	H.assertNoDebugOutput("submenu close paths")
-end)
+		-- Escape closes the root and with it the submenu
+		click(file)
+		H.fire(byName(o.Layer, "Menu")[1], "MouseEnter", 0, 0)
+		assert(o.Count:Get() == 2)
+		escape()
+		assert(o.Count:Get() == 0 and #o.Layer:GetChildren() == 0)
+		-- the catcher closes the root and the submenu
+		click(file)
+		H.fire(byName(o.Layer, "Menu")[1], "MouseEnter", 0, 0)
+		click(get(o.Layer, "Catcher"))
+		assert(o.Count:Get() == 0)
+		q.dispose(bar)
+		q.dispose(o.Layer)
+		H.assertNoDebugOutput("submenu close paths")
+	end
+)
 
 H.section("Menu row shows the Active look while its menu is open", function()
 	local o = Overlay.new()
@@ -490,67 +586,77 @@ H.section("dispose: destroying the bar with a menu open closes it and leaves no 
 	H.assertNoDebugOutput("dispose")
 end)
 
-H.section("MenuToggle controlled form: Checked + OnToggle report, the caller decides; Value form still works; both is an error", function()
-	local o = Overlay.new()
-	local mode = q.Source("a")
-	local isB: Quad.State<boolean> = mode:Compute(function(self)
-		return self:Get() == "b"
-	end)
-	local reported: { boolean } = {}
-	local bar = MenuModule.MenuBar({
-		Children = q.Slot<<Instance>>({
-			MenuModule.Menu({
-				Text = "Mode",
-				Overlay = o,
-				Children = function(scope)
-					return q.Slot<<Instance>>({
-						MenuModule.MenuToggle({
-							Text = "Use B",
-							Checked = isB,
-							OnToggle = function(on: boolean)
-								table.insert(reported, on)
-								mode:Set(if on then "b" else "a")
-							end,
-							Scope = scope,
-						}),
-					})
-				end,
+H.section(
+	"MenuToggle controlled form: Checked + OnToggle report, the caller decides; Value form still works; both is an error",
+	function()
+		local o = Overlay.new()
+		local mode = q.Source("a")
+		local isB: Quad.State<boolean> = mode:Compute(function(self)
+			return self:Get() == "b"
+		end)
+		local reported: { boolean } = {}
+		local bar = MenuModule.MenuBar({
+			Children = q.Slot<<Instance>>({
+				MenuModule.Menu({
+					Text = "Mode",
+					Overlay = o,
+					Children = function(scope)
+						return q.Slot<<Instance>>({
+							MenuModule.MenuToggle({
+								Text = "Use B",
+								Checked = isB,
+								OnToggle = function(on: boolean)
+									table.insert(reported, on)
+									mode:Set(if on then "b" else "a")
+								end,
+								Scope = scope,
+							}),
+						})
+					end,
+				}),
 			}),
-		}),
-	})
-	local title = titles(bar)[1]
-	click(title)
-	local toggle = byName(o.Layer, "MenuToggle")[1]
-	assert(get(toggle, "Check").ImageTransparency == 1)
-	click(toggle)
-	assert(mode:Get() == "b" and reported[1] == true and o.Count:Get() == 0, "reported, the caller wrote, menu closed")
-	click(title)
-	toggle = byName(o.Layer, "MenuToggle")[1]
-	assert(get(toggle, "Check").ImageTransparency < 1, "the mark follows the controlled State")
-	click(toggle)
-	assert(mode:Get() == "a" and reported[2] == false)
-	-- Value form + OnToggle: the Source is flipped, then reported
-	local src = q.Source(false)
-	local seen: { boolean } = {}
-	local row = MenuModule.MenuToggle({ Text = "v", Value = src, OnToggle = function(on: boolean)
-		table.insert(seen, on)
-	end })
-	click(row)
-	assert(src:Get() == true and seen[1] == true)
-	-- neither: an internal Source
-	local lone = MenuModule.MenuToggle({ Text = "lone" })
-	click(lone)
-	assert(get(lone, "Check").ImageTransparency < 1)
-	local ok = pcall(function()
-		MenuModule.MenuToggle({ Text = "both", Value = src, Checked = isB })
-	end)
-	assert(not ok, "Value and Checked together are rejected")
-	q.dispose(bar)
-	q.dispose(row)
-	q.dispose(lone)
-	q.dispose(o.Layer)
-	H.assertNoDebugOutput("controlled toggle")
-end)
+		})
+		local title = titles(bar)[1]
+		click(title)
+		local toggle = byName(o.Layer, "MenuToggle")[1]
+		assert(get(toggle, "Check").ImageTransparency == 1)
+		click(toggle)
+		assert(
+			mode:Get() == "b" and reported[1] == true and o.Count:Get() == 0,
+			"reported, the caller wrote, menu closed"
+		)
+		click(title)
+		toggle = byName(o.Layer, "MenuToggle")[1]
+		assert(get(toggle, "Check").ImageTransparency < 1, "the mark follows the controlled State")
+		click(toggle)
+		assert(mode:Get() == "a" and reported[2] == false)
+		-- Value form + OnToggle: the Source is flipped, then reported
+		local src = q.Source(false)
+		local seen: { boolean } = {}
+		local row = MenuModule.MenuToggle({
+			Text = "v",
+			Value = src,
+			OnToggle = function(on: boolean)
+				table.insert(seen, on)
+			end,
+		})
+		click(row)
+		assert(src:Get() == true and seen[1] == true)
+		-- neither: an internal Source
+		local lone = MenuModule.MenuToggle({ Text = "lone" })
+		click(lone)
+		assert(get(lone, "Check").ImageTransparency < 1)
+		local ok = pcall(function()
+			MenuModule.MenuToggle({ Text = "both", Value = src, Checked = isB })
+		end)
+		assert(not ok, "Value and Checked together are rejected")
+		q.dispose(bar)
+		q.dispose(row)
+		q.dispose(lone)
+		q.dispose(o.Layer)
+		H.assertNoDebugOutput("controlled toggle")
+	end
+)
 
 H.section("the layer dying with a menu chain open: popups close, Escape listener released, no throw", function()
 	local o = Overlay.new()
@@ -575,7 +681,9 @@ H.section("the default overlay is resolved when the menu opens (a rebuilt defaul
 			MenuModule.Menu({
 				Text = "D",
 				Children = function(scope)
-					return q.Slot<<Instance>>({ MenuModule.MenuItem({ Text = "x", Scope = scope, OnClick = function() end }) })
+					return q.Slot<<Instance>>({
+						MenuModule.MenuItem({ Text = "x", Scope = scope, OnClick = function() end }),
+					})
 				end,
 			}),
 		}),
@@ -591,30 +699,38 @@ H.section("the default overlay is resolved when the menu opens (a rebuilt defaul
 	H.assertNoDebugOutput("default at open")
 end)
 
-
-H.section("closing the window the menu bar is in closes the open chain (submenu included); watchers only while open", function()
-	local o = Overlay.new()
-	local win = Frame({})
-	local bar = build(o)
-	bar.Parent = win
-	local file = titles(bar)[1]
-	local winVisible = (win :: any):GetPropertyChangedSignal("Visible")
-	local idle = #winVisible.connections
-	local base = nBegan()
-	click(file)
-	local recent = byName(o.Layer, "Menu")[1]
-	H.fire(recent, "MouseEnter", 0, 0)
-	assert(o.Count:Get() == 2 and #winVisible.connections == idle + 1, "root + submenu open; ancestors watched once")
-	win.Visible = false
-	assert(o.Count:Get() == 0 and nBegan() == base and #winVisible.connections == idle, "whole chain closed, nothing left")
-	win.Visible = true
-	click(file)
-	assert(o.Count:Get() == 1, "opens again once shown")
-	escape()
-	assert(o.Count:Get() == 0 and #winVisible.connections == idle)
-	q.dispose(win)
-	q.dispose(o.Layer)
-	H.assertNoDebugOutput("ancestor hidden")
-end)
+H.section(
+	"closing the window the menu bar is in closes the open chain (submenu included); watchers only while open",
+	function()
+		local o = Overlay.new()
+		local win = Frame({})
+		local bar = build(o)
+		bar.Parent = win
+		local file = titles(bar)[1]
+		local winVisible = (win :: any):GetPropertyChangedSignal("Visible")
+		local idle = #winVisible.connections
+		local base = nBegan()
+		click(file)
+		local recent = byName(o.Layer, "Menu")[1]
+		H.fire(recent, "MouseEnter", 0, 0)
+		assert(
+			o.Count:Get() == 2 and #winVisible.connections == idle + 1,
+			"root + submenu open; ancestors watched once"
+		)
+		win.Visible = false
+		assert(
+			o.Count:Get() == 0 and nBegan() == base and #winVisible.connections == idle,
+			"whole chain closed, nothing left"
+		)
+		win.Visible = true
+		click(file)
+		assert(o.Count:Get() == 1, "opens again once shown")
+		escape()
+		assert(o.Count:Get() == 0 and #winVisible.connections == idle)
+		q.dispose(win)
+		q.dispose(o.Layer)
+		H.assertNoDebugOutput("ancestor hidden")
+	end
+)
 
 H.done()

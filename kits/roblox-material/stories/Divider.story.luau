@@ -34,9 +34,12 @@ return StoryKit.story({
 	},
 	render = function(c)
 		local theme, follow = themed(c.Scheme)
-		local config: q.State<Config> = c.Orientation:Compute(function(self: q.StateData<any>, _prev: Config?, inset: q.State<any>): Config
-			return { Orientation = self:Get(), Inset = inset:Get() }
-		end, c.Inset)
+		local config: q.State<Config> = c.Orientation:Compute(
+			function(self: q.StateData<any>, _prev: Config?, inset: q.State<any>): Config
+				return { Orientation = self:Get(), Inset = inset:Get() }
+			end,
+			c.Inset
+		)
 
 		local demo = StoryKit.rebuild<<Config>>(config, function(cfg: Config)
 			local vertical = cfg.Orientation == "Vertical"

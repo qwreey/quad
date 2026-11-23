@@ -357,7 +357,9 @@ local function install(quad: any)
 			-- one behaves the same (the only difference from the engine is that the write is synchronous;
 			-- CHANGELOG Changed). Any of those fields set keeps the engine path.
 			-- Ref: 2026-09-21 (and its code-review)
-			local zeroTime = tweenIn and v.Info == nil and v.Time == 0
+			local zeroTime = tweenIn
+				and v.Info == nil
+				and v.Time == 0
 				and (v.DelayTime == nil or v.DelayTime == 0)
 				and (v.RepeatCount == nil or v.RepeatCount == 0)
 				and v.Reverses ~= true
@@ -371,7 +373,9 @@ local function install(quad: any)
 			-- Instance, a destroyed Tween object - all fine; only `Create` raises), so the engine-tween path below has
 			-- no throw between its settle and its slot write.
 			-- Ref: H-406 (H-256 (a)), 2026-10-22 H-874
-			local engineTween = if tweenIn and not zeroTime then getTweenService():Create(inst, buildInfo(v), { [k] = v.Value }) else nil
+			local engineTween = if tweenIn and not zeroTime
+				then getTweenService():Create(inst, buildInfo(v), { [k] = v.Value })
+				else nil
 			-- The previous value's settle, fired after our write (with its own target as `value`).
 			-- On the plain and zero-time paths the INSTANCE WRITE goes first, so an engine
 			-- rejection of the value (a nil the property cannot take, a wrong type) comes before anything is settled.

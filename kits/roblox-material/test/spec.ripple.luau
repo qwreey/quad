@@ -46,7 +46,10 @@ end
 -- below the group (an AutomaticSize ancestor; Ripple.luau "NOT SCALE")
 local function box(circle: any, w: number, h: number): (number, number, number, number)
 	local p, z = circle.Position, circle.Size
-	assert(p.X.Scale == 0 and p.Y.Scale == 0 and z.X.Scale == 0 and z.Y.Scale == 0, "no Scale: " .. tostring(p) .. " " .. tostring(z))
+	assert(
+		p.X.Scale == 0 and p.Y.Scale == 0 and z.X.Scale == 0 and z.Y.Scale == 0,
+		"no Scale: " .. tostring(p) .. " " .. tostring(z)
+	)
 	if Bounded.isCovered(circle) then
 		Bounded.assertCovered(circle, "box")
 		return 0, 0, w, h
@@ -82,10 +85,16 @@ H.section("press: one CanvasGroup + disc (3 instances), geometry from the press 
 	assert(H.find(group, "RippleCircle") ~= nil and H.countDescendants(group) == 2)
 	local circle = H.find(group, "RippleCircle")
 	-- host (10,10) 100x40, press (30,20): rel (20,10); far corner dx 80 dy 30
-	assert(circle.Position == UDim2.fromOffset(20, 10), "origin = press point relative to the host: " .. tostring(circle.Position))
+	assert(
+		circle.Position == UDim2.fromOffset(20, 10),
+		"origin = press point relative to the host: " .. tostring(circle.Position)
+	)
 	assert(circle.Size == UDim2.fromOffset(0, 0), "mounts at size 0 (snapped)")
 	assert(math.abs(circle.ImageTransparency - 0.9) < 1e-9 and circle.BackgroundTransparency == 1, "ripple opacity .10")
-	assert(group.Size == UDim2.fromScale(1, 1) and group.GroupTransparency == 0 and group.BackgroundTransparency == 1, "the group: unfaded, unpainted")
+	assert(
+		group.Size == UDim2.fromScale(1, 1) and group.GroupTransparency == 0 and group.BackgroundTransparency == 1,
+		"the group: unfaded, unpainted"
+	)
 	assert(circle.ClassName == "ImageLabel" and circle.Image == "rbxassetid://89858938964426")
 	-- early in the grow the shape is the whole disc (radius < the 10 px to the nearest edge)
 	H.advance(0.002)
@@ -93,18 +102,27 @@ H.section("press: one CanvasGroup + disc (3 instances), geometry from the press 
 	local r = cbw / 2
 	assert(r > 0 and r < 10 and cbh == cbw, "a small circle: " .. tostring(circle.Size))
 	assert(math.abs(cx0 - (20 - r)) <= 1, "centered on the press point")
-	assert(circle.ImageRectOffset == Vector2.zero and math.abs(circle.ImageRectSize.X - 1024) < 1e-3, "uncut: the whole texture")
+	assert(
+		circle.ImageRectOffset == Vector2.zero and math.abs(circle.ImageRectSize.X - 1024) < 1e-3,
+		"uncut: the whole texture"
+	)
 	-- BOUNDED: at every frame the shape stays inside the host rectangle (AutomaticSize ancestors measure it)
 	for _ = 1, 40 do
 		H.advance(0.0125)
 		local x0, y0, bw, bh = box(circle, 100, 40)
 		assert(x0 >= 0 and y0 >= 0, "inside (top-left): " .. tostring(circle.Position))
-		assert(x0 + bw <= 100 + 1e-6 and y0 + bh <= 40 + 1e-6, "inside (bottom-right): " .. tostring(circle.Position) .. " " .. tostring(circle.Size))
+		assert(
+			x0 + bw <= 100 + 1e-6 and y0 + bh <= 40 + 1e-6,
+			"inside (bottom-right): " .. tostring(circle.Position) .. " " .. tostring(circle.Size)
+		)
 	end
 	H.advance(0.1)
 	-- FULL COVER: the disc hides, the group's own background paints the host in the ripple color at .10
 	Bounded.assertCovered(circle, "press")
-	assert(math.abs(group.BackgroundTransparency - 0.9) < 1e-9 and group.BackgroundColor3 == circle.ImageColor3, "the group paints .10 in the ripple color")
+	assert(
+		math.abs(group.BackgroundTransparency - 0.9) < 1e-9 and group.BackgroundColor3 == circle.ImageColor3,
+		"the group paints .10 in the ripple color"
+	)
 	-- rounded clip: the group carries the host's corner
 	local corner = H.find(group, "_quad_round")
 	assert(corner ~= nil and corner.CornerRadius == FULL, "group clips with the host's corner radius")
@@ -187,34 +205,37 @@ H.section("Ripple = false: static pressed layer, never a CanvasGroup", function(
 	q.dispose(btn)
 end)
 
-H.section("state layer opacities: hover .08, focus .10, highest wins, disabled hides, ripple replaces pressed", function()
-	local btn, layer, fx = mountButton()
-	H.fire(btn, "MouseEnter")
-	H.finishTweens()
-	assert(math.abs(layer.BackgroundTransparency - 0.92) < 1e-9, "hover .08")
-	H.fire(btn, "SelectionGained")
-	H.finishTweens()
-	assert(math.abs(layer.BackgroundTransparency - 0.90) < 1e-9, "focus .10 wins over hover")
-	local ring = H.find(btn, "FocusRing")
-	assert(ring.Enabled == true, "focus ring on while focused")
-	H.fire(btn, "SelectionLost")
-	H.fire(btn, "InputBegan", H.input({ Position = Vector3.new(30, 20, 0) }))
-	H.finishTweens()
-	assert(math.abs(layer.BackgroundTransparency - 0.92) < 1e-9, "with a ripple the static layer stays at hover")
-	H.fire(btn, "MouseLeave")
-	H.finishTweens()
-	assert(layer.BackgroundTransparency == 1, "idle: invisible")
-	assert(not fx.Hovered:Get())
-	q.dispose(btn)
+H.section(
+	"state layer opacities: hover .08, focus .10, highest wins, disabled hides, ripple replaces pressed",
+	function()
+		local btn, layer, fx = mountButton()
+		H.fire(btn, "MouseEnter")
+		H.finishTweens()
+		assert(math.abs(layer.BackgroundTransparency - 0.92) < 1e-9, "hover .08")
+		H.fire(btn, "SelectionGained")
+		H.finishTweens()
+		assert(math.abs(layer.BackgroundTransparency - 0.90) < 1e-9, "focus .10 wins over hover")
+		local ring = H.find(btn, "FocusRing")
+		assert(ring.Enabled == true, "focus ring on while focused")
+		H.fire(btn, "SelectionLost")
+		H.fire(btn, "InputBegan", H.input({ Position = Vector3.new(30, 20, 0) }))
+		H.finishTweens()
+		assert(math.abs(layer.BackgroundTransparency - 0.92) < 1e-9, "with a ripple the static layer stays at hover")
+		H.fire(btn, "MouseLeave")
+		H.finishTweens()
+		assert(layer.BackgroundTransparency == 1, "idle: invisible")
+		assert(not fx.Hovered:Get())
+		q.dispose(btn)
 
-	local disabled = q.Source(true)
-	local b2, l2 = mountButton({ OnColor = theme.Color.OnPrimary, Corner = FULL, Disabled = disabled })
-	H.fire(b2, "MouseEnter")
-	H.finishTweens()
-	assert(l2.BackgroundTransparency == 1, "disabled: no layer")
-	q.dispose(b2)
-	H.assertNoDebugOutput("opacities")
-end)
+		local disabled = q.Source(true)
+		local b2, l2 = mountButton({ OnColor = theme.Color.OnPrimary, Corner = FULL, Disabled = disabled })
+		H.fire(b2, "MouseEnter")
+		H.finishTweens()
+		assert(l2.BackgroundTransparency == 1, "disabled: no layer")
+		q.dispose(b2)
+		H.assertNoDebugOutput("opacities")
+	end
+)
 
 H.section("StateLayer used standalone (no ripple): pressed static, dragged .16", function()
 	local hov, prs, foc, drg = q.Source(false), q.Source(false), q.Source(false), q.Source(false)
@@ -253,50 +274,75 @@ H.section("Ripple.new standalone: Press/Release/Count with a host that has no si
 	H.assertNoDebugOutput("standalone ripple")
 end)
 
-H.section("wide host (160x48, pressed in the middle): the box stays inside the host and is a part of one circle", function()
-	-- (tab bar) a UICorner could not draw the arcs of a circle cut top and bottom
-	local r = Ripple.new({ Color = Color3.new(1, 1, 1), Corner = UDim.new(0, 8) })
-	local host = Frame { r.Hook, r.Slot }
-	H.setAbs(host, 10.4, 10.7, 160, 48) -- fractional position
-	r:Press(Vector2.new(90.4, 34.7)) -- rel (80, 24) -> center
-	local circle = H.find(host, "RippleCircle")
-	local sawSquare, sawCut = false, false
-	for _ = 1, 120 do
-		H.advance(1 / 240)
-		local p, z = circle.Position, circle.Size
-		local x0, y0, bw, bh = box(circle, 160, 48)
-		assert(x0 == math.floor(x0) and bw == math.floor(bw) and y0 == math.floor(y0) and bh == math.floor(bh), "whole pixels")
-		-- (a) inside the host
-		assert(x0 >= 0 and y0 >= 0 and x0 + bw <= 160 and y0 + bh <= 48, "inside: " .. tostring(p) .. " " .. tostring(z))
-		if bw == 0 or Bounded.isCovered(circle) then
-			continue
+H.section(
+	"wide host (160x48, pressed in the middle): the box stays inside the host and is a part of one circle",
+	function()
+		-- (tab bar) a UICorner could not draw the arcs of a circle cut top and bottom
+		local r = Ripple.new({ Color = Color3.new(1, 1, 1), Corner = UDim.new(0, 8) })
+		local host = Frame { r.Hook, r.Slot }
+		H.setAbs(host, 10.4, 10.7, 160, 48) -- fractional position
+		r:Press(Vector2.new(90.4, 34.7)) -- rel (80, 24) -> center
+		local circle = H.find(host, "RippleCircle")
+		local sawSquare, sawCut = false, false
+		for _ = 1, 120 do
+			H.advance(1 / 240)
+			local p, z = circle.Position, circle.Size
+			local x0, y0, bw, bh = box(circle, 160, 48)
+			assert(
+				x0 == math.floor(x0) and bw == math.floor(bw) and y0 == math.floor(y0) and bh == math.floor(bh),
+				"whole pixels"
+			)
+			-- (a) inside the host
+			assert(
+				x0 >= 0 and y0 >= 0 and x0 + bw <= 160 and y0 + bh <= 48,
+				"inside: " .. tostring(p) .. " " .. tostring(z)
+			)
+			if bw == 0 or Bounded.isCovered(circle) then
+				continue
+			end
+			local rs, ro = circle.ImageRectSize, circle.ImageRectOffset
+			-- the circle's box: center (80, 24), half-side R; scale s texels per pixel
+			local s = rs.X / bw
+			assert(math.abs(rs.Y / bh - s) < 1e-3, "one scale on both axes")
+			local R = math.round(1024 / (2 * s))
+			assert(math.abs(R - math.round(R)) < 1e-2, "R is a whole pixel: " .. R)
+			-- (b) the label's box + rect are a sub-rectangle of the SAME circle box [80-R, 80+R] x [24-R, 24+R]
+			assert(
+				math.abs(ro.X - (x0 - (80 - R)) * s) < 1e-3 and math.abs(ro.Y - (y0 - (24 - R)) * s) < 1e-3,
+				"rect offset follows the box: "
+					.. tostring(ro)
+					.. " "
+					.. tostring(p)
+					.. " "
+					.. tostring(z)
+					.. " R "
+					.. R
+			)
+			assert(x0 == math.max(0, 80 - R) and x0 + bw == math.min(160, 80 + R), "box = circle box ∩ host (x)")
+			assert(y0 == math.max(0, 24 - R) and y0 + bh == math.min(48, 24 + R), "box = circle box ∩ host (y)")
+			assert(
+				ro.X >= -1e-3 and ro.Y >= -1e-3 and ro.X + rs.X <= 1024 + 1e-3 and ro.Y + rs.Y <= 1024 + 1e-3,
+				"rect inside the texture"
+			)
+			if 2 * R <= 48 then
+				-- (c) uncut: a square box showing the whole texture
+				assert(
+					bw == bh and ro == Vector2.zero and math.abs(rs.X - 1024) < 1e-3 and math.abs(rs.Y - 1024) < 1e-3,
+					"uncut = whole texture: " .. tostring(z)
+				)
+				sawSquare = true
+			elseif R < 80 then
+				assert(bh == 48 and bw == 2 * R and rs.Y < 1024 - 1e-3 and ro.Y > 0, "cut top and bottom only")
+				sawCut = true
+			end
 		end
-		local rs, ro = circle.ImageRectSize, circle.ImageRectOffset
-		-- the circle's box: center (80, 24), half-side R; scale s texels per pixel
-		local s = rs.X / bw
-		assert(math.abs(rs.Y / bh - s) < 1e-3, "one scale on both axes")
-		local R = math.round(1024 / (2 * s))
-		assert(math.abs(R - math.round(R)) < 1e-2, "R is a whole pixel: " .. R)
-		-- (b) the label's box + rect are a sub-rectangle of the SAME circle box [80-R, 80+R] x [24-R, 24+R]
-		assert(math.abs(ro.X - (x0 - (80 - R)) * s) < 1e-3 and math.abs(ro.Y - (y0 - (24 - R)) * s) < 1e-3, "rect offset follows the box: " .. tostring(ro) .. " " .. tostring(p) .. " " .. tostring(z) .. " R " .. R)
-		assert(x0 == math.max(0, 80 - R) and x0 + bw == math.min(160, 80 + R), "box = circle box ∩ host (x)")
-		assert(y0 == math.max(0, 24 - R) and y0 + bh == math.min(48, 24 + R), "box = circle box ∩ host (y)")
-		assert(ro.X >= -1e-3 and ro.Y >= -1e-3 and ro.X + rs.X <= 1024 + 1e-3 and ro.Y + rs.Y <= 1024 + 1e-3, "rect inside the texture")
-		if 2 * R <= 48 then
-			-- (c) uncut: a square box showing the whole texture
-			assert(bw == bh and ro == Vector2.zero and math.abs(rs.X - 1024) < 1e-3 and math.abs(rs.Y - 1024) < 1e-3, "uncut = whole texture: " .. tostring(z))
-			sawSquare = true
-		elseif R < 80 then
-			assert(bh == 48 and bw == 2 * R and rs.Y < 1024 - 1e-3 and ro.Y > 0, "cut top and bottom only")
-			sawCut = true
-		end
+		assert(sawSquare and sawCut, "both phases observed")
+		H.advance(0.5)
+		Bounded.assertCovered(circle, "wide")
+		q.dispose(host)
+		H.assertNoDebugOutput("wide ripple")
 	end
-	assert(sawSquare and sawCut, "both phases observed")
-	H.advance(0.5)
-	Bounded.assertCovered(circle, "wide")
-	q.dispose(host)
-	H.assertNoDebugOutput("wide ripple")
-end)
+)
 
 H.section("a press adds 3 instances (CanvasGroup, UICorner, disc)", function()
 	local r = Ripple.new({ Color = Color3.new(1, 1, 1) })
@@ -324,7 +370,10 @@ local function pressAndTrack(host: any, label: string, wl: number, hl: number, k
 	local layer = H.find(host, "StateLayer")
 	assert(layer ~= nil, label .. ": state layer")
 	-- the UIScale's Scale is a 32-bit float on the engine (0.8 reads back as 0.800000021): lay out with the measured product
-	assert(math.abs(Ripple.localScale(layer) - k) < 1e-6, label .. ": UIScale product " .. Ripple.localScale(layer) .. " vs " .. k)
+	assert(
+		math.abs(Ripple.localScale(layer) - k) < 1e-6,
+		label .. ": UIScale product " .. Ripple.localScale(layer) .. " vs " .. k
+	)
 	k = Ripple.localScale(layer)
 	local w, h = wl * k, hl * k
 	H.setAbs(host, 200.3, 100.6, w, h)
@@ -333,15 +382,24 @@ local function pressAndTrack(host: any, label: string, wl: number, hl: number, k
 	local circle = H.find(host, "RippleCircle")
 	assert(circle ~= nil, label .. ": a ripple")
 	local px, py = math.round(rel.X / k), math.round(rel.Y / k)
-	assert(circle.Position == UDim2.fromOffset(px, py), label .. ": starts at the press point in local units: " .. tostring(circle.Position))
+	assert(
+		circle.Position == UDim2.fromOffset(px, py),
+		label .. ": starts at the press point in local units: " .. tostring(circle.Position)
+	)
 	local right, bottom = false, false
 	for _ = 1, 60 do
 		H.advance(1 / 120)
 		assertNoScale(host, label)
 		local x0, y0, bw, bh = box(circle, wl, hl)
-		assert(x0 >= 0 and y0 >= 0 and x0 + bw <= wl + 1e-6 and y0 + bh <= hl + 1e-6, label .. ": inside the host's local size")
+		assert(
+			x0 >= 0 and y0 >= 0 and x0 + bw <= wl + 1e-6 and y0 + bh <= hl + 1e-6,
+			label .. ": inside the host's local size"
+		)
 		if bw > 0 and x0 > 0 and y0 > 0 and x0 + bw < math.floor(wl) and y0 + bh < math.floor(hl) then
-			assert(bw == bh and math.abs(x0 + bw / 2 - px) <= 0.5 and math.abs(y0 + bh / 2 - py) <= 0.5, label .. ": uncut = centered square")
+			assert(
+				bw == bh and math.abs(x0 + bw / 2 - px) <= 0.5 and math.abs(y0 + bh / 2 - py) <= 0.5,
+				label .. ": uncut = centered square"
+			)
 		end
 		right = right or x0 + bw >= math.floor(wl)
 		bottom = bottom or y0 + bh >= math.floor(hl)
@@ -372,44 +430,51 @@ local function labelOf(b: any): string?
 	return if l ~= nil then l.Text else nil
 end
 
-H.section("under a UIScale 0.8 (DatePicker modal fitted to a small layer): offsets in local units, box covers the host", function()
-	local overlay = Overlay.new()
-	local screen = Frame { overlay.Layer }
-	-- fit = min(1, (W - 32) / 360, (H - 32) / 569) = 0.8 (DatePicker/Modal.luau)
-	H.setAbs(overlay.Layer, 0, 0, 1280, 0.8 * 569 + 32)
-	-- a picked date: OK is enabled (an empty draft disables it)
-	DatePicker.Modal.open({ Overlay = overlay, Today = Calendar.date(2026, 10, 8), Value = q.Source<<Calendar.Date?>>(Calendar.date(2026, 10, 8)) })
-	H.finishTweens()
-	local card = H.find(screen, "DatePickerModal")
-	local scale = H.findAll(card, function(x: any)
-		return x.ClassName == "UIScale"
-	end)[1]
-	assert(math.abs(scale.Scale - 0.8) < 1e-6, "fitted to 0.8: " .. scale.Scale)
-	-- the mode toggle (a 40 px round GlyphButton) pressed near its bottom-right, then the auto-width OK button
-	pressAndTrack(H.find(card, "ModeToggle"), "mode toggle", 40, 40, 0.8, Vector2.new(29, 30.4))
-	local ok: any = nil
-	local buttons = H.findAll(card, function(x: any): boolean
-		return x.Name == "Button"
-	end)
-	for _, b in buttons do
-		if labelOf(b) == "OK" then
-			ok = b
+H.section(
+	"under a UIScale 0.8 (DatePicker modal fitted to a small layer): offsets in local units, box covers the host",
+	function()
+		local overlay = Overlay.new()
+		local screen = Frame { overlay.Layer }
+		-- fit = min(1, (W - 32) / 360, (H - 32) / 569) = 0.8 (DatePicker/Modal.luau)
+		H.setAbs(overlay.Layer, 0, 0, 1280, 0.8 * 569 + 32)
+		-- a picked date: OK is enabled (an empty draft disables it)
+		DatePicker.Modal.open({
+			Overlay = overlay,
+			Today = Calendar.date(2026, 10, 8),
+			Value = q.Source<<Calendar.Date?>>(Calendar.date(2026, 10, 8)),
+		})
+		H.finishTweens()
+		local card = H.find(screen, "DatePickerModal")
+		local scale = H.findAll(card, function(x: any)
+			return x.ClassName == "UIScale"
+		end)[1]
+		assert(math.abs(scale.Scale - 0.8) < 1e-6, "fitted to 0.8: " .. scale.Scale)
+		-- the mode toggle (a 40 px round GlyphButton) pressed near its bottom-right, then the auto-width OK button
+		pressAndTrack(H.find(card, "ModeToggle"), "mode toggle", 40, 40, 0.8, Vector2.new(29, 30.4))
+		local ok: any = nil
+		local buttons = H.findAll(card, function(x: any): boolean
+			return x.Name == "Button"
+		end)
+		for _, b in buttons do
+			if labelOf(b) == "OK" then
+				ok = b
+			end
 		end
-	end
-	assert(ok ~= nil and ok.AutomaticSize == Enum.AutomaticSize.X, "the auto-width OK button")
-	pressAndTrack(ok, "OK", 58.5, 40, 0.8, Vector2.new(44, 29))
-	-- the month-year header (auto width, trailing arrow icon) held until the ripple fills it - the 10th follow-up's button
-	local headerBtn: any = nil
-	for _, b in buttons do
-		if labelOf(b) == "October 2026" then
-			headerBtn = b
+		assert(ok ~= nil and ok.AutomaticSize == Enum.AutomaticSize.X, "the auto-width OK button")
+		pressAndTrack(ok, "OK", 58.5, 40, 0.8, Vector2.new(44, 29))
+		-- the month-year header (auto width, trailing arrow icon) held until the ripple fills it - the 10th follow-up's button
+		local headerBtn: any = nil
+		for _, b in buttons do
+			if labelOf(b) == "October 2026" then
+				headerBtn = b
+			end
 		end
+		assert(headerBtn ~= nil and headerBtn.AutomaticSize == Enum.AutomaticSize.X, "the auto-width month-year header")
+		assert(H.find(headerBtn, "Icon") ~= nil, "with its trailing icon")
+		pressAndTrack(headerBtn, "month-year header", 137.25, 40, 0.8, Vector2.new(90.3, 28.6))
+		q.dispose(screen)
+		H.assertNoDebugOutput("ripple under UIScale")
 	end
-	assert(headerBtn ~= nil and headerBtn.AutomaticSize == Enum.AutomaticSize.X, "the auto-width month-year header")
-	assert(H.find(headerBtn, "Icon") ~= nil, "with its trailing icon")
-	pressAndTrack(headerBtn, "month-year header", 137.25, 40, 0.8, Vector2.new(90.3, 28.6))
-	q.dispose(screen)
-	H.assertNoDebugOutput("ripple under UIScale")
-end)
+)
 
 H.done()

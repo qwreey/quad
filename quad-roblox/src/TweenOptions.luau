@@ -9,8 +9,18 @@
 
 -- every option both constructors accept, in the order the debug lines list them
 local OPTION_FIELDS: { string } = table.freeze({
-	"Info", "Time", "Style", "Direction", "RepeatCount", "Reverses", "DelayTime", "Override", "Dedup",
-	"Started", "Completed", "Cancelled",
+	"Info",
+	"Time",
+	"Style",
+	"Direction",
+	"RepeatCount",
+	"Reverses",
+	"DelayTime",
+	"Override",
+	"Dedup",
+	"Started",
+	"Completed",
+	"Cancelled",
 })
 
 -- the callback subset - functions, never States

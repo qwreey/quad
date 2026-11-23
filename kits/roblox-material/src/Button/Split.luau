@@ -105,7 +105,13 @@ export type Props = {
 	read Hooks: UtilM.Hooks?,
 }
 -- `Disabled`: the disabled container's transparency - canon per variant (`Button/Style.luau`)
-type Spec = { Container: ColorTokens.Role?, Content: ColorTokens.Role, Stroke: boolean, Shadow: number?, Disabled: number }
+type Spec = {
+	Container: ColorTokens.Role?,
+	Content: ColorTokens.Role,
+	Stroke: boolean,
+	Shadow: number?,
+	Disabled: number,
+}
 type HalfOptions = {
 	Side: "Leading" | "Trailing",
 	Spec: Spec,

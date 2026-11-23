@@ -35,7 +35,10 @@ local listener = {
 	InputEnded = H.mock.newSignal(),
 	MouseMoved = H.mock.newSignal(),
 }
-local injection = setmetatable({ __hotreload_env_global_injection__ = { InputListener = listener } }, { __index = getfenv(1) })
+local injection = setmetatable(
+	{ __hotreload_env_global_injection__ = { InputListener = listener } },
+	{ __index = getfenv(1) }
+)
 assert((getfenv(1) :: any).__hotreload_env_global_injection__ == nil, "the injection is not a real global")
 
 -- UI Labs' virtual require: `./X` from a story = stories/X.luau compiled into its own environment (cached per name);
@@ -153,7 +156,7 @@ for _, file in names do
 			values[name] = new
 			infos[name] = { __old = old, __new = new }
 		end
-		;(subscribed :: any)(table.clone(values), infos)
+		(subscribed :: any)(table.clone(values), infos)
 		H.advance(0.5)
 		H.finishTweens()
 		H.advance(1)
@@ -168,52 +171,84 @@ for _, file in names do
 		assert(connections(H.UserInputService.InputBegan) == baseBegan, "InputBegan baseline")
 		assert(connections(H.UserInputService.InputChanged) == baseChanged, "InputChanged baseline")
 		assert(connections(H.UserInputService.InputEnded) == baseEnded, "InputEnded baseline")
-		assert(connections(listener.InputBegan) == 0 and connections(listener.InputChanged) == 0, "listener connections released")
+		assert(
+			connections(listener.InputBegan) == 0 and connections(listener.InputChanged) == 0,
+			"listener connections released"
+		)
 		assert(H.pendingTimers() <= timersBefore, "no timers left behind")
 		H.assertNoDebugOutput(moduleName)
 	end)
 end
 
-H.section("Style story: a SliderNum drag runs on the injected listener alone (UI Labs widget — the engine service gets nothing)", function()
-	local baseChanged = connections(H.UserInputService.InputChanged)
-	local baseEnded = connections(H.UserInputService.InputEnded)
-	local story: any = virtualRequire("./Style.story")
-	local values: { [string]: any } = {}
-	for name, control in story.controls do
-		values[name] = startValue(control)
+H.section(
+	"Style story: a SliderNum drag runs on the injected listener alone (UI Labs widget — the engine service gets nothing)",
+	function()
+		local baseChanged = connections(H.UserInputService.InputChanged)
+		local baseEnded = connections(H.UserInputService.InputEnded)
+		local story: any = virtualRequire("./Style.story")
+		local values: { [string]: any } = {}
+		for name, control in story.controls do
+			values[name] = startValue(control)
+		end
+		local target = H.mock.Instance.foreign("Frame")
+		H.setAbs(target, 0, 0, 800, 600)
+		local cleanup = story.render({
+			target = target,
+			controls = values,
+			converted = story.controls,
+			subscribe = function(_fn: any): () -> ()
+				return function() end
+			end,
+		})
+		assert(Input.isOverridden(), "the listener was installed")
+		local track = H.find(target, "Track")
+		assert(track ~= nil, "the story's slider track")
+		local text = H.find(target, "ValueText") :: any
+		assert(text ~= nil and text.Text == "30.000", text and text.Text)
+		-- 200 px track from x = 100, Min 0..Max 100; grab centre range 105..295 (GrabMinSize 10)
+		H.setAbs(track, 100, 0, 200, 20)
+		H.fire(
+			track,
+			"InputBegan",
+			H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(200, 0, 0) })
+		)
+		assert(text.Text == "50.000", `pressed: {text.Text}`)
+		assert(
+			connections(H.UserInputService.InputChanged) == baseChanged,
+			"the drag did not connect to the engine service"
+		)
+		assert(
+			connections(listener.InputChanged) == 1 and connections(listener.InputEnded) == 1,
+			"drag tracking on the listener"
+		)
+		listener.InputChanged:Fire(
+			H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(295, 0, 0) }),
+			false
+		)
+		assert(text.Text == "100.000", `moved: {text.Text}`)
+		listener.InputEnded:Fire(
+			H.input({
+				UserInputType = Enum.UserInputType.MouseButton1,
+				UserInputState = Enum.UserInputState.End,
+				Position = Vector3.new(295, 0, 0),
+			}),
+			false
+		)
+		assert(
+			connections(listener.InputChanged) == 0 and connections(listener.InputEnded) == 0,
+			"the drag released its listener connections"
+		)
+		cleanup()
+		H.advance(2)
+		H.finishTweens()
+		assert(not Input.isOverridden())
+		assert(
+			connections(H.UserInputService.InputChanged) == baseChanged
+				and connections(H.UserInputService.InputEnded) == baseEnded
+		)
+		assert(H.countDescendants(target) == 0)
+		H.assertNoDebugOutput("style story drag")
 	end
-	local target = H.mock.Instance.foreign("Frame")
-	H.setAbs(target, 0, 0, 800, 600)
-	local cleanup = story.render({
-		target = target,
-		controls = values,
-		converted = story.controls,
-		subscribe = function(_fn: any): () -> ()
-			return function() end
-		end,
-	})
-	assert(Input.isOverridden(), "the listener was installed")
-	local track = H.find(target, "Track")
-	assert(track ~= nil, "the story's slider track")
-	local text = H.find(target, "ValueText") :: any
-	assert(text ~= nil and text.Text == "30.000", text and text.Text)
-	-- 200 px track from x = 100, Min 0..Max 100; grab centre range 105..295 (GrabMinSize 10)
-	H.setAbs(track, 100, 0, 200, 20)
-	H.fire(track, "InputBegan", H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(200, 0, 0) }))
-	assert(text.Text == "50.000", `pressed: {text.Text}`)
-	assert(connections(H.UserInputService.InputChanged) == baseChanged, "the drag did not connect to the engine service")
-	assert(connections(listener.InputChanged) == 1 and connections(listener.InputEnded) == 1, "drag tracking on the listener")
-	listener.InputChanged:Fire(H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(295, 0, 0) }), false)
-	assert(text.Text == "100.000", `moved: {text.Text}`)
-	listener.InputEnded:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1, UserInputState = Enum.UserInputState.End, Position = Vector3.new(295, 0, 0) }), false)
-	assert(connections(listener.InputChanged) == 0 and connections(listener.InputEnded) == 0, "the drag released its listener connections")
-	cleanup()
-	H.advance(2)
-	H.finishTweens()
-	assert(not Input.isOverridden())
-	assert(connections(H.UserInputService.InputChanged) == baseChanged and connections(H.UserInputService.InputEnded) == baseEnded)
-	assert(H.countDescendants(target) == 0)
-	H.assertNoDebugOutput("style story drag")
-end)
+)
 
 H.done()

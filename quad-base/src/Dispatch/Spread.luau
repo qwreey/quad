@@ -80,7 +80,10 @@ end
 
 local function Spread(t: any): any
 	if type(t) ~= "table" or getmetatable(t) ~= nil or isPlainBranded(t) then
-		Err.errorBeforeNearest(`Quad0273 Spread: the argument must be a plain table written like an element table (got {typeof(t)})`, SURFACE)
+		Err.errorBeforeNearest(
+			`Quad0273 Spread: the argument must be a plain table written like an element table (got {typeof(t)})`,
+			SURFACE
+		)
 	end
 	local state: SpreadState = { keys = {}, direct = {}, array = {}, locked = false, dropped = nil }
 	local n = #t
@@ -89,7 +92,10 @@ local function Spread(t: any): any
 			continue
 		end
 		if type(v) == "table" and isSpread(v) then
-			Err.errorBeforeNearest(`Quad0068 Spread: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part`, SURFACE) -- error-code: shared
+			Err.errorBeforeNearest(
+				`Quad0068 Spread: a Spread cannot be the value of key "{tostring(k)}" - place it in the array part`, -- error-code: shared
+				SURFACE
+			)
 		end
 		state.keys[k] = v
 		state.direct[k] = true
@@ -116,7 +122,10 @@ function SpreadMT.Append(self: any, other: any)
 	end
 	-- `s:Append(s)` counts as locked: appending would lock the argument, which is the receiver
 	if state.locked or rawequal(other, self) then
-		Err.errorBeforeNearest("Quad0275 Spread:Append: this Spread is locked - it was already placed in an element or spread into another Spread (a Spread cannot be appended to itself)", SURFACE)
+		Err.errorBeforeNearest(
+			"Quad0275 Spread:Append: this Spread is locked - it was already placed in an element or spread into another Spread (a Spread cannot be appended to itself)",
+			SURFACE
+		)
 	end
 	local inner = stateOf(other)
 	inner.locked = true
@@ -151,12 +160,16 @@ local function expand(input: { [any]: any }, debug: boolean?): { [any]: any }
 					input[k] = val
 					fromSpread[k] = true
 				elseif debug and type(val) == "function" and fromSpread[k] then
-					debugPrint(`Spread: key "{tostring(k)}" (a function) was dropped - an earlier Spread on this element already set it (the first one in place wins); handlers that must all run belong in OnEvent descriptors`)
+					debugPrint(
+						`Spread: key "{tostring(k)}" (a function) was dropped - an earlier Spread on this element already set it (the first one in place wins); handlers that must all run belong in OnEvent descriptors`
+					)
 				end
 			end
 			if debug and st.dropped then
 				for _, k in st.dropped do
-					debugPrint(`Spread: key "{k}" (a function) was dropped while building this Spread - an earlier Spread already set it (the first one in place wins); handlers that must all run belong in OnEvent descriptors`)
+					debugPrint(
+						`Spread: key "{k}" (a function) was dropped while building this Spread - an earlier Spread already set it (the first one in place wins); handlers that must all run belong in OnEvent descriptors`
+					)
 				end
 			end
 			table.move(st.array, 1, #st.array, #out + 1, out)

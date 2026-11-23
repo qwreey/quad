@@ -96,15 +96,31 @@ end
 
 print()
 print()
-print("=== 7. 2026-09-08 2차 감사 H-499 — nil inst/key는 호출 줄을 blame하는 표면 에러(옛: Relate.luau 'table index is nil') ===")
+print(
+	"=== 7. 2026-09-08 2차 감사 H-499 — nil inst/key는 호출 줄을 blame하는 표면 에러(옛: Relate.luau 'table index is nil') ==="
+)
 do
 	local r = Relate()
 	for _, m in { "SetStrong", "SetWeak", "GetStrong", "GetWeak" } do
-		local ok, err = pcall(function() return (r :: any)[m](r, nil, "k", 1) end)
-		assert(not ok and string.find(tostring(err), `Relate:{m}: inst must not be nil`, 1, true) ~= nil, m .. " inst: " .. tostring(err))
-		assert(string.find(tostring(err), "spec.relate.luau", 1, true) ~= nil and string.find(tostring(err), "/src/", 1, true) == nil, m .. " blames this file: " .. tostring(err))
-		local ok2, err2 = pcall(function() return (r :: any)[m](r, {}, nil, 1) end)
-		assert(not ok2 and string.find(tostring(err2), `Relate:{m}: key must not be nil`, 1, true) ~= nil, m .. " key: " .. tostring(err2))
+		local ok, err = pcall(function()
+			return (r :: any)[m](r, nil, "k", 1)
+		end)
+		assert(
+			not ok and string.find(tostring(err), `Relate:{m}: inst must not be nil`, 1, true) ~= nil,
+			m .. " inst: " .. tostring(err)
+		)
+		assert(
+			string.find(tostring(err), "spec.relate.luau", 1, true) ~= nil
+				and string.find(tostring(err), "/src/", 1, true) == nil,
+			m .. " blames this file: " .. tostring(err)
+		)
+		local ok2, err2 = pcall(function()
+			return (r :: any)[m](r, {}, nil, 1)
+		end)
+		assert(
+			not ok2 and string.find(tostring(err2), `Relate:{m}: key must not be nil`, 1, true) ~= nil,
+			m .. " key: " .. tostring(err2)
+		)
 	end
 	-- (the batch Blocker accessor is not public surface -`_getBlocker`, internal)
 	-- Ref: 2026-10-01
@@ -112,16 +128,36 @@ do
 	assert((q.Bookkeeping :: any).getBlocker == nil, "getBlocker is not public")
 	-- The sibling public surfaces too - no leaf-module name (`Relate:`) in the message
 	-- Ref: H-504 K-2 round8
-	local cases: { { any } } = { { "getBookkeeping", 1 }, { "getOffsetAt", 1 }, { "setLength", 1, 1 }, { "setOffsetSource", 1, q.None }, { "setEmpty", 1 } }
+	local cases: { { any } } = {
+		{ "getBookkeeping", 1 },
+		{ "getOffsetAt", 1 },
+		{ "setLength", 1, 1 },
+		{ "setOffsetSource", 1, q.None },
+		{ "setEmpty", 1 },
+	}
 	for _, c in cases do
 		local name = c[1] :: string
-		local okN, errN = pcall(function() return (q.Bookkeeping :: any)[name](nil, c[2], c[3]) end)
-		assert(not okN and string.find(tostring(errN), `Bookkeeping.{name}: ownerKey must not be nil`, 1, true) ~= nil, name .. ": " .. tostring(errN))
-		assert(string.find(tostring(errN), "/src/", 1, true) == nil and string.find(tostring(errN), "Relate:", 1, true) == nil, name .. " blames user: " .. tostring(errN))
+		local okN, errN = pcall(function()
+			return (q.Bookkeeping :: any)[name](nil, c[2], c[3])
+		end)
+		assert(
+			not okN and string.find(tostring(errN), `Bookkeeping.{name}: ownerKey must not be nil`, 1, true) ~= nil,
+			name .. ": " .. tostring(errN)
+		)
+		assert(
+			string.find(tostring(errN), "/src/", 1, true) == nil
+				and string.find(tostring(errN), "Relate:", 1, true) == nil,
+			name .. " blames user: " .. tostring(errN)
+		)
 	end
 	for _, name in { "process", "retractFrom" } do
-		local okP, errP = pcall(function() return (q.Dispatch :: any)[name](nil, "k", 1, 1) end)
-		assert(not okP and string.find(tostring(errP), `Dispatch.{name}: inst must not be nil`, 1, true) ~= nil, name .. ": " .. tostring(errP))
+		local okP, errP = pcall(function()
+			return (q.Dispatch :: any)[name](nil, "k", 1, 1)
+		end)
+		assert(
+			not okP and string.find(tostring(errP), `Dispatch.{name}: inst must not be nil`, 1, true) ~= nil,
+			name .. ": " .. tostring(errP)
+		)
 		assert(string.find(tostring(errP), "/src/", 1, true) == nil, name .. " blames user: " .. tostring(errP))
 	end
 	print("PASS")

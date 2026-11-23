@@ -39,7 +39,7 @@ return StoryKit.story({
 					VerticalAlignment = Enum.VerticalAlignment.Center,
 					Padding = UDim.new(0, 8),
 				},
-				...
+				...,
 			}
 		end
 

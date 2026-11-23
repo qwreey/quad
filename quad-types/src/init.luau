@@ -44,7 +44,12 @@ export type SlotMarker<T> = { read __quadSlot: true, read __quadSlotValue: T }
 --- `__quadSourceValue` is a read-write phantom. The receiving side states the type; a caller that wants a wider pool says
 --- so with `q.Source<<EnumItem>>(...)`, and a generic component whose T is not inferred takes `<<T>>`. The body takes the
 --- Source back with `q.Marker.toSource`.
-export type SourceMarker<T> = { read __quadState: true, read __quadStateValue: T, read __quadSource: true, __quadSourceValue: T }
+export type SourceMarker<T> = {
+	read __quadState: true,
+	read __quadStateValue: T,
+	read __quadSource: true,
+	__quadSourceValue: T,
+}
 
 export type TagMarker = { read __quadTag: true }
 -- Ref: 2026-09-07 H-389 tag-plan.md attribute-plan.md archive/surveys/2026-09-07-source-layout-plan.md
@@ -249,7 +254,8 @@ export type State<T> = StateData<T> & {
 	--- `(self: any, state: any) -> any`, a user's `{ __apply = function(self, state) ... end }` was refused ("None of the
 	--- overloads") whether annotated or not (8.14); the arm only widens, so it was not breaking. The object arm returns
 	--- `any`, so annotate the result (`local g: State<number> = s:Apply(b)`, as for any derived State).
-	Apply: (<U>(self: StateData<T>, factory: (State<T>) -> U) -> U) & ((self: StateData<T>, factory: { read __apply: any }) -> any),
+	Apply: (<U>(self: StateData<T>, factory: (State<T>) -> U) -> U)
+		& ((self: StateData<T>, factory: { read __apply: any }) -> any),
 	--- Runs once on registration. With no argument it is the "always observed" utility.
 	Observer: (self: StateData<T>, fn: ObserverFn<T>?) -> Observer,
 	--- One GateNode on the propagation path (the value is not hidden, only the notification is held). Same T.
@@ -412,7 +418,10 @@ export type Context = {
 	Get: <T>(self: Context, provider: Provider<T>) -> T, -- error when missing
 	Peek: <T>(self: Context, provider: Provider<T>) -> T?, -- nil when missing - to check presence
 }
-export type ContextConstructor = setmetatable<{ Provider: <T>(name: string?) -> Provider<T> }, { __call: (self: any) -> Context }>
+export type ContextConstructor = setmetatable<
+	{ Provider: <T>(name: string?) -> Provider<T> },
+	{ __call: (self: any) -> Context }
+>
 --#endregion Context, Provider
 
 --#region Operator
@@ -453,22 +462,28 @@ export type Operator = {
 --- (`Cannot iterate over a table without indexer`), hence the metatable type. `pairs(tag)` does not use `__iter` and walks
 --- internal fields - unsupported (Luau replaced `__pairs` with `__iter`).
 export type TagIter = (self: any) -> (({ [string]: true }, string?) -> (string?, true?), { [string]: true })
-export type Tag = setmetatable<{
-	-- runtime `TagImpl.__quadTag = true`
-	-- Ref: H-300
-	read __quadTag: true,
-	Added: (self: Tag, names: TagNames?) -> Tag, -- nil = nothing to add -`tag:Added(if cond then "x" else nil)`
-	Removed: (self: Tag, names: TagNames?) -> Tag,
-	-- true when all are present; vararg
-	-- Ref: H-468
-	Contains: (self: Tag, ...string) -> boolean,
-	Apply: <U>(self: Tag, factory: (Tag) -> U) -> U,
-}, { __iter: TagIter }>
+export type Tag = setmetatable<
+	{
+		-- runtime `TagImpl.__quadTag = true`
+		-- Ref: H-300
+		read __quadTag: true,
+		Added: (self: Tag, names: TagNames?) -> Tag, -- nil = nothing to add -`tag:Added(if cond then "x" else nil)`
+		Removed: (self: Tag, names: TagNames?) -> Tag,
+		-- true when all are present; vararg
+		-- Ref: H-468
+		Contains: (self: Tag, ...string) -> boolean,
+		Apply: <U>(self: Tag, factory: (Tag) -> U) -> U,
+	},
+	{ __iter: TagIter }
+>
 -- Ref: H10-3 H10-4 typing-limits 8.6
 --- The callable-table form, not an intersection (an intersection of a function and a table is uninhabited: value casts collapse, generics get
 --- polluted). The remaining hole -`__call` arguments unchecked - closed in luau-lsp 1.70.1. `Merged` is the strict form
 --- that takes only Tags (same result as `Tag(a, b)`).
-export type TagConstructor = setmetatable<{ Merged: (...TagMarker?) -> Tag }, { __call: (self: any, ...TagNames?) -> Tag }> -- nil slots = nothing
+export type TagConstructor = setmetatable<
+	{ Merged: (...TagMarker?) -> Tag },
+	{ __call: (self: any, ...TagNames?) -> Tag }
+> -- nil slots = nothing
 
 -- (`Tween<T>` lives in quad-roblox `types.luau`: its option vocabulary is Roblox `TweenInfo`'s, and a web backend would
 -- name and shape it differently. quad-types has no Tween.)
@@ -623,7 +638,9 @@ export type Slot<T> = {
 	List: <Item, UD>(
 		self: Slot<T>,
 		data: { Item } | StateMarker<{ Item }>,
-		updateFn: (ctx: { Item: Item | KeyGone, Index: number, Offset: State<number>, Prev: SlotItem<T>?, UserData: UD? }) -> (any, UD?),
+		updateFn: (
+			ctx: { Item: Item | KeyGone, Index: number, Offset: State<number>, Prev: SlotItem<T>?, UserData: UD? }
+		) -> (any, UD?),
 		keyFn: ((item: Item, index: number) -> any)?,
 		opts: SlotListOpts?
 	) -> Slot<T>,
@@ -636,7 +653,9 @@ export type Slot<T> = {
 	Single: <Item, UD>(
 		self: Slot<T>,
 		state: Item? | StateMarker<Item?>,
-		updateFn: ((ctx: { Item: Item | KeyGone, Index: number, Offset: State<number>, Prev: SlotItem<T>?, UserData: UD? }) -> (any, UD?))?,
+		updateFn: ((
+			ctx: { Item: Item | KeyGone, Index: number, Offset: State<number>, Prev: SlotItem<T>?, UserData: UD? }
+		) -> (any, UD?))?,
 		opts: SlotListOpts?
 	) -> Slot<T>,
 	-- Ref: 2026-10-15
@@ -941,7 +960,9 @@ export type Quad = {
 	```
 	Ref: 2026-09-26 (the measurement in the usage example)
 ]]
-export type CheckedQuad<T, Pattern> = T & { __versionCheck: TypeVersionCheck.CheckVersion<index<T, "Version">, Pattern> }
+export type CheckedQuad<T, Pattern> = T & {
+	__versionCheck: TypeVersionCheck.CheckVersion<index<T, "Version">, Pattern>,
+}
 
 -- Ref: 2026-09-15 brand-plan.md "구현 - 인스턴스 브랜드" archive/brand-shared-registry-reversed.md
 --- `Brand` - the instance-brand factory. Only the factory lives here; brand instances and `isX` predicates are made by

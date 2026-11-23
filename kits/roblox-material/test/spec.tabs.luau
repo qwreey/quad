@@ -49,7 +49,11 @@ H.section("Primary: structure, one indicator, geometry for the selected index", 
 	assert(ind.Position == UDim2.fromScale(0.5, 0), "tab 2 of 3: centered at 1.5/3")
 	assert(ind.Size == UDim2.fromOffset(24, 6), "no measurement yet: min 24 px, 6 px high (3 px visible)")
 	local track = H.find(tabs, "Track")
-	assert(track.Size == UDim2.new(1, 0, 0, 3) and track.ClipsDescendants == true and track.AnchorPoint == Vector2.new(0, 1))
+	assert(
+		track.Size == UDim2.new(1, 0, 0, 3)
+			and track.ClipsDescendants == true
+			and track.AnchorPoint == Vector2.new(0, 1)
+	)
 	assert(H.find(ind, "_quad_round").CornerRadius == UDim.new(0, 3) or #class(ind, "UICorner") == 1)
 	local div = H.find(tabs, "Divider")
 	assert(div.Size == UDim2.new(1, 0, 0, 1) and div.BackgroundColor3 == L.OutlineVariant)
@@ -58,7 +62,10 @@ H.section("Primary: structure, one indicator, geometry for the selected index", 
 	assert(H.find(bt[2], "Label").TextColor3 == L.Primary and H.find(bt[1], "Label").TextColor3 == L.OnSurfaceVariant)
 	assert(H.find(bt[1], "Label").Text == "Flights" and H.find(bt[1], "Label").TextSize == 14)
 	-- the state layer shows tab states too
-	assert(H.find(bt[1], "StateLayer").BackgroundColor3 == L.OnSurface and H.find(bt[2], "StateLayer").BackgroundColor3 == L.Primary)
+	assert(
+		H.find(bt[1], "StateLayer").BackgroundColor3 == L.OnSurface
+			and H.find(bt[2], "StateLayer").BackgroundColor3 == L.Primary
+	)
 	q.dispose(tabs)
 	H.assertNoDebugOutput("primary structure")
 end)
@@ -118,7 +125,10 @@ H.section("selection round trip: click -> Source -> UI; external Set -> UI; slid
 	H.finishTweens()
 	assert(ind.Position == UDim2.fromScale(0.5, 0) and H.find(bt[2], "Label").TextColor3 == L.Primary)
 	H.fire(bt[2], "Activated", H.input({}), 1)
-	assert(#picked == 1 and #clicked == 2 and clicked[2] == "b", "OnChange only on an actual change; OnClick on every click")
+	assert(
+		#picked == 1 and #clicked == 2 and clicked[2] == "b",
+		"OnChange only on an actual change; OnClick on every click"
+	)
 	q.dispose(tabs)
 	H.assertNoDebugOutput("selection")
 end)
@@ -130,7 +140,11 @@ H.section("Secondary: 2 px, full tab width, no rounding", function()
 	local ind = H.find(tabs, "Indicator")
 	local track = H.find(tabs, "Track")
 	assert(track.Size == UDim2.new(1, 0, 0, 2))
-	assert(ind.AnchorPoint == Vector2.new(0, 0) and ind.Position == UDim2.fromScale(2 / 3, 0) and ind.Size == UDim2.new(1 / 3, 0, 1, 0))
+	assert(
+		ind.AnchorPoint == Vector2.new(0, 0)
+			and ind.Position == UDim2.fromScale(2 / 3, 0)
+			and ind.Size == UDim2.new(1 / 3, 0, 1, 0)
+	)
 	assert(#class(ind, "UICorner") == 0, "secondary indicator is square")
 	assert(H.find(tabButtons(tabs)[3], "Label").TextColor3 == L.OnSurface, "active secondary label = onSurface")
 	sel:Set("a")

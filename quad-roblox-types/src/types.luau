@@ -106,7 +106,11 @@ export type TweenData<T> = {
 -- `Mapped` follows typing-limits 13) (`typeof(named function)`) - an inline `<U>(...) -> Tween<U>` leaks its
 -- return as `*error-type*` and pollutes the constructor's inference too (measured).
 -- Ref: 2026-09-06 round19
-local function tweenMapped<T, U>(_self: TweenData<T>, _fn: (T) -> U, _wrap: ((cb: TweenCallbackHandle) -> TweenCallbacks)?): Tween<U>
+local function tweenMapped<T, U>(
+	_self: TweenData<T>,
+	_fn: (T) -> U,
+	_wrap: ((cb: TweenCallbackHandle) -> TweenCallbacks)?
+): Tween<U>
 	return nil :: any
 end
 -- `tween:Wrapped(wrap)` - the same value, with the callback set replaced by what `wrap(cb)` returns
@@ -193,7 +197,17 @@ export type NewChild =
 	-- (that is why 8.8 and 8.9 gate function fields), and markers save type-check budget. Real values fit by width
 	-- subtyping (8.11).
 	-- Ref: 2026-09-07 archive/surveys/2026-09-07-source-layout-plan.md 10-2
-	| QuadTypes.StateMarker<(Instance | QuadTypes.SlotMarker<Instance> | QuadTypes.TagMarker | QuadTypes.AttrMarker | QuadTypes.ObserverMarker | QuadTypes.EffectMarker | QuadTypes.None)?>
+	| QuadTypes.StateMarker<
+		(
+			Instance
+			| QuadTypes.SlotMarker<Instance>
+			| QuadTypes.TagMarker
+			| QuadTypes.AttrMarker
+			| QuadTypes.ObserverMarker
+			| QuadTypes.EffectMarker
+			| QuadTypes.None
+		)?
+	>
 	| QuadTypes.None
 	| QuadTypes.TagMarker
 	| QuadTypes.AttrMarker

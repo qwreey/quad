@@ -27,15 +27,16 @@ local REFLECTED: { [string]: { any } } = {
 	},
 }
 local gameShim = mock.gameShim(REFLECTED)
-local q: any = Quad.NewModule():UseProvider(QuadRoblox)
-;(getfenv(installProperty) :: any).game = gameShim
-;(getfenv(installProperty) :: any).TweenInfo = mock.tweenInfoShim
--- Absent convenience fields are filled with the engine defaults - the
--- enum defaults come from the `Enum` global, shimmed here with plain markers
--- Ref: H-333
-;(getfenv(installProperty) :: any).Enum = { EasingStyle = { Quad = "Quad" }, EasingDirection = { Out = "Out" }, PlaybackState = { Completed = "Completed", Cancelled = "Cancelled" } }
-;(getfenv(installEvent) :: any).game = gameShim
-;(getfenv(q.Elem) :: any).Instance = { new = mock.Instance.new }
+local q: any = Quad.NewModule():UseProvider(QuadRoblox);
+(getfenv(installProperty) :: any).game = gameShim;
+(getfenv(installProperty) :: any).TweenInfo = mock.tweenInfoShim; -- Absent convenience fields are filled with the engine defaults - the -- enum defaults come from the `Enum` global, shimmed here with plain markers -- Ref: H-333
+(getfenv(installProperty) :: any).Enum = {
+	EasingStyle = { Quad = "Quad" },
+	EasingDirection = { Out = "Out" },
+	PlaybackState = { Completed = "Completed", Cancelled = "Cancelled" },
+}
+(getfenv(installEvent) :: any).game = gameShim;
+(getfenv(q.Elem) :: any).Instance = { new = mock.Instance.new }
 q.Backend.isInst = mock.isMockInstance
 
 local Tween = q.Tween
@@ -55,7 +56,9 @@ do
 end
 
 print()
-print("=== 2. 세팅된 뒤 Tween — Create·Play 1회, 슬롯에 {Tween, Value}; Info 우선·편의 필드 기본값 채움(H-333) ===")
+print(
+	"=== 2. 세팅된 뒤 Tween — Create·Play 1회, 슬롯에 {Tween, Value}; Info 우선·편의 필드 기본값 채움(H-333) ==="
+)
 do
 	mock.resetTweenLog()
 	local src = q.Source(0 :: any)
@@ -66,7 +69,10 @@ do
 	assert(log[1].props.Size == 20 and log[1].inst == f, "target property table")
 	local info = log[1].info
 	assert(info.__mockTweenInfo and info.args[1] == 0.5 and info.args[2] == "S", "given fields passed positionally")
-	assert(info.args[3] == "Out" and info.args[4] == 0 and info.args[5] == false and info.args[6] == 0 and info.args.n == 6, "absent fields filled with the engine defaults (H-333)")
+	assert(
+		info.args[3] == "Out" and info.args[4] == 0 and info.args[5] == false and info.args[6] == 0 and info.args.n == 6,
+		"absent fields filled with the engine defaults (H-333)"
+	)
 	assert(f.Size == 0, "no interpolation in the mock — property untouched until the engine writes")
 	local myInfo = { custom = true }
 	src:Set(Tween({ Value = 30, Info = myInfo, Time = 9 }))
@@ -124,25 +130,34 @@ do
 end
 
 print()
-print("=== 6. Mapped 값·None 재디스패치(nil 쓰기 + 활성 트윈 취소 — Q33, H-352 역전)·다른 프로퍼티는 독립 슬롯 ===")
+print(
+	"=== 6. Mapped 값·None 재디스패치(nil 쓰기 + 활성 트윈 취소 — Q33, H-352 역전)·다른 프로퍼티는 독립 슬롯 ==="
+)
 do
 	mock.resetTweenLog()
 	local src = q.Source(0 :: any)
 	local pos = q.Source(1 :: any)
 	local f = q.Elem "Frame"({ Size = src, Position = pos }) :: any
 	local FAST = Tween({ Value = 0, Time = 0.1 })
-	src:Set(FAST:Mapped(function() return 50 end))
+	src:Set(FAST:Mapped(function()
+		return 50
+	end))
 	assert(#log == 1 and log[1].props.Size == 50 and log[1].info.args[1] == 0.1, "Mapped keeps options, swaps Value")
 	pos:Set(Tween({ Value = 2 }))
 	assert(#log == 2 and log[2].props.Position == 2, "independent slot per property")
 	src:Set(q.None)
-	assert(f.Size == nil and log[1].tween.cancels == 1, "None → nil is WRITTEN and the active tween is cancelled (Q33)")
+	assert(
+		f.Size == nil and log[1].tween.cancels == 1,
+		"None → nil is WRITTEN and the active tween is cancelled (Q33)"
+	)
 	src:Set(7)
 	assert(f.Size == 7 and #log == 2, "a plain value after the release writes without a new engine tween")
 	print("PASS")
 end
 
-print("=== 7. Q8 (a) Animate 아래 nil/None 통과(해제 가능); Q25 (2026-09-08, 옛 Q12 신원 모델 대체) 값 dedup: 같은 목표 Value면 무동작(취소·재시작 0 — 새 객체여도), Dedup=false면 재시작 ===")
+print(
+	"=== 7. Q8 (a) Animate 아래 nil/None 통과(해제 가능); Q25 (2026-09-08, 옛 Q12 신원 모델 대체) 값 dedup: 같은 목표 Value면 무동작(취소·재시작 0 — 새 객체여도), Dedup=false면 재시작 ==="
+)
 do
 	mock.resetTweenLog()
 	local src = q.Source(0 :: any)
@@ -154,28 +169,39 @@ do
 	src:Set(10)
 	assert(#log == 1 and lastTween().cancels == 0, "Q25: same target VALUE — no cancel, no new engine tween")
 	src:Set(q.None)
-	assert(#log == 1 and f.Size == nil and lastTween().cancels == 1, "Q8: None passes Animate untouched → Property writes nil, active tween cancelled (Q33)")
+	assert(
+		#log == 1 and f.Size == nil and lastTween().cancels == 1,
+		"Q8: None passes Animate untouched → Property writes nil, active tween cancelled (Q33)"
+	)
 	src:Set(nil)
 	assert(#log == 1 and f.Size == nil, "Q8: nil passes Animate untouched → nil written (Q33)")
 	local src2 = q.Source(0 :: any)
 	q.Elem "Frame"({ Size = src2:Apply(q.Animate({ Time = 0.2, Dedup = false })) })
 	src2:Set(10)
 	src2:Set(10)
-	assert(#log == 3 and log[3].props.Size == 10 and log[2].tween.cancels == 1, "Animate{ Dedup = false } → Tween.Dedup = false: the same target re-triggers (cancel + new tween)")
+	assert(
+		#log == 3 and log[3].props.Size == 10 and log[2].tween.cancels == 1,
+		"Animate{ Dedup = false } → Tween.Dedup = false: the same target re-triggers (cancel + new tween)"
+	)
 	-- hand-built Tweens, no Animate: equal Value folds regardless of object/options; Dedup=false restarts
 	mock.resetTweenLog()
 	local g = q.Elem "Frame"({ Size = Tween({ Value = 0, Time = 0.1 }) }) :: any -- snapped record { Value = 0 }
 	q.Dispatch.process(g, "Size", Tween({ Value = 10, Time = 0.9 }), 1)
 	assert(#log == 1, "new target: Create")
 	q.Dispatch.process(g, "Size", Tween({ Value = 10, Time = 0.2 }), 1)
-	assert(#log == 1 and log[1].tween.cancels == 0, "options differ (Time) but Value is equal — not a comparison target, folded")
+	assert(
+		#log == 1 and log[1].tween.cancels == 0,
+		"options differ (Time) but Value is equal — not a comparison target, folded"
+	)
 	q.Dispatch.process(g, "Size", Tween({ Value = 10, Time = 0.2, Dedup = false }), 1)
 	assert(#log == 2 and log[1].tween.cancels == 1, "Tween{ Dedup = false }: restart even with the same Value")
 	print("PASS")
 end
 
 print()
-print("=== 8. Q26 (a) (2026-09-08) — 첫 스냅도 { Value }: 같은 목표 재발행은 엔진 트윈 0, 다른 목표는 Create 1, plain은 여전히 true ===")
+print(
+	"=== 8. Q26 (a) (2026-09-08) — 첫 스냅도 { Value }: 같은 목표 재발행은 엔진 트윈 0, 다른 목표는 Create 1, plain은 여전히 true ==="
+)
 do
 	mock.resetTweenLog()
 	local t1 = Tween({ Value = 10, Time = 0.3 })
@@ -192,7 +218,10 @@ do
 	assert(#log == 0, "equal Value in a fresh object: still folded")
 	local t2 = Tween({ Value = 20, Time = 0.3 })
 	src:Set(t2)
-	assert(#log == 1 and lastTween().cancels == 0, "a different Tween after a snapped record: Create 1, nothing to cancel")
+	assert(
+		#log == 1 and lastTween().cancels == 0,
+		"a different Tween after a snapped record: Create 1, nothing to cancel"
+	)
 	-- Finish against a snapped record has nothing to snap to (the property already holds Value)
 	mock.resetTweenLog()
 	local g = q.Elem "Frame"({ Size = Tween({ Value = 1, Time = 0.1 }) }) :: any
@@ -203,7 +232,9 @@ do
 end
 
 print()
-print("=== 9. 2026-09-08 round8 H-502/K-9 — Animate의 State 옵션 오류는 drive 깊이에서도 사용자 줄(q.Elem 'Frame')을 blame ===")
+print(
+	"=== 9. 2026-09-08 round8 H-502/K-9 — Animate의 State 옵션 오류는 drive 깊이에서도 사용자 줄(q.Elem 'Frame')을 blame ==="
+)
 do
 	local src = q.Source(1)
 	local badTime = q.Source("x")
@@ -212,13 +243,18 @@ do
 		errLine = (debug.info(1, "l") :: any) + 1
 		return q.Elem "Frame"({ Size = src:Apply(q.Animate({ Time = badTime })) })
 	end)
-	assert(not ok and string.find(tostring(err), "Time must be a number", 1, true) ~= nil, "State option validated at drive: " .. tostring(err))
+	assert(
+		not ok and string.find(tostring(err), "Time must be a number", 1, true) ~= nil,
+		"State option validated at drive: " .. tostring(err)
+	)
 	mock.assertBlamesUser(err, "spec.tweenproperty.luau", "drive-path blame", errLine)
 	print("PASS")
 end
 
 print()
-print("=== 10. round11 H-547 (2026-09-17) → Q65 (2026-09-18) — 기록은 (inst, k)에 인스턴스 수명 동안 남는다: 철거·핸들러 교체 뒤에도 '쓴 적 있음'이라 다음 Tween은 애니메이션; 진행 중이던 트윈만 Cancel 뒤 true; retractor는 GC를 견딘다 ===")
+print(
+	"=== 10. round11 H-547 (2026-09-17) → Q65 (2026-09-18) — 기록은 (inst, k)에 인스턴스 수명 동안 남는다: 철거·핸들러 교체 뒤에도 '쓴 적 있음'이라 다음 Tween은 애니메이션; 진행 중이던 트윈만 Cancel 뒤 true; retractor는 GC를 견딘다 ==="
+)
 do
 	mock.resetTweenLog()
 	-- (1) plain -> teardown -> Tween: ANIMATES - the property was written once, that is what "first set" means
@@ -249,7 +285,7 @@ do
 	-- GC INSIDE the process window (code-review): the mock fires the property-changed signal
 	-- synchronously from `__newindex`, so an OnChange that collects runs while Dispatch has
 	-- parked NOOP in the chain slot - the only moment the weak retractor cache is unanchored
-	q.Dispatch.drive(g, { q.OnChange "Frame" "Size" (function()
+	q.Dispatch.drive(g, { q.OnChange "Frame" "Size"(function()
 		collectgarbage()
 		collectgarbage()
 	end) })
@@ -282,36 +318,57 @@ do
 	print("PASS")
 end
 
-print("=== 11. [2026-09-21 docs-review 1-5] 콜백 Started/Completed/Cancelled — 스냅은 Started→Completed 동기, 교체는 이전 Cancelled→새 Started, 자연 완료는 엔진 Completed(Completed)에서만, 끝난 트윈의 Cancel(엔진 재발화)은 무시, 철거는 진행 중일 때만 Cancelled, Dedup 스킵은 무발화, Time=0은 엔진 트윈 없는 스냅 ===")
+print(
+	"=== 11. [2026-09-21 docs-review 1-5] 콜백 Started/Completed/Cancelled — 스냅은 Started→Completed 동기, 교체는 이전 Cancelled→새 Started, 자연 완료는 엔진 Completed(Completed)에서만, 끝난 트윈의 Cancel(엔진 재발화)은 무시, 철거는 진행 중일 때만 Cancelled, Dedup 스킵은 무발화, Time=0은 엔진 트윈 없는 스냅 ==="
+)
 do
 	mock.resetTweenLog()
 	local order: { string } = {}
 	local function cbs(tag: string): any
 		return {
-			Started = function() table.insert(order, tag .. ":started") end,
-			Completed = function() table.insert(order, tag .. ":completed") end,
-			Cancelled = function() table.insert(order, tag .. ":cancelled") end,
+			Started = function()
+				table.insert(order, tag .. ":started")
+			end,
+			Completed = function()
+				table.insert(order, tag .. ":completed")
+			end,
+			Cancelled = function()
+				table.insert(order, tag .. ":cancelled")
+			end,
 		}
 	end
 	local function tw(tag: string, value: any, extra: any?): any
 		local opts: any = cbs(tag)
 		opts.Value = value
 		opts.Time = 0.3
-		if extra then for k2, v2 in extra do opts[k2] = v2 end end
+		if extra then
+			for k2, v2 in extra do
+				opts[k2] = v2
+			end
+		end
 		return Tween(opts)
 	end
 	local src = q.Source(tw("a", 1) :: any)
 	local f = q.Elem "Frame"({ Size = src }) :: any
 	assert(f.Size == 1 and #log == 0, "first set snaps")
-	assert(table.concat(order, ",") == "a:started,a:completed", "snap: Started then Completed, synchronously: " .. table.concat(order, ","))
+	assert(
+		table.concat(order, ",") == "a:started,a:completed",
+		"snap: Started then Completed, synchronously: " .. table.concat(order, ",")
+	)
 	table.clear(order)
 	-- replacement while running: old Cancelled -> new Started, nothing else yet
 	src:Set(tw("b", 2))
 	local b = lastTween()
-	assert(b.plays == 1 and table.concat(order, ",") == "b:started", "engine tween b started: " .. table.concat(order, ","))
+	assert(
+		b.plays == 1 and table.concat(order, ",") == "b:started",
+		"engine tween b started: " .. table.concat(order, ",")
+	)
 	table.clear(order)
 	src:Set(tw("c", 3))
-	assert(b.cancels == 1 and table.concat(order, ",") == "b:cancelled,c:started", "order on replace: " .. table.concat(order, ","))
+	assert(
+		b.cancels == 1 and table.concat(order, ",") == "b:cancelled,c:started",
+		"order on replace: " .. table.concat(order, ",")
+	)
 	table.clear(order)
 	local c = lastTween()
 	-- natural finish: engine Completed(Completed) -> c:completed once; the connection is gone afterwards
@@ -321,7 +378,10 @@ do
 	f.Size = 3 -- the engine wrote the target
 	-- a finished tween replaced: NO Cancelled (Done), no engine Cancel either; new Started
 	src:Set(tw("d", 4))
-	assert(c.cancels == 0 and table.concat(order, ",") == "d:started", "finished tween is not cancelled again: " .. table.concat(order, ","))
+	assert(
+		c.cancels == 0 and table.concat(order, ",") == "d:started",
+		"finished tween is not cancelled again: " .. table.concat(order, ",")
+	)
 	table.clear(order)
 	local d = lastTween()
 	-- the engine re-fires Completed(Cancelled) for a finished tween: quad ignores it (disconnected)
@@ -329,7 +389,10 @@ do
 	assert(#order == 0, "stray engine Cancelled after finish is ignored")
 	-- teardown while running -> Cancelled; teardown after finish -> nothing
 	q.Dispatch.retractFrom(f, "Size", 1)
-	assert(d.cancels == 1 and table.concat(order, ",") == "d:cancelled", "teardown cancels a running tween: " .. table.concat(order, ","))
+	assert(
+		d.cancels == 1 and table.concat(order, ",") == "d:cancelled",
+		"teardown cancels a running tween: " .. table.concat(order, ",")
+	)
 	table.clear(order)
 	local g = q.Elem "Frame"({ Size = 0 }) :: any
 	q.Dispatch.drive(g, { Size = tw("e", 5) })
@@ -351,7 +414,10 @@ do
 	table.clear(order)
 	src2:Set(tw("z", 9, { Time = 0 }))
 	assert(#log == 1 and h.Size == 9, "Time=0: no engine tween, value written")
-	assert(table.concat(order, ",") == "p:cancelled,z:started,z:completed", "Time=0 order: " .. table.concat(order, ","))
+	assert(
+		table.concat(order, ",") == "p:cancelled,z:started,z:completed",
+		"Time=0 order: " .. table.concat(order, ",")
+	)
 	-- callback-less tweens make no connection (record shape unchanged)
 	mock.resetTweenLog()
 	local src3 = q.Source(0 :: any)
@@ -371,7 +437,10 @@ do
 	table.clear(order)
 	w.PlaybackState = "Completed" -- engine reached the target; `Completed` still queued
 	src4:Set(tw("x", 2))
-	assert(w.cancels == 1 and table.concat(order, ",") == "w:cancelled,x:started", "window: Completed has not arrived, so Cancelled: " .. table.concat(order, ","))
+	assert(
+		w.cancels == 1 and table.concat(order, ",") == "w:cancelled,x:started",
+		"window: Completed has not arrived, so Cancelled: " .. table.concat(order, ",")
+	)
 	table.clear(order)
 	w.Completed:Fire("Completed") -- the late notice
 	assert(#order == 0, "late notice ignored")
@@ -383,9 +452,17 @@ do
 	mock.resetTweenLog()
 	local src5 = q.Source(0 :: any)
 	local _k = q.Elem "Frame"({ Size = src5 }) :: any
-	src5:Set(Tween({ Value = 1, Time = 0.3, Cancelled = function() error("boom") end }))
+	src5:Set(Tween({
+		Value = 1,
+		Time = 0.3,
+		Cancelled = function()
+			error("boom")
+		end,
+	}))
 	local boom = lastTween()
-	local okB = pcall(function() src5:Set(Tween({ Value = 2, Time = 0.3 })) end)
+	local okB = pcall(function()
+		src5:Set(Tween({ Value = 2, Time = 0.3 }))
+	end)
 	assert(not okB and boom.cancels == 1, "callback error propagates once")
 	src5:Set(Tween({ Value = 3, Time = 0.3 }))
 	assert(boom.cancels == 1 and #log == 3, "settled record is not cancelled again; new tween created")
@@ -401,7 +478,7 @@ do
 	local src7 = q.Source(0 :: any)
 	local m = q.Elem "Frame"({ Size = src7 }) :: any
 	src7:Set(Tween({ Value = 1, Time = 0.3, Started = function() end }))
-	local recS = (getfenv(installProperty) :: any) -- (no direct slot access; the Started-only value makes no connection)
+	local recS = getfenv(installProperty) :: any -- (no direct slot access; the Started-only value makes no connection)
 	assert(#lastTween().Completed.connections == 0 and recS ~= nil, "Started alone: no connection")
 	src7:Set(Tween({ Value = 2, Time = 0.3, Completed = function() end }))
 	local n = lastTween()
@@ -421,12 +498,17 @@ do
 	table.clear(order)
 	o:Destroy()
 	dz:simulateCompleted()
-	assert(#order == 0 and dz.cancels == 0, "destroyed Instance: Completed ignored, not cancelled: " .. table.concat(order, ","))
+	assert(
+		#order == 0 and dz.cancels == 0,
+		"destroyed Instance: Completed ignored, not cancelled: " .. table.concat(order, ",")
+	)
 	print("PASS")
 end
 
 print()
-print("=== 12. [round13 묶음 1 2026-09-28 round13 tween-callback-structure §8-1] 콜백 인자 (inst, prop, value) — 모든 발화 자리; 모으고→쓰고→부른다(옛 정산 콜백은 새 기록 뒤; Cancelled 안 재진입이 순서대로 한 트윈인 것은 관측 — 계약 아님, round14 Q163); 철거는 통지 창이어도 Cancelled(Q99 c); 시체 위 retractFrom은 콜백 없음(Q82 (a)) ===")
+print(
+	"=== 12. [round13 묶음 1 2026-09-28 round13 tween-callback-structure §8-1] 콜백 인자 (inst, prop, value) — 모든 발화 자리; 모으고→쓰고→부른다(옛 정산 콜백은 새 기록 뒤; Cancelled 안 재진입이 순서대로 한 트윈인 것은 관측 — 계약 아님, round14 Q163); 철거는 통지 창이어도 Cancelled(Q99 c); 시체 위 retractFrom은 콜백 없음(Q82 (a)) ==="
+)
 do
 	mock.resetTweenLog()
 	local seen: { string } = {}
@@ -437,7 +519,11 @@ do
 			end
 		end
 		local opts: any = { Value = value, Time = 0.3, Started = mk("S"), Completed = mk("C"), Cancelled = mk("X") }
-		if extra then for k2, v2 in extra do opts[k2] = v2 end end
+		if extra then
+			for k2, v2 in extra do
+				opts[k2] = v2
+			end
+		end
 		return Tween(opts)
 	end
 	local function take(): string
@@ -473,12 +559,24 @@ do
 	local s2 = q.Source(0 :: any)
 	local g = q.Elem "Frame"({ Name = "G", Size = s2 }) :: any
 	local once = false
-	s2:Set(Tween({ Value = 10, Time = 0.3, Cancelled = function()
-		if not once then once = true; s2:Set(Tween({ Value = 77, Time = 0.3 })) end
-	end }))
+	s2:Set(Tween({
+		Value = 10,
+		Time = 0.3,
+		Cancelled = function()
+			if not once then
+				once = true
+				s2:Set(Tween({ Value = 77, Time = 0.3 }))
+			end
+		end,
+	}))
 	s2:Set(Tween({ Value = 20, Time = 0.3 }))
 	local playing = 0
-	for _, e in log do if e.tween.PlaybackState == "Playing" then playing += 1; assert(e.props.Size == 77, "the playing tween is the inner value") end end
+	for _, e in log do
+		if e.tween.PlaybackState == "Playing" then
+			playing += 1
+			assert(e.props.Size == 77, "the playing tween is the inner value")
+		end
+	end
 	assert(playing == 1 and s2:Get().Value == 77, "observed (not a contract): Cancelled re-entry: one tween, toward 77")
 	-- corpse: no callbacks, the engine tween is still cancelled
 	mock.resetTweenLog()
@@ -494,48 +592,80 @@ do
 end
 
 print()
-print("=== 13. 프로바이더 브랜드 isTween은 모듈 BrandPredicates에 등록돼 있다(Q106 후속); 중괄호 잊은 Tween·배열 자리 Tween 안내 (시체 위 process의 새 값 콜백 차단(code-review 2026-09-28)은 round14 Q166 (a)로 걷힘 — UB 입력, q.debug는 Dispatch.process 입구가 알림) ===")
+print(
+	"=== 13. 프로바이더 브랜드 isTween은 모듈 BrandPredicates에 등록돼 있다(Q106 후속); 중괄호 잊은 Tween·배열 자리 Tween 안내 (시체 위 process의 새 값 콜백 차단(code-review 2026-09-28)은 round14 Q166 (a)로 걷힘 — UB 입력, q.debug는 Dispatch.process 입구가 알림) ==="
+)
 do
 	assert(q.BrandPredicates:Is(q.isTween), "RobloxFactory registers isTween in the module's BrandPredicates")
 	local okT, errT = pcall(function()
 		q.Dispatch.drive(q.Elem "Frame"({}), Tween({ Value = 1 }) :: any)
 	end)
-	assert(not okT and string.find(tostring(errT), "Quad0083", 1, true) ~= nil and string.find(tostring(errT), "got Tween", 1, true) ~= nil, "braces-forgotten Tween is refused and named: " .. tostring(errT))
+	assert(
+		not okT
+			and string.find(tostring(errT), "Quad0083", 1, true) ~= nil
+			and string.find(tostring(errT), "got Tween", 1, true) ~= nil,
+		"braces-forgotten Tween is refused and named: " .. tostring(errT)
+	)
 	-- A registered brand means its owner is installed: a Tween with no handler
 	-- gets the quad-value hint, not "the provider (e.g. quad-roblox) is not initialized" - quad-roblox IS
 	-- Ref: 2026-10-01
 	local okA, errA = pcall(function()
 		q.Dispatch.process(q.Elem "Frame"({}), 1, Tween({ Value = 1 }), 1)
 	end)
-	assert(not okA and string.find(tostring(errA), "brand: Tween)", 1, true) ~= nil
-		and string.find(tostring(errA), "no handler at an array position", 1, true) ~= nil
-		and string.find(tostring(errA), "provider", 1, true) == nil, "Tween at an array position: quad-value hint: " .. tostring(errA))
+	assert(
+		not okA
+			and string.find(tostring(errA), "brand: Tween)", 1, true) ~= nil
+			and string.find(tostring(errA), "no handler at an array position", 1, true) ~= nil
+			and string.find(tostring(errA), "provider", 1, true) == nil,
+		"Tween at an array position: quad-value hint: " .. tostring(errA)
+	)
 	print("PASS")
 end
 
 print()
-print("=== round14 Q161·Q182 (a) (2026-10-06) — Tween은 생성 때 q.Protocols.DispatchHint에 등록하고, 매치 실패 안내를 스스로 준다(문자 키: 필드가 아닐 수 있음 / 숫자 키: nil → 일반 꼬리) ===")
+print(
+	"=== round14 Q161·Q182 (a) (2026-10-06) — Tween은 생성 때 q.Protocols.DispatchHint에 등록하고, 매치 실패 안내를 스스로 준다(문자 키: 필드가 아닐 수 있음 / 숫자 키: nil → 일반 꼬리) ==="
+)
 do
 	local quadAny: any = q
 	local t = Tween({ Value = 1 })
 	assert(quadAny.Protocols.DispatchHint:Is(t), "registered at creation")
-	assert(quadAny.Protocols.DispatchHint:Is((t :: any):Mapped(function(v: number): number return v end)), "copies too (newTween)")
+	assert(
+		quadAny.Protocols.DispatchHint:Is((t :: any):Mapped(function(v: number): number
+			return v
+		end)),
+		"copies too (newTween)"
+	)
 	local frame = quadAny.Elem "Frame"({})
 	local okS, errS = pcall(function()
 		quadAny.Dispatch.process(frame, "Sise", t, 1)
 	end)
-	assert(not okS and string.find(tostring(errS), "brand: Tween)", 1, true) ~= nil
-		and string.find(tostring(errS), "this key may not be a field of this element (a typo, a read-only field, or one from another class)", 1, true) ~= nil
-		and string.find(tostring(errS), "belongs in a numeric (array) slot", 1, true) == nil, "string key: the Tween's own hint: " .. tostring(errS))
+	assert(
+		not okS
+			and string.find(tostring(errS), "brand: Tween)", 1, true) ~= nil
+			and string.find(
+				tostring(errS),
+				"this key may not be a field of this element (a typo, a read-only field, or one from another class)",
+				1,
+				true
+			) ~= nil
+			and string.find(tostring(errS), "belongs in a numeric (array) slot", 1, true) == nil,
+		"string key: the Tween's own hint: " .. tostring(errS)
+	)
 	local okN, errN = pcall(function()
 		quadAny.Dispatch.process(frame, 1, t, 1)
 	end)
-	assert(not okN and string.find(tostring(errN), "no handler at an array position", 1, true) ~= nil, "numeric key: the hook returns nil → the generic tail: " .. tostring(errN))
+	assert(
+		not okN and string.find(tostring(errN), "no handler at an array position", 1, true) ~= nil,
+		"numeric key: the hook returns nil → the generic tail: " .. tostring(errN)
+	)
 	print("PASS")
 end
 
 print()
-print("=== round14 Q174 보강 (b) (2026-10-06) — q.debug 되먹임 감지기: Completed에서 같은 원천에 다음 Tween을 잇는 연쇄는 스냅(동기)이어도 정의(Q163·Q164 (a′)) — 0줄; Started·Cancelled 안 되쓰기는 정의되지 않음(Q163) — 1줄 ===")
+print(
+	"=== round14 Q174 보강 (b) (2026-10-06) — q.debug 되먹임 감지기: Completed에서 같은 원천에 다음 Tween을 잇는 연쇄는 스냅(동기)이어도 정의(Q163·Q164 (a′)) — 0줄; Started·Cancelled 안 되쓰기는 정의되지 않음(Q163) — 1줄 ==="
+)
 do
 	local LINE = "Observer: a change reached this Observer while its own fn was running"
 	-- every quad-base `q.debug` line leaves through DebugPrint.luau - capture that module's env
@@ -567,12 +697,16 @@ do
 	local f = q.Elem "Frame"({ Name = "A", Size = src }) :: any
 	local hops = 0
 	local function step(): any
-		return Tween({ Value = hops, Time = 0, Completed = function()
-			if hops < 3 then
-				hops += 1
-				src:Set(step())
-			end
-		end })
+		return Tween({
+			Value = hops,
+			Time = 0,
+			Completed = function()
+				if hops < 3 then
+					hops += 1
+					src:Set(step())
+				end
+			end,
+		})
 	end
 	capture(function()
 		src:Set(step())
@@ -584,12 +718,16 @@ do
 		local hops0 = 0
 		local src0 = q.Source(0 :: any)
 		local function step0(): any
-			return Tween({ Value = hops0, Time = 0.3, Completed = function()
-				if hops0 < 2 then
-					hops0 += 1
-					src0:Set(step0())
-				end
-			end })
+			return Tween({
+				Value = hops0,
+				Time = 0.3,
+				Completed = function()
+					if hops0 < 2 then
+						hops0 += 1
+						src0:Set(step0())
+					end
+				end,
+			})
 		end
 		src0:Set(step0())
 		q.Elem "Frame"({ Name = "M", Size = src0 })
@@ -600,24 +738,32 @@ do
 		local s2 = q.Source(0 :: any)
 		q.Elem "Frame"({ Name = "B", Size = s2 })
 		local once = true
-		s2:Set(Tween({ Value = 1, Time = 0.3, Started = function()
-			if once then
-				once = false
-				s2:Set(Tween({ Value = 9, Time = 0.3 }))
-			end
-		end }))
+		s2:Set(Tween({
+			Value = 1,
+			Time = 0.3,
+			Started = function()
+				if once then
+					once = false
+					s2:Set(Tween({ Value = 9, Time = 0.3 }))
+				end
+			end,
+		}))
 	end)
 	assert(count() == 1, "re-write from Started: one line: " .. table.concat(lines, " | "))
 	capture(function()
 		local s3 = q.Source(0 :: any)
 		q.Elem "Frame"({ Name = "C", Size = s3 })
 		local once = true
-		s3:Set(Tween({ Value = 10, Time = 0.3, Cancelled = function()
-			if once then
-				once = false
-				s3:Set(Tween({ Value = 77, Time = 0.3 }))
-			end
-		end }))
+		s3:Set(Tween({
+			Value = 10,
+			Time = 0.3,
+			Cancelled = function()
+				if once then
+					once = false
+					s3:Set(Tween({ Value = 77, Time = 0.3 }))
+				end
+			end,
+		}))
 		s3:Set(Tween({ Value = 20, Time = 0.3 }))
 	end)
 	assert(count() == 1, "re-write from Cancelled: one line: " .. table.concat(lines, " | "))
@@ -635,12 +781,16 @@ do
 			if from == nil then
 				return -- install run: nothing
 			end
-			s2:Set(Tween({ Value = 5, Time = 0, Completed = function()
-				if not wrote then
-					wrote = true
-					s:Set(2) -- O's upstream, written under O's own run
-				end
-			end }))
+			s2:Set(Tween({
+				Value = 5,
+				Time = 0,
+				Completed = function()
+					if not wrote then
+						wrote = true
+						s:Set(2) -- O's upstream, written under O's own run
+					end
+				end,
+			}))
 		end):Subscribe()
 		s:Set(1)
 		assert(wrote, "the snap Completed ran inside O's run")
@@ -652,7 +802,9 @@ do
 end
 
 print()
-print("=== round14 Q184 (a) — 쓰기가 동기로 일으킨 신호가 같은 자리에 다시 들어오면 바깥 처리가 물러난다(안쪽 기록이 남는다) ===")
+print(
+	"=== round14 Q184 (a) — 쓰기가 동기로 일으킨 신호가 같은 자리에 다시 들어오면 바깥 처리가 물러난다(안쪽 기록이 남는다) ==="
+)
 -- Immediate signals (and this mock): `inst[k] = v` fires the changed signal synchronously, an `OnChange`
 -- feeds the same source again, and that inner process records/plays its own tween BEFORE the outer one
 -- writes its record. The outer process re-checks the slot right after each of its writes and yields when
@@ -662,17 +814,27 @@ do
 	local function T(val: any, extra: any?): any
 		local t: any = {
 			Value = val,
-			Started = function(_: any, _: any, v: any) table.insert(LOG, "S" .. tostring(v)) end,
-			Cancelled = function(_: any, _: any, v: any) table.insert(LOG, "X" .. tostring(v)) end,
-			Completed = function(_: any, _: any, v: any) table.insert(LOG, "C" .. tostring(v)) end,
+			Started = function(_: any, _: any, v: any)
+				table.insert(LOG, "S" .. tostring(v))
+			end,
+			Cancelled = function(_: any, _: any, v: any)
+				table.insert(LOG, "X" .. tostring(v))
+			end,
+			Completed = function(_: any, _: any, v: any)
+				table.insert(LOG, "C" .. tostring(v))
+			end,
 		}
-		for kk, vv in extra or {} do t[kk] = vv end
+		for kk, vv in extra or {} do
+			t[kk] = vv
+		end
 		return Tween(t)
 	end
 	local function playing(): string
 		local ts = {}
 		for _, e in log do
-			if e.tween.PlaybackState == "Playing" then table.insert(ts, tostring(e.props.Size)) end
+			if e.tween.PlaybackState == "Playing" then
+				table.insert(ts, tostring(e.props.Size))
+			end
 		end
 		return table.concat(ts, ",")
 	end
@@ -682,13 +844,18 @@ do
 		table.clear(LOG)
 		local src = q.Source(0 :: any)
 		local armed = false
-		local f = q.Elem "Frame"({ Size = src, q.OnChange "Frame" "Size" (function(v: any)
-			if armed and v == trigger then
-				armed = false
-				src:Set(T(99))
-			end
-		end) }) :: any
-		if first ~= nil then src:Set(first) end
+		local f = q.Elem "Frame"({
+			Size = src,
+			q.OnChange "Frame" "Size"(function(v: any)
+				if armed and v == trigger then
+					armed = false
+					src:Set(T(99))
+				end
+			end),
+		}) :: any
+		if first ~= nil then
+			src:Set(first)
+		end
 		armed = true
 		src:Set(write)
 		assert(not armed, name .. ": the write's signal re-entered")
@@ -696,7 +863,10 @@ do
 		assert(table.concat(LOG, " ") == wantLog, name .. ": callbacks " .. table.concat(LOG, " "))
 		table.clear(LOG)
 		q.Dispatch.retractFrom(f, "Size", 1)
-		assert(playing() == "" and table.concat(LOG, " ") == "X99", name .. ": teardown cancels the inner tween: [" .. playing() .. "] " .. table.concat(LOG, " "))
+		assert(
+			playing() == "" and table.concat(LOG, " ") == "X99",
+			name .. ": teardown cancels the inner tween: [" .. playing() .. "] " .. table.concat(LOG, " ")
+		)
 	end
 	-- plain value over an active tween
 	scene("plain", T(10), 7, 7, "S10 X10 S99")
@@ -712,12 +882,15 @@ do
 		table.clear(LOG)
 		local src = q.Source(0 :: any)
 		local armed = false
-		local f = q.Elem "Frame"({ Size = src, q.OnChange "Frame" "Size" (function(v: any)
-			if armed and v == 7 then
-				armed = false
-				src:Set(T(99))
-			end
-		end) }) :: any
+		local f = q.Elem "Frame"({
+			Size = src,
+			q.OnChange "Frame" "Size"(function(v: any)
+				if armed and v == 7 then
+					armed = false
+					src:Set(T(99))
+				end
+			end),
+		}) :: any
 		src:Set(T(10))
 		armed = true
 		src:Set(7)
@@ -728,7 +901,9 @@ do
 end
 
 print()
-print("=== round14 Q154 — Info 없는 Time = 0의 스냅은 재생할 것이 아무것도 없을 때만: Reverses나 RepeatCount가 있으면 엔진 트윈, 0·false로 적은 것은 없는 것과 같다 ===")
+print(
+	"=== round14 Q154 — Info 없는 Time = 0의 스냅은 재생할 것이 아무것도 없을 때만: Reverses나 RepeatCount가 있으면 엔진 트윈, 0·false로 적은 것은 없는 것과 같다 ==="
+)
 -- Contract: roblox/06 options (no `Info`, `Time = 0` and none of `DelayTime`/`RepeatCount`/`Reverses`, or
 -- them at 0/false, writes the value on the spot; any of the three means an engine tween as usual). This
 -- block adds the cases past `Time = 0` alone and with `DelayTime`. Mutant it kills: the `Reverses ~= true`
@@ -741,7 +916,9 @@ do
 		mock.resetTweenLog()
 		return src, f
 	end
-	for name, extra in { Reverses = { Reverses = true }, RepeatCount = { RepeatCount = 2 }, DelayTime = { DelayTime = 0.5 } } :: { [string]: { [string]: any } } do
+	for name, extra in
+		{ Reverses = { Reverses = true }, RepeatCount = { RepeatCount = 2 }, DelayTime = { DelayTime = 0.5 } } :: { [string]: { [string]: any } }
+	do
 		local src, f = settled()
 		local opts: { [string]: any } = { Value = 5, Time = 0 }
 		for key, value in extra do
@@ -753,7 +930,10 @@ do
 	end
 	local src, f = settled()
 	src:Set(Tween({ Value = 7, Time = 0, Reverses = false, RepeatCount = 0, DelayTime = 0 }))
-	assert(#log == 0 and f.Size == 7, "Time = 0 with the three written as 0 / false is the snap: " .. #log .. " / " .. tostring(f.Size))
+	assert(
+		#log == 0 and f.Size == 7,
+		"Time = 0 with the three written as 0 / false is the snap: " .. #log .. " / " .. tostring(f.Size)
+	)
 	print("PASS")
 end
 

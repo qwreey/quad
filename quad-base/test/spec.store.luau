@@ -38,7 +38,10 @@ do
 	local ok, err = pcall(function()
 		Store({ hp = 100 } :: any)
 	end)
-	assert(not ok and string.find(tostring(err), "not a Source", 1, true) ~= nil, "raw value rejected: " .. tostring(err))
+	assert(
+		not ok and string.find(tostring(err), "not a Source", 1, true) ~= nil,
+		"raw value rejected: " .. tostring(err)
+	)
 	assert(string.find(tostring(err), "spec.store.luau", 1, true) ~= nil, "level 2 points at the caller")
 	local ok2 = pcall(function()
 		Store({ ok = Source(1), bad = Quad.Ref(1) } :: any)
@@ -49,7 +52,10 @@ do
 	local okN, errN = pcall(function()
 		Store({ Source(1) } :: any)
 	end)
-	assert(not okN and string.find(tostring(errN), "key must be a non-empty string", 1, true) ~= nil, "array-shaped defaults rejected: " .. tostring(errN))
+	assert(
+		not okN and string.find(tostring(errN), "key must be a non-empty string", 1, true) ~= nil,
+		"array-shaped defaults rejected: " .. tostring(errN)
+	)
 	assert(string.find(tostring(errN), "spec.store.luau", 1, true) ~= nil, "key error blames the caller")
 	-- The bag itself is validated before clone - otherwise a non-table would die
 	-- inside table.clone, and a bare Source would get an error naming a Source-internal field.
@@ -57,12 +63,18 @@ do
 	local ok3, err3 = pcall(function()
 		Store(5 :: any)
 	end)
-	assert(not ok3 and string.find(tostring(err3), "must be a table", 1, true) ~= nil, "non-table defaults: " .. tostring(err3))
+	assert(
+		not ok3 and string.find(tostring(err3), "must be a table", 1, true) ~= nil,
+		"non-table defaults: " .. tostring(err3)
+	)
 	assert(string.find(tostring(err3), "spec.store.luau", 1, true) ~= nil, "level 2 points at the caller")
 	local ok4, err4 = pcall(function()
 		Store(Source(100) :: any)
 	end)
-	assert(not ok4 and string.find(tostring(err4), "plain table", 1, true) ~= nil, "bare Source as defaults: " .. tostring(err4))
+	assert(
+		not ok4 and string.find(tostring(err4), "plain table", 1, true) ~= nil,
+		"bare Source as defaults: " .. tostring(err4)
+	)
 	local ok5 = pcall(function()
 		Store(setmetatable({}, { __metatable = "locked" }) :: any)
 	end)
@@ -79,12 +91,18 @@ do
 		local ok, err = pcall(function()
 			Store({ [name] = Source(1) } :: any)
 		end)
-		assert(not ok and string.find(tostring(err), "reserved", 1, true) ~= nil, name .. " in defaults: " .. tostring(err))
+		assert(
+			not ok and string.find(tostring(err), "reserved", 1, true) ~= nil,
+			name .. " in defaults: " .. tostring(err)
+		)
 		local s = Store({} :: {})
 		local ok2, err2 = pcall(function()
 			s:Of(name)
 		end)
-		assert(not ok2 and string.find(tostring(err2), "reserved", 1, true) ~= nil, name .. " via Of: " .. tostring(err2))
+		assert(
+			not ok2 and string.find(tostring(err2), "reserved", 1, true) ~= nil,
+			name .. " via Of: " .. tostring(err2)
+		)
 		assert(string.find(tostring(err2), "spec.store.luau", 1, true) ~= nil, "level 2")
 	end
 	-- Of exists for computed names, so a computed nil/number must error
@@ -95,18 +113,26 @@ do
 	local okNil, errNil = pcall(function()
 		s:Of(nil :: any)
 	end)
-	assert(not okNil and string.find(tostring(errNil), "Of name must be a non-empty string", 1, true) ~= nil, "nil Of name: " .. tostring(errNil))
+	assert(
+		not okNil and string.find(tostring(errNil), "Of name must be a non-empty string", 1, true) ~= nil,
+		"nil Of name: " .. tostring(errNil)
+	)
 	assert(string.find(tostring(errNil), "spec.store.luau", 1, true) ~= nil, "level 2 points at the caller")
 	local okNum, errNum = pcall(function()
 		s:Of(123 :: any)
 	end)
-	assert(not okNum and string.find(tostring(errNum), "Of name must be a non-empty string", 1, true) ~= nil, "number Of name: " .. tostring(errNum))
+	assert(
+		not okNum and string.find(tostring(errNum), "Of name must be a non-empty string", 1, true) ~= nil,
+		"number Of name: " .. tostring(errNum)
+	)
 	assert(#s:Names() == 0, "nothing was allocated by the rejected names")
 	print("PASS")
 end
 
 print()
-print("=== 4. :Of — 없는 이름은 그 자리에서 만들어 저장(lazy가 남는 유일한 자리), 있으면 그것 ===")
+print(
+	"=== 4. :Of — 없는 이름은 그 자리에서 만들어 저장(lazy가 남는 유일한 자리), 있으면 그것 ==="
+)
 do
 	local s = Store({ hp = Source(1) })
 	local dyn: Source<boolean> = s:Of<<boolean>>("dyn")
@@ -129,7 +155,10 @@ do
 		return t
 	end
 	local names = set(s:Names())
-	assert(names.hp and names.name and not names.Of and not names.Names and not names.__reservedCheck, "declared keys only")
+	assert(
+		names.hp and names.name and not names.Of and not names.Names and not names.__reservedCheck,
+		"declared keys only"
+	)
 	assert(#s:Names() == 2, "count")
 	s:Of("dyn")
 	assert(set(s:Names()).dyn == true and #s:Names() == 3, "Of adds to Names")
@@ -157,32 +186,50 @@ do
 	local other = Quad.NewModule()
 	local s = other.Store({} :: {})
 	local d = s:Of("x")
-	assert(getmetatable(d :: any) == getmetatable(other.Source(0) :: any), "Of uses the module's own Source, read at call time")
+	assert(
+		getmetatable(d :: any) == getmetatable(other.Source(0) :: any),
+		"Of uses the module's own Source, read at call time"
+	)
 	assert(getmetatable(d :: any) ~= getmetatable(Quad.Source(0) :: any), "not the top-level instance's")
 	print("PASS")
 end
 
 print()
 print()
-print("=== 8. 4순회 H-390 — defaults가 메타테이블 없는 브랜드 값(AttrKey)이면 plain 테이블 문에서 거부 ===")
+print(
+	"=== 8. 4순회 H-390 — defaults가 메타테이블 없는 브랜드 값(AttrKey)이면 plain 테이블 문에서 거부 ==="
+)
 do
 	local ok, err = pcall(function()
 		Store(Quad.AttrKey("k") :: any)
 	end)
-	assert(not ok and string.find(tostring(err), "AttrKey/Mapper descriptor", 1, true) ~= nil and string.find(tostring(err), "metatable", 1, true) == nil, "AttrKey is not a defaults table — message names its kind (5순회): " .. tostring(err))
+	assert(
+		not ok
+			and string.find(tostring(err), "AttrKey/Mapper descriptor", 1, true) ~= nil
+			and string.find(tostring(err), "metatable", 1, true) == nil,
+		"AttrKey is not a defaults table — message names its kind (5순회): " .. tostring(err)
+	)
 	print("PASS")
 end
 
-print("=== 9. round3 H-443 (외부 리뷰 G-13, H-421 자매) — 빈 문자열 키는 생성자·Of 둘 다 거부(Attr(store)로 setAttr(\"\")에 닿던 경로) ===")
+print(
+	'=== 9. round3 H-443 (외부 리뷰 G-13, H-421 자매) — 빈 문자열 키는 생성자·Of 둘 다 거부(Attr(store)로 setAttr("")에 닿던 경로) ==='
+)
 do
 	local okC, errC = pcall(function()
 		return (Store :: any)({ [""] = Source(1) })
 	end)
-	assert(not okC and string.find(tostring(errC), "must be a non-empty string", 1, true) ~= nil, "constructor rejects \"\": " .. tostring(errC))
+	assert(
+		not okC and string.find(tostring(errC), "must be a non-empty string", 1, true) ~= nil,
+		'constructor rejects "": ' .. tostring(errC)
+	)
 	local okO, errO = pcall(function()
 		return (Store({ Hp = Source(1) }) :: any):Of("")
 	end)
-	assert(not okO and string.find(tostring(errO), "must be a non-empty string", 1, true) ~= nil, "Of rejects \"\": " .. tostring(errO))
+	assert(
+		not okO and string.find(tostring(errO), "must be a non-empty string", 1, true) ~= nil,
+		'Of rejects "": ' .. tostring(errO)
+	)
 	print("PASS")
 end
 

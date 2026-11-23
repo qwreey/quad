@@ -89,12 +89,18 @@ H.section("mouse drag: begin, move deltas, end; connections only while dragging"
 	UIS.InputChanged:Fire(mouseMove(15, 28), false)
 	UIS.InputChanged:Fire(mouseMove(30, 25), false)
 	-- unrelated input types are ignored
-	UIS.InputChanged:Fire(H.input({ UserInputType = Enum.UserInputType.MouseWheel, Position = Vector3.new(99, 99, 0) }), false)
+	UIS.InputChanged:Fire(
+		H.input({ UserInputType = Enum.UserInputType.MouseWheel, Position = Vector3.new(99, 99, 0) }),
+		false
+	)
 	UIS.InputEnded:Fire(H.input({ UserInputType = Enum.UserInputType.Keyboard }), false)
 	assert(drag.Dragging:Get() == true, "keyboard release does not end it")
 	UIS.InputEnded:Fire(mouseUp(30, 25), false)
 	assert(drag.Dragging:Get() == false and conns() == base, "closed on release")
-	assert(log[1] == "begin 10,20" and log[2] == "move 15,28 d5,8" and log[3] == "move 30,25 d20,5", table.concat(log, "|"))
+	assert(
+		log[1] == "begin 10,20" and log[2] == "move 15,28 d5,8" and log[3] == "move 30,25 d20,5",
+		table.concat(log, "|")
+	)
 	assert(log[4] == "end 30,25 d20,5 false" and #log == 4, table.concat(log, "|"))
 
 	-- moves after the end are ignored
@@ -113,31 +119,34 @@ H.section("mouse drag: begin, move deltas, end; connections only while dragging"
 	H.assertNoDebugOutput("mouse drag")
 end)
 
-H.section("drag OnFrame: every frame while dragging (also without moves), with the last position; only during the drag", function()
-	local beats0 = #(H.RunService.Heartbeat :: any).connections
-	local frames: { string } = {}
-	local drag = Interaction.drag({
-		OnMove = function() end,
-		OnFrame = function(dt, x, y)
-			table.insert(frames, `{dt} {x},{y}`)
-		end,
-	})
-	local f = Frame({ drag.Hook })
-	H.advance(0.1)
-	assert(#frames == 0 and #(H.RunService.Heartbeat :: any).connections == beats0, "nothing before a drag")
-	H.fire(f, "InputBegan", mouseDown(10, 20))
-	assert(#(H.RunService.Heartbeat :: any).connections == beats0 + 1)
-	H.advance(0.1)
-	H.advance(0.1)
-	UIS.InputChanged:Fire(mouseMove(15, 25), false)
-	H.advance(0.05)
-	assert(#frames == 3 and frames[1] == "0.1 10,20" and frames[3] == "0.05 15,25", table.concat(frames, "|"))
-	UIS.InputEnded:Fire(mouseUp(15, 25), false)
-	H.advance(0.1)
-	assert(#frames == 3 and #(H.RunService.Heartbeat :: any).connections == beats0, "closed with the drag")
-	q.dispose(f)
-	H.assertNoDebugOutput("drag OnFrame")
-end)
+H.section(
+	"drag OnFrame: every frame while dragging (also without moves), with the last position; only during the drag",
+	function()
+		local beats0 = #(H.RunService.Heartbeat :: any).connections
+		local frames: { string } = {}
+		local drag = Interaction.drag({
+			OnMove = function() end,
+			OnFrame = function(dt, x, y)
+				table.insert(frames, `{dt} {x},{y}`)
+			end,
+		})
+		local f = Frame({ drag.Hook })
+		H.advance(0.1)
+		assert(#frames == 0 and #(H.RunService.Heartbeat :: any).connections == beats0, "nothing before a drag")
+		H.fire(f, "InputBegan", mouseDown(10, 20))
+		assert(#(H.RunService.Heartbeat :: any).connections == beats0 + 1)
+		H.advance(0.1)
+		H.advance(0.1)
+		UIS.InputChanged:Fire(mouseMove(15, 25), false)
+		H.advance(0.05)
+		assert(#frames == 3 and frames[1] == "0.1 10,20" and frames[3] == "0.05 15,25", table.concat(frames, "|"))
+		UIS.InputEnded:Fire(mouseUp(15, 25), false)
+		H.advance(0.1)
+		assert(#frames == 3 and #(H.RunService.Heartbeat :: any).connections == beats0, "closed with the drag")
+		q.dispose(f)
+		H.assertNoDebugOutput("drag OnFrame")
+	end
+)
 
 H.section("touch drag tracks only its own touch", function()
 	local base = conns()
@@ -236,6 +245,5 @@ H.section("drag Enabled = false: a press opens no global connection", function()
 	q.dispose(f)
 	H.assertNoDebugOutput("drag enabled")
 end)
-
 
 H.done()

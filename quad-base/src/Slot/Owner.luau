@@ -20,7 +20,6 @@
 local Types = require("./types")
 
 return function(S: Types.SlotInternal, module: any)
-
 	-- The ONE "already held" check for Slot elements.
 	-- The CRUD pre-pass neither scans the Slot's existing elements nor reads a State element's
 	-- current value (lazy model - State/:List elements are settled when the Slot mounts or the value
@@ -37,12 +36,17 @@ return function(S: Types.SlotInternal, module: any)
 		if cur ~= nil then
 			if not (fromDetached and cur == ownerKey) then
 				if ownerKey._listed then
-					S.Err.errorBefore("Quad0156 Slot: this element is already mounted - multiple mounts are not allowed (a State or :List element is settled when its Slot mounts or the value changes, so two elements that became the same Instance - two States holding one value, an updateFn returning the same Instance twice, a :Lazy fn returning an element already mounted elsewhere - collide here, not at Add)" .. S.ZOMBIE_NOTE, S.SURFACE) -- error-code: shared
+					S.Err.errorBefore(
+						"Quad0156 Slot: this element is already mounted - multiple mounts are not allowed (a State or :List element is settled when its Slot mounts or the value changes, so two elements that became the same Instance - two States holding one value, an updateFn returning the same Instance twice, a :Lazy fn returning an element already mounted elsewhere - collide here, not at Add)" -- error-code: shared
+							.. S.ZOMBIE_NOTE,
+						S.SURFACE
+					)
 				end
 				S.Err.errorBeforeNearest( -- error-code: inline if
 					if cur == ownerKey
 						then "Quad0170 Slot: this element is already in this Slot (a second mount) - reorder with Move/Swap instead of adding it again" -- error-code: shared
-						else "Quad0156 Slot: this element is already mounted - multiple mounts are not allowed" .. S.ZOMBIE_NOTE, -- error-code: shared
+						else "Quad0156 Slot: this element is already mounted - multiple mounts are not allowed" -- error-code: shared
+							.. S.ZOMBIE_NOTE,
 					S.SURFACE
 				)
 			end
@@ -67,14 +71,21 @@ return function(S: Types.SlotInternal, module: any)
 		-- or release from the handler side
 		-- Ref: round11 A 5
 		if k == nil then
-			S.Err.errorBeforeNearest("Quad0159 Bookkeeping.claimOwnerAt: k (seat key - a position or a shorthand child name) must not be nil", S.SURFACE)
+			S.Err.errorBeforeNearest(
+				"Quad0159 Bookkeeping.claimOwnerAt: k (seat key - a position or a shorthand child name) must not be nil",
+				S.SURFACE
+			)
 		end
 		local current = S.elementOwner:GetWeak(element, S.OWNER)
 		if current == inst and S.elementOwner:GetWeak(element, S.OWNER_POS) == k then
 			return false -- exactly this position already holds it - re-confirm, no-op
 		end
 		if current ~= nil then
-			S.Err.errorBefore("Quad0156 Bookkeeping.claimOwnerAt: this element is already mounted elsewhere - one value takes one seat, so the same element cannot sit in two parent tables, twice in one table, or in two Slots" .. S.ZOMBIE_NOTE, S.SURFACE) -- error-code: shared
+			S.Err.errorBefore(
+				"Quad0156 Bookkeeping.claimOwnerAt: this element is already mounted elsewhere - one value takes one seat, so the same element cannot sit in two parent tables, twice in one table, or in two Slots" -- error-code: shared
+					.. S.ZOMBIE_NOTE,
+				S.SURFACE
+			)
 		end
 		S.elementOwner:SetWeak(element, S.OWNER, inst)
 		S.elementOwner:SetWeak(element, S.OWNER_POS, k)
@@ -95,7 +106,10 @@ return function(S: Types.SlotInternal, module: any)
 			-- This is public: a handler author releasing what they never claimed lands here
 			-- with the same tracking-broken meaning - nearest blame (their retractor line)
 			-- Ref: Q48
-			S.Err.errorBeforeNearest("Quad0163 Bookkeeping.releaseOwner: this element is not owned by this ownerKey - ownership tracking is broken", S.SURFACE)
+			S.Err.errorBeforeNearest(
+				"Quad0163 Bookkeeping.releaseOwner: this element is not owned by this ownerKey - ownership tracking is broken",
+				S.SURFACE
+			)
 		end
 		S.elementOwner:SetWeak(element, S.OWNER, nil)
 		S.elementOwner:SetWeak(element, S.OWNER_POS, nil)

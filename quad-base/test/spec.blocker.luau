@@ -31,7 +31,9 @@ local function blocking(x: any): boolean
 	return x.Blocking
 end
 
-print("=== 1. 생성·상태 — On/Off/OffWithoutEmit은 self 반환, `Blocking` 필드(2026-09-15 옛 상태 필드·접근자 쌍 대체), 브랜드, 단순 불리언(카운터 아님) ===")
+print(
+	"=== 1. 생성·상태 — On/Off/OffWithoutEmit은 self 반환, `Blocking` 필드(2026-09-15 옛 상태 필드·접근자 쌍 대체), 브랜드, 단순 불리언(카운터 아님) ==="
+)
 do
 	local b = Blocker()
 	assert(Quad.isBlocker(b) and not Quad.isState(b), "brand")
@@ -44,7 +46,9 @@ do
 end
 
 print()
-print("=== 2. state:Apply(blocker) — __apply 메소드형(H-158)으로 GateNode 하나, 열려 있으면 투명 통과 ===")
+print(
+	"=== 2. state:Apply(blocker) — __apply 메소드형(H-158)으로 GateNode 하나, 열려 있으면 투명 통과 ==="
+)
 do
 	local s = Source(1)
 	local b = Blocker()
@@ -58,7 +62,9 @@ do
 end
 
 print()
-print("=== 3. On → 유보(HasBlockedEmit = withheld 비어있지 않음), Off → 정확히 1회 flush, 이미 비었으면 no-op ===")
+print(
+	"=== 3. On → 유보(HasBlockedEmit = withheld 비어있지 않음), Off → 정확히 1회 flush, 이미 비었으면 no-op ==="
+)
 do
 	local s = Source(1)
 	local b = Blocker()
@@ -93,7 +99,9 @@ do
 end
 
 print()
-print("=== 5. 하나의 Blocker가 여러 gated state를 — Off가 전부 풀고, 순회는 스냅샷(풀리는 중 새 등록 안전) ===")
+print(
+	"=== 5. 하나의 Blocker가 여러 gated state를 — Off가 전부 풀고, 순회는 스냅샷(풀리는 중 새 등록 안전) ==="
+)
 do
 	local s, t = Source(1), Source(1)
 	local b = Blocker()
@@ -112,15 +120,20 @@ do
 			pn = probe(newGate)
 		end
 	end
-	;(gs :: any)._subs[sub] = true
+	(gs :: any)._subs[sub] = true
 	b:Off()
 	assert(ps.count == 1 and pt.count == 1, "both gated states flushed")
-	assert(newGate ~= nil and pn.count == 0, "gate created mid-walk was not visited (snapshot) and had nothing withheld")
+	assert(
+		newGate ~= nil and pn.count == 0,
+		"gate created mid-walk was not visited (snapshot) and had nothing withheld"
+	)
 	print("PASS")
 end
 
 print()
-print("=== 6. H-63 — 핸들은 weak-key, 강한 주인은 게이트의 onUpstreamEmit 클로저: 게이트가 죽으면 핸들도 사라진다 ===")
+print(
+	"=== 6. H-63 — 핸들은 weak-key, 강한 주인은 게이트의 onUpstreamEmit 클로저: 게이트가 죽으면 핸들도 사라진다 ==="
+)
 do
 	local b = Blocker()
 	local s = Source(1)
@@ -159,7 +172,9 @@ do
 end
 
 print()
-print("=== 8. H-203 — Off 순회 중 재차단: 남은 핸들은 유보 유지, Blocking true인 채 통지가 새지 않는다 ===")
+print(
+	"=== 8. H-203 — Off 순회 중 재차단: 남은 핸들은 유보 유지, Blocking true인 채 통지가 새지 않는다 ==="
+)
 do
 	local b = Blocker()
 	local s, t = Source(0), Source(0)
@@ -195,13 +210,26 @@ end
 
 print()
 print()
-print("=== 9. 2026-09-08 2차 감사 H-492 — Policy(emit)의 emit 게이트: 비함수는 등록 줄에서 표면 에러(옛: Off()에서 Blocker.luau VM 에러) ===")
+print(
+	"=== 9. 2026-09-08 2차 감사 H-492 — Policy(emit)의 emit 게이트: 비함수는 등록 줄에서 표면 에러(옛: Off()에서 Blocker.luau VM 에러) ==="
+)
 do
 	local b = Blocker()
-	local ok, err = pcall(function() return b:Policy(5 :: any) end)
-	assert(not ok and string.find(tostring(err), "Blocker: Policy emit must be a function (got number)", 1, true) ~= nil, "gate message: " .. tostring(err))
-	assert(string.find(tostring(err), "spec.blocker.luau", 1, true) ~= nil and string.find(tostring(err), "/src/", 1, true) == nil, "blames this file: " .. tostring(err))
-	local ok2, err2 = pcall(function() return b:Policy(nil :: any) end)
+	local ok, err = pcall(function()
+		return b:Policy(5 :: any)
+	end)
+	assert(
+		not ok and string.find(tostring(err), "Blocker: Policy emit must be a function (got number)", 1, true) ~= nil,
+		"gate message: " .. tostring(err)
+	)
+	assert(
+		string.find(tostring(err), "spec.blocker.luau", 1, true) ~= nil
+			and string.find(tostring(err), "/src/", 1, true) == nil,
+		"blames this file: " .. tostring(err)
+	)
+	local ok2, err2 = pcall(function()
+		return b:Policy(nil :: any)
+	end)
 	assert(not ok2 and string.find(tostring(err2), "(got nil)", 1, true) ~= nil, "nil too: " .. tostring(err2))
 	b:Off() -- nothing registered - still a no-op
 	print("PASS")
@@ -211,10 +239,20 @@ print()
 print("=== 10. round10 H-2 — Blocker:__apply의 대상 게이트(형제 Apply와 같은 모양) ===")
 do
 	local b = Blocker()
-	local ok, err = pcall(function() return b:__apply(5) end)
-	assert(not ok and string.find(tostring(err), "Blocker: Apply target must be a State (got number)", 1, true) ~= nil, "non-State target: " .. tostring(err))
-	assert(string.find(tostring(err), "Blocker.luau", 1, true) == nil, "no quad file on the blame line: " .. tostring(err))
-	local ok2 = pcall(function() return b:__apply({ Gate = function() end }) end)
+	local ok, err = pcall(function()
+		return b:__apply(5)
+	end)
+	assert(
+		not ok and string.find(tostring(err), "Blocker: Apply target must be a State (got number)", 1, true) ~= nil,
+		"non-State target: " .. tostring(err)
+	)
+	assert(
+		string.find(tostring(err), "Blocker.luau", 1, true) == nil,
+		"no quad file on the blame line: " .. tostring(err)
+	)
+	local ok2 = pcall(function()
+		return b:__apply({ Gate = function() end })
+	end)
 	assert(not ok2, "duck-typed table is not a State (brand check)")
 	print("PASS")
 end

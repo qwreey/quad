@@ -46,9 +46,12 @@ return StoryKit.story({
 			return q.Slot<<Instance>>(list)
 		end
 
-		local config: q.State<Config> = c.PeekHeight:Compute(function(self: q.StateData<any>, _prev: Config?, handle: q.State<any>): Config
-			return { Peek = self:Get(), Handle = handle:Get() == true }
-		end, c.DragHandle)
+		local config: q.State<Config> = c.PeekHeight:Compute(
+			function(self: q.StateData<any>, _prev: Config?, handle: q.State<any>): Config
+				return { Peek = self:Get(), Handle = handle:Get() == true }
+			end,
+			c.DragHandle
+		)
 
 		local scaffold = StoryKit.rebuild<<Config>>(config, function(cfg: Config)
 			local state = Material.SheetState({ InitialValue = "PartiallyExpanded" })

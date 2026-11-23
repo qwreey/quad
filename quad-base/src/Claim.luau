@@ -58,7 +58,10 @@ local function Init(module: any)
 		if type(className) ~= "string" or className == "" then
 			-- The sibling factories (`Modifier.TypedFactory`/`DefineSubtype`) gate the name the same way
 			-- Ref: H-568 round11
-			Err.errorBeforeNearest(`Quad0026 Raw.Mapper: className must be a non-empty string (got {typeof(className)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0026 Raw.Mapper: className must be a non-empty string (got {typeof(className)})`,
+				SURFACE
+			)
 		end
 		local function keyed(key: any): (props: any) -> any
 			local function staged(props: any): any
@@ -92,14 +95,20 @@ local function Init(module: any)
 	type Step = { inst: any, desc: any, children: { [number]: any } }
 	local function resolve(inst: any, desc: any, plan: { Step }, seen: { [any]: boolean })
 		if desc._fired or seen[desc] then -- `seen`: the same descriptor at two slots of one tree
-			Err.errorBeforeNearest("Quad0027 Claim: mapper descriptor was already used (descriptors are one-shot)", SURFACE)
+			Err.errorBeforeNearest(
+				"Quad0027 Claim: mapper descriptor was already used (descriptors are one-shot)",
+				SURFACE
+			)
 		end
 		seen[desc] = true
 		if seen[inst] then
 			-- Two DIFFERENT descriptors resolving to the same child would pass pass 1 and the second
 			-- `nativeClaim` would die mid-commit with a leaf message
 			-- Ref: H-551 round11
-			Err.errorBeforeNearest(`Quad0028 Claim: two mapper descriptors resolved to the same Instance {tostring(inst)} - each child needs exactly one descriptor`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0028 Claim: two mapper descriptors resolved to the same Instance {tostring(inst)} - each child needs exactly one descriptor`,
+				SURFACE
+			)
 		end
 		seen[inst] = true
 		-- Ask the backend's `isClaimed` in the validating pass: an already-owned child (a widget parked
@@ -110,7 +119,10 @@ local function Init(module: any)
 		-- provider's bare line.
 		-- Ref: 2026-09-18 Q64 round11
 		if module.Backend.isClaimed(inst) then
-			Err.errorBeforeNearest(`Quad0029 Claim: {tostring(inst)} is already claimed by quad - an Instance quad made (q.Elem) or already Claimed cannot be claimed again (leave it out of the descriptor and drive it separately, or dispose it and rebuild)`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0029 Claim: {tostring(inst)} is already claimed by quad - an Instance quad made (q.Elem) or already Claimed cannot be claimed again (leave it out of the descriptor and drive it separately, or dispose it and rebuild)`,
+				SURFACE
+			)
 		end
 		-- A non-table props must fail here: in the `for` below it would die AFTER
 		-- `nativeClaim`/`_fired` were committed, and a fixed retry would then hit
@@ -137,14 +149,21 @@ local function Init(module: any)
 				-- backend-defined - Roblox's FindFirstChild raises its own error on it
 				-- Ref: 2026-09-16 H-418 H-442 H-504 G-5 round10 claim-plan 3 7-1
 				if module.debug and type(v._key) ~= "string" then
-					debugPrint(`Claim: child descriptor key is a {typeof(v._key)} - M.Root is only for the root descriptor; a child key is a name`)
+					debugPrint(
+						`Claim: child descriptor key is a {typeof(v._key)} - M.Root is only for the root descriptor; a child key is a name`
+					)
 				end
 				-- The descriptor's class goes to the backend - a same-name child of another class is
 				-- "not matched" (Roblox: `IsA`; mock: ClassName)
 				-- Ref: 2026-09-17 Q49 round10
 				local child = module.Backend.nativeFindChild(inst, v._key, v._className)
 				if child == nil then
-					Err.errorBeforeNearest(`Quad0032 Claim: no child matched key {tostring(v._key)} under {tostring(inst)} (mapper {tostring(v._className)}) - a child with that name must also be a {tostring(v._className)}`, SURFACE)
+					Err.errorBeforeNearest(
+						`Quad0032 Claim: no child matched key {tostring(v._key)} under {tostring(inst)} (mapper {tostring(
+							v._className
+						)}) - a child with that name must also be a {tostring(v._className)}`,
+						SURFACE
+					)
 				end
 				resolve(child, v, plan, seen)
 				children[i] = child
@@ -193,16 +212,24 @@ local function Init(module: any)
 		-- backend's own predicate (the base stub raises a clear "not installed" error).
 		-- Ref: 2026-09-29 H-418 G-06 Q89 round13
 		if not module.Backend.isInst(inst) then
-			Err.errorBeforeNearest(`Quad0033 Claim: first argument must be an Instance of the installed backend (got {typeof(inst)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0033 Claim: first argument must be an Instance of the installed backend (got {typeof(inst)})`,
+				SURFACE
+			)
 		end
 		if not Brand.isMapperDescriptor(desc) then
-			Err.errorBeforeNearest("Quad0034 Claim: second argument must be a mapper descriptor (q.Mapper \"Frame\" (key) {…})", SURFACE)
+			Err.errorBeforeNearest(
+				'Quad0034 Claim: second argument must be a mapper descriptor (q.Mapper "Frame" (key) {…})',
+				SURFACE
+			)
 		end
 		-- A DEBUG check, not a runtime guard: the root descriptor's key is never read, so
 		-- `M.Frame("SomeName")` at the root claims `inst` itself
 		-- Ref: G-4 round10 claim-plan 3 7-1
 		if module.debug and desc._key ~= MapperRoot then
-			debugPrint(`Claim: the root descriptor's key {tostring(desc._key)} is ignored - the root takes M.Root; put a keyed descriptor in the root's props instead`)
+			debugPrint(
+				`Claim: the root descriptor's key {tostring(desc._key)} is ignored - the root takes M.Root; put a keyed descriptor in the root's props instead`
+			)
 		end
 		local plan: { Step } = {}
 		resolve(inst, desc, plan, {})

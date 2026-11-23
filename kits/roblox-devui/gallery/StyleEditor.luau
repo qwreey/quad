@@ -101,19 +101,37 @@ local function StyleEditorWindow(props: StyleEditorProps): Frame
 				Children = Kids(
 					Devui.Text({ Text = "scheme", Style = style }),
 					Devui.RadioButton<<Scheme>>({ Text = "Dark", Value = style.Scheme, Option = "Dark", Style = style }),
-					Devui.RadioButton<<Scheme>>({ Text = "Light", Value = style.Scheme, Option = "Light", Style = style })
+					Devui.RadioButton<<Scheme>>({
+						Text = "Light",
+						Value = style.Scheme,
+						Option = "Light",
+						Style = style,
+					})
 				),
 			}),
 			Devui.SameLine({
 				Style = style,
 				Children = Kids(
 					Devui.Text({ Text = "density", Style = style }),
-					Devui.RadioButton<<Density>>({ Text = "Default", Value = style.Density, Option = "Default", Style = style }),
-					Devui.RadioButton<<Density>>({ Text = "Clear", Value = style.Density, Option = "Clear", Style = style })
+					Devui.RadioButton<<Density>>({
+						Text = "Default",
+						Value = style.Density,
+						Option = "Default",
+						Style = style,
+					}),
+					Devui.RadioButton<<Density>>({
+						Text = "Clear",
+						Value = style.Density,
+						Option = "Clear",
+						Style = style,
+					})
 				),
 			}),
 			Devui.SeparatorText({ Text = "Preview style (rebuilt per change)", Style = style }),
-			Devui.TextWrapped({ Text = "The shared Style has no per-token setter, so these fields restyle a separate preview Style.", Style = style }),
+			Devui.TextWrapped({
+				Text = "The shared Style has no per-token setter, so these fields restyle a separate preview Style.",
+				Style = style,
+			}),
 			Devui.InputColor3({ Text = "Button / Header", Value = accent, Style = style }),
 			Devui.InputColor3({ Text = "FrameBg", Value = field, Style = style }),
 			Devui.DragNum({ Text = "FrameRounding", Value = rounding, Min = 0, Max = 12, Step = 1, Style = style }),

@@ -59,7 +59,10 @@ local function checkNotOwnAncestor(Err: any, inst: any, v: any)
 	local ancestor = inst
 	while ancestor ~= nil do
 		if ancestor == v then
-			Err.errorBefore("Quad0220 Dispatch: cannot place an Instance inside itself or one of its own descendants (that would be a cycle)", SURFACE)
+			Err.errorBefore(
+				"Quad0220 Dispatch: cannot place an Instance inside itself or one of its own descendants (that would be a cycle)",
+				SURFACE
+			)
 		end
 		ancestor = ancestor.Parent
 	end
@@ -95,7 +98,10 @@ local function install(quad: any)
 			-- State) is unknown here; the blame line says where the user entered.
 			-- Ref: 2026-09-16 question.md 2 (symmetric with the Slot gate), H-330, 2026-09-28 round13 Q90 1), round8 O-1
 			if not quad.Backend.isClaimed(v) then
-				Err.errorBefore("Quad0219 Dispatch: this Instance is not claimed by quad - build it with q.Elem or take it over with Claim first (an Instance made by another quad module instance also counts as not claimed here, and so does a destroyed one - a destroyed Instance cannot be reused)", SURFACE) -- error-code: shared
+				Err.errorBefore(
+					"Quad0219 Dispatch: this Instance is not claimed by quad - build it with q.Elem or take it over with Claim first (an Instance made by another quad module instance also counts as not claimed here, and so does a destroyed one - a destroyed Instance cannot be reused)", -- error-code: shared
+					SURFACE
+				)
 			end
 			if quad.debug then
 				checkNotOwnAncestor(Err, inst, v) -- cycle guard (debug-only, see above)

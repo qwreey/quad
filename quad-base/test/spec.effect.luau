@@ -45,7 +45,10 @@ do
 		local ok, err = pcall(function()
 			Effect(function() end, s, bad.value)
 		end)
-		assert(not ok and string.find(tostring(err), bad.message, 1, true) ~= nil, "dep #2 " .. bad.message .. ": " .. tostring(err))
+		assert(
+			not ok and string.find(tostring(err), bad.message, 1, true) ~= nil,
+			"dep #2 " .. bad.message .. ": " .. tostring(err)
+		)
 		assert(string.find(tostring(err), "spec.effect.luau", 1, true) ~= nil, "level 2")
 	end
 	assert(not pcall(function()
@@ -79,7 +82,9 @@ do
 end
 
 print()
-print("=== 3. 다이아몬드 — 공통 상류가 한 번 바뀌면 fn은 한 번 (H-107: 클로저를 나눠도 dedup은 _epochs) ===")
+print(
+	"=== 3. 다이아몬드 — 공통 상류가 한 번 바뀌면 fn은 한 번 (H-107: 클로저를 나눠도 dedup은 _epochs) ==="
+)
 do
 	local a = Source(1)
 	local b = a:Compute(function(x): number
@@ -139,7 +144,9 @@ do
 end
 
 print()
-print("=== 5. cleanup 없는 fn — 바인드/재마운트마다 재실행되지 않는다 (_rerunRequired 판정, H-58 회귀 방지) ===")
+print(
+	"=== 5. cleanup 없는 fn — 바인드/재마운트마다 재실행되지 않는다 (_rerunRequired 판정, H-58 회귀 방지) ==="
+)
 do
 	local s = Source(1)
 	local runs = 0
@@ -155,7 +162,9 @@ do
 end
 
 print()
-print("=== 6. 재진입 — fn 안의 dep:Set은 지연 재실행(_pending); fn/cleanup은 자기 구독을 못 바꾼다 (H-147) ===")
+print(
+	"=== 6. 재진입 — fn 안의 dep:Set은 지연 재실행(_pending); fn/cleanup은 자기 구독을 못 바꾼다 (H-147) ==="
+)
 do
 	local s = Source(0)
 	local runs = 0
@@ -192,7 +201,10 @@ do
 	-- Only the SUBSCRIBE entries are gated on `isRunning`; `Unsubscribe` here is refused by
 	-- its own strictness gate (never strongly subscribed), and `WeakUnsubscribe` is lenient - passes silently
 	-- Ref: Q63 (b) round11
-	assert(table.concat(caught, ",") == "Subscribe,WeakSubscribe,Unsubscribe", "subscribe entries refuse inside fn, releasing is not gated; got " .. table.concat(caught, ","))
+	assert(
+		table.concat(caught, ",") == "Subscribe,WeakSubscribe,Unsubscribe",
+		"subscribe entries refuse inside fn, releasing is not gated; got " .. table.concat(caught, ",")
+	)
 	e2:Subscribe()
 	e2:Unsubscribe() -- runs the cleanup -> its Subscribe attempt must error too
 	assert(caught[#caught] == "cleanup:Subscribe", "entry points refuse inside cleanup too")
@@ -228,12 +240,17 @@ do
 	local ok, err = pcall(function()
 		quad.Backend.bindLifetime(Instance.new("Frame"), Effect(function() end, s):Subscribe())
 	end)
-	assert(not ok and string.find(tostring(err), "already subscribed", 1, true) ~= nil, "bindLifetime shares the gate: " .. tostring(err))
+	assert(
+		not ok and string.find(tostring(err), "already subscribed", 1, true) ~= nil,
+		"bindLifetime shares the gate: " .. tostring(err)
+	)
 	print("PASS")
 end
 
 print()
-print("=== 8. error — fn이 던지면 그 Effect는 죽는다(_running 남음), 재실행·(재)구독은 차단; round11 Q63 (b): 해제(Unsubscribe/WeakUnsubscribe)는 통과해 강한 킵이 풀린다 ===")
+print(
+	"=== 8. error — fn이 던지면 그 Effect는 죽는다(_running 남음), 재실행·(재)구독은 차단; round11 Q63 (b): 해제(Unsubscribe/WeakUnsubscribe)는 통과해 강한 킵이 풀린다 ==="
+)
 do
 	local s = Source(1)
 	local e = Effect(function()
@@ -252,7 +269,9 @@ do
 	end), "(re)subscribing is blocked on a dead handle")
 	e:Unsubscribe() -- used to be refused too -> the strong keep held the dead handle forever
 	assert(e.Subscribed == false, "released")
-	local ok2 = pcall(function() e:Unsubscribe() end)
+	local ok2 = pcall(function()
+		e:Unsubscribe()
+	end)
 	assert(not ok2, "second Unsubscribe: the strictness gate still applies")
 	-- fn이 자기를 해제하고 cleanup을 돌려주는 모양: Unsubscribe는 fn을 안 부르고, 돌려준 cleanup은 rawRerun 꼬리가 즉시 소진
 	-- Ref: Q68 (b)
@@ -260,16 +279,25 @@ do
 	local s2 = Source(0)
 	local e2: any
 	e2 = Effect(function()
-		if s2:Get() == 1 then e2:Unsubscribe() end -- not on the install run (e2 is not assigned yet there)
-		return function() cleaned += 1 end
+		if s2:Get() == 1 then
+			e2:Unsubscribe()
+		end -- not on the install run (e2 is not assigned yet there)
+		return function()
+			cleaned += 1
+		end
 	end, s2):Subscribe()
 	s2:Set(1) -- rerun: old cleanup consumed (1), fn unsubscribes itself, its NEW cleanup is consumed at once (2)
-	assert(e2.Subscribed == false and cleaned == 2 and (e2 :: any)._cleanup == nil, "self-unsubscribe inside fn: released, returned cleanup consumed at once: " .. cleaned)
+	assert(
+		e2.Subscribed == false and cleaned == 2 and (e2 :: any)._cleanup == nil,
+		"self-unsubscribe inside fn: released, returned cleanup consumed at once: " .. cleaned
+	)
 	print("PASS")
 end
 
 print()
-print("=== 9. GC — Effect가 강한 주인: 핸들을 놓으면 Ref 콜백·dep `_subs` 멤버십도 같이 사라진다(round13 3′ — 내부 Observer 없음) ===")
+print(
+	"=== 9. GC — Effect가 강한 주인: 핸들을 놓으면 Ref 콜백·dep `_subs` 멤버십도 같이 사라진다(round13 3′ — 내부 Observer 없음) ==="
+)
 do
 	local s, r = Source(1), Ref(1)
 	local weak = setmetatable({}, { __mode = "v" }) :: { any }
@@ -299,7 +327,9 @@ do
 end
 
 print()
-print("=== 10. H-182 — Destroy 파동 안 cleanup 소진 뒤의 dep 변경은 홀드(_dying); H-184 — 거부된 bind는 아무것도 커밋 안 함 ===")
+print(
+	"=== 10. H-182 — Destroy 파동 안 cleanup 소진 뒤의 dep 변경은 홀드(_dying); H-184 — 거부된 bind는 아무것도 커밋 안 함 ==="
+)
 do
 	-- 재현 모양: parent의 Destroying(A cleanup)이 먼저, child의
 	-- Destroying(B cleanup)이 그 파동 후반에 dep을 Set - gcconn은 파동 끝에 끊기므로
@@ -353,7 +383,10 @@ do
 			bindErr = tostring(err)
 		end
 	end)
-	assert(bindErr ~= nil and string.find(bindErr, "inside its own fn or cleanup", 1, true) ~= nil, "bind inside fn refused: " .. tostring(bindErr))
+	assert(
+		bindErr ~= nil and string.find(bindErr, "inside its own fn or cleanup", 1, true) ~= nil,
+		"bind inside fn refused: " .. tostring(bindErr)
+	)
 	assert(quad.Backend.canBound(C), "nothing was committed — not half-bound")
 	quad.Backend.bindLifetime(inst2, C)
 	assert(quad.Backend.canExecute(C), "binds cleanly afterwards")
@@ -362,7 +395,9 @@ end
 
 print()
 print()
-print("=== 4순회 H-384 — fn 안에서 자기 자신을 drive로 바인드하려는 오용(H-147 (A)) — blame은 사용자의 Effect 생성 줄 (fn은 생성 시 즉시 돈다; drive → process → bindLifetime → _assertBindable, 최외곽) ===")
+print(
+	"=== 4순회 H-384 — fn 안에서 자기 자신을 drive로 바인드하려는 오용(H-147 (A)) — blame은 사용자의 Effect 생성 줄 (fn은 생성 시 즉시 돈다; drive → process → bindLifetime → _assertBindable, 최외곽) ==="
+)
 do
 	local inner = mock.Instance.new("Frame")
 	local errLine = 0
@@ -372,45 +407,73 @@ do
 			quad.Dispatch.drive(inner, { self })
 		end)
 	end)
-	assert(not ok and string.find(tostring(err), "cannot bind an Effect from inside its own fn", 1, true) ~= nil, "guard fires: " .. tostring(err))
-	mock.assertBlamesUser(err, "spec.effect.luau", "drive-depth _assertBindable blames the user, not Effect.luau", errLine)
+	assert(
+		not ok and string.find(tostring(err), "cannot bind an Effect from inside its own fn", 1, true) ~= nil,
+		"guard fires: " .. tostring(err)
+	)
+	mock.assertBlamesUser(
+		err,
+		"spec.effect.luau",
+		"drive-depth _assertBindable blames the user, not Effect.luau",
+		errLine
+	)
 	print("PASS")
 end
 
 print()
-print("=== 공개 표면 (18) 2026-09-15 — fn이 함수도 nil도 아닌 값을 돌려주면 그 자리에서 던진다(사용자 줄 blame) ===")
+print(
+	"=== 공개 표면 (18) 2026-09-15 — fn이 함수도 nil도 아닌 값을 돌려주면 그 자리에서 던진다(사용자 줄 blame) ==="
+)
 do
 	-- 생성 시점: fn은 생성자에서 즉시 돈다 -> 생성 줄 blame
 	local errNumLine = 0
 	local okNum, errNum = pcall(function()
 		errNumLine = (debug.info(1, "l") :: any) + 1
-		Effect((function()
+		Effect(function()
 			return 42
-		end :: any))
+		end :: any)
 	end)
-	assert(not okNum and string.find(tostring(errNum), "Effect: fn must return a cleanup function or nothing (got number)", 1, true) ~= nil, "install-time non-function return: " .. tostring(errNum))
+	assert(
+		not okNum
+			and string.find(
+					tostring(errNum),
+					"Effect: fn must return a cleanup function or nothing (got number)",
+					1,
+					true
+				)
+				~= nil,
+		"install-time non-function return: " .. tostring(errNum)
+	)
 	mock.assertBlamesUser(errNum, "spec.effect.luau", "install-time return check blames the user", errNumLine)
 	-- 전파 시점: 첫 실행은 정상, 연결 객체를 돌려주는 회차에서 :Set 줄 blame
 	local s = Source(1)
-	local e = Effect((function(): any
-		if s:Get() == 2 then
-			return { Disconnect = function() end }
-		end
-		return nil
-	end :: any), s):Subscribe()
+	local e = Effect(
+		function(): any
+			if s:Get() == 2 then
+				return { Disconnect = function() end }
+			end
+			return nil
+		end :: any,
+		s
+	):Subscribe()
 	local errSetLine = 0
 	local okSet, errSet = pcall(function()
 		errSetLine = (debug.info(1, "l") :: any) + 1
 		s:Set(2)
 	end)
-	assert(not okSet and string.find(tostring(errSet), "(got table)", 1, true) ~= nil, "emit-time non-function return: " .. tostring(errSet))
+	assert(
+		not okSet and string.find(tostring(errSet), "(got table)", 1, true) ~= nil,
+		"emit-time non-function return: " .. tostring(errSet)
+	)
 	mock.assertBlamesUser(errSet, "spec.effect.luau", "emit-time return check blames the user", errSetLine)
 	assert((e :: any)._running == true, "the Effect dies exactly as when fn throws")
 	print("PASS")
 end
 
 print()
-print("=== round10 Q51 (a) (2026-09-17) — cleanup 안의 dep Set은 뒤따르는 fn이 소비한다: 사이클 하나(cl fn), 옛 순서의 cl fn cl fn이 아니다 ===")
+print(
+	"=== round10 Q51 (a) (2026-09-17) — cleanup 안의 dep Set은 뒤따르는 fn이 소비한다: 사이클 하나(cl fn), 옛 순서의 cl fn cl fn이 아니다 ==="
+)
 do
 	local a = Source(1)
 	local log = {}
@@ -440,12 +503,15 @@ do
 		end
 	end, b):Subscribe()
 	assert(table.concat(log2, " ") == "fn1 fn5", "a Set inside fn re-runs once: " .. table.concat(log2, " "))
-	e:Unsubscribe(); e2:Unsubscribe()
+	e:Unsubscribe()
+	e2:Unsubscribe()
 	print("PASS")
 end
 
 print()
-print("=== round10 Q57 (2026-09-17, 사용자 제안) — cleanup(dying): 잎 사망 소진만 true, 재실행 직전·Unsubscribe·자리 교체는 false; () -> () cleanup은 그대로 ===")
+print(
+	"=== round10 Q57 (2026-09-17, 사용자 제안) — cleanup(dying): 잎 사망 소진만 true, 재실행 직전·Unsubscribe·자리 교체는 false; () -> () cleanup은 그대로 ==="
+)
 do
 	local seen = {}
 	local function mk(tag: string)
@@ -470,18 +536,27 @@ do
 	local inst2 = Instance.new("Frame")
 	quad.Dispatch.drive(inst2, { Effect(mk("death")) })
 	inst2:Destroy()
-	assert(table.concat(seen, " ") == "rerun:false rerun:false swap:false death:true", "dying per site: " .. table.concat(seen, " "))
+	assert(
+		table.concat(seen, " ") == "rerun:false rerun:false swap:false death:true",
+		"dying per site: " .. table.concat(seen, " ")
+	)
 	-- an arity-0 cleanup still works
 	local plain = 0
 	local inst3 = Instance.new("Frame")
-	quad.Dispatch.drive(inst3, { Effect(function() return function() plain += 1 end end) })
+	quad.Dispatch.drive(inst3, { Effect(function()
+		return function()
+			plain += 1
+		end
+	end) })
 	inst3:Destroy()
 	assert(plain == 1, "() -> () cleanup unchanged")
 	print("PASS")
 end
 
 print()
-print("=== 11. round11 H-574 (2026-09-17, Deferred 실측) — 호스트가 죽은 뒤 같은 청크에서 다른 인스턴스에 다시 묶인 핸들은 옛 Destroying 콜백(지연 배달)에 죽지 않는다 ===")
+print(
+	"=== 11. round11 H-574 (2026-09-17, Deferred 실측) — 호스트가 죽은 뒤 같은 청크에서 다른 인스턴스에 다시 묶인 핸들은 옛 Destroying 콜백(지연 배달)에 죽지 않는다 ==="
+)
 do
 	-- Roblox default SignalBehavior.Deferred: `Destroying` handlers run at the next resume point while
 	-- Destroy cuts gcconn synchronously. Model it by queueing what quad's onDestroying registers.
@@ -518,7 +593,10 @@ do
 	assert(#cleanups == 1 and cleanups[1] == false, "only the rerun cleanup so far, dying=false: " .. #cleanups)
 	host2:Destroy()
 	flush()
-	assert(#cleanups == 2 and cleanups[2] == true, "the real death runs the cleanup once with dying=true: " .. #cleanups)
+	assert(
+		#cleanups == 2 and cleanups[2] == true,
+		"the real death runs the cleanup once with dying=true: " .. #cleanups
+	)
 	dep:Set(2)
 	assert(runs == 2, "dead after the real death")
 	-- The same window, but the handle is revived by a GLOBAL
@@ -548,7 +626,9 @@ end
 
 print()
 print()
-print("=== 12. round11 Q68 (b) (2026-09-18) — fn이 yield하는 사이 leaf가 죽으면(_dying) fn이 돌려준 cleanup을 저장하지 않고 즉시 dying=true로 소진(전엔 죽은 핸들에 남는 영구 누수); 자리 철거로 실행 자격을 잃은 경우도 같다 ===")
+print(
+	"=== 12. round11 Q68 (b) (2026-09-18) — fn이 yield하는 사이 leaf가 죽으면(_dying) fn이 돌려준 cleanup을 저장하지 않고 즉시 dying=true로 소진(전엔 죽은 핸들에 남는 영구 누수); 자리 철거로 실행 자격을 잃은 경우도 같다 ==="
+)
 do
 	-- (1) yield + host death - [관측 - 계약 아님]: yielding inside fn is UB (core/05); this half
 	-- pins today's outcome of that scene, it is not a promise. The contract (a cleanup returned by a fn that
@@ -561,16 +641,24 @@ do
 		if s:Get() == 1 then
 			coroutine.yield() -- the "network round trip" - UB by contract, but the most common shape
 		end
-		return function(d: boolean) cleaned += 1; dyingArg = d end
+		return function(d: boolean)
+			cleaned += 1
+			dyingArg = d
+		end
 	end, s)
 	quad.Backend.bindLifetime(host, e)
-	local co = coroutine.create(function() s:Set(1) end)
+	local co = coroutine.create(function()
+		s:Set(1)
+	end)
 	assert(coroutine.resume(co) and coroutine.status(co) == "suspended", "fn is parked mid-run")
 	assert(cleaned == 1 and dyingArg == false, "the install cleanup was consumed before fn ran (rerun)")
 	host:Destroy() -- Destroying -> _dying, _consumeCleanup on an empty slot (no-op)
 	assert(cleaned == 1, "nothing to consume yet")
 	assert(coroutine.resume(co), "fn resumes and returns its cleanup")
-	assert(cleaned == 2 and dyingArg == true and (e :: any)._cleanup == nil, "consumed at once with dying = true, not stored: cleaned=" .. cleaned)
+	assert(
+		cleaned == 2 and dyingArg == true and (e :: any)._cleanup == nil,
+		"consumed at once with dying = true, not stored: cleaned=" .. cleaned
+	)
 	assert(not quad.Backend.canExecute(e), "dead handle")
 	-- (2) yield + position retract (unbind, host alive): consumed with dying = false - same mark as (1): the yield
 	-- scene is [관측 - 계약 아님], the asserted consumption is the contract
@@ -579,16 +667,26 @@ do
 	local host2 = Instance.new("Frame")
 	local cleaned2, dying2 = 0, nil
 	local e2 = Effect(function()
-		if s2:Get() == 1 then coroutine.yield() end
-		return function(d: boolean) cleaned2 += 1; dying2 = d end
+		if s2:Get() == 1 then
+			coroutine.yield()
+		end
+		return function(d: boolean)
+			cleaned2 += 1
+			dying2 = d
+		end
 	end, s2)
 	quad.Backend.bindLifetime(host2, e2)
-	local co2 = coroutine.create(function() s2:Set(1) end)
+	local co2 = coroutine.create(function()
+		s2:Set(1)
+	end)
 	coroutine.resume(co2)
 	quad.Backend.unbindLifetime(e2) -- the position retracts while fn is parked
 	assert(quad.Backend.canBound(e2), "unbound")
 	coroutine.resume(co2)
-	assert(cleaned2 == 2 and dying2 == false and (e2 :: any)._cleanup == nil, "consumed at once (dying = false), not stored: " .. cleaned2)
+	assert(
+		cleaned2 == 2 and dying2 == false and (e2 :: any)._cleanup == nil,
+		"consumed at once (dying = false), not stored: " .. cleaned2
+	)
 	-- (3) code-review: fn Sets a dep (-> _pending), unsubscribes itself, returns NOTHING - the loop must not run
 	-- fn again on the dead handle (pins running it again and dying in the second Unsubscribe with _running stuck)
 	local a, b = Source(0), Source(0)
@@ -604,7 +702,10 @@ do
 		return function() end
 	end, a, b):Subscribe()
 	a:Set(1) -- used to throw "not subscribed strongly" out of this line
-	assert(runs3 == 2 and e3.Subscribed == false and (e3 :: any)._running == false, "fn ran once for the Set, handle released, not stuck: runs=" .. runs3)
+	assert(
+		runs3 == 2 and e3.Subscribed == false and (e3 :: any)._running == false,
+		"fn ran once for the Set, handle released, not stuck: runs=" .. runs3
+	)
 	-- (4) code-review: the CLEANUP unsubscribes the handle - fn must not run after it, and the nested
 	-- consume must not throw nor lower `_cleanupRunning` for the outer cleanup's tail
 	local d = Source(0)
@@ -614,21 +715,31 @@ do
 		runs4 += 1
 		return function()
 			e4:Unsubscribe()
-			subInCleanup = pcall(function() e4:Subscribe() end) -- still inside a cleanup -> gated
+			subInCleanup = pcall(function()
+				e4:Subscribe()
+			end) -- still inside a cleanup -> gated
 		end
 	end, d):Subscribe()
 	d:Set(1) -- used to throw from inside _consumeCleanup, leaving _running AND _cleanupRunning stuck
-	assert(runs4 == 1 and e4.Subscribed == false and (e4 :: any)._running == false and (e4 :: any)._cleanupRunning == false, "cleanup released the handle; fn did not run again; flags clean")
+	assert(
+		runs4 == 1 and e4.Subscribed == false and (e4 :: any)._running == false and (e4 :: any)._cleanupRunning == false,
+		"cleanup released the handle; fn did not run again; flags clean"
+	)
 	assert(subInCleanup == false, "Subscribe inside the rest of the cleanup is still gated (save/restore)")
 	print("PASS")
 end
 
 print()
-print("=== 13. round13 3′ (2026-09-30) — State/Source dep의 `_subs`엔 Effect 자신이 든다(내부 Observer 없음); 게이트가 막는 중에 만든 Effect도 게이트가 열린 뒤의 flush를 받는다(옛 생성자 시딩이 삼키던 것) ===")
+print(
+	"=== 13. round13 3′ (2026-09-30) — State/Source dep의 `_subs`엔 Effect 자신이 든다(내부 Observer 없음); 게이트가 막는 중에 만든 Effect도 게이트가 열린 뒤의 flush를 받는다(옛 생성자 시딩이 삼키던 것) ==="
+)
 do
 	local s = Source(0)
 	local e = Effect(function() end, s)
-	assert((s :: any)._subs[e] == true and (e :: any)._deps[s] == true, "the dep's subscriber set holds the Effect itself; `_deps[State|Source] = true`")
+	assert(
+		(s :: any)._subs[e] == true and (e :: any)._deps[s] == true,
+		"the dep's subscriber set holds the Effect itself; `_deps[State|Source] = true`"
+	)
 	local src = Source(0)
 	local b = quad.Blocker()
 	local g = src:Apply(b)
@@ -640,13 +751,18 @@ do
 	end, g):Subscribe()
 	assert(table.concat(seen, ",") == "1", "installed once (the withheld value is readable)")
 	b:Off() -- flush: the gate's batch reaches the Effect
-	assert(table.concat(seen, ",") == "1,1", "the flush re-ran the Effect created while the gate withheld: " .. table.concat(seen, ","))
+	assert(
+		table.concat(seen, ",") == "1,1",
+		"the flush re-ran the Effect created while the gate withheld: " .. table.concat(seen, ",")
+	)
 	eff:Unsubscribe()
 	print("PASS")
 end
 
 print()
-print("=== 14. round13 Q110 (b) (2026-09-30) — 설치 실행 중 fn 안의 Rerun·자기 dep Set은 그 자리에서 한 번 더 돈다(묶이기 전, 2회): 실행 자격은 의존성 관측의 자격이지 명시적 Rerun을 미루는 장치가 아니다 ===")
+print(
+	"=== 14. round13 Q110 (b) (2026-09-30) — 설치 실행 중 fn 안의 Rerun·자기 dep Set은 그 자리에서 한 번 더 돈다(묶이기 전, 2회): 실행 자격은 의존성 관측의 자격이지 명시적 Rerun을 미루는 장치가 아니다 ==="
+)
 do
 	local n = 0
 	local e = Effect(function(self)
@@ -664,12 +780,17 @@ do
 			s:Set(1)
 		end
 	end, s)
-	assert(table.concat(seen, ",") == "0,1", "own dep Set inside the install run: re-ran in place with the new value: " .. table.concat(seen, ","))
+	assert(
+		table.concat(seen, ",") == "0,1",
+		"own dep Set inside the install run: re-ran in place with the new value: " .. table.concat(seen, ",")
+	)
 	assert((e2 :: any)._rerunRequired == false, "nothing held for the later bind")
 	print("PASS")
 end
 
-print("=== 15. 2026-10-01 — rawRerun 반복 한도(1만 회)는 늘 켜져 있다(q.debug 무관 — 사용자 결정): 넘으면 Quad0263(설치든 emit이든 — 지연 재실행이라 같은 값 되쓰기가 끝없이 돈다); 한도 안에서 수렴하는 루프는 그대로 ===")
+print(
+	"=== 15. 2026-10-01 — rawRerun 반복 한도(1만 회)는 늘 켜져 있다(q.debug 무관 — 사용자 결정): 넘으면 Quad0263(설치든 emit이든 — 지연 재실행이라 같은 값 되쓰기가 끝없이 돈다); 한도 안에서 수렴하는 루프는 그대로 ==="
+)
 do
 	local dq = Quad.NewModule()
 	mock.installLifetime(dq)
@@ -684,9 +805,12 @@ do
 		dq.Effect(function()
 			runs += 1
 			s:Set(math.clamp(s:Get(), 0, 3))
-			end, s)
+		end, s)
 	end)
-	assert(not ok and string.find(tostring(err), "Quad0263 Effect: fn re-ran 10000 times in one loop", 1, true) ~= nil, "unsettled install loop raises without debug: " .. tostring(err))
+	assert(
+		not ok and string.find(tostring(err), "Quad0263 Effect: fn re-ran 10000 times in one loop", 1, true) ~= nil,
+		"unsettled install loop raises without debug: " .. tostring(err)
+	)
 	mock.assertBlamesUser(err, "spec.effect.luau", "Quad0263 blame (install)", errLine)
 	assert(runs == 10000, "stopped at the limit: " .. runs)
 	-- a subscribed Effect that starts writing back only once the value crosses a line: the loop starts at the user's Set
@@ -701,7 +825,10 @@ do
 		err2Line = (debug.info(1, "l") :: any) + 1
 		s2:Set(10)
 	end)
-	assert(not ok2 and string.find(tostring(err2), "Quad0263", 1, true) ~= nil, "emit-time loop raises without debug: " .. tostring(err2))
+	assert(
+		not ok2 and string.find(tostring(err2), "Quad0263", 1, true) ~= nil,
+		"emit-time loop raises without debug: " .. tostring(err2)
+	)
 	mock.assertBlamesUser(err2, "spec.effect.luau", "Quad0263 blame (emit)", err2Line)
 	local _ = e2
 	-- converging (writes only when the value differs) is untouched
@@ -732,7 +859,10 @@ do
 	local okA, errA, nA = countdown(9999)
 	assert(okA and nA == 10000, "9999 re-runs settle within the limit: " .. tostring(errA) .. " / " .. nA)
 	local okB, errB, nB = countdown(10000)
-	assert(not okB and string.find(tostring(errB), "Quad0263", 1, true) ~= nil and nB == 10000, "10000 re-runs exceed it: " .. tostring(errB) .. " / " .. nB)
+	assert(
+		not okB and string.find(tostring(errB), "Quad0263", 1, true) ~= nil and nB == 10000,
+		"10000 re-runs exceed it: " .. tostring(errB) .. " / " .. nB
+	)
 	-- the debug flag changes nothing here
 	local dq2 = Quad.NewModule()
 	mock.installLifetime(dq2)
@@ -743,12 +873,17 @@ do
 			s4:Set(s4:Get())
 		end, s4)
 	end)
-	assert(not ok4 and string.find(tostring(err4), "Quad0263", 1, true) ~= nil, "same limit under debug: " .. tostring(err4))
+	assert(
+		not ok4 and string.find(tostring(err4), "Quad0263", 1, true) ~= nil,
+		"same limit under debug: " .. tostring(err4)
+	)
 	print("PASS")
 end
 
 print()
-print("=== 16. round14 Q154 — 같은 Effect가 자기 자리에 다시 오면 접힌다(H-266 dedup): State<Effect> 자리의 같은 값 재발행·같은 props 재drive에 에러·cleanup·재실행 없음, 다른 Effect가 오면 교체(cleanup(false)) ===")
+print(
+	"=== 16. round14 Q154 — 같은 Effect가 자기 자리에 다시 오면 접힌다(H-266 dedup): State<Effect> 자리의 같은 값 재발행·같은 props 재drive에 에러·cleanup·재실행 없음, 다른 Effect가 오면 교체(cleanup(false)) ==="
+)
 -- Contract: source-state-plan, Observer/Effect Leaf dedup (the `old ~= v`
 -- dedup is load-bearing: `bindLifetime` refuses a value that is already bound; a re-published seat must
 -- show nothing to the user) and extend/02 retractor (when the same handler keeps the same seat, the seated
@@ -772,10 +907,16 @@ do
 	dq.Dispatch.drive(inst, { seat })
 	local before = runs
 	seat:Set(e) -- `Source:Set` propagates an equal value: the seat is processed again with the same handle
-	assert(runs == before and #cleans == 0, "the same Effect again: no cleanup, no run (runs +" .. (runs - before) .. ", cleanups " .. #cleans .. ")")
+	assert(
+		runs == before and #cleans == 0,
+		"the same Effect again: no cleanup, no run (runs +" .. (runs - before) .. ", cleanups " .. #cleans .. ")"
+	)
 	assert(not dq.Backend.canBound(e), "still bound to the seat")
 	s:Set(1)
-	assert(runs == before + 1 and #cleans == 1 and cleans[1] == false, "a dep change afterwards: one (cleanup, fn) cycle")
+	assert(
+		runs == before + 1 and #cleans == 1 and cleans[1] == false,
+		"a dep change afterwards: one (cleanup, fn) cycle"
+	)
 	dq.Dispatch.drive(inst, { seat }) -- the same props driven again
 	assert(runs == before + 1 and #cleans == 1 and not dq.Backend.canBound(e), "the second drive folded too")
 	-- a different Effect takes the seat: the old one's cleanup runs with dying = false and it is released
@@ -789,7 +930,9 @@ do
 end
 
 print()
-print("=== 17. round14 Q154 — 이미 구독된 Effect의 :WeakSubscribe()는 Quad0089(약한 구독 두 번·강한 구독 뒤 모두), 자리에 묶인 Effect면 Quad0230 ===")
+print(
+	"=== 17. round14 Q154 — 이미 구독된 Effect의 :WeakSubscribe()는 Quad0089(약한 구독 두 번·강한 구독 뒤 모두), 자리에 묶인 Effect면 Quad0230 ==="
+)
 -- Contract: errors/04 Quad0089 (strong or weak alike, calling `:WeakSubscribe()` twice raises it too)
 -- and Quad0230. Mutant: WeakSubscribe's `canBound` gate dropped.
 -- Ref: E69 EF11
@@ -810,19 +953,27 @@ do
 	local ok2, err2 = pcall(function()
 		e:WeakSubscribe()
 	end)
-	assert(not ok2 and string.find(tostring(err2), "Quad0089", 1, true) ~= nil, "WeakSubscribe on a strongly subscribed Effect: " .. tostring(err2))
+	assert(
+		not ok2 and string.find(tostring(err2), "Quad0089", 1, true) ~= nil,
+		"WeakSubscribe on a strongly subscribed Effect: " .. tostring(err2)
+	)
 	e:Unsubscribe()
 	local bound = dq.Effect(function() end, s)
 	dq.Dispatch.drive(Instance.new("Frame"), { bound })
 	local ok3, err3 = pcall(function()
 		bound:WeakSubscribe()
 	end)
-	assert(not ok3 and string.find(tostring(err3), "Quad0230", 1, true) ~= nil, "WeakSubscribe on an Effect bound to a seat: " .. tostring(err3))
+	assert(
+		not ok3 and string.find(tostring(err3), "Quad0230", 1, true) ~= nil,
+		"WeakSubscribe on an Effect bound to a seat: " .. tostring(err3)
+	)
 	print("PASS")
 end
 
 print()
-print("=== 18. round14 Q154 — 재실행 한도는 반복 하나의 것: 바깥에서 따로 한 Set은 몇 번이든(1만 번을 넘겨도) 한도에 걸리지 않고, 한도 아래에서 끝나는 반복이 여러 번 이어져도 그렇다 ===")
+print(
+	"=== 18. round14 Q154 — 재실행 한도는 반복 하나의 것: 바깥에서 따로 한 Set은 몇 번이든(1만 번을 넘겨도) 한도에 걸리지 않고, 한도 아래에서 끝나는 반복이 여러 번 이어져도 그렇다 ==="
+)
 -- Contract: core/05 `q.Effect` (if `fn` must run again after 10,000 runs in one loop, `Quad0263`),
 -- errors/04 Quad0263 (the deferred re-run loop). Section 15 pins the edge of ONE loop; this pins that the
 -- count starts over with every loop. Mutant: the counter kept on the handle.
@@ -858,7 +1009,10 @@ do
 	assert(counter:Get() == 0 and loopRuns == 9001, "first loop settled: " .. loopRuns)
 	floor = -9000
 	counter:Set(0)
-	assert(counter:Get() == -9000 and loopRuns == 18002, "a second loop on the same Effect starts its own count: " .. loopRuns)
+	assert(
+		counter:Get() == -9000 and loopRuns == 18002,
+		"a second loop on the same Effect starts its own count: " .. loopRuns
+	)
 	e2:Unsubscribe()
 	print("PASS")
 end

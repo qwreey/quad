@@ -35,7 +35,8 @@ local function _neverCalled()
 			LayoutOrder = offset:Compute(function(o: QuadTypes.StateData<number>): number
 				return o:Get() + 1
 			end),
-		}), (ud or 0) + 1
+		}),
+			(ud or 0) + 1
 	end)
 	-- (1b) the mapping call a strict user actually writes -`Item` spelled out. `Ctx<any, number>` above
 	-- does not show that an exact `Item = string` annotation alone is refused ("No valid instantiation

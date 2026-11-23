@@ -52,7 +52,10 @@ H.section("Pin: Horizontal (default) pins Left/Right, None pins nothing", functi
 	local n: any = Frame { Selectable = true, KeyNav.hook(function() end, nil, { Pin = "None" }) }
 	assert(n.NextSelectionUp == nil and n.NextSelectionDown == nil, "None pins nothing (the date grid)")
 	local c: any = Frame { Selectable = true, KeyNav.hook(function() end, nil, { Pin = "All" }) }
-	assert(c.NextSelectionLeft == c and c.NextSelectionRight == c and c.NextSelectionUp == c and c.NextSelectionDown == c, "All pins four directions")
+	assert(
+		c.NextSelectionLeft == c and c.NextSelectionRight == c and c.NextSelectionUp == c and c.NextSelectionDown == c,
+		"All pins four directions"
+	)
 	q.dispose(a)
 	q.dispose(b)
 	q.dispose(c)
@@ -60,19 +63,26 @@ end)
 
 H.section("a focused TextBox suppresses every key; HonorProcessed drops engine-processed keys", function()
 	local got = 0
-	local plain = Frame { Selectable = true, KeyNav.hook(function() got += 1 end) }
+	local plain = Frame { Selectable = true, KeyNav.hook(function()
+		got += 1
+	end) }
 	local honoring = 0
-	local picky = Frame { Selectable = true, KeyNav.hook(function() honoring += 1 end, nil, { Pin = "None", HonorProcessed = true }) }
+	local picky = Frame {
+		Selectable = true,
+		KeyNav.hook(function()
+			honoring += 1
+		end, nil, { Pin = "None", HonorProcessed = true }),
+	}
 	H.fire(plain, "SelectionGained")
 	H.fire(picky, "SelectionGained")
 	press(Enum.KeyCode.Left, true)
 	assert(got == 1 and honoring == 0, "processed: delivered by default, dropped when honored")
 	press(Enum.KeyCode.Left, false)
-	assert(got == 2 and honoring == 1)
-	;(UIS :: any).FocusedTextBox = TextBox {}
+	assert(got == 2 and honoring == 1);
+	(UIS :: any).FocusedTextBox = TextBox {}
 	press(Enum.KeyCode.Left, false)
-	assert(got == 2 and honoring == 1, "typing wins")
-	;(UIS :: any).FocusedTextBox = nil
+	assert(got == 2 and honoring == 1, "typing wins");
+	(UIS :: any).FocusedTextBox = nil
 	q.dispose(plain)
 	q.dispose(picky)
 	assert(conns() == base)
@@ -82,7 +92,10 @@ end)
 H.section("Engage mode: A engages (pins all four), B disengages and never dismisses a dialog meanwhile", function()
 	local got = 0
 	local engaged = q.Source(false)
-	local host: any = Frame { Selectable = true, KeyNav.hook(function() got += 1 end, nil, { Pin = "Engage", Engaged = engaged }) }
+	local host: any =
+		Frame { Selectable = true, KeyNav.hook(function()
+			got += 1
+		end, nil, { Pin = "Engage", Engaged = engaged }) }
 	H.fire(host, "SelectionGained")
 	press(Enum.KeyCode.Left)
 	assert(got == 0 and host.NextSelectionUp == nil, "not engaged: keys ignored, nothing pinned")

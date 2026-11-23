@@ -50,7 +50,8 @@ export type Props<T> = {
 	read Modifier: Quad.ModifierInto<TextButton>?,
 	read Hooks: UtilM.Hooks?,
 }
-export type GroupOption<T> = { read Option: T, read Label: string, read Disabled: (boolean | Quad.StateMarker<boolean>)? }
+export type GroupOption<T> =
+	{ read Option: T, read Label: string, read Disabled: (boolean | Quad.StateMarker<boolean>)? }
 export type GroupProps<T> = {
 	read Value: Quad.SourceMarker<T>,
 	read Options: { GroupOption<T> },

@@ -18,7 +18,10 @@ do
 	end
 
 	local withSpring = Quad:AddPlugin(springPlugin)
-	assert(withSpring == Quad, "AddPlugin은 원본 module을 그대로 mutate+반환해야 함(RunInit 추적이 identity에 의존)")
+	assert(
+		withSpring == Quad,
+		"AddPlugin은 원본 module을 그대로 mutate+반환해야 함(RunInit 추적이 identity에 의존)"
+	)
 	assert(withSpring:Spring(21) == 42, "확장된 메소드가 실제로 동작해야 함")
 	assert(withSpring.debug == false, "원본 필드는 그대로 남아있어야 함")
 	print("PASS")
@@ -57,7 +60,9 @@ do
 	local m = Quad.NewModule()
 	m.debug = true
 	local replacement = function() end
-	print("(아래 AddPlugin 덮어쓰기 경고 한 줄은 의도된 출력이다 — print 캡처가 안 돼 육안 확인)")
+	print(
+		"(아래 AddPlugin 덮어쓰기 경고 한 줄은 의도된 출력이다 — print 캡처가 안 돼 육안 확인)"
+	)
 	m:AddPlugin(function(_self)
 		return { Effect = replacement, Fresh = true }
 	end)

@@ -57,7 +57,11 @@ H.section("Backdrop: ONE 9-slice ImageLabel (the UIShadow fallback)", function()
 	local host = Frame { Elevation.Backdrop({ Level = level }) }
 	assert(H.countDescendants(host) == 1)
 	local b = H.find(host, "ElevationBackdrop")
-	assert(b.ClassName == "ImageLabel" and b.ScaleType == Enum.ScaleType.Slice and b.Image == Elevation.Config.BackdropImage)
+	assert(
+		b.ClassName == "ImageLabel"
+			and b.ScaleType == Enum.ScaleType.Slice
+			and b.Image == Elevation.Config.BackdropImage
+	)
 	assert(b.SliceCenter == Elevation.Config.BackdropSlice and b.BackgroundTransparency == 1)
 	local grow = 2 * (lv[2].BlurRadius + lv[2].Spread)
 	assert(b.Size == UDim2.new(1, grow, 1, grow) and b.Position == UDim2.new(0.5, 0, 0.5, lv[2].OffsetY))
@@ -70,7 +74,9 @@ end)
 
 H.section("Text modifiers carry font, size and line-height multiplier", function()
 	local label = TextLabel { Text.Label("BodyLarge"), Text = "x" }
-	assert(label.TextSize == 16 and label.FontFace.Weight == Enum.FontWeight.Regular and near(label.LineHeight, 24 / 16))
+	assert(
+		label.TextSize == 16 and label.FontFace.Weight == Enum.FontWeight.Regular and near(label.LineHeight, 24 / 16)
+	)
 	local button = TextButton { Text.Button("LabelLarge") }
 	assert(button.TextSize == 14 and button.FontFace.Weight == Enum.FontWeight.Medium)
 	local box = TextBox { Text.Box("TitleMedium") }

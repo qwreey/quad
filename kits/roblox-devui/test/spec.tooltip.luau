@@ -44,50 +44,53 @@ H.section("hover delay shows it at the mouse; leaving hides; no pending timer af
 	H.assertNoDebugOutput("show/hide")
 end)
 
-H.section("Enabled: false (or a State that is false) shows nothing; read on enter and again when the timer fires", function()
-	local o = Overlay.new()
-	local on = q.Source(false)
-	local tip = Tooltip.hook({ Text = "Full title", Overlay = o, Enabled = on })
-	local target = TextButton({ tip.Hook, Text = "Full…" })
-	H.setMouse(100, 50)
-	H.fire(target, "MouseEnter", 100, 50)
-	assert(H.pendingTimers() == 0, "disabled on enter: no timer")
-	H.fire(target, "MouseLeave")
-	on:Set(true)
-	H.fire(target, "MouseEnter", 100, 50)
-	on:Set(false) -- (turned off while the timer runs)
-	H.advance(0.6)
-	assert(o.Count:Get() == 0 and tip.Visible:Get() == false, "disabled when the timer fired: nothing")
-	H.fire(target, "MouseLeave")
-	on:Set(true)
-	H.fire(target, "MouseEnter", 100, 50)
-	H.advance(0.6)
-	assert(o.Count:Get() == 1, "enabled: shows")
-	H.fire(target, "MouseLeave")
-	local never = Tooltip.hook({ Text = "x", Overlay = o, Enabled = false })
-	local target2 = TextButton({ never.Hook, Text = "y" })
-	H.fire(target2, "MouseEnter", 100, 50)
-	H.advance(0.6)
-	assert(o.Count:Get() == 0 and H.pendingTimers() == 0, "Enabled = false")
-	-- an empty Text shows nothing; set later, it shows
-	local label = q.Source("")
-	local blank = Tooltip.hook({ Text = label, Overlay = o })
-	local target3 = TextButton({ blank.Hook, Text = "z" })
-	H.fire(target3, "MouseEnter", 100, 50)
-	H.advance(0.6)
-	assert(o.Count:Get() == 0, "empty Text: nothing")
-	H.fire(target3, "MouseLeave")
-	label:Set("now set")
-	H.fire(target3, "MouseEnter", 100, 50)
-	H.advance(0.6)
-	assert(o.Count:Get() == 1, "set: shows")
-	H.fire(target3, "MouseLeave")
-	q.dispose(target3)
-	q.dispose(target)
-	q.dispose(target2)
-	q.dispose(o.Layer)
-	H.assertNoDebugOutput("enabled")
-end)
+H.section(
+	"Enabled: false (or a State that is false) shows nothing; read on enter and again when the timer fires",
+	function()
+		local o = Overlay.new()
+		local on = q.Source(false)
+		local tip = Tooltip.hook({ Text = "Full title", Overlay = o, Enabled = on })
+		local target = TextButton({ tip.Hook, Text = "Full…" })
+		H.setMouse(100, 50)
+		H.fire(target, "MouseEnter", 100, 50)
+		assert(H.pendingTimers() == 0, "disabled on enter: no timer")
+		H.fire(target, "MouseLeave")
+		on:Set(true)
+		H.fire(target, "MouseEnter", 100, 50)
+		on:Set(false) -- (turned off while the timer runs)
+		H.advance(0.6)
+		assert(o.Count:Get() == 0 and tip.Visible:Get() == false, "disabled when the timer fired: nothing")
+		H.fire(target, "MouseLeave")
+		on:Set(true)
+		H.fire(target, "MouseEnter", 100, 50)
+		H.advance(0.6)
+		assert(o.Count:Get() == 1, "enabled: shows")
+		H.fire(target, "MouseLeave")
+		local never = Tooltip.hook({ Text = "x", Overlay = o, Enabled = false })
+		local target2 = TextButton({ never.Hook, Text = "y" })
+		H.fire(target2, "MouseEnter", 100, 50)
+		H.advance(0.6)
+		assert(o.Count:Get() == 0 and H.pendingTimers() == 0, "Enabled = false")
+		-- an empty Text shows nothing; set later, it shows
+		local label = q.Source("")
+		local blank = Tooltip.hook({ Text = label, Overlay = o })
+		local target3 = TextButton({ blank.Hook, Text = "z" })
+		H.fire(target3, "MouseEnter", 100, 50)
+		H.advance(0.6)
+		assert(o.Count:Get() == 0, "empty Text: nothing")
+		H.fire(target3, "MouseLeave")
+		label:Set("now set")
+		H.fire(target3, "MouseEnter", 100, 50)
+		H.advance(0.6)
+		assert(o.Count:Get() == 1, "set: shows")
+		H.fire(target3, "MouseLeave")
+		q.dispose(target3)
+		q.dispose(target)
+		q.dispose(target2)
+		q.dispose(o.Layer)
+		H.assertNoDebugOutput("enabled")
+	end
+)
 
 H.section("the GUI inset is subtracted from the mouse position", function()
 	local gs: any = H.GuiService
@@ -265,38 +268,43 @@ H.section("Hooks prop: a tooltip hook rides on a Button, a Text and a Selectable
 	H.assertNoDebugOutput("hooks")
 end)
 
-
-H.section("a target hidden while the timer runs (its window closed) shows nothing; shown again, a new hover works", function()
-	local o = Overlay.new()
-	local tip = Tooltip.hook({ Text = "hint", Overlay = o })
-	local win = Frame({})
-	local target = TextButton({ tip.Hook, Text = "t" })
-	target.Parent = win
-	H.fire(target, "MouseEnter", 10, 10)
-	win.Visible = false -- an ancestor hidden: no MouseLeave reaches the target
-	H.advance(0.6)
-	assert(o.Count:Get() == 0 and tip.Visible:Get() == false and H.pendingTimers() == 0, "no hint for a closed window")
-	win.Visible = true
-	-- the engine sends MouseEnter again on the next move over the target
-	H.fire(target, "MouseEnter", 10, 10)
-	H.advance(0.6)
-	assert(o.Count:Get() == 1 and tip.Visible:Get() == true, "visible again: the hint works")
-	H.fire(target, "MouseLeave")
-	-- the target's own Visible counts too, and a disabled ScreenGui
-	target.Visible = false
-	H.fire(target, "MouseEnter", 10, 10)
-	H.advance(0.6)
-	assert(o.Count:Get() == 0, "target hidden")
-	target.Visible = true
-	local gui = ScreenGui({ ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
-	win.Parent = gui
-	H.fire(target, "MouseEnter", 10, 10)
-	gui.Enabled = false
-	H.advance(0.6)
-	assert(o.Count:Get() == 0, "ScreenGui disabled")
-	q.dispose(gui)
-	q.dispose(o.Layer)
-	H.assertNoDebugOutput("hidden target")
-end)
+H.section(
+	"a target hidden while the timer runs (its window closed) shows nothing; shown again, a new hover works",
+	function()
+		local o = Overlay.new()
+		local tip = Tooltip.hook({ Text = "hint", Overlay = o })
+		local win = Frame({})
+		local target = TextButton({ tip.Hook, Text = "t" })
+		target.Parent = win
+		H.fire(target, "MouseEnter", 10, 10)
+		win.Visible = false -- an ancestor hidden: no MouseLeave reaches the target
+		H.advance(0.6)
+		assert(
+			o.Count:Get() == 0 and tip.Visible:Get() == false and H.pendingTimers() == 0,
+			"no hint for a closed window"
+		)
+		win.Visible = true
+		-- the engine sends MouseEnter again on the next move over the target
+		H.fire(target, "MouseEnter", 10, 10)
+		H.advance(0.6)
+		assert(o.Count:Get() == 1 and tip.Visible:Get() == true, "visible again: the hint works")
+		H.fire(target, "MouseLeave")
+		-- the target's own Visible counts too, and a disabled ScreenGui
+		target.Visible = false
+		H.fire(target, "MouseEnter", 10, 10)
+		H.advance(0.6)
+		assert(o.Count:Get() == 0, "target hidden")
+		target.Visible = true
+		local gui = ScreenGui({ ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
+		win.Parent = gui
+		H.fire(target, "MouseEnter", 10, 10)
+		gui.Enabled = false
+		H.advance(0.6)
+		assert(o.Count:Get() == 0, "ScreenGui disabled")
+		q.dispose(gui)
+		q.dispose(o.Layer)
+		H.assertNoDebugOutput("hidden target")
+	end
+)
 
 H.done()

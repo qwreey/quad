@@ -69,7 +69,12 @@ local function checkNotOwnAncestor(self: any, occupant: any, surface: string, el
 	local cursor = self
 	while Brand.isSlot(cursor) do
 		if cursor == occupant then
-			Err.errorBeforeNearest("Quad0173 " .. surface .. ": cannot add a Slot to itself or to one of its own descendants (that would be a cycle)", SURFACE)
+			Err.errorBeforeNearest(
+				"Quad0173 "
+					.. surface
+					.. ": cannot add a Slot to itself or to one of its own descendants (that would be a cycle)",
+				SURFACE
+			)
 		end
 		cursor = elementOwner:GetWeak(cursor, OWNER)
 	end
@@ -82,7 +87,14 @@ end
 -- raise is observed, not a contract) - or, for a State given twice, the mount-time `Quad0156`.
 -- Also runs the cycle walk on each raw Slot element.
 -- Ref: 2026-10-06 H-500 Q170 round14
-local function checkBatchDebug(self: any, surface: string, count: number, items: { any }, elementOwner: any, OWNER: string)
+local function checkBatchDebug(
+	self: any,
+	surface: string,
+	count: number,
+	items: { any },
+	elementOwner: any,
+	OWNER: string
+)
 	local seen = {}
 	for i = 1, count do
 		local v = items[i]
@@ -106,7 +118,9 @@ end
 local function checkHostClaimed(self: any, isClaimed: (any) -> boolean)
 	local host = self._mountedInst
 	if host ~= nil and not isClaimed(host) then
-		debugPrint("Slot: CRUD on a Slot whose host Instance is no longer claimed by quad (destroyed - by q.dispose or outside quad - or not made by quad) - the change goes to a dead Instance (undefined); stop using this Slot, or build a new one")
+		debugPrint(
+			"Slot: CRUD on a Slot whose host Instance is no longer claimed by quad (destroyed - by q.dispose or outside quad - or not made by quad) - the change goes to a dead Instance (undefined); stop using this Slot, or build a new one"
+		)
 	end
 end
 
@@ -158,7 +172,8 @@ local function Init(module: any)
 	-- (`inst:Destroy()`) is dead for good - same as an Instance whose owner disposed it. No
 	-- liveness bookkeeping; the two "mounted" messages just say so (UB in slot-plan).
 	-- Ref: 2026-09-07 Q9 slot-plan.md side effects
-	local ZOMBIE_NOTE = " (if its owner was destroyed outside quad - `inst:Destroy()` - the value went with it and cannot be reused after its parent is destroyed; extract it before destroying, as with an Instance)"
+	local ZOMBIE_NOTE =
+		" (if its owner was destroyed outside quad - `inst:Destroy()` - the value went with it and cannot be reused after its parent is destroyed; extract it before destroying, as with an Instance)"
 
 	-- The predicate lives in Brand.luau with its siblings
 	-- Ref: H-403
@@ -198,14 +213,18 @@ local function Init(module: any)
 
 	-- Public CRUD (guard + raw* delegation)
 	local function assertLive(self: any)
-		if self._destroyed then Err.errorBeforeNearest("Quad0140 Slot: destroyed Slot cannot be reused", SURFACE) end -- error-code: shared
+		if self._destroyed then
+			Err.errorBeforeNearest("Quad0140 Slot: destroyed Slot cannot be reused", SURFACE) -- error-code: shared
+		end
 	end
 	-- `_crudUsed` is set by `markManual` at each CRUD's mutation point, not
 	-- here - otherwise a CRUD call rejected by its own validation (`Add(nil)`, out-of-range `Remove`)
 	-- would lock the Slot as manual, and a later `:List` would blame "CRUD was used".
 	-- Ref: 2026-09-16 H-386
 	local function assertManual(self: any)
-		if self._listed then Err.errorBeforeNearest("Quad0166 Slot: manual CRUD is not allowed after :List/:Single/:Lazy", SURFACE) end
+		if self._listed then
+			Err.errorBeforeNearest("Quad0166 Slot: manual CRUD is not allowed after :List/:Single/:Lazy", SURFACE)
+		end
 	end
 	local function markManual(self: any)
 		self._crudUsed = true
@@ -229,7 +248,10 @@ local function Init(module: any)
 	-- Ref: audit/q185-guard-window-2026-10-12
 	local function assertNotMounting(self: any)
 		if self._materializing then
-			Err.errorBeforeNearest("Quad0167 Slot: cannot mutate a Slot while it is being mounted or while one of its elements is being inserted/removed (it, or a Slot inside it, is mid-operation) - a :List/:Single updateFn, an Observer that fires during that mount, or a backend signal callback that runs synchronously inside the insert/remove (an element's parent changed) must not CRUD this Slot or an ancestor Slot; run it through slot:WhenIdle(fn) - fn runs as soon as the operation has finished (or an earlier operation on this Slot or a Slot inside it threw mid-way - then this Slot stays unusable: dispose its host Instance)", SURFACE)
+			Err.errorBeforeNearest(
+				"Quad0167 Slot: cannot mutate a Slot while it is being mounted or while one of its elements is being inserted/removed (it, or a Slot inside it, is mid-operation) - a :List/:Single updateFn, an Observer that fires during that mount, or a backend signal callback that runs synchronously inside the insert/remove (an element's parent changed) must not CRUD this Slot or an ancestor Slot; run it through slot:WhenIdle(fn) - fn runs as soon as the operation has finished (or an earlier operation on this Slot or a Slot inside it threw mid-way - then this Slot stays unusable: dispose its host Instance)",
+				SURFACE
+			)
 		end
 	end
 	-- Every public CRUD entry: live AND manual AND not mid-mount, in one body
@@ -238,7 +260,9 @@ local function Init(module: any)
 		assertLive(self)
 		assertManual(self)
 		assertNotMounting(self)
-		if module.debug then checkHostClaimed(self, module.Backend.isClaimed) end -- debug-only, file head
+		if module.debug then
+			checkHostClaimed(self, module.Backend.isClaimed)
+		end -- debug-only, file head
 	end
 
 	S.assertLive = assertLive -- `checkListInstall` (Slot/List.luau) gates through this
@@ -252,7 +276,9 @@ local function Init(module: any)
 		if type(index) ~= "number" or index < 1 or index > limit or index % 1 ~= 0 then
 			-- Two faults, two messages (a fractional index is not "out of range")
 			Err.errorBeforeNearest( -- error-code: inline if
-				if type(index) ~= "number" or index % 1 ~= 0 or index < 1
+				if type(index) ~= "number"
+						or index % 1 ~= 0
+						or index < 1
 					then `Quad0168 {surface}: index must be a positive integer (got {tostring(index)})`
 					else `Quad0236 {surface}: index out of range (got {index}, limit {limit})`,
 				SURFACE
@@ -311,9 +337,13 @@ local function Init(module: any)
 		local i = 1
 		while true do
 			local pending = S.pending -- re-read every turn: fn may run operations, and each settles at its own end
-			if pending == nil then return end
+			if pending == nil then
+				return
+			end
 			local item = pending[i]
-			if item == nil then return end
+			if item == nil then
+				return
+			end
 			local slot = item.slot
 			if slot._materializing and not slot._destroyed then
 				i += 1 -- still mid-operation (an outer frame): that operation's own end comes back here
@@ -321,7 +351,9 @@ local function Init(module: any)
 				-- (same `i` next turn: the list closed up. Everything left of `i` is a skipped,
 				-- still-flagged request, so nothing runnable can end up behind the cursor.)
 				table.remove(pending, i)
-				if #pending == 0 then S.pending = nil end
+				if #pending == 0 then
+					S.pending = nil
+				end
 				item.fn(slot)
 			end
 		end
@@ -347,11 +379,15 @@ local function Init(module: any)
 
 	function Slot_mt.Add(self: any, element: any, index: number?): number
 		assertMutable(self)
-		if index ~= nil then checkIndex(self, index, "Slot:Add", true) end
+		if index ~= nil then
+			checkIndex(self, index, "Slot:Add", true)
+		end
 		local prepared = prepareElements(self, "Slot:Add", 1, { element })
 		markManual(self)
 		local added = S.rawAdd(self, prepared[1], index)
-		if S.pending ~= nil then settle() end
+		if S.pending ~= nil then
+			settle()
+		end
 		return added
 	end
 
@@ -360,7 +396,9 @@ local function Init(module: any)
 		checkIndex(self, index, "Slot:Remove")
 		markManual(self)
 		S.rawRemove(self, index)
-		if S.pending ~= nil then settle() end
+		if S.pending ~= nil then
+			settle()
+		end
 	end
 
 	-- Replace: same position, new occupant, old one DESTROYED - Extract's
@@ -372,7 +410,9 @@ local function Init(module: any)
 		local prepared = prepareElements(self, "Slot:Replace", 1, { newElement })
 		markManual(self)
 		S.rawReplace(self, index, prepared[1], true)
-		if S.pending ~= nil then settle() end
+		if S.pending ~= nil then
+			settle()
+		end
 	end
 
 	-- Extract(index, newElement?): alive removal. Without `newElement` the
@@ -390,7 +430,9 @@ local function Init(module: any)
 			markManual(self)
 			S.rawUnmount(self, index)
 		end
-		if S.pending ~= nil then settle() end
+		if S.pending ~= nil then
+			settle()
+		end
 		return S.unwrapElement(old)
 	end
 
@@ -400,8 +442,12 @@ local function Init(module: any)
 	function Slot_mt.Splice(self: any, index: number, removeCount: number, ...: any): { any }
 		assertMutable(self)
 		checkIndex(self, index, "Slot:Splice", true)
-		if type(removeCount) ~= "number" or removeCount < 0 or removeCount % 1 ~= 0
-			or index + removeCount - 1 > #self._elements then
+		if
+			type(removeCount) ~= "number"
+			or removeCount < 0
+			or removeCount % 1 ~= 0
+			or index + removeCount - 1 > #self._elements
+		then
 			Err.errorBeforeNearest("Quad0174 Slot:Splice: removeCount out of range", SURFACE)
 		end
 		local items = table.pack(...)
@@ -411,7 +457,9 @@ local function Init(module: any)
 		for i, element in ipairs(removed) do
 			removed[i] = S.unwrapElement(element)
 		end
-		if S.pending ~= nil then settle() end
+		if S.pending ~= nil then
+			settle()
+		end
 		return removed
 	end
 
@@ -451,9 +499,13 @@ local function Init(module: any)
 		-- by a sugar wrapper (`_wrapped`), so the map misses it: unwrap-and-scan below.
 		-- Ref: 2026-09-08 H-481 advisory RFC
 		local direct = S.indexOfRaw(self, element)
-		if direct ~= nil then return direct end
+		if direct ~= nil then
+			return direct
+		end
 		for i, el in ipairs(self._elements) do
-			if S.unwrapElement(el) == element then return i end
+			if S.unwrapElement(el) == element then
+				return i
+			end
 		end
 		return nil
 	end
@@ -472,7 +524,9 @@ local function Init(module: any)
 		markManual(self)
 		local gate = if self._physicalTarget ~= nil then S.BK._getBlocker(self) else nil
 		local ownsGate = gate ~= nil and not gate.Blocking
-		if ownsGate then gate:On() end
+		if ownsGate then
+			gate:On()
+		end
 		for i = #self._elements, 1, -1 do
 			S.rawRemove(self, i)
 		end
@@ -480,7 +534,9 @@ local function Init(module: any)
 			gate:OffWithoutEmit()
 			S.maybeRecompute(self, S.BK.getBookkeeping(self))
 		end
-		if S.pending ~= nil then settle() end
+		if S.pending ~= nil then
+			settle()
+		end
 	end
 
 	function Slot_mt.ExtractAll(self: any): { any }
@@ -493,7 +549,9 @@ local function Init(module: any)
 		for i, element in ipairs(removed) do
 			removed[i] = S.unwrapElement(element)
 		end
-		if S.pending ~= nil then settle() end
+		if S.pending ~= nil then
+			settle()
+		end
 		return removed
 	end
 
@@ -525,7 +583,10 @@ local function Init(module: any)
 			-- only - a nil hole stays UB per slot-plan (`ipairs` stops, rest ignored).
 			-- Ref: H-380 H-386
 			if type(initial) ~= "table" or getmetatable(initial) ~= nil or Brand.isPlainBranded(initial) then
-				Err.errorBeforeNearest(`Quad0176 Slot: initial elements must be a plain \{ element, ... \} array (got {typeof(initial)} - a bare element or quad value needs the braces)`, SURFACE)
+				Err.errorBeforeNearest(
+					`Quad0176 Slot: initial elements must be a plain \{ element, ... \} array (got {typeof(initial)} - a bare element or quad value needs the braces)`,
+					SURFACE
+				)
 			end
 			local count, highest = 0, 0
 			for k in pairs(initial :: { [any]: any }) do
@@ -533,10 +594,15 @@ local function Init(module: any)
 				-- `flattenInto` mirror)
 				-- Ref: H-396
 				if type(k) ~= "number" or k % 1 ~= 0 or k < 1 then
-					Err.errorBeforeNearest(`Quad0177 Slot: initial elements must be an array - key "{tostring(k)}" is not an array position`, SURFACE)
+					Err.errorBeforeNearest(
+						`Quad0177 Slot: initial elements must be an array - key "{tostring(k)}" is not an array position`,
+						SURFACE
+					)
 				end
 				count += 1
-				if k > highest then highest = k end
+				if k > highest then
+					highest = k
+				end
 			end
 			-- A nil hole (`Slot{ a, nil, c }`) stays undefined with
 			-- debug off (the `ipairs` below stops there, the rest is ignored); `q.debug` reports it - the
@@ -544,8 +610,13 @@ local function Init(module: any)
 			-- Ref: 2026-10-12 Q125 round14
 			if module.debug and count ~= highest then
 				local hole = 1
-				while (initial :: { [any]: any })[hole] ~= nil do hole += 1 end
-				Err.errorBeforeNearest(`Quad0270 Slot: initial elements have a nil hole at index {hole} (the array goes on to index {highest}) - the elements behind it would be ignored; build the array without the nil (a Slot element cannot be nil or None)`, SURFACE)
+				while (initial :: { [any]: any })[hole] ~= nil do
+					hole += 1
+				end
+				Err.errorBeforeNearest(
+					`Quad0270 Slot: initial elements have a nil hole at index {hole} (the array goes on to index {highest}) - the elements behind it would be ignored; build the array without the nil (a Slot element cannot be nil or None)`,
+					SURFACE
+				)
 			end
 			self._crudUsed = true
 			-- Not `self:Add(v)` - the tagged Add would then be the nearest tagged
@@ -557,7 +628,9 @@ local function Init(module: any)
 			-- still just stops the list (documented UB, spec 22b) instead of raising.
 			-- Ref: H-506 H6-19 round15
 			local list = {}
-			for _, v in ipairs(initial) do table.insert(list, v) end
+			for _, v in ipairs(initial) do
+				table.insert(list, v)
+			end
 			for _, element in ipairs(prepareElements(self, "Slot", #list, list)) do
 				S.rawAdd(self, element)
 			end
@@ -583,7 +656,11 @@ local function Init(module: any)
 			-- detached element cannot be Remove/Extract-ed - it goes with its owner);
 			-- same note as the "already mounted" sites (one constant)
 			-- Ref: H-451 Q9 round3
-			Err.errorBeforeNearest("Quad0179 dispose: this value is still held by a Slot or a mounted position - Remove/Extract it from a manual Slot, drop its key from a :List Slot's data, destroy the owner Slot (a detached element goes with its owner), or take it off its numeric-key seat first (Set(nil) the State holding it; a shorthand-managed child goes with its key)" .. ZOMBIE_NOTE, SURFACE)
+			Err.errorBeforeNearest(
+				"Quad0179 dispose: this value is still held by a Slot or a mounted position - Remove/Extract it from a manual Slot, drop its key from a :List Slot's data, destroy the owner Slot (a detached element goes with its owner), or take it off its numeric-key seat first (Set(nil) the State holding it; a shorthand-managed child goes with its key)"
+					.. ZOMBIE_NOTE,
+				SURFACE
+			)
 		end
 		-- `elementOwner` is per module instance, so another instance's Slot would pass this
 		-- check and be destroyed under a live tree - a quad value from another instance is refused
@@ -597,9 +674,14 @@ local function Init(module: any)
 		end
 		if isSlot(value) then
 			S.destroySlotTree(value)
-			if S.pending ~= nil then settle() end -- `slot:WhenIdle` requests made while it was being destroyed
-		elseif module.Backend.isInst(value) then module.Backend.nativeDispose(value)
-		else Err.errorBeforeNearest("Quad0180 dispose: this backend cannot dispose this value", SURFACE) end
+			if S.pending ~= nil then
+				settle()
+			end -- `slot:WhenIdle` requests made while it was being destroyed
+		elseif module.Backend.isInst(value) then
+			module.Backend.nativeDispose(value)
+		else
+			Err.errorBeforeNearest("Quad0180 dispose: this backend cannot dispose this value", SURFACE)
+		end
 	end
 	local function dispose(value: any)
 		disposeValue(value) -- the tagged public door (a statement call - the tag is on THIS frame)
@@ -624,7 +706,9 @@ local function Init(module: any)
 		isSlot = isSlot,
 		disposeValue = disposeValue, -- Source:SetAndDispose's untagged route (see `dispose` above)
 		settleIdle = function() -- `slot:WhenIdle`: the handler's mount is an operation entry too
-			if S.pending ~= nil then settle() end
+			if S.pending ~= nil then
+				settle()
+			end
 		end,
 	}
 	-- The seat ops are public on the bookkeeping

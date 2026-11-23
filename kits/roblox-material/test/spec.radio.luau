@@ -33,7 +33,10 @@ H.section("mount: structure and instance count", function()
 	assert(n == 5, "Target, layer(3), Sprite = 5, got " .. n)
 	local sprite = H.find(r, "Sprite")
 	assert(sprite.ClassName == "ImageLabel" and sprite.Size == UDim2.fromOffset(20, 20))
-	assert(sprite.Image == "rbxassetid://4667411351" and sprite.ImageRectSize == Vector2.new(40, 40), "the MaterialUI sprite sheet")
+	assert(
+		sprite.Image == "rbxassetid://4667411351" and sprite.ImageRectSize == Vector2.new(40, 40),
+		"the MaterialUI sprite sheet"
+	)
 	assert(sprite.ImageRectOffset == FULL, "initially selected mounts on the last frame")
 	assert(sprite.ImageColor3 == L.Primary)
 	q.dispose(r)

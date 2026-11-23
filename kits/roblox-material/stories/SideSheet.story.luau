@@ -25,14 +25,13 @@ return StoryKit.story({
 	render = function(c, ctx)
 		local theme, follow = themed(c.Scheme)
 		local state = Material.SheetState({ InitialValue = "Expanded", EnabledValues = { "Hidden", "Expanded" } })
-		local config: q.State<Config> = c.Edge:Compute(function(
-			self: q.StateData<any>,
-			_prev: Config?,
-			header: q.State<any>,
-			detached: q.State<any>
-		): Config
-			return { Edge = self:Get(), Header = header:Get() == true, Detached = detached:Get() == true }
-		end, c.Header, c.Detached)
+		local config: q.State<Config> = c.Edge:Compute(
+			function(self: q.StateData<any>, _prev: Config?, header: q.State<any>, detached: q.State<any>): Config
+				return { Edge = self:Get(), Header = header:Get() == true, Detached = detached:Get() == true }
+			end,
+			c.Header,
+			c.Detached
+		)
 		local standard = StoryKit.rebuild<<Config>>(config, function(cfg: Config)
 			return Frame {
 				Name = "Screen",

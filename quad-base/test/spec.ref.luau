@@ -33,7 +33,10 @@ do
 	r:Callback(function(value, ref)
 		table.insert(seen, { value = value, refValue = ref.Value, rev = ref.Revision, ref = ref })
 	end)
-	assert(#seen == 1 and seen[1].value == 1 and seen[1].ref == r, "registration calls once with the current value + the Ref itself")
+	assert(
+		#seen == 1 and seen[1].value == 1 and seen[1].ref == r,
+		"registration calls once with the current value + the Ref itself"
+	)
 	local rev0 = r.Revision
 	local ret = r:Set(2)
 	assert(ret == r, ":Set returns self")
@@ -44,7 +47,9 @@ do
 end
 
 print()
-print("=== 3. 리비전 — bit32.bnot(-rev) 랩어라운드 감소: 0 → 4294967295 → 4294967294, 매번 다름 ===")
+print(
+	"=== 3. 리비전 — bit32.bnot(-rev) 랩어라운드 감소: 0 → 4294967295 → 4294967294, 매번 다름 ==="
+)
 do
 	local r = Ref(nil :: number?)
 	r:Set(1)
@@ -182,8 +187,14 @@ do
 	for _, v in order do
 		counts[v] = (counts[v] or 0) + 1
 	end
-	assert(counts.a + counts.b == 1, "exactly one of a/b runs — the other was released mid-walk and skipped, got " .. table.concat(order, ","))
-	assert(counts.late == counts.a, "a callback registered mid-walk fires its registration call only, got " .. table.concat(order, ","))
+	assert(
+		counts.a + counts.b == 1,
+		"exactly one of a/b runs — the other was released mid-walk and skipped, got " .. table.concat(order, ",")
+	)
+	assert(
+		counts.late == counts.a,
+		"a callback registered mid-walk fires its registration call only, got " .. table.concat(order, ",")
+	)
 	print("PASS")
 end
 
@@ -218,8 +229,14 @@ do
 	local ok, err = pcall(function()
 		r:Set(1)
 	end)
-	assert(not ok and string.find(tostring(err), "waiter exploded", 1, true) ~= nil, "resume failure must surface: " .. tostring(err))
-	assert(r.Callbacks[co] == nil and r.Value == 1, "the waiter was still consumed and the value settled before the error")
+	assert(
+		not ok and string.find(tostring(err), "waiter exploded", 1, true) ~= nil,
+		"resume failure must surface: " .. tostring(err)
+	)
+	assert(
+		r.Callbacks[co] == nil and r.Value == 1,
+		"the waiter was still consumed and the value settled before the error"
+	)
 	-- 이미 죽은 thread는 에러가 아니라 건너뛴다(등록만 소진)
 	-- Ref: 2026-09-30 Q136 1) round13
 	local dead = coroutine.create(function() end)
@@ -231,7 +248,9 @@ do
 end
 
 print()
-print("=== 11. [H-169] 재진입 :Set — 순회는 자기 리비전이 바뀌면 놓고, 후행 Set이 전부 호출 ===")
+print(
+	"=== 11. [H-169] 재진입 :Set — 순회는 자기 리비전이 바뀌면 놓고, 후행 Set이 전부 호출 ==="
+)
 do
 	local r = Ref(0)
 	local seen: { { value: number, current: number } } = {}
@@ -252,14 +271,19 @@ do
 	walking = false
 	-- b는 안쪽 파동에서 (2, 2)를 받았고, 바깥 파동의 남은 순회는 놓아졌으므로 (1, 2)는 없다
 	for _, s in seen do
-		assert(s.value == s.current, "a callback must never receive a value older than ref.Value, got " .. s.value .. " vs " .. s.current)
+		assert(
+			s.value == s.current,
+			"a callback must never receive a value older than ref.Value, got " .. s.value .. " vs " .. s.current
+		)
 	end
 	assert(#seen >= 1 and seen[#seen].value == 2, "the newest value reached b")
 	print("PASS")
 end
 
 print()
-print("=== 12. [M8 단위 ①] :Wait() — 자기 코루틴을 대기자로 넣고 yield, 다음 :Set에 self로 재개, 채워져 있어도 기다린다 (Q5 (a)) ===")
+print(
+	"=== 12. [M8 단위 ①] :Wait() — 자기 코루틴을 대기자로 넣고 yield, 다음 :Set에 self로 재개, 채워져 있어도 기다린다 (Q5 (a)) ==="
+)
 do
 	local r = Ref(1) -- 이미 채워진 Ref
 	local log = {}
@@ -270,12 +294,21 @@ do
 		table.insert(log, again == r and ("twice:" .. tostring(r.Value)) or "wrong")
 	end)
 	coroutine.resume(co)
-	assert(#log == 0 and coroutine.status(co) == "suspended", "Wait yields even though .Value is already 1 (no early return)")
+	assert(
+		#log == 0 and coroutine.status(co) == "suspended",
+		"Wait yields even though .Value is already 1 (no early return)"
+	)
 	assert(r.Callbacks[co] == true, "the running coroutine is the waiter key")
 	r:Set(2)
-	assert(log[1] == "resumed:2" and coroutine.status(co) == "suspended", "resumed by :Set with the Ref itself, then waiting again")
+	assert(
+		log[1] == "resumed:2" and coroutine.status(co) == "suspended",
+		"resumed by :Set with the Ref itself, then waiting again"
+	)
 	r:Set(3)
-	assert(coroutine.status(co) == "suspended" and #log == 1, "second Wait consumed the third value, third Wait pending")
+	assert(
+		coroutine.status(co) == "suspended" and #log == 1,
+		"second Wait consumed the third value, third Wait pending"
+	)
 	r:Set(4)
 	assert(log[2] == "twice:4" and coroutine.status(co) == "dead", "chained Wait resolves on the next Set each time")
 	assert(r.Callbacks[co] == nil, "waiter consumed after the last resume")
@@ -283,7 +316,9 @@ do
 end
 
 print()
-print("=== 13. :Wait(thread) — 남의 thread는 등록만, 즉시 self 반환, 정지시키지 않는다; thread가 아니면 error ===")
+print(
+	"=== 13. :Wait(thread) — 남의 thread는 등록만, 즉시 self 반환, 정지시키지 않는다; thread가 아니면 error ==="
+)
 do
 	local r = Ref(0)
 	local got: any = nil
@@ -306,7 +341,9 @@ do
 end
 
 print()
-print("=== 14. Wait 대기자와 Callback 공존 — 같은 :Set이 콜백을 호출하고 대기자를 소진, 콜백은 유지 ===")
+print(
+	"=== 14. Wait 대기자와 Callback 공존 — 같은 :Set이 콜백을 호출하고 대기자를 소진, 콜백은 유지 ==="
+)
 do
 	local r = Ref(0)
 	local calls = 0
@@ -327,7 +364,9 @@ end
 
 print()
 print()
-print("=== 15. 7순회 H-426 — Wait(thread)로 등록된 스레드가 resume한 코루틴 안의 :Set은 위치 있는 에러 (running/normal 둘 다) ===")
+print(
+	"=== 15. 7순회 H-426 — Wait(thread)로 등록된 스레드가 resume한 코루틴 안의 :Set은 위치 있는 에러 (running/normal 둘 다) ==="
+)
 do
 	local r = Ref(0)
 	r:Wait(coroutine.running()) -- the main thread registers itself as a waiter
@@ -336,38 +375,55 @@ do
 			r:Set(1) -- from here the waiter is "normal" (it resumed us)
 		end)()
 	end)
-	assert(not ok and string.find(tostring(err), "normal coroutine", 1, true) ~= nil, "a normal-state waiter is named, not a raw VM error: " .. tostring(err))
+	assert(
+		not ok and string.find(tostring(err), "normal coroutine", 1, true) ~= nil,
+		"a normal-state waiter is named, not a raw VM error: " .. tostring(err)
+	)
 	assert(string.find(tostring(err), "spec.ref.luau", 1, true) ~= nil, "blames the :Set line: " .. tostring(err))
 	print("PASS")
 end
 
-print("=== 16. Gemini 5차 G-22 (H-473) — Callback/WeakCallback/Uncallback은 함수만: nil은 VM 에러, 숫자는 call 에러였다 ===")
+print(
+	"=== 16. Gemini 5차 G-22 (H-473) — Callback/WeakCallback/Uncallback은 함수만: nil은 VM 에러, 숫자는 call 에러였다 ==="
+)
 do
 	local mock = require("./mock")
 	local r = Ref(nil :: any)
 	for _, name in { "Callback", "WeakCallback", "Uncallback" } do
 		for _, bad in { nil, 123, "f" } :: { any } do
-			local errLine = (debug.info(1, "l") :: any) + 1
-			local ok, err = pcall(function() return (r :: any)[name](r, bad) end)
-			assert(not ok and string.find(tostring(err), `Ref:{name}: callback must be a function`, 1, true) ~= nil, name .. " rejects non-function: " .. tostring(err))
+			local errLine = (debug.info(1, "l") :: any) + 2
+			local ok, err = pcall(function()
+				return (r :: any)[name](r, bad)
+			end)
+			assert(
+				not ok and string.find(tostring(err), `Ref:{name}: callback must be a function`, 1, true) ~= nil,
+				name .. " rejects non-function: " .. tostring(err)
+			)
 			mock.assertBlamesUser(err, "spec.ref.luau", name .. " blame", errLine)
 		end
 	end
 	local calls = 0
-	r:Callback(function() calls += 1 end)
+	r:Callback(function()
+		calls += 1
+	end)
 	assert(calls == 1, "a real function still registers and fires once")
 	print("PASS")
 end
 
 print()
-print("=== U. :Unwrap() (2026-09-08, ref-plan) — 비어 있으면 호출 줄 에러, 아니면 값; 타입은 StripNil<T>로 nil이 벗겨진다 ===")
+print(
+	"=== U. :Unwrap() (2026-09-08, ref-plan) — 비어 있으면 호출 줄 에러, 아니면 값; 타입은 StripNil<T>로 nil이 벗겨진다 ==="
+)
 do
 	local r = Quad.Ref(nil :: number?)
 	local ok, err = pcall(function()
 		return r:Unwrap()
 	end)
 	assert(not ok and string.find(tostring(err), "Ref:Unwrap: the Ref is empty", 1, true), tostring(err))
-	assert(string.find(tostring(err), "spec.ref.luau", 1, true) and not string.find(tostring(err), "/src/", 1, true), "blames the caller")
+	assert(
+		string.find(tostring(err), "spec.ref.luau", 1, true) and not string.find(tostring(err), "/src/", 1, true),
+		"blames the caller"
+	)
 	r:Set(5)
 	local n: number = r:Unwrap() -- `number?` -> `number` (strict: this line IS the type assertion)
 	assert(n == 5, "value")
@@ -379,7 +435,9 @@ do
 end
 
 print()
-print("=== 17. round11 H-569 (2026-09-17) — 철거의 Set(nil)에 깨어난 대기자가 던져도 dedup 기록은 이미 지워져 같은 Ref를 되꽂으면 채워진다 [관측 — 계약 아님: 던진 뒤의 상태, 2026-10-02 사용자] ===")
+print(
+	"=== 17. round11 H-569 (2026-09-17) — 철거의 Set(nil)에 깨어난 대기자가 던져도 dedup 기록은 이미 지워져 같은 Ref를 되꽂으면 채워진다 [관측 — 계약 아님: 던진 뒤의 상태, 2026-10-02 사용자] ==="
+)
 -- Observation, not contract (the architecture exception-safety contract): what the
 -- slot looks like after a throwing waiter is pinned here to notice changes, not promised. The clear-before-Set
 -- order costs nothing, so it stays; a change that alters this outcome is not a regression by itself.
@@ -400,13 +458,18 @@ do
 	local ok, err = pcall(function()
 		seat:Set(nil) -- retract: Set(nil) wakes the waiter inline; its throw comes back here
 	end)
-	assert(not ok and string.find(tostring(err), "Unwrap", 1, true) ~= nil, "the waiter's error propagates through the retract: " .. tostring(err))
+	assert(
+		not ok and string.find(tostring(err), "Unwrap", 1, true) ~= nil,
+		"the waiter's error propagates through the retract: " .. tostring(err)
+	)
 	seat:Set(ref) -- re-place the SAME Ref: used to hit the dedup record and never fill
 	assert(ref.Value == host, "re-placed and filled again")
 	print("PASS")
 end
 
-print("=== round13 Q136 ① (2026-09-30) — 이미 끝났거나 close된 대기 스레드는 건너뛴다(장면: 한 코루틴을 두 Ref에 등록 — 그런 조율 자체는 quad가 정의하지 않는다, 2026-10-01) ===")
+print(
+	"=== round13 Q136 ① (2026-09-30) — 이미 끝났거나 close된 대기 스레드는 건너뛴다(장면: 한 코루틴을 두 Ref에 등록 — 그런 조율 자체는 quad가 정의하지 않는다, 2026-10-01) ==="
+)
 do
 	local a, b = Ref(0), Ref(0)
 	local woke = 0

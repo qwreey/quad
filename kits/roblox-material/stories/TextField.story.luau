@@ -77,12 +77,18 @@ return StoryKit.story({
 					})
 				end)
 			),
-			caption(theme, show<<string>>(text, "Value = ", function(t: string)
-				return string.format("%q", t)
-			end)),
-			caption(theme, show<<string>>(submitted, "Submitted: ", function(t: string)
-				return string.format("%q", t)
-			end)),
+			caption(
+				theme,
+				show<<string>>(text, "Value = ", function(t: string)
+					return string.format("%q", t)
+				end)
+			),
+			caption(
+				theme,
+				show<<string>>(submitted, "Submitted: ", function(t: string)
+					return string.format("%q", t)
+				end)
+			),
 		})
 	end,
 })

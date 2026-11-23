@@ -127,7 +127,9 @@ return function(ctx: Ctx): Instance
 			OnClick = function()
 				opened:Set(opened:Get() + 1)
 			end,
-			Children = q.Slot<<Instance>>(cardBody(ctx, "Interactive", "State layer, ripple and focus ring. Click me.")),
+			Children = q.Slot<<Instance>>(
+				cardBody(ctx, "Interactive", "State layer, ripple and focus ring. Click me.")
+			),
 		}),
 		Material.Card({
 			Theme = theme,
@@ -137,7 +139,9 @@ return function(ctx: Ctx): Instance
 			Modifier = cardWidth(),
 			Disabled = true,
 			OnClick = function() end,
-			Children = q.Slot<<Instance>>(cardBody(ctx, "Disabled (Elevated)", "Surface, the level 1 shadow stays.", true)),
+			Children = q.Slot<<Instance>>(
+				cardBody(ctx, "Disabled (Elevated)", "Surface, the level 1 shadow stays.", true)
+			),
 		}),
 		Material.Card({
 			Theme = theme,
@@ -147,7 +151,9 @@ return function(ctx: Ctx): Instance
 			Modifier = cardWidth(),
 			Disabled = true,
 			OnClick = function() end,
-			Children = q.Slot<<Instance>>(cardBody(ctx, "Disabled (Filled)", "Surface variant at 38 % over the container.", true)),
+			Children = q.Slot<<Instance>>(
+				cardBody(ctx, "Disabled (Filled)", "Surface variant at 38 % over the container.", true)
+			),
 		}),
 		Material.Card({
 			Theme = theme,
@@ -159,9 +165,13 @@ return function(ctx: Ctx): Instance
 			OnClick = function() end,
 			Children = q.Slot<<Instance>>(cardBody(ctx, "Disabled (Outlined)", "Surface, the outline at 12 %.", true)),
 		}),
-		Common.Caption(ctx, opened:Compute(function(self)
-			return `Interactive card opened {self:Get()} times`
-		end), false),
+		Common.Caption(
+			ctx,
+			opened:Compute(function(self)
+				return `Interactive card opened {self:Get()} times`
+			end),
+			false
+		),
 	}
 
 	-- dividers
@@ -240,8 +250,18 @@ return function(ctx: Ctx): Instance
 				Selected = selected("archive"),
 				OnClick = pick("archive"),
 			}),
-			Material.ListItem({ Theme = theme, Headline = "Trash (disabled)", Leading = ctx.Icon, Disabled = true, OnClick = pick("trash") }),
-			Material.ListItem({ Theme = theme, Headline = "Static row (no click)", Supporting = "No state layer is built" }),
+			Material.ListItem({
+				Theme = theme,
+				Headline = "Trash (disabled)",
+				Leading = ctx.Icon,
+				Disabled = true,
+				OnClick = pick("trash"),
+			}),
+			Material.ListItem({
+				Theme = theme,
+				Headline = "Static row (no click)",
+				Supporting = "No state layer is built",
+			}),
 		}),
 	})
 
@@ -404,8 +424,13 @@ return function(ctx: Ctx): Instance
 		Common.Group(ctx, "ListData: keyed rows", {
 			Common.Column({ dataButtons, dataList }, 360, 8),
 		}, "Rows are built once per key; reversing re-orders through LayoutOrder only."),
-		Common.Group(ctx, "ListData: drag to reorder", {
-			Common.Column({ reorderControls, Common.Caption(ctx, lastMove), reorderList }, 360, 8),
-		}, "OnReorder(from, to) is all the list does; the owner edits Items (Reordering = waiting for the server). Engage a handle with Enter / A, then Up / Down."),
+		Common.Group(
+			ctx,
+			"ListData: drag to reorder",
+			{
+				Common.Column({ reorderControls, Common.Caption(ctx, lastMove), reorderList }, 360, 8),
+			},
+			"OnReorder(from, to) is all the list does; the owner edits Items (Reordering = waiting for the server). Engage a handle with Enter / A, then Up / Down."
+		),
 	})
 end

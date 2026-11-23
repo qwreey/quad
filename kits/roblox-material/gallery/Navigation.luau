@@ -137,7 +137,6 @@ local function screenContent(ctx: Ctx, page: q.State<string>, onMenu: (() -> ())
 	})
 end
 
-
 local function barDestinations(): { MaterialM.NavigationDestination<string> }
 	return {
 		{ Key = "home", Label = "Home", Icon = HOME },
@@ -256,7 +255,12 @@ return function(ctx: Ctx): Instance
 					}),
 				}),
 			}),
-			Content = screenContent(ctx, page, modalState.Open, "ModalNavigationDrawer: the menu button opens it over a scrim; tap the scrim, drag it left or press Escape / B to close."),
+			Content = screenContent(
+				ctx,
+				page,
+				modalState.Open,
+				"ModalNavigationDrawer: the menu button opens it over a scrim; tap the scrim, drag it left or press Escape / B to close."
+			),
 		}),
 	})
 
@@ -324,10 +328,14 @@ return function(ctx: Ctx): Instance
 					}),
 				}),
 			}),
-			Content = screenContent(ctx, page, nil, "PermanentNavigationDrawer (240 wide): always shown beside the content. Built from single NavigationDrawerItem rows, each with its own Selected."),
+			Content = screenContent(
+				ctx,
+				page,
+				nil,
+				"PermanentNavigationDrawer (240 wide): always shown beside the content. Built from single NavigationDrawerItem rows, each with its own Selected."
+			),
 		}),
 	})
-
 
 	-- navigation bar --
 	local barPage = ctx.Memo("nav.barPage", function()
@@ -339,7 +347,11 @@ return function(ctx: Ctx): Instance
 	local phoneBar = Common.Screen(ctx, "NavigationBarScreen", 360, 300, {
 		Material.Scaffold({
 			Theme = theme,
-			BottomBar = Material.ShortNavigationBar<<string>>({ Theme = theme, Items = barDestinations(), Selected = barPage }),
+			BottomBar = Material.ShortNavigationBar<<string>>({
+				Theme = theme,
+				Items = barDestinations(),
+				Selected = barPage,
+			}),
 			FloatingActionButton = Material.FAB({
 				Theme = theme,
 				Icon = ADD,
@@ -348,7 +360,12 @@ return function(ctx: Ctx): Instance
 				end,
 			}),
 			SnackbarHost = snackbarLayer.Layer,
-			Content = pageCaption(ctx, barPage, "Scaffold + ShortNavigationBar (EqualWeight, icons on top): Explore has the small badge, Saved the large one. The FAB shows a snackbar above itself.", 1),
+			Content = pageCaption(
+				ctx,
+				barPage,
+				"Scaffold + ShortNavigationBar (EqualWeight, icons on top): Explore has the small badge, Saved the large one. The FAB shows a snackbar above itself.",
+				1
+			),
 		}),
 	})
 	local wideBar = Common.Screen(ctx, "WideNavigationBarScreen", 640, 200, {
@@ -361,7 +378,12 @@ return function(ctx: Ctx): Instance
 				Arrangement = "Centered",
 				IconPosition = "Start",
 			}),
-			Content = pageCaption(ctx, barPage, "Centered + Start icons (medium windows): the items share 70 % of the bar.", 1),
+			Content = pageCaption(
+				ctx,
+				barPage,
+				"Centered + Start icons (medium windows): the items share 70 % of the bar.",
+				1
+			),
 		}),
 	})
 
@@ -396,7 +418,12 @@ return function(ctx: Ctx): Instance
 					{ Key = "settings", Label = "Settings", Icon = SETTINGS },
 				},
 			}),
-			pageCaption(ctx, barPage, "WideNavigationRail: the menu button expands (labels beside the icons, 220..360 wide) and collapses it.", 2),
+			pageCaption(
+				ctx,
+				barPage,
+				"WideNavigationRail: the menu button expands (labels beside the icons, 220..360 wide) and collapses it.",
+				2
+			),
 		},
 	})
 
@@ -415,9 +442,14 @@ return function(ctx: Ctx): Instance
 	local function actions(): { MaterialM.AppBarEntry }
 		return {
 			{ Icon = SEARCH, Label = "Search", OnClick = did("Search") },
-			{ Icon = FAVORITE, Label = "Favorite", Checked = favorite, OnCheckedChange = function(v: boolean)
-				favorite:Set(v)
-			end },
+			{
+				Icon = FAVORITE,
+				Label = "Favorite",
+				Checked = favorite,
+				OnCheckedChange = function(v: boolean)
+					favorite:Set(v)
+				end,
+			},
 			{ Icon = SHARE, Label = "Share", OnClick = did("Share") },
 			{ Icon = SETTINGS, Label = "Settings", OnClick = did("Settings") },
 		}
@@ -425,59 +457,100 @@ return function(ctx: Ctx): Instance
 	local back: MaterialM.AppBarAction = { Icon = ARROW_BACK, Label = "Back", OnClick = did("Back") }
 
 	local pinned = Material.TopAppBarDefaults.pinnedScrollBehavior()
-	local pinnedScreen = scrollScreen(ctx, "PinnedAppBarScreen", pinned, Material.TopAppBar({
-		Theme = theme,
-		Overlay = ctx.Overlay,
-		Title = "Pinned",
-		NavigationIcon = back,
-		Actions = actions(),
-		MaxItemCount = 3,
-		ScrollBehavior = pinned,
-	}))
+	local pinnedScreen = scrollScreen(
+		ctx,
+		"PinnedAppBarScreen",
+		pinned,
+		Material.TopAppBar({
+			Theme = theme,
+			Overlay = ctx.Overlay,
+			Title = "Pinned",
+			NavigationIcon = back,
+			Actions = actions(),
+			MaxItemCount = 3,
+			ScrollBehavior = pinned,
+		})
+	)
 	local enter = Material.TopAppBarDefaults.enterAlwaysScrollBehavior()
-	local enterScreen = scrollScreen(ctx, "EnterAlwaysAppBarScreen", enter, Material.CenterAlignedTopAppBar({
-		Theme = theme,
-		Overlay = ctx.Overlay,
-		Title = "Enter always",
-		NavigationIcon = { Icon = "menu", Label = "Menu", OnClick = did("Menu") },
-		Actions = { { Icon = PERSON, Label = "Account", OnClick = did("Account") } },
-		ScrollBehavior = enter,
-	}))
+	local enterScreen = scrollScreen(
+		ctx,
+		"EnterAlwaysAppBarScreen",
+		enter,
+		Material.CenterAlignedTopAppBar({
+			Theme = theme,
+			Overlay = ctx.Overlay,
+			Title = "Enter always",
+			NavigationIcon = { Icon = "menu", Label = "Menu", OnClick = did("Menu") },
+			Actions = { { Icon = PERSON, Label = "Account", OnClick = did("Account") } },
+			ScrollBehavior = enter,
+		})
+	)
 	local exit = Material.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-	local exitScreen = scrollScreen(ctx, "ExitUntilCollapsedAppBarScreen", exit, Material.MediumFlexibleTopAppBar({
-		Theme = theme,
-		Overlay = ctx.Overlay,
-		Title = "Exit until collapsed",
-		Subtitle = "MediumFlexibleTopAppBar",
-		NavigationIcon = back,
-		Actions = actions(),
-		MaxItemCount = 3,
-		ScrollBehavior = exit,
-	}))
+	local exitScreen = scrollScreen(
+		ctx,
+		"ExitUntilCollapsedAppBarScreen",
+		exit,
+		Material.MediumFlexibleTopAppBar({
+			Theme = theme,
+			Overlay = ctx.Overlay,
+			Title = "Exit until collapsed",
+			Subtitle = "MediumFlexibleTopAppBar",
+			NavigationIcon = back,
+			Actions = actions(),
+			MaxItemCount = 3,
+			ScrollBehavior = exit,
+		})
+	)
 	local function still(name: string, height: number, bar: Instance): Frame
 		return Common.Screen(ctx, name, 360, height, { bar })
 	end
 	local largeScreens: { Instance } = {
-		still("SmallSubtitleAppBar", 64, Material.TopAppBar({
-			Theme = theme,
-			Overlay = ctx.Overlay,
-			Title = "Title",
-			Subtitle = "Subtitle",
-			TitleHorizontalAlignment = "Center",
-			NavigationIcon = back,
-			Actions = { { Icon = SEARCH, Label = "Search", OnClick = did("Search") } },
-		})),
-		still("MediumAppBar", 112, Material.MediumTopAppBar({ Theme = theme, Overlay = ctx.Overlay, Title = "MediumTopAppBar", NavigationIcon = back })),
-		still("LargeAppBar", 152, Material.LargeTopAppBar({ Theme = theme, Overlay = ctx.Overlay, Title = "LargeTopAppBar", NavigationIcon = back })),
-		still("LargeFlexibleAppBar", 152, Material.LargeFlexibleTopAppBar({
-			Theme = theme,
-			Overlay = ctx.Overlay,
-			Title = "Large flexible",
-			Subtitle = "LargeFlexibleTopAppBar",
-			TitleHorizontalAlignment = "Center",
-			NavigationIcon = back,
-			Actions = { { Icon = SEARCH, Label = "Search", OnClick = did("Search") } },
-		})),
+		still(
+			"SmallSubtitleAppBar",
+			64,
+			Material.TopAppBar({
+				Theme = theme,
+				Overlay = ctx.Overlay,
+				Title = "Title",
+				Subtitle = "Subtitle",
+				TitleHorizontalAlignment = "Center",
+				NavigationIcon = back,
+				Actions = { { Icon = SEARCH, Label = "Search", OnClick = did("Search") } },
+			})
+		),
+		still(
+			"MediumAppBar",
+			112,
+			Material.MediumTopAppBar({
+				Theme = theme,
+				Overlay = ctx.Overlay,
+				Title = "MediumTopAppBar",
+				NavigationIcon = back,
+			})
+		),
+		still(
+			"LargeAppBar",
+			152,
+			Material.LargeTopAppBar({
+				Theme = theme,
+				Overlay = ctx.Overlay,
+				Title = "LargeTopAppBar",
+				NavigationIcon = back,
+			})
+		),
+		still(
+			"LargeFlexibleAppBar",
+			152,
+			Material.LargeFlexibleTopAppBar({
+				Theme = theme,
+				Overlay = ctx.Overlay,
+				Title = "Large flexible",
+				Subtitle = "LargeFlexibleTopAppBar",
+				TitleHorizontalAlignment = "Center",
+				NavigationIcon = back,
+				Actions = { { Icon = SEARCH, Label = "Search", OnClick = did("Search") } },
+			})
+		),
 	}
 	local flexibleScreen = Common.Screen(ctx, "FlexibleBottomAppBarScreen", 360, 200, {
 		Material.Scaffold({
@@ -493,7 +566,13 @@ return function(ctx: Ctx): Instance
 					{ Icon = SHARE, Label = "Share", OnClick = did("Share") },
 				},
 			}),
-			Content = pageCaption(ctx, barAction, "FlexibleBottomAppBar (the docked toolbar, 64) in a Scaffold.", 1, "Last action: "),
+			Content = pageCaption(
+				ctx,
+				barAction,
+				"FlexibleBottomAppBar (the docked toolbar, 64) in a Scaffold.",
+				1,
+				"Last action: "
+			),
 		}),
 	})
 	local bottomScreen = Common.Screen(ctx, "BottomAppBarScreen", 360, 200, {
@@ -510,7 +589,13 @@ return function(ctx: Ctx): Instance
 				},
 				FloatingActionButton = { Icon = ADD, OnClick = did("FAB") },
 			}),
-			Content = pageCaption(ctx, barAction, "BottomAppBar (80, its own FAB in secondaryContainer) in a Scaffold.", 1, "Last action: "),
+			Content = pageCaption(
+				ctx,
+				barAction,
+				"BottomAppBar (80, its own FAB in secondaryContainer) in a Scaffold.",
+				1,
+				"Last action: "
+			),
 		}),
 	})
 
@@ -528,12 +613,20 @@ return function(ctx: Ctx): Instance
 			Expanded = toolbarExpanded,
 			Modifier = FrameModifier():AnchorPoint(Vector2.new(0.5, 1)):Position(UDim2.new(0.5, 0, 1, -16)),
 			LeadingContent = {
-				{ Icon = BOLD, Label = "Bold", Checked = bold, OnCheckedChange = function(v: boolean)
-					bold:Set(v)
-				end },
+				{
+					Icon = BOLD,
+					Label = "Bold",
+					Checked = bold,
+					OnCheckedChange = function(v: boolean)
+						bold:Set(v)
+					end,
+				},
 				{ Icon = ITALIC, Label = "Italic", OnClick = did("Italic") },
 			},
-			Content = { { Icon = UNDERLINED, Label = "Underline", OnClick = did("Underline") }, { Icon = ATTACH, Label = "Attach", OnClick = did("Attach") } },
+			Content = {
+				{ Icon = UNDERLINED, Label = "Underline", OnClick = did("Underline") },
+				{ Icon = ATTACH, Label = "Attach", OnClick = did("Attach") },
+			},
 			TrailingContent = { { Icon = MIC, Label = "Voice", OnClick = did("Voice") } },
 		}),
 		Material.VerticalFloatingToolbar({
@@ -542,7 +635,10 @@ return function(ctx: Ctx): Instance
 			Expanded = toolbarExpanded,
 			Colors = "Vibrant",
 			Modifier = FrameModifier():AnchorPoint(Vector2.new(1, 0)):Position(UDim2.new(1, -16, 0, 16)),
-			Content = { { Icon = SEARCH, Label = "Search", OnClick = did("Search") }, { Icon = STAR, Label = "Star", OnClick = did("Star") } },
+			Content = {
+				{ Icon = SEARCH, Label = "Search", OnClick = did("Search") },
+				{ Icon = STAR, Label = "Star", OnClick = did("Star") },
+			},
 			FloatingActionButton = { Icon = ADD, OnClick = did("Toolbar FAB") },
 		}),
 		Material.HorizontalFloatingToolbar({
@@ -550,23 +646,45 @@ return function(ctx: Ctx): Instance
 			Overlay = ctx.Overlay,
 			Expanded = toolbarExpanded,
 			Modifier = FrameModifier():Position(UDim2.fromOffset(16, 16)),
-			Content = { { Icon = IMAGE, Label = "Image", OnClick = did("Image") }, { Icon = "edit", Label = "Edit", OnClick = did("Edit") } },
+			Content = {
+				{ Icon = IMAGE, Label = "Image", OnClick = did("Image") },
+				{ Icon = "edit", Label = "Edit", OnClick = did("Edit") },
+			},
 			FloatingActionButton = { Icon = ADD, OnClick = did("FAB") },
 		}),
 	})
 	local toolbarControls = Common.Flow({
 		Common.Labeled(ctx, Material.Switch({ Theme = theme, Value = toolbarExpanded }), "Expanded"),
-		Common.Caption(ctx, Common.text<<string>>(barAction, function(v: string): string
-			return `Last action: {v}`
-		end), false),
+		Common.Caption(
+			ctx,
+			Common.text<<string>>(barAction, function(v: string): string
+				return `Last action: {v}`
+			end),
+			false
+		),
 	})
 
 	return Common.Section(ctx, "Navigation", "Navigation", {
-		Common.Group(ctx, "Modal navigation drawer", { modal }, "360 wide, end corners 16, surfaceContainerLow; many destinations scroll."),
+		Common.Group(
+			ctx,
+			"Modal navigation drawer",
+			{ modal },
+			"360 wide, end corners 16, surfaceContainerLow; many destinations scroll."
+		),
 		Common.Group(ctx, "Dismissible navigation drawer", { dismissible }),
 		Common.Group(ctx, "Permanent navigation drawer", { permanent }),
-		Common.Group(ctx, "Navigation bar", { phoneBar, wideBar }, "ShortNavigationBar (M3 Expressive, 64 tall): the pill grows from its center on selection."),
-		Common.Group(ctx, "Navigation rail", { rail }, "WideNavigationRail: collapsed 96 wide, expanded to the widest item."),
+		Common.Group(
+			ctx,
+			"Navigation bar",
+			{ phoneBar, wideBar },
+			"ShortNavigationBar (M3 Expressive, 64 tall): the pill grows from its center on selection."
+		),
+		Common.Group(
+			ctx,
+			"Navigation rail",
+			{ rail },
+			"WideNavigationRail: collapsed 96 wide, expanded to the widest item."
+		),
 		Common.Group(
 			ctx,
 			"Top app bars that scroll",
@@ -574,7 +692,12 @@ return function(ctx: Ctx): Instance
 			"Scroll each list: pinned turns surfaceContainer, enterAlways hides and returns with any scroll up, exitUntilCollapsed shrinks to 64 and grows back at the top. Four actions with MaxItemCount 3 overflow into a menu."
 		),
 		Common.Group(ctx, "Top app bars at rest", largeScreens),
-		Common.Group(ctx, "Bottom app bars", { flexibleScreen, bottomScreen }, "FlexibleBottomAppBar (the docked toolbar, 64) and BottomAppBar (80, FAB secondaryContainer), each the BottomBar of a Scaffold."),
+		Common.Group(
+			ctx,
+			"Bottom app bars",
+			{ flexibleScreen, bottomScreen },
+			"FlexibleBottomAppBar (the docked toolbar, 64) and BottomAppBar (80, FAB secondaryContainer), each the BottomBar of a Scaffold."
+		),
 		Common.Group(ctx, "Floating toolbars", { toolbarControls, toolbarScreen }),
 	})
 end

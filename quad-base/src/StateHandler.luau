@@ -72,7 +72,10 @@ function StateHandler.assertAcyclicChain(first: any, seed: any?, raise: (string,
 	local cur = first
 	while isState(cur) do
 		if visited[cur] then
-			raise("Quad0070 State: the value chain is circular (a State that eventually holds itself) - a State may hold another State, but not a cycle", SURFACE)
+			raise(
+				"Quad0070 State: the value chain is circular (a State that eventually holds itself) - a State may hold another State, but not a cycle",
+				SURFACE
+			)
 		end
 		visited[cur] = true
 		cur = cur:Get()
@@ -99,7 +102,9 @@ function StateHandler.register(dispatch: QuadTypes.Dispatch, module: any)
 			ModuleIdentity.assertOwnAtDispatch(module, state, "State") -- before the registration fire subscribes here
 			local observer = state:Observer(function()
 				local realv = state:Get()
-				if module.debug then StateHandler.assertAcyclicChain(realv, state, Err.errorBefore) end -- error-code: via assertAcyclicChain
+				if module.debug then
+					StateHandler.assertAcyclicChain(realv, state, Err.errorBefore)
+				end -- error-code: via assertAcyclicChain
 				dispatch.process(inst, k, realv, index + 1)
 			end) -- NOT `_internal`: user callbacks and engine signals run under this fn, so a write back to
 			-- `state` from there is reported by the Observer debug check

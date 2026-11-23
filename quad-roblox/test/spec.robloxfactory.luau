@@ -40,10 +40,13 @@ do
 	local errLine = 0
 	local ok, err = pcall(function()
 		errLine = (debug.info(1, "l") :: any) + 1
-		;(q :: any):UseProvider(foreignProvider)
+		(q :: any):UseProvider(foreignProvider)
 	end)
 	assert(not ok, "a second, different-identity provider must be rejected")
-	assert(string.find(tostring(err), "already has a provider", 1, true) ~= nil, "message states the one-slot contract: " .. tostring(err))
+	assert(
+		string.find(tostring(err), "already has a provider", 1, true) ~= nil,
+		"message states the one-slot contract: " .. tostring(err)
+	)
 	mock.assertBlamesUser(err, SPEC_FILE, "foreign provider", errLine)
 
 	-- mock도 백엔드다 - 양방향 점유가 전부 시끄럽게 거부된다
@@ -61,7 +64,10 @@ do
 		(mocked :: any):UseProvider(QuadRoblox)
 	end)
 	assert(not okRobloxOver, "roblox must not silently take over mock-bound handles")
-	assert(string.find(tostring(err2), "already has a provider", 1, true) ~= nil, "one-slot contract both ways: " .. tostring(err2))
+	assert(
+		string.find(tostring(err2), "already has a provider", 1, true) ~= nil,
+		"one-slot contract both ways: " .. tostring(err2)
+	)
 
 	-- 도중 던지는 프로바이더가 슬롯을 점유하면 안 된다 - 마킹은
 	-- 성공 후라서, 실패한 설치 뒤 정상 재시도가 no-op로 삼켜지지 않는다
@@ -77,26 +83,30 @@ do
 	end)
 	assert(not okThrow, "the throwing provider propagates its error")
 	local recovered = (fresh :: any):UseProvider(QuadRoblox)
-	assert(type(recovered.Elem) == "function", "H-307: a failed install must not poison the slot — retry installs fully")
+	assert(
+		type(recovered.Elem) == "function",
+		"H-307: a failed install must not poison the slot — retry installs fully"
+	)
 
 	-- 런타임 버전 게이트 - 컴파일 타임 배선은 UseProvider 간접 흐름에서
 	-- 불활성이라(실측) 런타임에 검사한다.
 	-- 이 음성 대조군이 spike 29의 커버리지 구멍(버전 음성 부재)을 메운다.
 	-- Ref: H-306 (a)
-	local wrongVersion = Quad.NewModule()
-	;(wrongVersion :: any).Version = "9.9.9"
+	local wrongVersion = Quad.NewModule();
+	(wrongVersion :: any).Version = "9.9.9"
 	local errVerLine = 0
 	local okVer, errVer = pcall(function()
 		errVerLine = (debug.info(1, "l") :: any) + 1
-		;(wrongVersion :: any):UseProvider(QuadRoblox)
+		(wrongVersion :: any):UseProvider(QuadRoblox)
 	end)
 	assert(not okVer, "a version-mismatched quad must be rejected at install")
-	assert(string.find(tostring(errVer), "version pattern '4.0^.0^'", 1, true) ~= nil, "message names the pattern: " .. tostring(errVer))
+	assert(
+		string.find(tostring(errVer), "version pattern '4.0^.0^'", 1, true) ~= nil,
+		"message names the pattern: " .. tostring(errVer)
+	)
 	assert(string.find(tostring(errVer), "got '9.9.9'", 1, true) ~= nil, "message names the actual version")
-	mock.assertBlamesUser(errVer, SPEC_FILE, "version mismatch", errVerLine)
-	-- 실패한 설치가 슬롯을 안 잡았으니 정정 후 재시도 완주
-	-- Ref: H-307
-	;(wrongVersion :: any).Version = "4.0.0"
+	mock.assertBlamesUser(errVer, SPEC_FILE, "version mismatch", errVerLine); -- 실패한 설치가 슬롯을 안 잡았으니 정정 후 재시도 완주 -- Ref: H-307
+	(wrongVersion :: any).Version = "4.0.0"
 	local fixed = (wrongVersion :: any):UseProvider(QuadRoblox)
 	assert(type(fixed.Elem) == "function", "corrected version installs fully on retry")
 	print("PASS")
@@ -134,15 +144,24 @@ do
 		q.Backend.bindLifetime(unclaimed, {})
 	end)
 	assert(not ok, "binding to an unclaimed inst must error")
-	assert(string.find(tostring(err), "must be an Instance claimed by quad", 1, true) ~= nil, "message: " .. tostring(err))
+	assert(
+		string.find(tostring(err), "must be an Instance claimed by quad", 1, true) ~= nil,
+		"message: " .. tostring(err)
+	)
 	mock.assertBlamesUser(err, SPEC_FILE, "unclaimed bind", errLine)
 
 	local inst = Instance.new("Folder")
 	q.Backend.nativeClaim(inst)
 	local value = {}
-	assert(q.Backend.canBound(value) == true and q.Backend.canExecute(value) == false, "unbound: may bind, may not execute")
+	assert(
+		q.Backend.canBound(value) == true and q.Backend.canExecute(value) == false,
+		"unbound: may bind, may not execute"
+	)
 	q.Backend.bindLifetime(inst, value)
-	assert(q.Backend.canBound(value) == false and q.Backend.canExecute(value) == true, "bound: may not bind again, may execute")
+	assert(
+		q.Backend.canBound(value) == false and q.Backend.canExecute(value) == true,
+		"bound: may not bind again, may execute"
+	)
 
 	local ok2 = pcall(function()
 		q.Backend.bindLifetime(inst, value)
@@ -222,7 +241,9 @@ do
 end
 
 print()
-print("=== 6. 주입 op 스코프 — Tag/Attr 셋은 M10 엔진 축에서 채워짐, 시간 op 둘은 백로그(미설치) ===")
+print(
+	"=== 6. 주입 op 스코프 — Tag/Attr 셋은 M10 엔진 축에서 채워짐, 시간 op 둘은 백로그(미설치) ==="
+)
 do
 	-- EngineOps가 Tag/Attr 셋과 시간 op 둘(`task.delay`/`task.cancel`)의 실물 op을 심으므로
 	-- "스텁이 아님"을 단언한다(동작은 spec.tagattribute와 spec.timers가 본다); 맨 quad-base는 안내 스텁.
@@ -256,7 +277,9 @@ do
 end
 
 print()
-print("=== 8. 탐사자 보강(🟡-5) — Effect 배선·훅 가드·재바인드 캐치업이 roblox 전사본 경유로 ===")
+print(
+	"=== 8. 탐사자 보강(🟡-5) — Effect 배선·훅 가드·재바인드 캐치업이 roblox 전사본 경유로 ==="
+)
 do
 	-- (a) Effect의 `_afterBind` 훅(BindableBrand): _bindDestroying이 EngineOps.onDestroying과 실배선돼
 	--     leaf 사망 시 cleanup이 정확히 1회 소진되는가
@@ -318,7 +341,9 @@ do
 end
 
 print()
-print("=== 9. round14 Q154 — hold op 술어는 순수 술어: isClaimed·isHeld는 nil에 거짓(던지지 않음), isHeldBy는 아무도 쥐지 않은 값에 거짓(claim되지 않은 인스턴스·nil 포함) ===")
+print(
+	"=== 9. round14 Q154 — hold op 술어는 순수 술어: isClaimed·isHeld는 nil에 거짓(던지지 않음), isHeldBy는 아무도 쥐지 않은 값에 거짓(claim되지 않은 인스턴스·nil 포함) ==="
+)
 -- Contract: core/10 `q.Backend.isClaimed` ("순수 술어입니다 - 던지지 않고, 인스턴스가 아닌 값에도 거짓"),
 -- extend/01 4 `isHeld` ("순수 술어입니다: 던지지 말고, `nil`에는 거짓") and `isHeldBy` ("`value`를 쥔 것이
 -- 바로 이 `inst`인가 ... 순수 술어"). Mutants this block kills, in Ref order: isClaimed's nil gate -> a raise
@@ -349,14 +374,19 @@ do
 	assert(okBy and by == false, "isHeldBy with a nil on either side is false, not a raise: " .. tostring(by))
 	q.Backend.bindLifetime(inst, value)
 	assert(q.Backend.isHeld(value) and q.Backend.isHeldBy(value, inst), "bound: held, and by this Instance")
-	assert(q.Backend.isHeldBy(value, other) == false and q.Backend.isHeldBy(value, unclaimed) == false, "…and by no other Instance")
+	assert(
+		q.Backend.isHeldBy(value, other) == false and q.Backend.isHeldBy(value, unclaimed) == false,
+		"…and by no other Instance"
+	)
 	inst:Destroy()
 	other:Destroy()
 	print("PASS")
 end
 
 print()
-print("=== 10. round14 Q154 — bindLifetime은 값을 인스턴스가 사는 동안 살린다(참조를 놓고 GC가 돌아도 발화); unbindLifetime은 그 자리에서 놓는다(isHeld·isHeldBy 거짓, 인스턴스가 살아 있어도 수거 가능) ===")
+print(
+	"=== 10. round14 Q154 — bindLifetime은 값을 인스턴스가 사는 동안 살린다(참조를 놓고 GC가 돌아도 발화); unbindLifetime은 그 자리에서 놓는다(isHeld·isHeldBy 거짓, 인스턴스가 살아 있어도 수거 가능) ==="
+)
 -- Contract: extend/01 4 `holdLifetime` ("`inst`가 사는 동안 `value`가 GC되지 않게") and `releaseLifetime`
 -- ("홀더에서 `value`를 빼고 남긴 근거를 지웁니다"); core/10 `bindLifetime`/`unbindLifetime`. Mutants this
 -- block kills, in Ref order: the holder never takes the value -> a bound Observer is collected and stops
@@ -385,9 +415,15 @@ do
 	do
 		local released = src:Observer(function() end)
 		q.Backend.bindLifetime(inst, released)
-		assert(q.Backend.isHeld(released) and q.Backend.isHeldBy(released, inst), "held by this Instance after the bind")
+		assert(
+			q.Backend.isHeld(released) and q.Backend.isHeldBy(released, inst),
+			"held by this Instance after the bind"
+		)
 		q.Backend.unbindLifetime(released)
-		assert(not q.Backend.isHeld(released) and not q.Backend.isHeldBy(released, inst), "neither held nor held-by after the unbind")
+		assert(
+			not q.Backend.isHeld(released) and not q.Backend.isHeldBy(released, inst),
+			"neither held nor held-by after the unbind"
+		)
 		assert(q.Backend.canBound(released), "free to be bound again")
 		weak[1] = released
 	end
@@ -418,22 +454,32 @@ do
 end
 
 print()
-print("=== 2026-11-08 — one quad-roblox copy on two quad-base COPIES: each copy's q.Out takes its own Sources, refuses the other's, and blames the user's line ===")
+print(
+	"=== 2026-11-08 — one quad-roblox copy on two quad-base COPIES: each copy's q.Out takes its own Sources, refuses the other's, and blames the user's line ==="
+)
 do
 	local QuadB = require("../../quad-base/src") -- a second quad-base copy (this spec's `Quad` is the installed one)
 	assert(QuadB ~= Quad, "two distinct quad-base copies")
 	local qa = Quad.NewModule():UseProvider(QuadRoblox)
 	local qb = (QuadB :: any).NewModule():UseProvider(QuadRoblox)
 	assert(not qa.isSource(qb.Source("x")), "brands are per copy")
-	local okA = pcall(function() return qa.Out "TextBox" "Text" (qa.Source("x")) end)
-	local okB, errB = pcall(function() return qb.Out "TextBox" "Text" (qb.Source("x")) end)
+	local okA = pcall(function()
+		return qa.Out "TextBox" "Text"(qa.Source("x"))
+	end)
+	local okB, errB = pcall(function()
+		return qb.Out "TextBox" "Text"(qb.Source("x"))
+	end)
 	assert(okA and okB, "each copy's Out takes its own Source: " .. tostring(errB))
-	local errXLine = (debug.info(1, "l") :: any) + 1
-	local okX, errX = pcall(function() return qb.Out "TextBox" "Text" (qa.Source("x")) end)
+	local errXLine = (debug.info(1, "l") :: any) + 2
+	local okX, errX = pcall(function()
+		return qb.Out "TextBox" "Text"(qa.Source("x"))
+	end)
 	assert(not okX and string.find(tostring(errX), "Quad0224", 1, true), "the other copy's Source is not a Source here")
 	mock.assertBlamesUser(errX, SPEC_FILE, "second copy Out blame", errXLine)
-	local errNLine = (debug.info(1, "l") :: any) + 1
-	local okN, errN = pcall(function() return qb.OnChange "TextBox" "" (function() end) end)
+	local errNLine = (debug.info(1, "l") :: any) + 2
+	local okN, errN = pcall(function()
+		return qb.OnChange "TextBox" ""(function() end)
+	end)
 	assert(not okN and string.find(tostring(errN), "Quad0221", 1, true), "second copy's OnChange checks too")
 	mock.assertBlamesUser(errN, SPEC_FILE, "second copy OnChange blame", errNLine)
 	assert(qb.Out == (QuadB :: any).NewModule():UseProvider(QuadRoblox).Out, "stages shared within a copy")

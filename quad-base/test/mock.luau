@@ -213,7 +213,10 @@ local function getProxy(data: Data): any
 					local cursor = target
 					while cursor ~= nil do
 						if cursor == data then
-							error(`Attempt to set parent of {data.name} to {target.name} would result in circular reference`, 2)
+							error(
+								`Attempt to set parent of {data.name} to {target.name} would result in circular reference`,
+								2
+							)
 						end
 						cursor = cursor.parent
 					end
@@ -520,7 +523,17 @@ local function installNative(quad: any)
 	quad.Backend.nativeDispose = nativeDispose
 	quad.Backend.isInst = isInst
 
-	Err.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, nativeInsert, nativeExtract, nativeRemove, nativeMove, nativeSwap, nativeDispose, nativeFindChild, isInst)
+	Err.setFuncLevel(
+		QuadTypes.ERROR_LEVEL_SURFACE,
+		nativeInsert,
+		nativeExtract,
+		nativeRemove,
+		nativeMove,
+		nativeSwap,
+		nativeDispose,
+		nativeFindChild,
+		isInst
+	)
 end
 
 -- mock도 하나의 백엔드라 실 백엔드와 같은 설치 계약을 지킨다. 중복 설치는
@@ -610,7 +623,11 @@ local function advanceTime(dt: number)
 		local best: Timer? = nil
 		local bi = 0
 		for i, t in timers do
-			if t.live and t.at <= target and (best == nil or t.at < best.at or (t.at == best.at and t.seq < best.seq)) then
+			if
+				t.live
+				and t.at <= target
+				and (best == nil or t.at < best.at or (t.at == best.at and t.seq < best.seq))
+			then
 				best, bi = t, i
 			end
 		end
@@ -641,7 +658,12 @@ local function installTimers(quad: any)
 			Err.errorBefore(`setTimeout: func must be a function (got {typeof(fn)})`, SURFACE)
 		end
 		if type(delay) ~= "number" or delay ~= delay or delay < 0 then
-			Err.errorBefore(`setTimeout: delay must be a non-negative number (got {if type(delay) == "number" then tostring(delay) else typeof(delay)})`, SURFACE)
+			Err.errorBefore(
+				`setTimeout: delay must be a non-negative number (got {if type(delay) == "number"
+					then tostring(delay)
+					else typeof(delay)})`,
+				SURFACE
+			)
 		end
 		timerSeq += 1
 		local t: Timer = { at = clock + delay, seq = timerSeq, fn = fn, live = true }
@@ -668,7 +690,9 @@ local function installTimers(quad: any)
 	Err.setFuncLevel(SURFACE, setTimeout, clearTimeout)
 end
 
-local function mockProvider(quad: any): {} -- `{}`, not `{ [any]: any }`/`any`: an indexer/any return makes every later `q.<member>` an error type under strict (typing-limits 8.35) - how-to 06 points here as the model
+local function mockProvider(
+	quad: any
+): {} -- `{}`, not `{ [any]: any }`/`any`: an indexer/any return makes every later `q.<member>` an error type under strict (typing-limits 8.35) - how-to 06 points here as the model
 	-- 백엔드 교체 함수의 사용자 오용 error도 워커 경유 -
 	-- holdLifetime의 주 호출부가 디스패치 깊이(Leaf.process -> bindLifetime)라 리터럴 level 2는
 	-- quad 내부를 blame한다. errorBefore(최외곽)면 직접 호출, 디스패치 경유
@@ -747,7 +771,10 @@ local function mockProvider(quad: any): {} -- `{}`, not `{ [any]: any }`/`any`: 
 		-- gchold/gcconn 셋업만 첫 hold에 lazy로 남긴다(이미 claim된 인스턴스에 한해).
 		-- Ref: 2026-09-27 E11 Q64 round13
 		if not getData(inst).claimed then
-			Err.errorBefore("bindLifetime: this Instance is not claimed by quad - it was not created or claimed through quad (mock: Instance.foreign needs nativeClaim/Claim first)", SURFACE)
+			Err.errorBefore(
+				"bindLifetime: this Instance is not claimed by quad - it was not created or claimed through quad (mock: Instance.foreign needs nativeClaim/Claim first)",
+				SURFACE
+			)
 		end
 		claim(inst)
 
@@ -819,7 +846,16 @@ local function mockProvider(quad: any): {} -- `{}`, not `{ [any]: any }`/`any`: 
 	-- (`LifetimeHandle.luau` 계약 - 안 하면 이 경로 아래의 errorBeforeNearest가
 	-- 표면 프레임을 못 찾아 blame이 엉뚱한 바깥/raise 자리로 간다).
 	-- Ref: H-238
-	quad.errorNamespace.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, holdLifetime, releaseLifetime, isHeld, isHeldBy, onDestroying, nativeClaim, isClaimed)
+	quad.errorNamespace.setFuncLevel(
+		QuadTypes.ERROR_LEVEL_SURFACE,
+		holdLifetime,
+		releaseLifetime,
+		isHeld,
+		isHeldBy,
+		onDestroying,
+		nativeClaim,
+		isClaimed
+	)
 	installNative(quad) -- native*+isInst도 mock 백엔드의 일부 - 한 프로바이더가 전부 설치(전부 같은 형태)
 	installTagAttrOps(quad) -- addTag/removeTag/setAttr도 같은 프로바이더가(로그는 재설치 opt-in)
 	installTimers(quad) -- 시간 op 둘도 같은 프로바이더가(가상 시계 - 위 `advanceTime`)
@@ -829,7 +865,6 @@ end
 local function installLifetime(quad: any)
 	quad:UseProvider(mockProvider)
 end
-
 
 -- 여러 spec이 같이 쓰는 헬퍼다. mock이 install 표면의 소유자라 여기가 집이다.
 -- Ref: H-261 H-206
@@ -882,7 +917,10 @@ local function assertBlamesUser(err: any, wantFile: string, label: string?, want
 	assert(string.find(msg, wantFile, 1, true) ~= nil, `{label or "blame"}: expected {wantFile} in: {msg}`)
 	assert(string.find(msg, "/src/", 1, true) == nil, `{label or "blame"}: must not blame quad internals: {msg}`)
 	if wantLine ~= nil then
-		assert(string.find(msg, `{wantFile}:{wantLine}:`, 1, true) ~= nil, `{label or "blame"}: expected line {wantLine} in: {msg}`)
+		assert(
+			string.find(msg, `{wantFile}:{wantLine}:`, 1, true) ~= nil,
+			`{label or "blame"}: expected line {wantLine} in: {msg}`
+		)
 	end
 end
 
@@ -953,10 +991,14 @@ local function newMockTween(inst: any, info: any, props: { [string]: any }): any
 		self.PlaybackState = "Completed"
 		self.Completed:Fire("Completed")
 	end
-	return setmetatable(tween, { __index = function(_self: any, key: any): any
-		if key == "Instance" then return holder[1] end
-		return nil
-	end })
+	return setmetatable(tween, {
+		__index = function(_self: any, key: any): any
+			if key == "Instance" then
+				return holder[1]
+			end
+			return nil
+		end,
+	})
 end
 
 local tweenServiceShim = {
@@ -1038,7 +1080,11 @@ local function untaggedSurface(q: any, values: { [string]: any }, exempt: { [str
 				elseif type(v) == "table" then
 					walk(v, here, depth + 1)
 					local mt: any = getmetatable(v)
-					if type(mt) == "table" and type(rawget(mt, "__call")) == "function" and Err.getFuncLevel(mt.__call) ~= SURFACE then
+					if
+						type(mt) == "table"
+						and type(rawget(mt, "__call")) == "function"
+						and Err.getFuncLevel(mt.__call) ~= SURFACE
+					then
 						table.insert(out, here .. "()")
 					end
 				end
@@ -1054,7 +1100,13 @@ local function untaggedSurface(q: any, values: { [string]: any }, exempt: { [str
 			guard += 1
 			for k, f in next, idx do
 				local here = name .. ":" .. tostring(k)
-				if type(k) == "string" and string.sub(k, 1, 1) ~= "_" and type(f) == "function" and not exempt[here] and Err.getFuncLevel(f) ~= SURFACE then
+				if
+					type(k) == "string"
+					and string.sub(k, 1, 1) ~= "_"
+					and type(f) == "function"
+					and not exempt[here]
+					and Err.getFuncLevel(f) ~= SURFACE
+				then
 					table.insert(out, here)
 				end
 			end

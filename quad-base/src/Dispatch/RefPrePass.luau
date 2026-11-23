@@ -57,7 +57,10 @@ local function fireOnce(v: any, kind: string)
 	-- first never fired). `_fired` stays set here, before the fire.
 	-- Ref: 2026-10-01 Q83 round13 ref-plan.md PostRef consumption timing
 	if v._fired then
-		Err.errorBefore(`Quad0069 {kind}: already used - a {kind} is one-shot (used up once quad places it, fired or not); make a new one for each instance`, SURFACE)
+		Err.errorBefore(
+			`Quad0069 {kind}: already used - a {kind} is one-shot (used up once quad places it, fired or not); make a new one for each instance`,
+			SURFACE
+		)
 	end
 	v._fired = true
 end

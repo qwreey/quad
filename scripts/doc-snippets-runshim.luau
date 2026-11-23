@@ -22,12 +22,24 @@ local function valueObject(kind: string, args: { any }): any
 		__call = function(_self: any, ...: any): any
 			return valueObject(kind, { ... })
 		end,
-		__add = function(a: any, _b: any): any return a end,
-		__sub = function(a: any, _b: any): any return a end,
-		__mul = function(a: any, _b: any): any return a end,
-		__div = function(a: any, _b: any): any return a end,
-		__unm = function(a: any): any return a end,
-		__tostring = function(): string return kind end,
+		__add = function(a: any, _b: any): any
+			return a
+		end,
+		__sub = function(a: any, _b: any): any
+			return a
+		end,
+		__mul = function(a: any, _b: any): any
+			return a
+		end,
+		__div = function(a: any, _b: any): any
+			return a
+		end,
+		__unm = function(a: any): any
+			return a
+		end,
+		__tostring = function(): string
+			return kind
+		end,
 	})
 end
 
@@ -87,7 +99,9 @@ local task = {
 	end,
 	cancel = function(entry: any)
 		local i = table.find(queue, entry)
-		if i then table.remove(queue, i) end
+		if i then
+			table.remove(queue, i)
+		end
 	end,
 	wait = function(t: number?): number
 		return t or 0
@@ -98,9 +112,13 @@ local function flush()
 	local guard = 0
 	while #queue > 0 do
 		guard += 1
-		if guard > 10000 then error("docsnip shim: task queue did not drain") end
+		if guard > 10000 then
+			error("docsnip shim: task queue did not drain")
+		end
 		-- table.sort is not stable: equal times are ordered by insertion (FIFO) through seq
-		table.sort(queue, function(a, b) return if a.at == b.at then a.seq < b.seq else a.at < b.at end)
+		table.sort(queue, function(a, b)
+			return if a.at == b.at then a.seq < b.seq else a.at < b.at
+		end)
 		local e = table.remove(queue, 1) :: any
 		clock = math.max(clock, e.at)
 		if type(e.f) == "function" then
@@ -113,7 +131,9 @@ local reflected: { [string]: { any } } = {}
 local W = { Write = "" }
 for className, props in REFLECT.props do
 	local list = {}
-	for _, n in props do table.insert(list, { Name = n, Permits = W }) end
+	for _, n in props do
+		table.insert(list, { Name = n, Permits = W })
+	end
 	reflected[className] = list
 end
 for className, events in REFLECT.events do
@@ -131,15 +151,30 @@ local localPlayer = setmetatable({
 	UserId = 1,
 	PlayerGui = playerGui,
 	WaitForChild = function(_self: any, name: string): any
-		if name == "PlayerGui" then return playerGui end
+		if name == "PlayerGui" then
+			return playerGui
+		end
 		return mock.Instance.new(name)
 	end,
-}, { __index = function(_s: any, k: any): any return permissive("Player." .. tostring(k)) end })
+}, {
+	__index = function(_s: any, k: any): any
+		return permissive("Player." .. tostring(k))
+	end,
+})
 
 local services: { [string]: any } = {
 	Players = { LocalPlayer = localPlayer, PlayerAdded = mock.newSignal(), PlayerRemoving = mock.newSignal() },
-	RunService = { Heartbeat = mock.newSignal(), RenderStepped = mock.newSignal(), Stepped = mock.newSignal(),
-		IsStudio = function() return true end, IsClient = function() return true end },
+	RunService = {
+		Heartbeat = mock.newSignal(),
+		RenderStepped = mock.newSignal(),
+		Stepped = mock.newSignal(),
+		IsStudio = function()
+			return true
+		end,
+		IsClient = function()
+			return true
+		end,
+	},
 	UserInputService = { InputBegan = mock.newSignal(), InputEnded = mock.newSignal(), InputChanged = mock.newSignal() },
 	GuiService = { SelectedObject = nil },
 }
@@ -156,19 +191,40 @@ local game = setmetatable({
 		end
 		return s
 	end,
-	IsLoaded = function() return true end,
+	IsLoaded = function()
+		return true
+	end,
 	Loaded = mock.newSignal(),
-}, { __index = function(_s: any, k: any): any return permissive("game." .. tostring(k)) end })
+}, {
+	__index = function(_s: any, k: any): any
+		return permissive("game." .. tostring(k))
+	end,
+})
 
 local G = {
-	UDim2 = ctor("UDim2"), UDim = ctor("UDim"), Vector2 = ctor("Vector2"), Vector3 = ctor("Vector3"),
-	Color3 = ctor("Color3"), Rect = ctor("Rect"), Font = ctor("Font"), NumberRange = ctor("NumberRange"),
-	NumberSequence = ctor("NumberSequence"), ColorSequence = ctor("ColorSequence"),
-	NumberSequenceKeypoint = ctor("NumberSequenceKeypoint"), ColorSequenceKeypoint = ctor("ColorSequenceKeypoint"),
-	CFrame = ctor("CFrame"), BrickColor = ctor("BrickColor"),
-	TweenInfo = mock.tweenInfoShim, Enum = Enum, task = task, game = game, workspace = permissive("workspace"),
+	UDim2 = ctor("UDim2"),
+	UDim = ctor("UDim"),
+	Vector2 = ctor("Vector2"),
+	Vector3 = ctor("Vector3"),
+	Color3 = ctor("Color3"),
+	Rect = ctor("Rect"),
+	Font = ctor("Font"),
+	NumberRange = ctor("NumberRange"),
+	NumberSequence = ctor("NumberSequence"),
+	ColorSequence = ctor("ColorSequence"),
+	NumberSequenceKeypoint = ctor("NumberSequenceKeypoint"),
+	ColorSequenceKeypoint = ctor("ColorSequenceKeypoint"),
+	CFrame = ctor("CFrame"),
+	BrickColor = ctor("BrickColor"),
+	TweenInfo = mock.tweenInfoShim,
+	Enum = Enum,
+	task = task,
+	game = game,
+	workspace = permissive("workspace"),
 	Instance = { new = mock.Instance.new },
-	warn = function(...: any) print("[warn]", ...) end,
+	warn = function(...: any)
+		print("[warn]", ...)
+	end,
 }
 
 local M = {}
@@ -184,23 +240,36 @@ end
 -- literal requires (a pcall(require, path) would resolve relative to the wrong caller)
 local function robloxModules(): { any }
 	return {
-		require("../quad-roblox/src"), require("../quad-roblox/src/Animate"),
-		require("../quad-roblox/src/EngineOps"), require("../quad-roblox/src/LifetimeHandle"),
-		require("../quad-roblox/src/Reflection"), require("../quad-roblox/src/RobloxFactory"),
-		require("../quad-roblox/src/Tween"), require("../quad-roblox/src/TweenOptions"),
-		require("../quad-roblox/src/Handlers/Event"), require("../quad-roblox/src/Handlers/InstanceChild"),
-		require("../quad-roblox/src/Handlers/InstanceShorthand"), require("../quad-roblox/src/Handlers/OnChange"),
-		require("../quad-roblox/src/Handlers/OnEvent"), require("../quad-roblox/src/Handlers/Property"),
+		require("../quad-roblox/src"),
+		require("../quad-roblox/src/Animate"),
+		require("../quad-roblox/src/EngineOps"),
+		require("../quad-roblox/src/LifetimeHandle"),
+		require("../quad-roblox/src/Reflection"),
+		require("../quad-roblox/src/RobloxFactory"),
+		require("../quad-roblox/src/Tween"),
+		require("../quad-roblox/src/TweenOptions"),
+		require("../quad-roblox/src/Handlers/Event"),
+		require("../quad-roblox/src/Handlers/InstanceChild"),
+		require("../quad-roblox/src/Handlers/InstanceShorthand"),
+		require("../quad-roblox/src/Handlers/OnChange"),
+		require("../quad-roblox/src/Handlers/OnEvent"),
+		require("../quad-roblox/src/Handlers/Property"),
 		require("../quad-roblox/src/Surface/Runtime"),
 	}
 end
 
 local function firstFunction(v: any, depth: number): any
-	if type(v) == "function" then return v end
-	if type(v) ~= "table" or depth > 2 then return nil end
+	if type(v) == "function" then
+		return v
+	end
+	if type(v) ~= "table" or depth > 2 then
+		return nil
+	end
 	for _, x in v do
 		local f = firstFunction(x, depth + 1)
-		if f then return f end
+		if f then
+			return f
+		end
 	end
 	return nil
 end
@@ -209,9 +278,13 @@ function M.install(q: any)
 	local injected = 0
 	local seen = {}
 	local function inject(f: any)
-		if f == nil then return end
+		if f == nil then
+			return
+		end
 		local env = getfenv(f)
-		if seen[env] then return end
+		if seen[env] then
+			return
+		end
 		seen[env] = true
 		M.globals(env)
 		injected += 1
@@ -221,7 +294,9 @@ function M.install(q: any)
 	end
 	for _, name in { "Elem", "Tween", "Animate", "OnChange", "OnEvent", "Modifier", "Spread", "Claim" } do
 		local f = q[name]
-		if type(f) == "function" then inject(f) end
+		if type(f) == "function" then
+			inject(f)
+		end
 	end
 	q.Backend.isInst = mock.isMockInstance
 	return injected

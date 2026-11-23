@@ -34,7 +34,9 @@ H.section("mount: 52x32 track, handle 16, instance count", function()
 	assert(n == 8, "UICorner, UIStroke, Halo, layer(3), Handle(+corner) = 8, got " .. n)
 	local handle = H.find(sw, "Handle")
 	assert(handle.Size == UDim2.fromOffset(16, 16), "off handle 16")
-	assert(H.find(sw, "Halo").Position == UDim2.fromOffset(16, 16) and H.find(sw, "Halo").Size == UDim2.fromOffset(40, 40))
+	assert(
+		H.find(sw, "Halo").Position == UDim2.fromOffset(16, 16) and H.find(sw, "Halo").Size == UDim2.fromOffset(40, 40)
+	)
 	assert(sw.BackgroundColor3 == L.SurfaceContainerHighest and handle.BackgroundColor3 == L.Outline)
 	assert(H.find(sw, "Outline").Thickness == 2 and H.find(sw, "Outline").Color == L.Outline)
 	q.dispose(sw)
@@ -57,7 +59,10 @@ H.section("click toggles; handle position + size animate; Source round trip", fu
 	assert(#H.tweenLog() >= 2, "position and size/color tweens run")
 	H.finishTweens()
 	assert(halo.Position == UDim2.fromOffset(36, 16), "handle slid to the on end")
-	assert(handle.Size == UDim2.fromOffset(24, 24) and handle.BackgroundColor3 == L.OnPrimary, "on handle 24, onPrimary")
+	assert(
+		handle.Size == UDim2.fromOffset(24, 24) and handle.BackgroundColor3 == L.OnPrimary,
+		"on handle 24, onPrimary"
+	)
 	assert(sw.BackgroundColor3 == L.Primary and H.find(sw, "Outline").Color == L.Primary)
 	v:Set(false)
 	H.finishTweens()
@@ -121,7 +126,9 @@ H.section("disabled: no input, 12 % / 38 % roles, Surface handle when on", funct
 	assert(v:Get() == true and calls == 0)
 	v:Set(false)
 	H.finishTweens()
-	assert(H.find(sw, "Handle").BackgroundColor3 == L.OnSurface and near(H.find(sw, "Handle").BackgroundTransparency, 0.62))
+	assert(
+		H.find(sw, "Handle").BackgroundColor3 == L.OnSurface and near(H.find(sw, "Handle").BackgroundTransparency, 0.62)
+	)
 	H.fire(sw, "MouseEnter")
 	H.finishTweens()
 	assert(H.find(sw, "StateLayer").BackgroundTransparency == 1)
@@ -145,13 +152,22 @@ end)
 H.section("M2 mount: 56x40 host, 36x14 track, 20 px thumb overhanging it, everything inside the host", function()
 	local v = q.Source(false)
 	local sw = M2.Switch({ Value = v, IconOn = "rbxassetid://1" })
-	assert(sw.ClassName == "TextButton" and sw.Name == "M2Switch" and sw.Size == UDim2.fromOffset(56, 40) and sw.BackgroundTransparency == 1)
+	assert(
+		sw.ClassName == "TextButton"
+			and sw.Name == "M2Switch"
+			and sw.Size == UDim2.fromOffset(56, 40)
+			and sw.BackgroundTransparency == 1
+	)
 	local n = H.countDescendants(sw)
 	print("M2.Switch descendants: " .. n .. " (+1 host = " .. (n + 1) .. ")")
 	H.resetOutput()
 	assert(n == 9, "Track(+corner), Halo, layer(3), Thumb(+corner+shadow) = 9 (icons ignored), got " .. n)
 	local track, halo, thumb = H.find(sw, "Track"), H.find(sw, "Halo"), H.find(sw, "Thumb")
-	assert(track.Size == UDim2.fromOffset(36, 14) and track.Position == UDim2.fromOffset(28, 20) and track.AnchorPoint == Vector2.new(0.5, 0.5))
+	assert(
+		track.Size == UDim2.fromOffset(36, 14)
+			and track.Position == UDim2.fromOffset(28, 20)
+			and track.AnchorPoint == Vector2.new(0.5, 0.5)
+	)
 	assert(thumb.Size == UDim2.fromOffset(20, 20) and H.find(thumb, "Icon") == nil)
 	assert(H.findAll(thumb, function(c: any)
 		return c.ClassName == "UIShadow"
@@ -161,11 +177,21 @@ H.section("M2 mount: 56x40 host, 36x14 track, 20 px thumb overhanging it, everyt
 	assert(20 - 20 >= 0 and 36 + 20 <= 56, "halo inside the host at both ends")
 	assert(thumb.Size.Y.Offset > track.Size.Y.Offset, "thumb overhangs the track")
 	H.finishTweens()
-	assert(thumb.BackgroundColor3 == L.Surface and track.BackgroundColor3 == L.OnSurface and near(track.BackgroundTransparency, 0.62), "off: light thumb, onSurface 38 % track")
+	assert(
+		thumb.BackgroundColor3 == L.Surface
+			and track.BackgroundColor3 == L.OnSurface
+			and near(track.BackgroundTransparency, 0.62),
+		"off: light thumb, onSurface 38 % track"
+	)
 	H.fire(sw, "Activated", H.input({}), 1)
 	H.finishTweens()
 	assert(v:Get() == true and halo.Position == UDim2.fromOffset(36, 20))
-	assert(thumb.BackgroundColor3 == L.Primary and track.BackgroundColor3 == L.Primary and near(track.BackgroundTransparency, 0.5), "on: Primary thumb, Primary 50 % track")
+	assert(
+		thumb.BackgroundColor3 == L.Primary
+			and track.BackgroundColor3 == L.Primary
+			and near(track.BackgroundTransparency, 0.5),
+		"on: Primary thumb, Primary 50 % track"
+	)
 	q.dispose(sw)
 	local dis = M2.Switch({ Value = q.Source(false), Disabled = true })
 	H.finishTweens()
@@ -185,7 +211,9 @@ local function pressAt(sw: any, x: number)
 	H.fire(sw, "InputBegan", H.input({ Position = Vector3.new(x, 10, 0) }))
 end
 local function moveTo(x: number)
-	UIS.InputChanged:Fire(H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(x, 10, 0) }))
+	UIS.InputChanged:Fire(
+		H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(x, 10, 0) })
+	)
 end
 local function releaseAt(sw: any, x: number)
 	UIS.InputEnded:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(x, 10, 0) }))
@@ -209,9 +237,12 @@ for _, c in cases do
 	H.section(tag .. "drag past the half lands on the other state; the release click is not a second toggle", function()
 		local v = q.Source(false)
 		local changes: { boolean } = {}
-		local sw = c.Make({ Value = v, OnChange = function(x: boolean)
-			table.insert(changes, x)
-		end })
+		local sw = c.Make({
+			Value = v,
+			OnChange = function(x: boolean)
+				table.insert(changes, x)
+			end,
+		})
 		local root = Frame { sw }
 		local halo = H.find(sw, "Halo")
 		pressAt(sw, 100)
@@ -219,10 +250,16 @@ for _, c in cases do
 		moveTo(102) -- inside the 4 px slop: still a tap
 		assert(halo.Position == UDim2.fromOffset(c.Off, c.Y), "no movement inside the slop")
 		moveTo(100 + SLOP + 1) -- the first move past the slop: the origin is HERE
-		assert(halo.Position == UDim2.fromOffset(c.Off, c.Y), "crossing the slop: the handle stays where it rests (no jump)")
+		assert(
+			halo.Position == UDim2.fromOffset(c.Off, c.Y),
+			"crossing the slop: the handle stays where it rests (no jump)"
+		)
 		local o = 100 + SLOP + 1
 		moveTo(o + travel * 0.3)
-		assert(halo.Position == UDim2.fromOffset(c.Off + travel * 0.3, c.Y), "then follows the pointer 1:1 at once (no tween)")
+		assert(
+			halo.Position == UDim2.fromOffset(c.Off + travel * 0.3, c.Y),
+			"then follows the pointer 1:1 at once (no tween)"
+		)
 		moveTo(o + travel * 0.6)
 		assert(halo.Position == UDim2.fromOffset(c.Off + travel * 0.6, c.Y))
 		moveTo(o + travel * 3)
@@ -238,7 +275,10 @@ for _, c in cases do
 		assert(uisConns() == baseConns, "drag connections closed")
 		-- and back: from on, dragged left past the half
 		local o2 = startDrag(sw, 200, -1)
-		assert(halo.Position == UDim2.fromOffset(c.On, c.Y), "from on: crossing the slop leaves the handle at the on end")
+		assert(
+			halo.Position == UDim2.fromOffset(c.On, c.Y),
+			"from on: crossing the slop leaves the handle at the on end"
+		)
 		moveTo(o2 - travel * 0.7)
 		assert(halo.Position == UDim2.fromOffset(c.On - travel * 0.7, c.Y), "displacement from the re-based origin")
 		click(sw) -- a click arriving BEFORE the release (engine order not relied on)
@@ -254,9 +294,12 @@ for _, c in cases do
 	H.section(tag .. "drag not past the half springs back; exactly half stays; cancel springs back", function()
 		local v = q.Source(false)
 		local changes = 0
-		local sw = c.Make({ Value = v, OnChange = function()
-			changes += 1
-		end })
+		local sw = c.Make({
+			Value = v,
+			OnChange = function()
+				changes += 1
+			end,
+		})
 		local halo = H.find(sw, "Halo")
 		local o = startDrag(sw, 100, 1)
 		moveTo(o + travel * 0.4)
@@ -316,9 +359,12 @@ for _, c in cases do
 		-- controlled: the drag reports, writes nothing
 		local checked = q.Source(false)
 		local got: { boolean } = {}
-		local ctl = c.Make({ Checked = checked, OnChange = function(x: boolean)
-			table.insert(got, x)
-		end })
+		local ctl = c.Make({
+			Checked = checked,
+			OnChange = function(x: boolean)
+				table.insert(got, x)
+			end,
+		})
 		local oc = startDrag(ctl, 0, 1)
 		moveTo(oc + travel)
 		releaseAt(ctl, oc + travel)

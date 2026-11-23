@@ -27,7 +27,11 @@ return StoryKit.story({
 				Text = "Beta",
 				Children = Kids(Devui.Text({ Text = "second tab" }), Devui.Button({ Text = "a button in a tab" })),
 			}),
-			Devui.Tab<<string>>({ Key = "Gamma", Text = "Gamma", Children = Kids(Devui.TextDisabled({ Text = "third tab" })) }),
+			Devui.Tab<<string>>({
+				Key = "Gamma",
+				Text = "Gamma",
+				Children = Kids(Devui.TextDisabled({ Text = "third tab" })),
+			}),
 		}
 		return Devui.Window({
 			Title = "Tree / Tab",
@@ -39,7 +43,11 @@ return StoryKit.story({
 					Children = Kids(
 						Devui.Text({ Text = "leaf" }),
 						Devui.Tree({ Text = "nested", Children = Kids(Devui.Text({ Text = "deeper leaf" })) }),
-						Devui.Tree({ Text = "SpanAvailWidth", SpanAvailWidth = true, Children = Kids(Devui.Text({ Text = "x" })) })
+						Devui.Tree({
+							Text = "SpanAvailWidth",
+							SpanAvailWidth = true,
+							Children = Kids(Devui.Text({ Text = "x" })),
+						})
 					),
 				}),
 				Shared.show("tree open", treeOpen),

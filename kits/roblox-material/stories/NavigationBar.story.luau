@@ -12,7 +12,12 @@ local FrameModifier = q.Modifier "Frame"
 local TextButtonModifier = q.Modifier "TextButton"
 local themed = StoryParts.themed
 
-type Config = { Count: number, Arrangement: MaterialM.ShortNavigationBarArrangement, IconPosition: MaterialM.NavigationItemIconPosition, Badges: boolean }
+type Config = {
+	Count: number,
+	Arrangement: MaterialM.ShortNavigationBarArrangement,
+	IconPosition: MaterialM.NavigationItemIconPosition,
+	Badges: boolean,
+}
 
 return StoryKit.story({
 	controls = {
@@ -36,14 +41,25 @@ return StoryKit.story({
 			return nil :: any
 		end, c.RailExpanded)
 
-		local config: q.State<Config> = c.Destinations:Compute(function(self: q.StateData<any>, _prev: Config?, arrangement: q.State<any>, position: q.State<any>, badges: q.State<any>): Config
-			return {
-				Count = self:Get(),
-				Arrangement = if arrangement:Get() == "Centered" then "Centered" else "EqualWeight",
-				IconPosition = if position:Get() == "Start" then "Start" else "Top",
-				Badges = badges:Get() == true,
-			}
-		end, c.Arrangement, c.IconPosition, c.Badges)
+		local config: q.State<Config> = c.Destinations:Compute(
+			function(
+				self: q.StateData<any>,
+				_prev: Config?,
+				arrangement: q.State<any>,
+				position: q.State<any>,
+				badges: q.State<any>
+			): Config
+				return {
+					Count = self:Get(),
+					Arrangement = if arrangement:Get() == "Centered" then "Centered" else "EqualWeight",
+					IconPosition = if position:Get() == "Start" then "Start" else "Top",
+					Badges = badges:Get() == true,
+				}
+			end,
+			c.Arrangement,
+			c.IconPosition,
+			c.Badges
+		)
 
 		local function destinations(cfg: Config): { MaterialM.NavigationDestination<string> }
 			local list: { MaterialM.NavigationDestination<string> } = {}

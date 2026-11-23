@@ -36,7 +36,9 @@ return StoryKit.story({
 			Size = size,
 			Position = position,
 			Children = Kids(
-				Devui.Text({ Text = "Drag the title bar, the corner grip, collapse to an icon (press it to expand, drag it to move) or close me. Drag the title bar to the left or right edge to dock me; drag it off again to float. Drop me on another window's title bar or centre to make tabs, on the 20% band along one of its sides to split it in half there (on a split's outer edge: the whole split); drag a tab out to take it apart." }),
+				Devui.Text({
+					Text = "Drag the title bar, the corner grip, collapse to an icon (press it to expand, drag it to move) or close me. Drag the title bar to the left or right edge to dock me; drag it off again to float. Drop me on another window's title bar or centre to make tabs, on the 20% band along one of its sides to split it in half there (on a split's outer edge: the whole split); drag a tab out to take it apart.",
+				}),
 				Devui.Separator({}),
 				Shared.show("Open", openValue),
 				Shared.show("Collapsed", collapsedValue),
@@ -115,13 +117,24 @@ return StoryKit.story({
 				if node ~= nil and node.Split ~= nil then
 					savedText:Set(`saved: {if dock ~= nil then "docked " .. edge .. " " else ""}{describe(node)}`)
 				elseif g ~= nil and #g.Node.Tabs > 1 then
-					savedText:Set(`saved: a tab group of {#g.Node.Tabs} ({table.concat(g.Node.Tabs, ", ")}), selected {g.Node.Selected}`)
+					savedText:Set(
+						`saved: a tab group of {#g.Node.Tabs} ({table.concat(g.Node.Tabs, ", ")}), selected {g.Node.Selected}`
+					)
 				elseif g ~= nil then
-					savedText:Set(`saved: ({g.Position[2]}, {g.Position[4]}) {g.Size[1]} x {g.Size[2]}, collapsed {g.Collapsed}, open {layout.Windows.story.Open}`)
+					savedText:Set(
+						`saved: ({g.Position[2]}, {g.Position[4]}) {g.Size[1]} x {g.Size[2]}, collapsed {g.Collapsed}, open {layout.Windows.story.Open}`
+					)
 				elseif dock ~= nil and #dock.Node.Tabs > 1 then
-					savedText:Set(`saved: docked {edge}, width {dock.Width}, a tab group of {#dock.Node.Tabs} ({table.concat(dock.Node.Tabs, ", ")}), selected {dock.Node.Selected}`)
+					savedText:Set(
+						`saved: docked {edge}, width {dock.Width}, a tab group of {#dock.Node.Tabs} ({table.concat(
+							dock.Node.Tabs,
+							", "
+						)}), selected {dock.Node.Selected}`
+					)
 				elseif dock ~= nil then
-					savedText:Set(`saved: docked {edge}, width {dock.Width}, collapsed {dock.Collapsed}, open {layout.Windows.story.Open}`)
+					savedText:Set(
+						`saved: docked {edge}, width {dock.Width}, collapsed {dock.Collapsed}, open {layout.Windows.story.Open}`
+					)
 				end
 			end),
 			button("restore layout", 340, function()

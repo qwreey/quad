@@ -50,7 +50,9 @@ local function register(dispatch: QuadTypes.Dispatch, name: string, kindOf: (v: 
 			end
 			if seen[k] == nil then
 				seen[k] = true
-				debugPrint(`{kind}: found at string key "{k}" - must be an array item (a string key hands it to whichever handler takes that key, usually the property of that name)`)
+				debugPrint(
+					`{kind}: found at string key "{k}" - must be an array item (a string key hands it to whichever handler takes that key, usually the property of that name)`
+				)
 			end
 			return false -- never selected: the dispatch continues as if this handler did not exist
 		end,

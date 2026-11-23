@@ -25,11 +25,11 @@ mock.declareEvents("TextButton", { "MouseButton1Click", "Activated", "MouseLeave
 mock.declareEvents("Frame", { "MouseEnter", "MouseLeave" })
 local gameShim = mock.gameShim(REFLECTED)
 
-local q = Quad.NewModule():UseProvider(QuadRoblox)
-;(getfenv(installProperty)).game = gameShim
-;(getfenv(installEvent)).game = gameShim
-;(getfenv(q.Elem)).Instance = { new = mock.Instance.new }
-;(getfenv(q.Elem)).Instance = { new = mock.Instance.new }
+local q = Quad.NewModule():UseProvider(QuadRoblox);
+(getfenv(installProperty)).game = gameShim;
+(getfenv(installEvent)).game = gameShim;
+(getfenv(q.Elem)).Instance = { new = mock.Instance.new }
+(getfenv(q.Elem)).Instance = { new = mock.Instance.new }
 q.Backend.isInst = mock.isMockInstance
 q.errorNamespace.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, q.Backend.isInst)
 
@@ -64,7 +64,9 @@ do
 end
 
 print()
-print("=== 2. Modifier \"Class\" — 타입드 팩토리(As 간선은 Superclass 데이터로 설치 때 등록), base 무타입은 q.Raw.Modifier ===")
+print(
+	'=== 2. Modifier "Class" — 타입드 팩토리(As 간선은 Superclass 데이터로 설치 때 등록), base 무타입은 q.Raw.Modifier ==='
+)
 do
 	local FrameModifier = q.Modifier "Frame"
 	local GuiModifier = q.Modifier "GuiObject"
@@ -73,7 +75,7 @@ do
 	local g = GuiModifier():Visible(true):AsFrame()
 	assert(g.__quadModifier == "Frame", "checked down-cast GuiObject -> Frame through the installed edges")
 	-- a class outside the GUI scope (a `q.ForClasses` map) has its edges too
-	local bp = q.Modifier "BasePart" ()
+	local bp = q.Modifier "BasePart"()
 	assert(bp:AsPart().__quadModifier == "Part", "BasePart -> Part edge from the Superclass table")
 	expectError(function()
 		errLine = (debug.info(1, "l") :: any) + 1
@@ -83,8 +85,14 @@ do
 	assert(f.Visible == false, "a typed Modifier flattens into the element")
 	-- base's untyped constructor and its fields moved to q.Raw.Modifier
 	local old = q.Raw.Modifier({ Visible = true })
-	assert(old.__quadModifier == true and q.Raw.Modifier().__quadModifier == true, "q.Raw.Modifier() / q.Raw.Modifier({...})")
-	assert(q.Raw.Modifier.TypedFactory ~= nil and q.Raw.Modifier.DefineSubtype ~= nil and q.Raw.Modifier.Overridden ~= nil, "its fields")
+	assert(
+		old.__quadModifier == true and q.Raw.Modifier().__quadModifier == true,
+		"q.Raw.Modifier() / q.Raw.Modifier({...})"
+	)
+	assert(
+		q.Raw.Modifier.TypedFactory ~= nil and q.Raw.Modifier.DefineSubtype ~= nil and q.Raw.Modifier.Overridden ~= nil,
+		"its fields"
+	)
 	expectError(function()
 		errLine = (debug.info(1, "l") :: any) + 1
 		q.Modifier({ Visible = true })
@@ -97,7 +105,9 @@ do
 end
 
 print()
-print("=== 3. Spread \"Class\" — 런타임은 q.Raw.Spread 그대로(클래스는 타입에만), 요소에 펼쳐짐 ===")
+print(
+	'=== 3. Spread "Class" — 런타임은 q.Raw.Spread 그대로(클래스는 타입에만), 요소에 펼쳐짐 ==='
+)
 do
 	local FrameSpread = q.Spread "Frame"
 	assert(FrameSpread == q.Raw.Spread, "the class stage returns the raw constructor")
@@ -112,15 +122,17 @@ do
 end
 
 print()
-print("=== 4. OnEvent — 배열부 디스크립터, 같은 이벤트 둘 다 연결, 철거 때 끊김, 이벤트 인자 그대로 ===")
+print(
+	"=== 4. OnEvent — 배열부 디스크립터, 같은 이벤트 둘 다 연결, 철거 때 끊김, 이벤트 인자 그대로 ==="
+)
 do
 	local OnEvent = q.OnEvent "Frame"
 	local a, b = {}, {}
 	local f = q.Elem "Frame" {
-		OnEvent "MouseEnter" (function(x, y)
+		OnEvent "MouseEnter"(function(x, y)
 			table.insert(a, x + y)
 		end),
-		OnEvent "MouseEnter" (function(x)
+		OnEvent "MouseEnter"(function(x)
 			table.insert(b, x)
 		end),
 	}
@@ -132,18 +144,22 @@ do
 	q.Dispatch.retractFrom(f, 2, 1)
 	assert(#f.MouseEnter.connections == 0, "retraction disconnects")
 	-- with a Spread: hooks bringing their own handler for the same event both run
-	local hookA = q.Spread "Frame" { OnEvent "MouseLeave" (function() table.insert(a, "hookA") end) }
-	local hookB = q.Spread "Frame" { OnEvent "MouseLeave" (function() table.insert(a, "hookB") end) }
+	local hookA = q.Spread "Frame" { OnEvent "MouseLeave"(function()
+		table.insert(a, "hookA")
+	end) }
+	local hookB = q.Spread "Frame" { OnEvent "MouseLeave"(function()
+		table.insert(a, "hookB")
+	end) }
 	local g = q.Elem "Frame" { hookA, hookB }
 	g.MouseLeave:Fire()
 	assert(table.find(a, "hookA") and table.find(a, "hookB"), "descriptors never collide (unlike hash keys)")
 	expectError(function()
 		errLine = (debug.info(1, "l") :: any) + 1
-		OnEvent "" (function() end)
+		OnEvent ""(function() end)
 	end, "Quad0279", "empty event name")
 	expectError(function()
 		errLine = (debug.info(1, "l") :: any) + 1
-		OnEvent "MouseEnter" (5)
+		OnEvent "MouseEnter"(5)
 	end, "Quad0280", "callback must be a function")
 	expectError(function()
 		errLine = (debug.info(1, "l") :: any) + 1
@@ -153,16 +169,18 @@ do
 end
 
 print()
-print("=== 5. OnChange·Out 커리 — 클래스 → 이름 → fn/src, 옛 두 인자 꼴은 3.4.0에서 없어졌다 ===")
+print(
+	"=== 5. OnChange·Out 커리 — 클래스 → 이름 → fn/src, 옛 두 인자 꼴은 3.4.0에서 없어졌다 ==="
+)
 do
 	local seen = {}
 	local src = q.Source("a")
 	local box = q.Elem "TextBox" {
 		Text = src,
-		q.OnChange "TextBox" "Text" (function(v)
+		q.OnChange "TextBox" "Text"(function(v)
 			table.insert(seen, v)
 		end),
-		q.Out "TextBox" "Text" (src),
+		q.Out "TextBox" "Text"(src),
 	}
 	assert(seen[1] == "a", "initial-value firing through the curried form")
 	box.Text = "typed"
@@ -182,30 +200,40 @@ do
 		end, "Quad0281", `{fn}'s class stage refuses a second argument (the props would be dropped)`)
 	end
 	assert(q.OnChange "Frame" == q.OnChange "TextLabel", "the member stage does not depend on the class (one function)")
-	assert(q.OnEvent "Frame" "MouseEnter" == q.OnEvent "TextButton" "MouseEnter", "the value stage is cached per member name")
+	assert(
+		q.OnEvent "Frame" "MouseEnter" == q.OnEvent "TextButton" "MouseEnter",
+		"the value stage is cached per member name"
+	)
 	assert(q.Elem "Frame" == q.Elem "Frame", "the Elem stage is cached per class")
 	expectError(function()
 		errLine = (debug.info(1, "l") :: any) + 1
-		q.OnChange "TextBox" "" (function() end)
+		q.OnChange "TextBox" ""(function() end)
 	end, "Quad0221", "member stage reuses OnChange's name check")
 	expectError(function()
 		errLine = (debug.info(1, "l") :: any) + 1
-		q.Out "TextBox" "Text" (q.Source(1):Compute(function(x) return x end))
+		q.Out "TextBox" "Text"(q.Source(1):Compute(function(x)
+			return x
+		end))
 	end, "Quad0224", "Out needs a writable Source")
 	print("PASS")
 end
 
 print()
-print("=== 6. Mapper·ForClasses — Mapper \"Class\"(key){…}는 Raw.Mapper(class), ForClasses()는 같은 함수들(타입만 다름) ===")
+print(
+	'=== 6. Mapper·ForClasses — Mapper "Class"(key){…}는 Raw.Mapper(class), ForClasses()는 같은 함수들(타입만 다름) ==='
+)
 do
-	local desc = q.Mapper "Frame" ("Card") { Visible = true }
+	local desc = q.Mapper "Frame"("Card") { Visible = true }
 	assert(q.isMapperDescriptor(desc), "a mapper descriptor")
 	local World = q.ForClasses()
 	for _, name in { "Elem", "Modifier", "Spread", "Mapper", "OnChange", "OnEvent", "Out" } do
 		assert(World[name] == q[name], name .. ": the same runtime function (only the types differ)")
 	end
-	assert(World.Modifier "Part" ().__quadModifier == "Part", "a class outside the GUI map")
-	assert(Quad.NewModule():UseProvider(QuadRoblox).OnEvent == q.OnEvent, "descriptor stages are module-level (like OnChange)")
+	assert(World.Modifier "Part"().__quadModifier == "Part", "a class outside the GUI map")
+	assert(
+		Quad.NewModule():UseProvider(QuadRoblox).OnEvent == q.OnEvent,
+		"descriptor stages are module-level (like OnChange)"
+	)
 	expectError(function()
 		errLine = (debug.info(1, "l") :: any) + 1
 		World.Modifier({})

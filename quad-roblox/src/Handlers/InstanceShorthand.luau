@@ -165,7 +165,9 @@ local function install(quad: any)
 						end
 					end)
 				end
-				mapped = if entry.wrap == identity then v:Wrapped(wrapCallbacks) else v:Mapped(entry.wrap, wrapCallbacks)
+				mapped = if entry.wrap == identity
+					then v:Wrapped(wrapCallbacks)
+					else v:Mapped(entry.wrap, wrapCallbacks)
 			else
 				mapped = entry.wrap(v)
 			end

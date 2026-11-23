@@ -33,7 +33,9 @@ local ColorTokens = require("./Tokens/Color")
 export type Role = ColorTokens.Role
 export type SchemeName = ColorTokens.SchemeName
 -- The type `state:Apply(q.Animate{...})` returns (`State<Tween<any>>` - the name `Tween` is not re-exported).
-export type Animated = typeof(((nil :: any) :: Quad.Q).Source(Color3.new()):Apply(((nil :: any) :: Quad.Q).Animate({ Time = 0 })))
+export type Animated = typeof(((nil :: any) :: Quad.Q)
+	.Source(Color3.new())
+	:Apply(((nil :: any) :: Quad.Q).Animate({ Time = 0 })))
 export type Overrides = { Light: { [Role]: Color3 }?, Dark: { [Role]: Color3 }? }
 export type Theme = {
 	read Scheme: Quad.Source<SchemeName>,

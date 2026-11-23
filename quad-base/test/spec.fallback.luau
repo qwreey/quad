@@ -27,7 +27,9 @@ do
 end
 
 print()
-print("=== 2. Fallback — 정상이면 결과 그대로(인자 전달), 에러면 onError(err); err는 any(테이블도 손실 없이) ===")
+print(
+	"=== 2. Fallback — 정상이면 결과 그대로(인자 전달), 에러면 onError(err); err는 any(테이블도 손실 없이) ==="
+)
 do
 	local function Widget(props: { n: number }): string
 		if props.n < 0 then
@@ -41,7 +43,10 @@ do
 		return "placeholder"
 	end)
 	assert(Safe({ n = 1 }) == "ok1" and seen == nil, "pass-through")
-	assert(Safe({ n = -2 }) == "placeholder" and type(seen) == "table" and seen.code == -2, "table error reaches onError intact")
+	assert(
+		Safe({ n = -2 }) == "placeholder" and type(seen) == "table" and seen.code == -2,
+		"table error reaches onError intact"
+	)
 	-- string error: Luau adds the position prefix (level 1) - NOT stripped here (plan caveat)
 	local Safe2 = Fallback(function(): string
 		error("boom")
@@ -49,7 +54,10 @@ do
 		return err
 	end)
 	local got = Safe2()
-	assert(type(got) == "string" and string.find(got, "boom", 1, true) and string.find(got, SPEC_FILE, 1, true), `raw message kept: {got}`)
+	assert(
+		type(got) == "string" and string.find(got, "boom", 1, true) and string.find(got, SPEC_FILE, 1, true),
+		`raw message kept: {got}`
+	)
 	-- level 0 -> bare message
 	local Safe3 = Fallback(function(): string
 		error("bare", 0)
@@ -61,7 +69,9 @@ do
 end
 
 print()
-print("=== 3. Traceback — onError(err, trace); trace는 항상 string이고 던진 지점을 담는다; 정상 경로엔 비용 없음 ===")
+print(
+	"=== 3. Traceback — onError(err, trace); trace는 항상 string이고 던진 지점을 담는다; 정상 경로엔 비용 없음 ==="
+)
 do
 	local throwLine = 0
 	local function inner()
@@ -79,7 +89,10 @@ do
 	end)
 	assert(Safe() == "fallback", "onError result returned")
 	assert(type(gotErr) == "string" and string.find(gotErr, "deep", 1, true), "err")
-	assert(type(gotTrace) == "string" and string.find(gotTrace, `spec.fallback.luau:{throwLine}`, 1, true) ~= nil, `trace names the throw site: {tostring(gotTrace)}`) -- by line, not function name: -O2 inlines `inner` and its name leaves the trace
+	assert(
+		type(gotTrace) == "string" and string.find(gotTrace, `spec.fallback.luau:{throwLine}`, 1, true) ~= nil,
+		`trace names the throw site: {tostring(gotTrace)}`
+	) -- by line, not function name: -O2 inlines `inner` and its name leaves the trace
 	local calls = 0
 	local Ok = Traceback(function(a: number, b: number): number
 		calls += 1
@@ -92,7 +105,9 @@ do
 end
 
 print()
-print("=== 4. 커링된 onError/중첩 — 바깥 Fallback이 안쪽 실패 컴포넌트의 placeholder를 그대로 받는다 ===")
+print(
+	"=== 4. 커링된 onError/중첩 — 바깥 Fallback이 안쪽 실패 컴포넌트의 placeholder를 그대로 받는다 ==="
+)
 do
 	local function makeHandler(context: string)
 		return function(err: any, trace: string): any

@@ -16,7 +16,10 @@ local function assertClickSink(surface: any, label: string)
 	assert(s.ClassName == "TextButton", label .. ": the sink is a GuiButton")
 	assert(s.Size == UDim2.fromScale(1, 1), label .. ": the sink covers the whole surface (direct child, Scale 1,1)")
 	assert(s.Selectable == false, label .. ": gamepad never lands on the sink")
-	assert(s.BackgroundTransparency == 1 and s.Text == "" and s.AutoButtonColor == false, label .. ": the sink is invisible")
+	assert(
+		s.BackgroundTransparency == 1 and s.Text == "" and s.AutoButtonColor == false,
+		label .. ": the sink is invisible"
+	)
 	assert(s.ZIndex == 0, label .. ": ZIndex 0")
 	for _, c in surface:GetChildren() do
 		if c ~= s and c:IsA("GuiObject") then

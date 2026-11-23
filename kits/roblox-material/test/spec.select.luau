@@ -38,7 +38,10 @@ H.section("mount: read-only field showing the formatted value, arrow, label", fu
 	local box = H.find(sel, "Input")
 	assert(box.Text == "" and box.Interactable == false and box.TextEditable == false)
 	-- the Material arrow_drop_down image (Icons default; the down-triangle glyph fallback is in spec.icons)
-	assert(H.find(sel, "TrailingGlyph") == nil and H.find(sel, "TrailingIcon").Image == "rbxassetid://6031091004", "dropdown arrow image")
+	assert(
+		H.find(sel, "TrailingGlyph") == nil and H.find(sel, "TrailingIcon").Image == "rbxassetid://6031091004",
+		"dropdown arrow image"
+	)
 	assert(H.find(sel, "Label").TextSize == 16, "empty: label at rest")
 	local count = H.countDescendants(sel)
 	print("Select descendants: " .. count .. " (+1 host = " .. (count + 1) .. ")")
@@ -58,8 +61,14 @@ H.section("round trip: open, highlight, pick, value + field text, reopen highlig
 	assert(overlay.Count:Get() == 1)
 	H.finishTweens()
 	local menu = H.find(screen, "Menu")
-	assert(menu.Position == UDim2.fromOffset(170, 76) and menu.Size.X.Offset == 240, "menu under the container, field width")
-	assert(H.find(sel, "Indicator").BackgroundColor3 == L.Primary and H.find(sel, "Label").TextSize == 12, "focused look while open")
+	assert(
+		menu.Position == UDim2.fromOffset(170, 76) and menu.Size.X.Offset == 240,
+		"menu under the container, field width"
+	)
+	assert(
+		H.find(sel, "Indicator").BackgroundColor3 == L.Primary and H.find(sel, "Label").TextSize == 12,
+		"focused look while open"
+	)
 	local its = items(screen)
 	assert(#its == 3 and H.find(its[2], "Label").Text == "Pear")
 	for _, it in its do
@@ -91,9 +100,15 @@ H.section("re-picking the current option calls no OnChange (kit audit 2026-11-08
 	local overlay, screen = setup()
 	local v = q.Source("Pear" :: string?)
 	local changes = 0
-	local sel = Select({ Label = "Fruit", Options = { "Apple", "Pear", "Plum" }, Value = v, Overlay = overlay, OnChange = function()
-		changes += 1
-	end })
+	local sel = Select({
+		Label = "Fruit",
+		Options = { "Apple", "Pear", "Plum" },
+		Value = v,
+		Overlay = overlay,
+		OnChange = function()
+			changes += 1
+		end,
+	})
 	sel.Parent = screen
 	local container = H.find(sel, "Container")
 	H.setAbs(container, 50, 20, 240, 56)
@@ -202,7 +217,10 @@ H.section("D10 gamepad focus on a read-only field draws the focused look and hid
 	assert(container.SelectionImageObject ~= nil, "engine selection box replaced")
 	H.fire(container, "SelectionGained")
 	H.finishTweens()
-	assert(H.find(sel, "Indicator").BackgroundColor3 == L.Primary and H.find(sel, "Label").TextSize == 12, "focused look on selection")
+	assert(
+		H.find(sel, "Indicator").BackgroundColor3 == L.Primary and H.find(sel, "Label").TextSize == 12,
+		"focused look on selection"
+	)
 	H.fire(container, "SelectionLost")
 	H.finishTweens()
 	assert(H.find(sel, "Label").TextSize == 16)
@@ -218,7 +236,10 @@ H.section("the menu matches the field's width (exposed dropdown), not its option
 	H.setAbs(container, 20, 20, 400, 56)
 	click(container)
 	local menu = H.find(screen, "Menu")
-	assert(menu.Size.X.Offset == 400 and menu.Position == UDim2.fromOffset(220, 76), "field width, centered pivot: " .. tostring(menu.Position))
+	assert(
+		menu.Size.X.Offset == 400 and menu.Position == UDim2.fromOffset(220, 76),
+		"field width, centered pivot: " .. tostring(menu.Position)
+	)
 	assert(menu.AutomaticSize == Enum.AutomaticSize.None, "a fixed width, not fitted to the options")
 	H.fire(items(screen)[1], "Activated", H.input({}), 1)
 	H.advance(0.3)

@@ -89,44 +89,56 @@ H.section("open under the box, choose writes the Source and closes (cycles leave
 	H.assertNoDebugOutput("open/choose")
 end)
 
-H.section("the list is as tall as its rows, capped at MaxHeight and the room left; opens above when below is short", function()
-	local o = Overlay.new()
-	H.setAbs(o.Layer, 0, 0, 800, 600)
-	local opts: { string } = {}
-	for i = 1, 61 do
-		opts[i] = `option {i}`
-	end
-	local combo = Combo.Combo<<string>>({ Text = "t", Value = q.Source("option 1"), Options = opts, Overlay = o, MaxHeight = 163 })
-	local box = get(combo, "Box")
-	local function openAt(y: number): (any, any)
-		H.setAbs(box, 30, y, 200, 19)
-		H.fire(box, "Activated", H.input({}), 1)
-		local list = get(o.Layer, "ComboList")
+H.section(
+	"the list is as tall as its rows, capped at MaxHeight and the room left; opens above when below is short",
+	function()
+		local o = Overlay.new()
+		H.setAbs(o.Layer, 0, 0, 800, 600)
+		local opts: { string } = {}
+		for i = 1, 61 do
+			opts[i] = `option {i}`
+		end
+		local combo = Combo.Combo<<string>>({
+			Text = "t",
+			Value = q.Source("option 1"),
+			Options = opts,
+			Overlay = o,
+			MaxHeight = 163,
+		})
+		local box = get(combo, "Box")
+		local function openAt(y: number): (any, any)
+			H.setAbs(box, 30, y, 200, 19)
+			H.fire(box, "Activated", H.input({}), 1)
+			local list = get(o.Layer, "ComboList")
+			local layout = H.findAll(list, function(i: any)
+				return i.ClassName == "UIListLayout"
+			end)[1] :: any
+			layout.AbsoluteContentSize = Vector2.new(200, 61 * 19) -- (the engine lays the rows out)
+			return list, get(o.Layer, "PopupHolder")
+		end
+		local list, holder = openAt(40)
+		assert(list.Size == UDim2.fromOffset(200, 163), `capped at MaxHeight ({list.Size})`)
+		assert(holder.AnchorPoint == Vector2.zero and holder.Position == UDim2.fromOffset(30, 59), "under the box")
+		o:CloseAll()
+		list, holder = openAt(500) -- 81 px left below, 500 above
+		assert(
+			holder.AnchorPoint == Vector2.new(0, 1) and holder.Position == UDim2.fromOffset(30, 500),
+			"above the box"
+		)
+		assert(list.Size == UDim2.fromOffset(200, 163))
+		o:CloseAll()
+		list = openAt(300) -- 281 below: room enough, a short list stays its own height
 		local layout = H.findAll(list, function(i: any)
 			return i.ClassName == "UIListLayout"
 		end)[1] :: any
-		layout.AbsoluteContentSize = Vector2.new(200, 61 * 19) -- (the engine lays the rows out)
-		return list, get(o.Layer, "PopupHolder")
+		layout.AbsoluteContentSize = Vector2.new(200, 57)
+		assert(list.Size == UDim2.fromOffset(200, 57), `as tall as its rows ({list.Size})`)
+		o:CloseAll()
+		q.dispose(combo)
+		q.dispose(o.Layer)
+		H.assertNoDebugOutput("list height")
 	end
-	local list, holder = openAt(40)
-	assert(list.Size == UDim2.fromOffset(200, 163), `capped at MaxHeight ({list.Size})`)
-	assert(holder.AnchorPoint == Vector2.zero and holder.Position == UDim2.fromOffset(30, 59), "under the box")
-	o:CloseAll()
-	list, holder = openAt(500) -- 81 px left below, 500 above
-	assert(holder.AnchorPoint == Vector2.new(0, 1) and holder.Position == UDim2.fromOffset(30, 500), "above the box")
-	assert(list.Size == UDim2.fromOffset(200, 163))
-	o:CloseAll()
-	list = openAt(300) -- 281 below: room enough, a short list stays its own height
-	local layout = H.findAll(list, function(i: any)
-		return i.ClassName == "UIListLayout"
-	end)[1] :: any
-	layout.AbsoluteContentSize = Vector2.new(200, 57)
-	assert(list.Size == UDim2.fromOffset(200, 57), `as tall as its rows ({list.Size})`)
-	o:CloseAll()
-	q.dispose(combo)
-	q.dispose(o.Layer)
-	H.assertNoDebugOutput("list height")
-end)
+)
 
 H.section("the chosen option shows the selected look; Escape / click-outside / destroy close", function()
 	local o = Overlay.new()
@@ -135,7 +147,10 @@ H.section("the chosen option shows the selected look; Escape / click-outside / d
 	local box = get(combo, "Box")
 	H.fire(box, "Activated", H.input({}), 1)
 	local rows = options(o.Layer)
-	assert(#rows == 3 and rows[2].BackgroundTransparency < 1 and rows[1].BackgroundTransparency == 1, "selected row is highlighted")
+	assert(
+		#rows == 3 and rows[2].BackgroundTransparency < 1 and rows[1].BackgroundTransparency == 1,
+		"selected row is highlighted"
+	)
 	value:Set(3)
 	assert(rows[3].BackgroundTransparency < 1 and rows[2].BackgroundTransparency == 1, "highlight follows the Source")
 	-- a non-escape key does nothing
@@ -180,7 +195,8 @@ end)
 H.section("ComboArray: the Source holds the index; duplicates are fine", function()
 	local o = Overlay.new()
 	local index = q.Source(2)
-	local combo = Combo.ComboArray<<string>>({ Text = "i", Index = index, Options = { "same", "other", "same" }, Overlay = o })
+	local combo =
+		Combo.ComboArray<<string>>({ Text = "i", Index = index, Options = { "same", "other", "same" }, Overlay = o })
 	local box = get(combo, "Box")
 	assert(box.Text == "other")
 	H.fire(box, "Activated", H.input({}), 1)
@@ -283,62 +299,70 @@ H.section("OnChange reports user picks only; Disabled blocks opening", function(
 	H.assertNoDebugOutput("onchange/disabled")
 end)
 
-H.section("the layer dying with the list open: popup closed, Escape listener back to baseline, reopening is quiet", function()
-	local o = Overlay.new()
-	local gui = ScreenGui({ o.Layer })
-	local value = q.Source("a")
-	local combo = Combo.Combo<<string>>({ Text = "Pick", Value = value, Options = { "a", "b" }, Overlay = o })
-	local box = get(combo, "Box")
-	local base = nBegan()
-	H.fire(box, "Activated", H.input({}), 1)
-	assert(o.Count:Get() == 1 and nBegan() == base + 1)
-	q.dispose(gui)
-	assert(o.Count:Get() == 0 and nBegan() == base)
-	H.fire(box, "Activated", H.input({}), 1) -- dead overlay: nothing, no error
-	assert(nBegan() == base)
-	q.dispose(combo)
-	H.assertNoDebugOutput("layer death")
-end)
+H.section(
+	"the layer dying with the list open: popup closed, Escape listener back to baseline, reopening is quiet",
+	function()
+		local o = Overlay.new()
+		local gui = ScreenGui({ o.Layer })
+		local value = q.Source("a")
+		local combo = Combo.Combo<<string>>({ Text = "Pick", Value = value, Options = { "a", "b" }, Overlay = o })
+		local box = get(combo, "Box")
+		local base = nBegan()
+		H.fire(box, "Activated", H.input({}), 1)
+		assert(o.Count:Get() == 1 and nBegan() == base + 1)
+		q.dispose(gui)
+		assert(o.Count:Get() == 0 and nBegan() == base)
+		H.fire(box, "Activated", H.input({}), 1) -- dead overlay: nothing, no error
+		assert(nBegan() == base)
+		q.dispose(combo)
+		H.assertNoDebugOutput("layer death")
+	end
+)
 
-
-H.section("closing the window the combo is in (an ANCESTOR hidden) closes the open list; watchers only while open", function()
-	local o = Overlay.new()
-	local win = Frame({})
-	local inner = Frame({})
-	inner.Parent = win
-	local combo = Combo.Combo<<number>>({ Text = "n", Value = q.Source(1), Options = { 1, 2 }, Overlay = o })
-	combo.Parent = inner
-	local box = get(combo, "Box")
-	local winVisible = (win :: any):GetPropertyChangedSignal("Visible")
-	local idle = #winVisible.connections
-	H.fire(box, "Activated", H.input({}), 1)
-	assert(o.Count:Get() == 1 and #winVisible.connections == idle + 1, "open: the ancestors are watched")
-	-- an unrelated property or Visible = true does nothing
-	win.Visible = true
-	assert(o.Count:Get() == 1)
-	win.Visible = false
-	assert(o.Count:Get() == 0 and #winVisible.connections == idle, "hidden ancestor closed the list; watchers dropped")
-	win.Visible = true
-	-- the box itself hidden, and a closed list leaves nothing behind either way
-	H.fire(box, "Activated", H.input({}), 1)
-	box.Visible = false
-	assert(o.Count:Get() == 0, "box hidden")
-	box.Visible = true
-	-- the ScreenGui disabled
-	local gui = ScreenGui({ ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
-	win.Parent = gui
-	H.fire(box, "Activated", H.input({}), 1)
-	gui.Enabled = false
-	assert(o.Count:Get() == 0, "ScreenGui disabled")
-	-- a hidden window does not stop the list from opening again once shown
-	gui.Enabled = true
-	H.fire(box, "Activated", H.input({}), 1)
-	assert(o.Count:Get() == 1)
-	H.fire(get(o.Layer, "Catcher"), "Activated", H.input({}), 1)
-	assert(o.Count:Get() == 0 and #winVisible.connections == idle)
-	q.dispose(gui)
-	q.dispose(o.Layer)
-	H.assertNoDebugOutput("ancestor hidden")
-end)
+H.section(
+	"closing the window the combo is in (an ANCESTOR hidden) closes the open list; watchers only while open",
+	function()
+		local o = Overlay.new()
+		local win = Frame({})
+		local inner = Frame({})
+		inner.Parent = win
+		local combo = Combo.Combo<<number>>({ Text = "n", Value = q.Source(1), Options = { 1, 2 }, Overlay = o })
+		combo.Parent = inner
+		local box = get(combo, "Box")
+		local winVisible = (win :: any):GetPropertyChangedSignal("Visible")
+		local idle = #winVisible.connections
+		H.fire(box, "Activated", H.input({}), 1)
+		assert(o.Count:Get() == 1 and #winVisible.connections == idle + 1, "open: the ancestors are watched")
+		-- an unrelated property or Visible = true does nothing
+		win.Visible = true
+		assert(o.Count:Get() == 1)
+		win.Visible = false
+		assert(
+			o.Count:Get() == 0 and #winVisible.connections == idle,
+			"hidden ancestor closed the list; watchers dropped"
+		)
+		win.Visible = true
+		-- the box itself hidden, and a closed list leaves nothing behind either way
+		H.fire(box, "Activated", H.input({}), 1)
+		box.Visible = false
+		assert(o.Count:Get() == 0, "box hidden")
+		box.Visible = true
+		-- the ScreenGui disabled
+		local gui = ScreenGui({ ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
+		win.Parent = gui
+		H.fire(box, "Activated", H.input({}), 1)
+		gui.Enabled = false
+		assert(o.Count:Get() == 0, "ScreenGui disabled")
+		-- a hidden window does not stop the list from opening again once shown
+		gui.Enabled = true
+		H.fire(box, "Activated", H.input({}), 1)
+		assert(o.Count:Get() == 1)
+		H.fire(get(o.Layer, "Catcher"), "Activated", H.input({}), 1)
+		assert(o.Count:Get() == 0 and #winVisible.connections == idle)
+		q.dispose(gui)
+		q.dispose(o.Layer)
+		H.assertNoDebugOutput("ancestor hidden")
+	end
+)
 
 H.done()

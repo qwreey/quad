@@ -43,7 +43,9 @@ H.section("mount: structure, size, instance count", function()
 	local stroke = H.find(box, "Outline")
 	assert(stroke.Thickness == 2 and stroke.Color == L.OnSurfaceVariant, "2 px outline, unchecked color")
 	assert(box.BackgroundTransparency == 1, "unchecked box is not filled")
-	assert(H.find(box, "CheckShort").BackgroundTransparency == 1 and H.find(box, "CheckLong").BackgroundTransparency == 1)
+	assert(
+		H.find(box, "CheckShort").BackgroundTransparency == 1 and H.find(box, "CheckLong").BackgroundTransparency == 1
+	)
 	assert(#class(cb, "CanvasGroup") == 0, "no CanvasGroup at rest")
 	q.dispose(cb)
 	H.assertNoDebugOutput("checkbox mount")
@@ -64,13 +66,19 @@ H.section("click toggles Source; Source drives UI both ways; OnChange only for u
 	assert(v:Get() == true and #changes == 1 and changes[1] == true, "click writes the Source")
 	assert(box.BackgroundTransparency == 0 and box.BackgroundColor3 == L.Primary, "checked: filled primary")
 	assert(H.find(box, "Outline").Color == L.Primary)
-	assert(H.find(box, "CheckShort").BackgroundTransparency == 0 and H.find(box, "CheckShort").BackgroundColor3 == L.OnPrimary)
+	assert(
+		H.find(box, "CheckShort").BackgroundTransparency == 0
+			and H.find(box, "CheckShort").BackgroundColor3 == L.OnPrimary
+	)
 	assert(H.find(box, "CheckShort").Rotation == 45 and H.find(box, "CheckLong").Rotation == -45)
 	assert(H.find(box, "Dash").BackgroundTransparency == 1)
 	-- Source -> UI
 	v:Set(false)
 	settle()
-	assert(box.BackgroundTransparency == 1 and H.find(box, "CheckLong").BackgroundTransparency == 1, "programmatic uncheck")
+	assert(
+		box.BackgroundTransparency == 1 and H.find(box, "CheckLong").BackgroundTransparency == 1,
+		"programmatic uncheck"
+	)
 	assert(#changes == 1, "programmatic writes do not call OnChange")
 	H.fire(cb, "Activated", H.input({}), 1)
 	H.fire(cb, "Activated", H.input({}), 1)
@@ -108,7 +116,10 @@ H.section("indeterminate: dash, click checks it, owner clears the flag", functio
 	H.fire(cb, "Activated", H.input({}), 1)
 	settle()
 	assert(v:Get() == true and ind:Get() == false)
-	assert(H.find(box, "Dash").BackgroundTransparency == 1 and H.find(box, "CheckShort").BackgroundTransparency == 0, "dash -> check")
+	assert(
+		H.find(box, "Dash").BackgroundTransparency == 1 and H.find(box, "CheckShort").BackgroundTransparency == 0,
+		"dash -> check"
+	)
 	q.dispose(cb)
 	H.assertNoDebugOutput("checkbox indeterminate")
 end)
@@ -120,7 +131,10 @@ H.section("error roles", function()
 	assert(H.find(cb, "Outline").Color == L.Error, "unchecked error outline")
 	local ck = Checkbox({ Value = q.Source(true), Error = err })
 	settle()
-	assert(H.find(ck, "Box").BackgroundColor3 == L.Error and H.find(H.find(ck, "Box"), "CheckShort").BackgroundColor3 == L.OnError)
+	assert(
+		H.find(ck, "Box").BackgroundColor3 == L.Error
+			and H.find(H.find(ck, "Box"), "CheckShort").BackgroundColor3 == L.OnError
+	)
 	err:Set(false)
 	settle()
 	assert(H.find(ck, "Box").BackgroundColor3 == L.Primary)
@@ -163,51 +177,69 @@ H.section("disabled blocks input and uses 38 % roles", function()
 	H.assertNoDebugOutput("checkbox disabled")
 end)
 
-H.section("toggle motion: bars close in the OLD color, the look swaps at the midpoint, bars reopen in the new color", function()
-	local v = q.Source(false)
-	local cb = Checkbox({ Value = v })
-	local box = H.find(cb, "Box")
-	local left = H.find(box, "BarLeft")
-	local bars = H.find(box, "Bars")
-	assert(left.Size == UDim2.fromScale(0, 1) and left.Parent == bars and bars.ZIndex == 2, "bars rest at zero width, above the marks")
-	local STROKE, OVERLAP = 2, 1
-	local function barsOk(what: string)
-		local n = box.Size.X.Offset - 2 * STROKE + 2 * OVERLAP
-		assert(bars.Size == UDim2.fromOffset(n, n), what .. ": Bars = box - 2*STROKE + 2*OVERLAP, got " .. tostring(bars.Size))
+H.section(
+	"toggle motion: bars close in the OLD color, the look swaps at the midpoint, bars reopen in the new color",
+	function()
+		local v = q.Source(false)
+		local cb = Checkbox({ Value = v })
+		local box = H.find(cb, "Box")
+		local left = H.find(box, "BarLeft")
+		local bars = H.find(box, "Bars")
+		assert(
+			left.Size == UDim2.fromScale(0, 1) and left.Parent == bars and bars.ZIndex == 2,
+			"bars rest at zero width, above the marks"
+		)
+		local STROKE, OVERLAP = 2, 1
+		local function barsOk(what: string)
+			local n = box.Size.X.Offset - 2 * STROKE + 2 * OVERLAP
+			assert(
+				bars.Size == UDim2.fromOffset(n, n),
+				what .. ": Bars = box - 2*STROKE + 2*OVERLAP, got " .. tostring(bars.Size)
+			)
+		end
+		barsOk("rest")
+		assert(bars.Size == UDim2.fromOffset(16, 16))
+		v:Set(true)
+		H.advance(0.075) -- halfway through the close
+		assert(near(left.Size.X.Scale, 0.2), "left bar half way in: " .. tostring(left.Size))
+		assert(left.BackgroundColor3 == L.OnSurfaceVariant, "closing in the old (unchecked) outline color")
+		assert(
+			box.BackgroundTransparency == 1 and H.find(box, "CheckShort").BackgroundTransparency == 1,
+			"old look still shown"
+		)
+		assert(box.Size.X.Offset > 18, "box swells while it closes")
+		barsOk("mid close")
+		H.advance(0.1) -- past the midpoint
+		barsOk("reopening")
+		assert(
+			box.BackgroundTransparency == 0 and H.find(box, "CheckShort").BackgroundTransparency == 0,
+			"new look swapped in"
+		)
+		assert(left.BackgroundColor3 == L.Primary, "reopening in the new color")
+		assert(left.Size.X.Scale > 0 and left.Size.X.Scale < 0.4)
+		H.advance(0.2)
+		assert(left.Size == UDim2.fromScale(0, 1) and box.Size == UDim2.fromOffset(18, 18), "back at rest")
+		-- an interrupting change resumes from the current bar width (no jump back to zero)
+		v:Set(false)
+		H.advance(0.05)
+		local w = left.Size.X.Scale
+		v:Set(true)
+		H.advance(0.01)
+		assert(left.Size.X.Scale >= w, "resumed, not restarted")
+		H.advance(0.5)
+		assert(left.Size == UDim2.fromScale(0, 1) and box.BackgroundTransparency == 0)
+		q.dispose(cb)
+		H.assertNoDebugOutput("checkbox motion")
 	end
-	barsOk("rest")
-	assert(bars.Size == UDim2.fromOffset(16, 16))
-	v:Set(true)
-	H.advance(0.075) -- halfway through the close
-	assert(near(left.Size.X.Scale, 0.2), "left bar half way in: " .. tostring(left.Size))
-	assert(left.BackgroundColor3 == L.OnSurfaceVariant, "closing in the old (unchecked) outline color")
-	assert(box.BackgroundTransparency == 1 and H.find(box, "CheckShort").BackgroundTransparency == 1, "old look still shown")
-	assert(box.Size.X.Offset > 18, "box swells while it closes")
-	barsOk("mid close")
-	H.advance(0.1) -- past the midpoint
-	barsOk("reopening")
-	assert(box.BackgroundTransparency == 0 and H.find(box, "CheckShort").BackgroundTransparency == 0, "new look swapped in")
-	assert(left.BackgroundColor3 == L.Primary, "reopening in the new color")
-	assert(left.Size.X.Scale > 0 and left.Size.X.Scale < 0.4)
-	H.advance(0.2)
-	assert(left.Size == UDim2.fromScale(0, 1) and box.Size == UDim2.fromOffset(18, 18), "back at rest")
-	-- an interrupting change resumes from the current bar width (no jump back to zero)
-	v:Set(false)
-	H.advance(0.05)
-	local w = left.Size.X.Scale
-	v:Set(true)
-	H.advance(0.01)
-	assert(left.Size.X.Scale >= w, "resumed, not restarted")
-	H.advance(0.5)
-	assert(left.Size == UDim2.fromScale(0, 1) and box.BackgroundTransparency == 0)
-	q.dispose(cb)
-	H.assertNoDebugOutput("checkbox motion")
-end)
+)
 
 H.section("Label: the text belongs to the control (hover lights the box's layer, a click toggles)", function()
 	local v = q.Source(false)
 	local cb = Checkbox({ Value = v, Label = "Agree" })
-	assert(cb.Size == UDim2.fromOffset(0, 48) and cb.AutomaticSize == Enum.AutomaticSize.X, "host grows to hold the text")
+	assert(
+		cb.Size == UDim2.fromOffset(0, 48) and cb.AutomaticSize == Enum.AutomaticSize.X,
+		"host grows to hold the text"
+	)
 	local label = H.find(cb, "Label")
 	assert(label.Parent == cb and label.Text == "Agree" and label.Position == UDim2.fromOffset(48, 0))
 	assert(H.find(cb, "Target").Position == UDim2.fromOffset(24, 24), "box placed by offset on the auto-sized host")
@@ -215,13 +247,19 @@ H.section("Label: the text belongs to the control (hover lights the box's layer,
 	-- the label is a child of the host button: the host's hover / click ARE the label's
 	H.fire(cb, "MouseEnter")
 	H.finishTweens()
-	assert(near(H.find(cb, "StateLayer").BackgroundTransparency, 1 - Tokens.State.Opacity.Hover), "hover over the row lights the layer")
+	assert(
+		near(H.find(cb, "StateLayer").BackgroundTransparency, 1 - Tokens.State.Opacity.Hover),
+		"hover over the row lights the layer"
+	)
 	H.fire(cb, "Activated", H.input({}), 1)
 	assert(v:Get() == true)
 	-- a press that starts on the text ripples from the layer's center
 	H.setAbs(H.find(cb, "StateLayer"), 4, 4, 40, 40)
 	H.fire(cb, "InputBegan", H.input({ Position = Vector3.new(120, 24, 0) }))
-	assert(H.find(cb, "RippleCircle").Position == UDim2.fromOffset(20, 20), "press on the label: ripple from the center")
+	assert(
+		H.find(cb, "RippleCircle").Position == UDim2.fromOffset(20, 20),
+		"press on the label: ripple from the center"
+	)
 	H.fire(cb, "InputEnded", H.input({}))
 	H.advance(1)
 	q.dispose(cb)

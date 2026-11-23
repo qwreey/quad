@@ -44,10 +44,37 @@ return StoryKit.story({
 				StoryKit.rebuild<<Look>>(look, function(l: Look)
 					local icon: string? = if l.Icon then ICON else nil
 					return row({
-						Material.Chip.Assist({ Label = c.Label, Icon = icon, Elevated = l.Elevated, Disabled = c.Disabled, OnClick = tap, Theme = theme }),
-						Material.Chip.Suggestion({ Label = c.Label, Elevated = l.Elevated, Disabled = c.Disabled, OnClick = tap, Theme = theme }),
-						Material.Chip.Filter({ Label = c.Label, Selected = selected, Icon = icon, Elevated = l.Elevated, Disabled = c.Disabled, Theme = theme }),
-						Material.Chip.Input({ Label = c.Label, Icon = icon, OnRemove = tap, Elevated = l.Elevated, Disabled = c.Disabled, Theme = theme }),
+						Material.Chip.Assist({
+							Label = c.Label,
+							Icon = icon,
+							Elevated = l.Elevated,
+							Disabled = c.Disabled,
+							OnClick = tap,
+							Theme = theme,
+						}),
+						Material.Chip.Suggestion({
+							Label = c.Label,
+							Elevated = l.Elevated,
+							Disabled = c.Disabled,
+							OnClick = tap,
+							Theme = theme,
+						}),
+						Material.Chip.Filter({
+							Label = c.Label,
+							Selected = selected,
+							Icon = icon,
+							Elevated = l.Elevated,
+							Disabled = c.Disabled,
+							Theme = theme,
+						}),
+						Material.Chip.Input({
+							Label = c.Label,
+							Icon = icon,
+							OnRemove = tap,
+							Elevated = l.Elevated,
+							Disabled = c.Disabled,
+							Theme = theme,
+						}),
 					})
 				end)
 			),

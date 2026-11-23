@@ -27,7 +27,10 @@ H.section("Selectable: toggle mode round trip + OnClick order", function()
 	sel:Set(false)
 	assert(row.BackgroundTransparency == 1)
 	H.fire(row, "MouseEnter", 1, 1)
-	assert(row.BackgroundTransparency == style.Transparency.HeaderHovered:Get() and row.BackgroundColor3 == style.Color.HeaderHovered:Get())
+	assert(
+		row.BackgroundTransparency == style.Transparency.HeaderHovered:Get()
+			and row.BackgroundColor3 == style.Color.HeaderHovered:Get()
+	)
 	H.fire(row, "InputBegan", H.input({}))
 	assert(row.BackgroundTransparency == style.Transparency.HeaderActive:Get())
 	H.fire(row, "MouseLeave")
@@ -61,30 +64,40 @@ H.section("Selectable: group mode shares one Value Source", function()
 	H.assertNoDebugOutput("selectable group")
 end)
 
-H.section("Disabled: no click, no hover look, dimmed text; SelectableOption roles match RadioButton (Value = Source, Option = T)", function()
-	local flag = q.Source(false)
-	local clicks = 0
-	local off = q.Source(true)
-	local row = Selectable({ Text = "R", Selected = flag, Disabled = off, OnClick = function()
-		clicks += 1
-	end }) :: any
-	H.fire(row, "MouseEnter", 0, 0)
-	assert(row.BackgroundTransparency == 1, "disabled: hover shows nothing")
-	H.fire(row, "Activated", H.input({}), 1)
-	assert(flag:Get() == false and clicks == 0)
-	assert(row.TextTransparency == style.Transparency.TextDisabled:Get() and row.TextColor3 == style.Color.TextDisabled:Get())
-	off:Set(false)
-	H.fire(row, "Activated", H.input({}), 1)
-	assert(flag:Get() == true and clicks == 1 and row.BackgroundTransparency ~= 1)
-	q.dispose(row)
+H.section(
+	"Disabled: no click, no hover look, dimmed text; SelectableOption roles match RadioButton (Value = Source, Option = T)",
+	function()
+		local flag = q.Source(false)
+		local clicks = 0
+		local off = q.Source(true)
+		local row = Selectable({
+			Text = "R",
+			Selected = flag,
+			Disabled = off,
+			OnClick = function()
+				clicks += 1
+			end,
+		}) :: any
+		H.fire(row, "MouseEnter", 0, 0)
+		assert(row.BackgroundTransparency == 1, "disabled: hover shows nothing")
+		H.fire(row, "Activated", H.input({}), 1)
+		assert(flag:Get() == false and clicks == 0)
+		assert(
+			row.TextTransparency == style.Transparency.TextDisabled:Get()
+				and row.TextColor3 == style.Color.TextDisabled:Get()
+		)
+		off:Set(false)
+		H.fire(row, "Activated", H.input({}), 1)
+		assert(flag:Get() == true and clicks == 1 and row.BackgroundTransparency ~= 1)
+		q.dispose(row)
 
-	local pick = q.Source("a")
-	local b = SelectableOption<<string>>({ Text = "B", Value = pick, Option = "b", Disabled = true }) :: any
-	H.fire(b, "Activated", H.input({}), 1)
-	assert(pick:Get() == "a", "a disabled option does not select")
-	q.dispose(b)
-	H.assertNoDebugOutput("selectable disabled")
-end)
-
+		local pick = q.Source("a")
+		local b = SelectableOption<<string>>({ Text = "B", Value = pick, Option = "b", Disabled = true }) :: any
+		H.fire(b, "Activated", H.input({}), 1)
+		assert(pick:Get() == "a", "a disabled option does not select")
+		q.dispose(b)
+		H.assertNoDebugOutput("selectable disabled")
+	end
+)
 
 H.done()

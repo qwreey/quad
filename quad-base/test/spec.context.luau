@@ -14,7 +14,9 @@ type Store<T> = QuadTypes.Store<T>
 local SPEC_FILE = "spec.context.luau"
 local Context = Quad.Context
 
-print("=== 1. 생성·브랜드·tostring — Context()는 콜러블 네임스페이스, Provider는 frozen 신원 키(이름은 선택) ===")
+print(
+	"=== 1. 생성·브랜드·tostring — Context()는 콜러블 네임스페이스, Provider는 frozen 신원 키(이름은 선택) ==="
+)
 do
 	local ctx = Context()
 	local p = Context.Provider()
@@ -33,7 +35,9 @@ do
 end
 
 print()
-print("=== 2. Set/Get/Peek — 타입은 Provider<T>의 팬텀 T로 추론; Get은 없으면 에러(호출 줄 blame), Peek은 nil ===")
+print(
+	"=== 2. Set/Get/Peek — 타입은 Provider<T>의 팬텀 T로 추론; Get은 없으면 에러(호출 줄 blame), Peek은 nil ==="
+)
 do
 	type Inv = { Items: QuadTypes.Source<number> } -- Store defaults are Sources
 	local InventoryProvider = Context.Provider("Inventory") :: QuadTypes.Provider<Store<Inv>>
@@ -67,7 +71,10 @@ do
 		local ok, err = pcall(function()
 			return (ctx :: any)[fnName](ctx, {}, 1)
 		end)
-		assert(not ok and string.find(tostring(err), `Context:{fnName}: key must be a Provider`, 1, true), tostring(err))
+		assert(
+			not ok and string.find(tostring(err), `Context:{fnName}: key must be a Provider`, 1, true),
+			tostring(err)
+		)
 	end
 	local ok, err = pcall(function()
 		return ctx:Set(P, nil :: any)
@@ -77,12 +84,17 @@ do
 	assert(ctx:Get(P) == 2, "later Set wins")
 	local B = Context.Provider() :: QuadTypes.Provider<boolean>
 	ctx:Set(B, false)
-	assert(ctx:Get(B) == false and ctx:Peek(B) == false and ctx:Peek(B) ~= nil, "false is a value (only nil is absence)")
+	assert(
+		ctx:Get(B) == false and ctx:Peek(B) == false and ctx:Peek(B) ~= nil,
+		"false is a value (only nil is absence)"
+	)
 	print("PASS")
 end
 
 print()
-print("=== 4. 중간 계층 — 스키마를 모르는 셸이 가방을 그대로 내리고, 깊은 자식이 자기 키만 읽는다 ===")
+print(
+	"=== 4. 중간 계층 — 스키마를 모르는 셸이 가방을 그대로 내리고, 깊은 자식이 자기 키만 읽는다 ==="
+)
 do
 	local ThemeProvider = Context.Provider("Theme") :: QuadTypes.Provider<string>
 	local UserProvider = Context.Provider("User") :: QuadTypes.Provider<{ Name: string }>
@@ -98,7 +110,9 @@ do
 end
 
 print()
-print("=== round13 Q102 (a) (user decision 2026-09-28) - Context() takes no arguments; an initial table used to be dropped silently ===")
+print(
+	"=== round13 Q102 (a) (user decision 2026-09-28) - Context() takes no arguments; an initial table used to be dropped silently ==="
+)
 do
 	local P = Context.Provider()
 	local errLine = 0
@@ -106,12 +120,18 @@ do
 		errLine = (debug.info(1, "l") :: any) + 1
 		return (Context :: any)({ [P] = 1 })
 	end)
-	assert(not ok and string.find(tostring(err), "Quad0255 Context: takes no arguments (got 1 argument)", 1, true) ~= nil, "initial table refused: " .. tostring(err))
+	assert(
+		not ok and string.find(tostring(err), "Quad0255 Context: takes no arguments (got 1 argument)", 1, true) ~= nil,
+		"initial table refused: " .. tostring(err)
+	)
 	mock.assertBlamesUser(err, SPEC_FILE, "Context(args) blames the user's call line", errLine)
 	local ok2, err2 = pcall(function()
 		return (Context :: any)(nil)
 	end)
-	assert(not ok2 and string.find(tostring(err2), "(got 1 argument)", 1, true) ~= nil, "an explicit nil counts as an argument: " .. tostring(err2))
+	assert(
+		not ok2 and string.find(tostring(err2), "(got 1 argument)", 1, true) ~= nil,
+		"an explicit nil counts as an argument: " .. tostring(err2)
+	)
 	assert(Quad.isContext(Context()), "no-argument call unchanged")
 	print("PASS")
 end

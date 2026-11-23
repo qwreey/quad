@@ -63,9 +63,12 @@ return StoryKit.story({
 			{ Id = 3, Name = "Gamma" },
 		})
 
-		local config: q.State<Config> = c.Lines:Compute(function(self: q.StateData<any>, _prev: Config?, clickable: q.State<any>): Config
-			return { Lines = tonumber(self:Get()) or 1, Clickable = clickable:Get() == true }
-		end, c.Clickable)
+		local config: q.State<Config> = c.Lines:Compute(
+			function(self: q.StateData<any>, _prev: Config?, clickable: q.State<any>): Config
+				return { Lines = tonumber(self:Get()) or 1, Clickable = clickable:Get() == true }
+			end,
+			c.Clickable
+		)
 
 		local single = StoryKit.rebuild<<Config>>(config, function(cfg: Config)
 			return Material.ListItem({

@@ -63,7 +63,10 @@ local function checkKey(name: any, what: string)
 		-- allocating a Source; a number would silently break `Names(): { string }`;
 		-- "" would ride `Attr(store)` to `setAttr("")`.
 		-- Ref: H-201 H-443 G-13 round3 (external review)
-		Err.errorBeforeNearest(`Quad0193 Store: {what} must be a non-empty string (got {if name == "" then '""' else typeof(name)})`, SURFACE)
+		Err.errorBeforeNearest(
+			`Quad0193 Store: {what} must be a non-empty string (got {if name == "" then '""' else typeof(name)})`,
+			SURFACE
+		)
 	end
 	if isReserved(name) then
 		Err.errorBeforeNearest(`Quad0194 Store: "{name}" is a reserved store key`, SURFACE)
@@ -130,13 +133,22 @@ local function Init(module: any)
 		-- Ref: H-204
 		if defaults ~= nil then
 			if type(defaults) ~= "table" then
-				Err.errorBeforeNearest(`Quad0195 Store: defaults must be a table of Sources (got {typeof(defaults)})`, SURFACE)
+				Err.errorBeforeNearest(
+					`Quad0195 Store: defaults must be a table of Sources (got {typeof(defaults)})`,
+					SURFACE
+				)
 			end
 			if getmetatable(defaults) ~= nil then
-				Err.errorBeforeNearest("Quad0196 Store: defaults must be a plain table without a metatable (a bare Source instead of { name = Source }?)", SURFACE)
+				Err.errorBeforeNearest(
+					"Quad0196 Store: defaults must be a plain table without a metatable (a bare Source instead of { name = Source }?)",
+					SURFACE
+				)
 			end
 			if Brand.isPlainBranded(defaults) then -- the frozen-plain-table gate (see `isPlainBranded`), with its own message
-				Err.errorBeforeNearest("Quad0197 Store: defaults must be a plain { name = Source } table (got an AttrKey/Mapper descriptor)", SURFACE)
+				Err.errorBeforeNearest(
+					"Quad0197 Store: defaults must be a plain { name = Source } table (got an AttrKey/Mapper descriptor)",
+					SURFACE
+				)
 			end
 		end
 		-- `or {}`: `Store<<{}>>()` is valid; each key goes through the same predicate as `Of`
@@ -145,7 +157,10 @@ local function Init(module: any)
 		for name, value in self do
 			checkKey(name, "key")
 			if not isSource(value) then
-				Err.errorBeforeNearest(`Quad0198 Store: default for "{tostring(name)}" is not a Source (got {typeof(value)})`, SURFACE)
+				Err.errorBeforeNearest(
+					`Quad0198 Store: default for "{tostring(name)}" is not a Source (got {typeof(value)})`,
+					SURFACE
+				)
 			end
 		end
 		setmetatable(self, Impl)

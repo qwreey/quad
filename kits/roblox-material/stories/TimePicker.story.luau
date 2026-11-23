@@ -50,13 +50,17 @@ return StoryKit.story({
 		local time = q.Source<<Time>>(Clock.time(9, 30))
 		local modalTime = q.Source<<Time>>(Clock.time(18, 45))
 
-		local config: q.State<Config> = c.Is24Hour:Compute(function(self: q.StateData<any>, _prev: Config?, layout: q.State<any>, locale: q.State<any>): Config
-			return {
-				Is24Hour = self:Get() == true,
-				LayoutType = layout:Get(),
-				Locale = locale:Get(),
-			}
-		end, c.LayoutType, c.Locale)
+		local config: q.State<Config> = c.Is24Hour:Compute(
+			function(self: q.StateData<any>, _prev: Config?, layout: q.State<any>, locale: q.State<any>): Config
+				return {
+					Is24Hour = self:Get() == true,
+					LayoutType = layout:Get(),
+					Locale = locale:Get(),
+				}
+			end,
+			c.LayoutType,
+			c.Locale
+		)
 
 		local pickers = StoryKit.rebuild<<Config>>(config, function(cfg: Config)
 			return Frame {
@@ -96,13 +100,21 @@ return StoryKit.story({
 			UIPaddingOffset = 24,
 			UIListLayout { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 12) },
 			pickers,
-			text(theme, time:Compute(function(self: q.StateData<Time>): string
-				local t = self:Get()
-				return `Value: {Clock.format(t, false)} ({Clock.format(t, true)})`
-			end), 2),
-			text(theme, modalTime:Compute(function(self: q.StateData<Time>): string
-				return `Modal (committed on OK): {Clock.format(self:Get(), true)}`
-			end), 3),
+			text(
+				theme,
+				time:Compute(function(self: q.StateData<Time>): string
+					local t = self:Get()
+					return `Value: {Clock.format(t, false)} ({Clock.format(t, true)})`
+				end),
+				2
+			),
+			text(
+				theme,
+				modalTime:Compute(function(self: q.StateData<Time>): string
+					return `Modal (committed on OK): {Clock.format(self:Get(), true)}`
+				end),
+				3
+			),
 			Material.Button({
 				Theme = theme,
 				Variant = "Tonal",

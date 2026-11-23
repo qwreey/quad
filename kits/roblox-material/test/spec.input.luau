@@ -23,7 +23,10 @@ local function newListener(): any
 	}
 end
 local function listenerConns(l: any): number
-	return #l.InputBegan.connections + #l.InputChanged.connections + #l.InputEnded.connections + #l.MouseMoved.connections
+	return #l.InputBegan.connections
+		+ #l.InputChanged.connections
+		+ #l.InputEnded.connections
+		+ #l.MouseMoved.connections
 end
 
 H.section("default: the engine (harness fake) service", function()
@@ -38,7 +41,10 @@ H.section("use(listener): drag routes to the listener, engine untouched, restore
 	assert(Input.isOverridden() and (Input.service() :: any) ~= UIS)
 	assert(Input.guiInset() == Vector2.new(0, 0), "no inset while overridden")
 	assert(#l.MouseMoved.connections == 1, "one MouseMoved connection")
-	assert(#l.InputBegan.connections == 1 and #l.InputEnded.connections == 1, "button tracking: one InputBegan + one InputEnded")
+	assert(
+		#l.InputBegan.connections == 1 and #l.InputEnded.connections == 1,
+		"button tracking: one InputBegan + one InputEnded"
+	)
 
 	local v = q.Source(0)
 	local s = Slider({ Value = v, Min = 0, Max = 100 })
@@ -47,9 +53,13 @@ H.section("use(listener): drag routes to the listener, engine untouched, restore
 	assert(math.abs(v:Get() - 25) < 1e-6, "press jumps")
 	assert(#l.InputChanged.connections == 1 and #l.InputEnded.connections == 2, "drag connections are on the listener")
 	assert(conns(UIS) == baseEngine, "nothing on the engine service")
-	l.InputChanged:Fire(H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(210, 60, 0) }))
+	l.InputChanged:Fire(
+		H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(210, 60, 0) })
+	)
 	assert(math.abs(v:Get() - 50) < 1e-6, "listener move drives the slider, got " .. v:Get())
-	UIS.InputChanged:Fire(H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(310, 60, 0) }))
+	UIS.InputChanged:Fire(
+		H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(310, 60, 0) })
+	)
 	assert(math.abs(v:Get() - 50) < 1e-6, "engine signal is ignored")
 	l.InputEnded:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(210, 60, 0) }))
 	assert(#l.InputChanged.connections == 0 and #l.InputEnded.connections == 1, "drag ended: closed (tracking stays)")
@@ -120,7 +130,9 @@ H.section("default mode: drag on the engine service, closed at the end", functio
 	H.setAbs(s, 104, 50, 212, 40) -- M3 Slider: handle inset 6 -> a 200 px rail from x = 110
 	H.fire(s, "InputBegan", H.input({ Position = Vector3.new(160, 60, 0) }))
 	assert(conns(UIS) == baseEngine + 3)
-	UIS.InputEnded:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(160, 60, 0) }))
+	UIS.InputEnded:Fire(
+		H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(160, 60, 0) })
+	)
 	assert(conns(UIS) == baseEngine)
 	q.dispose(s)
 	H.assertNoDebugOutput("input default")

@@ -115,7 +115,9 @@ local function checkOverlappingRun(node: any, recompute: any, runThreads: { [any
 		return
 	end
 	if stackHas(recompute, prior) then
-		debugPrint("State: Compute fn entered while an earlier run of this node has not returned - the fn yielded or re-entered (undefined)")
+		debugPrint(
+			"State: Compute fn entered while an earlier run of this node has not returned - the fn yielded or re-entered (undefined)"
+		)
 	end
 end
 
@@ -247,7 +249,10 @@ local function createImpl(module: any)
 			end
 		end
 		if self._computing == gen then
-			Err.errorBeforeNearest("Quad0184 State: Compute fn is already running for this value - a dependency cycle (the fn reads its own value, directly or through a downstream State), a yield inside the fn, or an earlier read that threw (it runs again once an upstream changes)", SURFACE)
+			Err.errorBeforeNearest(
+				"Quad0184 State: Compute fn is already running for this value - a dependency cycle (the fn reads its own value, directly or through a downstream State), a yield inside the fn, or an earlier read that threw (it runs again once an upstream changes)",
+				SURFACE
+			)
 		end
 		if module.debug then
 			checkOverlappingRun(self, Impl._recompute, debugRunThreads)
@@ -272,7 +277,10 @@ local function createImpl(module: any)
 			-- forces it first the nearest tagged frame is `StateHandler.luau` (quad internals);
 			-- the user's entry line (their `drive`/creation) is the useful one.
 			-- Ref: 2026-09-07 H-205 H-231 H-416 Q7 third (a), round14
-			Err.errorBefore("Quad0181 State: a Compute function returned a Modifier - State/Source cannot hold Modifiers", SURFACE) -- error-code: shared
+			Err.errorBefore(
+				"Quad0181 State: a Compute function returned a Modifier - State/Source cannot hold Modifiers", -- error-code: shared
+				SURFACE
+			)
 		end
 		-- Written even when an upstream moved during fn (UB - the counters then disagree and the next `Get`
 		-- recomputes): validity is held by the two counters, and `_cache` is also the next run's `previous`.
@@ -388,7 +396,10 @@ local function createImpl(module: any)
 	-- `state:Gate(setup)`; `setup(emit) -> onUpstreamEmit`. Returns a State<T> (same T).
 	function Impl.Gate(self: any, setup: any): any
 		if type(setup) ~= "function" then
-			Err.errorBeforeNearest(`Quad0188 State: Gate setup must be a function (emit) -> onUpstreamEmit (got {typeof(setup)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0188 State: Gate setup must be a function (emit) -> onUpstreamEmit (got {typeof(setup)})`,
+				SURFACE
+			)
 		end
 		local node = newNode({ self }, passThrough, GateImpl) -- StateBrand + seeding + `_hold` like any node
 		node._withheld = newWithheld()
@@ -413,7 +424,10 @@ local function createImpl(module: any)
 	-- (source-state-plan, state:Observer). Body lives in `Observer.luau`.
 	function Impl.Observer(self: any, fn: any?): any
 		if fn ~= nil and type(fn) ~= "function" then
-			Err.errorBeforeNearest(`Quad0190 State: Observer fn must be a function or nil (got {typeof(fn)}) - nil makes the always-observe utility`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0190 State: Observer fn must be a function or nil (got {typeof(fn)}) - nil makes the always-observe utility`,
+				SURFACE
+			)
 		end
 		return ObserverImpl.new(self, fn)
 	end
@@ -432,7 +446,12 @@ local function createImpl(module: any)
 			return (factory :: any)(self)
 		end
 		if type(factory) ~= "table" or type(factory.__apply) ~= "function" then
-			Err.errorBeforeNearest(`Quad0191 State: Apply factory must be a function or an object with an __apply method (got {typeof(factory)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0191 State: Apply factory must be a function or an object with an __apply method (got {typeof(
+					factory
+				)})`,
+				SURFACE
+			)
 		end
 		return (factory :: any):__apply(self) -- method form: `self` there is the factory object
 	end

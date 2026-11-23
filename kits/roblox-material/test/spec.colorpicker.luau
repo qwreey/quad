@@ -120,27 +120,54 @@ H.section("mount: structure, tint, texts, instance count", function()
 		return H.countDescendants(H.find(r.root, name)) + 1
 	end
 	print(`material panel instances: {n + 1} (host + {n} descendants)`)
-	print(`  SV area {H.countDescendants(r.area) + 1}, hue slider {H.countDescendants(r.hue) + 1}, hex field {count("TextField")}, channels {count("Channels")}, swatches {count("Swatches")}, preview {count("Preview")}`)
-	assert(H.countDescendants(r.area) + 1 == 12, "area, corner, stroke, 2 overlays (+corner, gradient), thumb (+corner, stroke)")
-	assert(H.countDescendants(r.hue) + 1 == 11, "host, rail (+corner, gradient), halo, layer (3), handle (+corner, stroke)")
+	print(
+		`  SV area {H.countDescendants(r.area) + 1}, hue slider {H.countDescendants(r.hue) + 1}, hex field {count(
+			"TextField"
+		)}, channels {count("Channels")}, swatches {count("Swatches")}, preview {count("Preview")}`
+	)
+	assert(
+		H.countDescendants(r.area) + 1 == 12,
+		"area, corner, stroke, 2 overlays (+corner, gradient), thumb (+corner, stroke)"
+	)
+	assert(
+		H.countDescendants(r.hue) + 1 == 11,
+		"host, rail (+corner, gradient), halo, layer (3), handle (+corner, stroke)"
+	)
 	assert(count("Preview") == 4 and count("TextField") == 23 and count("Channels") == 29 and count("Swatches") == 32)
 	assert(n + 1 == 117, `panel total {n + 1}`) -- the Outlined hex field: 13 -> 23 with the cut-outline notch
 	H.resetOutput()
 	assert(r.root.Name == "ColorPicker" and r.root.AutomaticSize == Enum.AutomaticSize.Y)
-	assert(r.area.Size == UDim2.new(1, 0, 0, 160) and own(r.area, "UICorner").CornerRadius == UDim.new(0, 12), "SV area rounded 12")
+	assert(
+		r.area.Size == UDim2.new(1, 0, 0, 160) and own(r.area, "UICorner").CornerRadius == UDim.new(0, 12),
+		"SV area rounded 12"
+	)
 	local hsv = ColorModel.fromColor3(Color3.fromRGB(235, 153, 255), nil)
 	assert(r.area.BackgroundColor3 == Color3.new(ColorModel.hueToRgb(hsv.H)), "SV tint = pure hue")
 	local thumb = H.find(r.area, "Thumb")
 	assert(near(thumb.Position.X.Scale, hsv.S) and near(thumb.Position.Y.Scale, 1 - hsv.V))
-	assert(thumb.BackgroundColor3 == Color3.fromRGB(235, 153, 255) or near(thumb.BackgroundColor3.R, 235 / 255), "thumb fill = current")
+	assert(
+		thumb.BackgroundColor3 == Color3.fromRGB(235, 153, 255) or near(thumb.BackgroundColor3.R, 235 / 255),
+		"thumb fill = current"
+	)
 	assert(thumb.Size == UDim2.fromOffset(20, 20) and own(thumb, "UICorner").CornerRadius == UDim.new(0.5, 0))
 	assert(near(H.find(r.hue, "Halo").Position.X.Scale, hsv.H))
-	assert(H.find(r.hue, "Handle").Size == UDim2.fromOffset(20, 20) and H.find(r.hue, "Halo").Size == UDim2.fromOffset(40, 40), "slider-like handle + halo")
+	assert(
+		H.find(r.hue, "Handle").Size == UDim2.fromOffset(20, 20)
+			and H.find(r.hue, "Halo").Size == UDim2.fromOffset(40, 40),
+		"slider-like handle + halo"
+	)
 	assert(#class(H.find(r.hue, "Rail"), "UIGradient") == 1)
 	assert(hexBox(r).Text == "#EB99FF", hexBox(r).Text)
-	assert(H.find(r.root, "Channel1").Text == "235" and H.find(r.root, "Channel2").Text == "153" and H.find(r.root, "Channel3").Text == "255")
+	assert(
+		H.find(r.root, "Channel1").Text == "235"
+			and H.find(r.root, "Channel2").Text == "153"
+			and H.find(r.root, "Channel3").Text == "255"
+	)
 	assert(H.find(H.find(r.root, "Box1"), "Label").Text == "R")
-	assert(#named(r.root, "Swatch") == 8 and #named(H.find(r.root, "Recent"), "Swatch") == 0, "8 presets, no recents yet")
+	assert(
+		#named(r.root, "Swatch") == 8 and #named(H.find(r.root, "Recent"), "Swatch") == 0,
+		"8 presets, no recents yet"
+	)
 	assert(H.find(r.root, "RecentLabel").Visible == false and H.find(r.root, "Recent").Visible == false)
 	assert(keyConns() == baseKeys and dragConns() == baseDrag, "no global connection at rest")
 	assert(r.root.BackgroundTransparency == 1 and H.find(r.root, "DisabledVeil").Visible == false)
@@ -172,7 +199,10 @@ H.section("SV drag: atomic S/V write, mirrored to Value, hue untouched, recents 
 	assert(near(internalHSV(r).H, h0), "hue survived black and grey corners")
 	assert(H.find(r.area, "Thumb").Size == UDim2.fromOffset(20, 20))
 	assert(#r.changes >= 3, "OnChange per user change")
-	assert(#named(H.find(r.root, "Recent"), "Swatch") == 1 and H.find(r.root, "Recent").Visible == true, "one recent swatch after the gesture")
+	assert(
+		#named(H.find(r.root, "Recent"), "Swatch") == 1 and H.find(r.root, "Recent").Visible == true,
+		"one recent swatch after the gesture"
+	)
 	-- drag end by cancel (focus lost): no remember, no error
 	press(r.area, 200, 100)
 	UIS.WindowFocusReleased:Fire()
@@ -190,14 +220,20 @@ H.section("hue drag + hue preservation through black/grey from OUTSIDE writes", 
 	assert(near(internalHSV(r).H, 0), "clamped left")
 	release(110 + 280 * 0.3, 250)
 	assert(near(internalHSV(r).H, 0.3), "release position counts")
-	assert(near(H.find(r.hue, "Handle").BackgroundColor3.R, select(1, ColorModel.hueToRgb(0.3))), "handle fill = pure hue")
+	assert(
+		near(H.find(r.hue, "Handle").BackgroundColor3.R, select(1, ColorModel.hueToRgb(0.3))),
+		"handle fill = pure hue"
+	)
 	local changesBefore = #r.changes
 	r.value:Set(Color3.new(0, 0, 0)) -- an OUTSIDE write of black
 	assert(near(internalHSV(r).H, 0.3), "black keeps the hue")
 	r.value:Set(Color3.new(0.5, 0.5, 0.5))
 	assert(near(internalHSV(r).H, 0.3) and near(internalHSV(r).S, 0), "grey keeps the hue")
 	r.value:Set(Color3.fromRGB(0, 200, 0))
-	assert(near(internalHSV(r).H, 1 / 3) and r.value:Get() == Color3.fromRGB(0, 200, 0), "a chromatic outside write wins")
+	assert(
+		near(internalHSV(r).H, 1 / 3) and r.value:Get() == Color3.fromRGB(0, 200, 0),
+		"a chromatic outside write wins"
+	)
 	assert(#r.changes == changesBefore, "outside writes do not call OnChange")
 	assert(hexBox(r).Text == "#00C800", "hex follows an outside write: " .. hexBox(r).Text)
 	-- keys on the hue slider
@@ -236,7 +272,10 @@ H.section("keyboard on the SV area: nudges, closed on selection loss and on dest
 	key(Enum.KeyCode.Right)
 	key(Enum.KeyCode.Up)
 	assert(near(internalHSV(r).S, s0.S))
-	assert(r.area.Selectable == true and r.area.NextSelectionLeft == r.area and r.area.NextSelectionUp == r.area, "engaged: all four pinned")
+	assert(
+		r.area.Selectable == true and r.area.NextSelectionLeft == r.area and r.area.NextSelectionUp == r.area,
+		"engaged: all four pinned"
+	)
 	assert(#named(H.find(r.root, "Recent"), "Swatch") == 0, "key presses do not flood the recents")
 	H.fire(r.area, "SelectionLost")
 	assert(keyConns() == baseKeys and #named(H.find(r.root, "Recent"), "Swatch") == 1, "the key session remembers once")
@@ -249,7 +288,10 @@ H.section("D1 gamepad: the hue slider pins Left/Right only; the SV area pins not
 	local r = rig(Color3.fromRGB(255, 0, 0))
 	assert(r.hue.NextSelectionLeft == r.hue and r.hue.NextSelectionRight == r.hue, "hue: horizontal pinned")
 	assert(r.hue.NextSelectionUp == nil and r.hue.NextSelectionDown == nil, "hue: Up/Down still walk the selection on")
-	assert(r.area.NextSelectionLeft == nil and r.area.NextSelectionRight == nil, "area: not pinned while merely selected")
+	assert(
+		r.area.NextSelectionLeft == nil and r.area.NextSelectionRight == nil,
+		"area: not pinned while merely selected"
+	)
 	assert(r.area.NextSelectionUp == nil and r.area.NextSelectionDown == nil)
 	H.fire(r.hue, "SelectionGained")
 	local h0 = internalHSV(r).H
@@ -260,54 +302,71 @@ H.section("D1 gamepad: the hue slider pins Left/Right only; the SV area pins not
 	H.assertNoDebugOutput("d1 hue")
 end)
 
-H.section("D1 SV engage mode: A engages (pin four, thick outline), A / B disengage, B never dismisses the dialog meanwhile", function()
-	local overlay = Overlay.new()
-	local screen = Frame { overlay.Layer }
-	local dismissed = 0
-	local h = overlay:Open({
-		Content = function() return Frame { Name = "Content" } end,
-		Scrim = true,
-		DismissOnEscape = true,
-		OnClose = function() dismissed += 1 end,
-	})
-	local r = rig(Color3.fromRGB(255, 0, 0))
-	local function key(code: any, ut: any?)
-		UIS.InputBegan:Fire(H.input({ UserInputType = ut or Enum.UserInputType.Gamepad1, KeyCode = code }), false)
+H.section(
+	"D1 SV engage mode: A engages (pin four, thick outline), A / B disengage, B never dismisses the dialog meanwhile",
+	function()
+		local overlay = Overlay.new()
+		local screen = Frame { overlay.Layer }
+		local dismissed = 0
+		local h = overlay:Open({
+			Content = function()
+				return Frame { Name = "Content" }
+			end,
+			Scrim = true,
+			DismissOnEscape = true,
+			OnClose = function()
+				dismissed += 1
+			end,
+		})
+		local r = rig(Color3.fromRGB(255, 0, 0))
+		local function key(code: any, ut: any?)
+			UIS.InputBegan:Fire(H.input({ UserInputType = ut or Enum.UserInputType.Gamepad1, KeyCode = code }), false)
+		end
+		local outline = H.find(r.area, "Outline")
+		H.finishTweens()
+		assert(outline.Thickness == 1)
+		H.fire(r.area, "SelectionGained")
+		key(Enum.KeyCode.ButtonA)
+		H.finishTweens()
+		assert(
+			r.area.NextSelectionLeft == r.area
+				and r.area.NextSelectionRight == r.area
+				and r.area.NextSelectionUp == r.area
+				and r.area.NextSelectionDown == r.area
+		)
+		assert(outline.Thickness == 5, "thicker while engaged: " .. outline.Thickness)
+		key(Enum.KeyCode.ButtonB)
+		assert(dismissed == 0 and h.IsOpen:Get(), "B that disengages does not dismiss the dialog (same event)")
+		H.advance(0)
+		H.finishTweens()
+		assert(r.area.NextSelectionLeft == nil and r.area.NextSelectionDown == nil, "unpinned again")
+		assert(outline.Thickness == 3, "focused look only")
+		key(Enum.KeyCode.ButtonA)
+		key(Enum.KeyCode.ButtonA) -- A toggles back
+		H.advance(0)
+		key(Enum.KeyCode.ButtonB)
+		assert(dismissed == 1 and not h.IsOpen:Get(), "B dismisses once nothing is engaged any more")
+		H.fire(r.area, "SelectionLost")
+		-- selection loss while engaged releases the hold too
+		local h2 = overlay:Open({
+			Content = function()
+				return Frame {}
+			end,
+			DismissOnEscape = true,
+		})
+		key(Enum.KeyCode.ButtonA)
+		H.fire(r.area, "SelectionGained")
+		key(Enum.KeyCode.Return, Enum.UserInputType.Keyboard)
+		H.fire(r.area, "SelectionLost")
+		H.advance(0)
+		key(Enum.KeyCode.ButtonB)
+		assert(not h2.IsOpen:Get(), "hold released after SelectionLost")
+		assert(keyConns() == baseKeys, "no connection left")
+		q.dispose(r.root)
+		q.dispose(screen)
+		H.assertNoDebugOutput("d1 engage")
 	end
-	local outline = H.find(r.area, "Outline")
-	H.finishTweens()
-	assert(outline.Thickness == 1)
-	H.fire(r.area, "SelectionGained")
-	key(Enum.KeyCode.ButtonA)
-	H.finishTweens()
-	assert(r.area.NextSelectionLeft == r.area and r.area.NextSelectionRight == r.area and r.area.NextSelectionUp == r.area and r.area.NextSelectionDown == r.area)
-	assert(outline.Thickness == 5, "thicker while engaged: " .. outline.Thickness)
-	key(Enum.KeyCode.ButtonB)
-	assert(dismissed == 0 and h.IsOpen:Get(), "B that disengages does not dismiss the dialog (same event)")
-	H.advance(0)
-	H.finishTweens()
-	assert(r.area.NextSelectionLeft == nil and r.area.NextSelectionDown == nil, "unpinned again")
-	assert(outline.Thickness == 3, "focused look only")
-	key(Enum.KeyCode.ButtonA)
-	key(Enum.KeyCode.ButtonA) -- A toggles back
-	H.advance(0)
-	key(Enum.KeyCode.ButtonB)
-	assert(dismissed == 1 and not h.IsOpen:Get(), "B dismisses once nothing is engaged any more")
-	H.fire(r.area, "SelectionLost")
-	-- selection loss while engaged releases the hold too
-	local h2 = overlay:Open({ Content = function() return Frame {} end, DismissOnEscape = true })
-	key(Enum.KeyCode.ButtonA)
-	H.fire(r.area, "SelectionGained")
-	key(Enum.KeyCode.Return, Enum.UserInputType.Keyboard)
-	H.fire(r.area, "SelectionLost")
-	H.advance(0)
-	key(Enum.KeyCode.ButtonB)
-	assert(not h2.IsOpen:Get(), "hold released after SelectionLost")
-	assert(keyConns() == baseKeys, "no connection left")
-	q.dispose(r.root)
-	q.dispose(screen)
-	H.assertNoDebugOutput("d1 engage")
-end)
+)
 
 H.section("hex field: round trip, shorthand, invalid reverts", function()
 	local r = rig(Color3.fromRGB(255, 0, 0))
@@ -316,7 +375,10 @@ H.section("hex field: round trip, shorthand, invalid reverts", function()
 	typeInto(hb, "#00ff00")
 	assert(r.value:Get() == Color3.fromRGB(255, 0, 0), "no commit while typing")
 	lose(hb)
-	assert(r.value:Get() == Color3.fromRGB(0, 255, 0) and hb.Text == "#00FF00", "blur commits and canonicalizes: " .. hb.Text)
+	assert(
+		r.value:Get() == Color3.fromRGB(0, 255, 0) and hb.Text == "#00FF00",
+		"blur commits and canonicalizes: " .. hb.Text
+	)
 	typeInto(hb, "f80")
 	lose(hb)
 	assert(r.value:Get() == Color3.fromRGB(255, 136, 0) and hb.Text == "#FF8800", "shorthand: " .. hb.Text)
@@ -365,7 +427,10 @@ H.section("channel boxes: live commit, mode toggle, ranges, revert, wheel, tab",
 	H.finishTweens()
 	assert(H.find(H.find(r.root, "Box1"), "Label").Text == "H" and H.find(H.find(r.root, "Box3"), "Label").Text == "V")
 	local hsv = internalHSV(r)
-	assert(b1.Text == tostring(math.floor(hsv.H * 360 + 0.5)) and b2.Text == tostring(math.floor(hsv.S * 100 + 0.5)), `HSV texts {b1.Text},{b2.Text},{b3.Text}`)
+	assert(
+		b1.Text == tostring(math.floor(hsv.H * 360 + 0.5)) and b2.Text == tostring(math.floor(hsv.S * 100 + 0.5)),
+		`HSV texts {b1.Text},{b2.Text},{b3.Text}`
+	)
 	typeInto(b3, "50")
 	assert(near(internalHSV(r).V, 0.5), "V on the 0..100 scale")
 	lose(b3)
@@ -427,7 +492,11 @@ H.section("swatches: click, selected ring, recents (order, dedup, cap)", functio
 	for _, s in recents do
 		byOrder[s.LayoutOrder] = s
 	end
-	assert(byOrder[1].BackgroundColor3 == presets[3].BackgroundColor3 and byOrder[3].BackgroundColor3 == presets[1].BackgroundColor3, "newest first")
+	assert(
+		byOrder[1].BackgroundColor3 == presets[3].BackgroundColor3
+			and byOrder[3].BackgroundColor3 == presets[1].BackgroundColor3,
+		"newest first"
+	)
 	-- clicking an old one moves it to the front, count stays
 	H.fire(presets[1], "Activated", H.input({}), 1)
 	recents = named(H.find(r.root, "Recent"), "Swatch")
@@ -443,7 +512,11 @@ H.section("swatches: click, selected ring, recents (order, dedup, cap)", functio
 	-- a caller-owned Recent source: starts filled, is the same list
 	local own1 = q.Source({ Color3.fromRGB(1, 2, 3), Color3.fromRGB(4, 5, 6) })
 	local r2 = rig(nil, { Recent = own1, Swatches = { Color3.new(1, 0, 0), Color3.new(0, 1, 0) } })
-	assert(#named(H.find(r2.root, "Presets"), "Swatch") == 2 and #named(H.find(r2.root, "Recent"), "Swatch") == 2 and H.find(r2.root, "Recent").Visible == true)
+	assert(
+		#named(H.find(r2.root, "Presets"), "Swatch") == 2
+			and #named(H.find(r2.root, "Recent"), "Swatch") == 2
+			and H.find(r2.root, "Recent").Visible == true
+	)
 	H.fire(named(H.find(r2.root, "Presets"), "Swatch")[1], "Activated", H.input({}), 1)
 	assert(#own1:Get() == 3 and own1:Get()[1] == Color3.new(1, 0, 0), "writes the caller's Source")
 	q.dispose(r.root)
@@ -487,8 +560,14 @@ H.section("HSV prop: lossless external state; Value+HSV is an error; ShowChannel
 	local c = hsv:Get()
 	assert(near(c.V, 0) and near(c.H, 0.6), "canonical HSV keeps the hue at black")
 	hsv:Set({ H = 0.1, S = 1, V = 1 })
-	assert(near(H.find(H.find(root, "HueSlider"), "Halo").Position.X.Scale, 0.1), "outside write of the HSV source shows")
-	assert(H.find(H.find(root, "TextField"), "Input").Text == ColorModel.hsvToHex({ H = 0.1, S = 1, V = 1 }), "hex follows the HSV source")
+	assert(
+		near(H.find(H.find(root, "HueSlider"), "Halo").Position.X.Scale, 0.1),
+		"outside write of the HSV source shows"
+	)
+	assert(
+		H.find(H.find(root, "TextField"), "Input").Text == ColorModel.hsvToHex({ H = 0.1, S = 1, V = 1 }),
+		"hex follows the HSV source"
+	)
 	local ok, err = pcall(function()
 		return ColorPicker.Panel({ HSV = hsv, Value = q.Source(Color3.new()) })
 	end)
@@ -533,7 +612,10 @@ H.section("theme: dark scheme recolors the labels, swatch rings and toggle", fun
 	assert(H.find(r.root, "ModeRGB").BackgroundColor3 == D3.SecondaryContainer, "selected segment")
 	H.fire(H.find(r.root, "ModeHSV"), "Activated", H.input({}), 1)
 	H.finishTweens()
-	assert(H.find(r.root, "ModeHSV").BackgroundColor3 == D3.SecondaryContainer and H.find(r.root, "ModeRGB").BackgroundTransparency == 1)
+	assert(
+		H.find(r.root, "ModeHSV").BackgroundColor3 == D3.SecondaryContainer
+			and H.find(r.root, "ModeRGB").BackgroundTransparency == 1
+	)
 	theme:SetScheme("light")
 	H.finishTweens()
 	assert(H.find(H.find(r.root, "Box1"), "Label").TextColor3 == L.OnSurfaceVariant, "follows a scheme switch")
@@ -581,7 +663,10 @@ H.section("modal: draft vs committed, OK / Cancel / scrim, overlay back to basel
 	local okBtn = class(H.find(dlg, "Actions"), "TextButton")[2]
 	assert(H.find(okBtn, "Label").Text == "OK")
 	H.fire(okBtn, "Activated", H.input({}), 1)
-	assert(#confirms == 1 and confirms[1] == Color3.fromRGB(255, 0, 0) and committed:Get() == confirms[1] and cancels == 0, "OK commits the draft")
+	assert(
+		#confirms == 1 and confirms[1] == Color3.fromRGB(255, 0, 0) and committed:Get() == confirms[1] and cancels == 0,
+		"OK commits the draft"
+	)
 	assert(#recent:Get() == 1 and recent:Get()[1] == Color3.fromRGB(255, 0, 0))
 	H.finishTweens()
 	H.advance(0.3)
@@ -595,7 +680,10 @@ H.section("modal: draft vs committed, OK / Cancel / scrim, overlay back to basel
 	typeInto(hb2, "#00FF00")
 	lose(hb2)
 	H.fire(class(H.find(dlg2, "Actions"), "TextButton")[1], "Activated", H.input({}), 1)
-	assert(cancels == 1 and #confirms == 1 and committed:Get() == Color3.fromRGB(255, 0, 0), "Cancel discards the draft")
+	assert(
+		cancels == 1 and #confirms == 1 and committed:Get() == Color3.fromRGB(255, 0, 0),
+		"Cancel discards the draft"
+	)
 	H.finishTweens()
 	H.advance(0.3)
 	assert(overlay.Count:Get() == 0)
@@ -668,80 +756,95 @@ H.section("R2-12 key handlers re-check Disabled (selection gained while enabled,
 	H.assertNoDebugOutput("disabled keys")
 end)
 
-H.section("R2-11 a drag inside a scrolling body switches its scrolling off for the drag and restores it (release, cancel, destroy)", function()
-	local r = rig(Color3.fromRGB(100, 40, 200))
-	local sf: any = ScrollingFrame { ScrollingEnabled = true, r.root }
-	assert(sf.ScrollingEnabled == true)
-	press(r.area, 150, 100)
-	assert(sf.ScrollingEnabled == false, "SV drag locks the body scroll")
-	release(150, 100)
-	assert(sf.ScrollingEnabled == true, "restored on release")
-	press(r.hue, 150, 250)
-	assert(sf.ScrollingEnabled == false, "hue drag locks it too")
-	UIS.WindowFocusReleased:Fire()
-	assert(sf.ScrollingEnabled == true, "restored on cancel")
-	press(r.area, 150, 100)
-	q.dispose(sf)
-	assert(dragConns() == baseDrag, "connections closed on destroy")
-	H.assertNoDebugOutput("scroll lock")
-end)
+H.section(
+	"R2-11 a drag inside a scrolling body switches its scrolling off for the drag and restores it (release, cancel, destroy)",
+	function()
+		local r = rig(Color3.fromRGB(100, 40, 200))
+		local sf: any = ScrollingFrame { ScrollingEnabled = true, r.root }
+		assert(sf.ScrollingEnabled == true)
+		press(r.area, 150, 100)
+		assert(sf.ScrollingEnabled == false, "SV drag locks the body scroll")
+		release(150, 100)
+		assert(sf.ScrollingEnabled == true, "restored on release")
+		press(r.hue, 150, 250)
+		assert(sf.ScrollingEnabled == false, "hue drag locks it too")
+		UIS.WindowFocusReleased:Fire()
+		assert(sf.ScrollingEnabled == true, "restored on cancel")
+		press(r.area, 150, 100)
+		q.dispose(sf)
+		assert(dragConns() == baseDrag, "connections closed on destroy")
+		H.assertNoDebugOutput("scroll lock")
+	end
+)
 
 -- The modal used to be cut off on a small screen. Dialog `Fit` scales the whole card (DatePicker
 -- modal style); the mock has no layout, so the card's laid-out AbsoluteSize is set by hand (ratio = natural height / width).
-H.section("modal on a small layer: the whole card scales to fit (no width cap, no scrolling body); the ripple under it", function()
-	local overlay = Overlay.new()
-	local screen = Frame { overlay.Layer }
-	H.setAbs(overlay.Layer, 0, 0, 400, 360)
-	local handle = ColorPicker.Modal.open({ Value = Color3.fromRGB(0, 120, 255), Overlay = overlay })
-	local dlg: any = H.find(screen, "Dialog")
-	assert(dlg.Size == UDim2.fromOffset(360, 0), "keeps its width (no cap at layer - 48)")
-	assert(H.find(dlg, "BodyScroll") == nil, "no scrolling body (drag surfaces)")
-	local scale = own(dlg, "UIScale")
-	H.finishTweens()
-	assert(scale.Scale == 1, "unlaid card: no fit yet")
-	-- the engine lays the card out: natural 360 x 640 (shown at the current scale 1)
-	H.setAbs(dlg, 20, -140, 360, 640)
-	H.finishTweens()
-	local want = math.min(1, (400 - 48) / 360, (360 - 48) / 640)
-	assert(math.abs(scale.Scale - want) < 1e-5, "fit " .. want .. " got " .. scale.Scale)
-	-- the scaled layout reports the same ratio: no refit loop
-	H.setAbs(dlg, 112, 24, 360 * want, 640 * want)
-	H.finishTweens()
-	assert(math.abs(scale.Scale - want) < 1e-5, "stable under its own scale")
-	-- the auto-width OK button under that UIScale: local-unit Offsets (never a partial Scale), ends covering it
-	local ok: any = nil
-	local buttons = H.findAll(dlg, function(x: any): boolean
-		return x.Name == "Button"
-	end)
-	for _, b in buttons do
-		local l = H.find(b, "Label")
-		if l ~= nil and l.Text == "OK" then
-			ok = b
+H.section(
+	"modal on a small layer: the whole card scales to fit (no width cap, no scrolling body); the ripple under it",
+	function()
+		local overlay = Overlay.new()
+		local screen = Frame { overlay.Layer }
+		H.setAbs(overlay.Layer, 0, 0, 400, 360)
+		local handle = ColorPicker.Modal.open({ Value = Color3.fromRGB(0, 120, 255), Overlay = overlay })
+		local dlg: any = H.find(screen, "Dialog")
+		assert(dlg.Size == UDim2.fromOffset(360, 0), "keeps its width (no cap at layer - 48)")
+		assert(H.find(dlg, "BodyScroll") == nil, "no scrolling body (drag surfaces)")
+		local scale = own(dlg, "UIScale")
+		H.finishTweens()
+		assert(scale.Scale == 1, "unlaid card: no fit yet")
+		-- the engine lays the card out: natural 360 x 640 (shown at the current scale 1)
+		H.setAbs(dlg, 20, -140, 360, 640)
+		H.finishTweens()
+		local want = math.min(1, (400 - 48) / 360, (360 - 48) / 640)
+		assert(math.abs(scale.Scale - want) < 1e-5, "fit " .. want .. " got " .. scale.Scale)
+		-- the scaled layout reports the same ratio: no refit loop
+		H.setAbs(dlg, 112, 24, 360 * want, 640 * want)
+		H.finishTweens()
+		assert(math.abs(scale.Scale - want) < 1e-5, "stable under its own scale")
+		-- the auto-width OK button under that UIScale: local-unit Offsets (never a partial Scale), ends covering it
+		local ok: any = nil
+		local buttons = H.findAll(dlg, function(x: any): boolean
+			return x.Name == "Button"
+		end)
+		for _, b in buttons do
+			local l = H.find(b, "Label")
+			if l ~= nil and l.Text == "OK" then
+				ok = b
+			end
 		end
-	end
-	assert(ok ~= nil and ok.AutomaticSize == Enum.AutomaticSize.X)
-	local layer: any = H.find(ok, "StateLayer")
-	local k = scale.Scale
-	H.setAbs(ok, 300, 300, 58 * k, 40 * k)
-	H.setAbs(layer, 300, 300, 58 * k, 40 * k)
-	H.fire(ok, "InputBegan", H.input({ Position = Vector3.new(300 + 50 * k, 300 + 30 * k, 0) }))
-	local circle = H.find(ok, "RippleCircle")
-	assert(circle ~= nil and circle.Position == UDim2.fromOffset(50, 30), "press point in LOCAL units: " .. tostring(circle and circle.Position))
-	for _ = 1, 60 do
-		H.advance(1 / 120)
-		local p, z = circle.Position, circle.Size
-		Bounded.assertNoScale(ok, "OK")
-		if not Bounded.isCovered(circle) then
-			assert(p.X.Offset >= 0 and p.Y.Offset >= 0 and p.X.Offset + z.X.Offset <= 58 and p.Y.Offset + z.Y.Offset <= 40, "inside the local 58 x 40")
+		assert(ok ~= nil and ok.AutomaticSize == Enum.AutomaticSize.X)
+		local layer: any = H.find(ok, "StateLayer")
+		local k = scale.Scale
+		H.setAbs(ok, 300, 300, 58 * k, 40 * k)
+		H.setAbs(layer, 300, 300, 58 * k, 40 * k)
+		H.fire(ok, "InputBegan", H.input({ Position = Vector3.new(300 + 50 * k, 300 + 30 * k, 0) }))
+		local circle = H.find(ok, "RippleCircle")
+		assert(
+			circle ~= nil and circle.Position == UDim2.fromOffset(50, 30),
+			"press point in LOCAL units: " .. tostring(circle and circle.Position)
+		)
+		for _ = 1, 60 do
+			H.advance(1 / 120)
+			local p, z = circle.Position, circle.Size
+			Bounded.assertNoScale(ok, "OK")
+			if not Bounded.isCovered(circle) then
+				assert(
+					p.X.Offset >= 0
+						and p.Y.Offset >= 0
+						and p.X.Offset + z.X.Offset <= 58
+						and p.Y.Offset + z.Y.Offset <= 40,
+					"inside the local 58 x 40"
+				)
+			end
 		end
+		H.advance(0.5)
+		Bounded.assertCovered(circle, "covers the button")
+		H.fire(ok, "InputEnded", H.input({}))
+		handle.Close(false)
+		H.advance(0.6)
+		q.dispose(screen)
+		H.assertNoDebugOutput("modal fit")
 	end
-	H.advance(0.5)
-	Bounded.assertCovered(circle, "covers the button")
-	H.fire(ok, "InputEnded", H.input({}))
-	handle.Close(false)
-	H.advance(0.6)
-	q.dispose(screen)
-	H.assertNoDebugOutput("modal fit")
-end)
+)
 
 H.done()

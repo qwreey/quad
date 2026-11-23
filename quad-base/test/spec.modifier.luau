@@ -30,13 +30,18 @@ do
 	assert(not pcall(function()
 		m.x = 1
 	end), "outer table frozen")
-	assert(type(m.Apply) == "function" and type(m.Peek) == "function" and type(m.Overridden) == "function", "reserved methods resolve before the generic setter")
+	assert(
+		type(m.Apply) == "function" and type(m.Peek) == "function" and type(m.Overridden) == "function",
+		"reserved methods resolve before the generic setter"
+	)
 	assert(rawget(m, "FontSize") == nil, "no literal field keys ever land on self")
 	print("PASS")
 end
 
 print()
-print("=== 2. setter 체이닝 — 리터럴/함수, 원본 불변, 형제 분기, 재호출(스파이크 17 재현) ===")
+print(
+	"=== 2. setter 체이닝 — 리터럴/함수, 원본 불변, 형제 분기, 재호출(스파이크 17 재현) ==="
+)
 do
 	local m0 = Modifier()
 	local m1 = m0:FontSize(14)
@@ -45,11 +50,20 @@ do
 		return old * 1.2
 	end)
 	assert(fieldOf(m1, "FontSize") == 14 and fieldOf(m2, "Round") == 8, "literal setters")
-	assert(fieldOf(m3, "FontSize") == 14 * 1.2 and fieldOf(m3, "Round") == 8, "transform gets the raw current value; other fields carried")
-	assert(fieldOf(m0, "FontSize") == nil and fieldOf(m1, "Round") == nil and fieldOf(m2, "FontSize") == 14, "originals untouched (immutable)")
+	assert(
+		fieldOf(m3, "FontSize") == 14 * 1.2 and fieldOf(m3, "Round") == 8,
+		"transform gets the raw current value; other fields carried"
+	)
+	assert(
+		fieldOf(m0, "FontSize") == nil and fieldOf(m1, "Round") == nil and fieldOf(m2, "FontSize") == 14,
+		"originals untouched (immutable)"
+	)
 	assert(m1 ~= m2 and m2 ~= m3 and q.isModifier(m3), "every setter returns a new branded Modifier")
 	local a, b = m1:Round(4), m1:Round(100)
-	assert(fieldOf(a, "Round") == 4 and fieldOf(b, "Round") == 100 and fieldOf(m1, "Round") == nil, "sibling branches do not cross-contaminate")
+	assert(
+		fieldOf(a, "Round") == 4 and fieldOf(b, "Round") == 100 and fieldOf(m1, "Round") == nil,
+		"sibling branches do not cross-contaminate"
+	)
 	local deep = m1
 	for i = 1, 5 do
 		deep = deep:Round(function(old)
@@ -59,14 +73,19 @@ do
 	assert(fieldOf(deep, "Round") == 15, "re-chaining the same field keeps going through __index")
 	-- nil = 필드 부재(2-1 M-5), None = 실재값(유일한 unsetter)
 	local gone = m2:Round(nil)
-	assert(fieldOf(gone, "Round") == nil and fieldOf(gone, "FontSize") == 14, "mod:X(nil) yields a Modifier WITHOUT that field")
+	assert(
+		fieldOf(gone, "Round") == nil and fieldOf(gone, "FontSize") == 14,
+		"mod:X(nil) yields a Modifier WITHOUT that field"
+	)
 	local unset = m2:Round(None)
 	assert(fieldOf(unset, "Round") == None, "mod:X(None) stores None as a real value")
 	print("PASS")
 end
 
 print()
-print("=== 3. State 필드 — 리터럴은 반응성을 끊고, 함수는 :Compute 파생으로 반응성 유지 (4-1) ===")
+print(
+	"=== 3. State 필드 — 리터럴은 반응성을 끊고, 함수는 :Compute 파생으로 반응성 유지 (4-1) ==="
+)
 do
 	local src = q.Source(10)
 	local m = Modifier():Size(src)
@@ -95,7 +114,10 @@ do
 		seen = self
 		return self:FontSize(3)
 	end)
-	assert(seen == m and fieldOf(out, "FontSize") == 3 and fieldOf(m, "FontSize") == nil, "Apply calls factory(self) and returns its result as-is")
+	assert(
+		seen == m and fieldOf(out, "FontSize") == 3 and fieldOf(m, "FontSize") == nil,
+		"Apply calls factory(self) and returns its result as-is"
+	)
 	local Boldify = function(weight)
 		return function(mod)
 			return mod:FontWeight(weight)
@@ -104,17 +126,27 @@ do
 	local chained = Modifier():FontSize(14):Apply(Boldify(700)):Apply(function(mod)
 		return mod:Italic(true)
 	end)
-	assert(fieldOf(chained, "FontWeight") == 700 and fieldOf(chained, "Italic") == true and fieldOf(chained, "FontSize") == 14, "read order = apply order")
+	assert(
+		fieldOf(chained, "FontWeight") == 700
+			and fieldOf(chained, "Italic") == true
+			and fieldOf(chained, "FontSize") == 14,
+		"read order = apply order"
+	)
 	print("PASS")
 end
 
 print()
-print("=== 5. Overridden — 닷·콜론, 뒤가 필드 단위로 이김, 입력 불변, baked 값 그대로, 비Modifier 인자 error ===")
+print(
+	"=== 5. Overridden — 닷·콜론, 뒤가 필드 단위로 이김, 입력 불변, baked 값 그대로, 비Modifier 인자 error ==="
+)
 do
 	local a = Modifier():FontSize(14):Color("red"):Keep(1)
 	local b = Modifier():FontSize(20):Color(None)
 	local m = Modifier.Overridden(a, b)
-	assert(fieldOf(m, "FontSize") == 20 and fieldOf(m, "Color") == None and fieldOf(m, "Keep") == 1, "later wins field by field; None wins as a real value")
+	assert(
+		fieldOf(m, "FontSize") == 20 and fieldOf(m, "Color") == None and fieldOf(m, "Keep") == 1,
+		"later wins field by field; None wins as a real value"
+	)
 	assert(fieldOf(a, "FontSize") == 14 and fieldOf(b, "Keep") == nil, "inputs untouched")
 	local n = a:Overridden(b)
 	assert(fieldOf(n, "FontSize") == 20 and fieldOf(n, "Keep") == 1, "colon form == Modifier.Overridden(self, ...)")
@@ -141,7 +173,9 @@ do
 end
 
 print()
-print("=== 6. 핸들러 계층 값은 필드에 못 든다 — 리터럴·변환 반환 둘 다 즉시 error, State는 통과 ===")
+print(
+	"=== 6. 핸들러 계층 값은 필드에 못 든다 — 리터럴·변환 반환 둘 다 즉시 error, State는 통과 ==="
+)
 do
 	local m = Modifier()
 	local cases = {
@@ -202,43 +236,50 @@ do
 end
 
 print()
-print("=== 8. Modifier(...) 인자(H-310, 사용자 확정) — Modifier/필드 테이블 혼합, 뒤가 덮어씀, 검증 셋 ===")
+print(
+	"=== 8. Modifier(...) 인자(H-310, 사용자 확정) — Modifier/필드 테이블 혼합, 뒤가 덮어씀, 검증 셋 ==="
+)
 do
 	local base = Modifier():FontSize(14):Color("red")
 	local m = Modifier(base, { FontSize = 20, Bold = true }, Modifier():Color(None))
-	assert(fieldOf(m, "FontSize") == 20 and fieldOf(m, "Bold") == true and fieldOf(m, "Color") == None, "later args override field-wise; None is a real value")
+	assert(
+		fieldOf(m, "FontSize") == 20 and fieldOf(m, "Bold") == true and fieldOf(m, "Color") == None,
+		"later args override field-wise; None is a real value"
+	)
 	assert(fieldOf(base, "FontSize") == 14 and fieldOf(base, "Color") == "red", "inputs untouched")
 	assert(next(Modifier()[FieldsKey]) == nil and next(Modifier({})[FieldsKey]) == nil, "Modifier() == Modifier({})")
 	local src = q.Source(1)
 	assert(fieldOf(Modifier({ X = src }), "X") == src, "State values pass through the field table")
 	local errLine = 0
-	for label, fn in {
-		["non-table arg"] = function()
-			errLine = (debug.info(1, "l") :: any) + 1
-			Modifier(5)
-		end,
-		["numeric key"] = function()
-			errLine = (debug.info(1, "l") :: any) + 1
-			Modifier({ [1] = "x" })
-		end,
-		["handler-layer value"] = function()
-			errLine = (debug.info(1, "l") :: any) + 1
-			Modifier({ X = Modifier() })
-		end,
-		-- 리뷰 반영(에이전트 추가 규칙): quad 객체는 필드 테이블이 아니다
-		["Source arg"] = function()
-			errLine = (debug.info(1, "l") :: any) + 1
-			Modifier(q.Source(1))
-		end,
-		["None arg"] = function()
-			errLine = (debug.info(1, "l") :: any) + 1
-			Modifier(None)
-		end,
-		["function value"] = function()
-			errLine = (debug.info(1, "l") :: any) + 1
-			Modifier({ X = function() end })
-		end,
-	} :: { [string]: () -> () } do
+	for label, fn in
+		{
+			["non-table arg"] = function()
+				errLine = (debug.info(1, "l") :: any) + 1
+				Modifier(5)
+			end,
+			["numeric key"] = function()
+				errLine = (debug.info(1, "l") :: any) + 1
+				Modifier({ [1] = "x" })
+			end,
+			["handler-layer value"] = function()
+				errLine = (debug.info(1, "l") :: any) + 1
+				Modifier({ X = Modifier() })
+			end,
+			-- 리뷰 반영(에이전트 추가 규칙): quad 객체는 필드 테이블이 아니다
+			["Source arg"] = function()
+				errLine = (debug.info(1, "l") :: any) + 1
+				Modifier(q.Source(1))
+			end,
+			["None arg"] = function()
+				errLine = (debug.info(1, "l") :: any) + 1
+				Modifier(None)
+			end,
+			["function value"] = function()
+				errLine = (debug.info(1, "l") :: any) + 1
+				Modifier({ X = function() end })
+			end,
+		} :: { [string]: () -> () }
+	do
 		local ok, err = pcall(fn)
 		assert(not ok, "rejected: " .. label)
 		mock.assertBlamesUser(err, SPEC_FILE, "Modifier(...) " .. label, errLine)
@@ -248,7 +289,9 @@ end
 
 print()
 local R: any = nil -- 9절이 등록한 클래스 생성자(10~12절 공유)
-print("=== 9. TypedFactory(name) / DefineSubtype(parent, subtype) — 한 함수에 한 일, dedup, 부모 여럿, 순환 거부 (11절) ===")
+print(
+	"=== 9. TypedFactory(name) / DefineSubtype(parent, subtype) — 한 함수에 한 일, dedup, 부모 여럿, 순환 거부 (11절) ==="
+)
 do
 	local TF, DS = Modifier.TypedFactory, Modifier.DefineSubtype
 	-- 관계는 순서 자유(양쪽 이름이 같이 알려진다) - 잎부터 등록해도 된다
@@ -270,27 +313,35 @@ do
 	DS("SpecElevated", "SpecMaterialButton")
 	local Material = TF("SpecMaterialButton")
 	assert(Material():Elevation(2).__quadModifier == "SpecMaterialButton", "custom class is first-class")
-	assert(TF("SpecElevated")():Elevation(1):AsSpecMaterialButton().__quadModifier == "SpecMaterialButton", "descent through the interface parent")
-	assert(Inst():AsSpecMaterialButton().__quadModifier == "SpecMaterialButton", "descent through the engine parent path")
+	assert(
+		TF("SpecElevated")():Elevation(1):AsSpecMaterialButton().__quadModifier == "SpecMaterialButton",
+		"descent through the interface parent"
+	)
+	assert(
+		Inst():AsSpecMaterialButton().__quadModifier == "SpecMaterialButton",
+		"descent through the engine parent path"
+	)
 	local errLine = 0
-	for label, fn in {
-		["cycle"] = function()
-			errLine = (debug.info(1, "l") :: any) + 1
-			DS("SpecTextLabel", "SpecInstance")
-		end,
-		["self edge"] = function()
-			errLine = (debug.info(1, "l") :: any) + 1
-			DS("SpecInstance", "SpecInstance")
-		end,
-		["bad name"] = function()
-			errLine = (debug.info(1, "l") :: any) + 1
-			TF(5)
-		end,
-		["bad parent"] = function()
-			errLine = (debug.info(1, "l") :: any) + 1
-			DS(nil, "SpecX")
-		end,
-	} :: { [string]: () -> () } do
+	for label, fn in
+		{
+			["cycle"] = function()
+				errLine = (debug.info(1, "l") :: any) + 1
+				DS("SpecTextLabel", "SpecInstance")
+			end,
+			["self edge"] = function()
+				errLine = (debug.info(1, "l") :: any) + 1
+				DS("SpecInstance", "SpecInstance")
+			end,
+			["bad name"] = function()
+				errLine = (debug.info(1, "l") :: any) + 1
+				TF(5)
+			end,
+			["bad parent"] = function()
+				errLine = (debug.info(1, "l") :: any) + 1
+				DS(nil, "SpecX")
+			end,
+		} :: { [string]: () -> () }
+	do
 		local ok, err = pcall(fn)
 		assert(not ok, "rejected: " .. label)
 		mock.assertBlamesUser(err, SPEC_FILE, "registry " .. label, errLine)
@@ -300,30 +351,37 @@ do
 end
 
 print()
-print("=== 10. As<Class>() — 검사형 하강: 무타입·자기·조상 태그만 통과, 미등록·비조상은 사용자 줄 error ===")
+print(
+	"=== 10. As<Class>() — 검사형 하강: 무타입·자기·조상 태그만 통과, 미등록·비조상은 사용자 줄 error ==="
+)
 do
 	local g = R.Gui():Visible(true)
 	local down = g:AsSpecTextLabel()
 	assert(down.__quadModifier == "SpecTextLabel" and fieldOf(down, "Visible") == true, "downcast retags, fields kept")
 	assert(g.__quadModifier == "SpecGuiObject", "source untouched (immutable clone)")
-	assert(R.Inst():Name("n"):AsSpecGuiObject():AsSpecMaterialButton().__quadModifier == "SpecMaterialButton", "two-step descent")
+	assert(
+		R.Inst():Name("n"):AsSpecGuiObject():AsSpecMaterialButton().__quadModifier == "SpecMaterialButton",
+		"two-step descent"
+	)
 	assert(down:AsSpecTextLabel() == down or down:AsSpecTextLabel().__quadModifier == "SpecTextLabel", "identity cast")
 	assert(Modifier():X(1):AsSpecUICorner().__quadModifier == "SpecUICorner", "untyped (true) casts anywhere")
 	local errLine = 0
-	for label, fn in {
-		["unknown class"] = function()
-			errLine = (debug.info(1, "l") :: any) + 1
-			g:AsSpecNope()
-		end,
-		["not an ancestor (sibling)"] = function()
-			errLine = (debug.info(1, "l") :: any) + 1
-			g:AsSpecTextLabel():AsSpecUICorner()
-		end,
-		["upcast"] = function()
-			errLine = (debug.info(1, "l") :: any) + 1
-			down:AsSpecGuiObject()
-		end,
-	} :: { [string]: () -> () } do
+	for label, fn in
+		{
+			["unknown class"] = function()
+				errLine = (debug.info(1, "l") :: any) + 1
+				g:AsSpecNope()
+			end,
+			["not an ancestor (sibling)"] = function()
+				errLine = (debug.info(1, "l") :: any) + 1
+				g:AsSpecTextLabel():AsSpecUICorner()
+			end,
+			["upcast"] = function()
+				errLine = (debug.info(1, "l") :: any) + 1
+				down:AsSpecGuiObject()
+			end,
+		} :: { [string]: () -> () }
+	do
 		local ok, err = pcall(fn)
 		assert(not ok, "rejected: " .. label)
 		mock.assertBlamesUser(err, SPEC_FILE, "As<Class> " .. label, errLine)
@@ -332,31 +390,43 @@ do
 	-- exists passes once DefineSubtype adds it (a cached "no" would refuse it forever); a repeated pass stays a pass
 	-- Ref: 2026-10-02 round14
 	local Late = Modifier.TypedFactory("SpecLateChild")
-	assert(not pcall(function() return R.Gui():AsSpecLateChild() end), "no edge yet: refused")
+	assert(not pcall(function()
+		return R.Gui():AsSpecLateChild()
+	end), "no edge yet: refused")
 	Modifier.DefineSubtype("SpecGuiObject", "SpecLateChild")
 	assert(R.Gui():AsSpecLateChild().__quadModifier == "SpecLateChild", "edge added: the same cast now passes")
-	assert(R.Gui():AsSpecLateChild().__quadModifier == "SpecLateChild" and Late().__quadModifier == "SpecLateChild", "cached pass")
+	assert(
+		R.Gui():AsSpecLateChild().__quadModifier == "SpecLateChild" and Late().__quadModifier == "SpecLateChild",
+		"cached pass"
+	)
 	print("PASS")
 end
 
 print()
-print("=== 11. As() / As(name) — 무검사: 인자 없으면 self, 이름은 존재 검사만(조상 무관), 잘못된 이름은 error ===")
+print(
+	"=== 11. As() / As(name) — 무검사: 인자 없으면 self, 이름은 존재 검사만(조상 무관), 잘못된 이름은 error ==="
+)
 do
 	local corner = R.Corner():CornerRadius(4)
 	assert(corner:As() == corner, "As() is the value itself (type-level cast only)")
 	local forced = corner:As("SpecTextLabel")
-	assert(forced.__quadModifier == "SpecTextLabel" and fieldOf(forced, "CornerRadius") == 4, "As(name) retags without an ancestry check")
+	assert(
+		forced.__quadModifier == "SpecTextLabel" and fieldOf(forced, "CornerRadius") == 4,
+		"As(name) retags without an ancestry check"
+	)
 	local errLine = 0
-	for label, fn in {
-		["unknown name"] = function()
-			errLine = (debug.info(1, "l") :: any) + 1
-			corner:As("SpecNope")
-		end,
-		["non-string"] = function()
-			errLine = (debug.info(1, "l") :: any) + 1
-			corner:As(3)
-		end,
-	} :: { [string]: () -> () } do
+	for label, fn in
+		{
+			["unknown name"] = function()
+				errLine = (debug.info(1, "l") :: any) + 1
+				corner:As("SpecNope")
+			end,
+			["non-string"] = function()
+				errLine = (debug.info(1, "l") :: any) + 1
+				corner:As(3)
+			end,
+		} :: { [string]: () -> () }
+	do
 		local ok, err = pcall(fn)
 		assert(not ok, "rejected: " .. label)
 		mock.assertBlamesUser(err, SPEC_FILE, "As(name) " .. label, errLine)
@@ -365,7 +435,9 @@ do
 end
 
 print()
-print("=== 12. 예약 캐스트 접두 — As+대문자는 setter가 되지 않는다(오타가 필드로 새지 않음), As+소문자는 setter ===")
+print(
+	"=== 12. 예약 캐스트 접두 — As+대문자는 setter가 되지 않는다(오타가 필드로 새지 않음), As+소문자는 setter ==="
+)
 do
 	local m = Modifier()
 	local ok = pcall(function()
@@ -381,26 +453,36 @@ end
 
 print()
 print()
-print("=== 13. 3순회 H-377 — 브랜드는 메타테이블이 아니다: AttrKey/MapperDescriptor는 필드 테이블이 아니다(Name이 필드로 병합돼 조용히 rename되던 것) ===")
+print(
+	"=== 13. 3순회 H-377 — 브랜드는 메타테이블이 아니다: AttrKey/MapperDescriptor는 필드 테이블이 아니다(Name이 필드로 병합돼 조용히 rename되던 것) ==="
+)
 do
 	local errKLine = 0
 	local okK, errK = pcall(function()
 		errKLine = (debug.info(1, "l") :: any) + 1
 		q.Raw.Modifier(q.AttrKey("Selected"))
 	end)
-	assert(not okK and string.find(tostring(errK), "must be a Modifier or a plain field table", 1, true) ~= nil, "AttrKey is not a field table: " .. tostring(errK))
+	assert(
+		not okK and string.find(tostring(errK), "must be a Modifier or a plain field table", 1, true) ~= nil,
+		"AttrKey is not a field table: " .. tostring(errK)
+	)
 	mock.assertBlamesUser(errK, "spec.modifier.luau", "AttrKey-arg blame", errKLine)
 	local desc = q.Raw.Mapper("Frame")("k")({})
 	local okD, errD = pcall(function()
 		q.Raw.Modifier(desc)
 	end)
-	assert(not okD and string.find(tostring(errD), "must be a Modifier or a plain field table", 1, true) ~= nil, "MapperDescriptor is not a field table: " .. tostring(errD))
+	assert(
+		not okD and string.find(tostring(errD), "must be a Modifier or a plain field table", 1, true) ~= nil,
+		"MapperDescriptor is not a field table: " .. tostring(errD)
+	)
 	-- positive control - a real plain table still merges
 	assert(q.Raw.Modifier({ Name = "x" }):Peek("Name") == "x", "plain field table untouched")
 	print("PASS")
 end
 
-print("=== 14. 회신 3차 Q11 (a) — 제네릭 setter도 construct처럼 문자열 키만(H-310 거울): m[AttrKey]는 즉시 error, 사용자 줄 blame ===")
+print(
+	"=== 14. 회신 3차 Q11 (a) — 제네릭 setter도 construct처럼 문자열 키만(H-310 거울): m[AttrKey]는 즉시 error, 사용자 줄 blame ==="
+)
 do
 	local m = q.Raw.Modifier({})
 	local errKLine = 0
@@ -408,27 +490,44 @@ do
 		errKLine = (debug.info(1, "l") :: any) + 1
 		return (m :: any)[q.AttrKey("Hp")]
 	end)
-	assert(not okK and string.find(tostring(errK), "setter keys must be strings", 1, true) ~= nil, "non-string setter key: " .. tostring(errK))
+	assert(
+		not okK and string.find(tostring(errK), "setter keys must be strings", 1, true) ~= nil,
+		"non-string setter key: " .. tostring(errK)
+	)
 	mock.assertBlamesUser(errK, "spec.modifier.luau", "setter key blame", errKLine)
 	assert(q.Raw.Modifier({}):Name("x"):Peek("Name") == "x", "string setters untouched")
 	-- construct refuses the keys the setter path can never produce
 	-- Ref: H-448 round3
 	for _, bad in { { AsTextLabl = 1 }, { Apply = 1 }, { [""] = 1 } } :: { any } do
-		local errBLine = (debug.info(1, "l") :: any) + 1
-		local okB, errB = pcall(function() return q.Raw.Modifier(bad) end)
-		assert(not okB and (string.find(tostring(errB), "reserved", 1, true) ~= nil or string.find(tostring(errB), "non-empty", 1, true) ~= nil), "construct rejects: " .. tostring(errB))
+		local errBLine = (debug.info(1, "l") :: any) + 2
+		local okB, errB = pcall(function()
+			return q.Raw.Modifier(bad)
+		end)
+		assert(
+			not okB
+				and (
+					string.find(tostring(errB), "reserved", 1, true) ~= nil
+					or string.find(tostring(errB), "non-empty", 1, true) ~= nil
+				),
+			"construct rejects: " .. tostring(errB)
+		)
 		mock.assertBlamesUser(errB, "spec.modifier.luau", "construct key blame", errBLine)
 	end
 	print("PASS")
 end
 
-print("=== 15. Gemini 5차 G-21 — Peek(nil)/Peek(\"\")는 에러(Q32, H-469): 없는 필드의 nil과 구분되게 ===")
+print('=== 15. Gemini 5차 G-21 — Peek(nil)/Peek("")는 에러(Q32, H-469): 없는 필드의 nil과 구분되게 ===')
 do
 	local m = Modifier({ Name = "x" })
 	for _, bad in { nil, "", 5 } :: { any } do
-		local errLine = (debug.info(1, "l") :: any) + 1
-		local ok, err = pcall(function() return m:Peek(bad) end)
-		assert(not ok and string.find(tostring(err), "Modifier:Peek: key must be a non-empty string", 1, true) ~= nil, "Peek bad key errors: " .. tostring(err))
+		local errLine = (debug.info(1, "l") :: any) + 2
+		local ok, err = pcall(function()
+			return m:Peek(bad)
+		end)
+		assert(
+			not ok and string.find(tostring(err), "Modifier:Peek: key must be a non-empty string", 1, true) ~= nil,
+			"Peek bad key errors: " .. tostring(err)
+		)
 		mock.assertBlamesUser(err, SPEC_FILE, "Peek blame", errLine)
 	end
 	assert(m:Peek("Name") == "x" and m:Peek("Never") == nil, "valid keys unchanged")
@@ -436,38 +535,78 @@ do
 end
 
 print()
-print("=== 16. round11 H-552 (2026-09-17) — `__` 접두 이름은 setter가 아니다: state:Apply(modifier)는 팩토리 검사에서 거부 ===")
+print(
+	"=== 16. round11 H-552 (2026-09-17) — `__` 접두 이름은 setter가 아니다: state:Apply(modifier)는 팩토리 검사에서 거부 ==="
+)
 do
 	local mod = Modifier({ Name = "x" })
 	assert(rawget(mod, "__apply") == nil and mod.__apply == nil, "no setter for a metamethod-looking name")
 	local ok, err = pcall(function()
 		return q.Source(1):Apply(mod)
 	end)
-	assert(not ok and string.find(tostring(err), "State: Apply factory must be a function or an object with an __apply method", 1, true) ~= nil, tostring(err))
+	assert(
+		not ok
+			and string.find(
+					tostring(err),
+					"State: Apply factory must be a function or an object with an __apply method",
+					1,
+					true
+				)
+				~= nil,
+		tostring(err)
+	)
 	assert(type(mod.Size) == "function", "ordinary names still get setters")
 	local okc, errc = pcall(function()
 		return Modifier({ __apply = 5 })
 	end)
-	assert(not okc and string.find(tostring(errc), 'Modifier: field "__apply" starts with "__"', 1, true) ~= nil, "construct refuses the same keys: " .. tostring(errc))
+	assert(
+		not okc and string.find(tostring(errc), 'Modifier: field "__apply" starts with "__"', 1, true) ~= nil,
+		"construct refuses the same keys: " .. tostring(errc)
+	)
 	print("PASS")
 end
 
 print()
-print("=== round13 Q79 (a) (2026-10-01) — 세터 변환이 함수를 돌려주면 setter 줄에서 Quad0063(초기 테이블과 같은 규칙·같은 번호); State 필드의 변환·함수 아닌 반환은 그대로 ===")
+print(
+	"=== round13 Q79 (a) (2026-10-01) — 세터 변환이 함수를 돌려주면 setter 줄에서 Quad0063(초기 테이블과 같은 규칙·같은 번호); State 필드의 변환·함수 아닌 반환은 그대로 ==="
+)
 do
 	local m = Modifier()
 	local errLine = 0
 	local ok, err = pcall(function()
 		errLine = (debug.info(1, "l") :: any) + 1
-		;(m :: any):Activated(function(_old: any)
+		(m :: any):Activated(function(_old: any)
 			return function() end
 		end)
 	end)
-	assert(not ok and string.find(tostring(err), 'Quad0063 Modifier: the transform for field "Activated" returned a function', 1, true) ~= nil, tostring(err))
+	assert(
+		not ok
+			and string.find(
+					tostring(err),
+					'Quad0063 Modifier: the transform for field "Activated" returned a function',
+					1,
+					true
+				)
+				~= nil,
+		tostring(err)
+	)
 	mock.assertBlamesUser(err, SPEC_FILE, "Quad0063 blame", errLine)
 	-- a transform returning a plain value, and a State field's transform (lazy Compute), still pass
-	assert(fieldOf((m :: any):Field(function() return 5 end), "Field") == 5, "plain transform result")
-	assert(q.isState(fieldOf((m :: any):Field(q.Source(1)):Field(function(old: any) return old:Get() + 1 end), "Field")), "State field transform stays a State")
+	assert(fieldOf(
+		(m :: any):Field(function()
+			return 5
+		end),
+		"Field"
+	) == 5, "plain transform result")
+	assert(
+		q.isState(fieldOf(
+			(m :: any):Field(q.Source(1)):Field(function(old: any)
+				return old:Get() + 1
+			end),
+			"Field"
+		)),
+		"State field transform stays a State"
+	)
 	print("PASS")
 end
 

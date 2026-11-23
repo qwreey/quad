@@ -172,7 +172,7 @@ H.section("FieldSpread: a Ref, an OnEvent hook and a property reach the inner bo
 	local focused = 0
 	local spread = q.Spread "TextBox" {
 		ref,
-		q.OnEvent "TextBox" "Focused" (function()
+		q.OnEvent "TextBox" "Focused"(function()
 			focused += 1
 		end),
 		ClearTextOnFocus = true, -- the box writes ClearTextOnFocus = false inline: the inline key wins

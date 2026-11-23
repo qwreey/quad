@@ -29,7 +29,10 @@ return StoryKit.story({
 		local tabs: q.State<{ Tab }> = c.Count:Compute(function(self, _prev, icons)
 			local list: { Tab } = {}
 			for i = 1, self:Get() do
-				table.insert(list, { Key = "t" .. i, Label = "Tab " .. i, Icon = if icons:Get() == true then ICON else nil })
+				table.insert(
+					list,
+					{ Key = "t" .. i, Label = "Tab " .. i, Icon = if icons:Get() == true then ICON else nil }
+				)
 			end
 			return list
 		end, c.Icons)

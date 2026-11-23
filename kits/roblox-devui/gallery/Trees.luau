@@ -92,7 +92,10 @@ local function Trees(ctx: Context): Instance
 					Devui.Tab<<string>>({
 						Key = "about",
 						Text = "About",
-						Children = Kids(Devui.TextWrapped({ Text = "Pages are Visible only while selected; their widgets stay mounted.", Style = style })),
+						Children = Kids(Devui.TextWrapped({
+							Text = "Pages are Visible only while selected; their widgets stay mounted.",
+							Style = style,
+						})),
 					}),
 				},
 			})

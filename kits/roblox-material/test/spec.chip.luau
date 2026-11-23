@@ -40,7 +40,10 @@ H.section("Assist (outlined) at rest: structure, count, M3 sizes and roles", fun
 	local outline = H.find(chip, "Outline")
 	assert(outline.Thickness == 1 and outline.Color == L.Outline and outline.Transparency == 0)
 	local label = H.find(chip, "Label")
-	assert(label.Text == "Directions" and label.TextSize == 14 and label.TextColor3 == L.OnSurface, "assist label = onSurface")
+	assert(
+		label.Text == "Directions" and label.TextSize == 14 and label.TextColor3 == L.OnSurface,
+		"assist label = onSurface"
+	)
 	local pad = class(chip, "UIPadding")[1]
 	assert(pad.PaddingLeft == UDim.new(0, 16) and pad.PaddingRight == UDim.new(0, 16))
 	assert(#class(chip, "UIShadow") == 0 and #class(chip, "CanvasGroup") == 0)
@@ -60,7 +63,12 @@ H.section("icon, Elevated and Suggestion variants", function()
 	assert(#class(el, "UIShadow") == 1 and H.find(el, "Outline") == nil, "elevated: shadow, no outline")
 	assert(H.find(el, "Label").TextColor3 == L.OnSurfaceVariant, "suggestion label = onSurfaceVariant")
 	local clicks = 0
-	local sug = Chip.Suggestion({ Label = "X", OnClick = function() clicks += 1 end })
+	local sug = Chip.Suggestion({
+		Label = "X",
+		OnClick = function()
+			clicks += 1
+		end,
+	})
 	H.fire(sug, "Activated", H.input({}), 1)
 	assert(clicks == 1)
 	for _, c in { assist, el, sug } do
@@ -85,7 +93,10 @@ H.section("Filter: Source round trip, check glyph, colors, outline hides", funct
 	assert(H.find(chip, "Outline").Transparency == 0)
 	assert(class(chip, "UIPadding")[1].PaddingLeft == UDim.new(0, 16))
 	assert(H.countDescendants(chip) == 10, "the check (an image by default) adds one instance")
-	assert(check.ClassName == "ImageLabel" and check.Image == Icons.asset("check"), "the Material check image (Icons default)")
+	assert(
+		check.ClassName == "ImageLabel" and check.Image == Icons.asset("check"),
+		"the Material check image (Icons default)"
+	)
 	H.fire(chip, "Activated", H.input({}), 1)
 	H.finishTweens()
 	assert(on:Get() == true and toggles[1] == true, "click flips the Source")
@@ -102,10 +113,17 @@ H.section("Filter: Source round trip, check glyph, colors, outline hides", funct
 	assert(on:Get() == false and #toggles == 3)
 	q.dispose(chip)
 
-	local withIcon = Chip.Filter({ Label = "I", Selected = q.Source(false), Icon = "rbxassetid://3", CheckIcon = "rbxassetid://4" })
-	assert(H.find(withIcon, "Icon").Visible == true and H.find(withIcon, "Check").Image == "rbxassetid://4", "image check override")
+	local withIcon =
+		Chip.Filter({ Label = "I", Selected = q.Source(false), Icon = "rbxassetid://3", CheckIcon = "rbxassetid://4" })
+	assert(
+		H.find(withIcon, "Icon").Visible == true and H.find(withIcon, "Check").Image == "rbxassetid://4",
+		"image check override"
+	)
 	H.fire(withIcon, "Activated", H.input({}), 1)
-	assert(H.find(withIcon, "Icon").Visible == false and H.find(withIcon, "Check").Visible == true, "check replaces the icon")
+	assert(
+		H.find(withIcon, "Icon").Visible == false and H.find(withIcon, "Check").Visible == true,
+		"check replaces the icon"
+	)
 	q.dispose(withIcon)
 	H.assertNoDebugOutput("filter")
 end)
@@ -127,8 +145,14 @@ H.section("Input: trailing remove fires OnRemove only, disabled swallows", funct
 	local rm = H.find(chip, "Remove")
 	local rmIcon = H.find(rm, "Icon")
 	assert(rm.Size == UDim2.fromOffset(48, 48) and rm.ClassName == "ImageButton", "D7: 48 px touch target")
-	assert(rmIcon.Image == Icons.asset("close") and rmIcon.Size == UDim2.fromOffset(18, 18), "the Material close image (Icons default), 18 px")
-	assert(rm.Parent == chip and rm.Position == UDim2.new(1, -20, 0.5, 0), "centered 20 px in from the right edge, outside the layout")
+	assert(
+		rmIcon.Image == Icons.asset("close") and rmIcon.Size == UDim2.fromOffset(18, 18),
+		"the Material close image (Icons default), 18 px"
+	)
+	assert(
+		rm.Parent == chip and rm.Position == UDim2.new(1, -20, 0.5, 0),
+		"centered 20 px in from the right edge, outside the layout"
+	)
 	assert(class(chip, "UIPadding")[1].PaddingRight == UDim.new(0, 32), "reserves the 24 px slot + 8")
 	H.fire(rm, "Activated", H.input({}), 1)
 	assert(removed == 1 and clicked == 0, "remove button does not click the chip")
@@ -147,7 +171,13 @@ H.section("Input: trailing remove fires OnRemove only, disabled swallows", funct
 	local img = Chip.Input({ Label = "img", OnRemove = function() end, RemoveIcon = "rbxassetid://2" })
 	assert(H.find(img, "Remove").ClassName == "ImageButton")
 	local ri = H.find(H.find(img, "Remove"), "Icon")
-	assert(ri.Image == "rbxassetid://2" and ri.Size == UDim2.fromOffset(18, 18) and ri.AnchorPoint == Vector2.new(0.5, 0.5) and ri.Position == UDim2.fromScale(0.5, 0.5), "centered icon-size image inside the hit host")
+	assert(
+		ri.Image == "rbxassetid://2"
+			and ri.Size == UDim2.fromOffset(18, 18)
+			and ri.AnchorPoint == Vector2.new(0.5, 0.5)
+			and ri.Position == UDim2.fromScale(0.5, 0.5),
+		"centered icon-size image inside the hit host"
+	)
 	for _, c in { chip, plain, img } do
 		q.dispose(c)
 	end
@@ -214,7 +244,10 @@ H.section("ChipSet: keyed insert/remove reuses elements, order follows the data"
 		end
 		error("no chip " .. t)
 	end
-	assert(byLabel("Alpha 2") == a and byLabel("Beta") == b, "same elements reused, text updated through the item State")
+	assert(
+		byLabel("Alpha 2") == a and byLabel("Beta") == b,
+		"same elements reused, text updated through the item State"
+	)
 	assert(byLabel("Gamma").LayoutOrder == 1 and a.LayoutOrder == 2 and b.LayoutOrder == 3, "order follows the array")
 	tags:Set({ { Id = "b", Name = "Beta" } } :: { Tag })
 	assert(#chips() == 1 and H.isDestroyed(a) and not H.isDestroyed(b) and b.LayoutOrder == 1)

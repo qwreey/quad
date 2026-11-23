@@ -35,9 +35,28 @@ return StoryKit.story({
 				last:Set(label)
 			end
 		end
-		local config: q.State<Config> = c.TopBar:Compute(function(self: q.StateData<any>, _prev: Config?, behavior: q.State<any>, bottomBar: q.State<any>, fab: q.State<any>, position: q.State<any>): Config
-			return { TopBar = self:Get(), Behavior = behavior:Get(), BottomBar = bottomBar:Get(), Fab = fab:Get(), FabPosition = position:Get() }
-		end, c.Behavior, c.BottomBar, c.Fab, c.FabPosition)
+		local config: q.State<Config> = c.TopBar:Compute(
+			function(
+				self: q.StateData<any>,
+				_prev: Config?,
+				behavior: q.State<any>,
+				bottomBar: q.State<any>,
+				fab: q.State<any>,
+				position: q.State<any>
+			): Config
+				return {
+					TopBar = self:Get(),
+					Behavior = behavior:Get(),
+					BottomBar = bottomBar:Get(),
+					Fab = fab:Get(),
+					FabPosition = position:Get(),
+				}
+			end,
+			c.Behavior,
+			c.BottomBar,
+			c.Fab,
+			c.FabPosition
+		)
 		local page = q.Source("home")
 
 		local screen = StoryKit.rebuild<<Config>>(config, function(cfg: Config)
@@ -51,23 +70,49 @@ return StoryKit.story({
 			end
 			local topBar: Frame? = nil
 			if cfg.TopBar == "MediumFlexible" then
-				topBar = Material.MediumFlexibleTopAppBar({ Theme = theme, Title = "Scaffold", Subtitle = "MediumFlexibleTopAppBar", ScrollBehavior = behavior,
-					NavigationIcon = { Icon = "menu", Label = "Menu", OnClick = did("Menu") } })
+				topBar = Material.MediumFlexibleTopAppBar({
+					Theme = theme,
+					Title = "Scaffold",
+					Subtitle = "MediumFlexibleTopAppBar",
+					ScrollBehavior = behavior,
+					NavigationIcon = { Icon = "menu", Label = "Menu", OnClick = did("Menu") },
+				})
 			elseif cfg.TopBar == "Small" then
-				topBar = Material.TopAppBar({ Theme = theme, Title = "Scaffold", ScrollBehavior = behavior,
-					NavigationIcon = { Icon = "menu", Label = "Menu", OnClick = did("Menu") } })
+				topBar = Material.TopAppBar({
+					Theme = theme,
+					Title = "Scaffold",
+					ScrollBehavior = behavior,
+					NavigationIcon = { Icon = "menu", Label = "Menu", OnClick = did("Menu") },
+				})
 			end
 			local bottomBar: Frame? = nil
 			if cfg.BottomBar == "ShortNavigationBar" then
 				bottomBar = Material.ShortNavigationBar<<string>>({
 					Theme = theme,
 					Selected = page,
-					Items = { { Key = "home", Label = "Home", Icon = "check" }, { Key = "edit", Label = "Edit", Icon = "edit" }, { Key = "calendar", Label = "Calendar", Icon = "calendar" } },
+					Items = {
+						{ Key = "home", Label = "Home", Icon = "check" },
+						{ Key = "edit", Label = "Edit", Icon = "edit" },
+						{ Key = "calendar", Label = "Calendar", Icon = "calendar" },
+					},
 				})
 			elseif cfg.BottomBar == "BottomAppBar" then
-				bottomBar = Material.BottomAppBar({ Theme = theme, Actions = { { Icon = "check", Label = "Done", OnClick = did("Done") }, { Icon = "edit", Label = "Edit", OnClick = did("Edit") } } })
+				bottomBar = Material.BottomAppBar({
+					Theme = theme,
+					Actions = {
+						{ Icon = "check", Label = "Done", OnClick = did("Done") },
+						{ Icon = "edit", Label = "Edit", OnClick = did("Edit") },
+					},
+				})
 			elseif cfg.BottomBar == "FlexibleBottomAppBar" then
-				bottomBar = Material.FlexibleBottomAppBar({ Theme = theme, Actions = { { Icon = "edit", Label = "Edit", OnClick = did("Edit") }, { Icon = "check", Label = "Done", OnClick = did("Done") }, { Icon = "close", Label = "Close", OnClick = did("Close") } } })
+				bottomBar = Material.FlexibleBottomAppBar({
+					Theme = theme,
+					Actions = {
+						{ Icon = "edit", Label = "Edit", OnClick = did("Edit") },
+						{ Icon = "check", Label = "Done", OnClick = did("Done") },
+						{ Icon = "close", Label = "Close", OnClick = did("Close") },
+					},
+				})
 			end
 			-- the snackbar layer and its host belong to this build (a rebuild destroys the layer)
 			local layer = Material.Overlay.new({ Theme = theme })
@@ -79,22 +124,36 @@ return StoryKit.story({
 			end
 			local fab: TextButton? = nil
 			if cfg.Fab ~= "none" then
-				fab = Material.FAB({ Theme = theme, Icon = Material.Icons.asset("edit") or "", Label = if cfg.Fab == "Extended" then "Compose" else nil, OnClick = snack })
+				fab = Material.FAB({
+					Theme = theme,
+					Icon = Material.Icons.asset("edit") or "",
+					Label = if cfg.Fab == "Extended" then "Compose" else nil,
+					OnClick = snack,
+				})
 			end
 			local rows: { Instance } = {
-				Material.Button({ Theme = theme, Label = "Show snackbar", Variant = "Tonal", OnClick = snack, Modifier = TextButtonModifier():LayoutOrder(0) }),
+				Material.Button({
+					Theme = theme,
+					Label = "Show snackbar",
+					Variant = "Tonal",
+					OnClick = snack,
+					Modifier = TextButtonModifier():LayoutOrder(0),
+				}),
 			}
 			for i = 1, 30 do
-				table.insert(rows, TextLabel {
-					Name = "Row",
-					Material.Text.Label("BodyLarge"),
-					Size = UDim2.new(1, 0, 0, 48),
-					BackgroundTransparency = 1,
-					LayoutOrder = i,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextColor3 = theme.Color.OnSurface,
-					Text = `List item {i}`,
-				})
+				table.insert(
+					rows,
+					TextLabel {
+						Name = "Row",
+						Material.Text.Label("BodyLarge"),
+						Size = UDim2.new(1, 0, 0, 48),
+						BackgroundTransparency = 1,
+						LayoutOrder = i,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextColor3 = theme.Color.OnSurface,
+						Text = `List item {i}`,
+					}
+				)
 			end
 			return Frame {
 				Name = "Screen",

@@ -66,7 +66,10 @@ H.section("hover shows after the delay, snapped then faded in; leave hides and c
 	H.advance(0.2)
 	local t = tipOf(screen)
 	assert(t ~= nil and tip.IsOpen:Get() and t.Text == "Add")
-	assert(t.AnchorPoint == Vector2.new(0.5, 0) and t.Position == UDim2.fromOffset(250, 144), "centered below with a 4 px gap")
+	assert(
+		t.AnchorPoint == Vector2.new(0.5, 0) and t.Position == UDim2.fromOffset(250, 144),
+		"centered below with a 4 px gap"
+	)
 	assert(t.BackgroundTransparency == 1 and t.TextTransparency == 1, "mounted snapped transparent")
 	H.finishTweens()
 	assert(t.BackgroundTransparency == 0 and t.TextTransparency == 0)
@@ -206,23 +209,26 @@ H.section("works on a kit Button host; dispose leaves nothing", function()
 	H.assertNoDebugOutput("button")
 end)
 
-H.section("A-H2 tooltip: the layer dying under an open tooltip does not strand the hook (it can show again elsewhere)", function()
-	local overlay, screen = setup()
-	local tip = Tooltip.hook({ Text = "Add", Overlay = overlay })
-	local btnHost = Frame {}
-	local btn: any = TextButton { tip.Hook, Name = "Target", Size = UDim2.fromOffset(100, 40) }
-	btn.Parent = btnHost
-	H.setAbs(btn, 200, 100, 100, 40)
-	H.fire(btn, "MouseEnter")
-	H.advance(0.6)
-	assert(tip.IsOpen:Get())
-	q.dispose(screen)
-	assert(not tip.IsOpen:Get(), "IsOpen false after the layer died")
-	H.fire(btn, "MouseLeave")
-	H.advance(1)
-	assert(H.pendingTimers() == 0)
-	q.dispose(btnHost)
-	H.assertNoDebugOutput("tooltip death")
-end)
+H.section(
+	"A-H2 tooltip: the layer dying under an open tooltip does not strand the hook (it can show again elsewhere)",
+	function()
+		local overlay, screen = setup()
+		local tip = Tooltip.hook({ Text = "Add", Overlay = overlay })
+		local btnHost = Frame {}
+		local btn: any = TextButton { tip.Hook, Name = "Target", Size = UDim2.fromOffset(100, 40) }
+		btn.Parent = btnHost
+		H.setAbs(btn, 200, 100, 100, 40)
+		H.fire(btn, "MouseEnter")
+		H.advance(0.6)
+		assert(tip.IsOpen:Get())
+		q.dispose(screen)
+		assert(not tip.IsOpen:Get(), "IsOpen false after the layer died")
+		H.fire(btn, "MouseLeave")
+		H.advance(1)
+		assert(H.pendingTimers() == 0)
+		q.dispose(btnHost)
+		H.assertNoDebugOutput("tooltip death")
+	end
+)
 
 H.done()

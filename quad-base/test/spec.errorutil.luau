@@ -92,7 +92,9 @@ do
 end
 
 print()
-print("=== 3. 최상단부터 스캔 — 같은 태그가 겹치면 **바깥쪽**이 이긴다(샌드위치에 강건) ===")
+print(
+	"=== 3. 최상단부터 스캔 — 같은 태그가 겹치면 **바깥쪽**이 이긴다(샌드위치에 강건) ==="
+)
 do
 	local F = {} -- tagged functions live in fields like quad's own surfaces: -O2 inlines local functions and drops their tags
 	local outerCall = 0
@@ -159,7 +161,10 @@ do
 	local ok3, err3 = pcall(function()
 		Err.errorAt("boom-zero", QuadError.ERROR_LEVEL_DEFAULT)
 	end)
-	assert(not ok3 and string.find(tostring(err3), "spec.errorutil.luau", 1, true) ~= nil, `layer 0 matches a real frame: {tostring(err3)}`)
+	assert(
+		not ok3 and string.find(tostring(err3), "spec.errorutil.luau", 1, true) ~= nil,
+		`layer 0 matches a real frame: {tostring(err3)}`
+	)
 	print("PASS")
 end
 
@@ -196,15 +201,21 @@ do
 	-- 배열 리터럴의 nil 구멍은 루프가 조용히 건너뛴다 - 가변인자는 로드 시점에 터진다
 	-- Ref: H-410 list drift
 	local okNil, errNil = pcall(function()
-		Err.setFuncLevel(6, a, (nil :: any), b)
+		Err.setFuncLevel(6, a, nil :: any, b)
 	end)
-	assert(not okNil and string.find(tostring(errNil), "argument #3 must be a function (got nil)", 1, true) ~= nil, "nil hole rejected: " .. tostring(errNil))
+	assert(
+		not okNil and string.find(tostring(errNil), "argument #3 must be a function (got nil)", 1, true) ~= nil,
+		"nil hole rejected: " .. tostring(errNil)
+	)
 	assert(Err.getFuncLevel(b) == 6, "the raise leaves earlier tags in place (b was tagged before)")
 	-- 옛 (func, level) 순서는 level 자리에 함수가 와서 즉시 에러 - 조용한 오태깅 없음
 	local okOld, errOld = pcall(function()
-		Err.setFuncLevel((a :: any), 7)
+		Err.setFuncLevel(a :: any, 7)
 	end)
-	assert(not okOld and string.find(tostring(errOld), "level must be a number (got function)", 1, true) ~= nil, "old signature rejected: " .. tostring(errOld))
+	assert(
+		not okOld and string.find(tostring(errOld), "level must be a number (got function)", 1, true) ~= nil,
+		"old signature rejected: " .. tostring(errOld)
+	)
 	assert(Err.getFuncLevel(a) == 6, "a keeps its tag")
 	Err.setFuncLevel(6) -- zero functions: a no-op, not an error
 end

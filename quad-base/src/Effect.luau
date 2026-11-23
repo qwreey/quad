@@ -114,7 +114,9 @@ local function createImpl(module: any)
 	end
 
 	-- local helpers, declared before their callers
-	local function isRunning(self: any): boolean -- predicate only; the raise stays in each body (nearest-SURFACE walker)
+	local function isRunning(
+		self: any
+	): boolean -- predicate only; the raise stays in each body (nearest-SURFACE walker)
 		return self._running == true or self._cleanupRunning == true
 	end
 
@@ -183,7 +185,10 @@ local function createImpl(module: any)
 				-- but at the cause with a clear message. Outermost blame: the user's `q.Effect` line at
 				-- install, the `:Set` line at emit depth.
 				-- Ref: 2026-09-15 public surface (18)
-				Err.errorBefore(`Quad0086 Effect: fn must return a cleanup function or nothing (got {typeof(cleanup)})`, SURFACE)
+				Err.errorBefore(
+					`Quad0086 Effect: fn must return a cleanup function or nothing (got {typeof(cleanup)})`,
+					SURFACE
+				)
 			end
 			self._cleanup = cleanup
 			-- the handle may have lost its executability WHILE fn ran - it unsubscribed itself, or it
@@ -331,10 +336,18 @@ local function createImpl(module: any)
 	-- Ref: H-144 (b) H-147
 	function Impl.WeakSubscribe(self: any): any
 		if isRunning(self) then
-			Err.errorBeforeNearest("Quad0088 Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one", SURFACE) -- error-code: shared
+			Err.errorBeforeNearest(
+				"Quad0088 Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one", -- error-code: shared
+				SURFACE
+			)
 		end
 		if not module.Backend.canBound(self) then
-			Err.errorBeforeNearest(if self.Subscribed then "Quad0089 Effect: already subscribed" else "Quad0230 Effect: already bound to an Instance", SURFACE) -- error-code: inline if -- error-code: shared
+			Err.errorBeforeNearest( -- error-code: inline if
+				if self.Subscribed
+					then "Quad0089 Effect: already subscribed" -- error-code: shared
+					else "Quad0230 Effect: already bound to an Instance", -- error-code: shared
+				SURFACE
+			)
 		end
 		self.Subscribed = true
 		self._dying = false -- every path that re-arms executability lowers it
@@ -350,10 +363,18 @@ local function createImpl(module: any)
 
 	function Impl.Subscribe(self: any): any
 		if isRunning(self) then
-			Err.errorBeforeNearest("Quad0088 Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one", SURFACE) -- error-code: shared
+			Err.errorBeforeNearest(
+				"Quad0088 Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one", -- error-code: shared
+				SURFACE
+			)
 		end
 		if not module.Backend.canBound(self) then
-			Err.errorBeforeNearest(if self.Subscribed then "Quad0089 Effect: already subscribed" else "Quad0230 Effect: already bound to an Instance", SURFACE) -- error-code: inline if -- error-code: shared
+			Err.errorBeforeNearest( -- error-code: inline if
+				if self.Subscribed
+					then "Quad0089 Effect: already subscribed" -- error-code: shared
+					else "Quad0230 Effect: already bound to an Instance", -- error-code: shared
+				SURFACE
+			)
 		end
 		self.Subscribed = true
 		self._dying = false -- re-arms executability, as in WeakSubscribe
@@ -384,7 +405,10 @@ local function createImpl(module: any)
 
 	function Impl.Unsubscribe(self: any): any -- no `isRunning` gate - see WeakUnsubscribe
 		if Subscribed[self] == nil then -- gate FIRST: never strongly subscribed -> error, cleanup untouched
-			Err.errorBeforeNearest("Quad0093 Effect: only a strongly subscribed Effect can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat", SURFACE) -- error-code: shared
+			Err.errorBeforeNearest(
+				"Quad0093 Effect: only a strongly subscribed Effect can be released with :Unsubscribe() - a weakly subscribed one must be released with :WeakUnsubscribe(), and one held only by a seat must be released by clearing that seat", -- error-code: shared
+				SURFACE
+			)
 		end
 		Subscribed[self] = nil
 		WeakSubscribed[self] = nil
@@ -463,7 +487,15 @@ local function createImpl(module: any)
 	module.Effect = Effect
 	-- public surface joins the shared error-namespace tag layer
 	-- Ref: H-231
-	Err.setFuncLevel(SURFACE, Impl.Rerun, Impl.WeakSubscribe, Impl.Subscribe, Impl.WeakUnsubscribe, Impl.Unsubscribe, Effect)
+	Err.setFuncLevel(
+		SURFACE,
+		Impl.Rerun,
+		Impl.WeakSubscribe,
+		Impl.Subscribe,
+		Impl.WeakUnsubscribe,
+		Impl.Unsubscribe,
+		Effect
+	)
 
 	return Impl
 end

@@ -52,7 +52,9 @@ q.Dispatch.addHandler({
 	end,
 } :: QuadTypes.Handler)
 
-print("=== 1. 생성 — 인라인 키가 첫 층, 안쪽 Spread는 그 자리에서 펴지고(깊이 1) 잠긴다, 먼저 자리 잡은 것이 이긴다 ===")
+print(
+	"=== 1. 생성 — 인라인 키가 첫 층, 안쪽 Spread는 그 자리에서 펴지고(깊이 1) 잠긴다, 먼저 자리 잡은 것이 이긴다 ==="
+)
 do
 	local inner1 = Spread { A = "inner1", B = "inner1", "x" }
 	local inner2 = Spread { B = "inner2", C = "inner2", "y" }
@@ -61,7 +63,10 @@ do
 	assert(k.A == "direct", "an inline key beats every nested Spread")
 	assert(k.B == "inner1", "the earlier nested Spread wins over the later one")
 	assert(k.C == "inner2", "a key only the later Spread has is still filled")
-	assert(table.concat(arrayOf(s), ",") == "first,x,mid,y,last", "array values in place: " .. table.concat(arrayOf(s), ","))
+	assert(
+		table.concat(arrayOf(s), ",") == "first,x,mid,y,last",
+		"array values in place: " .. table.concat(arrayOf(s), ",")
+	)
 	assert(inner1[StateKey].locked and inner2[StateKey].locked, "nested Spreads are locked (they were copied)")
 	assert(not s[StateKey].locked, "the new Spread itself is not locked")
 	assert(s.__quadSpread == true and tostring(s) == "Spread", "runtime tag is `true` (the class lives in the type)")
@@ -69,7 +74,9 @@ do
 end
 
 print()
-print("=== 2. :Append — Spread만 받고 반환 없음, 더한 쪽은 빈 키만 채움(먼저가 이김), 배열은 뒤에, 인자는 잠김 ===")
+print(
+	"=== 2. :Append — Spread만 받고 반환 없음, 더한 쪽은 빈 키만 채움(먼저가 이김), 배열은 뒤에, 인자는 잠김 ==="
+)
 do
 	local s = Spread { A = "direct", "a" }
 	local add1 = Spread { A = "add1", B = "add1", "b" }
@@ -101,7 +108,9 @@ do
 end
 
 print()
-print("=== 3. drive — 인라인 > 앞 Spread > 뒤 Spread > Modifier, 배열 값은 Spread 자리에, 놓이면 잠김(다시 놓기는 됨) ===")
+print(
+	"=== 3. drive — 인라인 > 앞 Spread > 뒤 Spread > Modifier, 배열 값은 Spread 자리에, 놓이면 잠김(다시 놓기는 됨) ==="
+)
 do
 	table.clear(hashLog)
 	table.clear(leafLog)
@@ -137,7 +146,9 @@ do
 end
 
 print()
-print("=== 4. 자리 에러 — 평범한 테이블만, 문자 키 자리의 Spread는 생성·drive 양쪽에서 거부(사용자 줄 blame) ===")
+print(
+	"=== 4. 자리 에러 — 평범한 테이블만, 문자 키 자리의 Spread는 생성·drive 양쪽에서 거부(사용자 줄 blame) ==="
+)
 do
 	expectError(function()
 		errLine = (debug.info(1, "l") :: any) + 1
@@ -169,7 +180,9 @@ do
 end
 
 print()
-print("=== 5. q.debug — 앞 Spread에 밀려난 함수 값만 한 줄(직접 쓴 키에 덮인 것·함수 아닌 값은 0줄, debug 꺼지면 0줄) ===")
+print(
+	"=== 5. q.debug — 앞 Spread에 밀려난 함수 값만 한 줄(직접 쓴 키에 덮인 것·함수 아닌 값은 0줄, debug 꺼지면 0줄) ==="
+)
 do
 	local env: any = getfenv(q._debugPrint) -- every `q.debug` line leaves through DebugPrint.luau
 	local lines: { string } = {}
@@ -188,7 +201,10 @@ do
 	capture(function()
 		q.Dispatch.drive(Instance.new("Frame"), { Spread { Leave = fa }, Spread { Leave = fb } })
 	end)
-	assert(#lines == 1 and string.find(lines[1], 'key "Leave"', 1, true) ~= nil, "one line for the dropped handler: " .. table.concat(lines, " | "))
+	assert(
+		#lines == 1 and string.find(lines[1], 'key "Leave"', 1, true) ~= nil,
+		"one line for the dropped handler: " .. table.concat(lines, " | ")
+	)
 	capture(function()
 		q.Dispatch.drive(Instance.new("Frame"), { Spread { Leave = fb }, Leave = fa })
 	end)
@@ -202,7 +218,10 @@ do
 	capture(function()
 		q.Dispatch.drive(Instance.new("Frame"), { built })
 	end)
-	assert(#lines == 1 and string.find(lines[1], "while building", 1, true) ~= nil, "a drop inside the Spread is reported when it is placed: " .. table.concat(lines, " | "))
+	assert(
+		#lines == 1 and string.find(lines[1], "while building", 1, true) ~= nil,
+		"a drop inside the Spread is reported when it is placed: " .. table.concat(lines, " | ")
+	)
 	q.debug = false
 	capture(function()
 		q.Dispatch.drive(Instance.new("Frame"), { Spread { Leave = fa }, Spread { Leave = fb } })
@@ -212,18 +231,31 @@ do
 end
 
 print()
-print("=== 6. 스텁 — q.Elem 등 백엔드 계약 이름은 프로바이더 전엔 Quad0108, q.NewModule·q.Raw.Mapper가 있다 ===")
+print(
+	"=== 6. 스텁 — q.Elem 등 백엔드 계약 이름은 프로바이더 전엔 Quad0108, q.NewModule·q.Raw.Mapper가 있다 ==="
+)
 do
 	local bare = require("../src").NewModule()
 	for _, name in { "Elem", "Modifier", "Spread", "Mapper", "OnChange", "OnEvent", "Out", "ForClasses" } do
 		local ok, err = pcall(function()
 			bare[name]("Frame")
 		end)
-		assert(not ok and string.find(tostring(err), "Quad0108", 1, true) ~= nil and string.find(tostring(err), name, 1, true) ~= nil, name .. " stub: " .. tostring(err))
+		assert(
+			not ok
+				and string.find(tostring(err), "Quad0108", 1, true) ~= nil
+				and string.find(tostring(err), name, 1, true) ~= nil,
+			name .. " stub: " .. tostring(err)
+		)
 	end
 	assert(type(bare.NewModule) == "function" and bare.NewModule ~= nil, "q.NewModule")
-	assert(type(bare.Raw.Mapper) == "function" and (bare :: any).newMapperClass == nil, "q.Raw.Mapper is the mapper class factory (q.newMapperClass is gone)")
-	assert(getmetatable(bare.Raw.Modifier) ~= nil and bare.Raw.Modifier.TypedFactory ~= nil, "q.Raw.Modifier is base's Modifier constructor")
+	assert(
+		type(bare.Raw.Mapper) == "function" and (bare :: any).newMapperClass == nil,
+		"q.Raw.Mapper is the mapper class factory (q.newMapperClass is gone)"
+	)
+	assert(
+		getmetatable(bare.Raw.Modifier) ~= nil and bare.Raw.Modifier.TypedFactory ~= nil,
+		"q.Raw.Modifier is base's Modifier constructor"
+	)
 	assert((bare :: any).New == nil, "q.New is gone (q.NewModule)")
 	print("PASS")
 end

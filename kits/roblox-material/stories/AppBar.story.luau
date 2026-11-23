@@ -32,9 +32,25 @@ return StoryKit.story({
 				last:Set(label)
 			end
 		end
-		local config: q.State<Config> = c.Kind:Compute(function(self: q.StateData<any>, _prev: Config?, behavior: q.State<any>, subtitle: q.State<any>, center: q.State<any>): Config
-			return { Kind = self:Get(), Behavior = behavior:Get(), Subtitle = subtitle:Get() == true, Center = center:Get() == true }
-		end, c.Behavior, c.Subtitle, c.Center)
+		local config: q.State<Config> = c.Kind:Compute(
+			function(
+				self: q.StateData<any>,
+				_prev: Config?,
+				behavior: q.State<any>,
+				subtitle: q.State<any>,
+				center: q.State<any>
+			): Config
+				return {
+					Kind = self:Get(),
+					Behavior = behavior:Get(),
+					Subtitle = subtitle:Get() == true,
+					Center = center:Get() == true,
+				}
+			end,
+			c.Behavior,
+			c.Subtitle,
+			c.Center
+		)
 
 		local screen = StoryKit.rebuild<<Config>>(config, function(cfg: Config)
 			local behavior: MaterialM.TopAppBarScrollBehavior? = nil
@@ -117,12 +133,19 @@ return StoryKit.story({
 				Material.FlexibleBottomAppBar({
 					Theme = theme,
 					LayoutOrder = 1,
-					Actions = { { Icon = "edit", Label = "Edit", OnClick = did("Edit") }, { Icon = "check", Label = "Done", OnClick = did("Done") }, { Icon = "close", Label = "Close", OnClick = did("Close") } },
+					Actions = {
+						{ Icon = "edit", Label = "Edit", OnClick = did("Edit") },
+						{ Icon = "check", Label = "Done", OnClick = did("Done") },
+						{ Icon = "close", Label = "Close", OnClick = did("Close") },
+					},
 				}),
 				Material.BottomAppBar({
 					Theme = theme,
 					LayoutOrder = 2,
-					Actions = { { Icon = "check", Label = "Done", OnClick = did("Done") }, { Icon = "edit", Label = "Edit", OnClick = did("Edit") } },
+					Actions = {
+						{ Icon = "check", Label = "Done", OnClick = did("Done") },
+						{ Icon = "edit", Label = "Edit", OnClick = did("Edit") },
+					},
 					FloatingActionButton = { Icon = "edit", OnClick = did("FAB") },
 				}),
 			},

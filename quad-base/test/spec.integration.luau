@@ -59,7 +59,10 @@ do
 	-- lengths [1,0,0,0,1] -> offsets(0-based): 0,1,1,1,1
 	assert(q.Bookkeeping.getOffsetAt(inst, 1) == 0 and sources[1]:Get() == 0, "position 1")
 	assert(q.Bookkeeping.getOffsetAt(inst, 5) == 1 and sources[5]:Get() == 1, "only 'a' contributes before 'b'")
-	assert(bk.sourceList[2] == q.None and bk.sourceList[3] == q.None and bk.sourceList[4] == q.None, "leaf/None positions: no publish channel")
+	assert(
+		bk.sourceList[2] == q.None and bk.sourceList[3] == q.None and bk.sourceList[4] == q.None,
+		"leaf/None positions: no publish channel"
+	)
 
 	s:Set(2)
 	assert(obsRuns >= 2 and effRuns >= 2, "both leaves live and firing through the same tree")
@@ -91,7 +94,9 @@ do
 end
 
 print()
-print("=== 3. Destroy — retract는 계약상 안 불린다(메모리 해제지 teardown 아님), 발화만 멎는다 ===")
+print(
+	"=== 3. Destroy — retract는 계약상 안 불린다(메모리 해제지 teardown 아님), 발화만 멎는다 ==="
+)
 do
 	local q = newQuad()
 	local sources: { any } = {}

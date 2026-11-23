@@ -74,7 +74,11 @@ H.section("a drag follows the swapped-in listener", function()
 	assert(log[1] == "move 15,28 d5,8", table.concat(log, "|"))
 	listener.InputEnded:Fire(mouseUp(15, 28), false)
 	assert(drag.Dragging:Get() == false and log[2] == "end 15,28 false")
-	assert(count(listener.InputChanged) == 0 and count(listener.InputEnded) == 0 and count(listener.WindowFocusReleased or { connections = {} }) == 0)
+	assert(
+		count(listener.InputChanged) == 0
+			and count(listener.InputEnded) == 0
+			and count(listener.WindowFocusReleased or { connections = {} }) == 0
+	)
 	q.dispose(f)
 
 	-- GetMouseLocation follows MouseMoved

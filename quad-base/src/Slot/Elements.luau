@@ -14,13 +14,16 @@ local Types = require("./types")
 local ModuleIdentity = require("../ModuleIdentity")
 
 return function(S: Types.SlotInternal, module: any)
-
 	-- One body for "this element dies": a nested Slot goes through destroySlotTree (recursion),
 	-- anything else through the backend's dispose - one body instead of hand copies in
 	-- destroySlotTree loops, releaseElement and detach cleanup, which drifted one at a time.
 	-- Ref: H-393 H-451 Q14 round3
 	local function destroyElement(element: any)
-		if S.isSlot(element) then S.destroySlotTree(element) else module.Backend.nativeDispose(element) end
+		if S.isSlot(element) then
+			S.destroySlotTree(element)
+		else
+			module.Backend.nativeDispose(element)
+		end
 	end
 
 	-- wrap: element-type whitelist gate + State->wrapper-Slot. raw* only
@@ -43,9 +46,18 @@ return function(S: Types.SlotInternal, module: any)
 		-- Instance skips them (`Slot{200}` - 17%, measured)
 		-- Ref: 2026-10-06 Q169 round14
 		if not module.Backend.isInst(v) then
-			if module.isRef(v) or module.isPreRef(v) or module.isPostRef(v)
-				or module.isObserver(v) or module.isEffect(v) or module.isModifier(v) then
-				raise("Quad0238 Slot: handler-layer values (Ref/PreRef/PostRef/Observer/Effect/Modifier) cannot be elements", S.SURFACE)
+			if
+				module.isRef(v)
+				or module.isPreRef(v)
+				or module.isPostRef(v)
+				or module.isObserver(v)
+				or module.isEffect(v)
+				or module.isModifier(v)
+			then
+				raise(
+					"Quad0238 Slot: handler-layer values (Ref/PreRef/PostRef/Observer/Effect/Modifier) cannot be elements",
+					S.SURFACE
+				)
 			end
 			raise("Quad0240 Slot: this backend cannot mount this value", S.SURFACE)
 		end
@@ -56,7 +68,10 @@ return function(S: Types.SlotInternal, module: any)
 		-- it with `q.Elem`).
 		-- Ref: 2026-09-16 H-290 question.md 2
 		if not module.Backend.isClaimed(v) then
-			raise("Quad0219 Slot: this element is not claimed by quad - build it with q.Elem or take it over with Claim first (an Instance made by another quad module instance also counts as not claimed here, and so does a destroyed one - a destroyed Instance cannot be reused)", S.SURFACE) -- error-code: shared
+			raise(
+				"Quad0219 Slot: this element is not claimed by quad - build it with q.Elem or take it over with Claim first (an Instance made by another quad module instance also counts as not claimed here, and so does a destroyed one - a destroyed Instance cannot be reused)", -- error-code: shared
+				S.SURFACE
+			)
 		end
 	end
 
@@ -94,8 +109,12 @@ return function(S: Types.SlotInternal, module: any)
 	end
 
 	local function unwrapElement(el: any): any
-		if el == nil then return nil end
-		if S.isSlot(el) then return el._wrapped or el end
+		if el == nil then
+			return nil
+		end
+		if S.isSlot(el) then
+			return el._wrapped or el
+		end
 		return el
 	end
 
@@ -107,8 +126,11 @@ return function(S: Types.SlotInternal, module: any)
 	local function collectLeaves(slot: any, out: { any }?): { any }
 		local acc: { any } = out or {}
 		for _, element in ipairs(slot._elements) do
-			if S.isSlot(element) then collectLeaves(element, acc)
-			else table.insert(acc, element) end
+			if S.isSlot(element) then
+				collectLeaves(element, acc)
+			else
+				table.insert(acc, element)
+			end
 		end
 		return acc
 	end

@@ -14,7 +14,9 @@ local SPEC_FILE = "spec.hooks.luau"
 local q = mock.newQuad()
 local OnCreated, OnRendered, OnDestroyed = q.OnCreated, q.OnRendered, q.OnDestroyed
 
-print("=== 1. 팩토리 — fn 게이트(blame은 호출 줄), 반환은 PreRef/PostRef/Effect 인스턴스 그 자체(새 브랜드 없음) ===")
+print(
+	"=== 1. 팩토리 — fn 게이트(blame은 호출 줄), 반환은 PreRef/PostRef/Effect 인스턴스 그 자체(새 브랜드 없음) ==="
+)
 do
 	for _, name in { "OnCreated", "OnRendered", "OnDestroyed" } do
 		local errLine = 0
@@ -36,7 +38,9 @@ do
 end
 
 print()
-print("=== 2. nil 가드(H-120) — 생성 시점 fn(nil) 호출이 없다; 채워지면 fn(inst, ref) 2-인자(H-107) ===")
+print(
+	"=== 2. nil 가드(H-120) — 생성 시점 fn(nil) 호출이 없다; 채워지면 fn(inst, ref) 2-인자(H-107) ==="
+)
 do
 	local calls = {}
 	local pre = OnCreated(function(inst: MockInstance, ref)
@@ -55,7 +59,9 @@ do
 end
 
 print()
-print("=== 3. drive 통합 — OnCreated는 pre-pass(다른 어떤 것보다 먼저), OnRendered는 두 패스 뒤; 같은 계열은 배열 순서 ===")
+print(
+	"=== 3. drive 통합 — OnCreated는 pre-pass(다른 어떤 것보다 먼저), OnRendered는 두 패스 뒤; 같은 계열은 배열 순서 ==="
+)
 do
 	local log = {}
 	local inst = Instance.new("Frame")
@@ -83,7 +89,9 @@ do
 end
 
 print()
-print("=== 4. OnDestroyed — 설치 때 fn은 안 돈다; 묶인 inst가 죽을 때 정확히 1회; 죽은 뒤 unbindLifetime은 다시 안 돌린다 ===")
+print(
+	"=== 4. OnDestroyed — 설치 때 fn은 안 돈다; 묶인 inst가 죽을 때 정확히 1회; 죽은 뒤 unbindLifetime은 다시 안 돌린다 ==="
+)
 do
 	local runs = 0
 	local e = OnDestroyed(function()
@@ -112,7 +120,9 @@ do
 end
 
 print()
-print("=== 5. round10 Q57 — State 자리에 담아 뺐다 되꽂아도 OnDestroyed는 살아 있는 인스턴스에서 안 돌고, 죽을 때 정확히 한 번 ===")
+print(
+	"=== 5. round10 Q57 — State 자리에 담아 뺐다 되꽂아도 OnDestroyed는 살아 있는 인스턴스에서 안 돌고, 죽을 때 정확히 한 번 ==="
+)
 do
 	local runs = 0
 	local hook = OnDestroyed(function()
@@ -128,7 +138,9 @@ do
 	assert(runs == 1, "death → exactly once overall")
 	-- left out for good: removing the hook means it never fires
 	local runs2 = 0
-	local seat2 = q.Source(OnDestroyed(function() runs2 += 1 end))
+	local seat2 = q.Source(OnDestroyed(function()
+		runs2 += 1
+	end))
 	local inst2 = Instance.new("Frame")
 	q.Dispatch.drive(inst2, { seat2 })
 	seat2:Set(q.None)

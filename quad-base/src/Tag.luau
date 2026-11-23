@@ -113,7 +113,10 @@ local function flattenInto(target: { [string]: true }, v: any)
 		local count, maxIndex = 0, 0
 		for k, item in pairs(v :: { [any]: any }) do
 			if type(k) ~= "number" or k % 1 ~= 0 or k < 1 then
-				Err.errorBeforeNearest("Quad0202 Tag: names must be strings, Tags, or a plain {...} list of those - a name list is an array, not a hash table", SURFACE)
+				Err.errorBeforeNearest(
+					"Quad0202 Tag: names must be strings, Tags, or a plain {...} list of those - a name list is an array, not a hash table",
+					SURFACE
+				)
 			end
 			count += 1
 			if k > maxIndex then
@@ -122,10 +125,16 @@ local function flattenInto(target: { [string]: true }, v: any)
 			flattenInto(target, item)
 		end
 		if count ~= maxIndex then
-			Err.errorBeforeNearest("Quad0203 Tag: names must be strings, Tags, or a plain {...} list of those - a name list cannot have nil holes", SURFACE)
+			Err.errorBeforeNearest(
+				"Quad0203 Tag: names must be strings, Tags, or a plain {...} list of those - a name list cannot have nil holes",
+				SURFACE
+			)
 		end
 	else
-		Err.errorBeforeNearest(`Quad0200 Tag: names must be strings, Tags, or a plain \{...} list of those (got {typeof(v)})`, SURFACE) -- error-code: shared
+		Err.errorBeforeNearest(
+			`Quad0200 Tag: names must be strings, Tags, or a plain \{...} list of those (got {typeof(v)})`, -- error-code: shared
+			SURFACE
+		)
 	end
 end
 
@@ -168,7 +177,10 @@ function TagImpl.Contains(self: any, ...: string): boolean
 	for i = 1, n do
 		local name = select(i, ...)
 		if type(name) ~= "string" then
-			Err.errorBeforeNearest(`Quad0205 Tag:Contains: names must be strings (got {typeof(name)} at argument {i})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0205 Tag:Contains: names must be strings (got {typeof(name)} at argument {i})`,
+				SURFACE
+			)
 		end
 		if self._names[name] ~= true then
 			return false
@@ -239,7 +251,15 @@ table.freeze(Tag)
 -- when nested in a callback) land on the user's line, not this file. Tagged
 -- once at file scope - the tag map lives in the shared namespace.
 -- Ref: H-231 H-238
-Err.setFuncLevel(SURFACE, getmetatable(Tag).__call, Tag.Merged, TagImpl.Added, TagImpl.Removed, TagImpl.Contains, TagImpl.Apply)
+Err.setFuncLevel(
+	SURFACE,
+	getmetatable(Tag).__call,
+	Tag.Merged,
+	TagImpl.Added,
+	TagImpl.Removed,
+	TagImpl.Contains,
+	TagImpl.Apply
+)
 
 --[[
 	InitTag(module) - installs the value namespace, the op stubs (when no

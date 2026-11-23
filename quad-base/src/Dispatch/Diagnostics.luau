@@ -26,7 +26,12 @@ local function install(module: any)
 	local function brandNamesOf(v: any): { string }
 		local names = {} :: { string }
 		for name, predicate in module do
-			if type(name) == "string" and string.sub(name, 1, 2) == "is" and type(predicate) == "function" and BrandPredicates:Is(predicate) then
+			if
+				type(name) == "string"
+				and string.sub(name, 1, 2) == "is"
+				and type(predicate) == "function"
+				and BrandPredicates:Is(predicate)
+			then
 				local ok, hit = pcall(predicate, v)
 				if ok and hit == true then
 					table.insert(names, string.sub(name, 3)) -- "isTween" -> "Tween"
@@ -71,6 +76,8 @@ local function install(module: any)
 		-- wording (base knows no engine terms). A provider IS installed in the common case, so a
 		-- provider-only hint would point the wrong way for `size` / `AbsoluteSize`.
 		-- Ref: 2026-09-28 2026-10-01 H-567 H-613 Q90 10) round11 round13
+		-- stylua 2.5.2 merges comment lines inside an if-expression on a second pass, which comments out code
+		-- stylua: ignore start
 		local tail = if hint ~= nil then " - " .. hint
 			elseif brand == nil and type(k) == "string"
 			then " - this key may not be a field of this element (a typo, a read-only field, or one from another class), or the provider that handles it (e.g. quad-roblox) is not initialized"
@@ -90,6 +97,7 @@ local function install(module: any)
 			-- passed the one value None exists to be distinguishable from
 			-- Ref: H-257
 			.. (if v == nil then " (a nil at this depth may be an unwrapped None or a reactive nil - the key's own handler must accept nil)" else "")
+		-- stylua: ignore end
 	end
 
 	return {

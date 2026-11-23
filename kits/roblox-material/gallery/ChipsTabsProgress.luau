@@ -48,14 +48,45 @@ return function(ctx: Ctx): Instance
 		return `On sale: {self:Get()}, in stock: {stock:Get()}`
 	end, inStock)
 	local assist: { Instance } = {
-		Material.Chip.Assist({ Theme = theme, Label = "Directions", Icon = ctx.Icon, OnClick = function() picked:Set("directions") end }),
-		Material.Chip.Assist({ Theme = theme, Label = "Elevated", Elevated = true, OnClick = function() picked:Set("elevated") end }),
+		Material.Chip.Assist({
+			Theme = theme,
+			Label = "Directions",
+			Icon = ctx.Icon,
+			OnClick = function()
+				picked:Set("directions")
+			end,
+		}),
+		Material.Chip.Assist({
+			Theme = theme,
+			Label = "Elevated",
+			Elevated = true,
+			OnClick = function()
+				picked:Set("elevated")
+			end,
+		}),
 		Material.Chip.Assist({ Theme = theme, Label = "Disabled", Disabled = true }),
-		Material.Chip.Suggestion({ Theme = theme, Label = "Cheap flights", OnClick = function() picked:Set("cheap flights") end }),
-		Material.Chip.Suggestion({ Theme = theme, Label = "Elevated suggestion", Elevated = true, OnClick = function() picked:Set("suggestion") end }),
-		Common.Caption(ctx, picked:Compute(function(self)
-			return `Last chip: {self:Get()}`
-		end), false),
+		Material.Chip.Suggestion({
+			Theme = theme,
+			Label = "Cheap flights",
+			OnClick = function()
+				picked:Set("cheap flights")
+			end,
+		}),
+		Material.Chip.Suggestion({
+			Theme = theme,
+			Label = "Elevated suggestion",
+			Elevated = true,
+			OnClick = function()
+				picked:Set("suggestion")
+			end,
+		}),
+		Common.Caption(
+			ctx,
+			picked:Compute(function(self)
+				return `Last chip: {self:Get()}`
+			end),
+			false
+		),
 	}
 	local filters: { Instance } = {
 		Material.Chip.Filter({ Theme = theme, Label = "On sale", Selected = onSale }),
@@ -110,9 +141,13 @@ return function(ctx: Ctx): Instance
 				Selected = primary,
 				Tabs = primaryTabs,
 			}),
-			Common.Caption(ctx, Common.text<<string>>(primary, function(key: string)
-				return `Selected: {key}`
-			end), false),
+			Common.Caption(
+				ctx,
+				Common.text<<string>>(primary, function(key: string)
+					return `Selected: {key}`
+				end),
+				false
+			),
 			Material.Tabs<<string>>({
 				Theme = theme,
 				Variant = "Secondary",
@@ -148,9 +183,13 @@ return function(ctx: Ctx): Instance
 			Common.Flow({
 				Material.Button({ Theme = theme, Variant = "Tonal", Label = "-10 %", OnClick = bump(-0.1) }),
 				Material.Button({ Theme = theme, Variant = "Tonal", Label = "+10 %", OnClick = bump(0.1) }),
-				Common.Caption(ctx, Common.text<<number>>(value, function(v: number)
-					return string.format("%d %%", math.floor(v * 100 + 0.5))
-				end), false),
+				Common.Caption(
+					ctx,
+					Common.text<<number>>(value, function(v: number)
+						return string.format("%d %%", math.floor(v * 100 + 0.5))
+					end),
+					false
+				),
 			}),
 		}, 360, 12),
 	}
@@ -169,9 +208,19 @@ return function(ctx: Ctx): Instance
 	return Common.Section(ctx, "ChipsTabsProgress", "Chips, tabs and progress", {
 		Common.Group(ctx, "Chip: assist and suggestion", assist),
 		Common.Group(ctx, "Chip: filter", filters),
-		Common.Group(ctx, "Chip: input (ChipSet)", inputs, "Remove a chip with its x; the keyed set rebuilds nothing else."),
+		Common.Group(
+			ctx,
+			"Chip: input (ChipSet)",
+			inputs,
+			"Remove a chip with its x; the keyed set rebuilds nothing else."
+		),
 		Common.Group(ctx, "Tabs: Primary and Secondary", tabsPrimary),
-		Common.Group(ctx, "Progress: determinate", determinate, "Flat bar, wavy bar (M3 Expressive — its wave travels while Busy is on), rings in the four strokes (2 / 4 / 6 / 8 px at 40)."),
+		Common.Group(
+			ctx,
+			"Progress: determinate",
+			determinate,
+			"Flat bar, wavy bar (M3 Expressive — its wave travels while Busy is on), rings in the four strokes (2 / 4 / 6 / 8 px at 40)."
+		),
 		Common.Group(
 			ctx,
 			"Progress: indeterminate",

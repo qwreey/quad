@@ -57,10 +57,10 @@ local counted = setmetatable({}, {
 }) :: any
 local gameShim = mock.gameShim(counted)
 
-local q: any = Quad.NewModule():UseProvider(QuadRoblox)
-;(getfenv(installProperty) :: any).game = gameShim -- Property 모듈 env에 주입
-;(getfenv(installEvent) :: any).game = gameShim -- Event 모듈도 같은 심(이벤트 미선언 -> 매치 없음)
-;(getfenv(q.Elem) :: any).Instance = { new = mock.Instance.new }
+local q: any = Quad.NewModule():UseProvider(QuadRoblox);
+(getfenv(installProperty) :: any).game = gameShim; -- Property 모듈 env에 주입
+(getfenv(installEvent) :: any).game = gameShim; -- Event 모듈도 같은 심(이벤트 미선언 -> 매치 없음)
+(getfenv(q.Elem) :: any).Instance = { new = mock.Instance.new }
 q.Backend.isInst = mock.isMockInstance -- 주입 술어 교체(파일 헤더)
 q.errorNamespace.setFuncLevel((require("../luau_packages/quad_types") :: any).ERROR_LEVEL_SURFACE, q.Backend.isInst)
 
@@ -87,7 +87,10 @@ do
 	local ok2 = pcall(function()
 		q.Dispatch.process(f, "Parent", Instance.new("Frame"), 1)
 	end)
-	assert(not ok2, "the Parent key must never match any handler (H-142 — 심이 Parent를 포함하므로 이 거부는 가드 한 줄의 몫)")
+	assert(
+		not ok2,
+		"the Parent key must never match any handler (H-142 — 심이 Parent를 포함하므로 이 거부는 가드 한 줄의 몫)"
+	)
 
 	-- 읽기 전용 프로퍼티는 매치 자체가 안 된다(쓰기 표면만)
 	-- Ref: H-302
@@ -104,11 +107,15 @@ do
 	local c1, c2 = Instance.new("TextLabel"), Instance.new("TextLabel")
 	-- static children must be quad-owned (spec 11)
 	-- Ref: 2026-09-16
-	q.Backend.nativeClaim(c1); q.Backend.nativeClaim(c2)
+	q.Backend.nativeClaim(c1)
+	q.Backend.nativeClaim(c2)
 	c1.Name, c2.Name = "A", "B"
 	local f = q.Elem "Frame"({ c1, c2 }) :: any
 	assert(c1.Parent == f and c2.Parent == f, "both static children mounted")
-	assert(q.Bookkeeping.getOffsetAt(f, 1) == 0 and q.Bookkeeping.getOffsetAt(f, 2) == 1, "H-39/H-134: each terminal registered length 1 — offsets 0,1")
+	assert(
+		q.Bookkeeping.getOffsetAt(f, 1) == 0 and q.Bookkeeping.getOffsetAt(f, 2) == 1,
+		"H-39/H-134: each terminal registered length 1 — offsets 0,1"
+	)
 	print("PASS")
 end
 
@@ -116,7 +123,8 @@ print()
 print("=== 4. 교체·철거 — 옛 자식은 내림(파괴 아님), H-154 dedup은 detach를 접는다 ===")
 do
 	local c1, c3 = Instance.new("TextLabel"), Instance.new("TextLabel")
-	q.Backend.nativeClaim(c1); q.Backend.nativeClaim(c3)
+	q.Backend.nativeClaim(c1)
+	q.Backend.nativeClaim(c3)
 	c1.Name, c3.Name = "Old", "New"
 	local f = q.Elem "Frame"({ c1 }) :: any
 
@@ -149,7 +157,8 @@ print()
 print("=== 5. 반응형 자식 — State<Instance>가 StateHandler → InstanceChild로 흐른다 ===")
 do
 	local c1, c2 = Instance.new("TextLabel"), Instance.new("TextLabel")
-	q.Backend.nativeClaim(c1); q.Backend.nativeClaim(c2)
+	q.Backend.nativeClaim(c1)
+	q.Backend.nativeClaim(c2)
 	c1.Name, c2.Name = "R1", "R2"
 	local src = q.Source(c1)
 	local f = q.Elem "Frame"({ src }) :: any
@@ -160,7 +169,9 @@ do
 end
 
 print()
-print("=== 6. 반응형 프로퍼티(탐사자 🟡-1 승격) — StateHandler(HIGH)>Property(NORMAL)가 load-bearing ===")
+print(
+	"=== 6. 반응형 프로퍼티(탐사자 🟡-1 승격) — StateHandler(HIGH)>Property(NORMAL)가 load-bearing ==="
+)
 do
 	-- 이 우선순위가 회귀하면 mock에선 `inst.Size = <State 테이블>`이 조용히
 	-- 성공한다(property bag) - 그래서 실값 단언으로 핀한다
@@ -183,7 +194,10 @@ do
 	local before = reflectionCalls.Frame or 0
 	q.Elem "Frame"({ Visible = true })
 	q.Elem "Frame"({ Visible = false })
-	assert((reflectionCalls.Frame or 0) - before <= 1, "GetPropertiesOfClass is cached per class (at most one new call)")
+	assert(
+		(reflectionCalls.Frame or 0) - before <= 1,
+		"GetPropertiesOfClass is cached per class (at most one new call)"
+	)
 	-- 클래스별 분리 - TextLabel의 Text는 Frame에선 프로퍼티가 아니다
 	local ok = pcall(function()
 		q.Elem "Frame"({ Text = "nope" })
@@ -193,16 +207,23 @@ do
 end
 
 print()
-print("=== 8. 타입 교대(탐사자 🟡-2c·d 승격) — child↔None↔nil에서 형제 오프셋 추적 + StateHandler 경유 dedup ===")
+print(
+	"=== 8. 타입 교대(탐사자 🟡-2c·d 승격) — child↔None↔nil에서 형제 오프셋 추적 + StateHandler 경유 dedup ==="
+)
 do
 	local c1, c2, sib = Instance.new("TextLabel"), Instance.new("TextLabel"), Instance.new("TextLabel")
-	q.Backend.nativeClaim(c1); q.Backend.nativeClaim(c2); q.Backend.nativeClaim(sib)
+	q.Backend.nativeClaim(c1)
+	q.Backend.nativeClaim(c2)
+	q.Backend.nativeClaim(sib)
 	local src = q.Source(c1 :: any)
 	local f = q.Elem "Frame"({ src, sib }) :: any
 	assert(c1.Parent == f and q.Bookkeeping.getOffsetAt(f, 2) == 1, "reactive child contributes length 1")
 
 	src:Set(q.None) -- NoneHandler -> nil 재귀 -> NilHandler(길이 0)
-	assert(c1.Parent == nil and q.Bookkeeping.getOffsetAt(f, 2) == 0, "None hands off to NilHandler — sibling offset follows")
+	assert(
+		c1.Parent == nil and q.Bookkeeping.getOffsetAt(f, 2) == 0,
+		"None hands off to NilHandler — sibling offset follows"
+	)
 
 	src:Set(c2 :: any)
 	assert(c2.Parent == f and q.Bookkeeping.getOffsetAt(f, 2) == 1, "back to a child — offset restored")
@@ -223,7 +244,9 @@ do
 end
 
 print()
-print("=== 9. Property nil 쓰기(Q33 (a), 2026-09-08 — M10 skip-defense 역전) — None/nil 재발행은 nil을 쓴다(오브젝트 참조 해제 경로; 못 받는 타입은 엔진이 에러) ===")
+print(
+	"=== 9. Property nil 쓰기(Q33 (a), 2026-09-08 — M10 skip-defense 역전) — None/nil 재발행은 nil을 쓴다(오브젝트 참조 해제 경로; 못 받는 타입은 엔진이 에러) ==="
+)
 do
 	local src = q.Source(true)
 	local f = q.Elem "Frame"({ Visible = src }) :: any
@@ -240,7 +263,9 @@ do
 end
 
 print()
-print("=== 10. Modifier(M7 단위 ②) — D.Frame { mod, … }: flatten이 drive 안에서 돌아 필드가 프로퍼티로 앉는다 ===")
+print(
+	"=== 10. Modifier(M7 단위 ②) — D.Frame { mod, … }: flatten이 drive 안에서 돌아 필드가 프로퍼티로 앉는다 ==="
+)
 do
 	local src = q.Source(3)
 	local mod = q.Raw.Modifier():Name("FromMod"):ZIndex(src):Visible(false)
@@ -253,21 +278,31 @@ do
 	local c = Instance.new("TextLabel")
 	q.Backend.nativeClaim(c)
 	local f2 = q.Elem "Frame"({ q.Raw.Modifier():Name("M"), c }) :: any
-	assert(c.Parent == f2 and q.Bookkeeping.getOffsetAt(f2, 2) == 0 and f2.Name == "M", "sentinel slot contributes 0; child mounts")
+	assert(
+		c.Parent == f2 and q.Bookkeeping.getOffsetAt(f2, 2) == 0 and f2.Name == "M",
+		"sentinel slot contributes 0; child mounts"
+	)
 	print("PASS")
 end
 
 print()
 print()
-print("=== 11. 미claim 정적 자식 거부 — Slot 게이트와 대칭(2026-09-16 사용자 결정, question.md §2) ===")
+print(
+	"=== 11. 미claim 정적 자식 거부 — Slot 게이트와 대칭(2026-09-16 사용자 결정, question.md §2) ==="
+)
 do
 	-- quad-roblox specs run the REAL LifetimeHandle over mock instances, so this exercises the
 	-- real predicate (gchold setup) - no override needed.
 	local foreign, owned = Instance.new("TextLabel"), Instance.new("TextLabel")
 	q.Backend.nativeClaim(owned)
-	local errLine = (debug.info(1, "l") :: any) + 1
-	local ok, err = pcall(function() return q.Elem "Frame"({ foreign }) end)
-	assert(not ok and string.find(tostring(err), "Quad0219 Dispatch: this Instance is not claimed by quad", 1, true) ~= nil, "unclaimed static child rejected: " .. tostring(err))
+	local errLine = (debug.info(1, "l") :: any) + 2
+	local ok, err = pcall(function()
+		return q.Elem "Frame"({ foreign })
+	end)
+	assert(
+		not ok and string.find(tostring(err), "Quad0219 Dispatch: this Instance is not claimed by quad", 1, true) ~= nil,
+		"unclaimed static child rejected: " .. tostring(err)
+	)
 	assert(foreign.Parent == nil, "no bookkeeping/parenting happened before the raise")
 	mock.assertBlamesUser(err, "spec.handlers.luau", "static-child gate blames the D.Frame line", errLine)
 	local f = q.Elem "Frame"({ owned }) :: any
@@ -276,35 +311,76 @@ do
 end
 
 print()
-print("=== 12. 정적 자식 소유권 자리(round10 Q48 (a), 2026-09-17 사용자 결정) — Slot과 같은 레지스트리, 한 값은 한 자리 ===")
+print(
+	"=== 12. 정적 자식 소유권 자리(round10 Q48 (a), 2026-09-17 사용자 결정) — Slot과 같은 레지스트리, 한 값은 한 자리 ==="
+)
 do
 	local c = q.Elem "TextLabel"({}) :: any
 	local a = q.Elem "Frame"({ c }) :: any
 	assert(c.Parent == a, "first static seat mounts")
 	-- (1) a second static seat refuses instead of silently re-parenting
-	local errLine = (debug.info(1, "l") :: any) + 1
-	local ok, err = pcall(function() return q.Elem "Frame"({ c }) end)
-	assert(not ok and string.find(tostring(err), "Bookkeeping.claimOwnerAt: this element is already mounted elsewhere", 1, true) ~= nil, "double static mount rejected: " .. tostring(err))
+	local errLine = (debug.info(1, "l") :: any) + 2
+	local ok, err = pcall(function()
+		return q.Elem "Frame"({ c })
+	end)
+	assert(
+		not ok
+			and string.find(
+					tostring(err),
+					"Bookkeeping.claimOwnerAt: this element is already mounted elsewhere",
+					1,
+					true
+				)
+				~= nil,
+		"double static mount rejected: " .. tostring(err)
+	)
 	assert(c.Parent == a, "the first tree keeps its child")
 	mock.assertBlamesUser(err, SPEC_FILE, "double-mount raise blames the D.Frame line", errLine)
 	-- (2) the same child twice in one Declaration
 	local c2 = q.Elem "TextLabel"({}) :: any
-	local ok2, err2 = pcall(function() return q.Elem "Frame"({ c2, c2 }) end)
-	assert(not ok2 and string.find(tostring(err2), "already mounted elsewhere", 1, true) ~= nil, "{c, c} rejected: " .. tostring(err2))
+	local ok2, err2 = pcall(function()
+		return q.Elem "Frame"({ c2, c2 })
+	end)
+	assert(
+		not ok2 and string.find(tostring(err2), "already mounted elsewhere", 1, true) ~= nil,
+		"{c, c} rejected: " .. tostring(err2)
+	)
 	-- (3) a Slot cannot take a statically seated child, and a static seat cannot take a Slot element
-	local err3Line = (debug.info(1, "l") :: any) + 1
-	local ok3, err3 = pcall(function() return q.Slot():Add(c) end)
+	local err3Line = (debug.info(1, "l") :: any) + 2
+	local ok3, err3 = pcall(function()
+		return q.Slot():Add(c)
+	end)
 	-- caught by rawAdd's claimOwner (no pre-pass owner check): subject `Slot:`, Quad0156
 	-- Ref: 2026-10-06 Q170 round14
-	assert(not ok3 and string.find(tostring(err3), "Quad0156 Slot: this element is already mounted", 1, true) ~= nil, "Slot refuses a static child: " .. tostring(err3))
+	assert(
+		not ok3 and string.find(tostring(err3), "Quad0156 Slot: this element is already mounted", 1, true) ~= nil,
+		"Slot refuses a static child: " .. tostring(err3)
+	)
 	mock.assertBlamesUser(err3, SPEC_FILE, "Quad0156 blames the Add line", err3Line)
 	local e = q.Elem "TextLabel"({}) :: any
 	local s = q.Slot({ e })
-	local ok4, err4 = pcall(function() return q.Elem "Frame"({ e }) end)
-	assert(not ok4 and string.find(tostring(err4), "already mounted elsewhere", 1, true) ~= nil, "static seat refuses a Slot element: " .. tostring(err4))
+	local ok4, err4 = pcall(function()
+		return q.Elem "Frame"({ e })
+	end)
+	assert(
+		not ok4 and string.find(tostring(err4), "already mounted elsewhere", 1, true) ~= nil,
+		"static seat refuses a Slot element: " .. tostring(err4)
+	)
 	-- (4) dispose refuses a seated child; after the seat is retracted it is disposable
-	local ok5, err5 = pcall(function() q.dispose(c) end)
-	assert(not ok5 and string.find(tostring(err5), "dispose: this value is still held by a Slot or a mounted position", 1, true) ~= nil, "dispose refuses a seated static child: " .. tostring(err5))
+	local ok5, err5 = pcall(function()
+		q.dispose(c)
+	end)
+	assert(
+		not ok5
+			and string.find(
+					tostring(err5),
+					"dispose: this value is still held by a Slot or a mounted position",
+					1,
+					true
+				)
+				~= nil,
+		"dispose refuses a seated static child: " .. tostring(err5)
+	)
 	-- (c2 stays seated in the half-built Frame above - a raise mid-Declaration leaves the seats
 	-- taken so far, as any handler raise does; use a fresh child here)
 	local c4 = q.Elem "TextLabel"({}) :: any
@@ -321,14 +397,18 @@ do
 	local p3 = q.Elem "Frame"({ st3 }) :: any
 	st3:Set(c3)
 	assert(c3.Parent == p3, "same-value re-emit keeps the child mounted")
-	local ok6 = pcall(function() return q.Elem "Frame"({ c3 }) end)
+	local ok6 = pcall(function()
+		return q.Elem "Frame"({ c3 })
+	end)
 	assert(not ok6, "still seated after the dedup re-emit")
 	s:Clear()
 	q.dispose(e)
 	-- (6) (checkpoint code-review) a bad position key through the public process never seats the child
 	local c5 = q.Elem "TextLabel"({}) :: any
 	local host5 = q.Elem "Frame"({}) :: any
-	local ok7 = pcall(function() q.Dispatch.process(host5, 0, c5, 1) end)
+	local ok7 = pcall(function()
+		q.Dispatch.process(host5, 0, c5, 1)
+	end)
 	assert(not ok7, "key 0 matches no handler")
 	local host6 = q.Elem "Frame"({ c5 }) :: any
 	assert(c5.Parent == host6, "no seat leaked from the rejected call")
@@ -346,12 +426,16 @@ do
 end
 
 print()
-print("=== 13. round10 Q58 (나) (2026-09-17) — quad-roblox 핸들러끼리는 우선순위 동률이 없다(q.debug 설치 시 tie 출력 0): Event·OnChange는 NORMAL - 1 ===")
+print(
+	"=== 13. round10 Q58 (나) (2026-09-17) — quad-roblox 핸들러끼리는 우선순위 동률이 없다(q.debug 설치 시 tie 출력 0): Event·OnChange는 NORMAL - 1 ==="
+)
 do
 	local printed = {}
 	local env = getfenv(q._debugPrint) :: any -- every quad-base `q.debug` line leaves through DebugPrint.luau
 	local oldPrint = rawget(env, "print")
-	env.print = function(...: any) table.insert(printed, table.concat({ ... }, " ")) end
+	env.print = function(...: any)
+		table.insert(printed, table.concat({ ... }, " "))
+	end
 	local q2: any = Quad.NewModule()
 	q2.debug = true
 	q2:UseProvider(QuadRoblox)
@@ -360,13 +444,17 @@ do
 		assert(string.find(line, "priority tie", 1, true) == nil, "tie line printed: " .. line)
 	end
 	local byName = {}
-	for _, h in q2.Dispatch.listHandlers() do byName[h.name] = h.priority end
+	for _, h in q2.Dispatch.listHandlers() do
+		byName[h.name] = h.priority
+	end
 	assert(byName.Event == byName.Property - 1 and byName.OnChange == byName.InstanceChild - 1, "band offsets")
 	print("PASS")
 end
 
 print()
-print("=== 14. round11 H-544/H-545/H-546/H-548 (2026-09-17) — 정적 자리 순환 가드·소유권 op nil 게이트·파괴된 인스턴스는 즉시 미claim·nil 구멍 메시지의 회수 경로 ===")
+print(
+	"=== 14. round11 H-544/H-545/H-546/H-548 (2026-09-17) — 정적 자리 순환 가드·소유권 op nil 게이트·파괴된 인스턴스는 즉시 미claim·nil 구멍 메시지의 회수 경로 ==="
+)
 do
 	-- A cycle through the static seat is refused before any bookkeeping (the same guard Slot has) -
 	-- a debug-layer check: only with q.debug on
@@ -376,12 +464,31 @@ do
 	local seat = q.Source(nil :: any)
 	local f = q.Elem "Frame"({ seat }) :: any
 	f.Parent = host
-	local errLine = (debug.info(1, "l") :: any) + 1
-	local ok, err = pcall(function() seat:Set(f) end)
-	assert(not ok and string.find(tostring(err), "Quad0220 Dispatch: cannot place an Instance inside itself", 1, true) ~= nil, "self: " .. tostring(err))
+	local errLine = (debug.info(1, "l") :: any) + 2
+	local ok, err = pcall(function()
+		seat:Set(f)
+	end)
+	assert(
+		not ok
+			and string.find(tostring(err), "Quad0220 Dispatch: cannot place an Instance inside itself", 1, true)
+				~= nil,
+		"self: " .. tostring(err)
+	)
 	mock.assertBlamesUser(err, SPEC_FILE, "Quad0220 blame (outermost — the Set line)", errLine)
-	local ok2, err2 = pcall(function() seat:Set(host) end)
-	assert(not ok2 and string.find(tostring(err2), "cannot place an Instance inside itself or one of its own descendants", 1, true) ~= nil, "ancestor: " .. tostring(err2))
+	local ok2, err2 = pcall(function()
+		seat:Set(host)
+	end)
+	assert(
+		not ok2
+			and string.find(
+					tostring(err2),
+					"cannot place an Instance inside itself or one of its own descendants",
+					1,
+					true
+				)
+				~= nil,
+		"ancestor: " .. tostring(err2)
+	)
 	assert(f.Parent == host and host.Parent == nil, "tree untouched")
 	-- an OCCUPIED State seat: the old child is already down before the guard raises (same shape
 	-- as the two sibling arms - documented in CHANGELOG)
@@ -390,7 +497,9 @@ do
 	local seat2 = q.Source(old)
 	local f2 = q.Elem "Frame"({ seat2 }) :: any
 	f2.Parent = host
-	local okc = pcall(function() seat2:Set(host) end)
+	local okc = pcall(function()
+		seat2:Set(host)
+	end)
 	assert(not okc and old.Parent == nil, "the previous occupant is retracted before the rejection (Q60)")
 	q.debug = false
 	-- debug OFF: no ancestor walk - the engine's own circular-reference raise at `v.Parent = inst`
@@ -399,25 +508,58 @@ do
 	local seat3 = q.Source(nil :: any)
 	local f3 = q.Elem "Frame"({ seat3 }) :: any
 	f3.Parent = host3
-	local ok9, err9 = pcall(function() seat3:Set(host3) end)
-	assert(not ok9 and string.find(tostring(err9), "Quad0220", 1, true) == nil
-		and string.find(tostring(err9), "circular reference", 1, true) ~= nil, "debug off: engine error, not Quad0220: " .. tostring(err9))
+	local ok9, err9 = pcall(function()
+		seat3:Set(host3)
+	end)
+	assert(
+		not ok9
+			and string.find(tostring(err9), "Quad0220", 1, true) == nil
+			and string.find(tostring(err9), "circular reference", 1, true) ~= nil,
+		"debug off: engine error, not Quad0220: " .. tostring(err9)
+	)
 	assert(f3.Parent == host3 and host3.Parent == nil, "the engine refused the write — no looped tree")
 	q.dispose(old)
 	q.dispose(host) -- nothing seated by the rejected calls
 	-- The two public seat ops fail fast on nil, like their six Bookkeeping siblings
 	-- Ref: H-546
 	local c = q.Elem "TextLabel"({}) :: any
-	local ok3, err3 = pcall(function() return q.Bookkeeping.claimOwnerAt(nil, c, 1) end)
-	assert(not ok3 and string.find(tostring(err3), "Bookkeeping.claimOwnerAt: element must not be nil", 1, true) ~= nil, tostring(err3))
-	local ok4, err4 = pcall(function() return q.Bookkeeping.claimOwnerAt(c, nil, 1) end)
-	assert(not ok4 and string.find(tostring(err4), "Bookkeeping.claimOwnerAt: inst (ownerKey) must not be nil", 1, true) ~= nil, tostring(err4))
-	local ok5, err5 = pcall(function() return q.Bookkeeping.releaseOwner(nil, c) end)
-	assert(not ok5 and string.find(tostring(err5), "Bookkeeping.releaseOwner: element must not be nil", 1, true) ~= nil, tostring(err5))
-	local ok4b, err4b = pcall(function() return q.Bookkeeping.claimOwnerAt(c, c, nil) end)
-	assert(not ok4b and string.find(tostring(err4b), "Bookkeeping.claimOwnerAt: k (seat key", 1, true) ~= nil, tostring(err4b))
-	local ok6, err6 = pcall(function() return q.Bookkeeping.releaseOwner(c, nil) end)
-	assert(not ok6 and string.find(tostring(err6), "Bookkeeping.releaseOwner: ownerKey must not be nil", 1, true) ~= nil, tostring(err6))
+	local ok3, err3 = pcall(function()
+		return q.Bookkeeping.claimOwnerAt(nil, c, 1)
+	end)
+	assert(
+		not ok3 and string.find(tostring(err3), "Bookkeeping.claimOwnerAt: element must not be nil", 1, true) ~= nil,
+		tostring(err3)
+	)
+	local ok4, err4 = pcall(function()
+		return q.Bookkeeping.claimOwnerAt(c, nil, 1)
+	end)
+	assert(
+		not ok4
+			and string.find(tostring(err4), "Bookkeeping.claimOwnerAt: inst (ownerKey) must not be nil", 1, true)
+				~= nil,
+		tostring(err4)
+	)
+	local ok5, err5 = pcall(function()
+		return q.Bookkeeping.releaseOwner(nil, c)
+	end)
+	assert(
+		not ok5 and string.find(tostring(err5), "Bookkeeping.releaseOwner: element must not be nil", 1, true) ~= nil,
+		tostring(err5)
+	)
+	local ok4b, err4b = pcall(function()
+		return q.Bookkeeping.claimOwnerAt(c, c, nil)
+	end)
+	assert(
+		not ok4b and string.find(tostring(err4b), "Bookkeeping.claimOwnerAt: k (seat key", 1, true) ~= nil,
+		tostring(err4b)
+	)
+	local ok6, err6 = pcall(function()
+		return q.Bookkeeping.releaseOwner(c, nil)
+	end)
+	assert(
+		not ok6 and string.find(tostring(err6), "Bookkeeping.releaseOwner: ownerKey must not be nil", 1, true) ~= nil,
+		tostring(err6)
+	)
 	q.dispose(c) -- nothing was seated by the rejected calls
 	-- A destroyed quad Instance is "not claimed" right away (not after the next GC)
 	-- Ref: H-548
@@ -425,21 +567,33 @@ do
 	assert(q.Backend.isClaimed(corpse), "alive: claimed")
 	corpse:Destroy()
 	assert(not q.Backend.isClaimed(corpse), "destroyed: not claimed, before any GC")
-	local ok7, err7 = pcall(function() return q.Slot({ corpse }) end)
-	assert(not ok7 and string.find(tostring(err7), "not claimed", 1, true) ~= nil, "Slot refuses the corpse deterministically: " .. tostring(err7))
+	local ok7, err7 = pcall(function()
+		return q.Slot({ corpse })
+	end)
+	assert(
+		not ok7 and string.find(tostring(err7), "not claimed", 1, true) ~= nil,
+		"Slot refuses the corpse deterministically: " .. tostring(err7)
+	)
 	-- The nil-hole message names the half-built Instance as the recovery path
 	-- Ref: H-544
 	local c1 = q.Elem "TextLabel"({}) :: any
 	local c3 = q.Elem "TextLabel"({}) :: any
-	local ok8, err8 = pcall(function() return q.Elem "Frame"({ c1, nil :: any, c3 }) end)
-	assert(not ok8 and string.find(tostring(err8), "stay seated in the half-built Instance", 1, true) ~= nil, tostring(err8))
+	local ok8, err8 = pcall(function()
+		return q.Elem "Frame"({ c1, nil :: any, c3 })
+	end)
+	assert(
+		not ok8 and string.find(tostring(err8), "stay seated in the half-built Instance", 1, true) ~= nil,
+		tostring(err8)
+	)
 	assert(c1.Parent ~= nil, "the child placed before the raise sits in the half-built Frame")
 	q.dispose(c1.Parent) -- the documented recovery: dispose the half-built host
 	print("PASS")
 end
 
 print()
-print("=== 15. round13 Q135 후속 (2026-10-01) — 문자 키의 배열 전용 quad 값: q.debug면 debugOnly 필터가 경고 한 줄(같은 요소·키는 한 번), 동작은 그대로; 끄면 0줄; 숫자 키는 안 봄 ===")
+print(
+	"=== 15. round13 Q135 후속 (2026-10-01) — 문자 키의 배열 전용 quad 값: q.debug면 debugOnly 필터가 경고 한 줄(같은 요소·키는 한 번), 동작은 그대로; 끄면 0줄; 숫자 키는 안 봄 ==="
+)
 do
 	local filters: { [string]: any } = {}
 	for _, h in q.Dispatch.listHandlers() do
@@ -447,9 +601,21 @@ do
 			filters[h.name] = h
 		end
 	end
-	for _, name in { "RefStringKeyDebugFilter", "ObserverStringKeyDebugFilter", "EffectStringKeyDebugFilter", "SlotStringKeyDebugFilter", "TagStringKeyDebugFilter", "AttrStringKeyDebugFilter" } do
+	for _, name in
+		{
+			"RefStringKeyDebugFilter",
+			"ObserverStringKeyDebugFilter",
+			"EffectStringKeyDebugFilter",
+			"SlotStringKeyDebugFilter",
+			"TagStringKeyDebugFilter",
+			"AttrStringKeyDebugFilter",
+		}
+	do
 		assert(filters[name] ~= nil, "filter registered: " .. name)
-		assert(filters[name].priority == q.Dispatch.HANDLER_PRIORITY_NORMAL + 2 and filters[name].keyType == "string", "band NORMAL + 2, string keys only: " .. name)
+		assert(
+			filters[name].priority == q.Dispatch.HANDLER_PRIORITY_NORMAL + 2 and filters[name].keyType == "string",
+			"band NORMAL + 2, string keys only: " .. name
+		)
 	end
 	-- every quad-base `q.debug` line leaves through DebugPrint.luau - one env to capture
 	local env = getfenv(q._debugPrint) :: any
@@ -483,7 +649,10 @@ do
 	end
 	assert(#lines == 2, `one line for 21 values at one (inst, key) (got {#lines})`)
 	frame({ Visible = q.Tag("t") })
-	assert(#lines == 3 and string.find(lines[3], "[quad debug] Tag:", 1, true) == 1, "another key, another kind: " .. tostring(lines[3]))
+	assert(
+		#lines == 3 and string.find(lines[3], "[quad debug] Tag:", 1, true) == 1,
+		"another key, another kind: " .. tostring(lines[3])
+	)
 	-- (4) toggled off while the bound State keeps emitting: no lines, value tracks
 	q.debug = false
 	local last = q.Ref(nil)

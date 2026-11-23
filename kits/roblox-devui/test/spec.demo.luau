@@ -17,7 +17,9 @@ local function beats(): number
 	return #Heartbeat.connections
 end
 local function uis(): number
-	return #(UIS.InputChanged :: any).connections + #(UIS.InputEnded :: any).connections + #(UIS.InputBegan :: any).connections
+	return #(UIS.InputChanged :: any).connections
+		+ #(UIS.InputEnded :: any).connections
+		+ #(UIS.InputBegan :: any).connections
 end
 local function byName(root: Instance, name: string): { any }
 	return H.findAll(root, function(i: any)
@@ -82,7 +84,10 @@ H.section("mount: ScreenGui settings, three windows (tools closed), only the ope
 	assert(layer ~= nil and layer.Parent == gui, "popup layer in the ScreenGui")
 	local vis = visibleWindows(gui)
 	assert(#byName(gui, "Window") == 3 and #vis == 1 and vis[1] == "quad devui — Demo", table.concat(vis, ","))
-	assert(beats() == baseBeats + 1, `heartbeat connections (the plot ticker only; tools are closed): {beats() - baseBeats}`)
+	assert(
+		beats() == baseBeats + 1,
+		`heartbeat connections (the plot ticker only; tools are closed): {beats() - baseBeats}`
+	)
 	assert(uis() == idleUis, "no input connection until a drag/popup (but the manager's press listener)")
 	H.assertNoDebugOutput("mount")
 end)
@@ -119,8 +124,15 @@ H.section("inputs: text box <-> shared Source, slider -> progress", function()
 	assert(byText(gui, 'name = "hello", volume = 40, tint = #4296fa, count = 3') ~= nil, "readout follows the box")
 	local track = byName(gui, "Track")[1]
 	H.setAbs(track, 100, 0, 200, 20)
-	H.fire(track, "InputBegan", H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(200, 0, 0) }))
-	UIS.InputEnded:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1, UserInputState = Enum.UserInputState.End }), false)
+	H.fire(
+		track,
+		"InputBegan",
+		H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(200, 0, 0) })
+	)
+	UIS.InputEnded:Fire(
+		H.input({ UserInputType = Enum.UserInputType.MouseButton1, UserInputState = Enum.UserInputState.End }),
+		false
+	)
 	local fill = byName(gui, "Fill")[1]
 	assert(math.abs(fill.Size.X.Scale - 0.5) < 0.02, `progress fill {fill.Size.X.Scale}`)
 	assert(uis() == idleUis, "slider drag closed its connections")
@@ -232,9 +244,23 @@ H.section("style editor: preview is rebuilt per change, shared style untouched",
 		end
 	end
 	assert(field ~= nil, "FrameRounding field")
-	H.fire(field, "InputBegan", H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(100, 0, 0) }))
-	UIS.InputChanged:Fire(H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(105, 0, 0) }), false)
-	UIS.InputEnded:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1, UserInputState = Enum.UserInputState.End, Position = Vector3.new(105, 0, 0) }), false)
+	H.fire(
+		field,
+		"InputBegan",
+		H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(100, 0, 0) })
+	)
+	UIS.InputChanged:Fire(
+		H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(105, 0, 0) }),
+		false
+	)
+	UIS.InputEnded:Fire(
+		H.input({
+			UserInputType = Enum.UserInputType.MouseButton1,
+			UserInputState = Enum.UserInputState.End,
+			Position = Vector3.new(105, 0, 0),
+		}),
+		false
+	)
 	assert(H.find(host, "Preview") == before, "debounced: the old preview stays while the value is still moving")
 	H.advance(0.2)
 	local after = H.find(host, "Preview") :: any
@@ -272,7 +298,10 @@ H.section("plot ticks at 10 Hz from Heartbeat, window is bounded; pause stops it
 	end)
 	assert(#big == 1, "instance counter label")
 	local counted = tonumber((big[1] :: any).Text)
-	assert(counted ~= nil and math.abs(counted - H.countDescendants(gui)) <= 2, `instance counter {counted} vs {H.countDescendants(gui)}`)
+	assert(
+		counted ~= nil and math.abs(counted - H.countDescendants(gui)) <= 2,
+		`instance counter {counted} vs {H.countDescendants(gui)}`
+	)
 	assert(byText(info, q.Version) ~= nil, "quad version shown")
 	H.assertNoDebugOutput("plots")
 end)
@@ -330,16 +359,33 @@ H.section("style editor: dragging a field many times rebuilds the preview once (
 		end
 	end
 	assert(field ~= nil)
-	H.fire(field, "InputBegan", H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(100, 0, 0) }))
+	H.fire(
+		field,
+		"InputBegan",
+		H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(100, 0, 0) })
+	)
 	local seen: { [any]: boolean } = {}
 	for step = 1, 12 do
-		UIS.InputChanged:Fire(H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(100 + step, 0, 0) }), false)
+		UIS.InputChanged:Fire(
+			H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(100 + step, 0, 0) }),
+			false
+		)
 		local cur = H.find(host, "Preview")
 		seen[cur] = true
 		H.advance(0.005) -- 0.06 s in all: inside one 0.15 s debounce window (the field clamps at 12)
 	end
-	UIS.InputEnded:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1, UserInputState = Enum.UserInputState.End, Position = Vector3.new(112, 0, 0) }), false)
-	assert(H.find(host, "Preview") == first and not H.isDestroyed(first), "no rebuild while the value is still moving (about 9 distinct values were dragged through)")
+	UIS.InputEnded:Fire(
+		H.input({
+			UserInputType = Enum.UserInputType.MouseButton1,
+			UserInputState = Enum.UserInputState.End,
+			Position = Vector3.new(112, 0, 0),
+		}),
+		false
+	)
+	assert(
+		H.find(host, "Preview") == first and not H.isDestroyed(first),
+		"no rebuild while the value is still moving (about 9 distinct values were dragged through)"
+	)
 	H.advance(0.3)
 	local after = H.find(host, "Preview") :: any
 	assert(after ~= nil and after ~= first and H.isDestroyed(first), "one rebuild once it settled")

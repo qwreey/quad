@@ -104,7 +104,11 @@ H.section("drag: global connections only while dragging, closed at end / focus l
 	-- mouse drag: begin on element, move anywhere, release anywhere
 	H.fire(el, "InputBegan", H.input({ Position = Vector3.new(10, 20, 0) }))
 	assert(drag.Dragging:Get() and uisConns() == base + 3, "3 connections while dragging")
-	UIS.InputChanged:Fire(H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(15, 22, 0), Delta = Vector3.new(5, 2, 0) }))
+	UIS.InputChanged:Fire(H.input({
+		UserInputType = Enum.UserInputType.MouseMovement,
+		Position = Vector3.new(15, 22, 0),
+		Delta = Vector3.new(5, 2, 0),
+	}))
 	UIS.InputChanged:Fire(H.input({ UserInputType = Enum.UserInputType.Keyboard, Position = Vector3.new(99, 99, 0) }))
 	UIS.InputEnded:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton2 }))
 	assert(drag.Dragging:Get(), "unrelated end does not stop")
@@ -116,7 +120,10 @@ H.section("drag: global connections only while dragging, closed at end / focus l
 	table.clear(log)
 	H.fire(el, "InputBegan", H.input({ Position = Vector3.new(1, 1, 0) }))
 	UIS.WindowFocusReleased:Fire()
-	assert(not drag.Dragging:Get() and uisConns() == base and log[2] == "ended 1,1,true", "focus loss cancels: " .. tostring(log[2]))
+	assert(
+		not drag.Dragging:Get() and uisConns() == base and log[2] == "ended 1,1,true",
+		"focus loss cancels: " .. tostring(log[2])
+	)
 
 	-- touch drag follows its own InputObject
 	table.clear(log)

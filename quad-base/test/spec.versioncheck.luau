@@ -64,7 +64,9 @@ do
 end
 
 print()
-print("=== 2. [2026-09-15 사용자 결정] 프리릴리즈와 릴리즈는 섞이지 않는다 — 꼬리 유무가 같아야 한다(옛 2026-09-10 '무시' 규칙 철회) ===")
+print(
+	"=== 2. [2026-09-15 사용자 결정] 프리릴리즈와 릴리즈는 섞이지 않는다 — 꼬리 유무가 같아야 한다(옛 2026-09-10 '무시' 규칙 철회) ==="
+)
 do
 	expect("3.1.0-rc.1", "3.1.0", false)
 	expect("3.1.0-rc.1", "3.*.*", false) -- 느슨한 패턴도 rc를 받지 않는다(사용자: 나쁠 것 없음)
@@ -77,7 +79,9 @@ do
 end
 
 print()
-print("=== 3. [2026-09-15] 프리릴리즈 자리 — 글자는 정확 일치, 숫자는 `*`/사전식 `^`, core와 따로 판정 ===")
+print(
+	"=== 3. [2026-09-15] 프리릴리즈 자리 — 글자는 정확 일치, 숫자는 `*`/사전식 `^`, core와 따로 판정 ==="
+)
 do
 	expect("3.1.0-rc.1", "3.1.0-rc.1", true)
 	expect("3.1.0-rc.2", "3.1.0-rc.1", false)
@@ -102,7 +106,9 @@ do
 end
 
 print()
-print("=== 4. [2026-09-15 사용자 설계] `|` 대안 — 하나라도 맞으면 통과(메이저 여럿과 호환되는 소비자) ===")
+print(
+	"=== 4. [2026-09-15 사용자 설계] `|` 대안 — 하나라도 맞으면 통과(메이저 여럿과 호환되는 소비자) ==="
+)
 do
 	expect("3.5.1", "3.2^.0^|4.0^.0^", true)
 	expect("4.1.0", "3.2^.0^|4.0^.0^", true)
@@ -153,7 +159,10 @@ do
 	local _preCaret: TypeVersionCheck.CheckVersion<"3.1.0-rc.2", "3.1.0-rc.1^"> = true
 	local _alt: TypeVersionCheck.CheckVersion<"4.1.0", "3.2^.0^|4.0^.0^"> = true
 	local _build: TypeVersionCheck.CheckVersion<"3.0.0+build.5", "3.0.0"> = true
-	assert(_core and _glob and _caret and _preExact and _preCaret and _alt and _build, "type-level cases carry a trivial `true`")
+	assert(
+		_core and _glob and _caret and _preExact and _preCaret and _alt and _build,
+		"type-level cases carry a trivial `true`"
+	)
 	print("PASS")
 end
 

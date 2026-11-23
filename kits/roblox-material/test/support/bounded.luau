@@ -28,12 +28,20 @@ local function assertNoScale(root: any, label: string)
 	local gs = groups(root)
 	assert(#gs > 0, label .. ": a ripple is running")
 	for _, g in gs do
-		assert((g.Position or UDim2.new()) == UDim2.fromScale(0, 0) and g.Size == UDim2.fromScale(1, 1), label .. ": the group covers the host")
-		for _, c in H.findAll(g, function(x: any): boolean
-			return typeof(x.Size) == "UDim2"
-		end) do
+		assert(
+			(g.Position or UDim2.new()) == UDim2.fromScale(0, 0) and g.Size == UDim2.fromScale(1, 1),
+			label .. ": the group covers the host"
+		)
+		for _, c in
+			H.findAll(g, function(x: any): boolean
+				return typeof(x.Size) == "UDim2"
+			end)
+		do
 			local p: UDim2, z: UDim2 = c.Position or UDim2.new(), c.Size
-			assert(noScale(p) and noScale(z), `{label}: {c.Name} below the ripple group has a Scale {tostring(p)} {tostring(z)}`)
+			assert(
+				noScale(p) and noScale(z),
+				`{label}: {c.Name} below the ripple group has a Scale {tostring(p)} {tostring(z)}`
+			)
 		end
 	end
 end
@@ -62,13 +70,18 @@ local function pressBounded(host: any, w: number, h: number, label: string)
 		assertNoScale(host, label)
 		for _, g in groups(host) do
 			seen += 1
-			for _, d in H.findAll(g, function(c: any): boolean
-				return c.ClassName == "ImageLabel"
-			end) do
+			for _, d in
+				H.findAll(g, function(c: any): boolean
+					return c.ClassName == "ImageLabel"
+				end)
+			do
 				if not isCovered(d) then
 					local p: UDim2, z: UDim2 = d.Position or UDim2.new(), d.Size
 					assert(
-						p.X.Offset >= 0 and p.Y.Offset >= 0 and p.X.Offset + z.X.Offset <= w and p.Y.Offset + z.Y.Offset <= h,
+						p.X.Offset >= 0
+							and p.Y.Offset >= 0
+							and p.X.Offset + z.X.Offset <= w
+							and p.Y.Offset + z.Y.Offset <= h,
 						`{label}: the disc leaves the host {tostring(p)} {tostring(z)}`
 					)
 				end
@@ -78,9 +91,16 @@ local function pressBounded(host: any, w: number, h: number, label: string)
 	assert(seen > 0, label .. ": a ripple ran")
 	assertCovered(H.find(host, "RippleCircle"), label)
 	H.fire(host, "InputEnded", H.input({}))
-	H.UserInputService.InputEnded:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(w - 2, 2, 0) }))
+	H.UserInputService.InputEnded:Fire(
+		H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(w - 2, 2, 0) })
+	)
 	H.advance(1)
 	assert(#groups(host) == 0, label .. ": ripples gone")
 end
 
-return { pressBounded = pressBounded, assertNoScale = assertNoScale, isCovered = isCovered, assertCovered = assertCovered }
+return {
+	pressBounded = pressBounded,
+	assertNoScale = assertNoScale,
+	isCovered = isCovered,
+	assertCovered = assertCovered,
+}

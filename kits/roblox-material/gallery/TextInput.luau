@@ -127,7 +127,13 @@ return function(ctx: Ctx): Instance
 				Error = true,
 				ErrorText = "Always in error",
 			}),
-			Material.TextField({ Theme = theme, Variant = "Outlined", Label = "Disabled", Value = q.Source(""), Disabled = true }),
+			Material.TextField({
+				Theme = theme,
+				Variant = "Outlined",
+				Label = "Disabled",
+				Value = q.Source(""),
+				Disabled = true,
+			}),
 		}, 280, 12),
 	}
 
@@ -143,7 +149,12 @@ return function(ctx: Ctx): Instance
 	local lightTheme = ctx.Memo("text.lightTheme", function()
 		return Material.Theme.new({ Scheme = "light" })
 	end)
-	local function backdrop(name: string, color: Color3 | q.State<Color3>, gradient: Instance?, field: Instance): Instance
+	local function backdrop(
+		name: string,
+		color: Color3 | q.State<Color3>,
+		gradient: Instance?,
+		field: Instance
+	): Instance
 		return Frame {
 			Name = name,
 			Size = UDim2.fromOffset(280, 0),
@@ -203,9 +214,13 @@ return function(ctx: Ctx): Instance
 				Value = fruit2,
 				Format = string.upper,
 			}),
-			Common.Caption(ctx, Common.text<<string?>>(fruit, function(v: string?)
-				return `Chosen: {v or "(nothing)"}`
-			end), false),
+			Common.Caption(
+				ctx,
+				Common.text<<string?>>(fruit, function(v: string?)
+					return `Chosen: {v or "(nothing)"}`
+				end),
+				false
+			),
 			Material.Select({
 				Theme = theme,
 				Overlay = ctx.Overlay,
@@ -218,7 +233,12 @@ return function(ctx: Ctx): Instance
 	}
 
 	return Common.Section(ctx, "TextInput", "Text input", {
-		Common.Group(ctx, "TextField: Filled", filled, "The email field turns to the error state while the text is not an address."),
+		Common.Group(
+			ctx,
+			"TextField: Filled",
+			filled,
+			"The email field turns to the error state while the text is not an address."
+		),
 		Common.Group(ctx, "TextField: Outlined", outlined),
 		Common.Group(
 			ctx,

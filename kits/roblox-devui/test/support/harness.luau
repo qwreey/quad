@@ -143,7 +143,8 @@ function RunService.IsStudio(_self: any): boolean
 	return false
 end
 
-local GuiService = { MenuOpened = mock.newSignal(), SelectedObject = nil :: any, SelectionParents = {} :: { [string]: any } }
+local GuiService =
+	{ MenuOpened = mock.newSignal(), SelectedObject = nil :: any, SelectionParents = {} :: { [string]: any } }
 function GuiService.AddSelectionParent(self: any, name: string, inst: any)
 	self.SelectionParents[name] = inst
 end
@@ -432,9 +433,11 @@ function H.playerGui(): any
 					table.insert(kids, c)
 				end
 			end
-			for _, c in ordered(kids, function(c)
-				return c.ZIndex or 1
-			end) do
+			for _, c in
+				ordered(kids, function(c)
+					return c.ZIndex or 1
+				end)
+			do
 				table.insert(painted, c)
 				paint(c)
 			end
@@ -445,9 +448,11 @@ function H.playerGui(): any
 				table.insert(guis, c)
 			end
 		end
-		for _, g in ordered(guis, function(g)
-			return g.DisplayOrder or 0
-		end) do
+		for _, g in
+			ordered(guis, function(g)
+				return g.DisplayOrder or 0
+			end)
+		do
 			paint(g)
 		end
 		local out = {}

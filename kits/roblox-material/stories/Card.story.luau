@@ -27,9 +27,13 @@ return StoryKit.story({
 	render = function(c)
 		local theme, follow = themed(c.Scheme)
 		local clicks = q.Source(0)
-		local config: q.State<Config> = c.Variant:Compute(function(self: q.StateData<any>, _prev: Config?, padding: q.State<any>, gap: q.State<any>): Config
-			return { Variant = self:Get(), Padding = padding:Get(), Gap = gap:Get() }
-		end, c.Padding, c.Gap)
+		local config: q.State<Config> = c.Variant:Compute(
+			function(self: q.StateData<any>, _prev: Config?, padding: q.State<any>, gap: q.State<any>): Config
+				return { Variant = self:Get(), Padding = padding:Get(), Gap = gap:Get() }
+			end,
+			c.Padding,
+			c.Gap
+		)
 
 		local function body(): q.Slot<Instance>
 			return q.Slot<<Instance>>({

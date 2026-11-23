@@ -70,7 +70,9 @@ local function countSubs(state: any): number
 	return n
 end
 
-print("=== 1. 첫 end-to-end — store 값 변경이 process를 다시 부르고, 첫 재발행에서 인덱스 2 retractor가 실제로 불린다 ===")
+print(
+	"=== 1. 첫 end-to-end — store 값 변경이 process를 다시 부르고, 첫 재발행에서 인덱스 2 retractor가 실제로 불린다 ==="
+)
 do
 	local q = newQuad()
 	local log: { string } = {}
@@ -93,7 +95,9 @@ do
 end
 
 print()
-print("=== 2. 타입 교대 — 이전 process가 반환했던 retractor가 (nil, true)로 정확히 불리고 새 핸들러 설치 ===")
+print(
+	"=== 2. 타입 교대 — 이전 process가 반환했던 retractor가 (nil, true)로 정확히 불리고 새 핸들러 설치 ==="
+)
 do
 	local q = newQuad()
 	local log: { string } = {}
@@ -116,7 +120,9 @@ do
 end
 
 print()
-print("=== 3. State<State<T>> — 인덱스 N/N+1 비충돌: 안쪽 재발행은 안쪽 슬롯만, 바깥 재발행은 구독을 갈아탄다 ===")
+print(
+	"=== 3. State<State<T>> — 인덱스 N/N+1 비충돌: 안쪽 재발행은 안쪽 슬롯만, 바깥 재발행은 구독을 갈아탄다 ==="
+)
 do
 	local q = newQuad()
 	local log: { string } = {}
@@ -148,7 +154,9 @@ do
 end
 
 print()
-print("=== 4. 실제 StateHandler 경유 (B) — 깊은 인덱스부터 정리 + 효과 수준: 옛 구독 0, 죽은 store가 값을 못 덮는다 ===")
+print(
+	"=== 4. 실제 StateHandler 경유 (B) — 깊은 인덱스부터 정리 + 효과 수준: 옛 구독 0, 죽은 store가 값을 못 덮는다 ==="
+)
 do
 	local q = newQuad()
 	local log: { string } = {}
@@ -191,7 +199,9 @@ do
 end
 
 print()
-print("=== 5. 스파이크 03 몫 — 배열 자리에서 None→nil 핸드오프, 재귀 종료, 부기까지 반응형으로 움직인다 ===")
+print(
+	"=== 5. 스파이크 03 몫 — 배열 자리에서 None→nil 핸드오프, 재귀 종료, 부기까지 반응형으로 움직인다 ==="
+)
 do
 	local q = newQuad()
 	local log: { string } = {}
@@ -208,7 +218,10 @@ do
 
 	src:Set(q.None) -- StateHandler 재귀 -> NoneHandler@2 -> nil@3 -> NilHandler(길이 0)
 	expectLog(log, { "leaf:retract:1:nil:true" }) -- (B)@2 - leaf가 먼저 물러난다
-	assert(q.Bookkeeping.getOffsetAt(inst, 2) == 0, "None collapses position 1's length — the sibling offset moved reactively")
+	assert(
+		q.Bookkeeping.getOffsetAt(inst, 2) == 0,
+		"None collapses position 1's length — the sibling offset moved reactively"
+	)
 	table.clear(log)
 
 	src:Set("b") -- 다시 좁혀진다 - None 체인(2, 3, retract는 둘 다 `Void`)이
@@ -219,7 +232,9 @@ do
 end
 
 print()
-print("=== 6. 단순 철거와 사후 발화 — retractFrom이 구독을 끊고, Destroy된 inst로는 발화가 무시된다 ===")
+print(
+	"=== 6. 단순 철거와 사후 발화 — retractFrom이 구독을 끊고, Destroy된 inst로는 발화가 무시된다 ==="
+)
 do
 	local q = newQuad()
 	local log: { string } = {}
@@ -257,7 +272,9 @@ do
 end
 
 print()
-print("=== 7. round11 H-573 (2026-09-17) — 순환하는 State 사슬은 stack overflow 대신 StateHandler 메시지 — q.debug일 때만(round14 Q173 (a), 2026-10-06; 꺼 두면 stack overflow — 정의되지 않음) ===")
+print(
+	"=== 7. round11 H-573 (2026-09-17) — 순환하는 State 사슬은 stack overflow 대신 StateHandler 메시지 — q.debug일 때만(round14 Q173 (a), 2026-10-06; 꺼 두면 stack overflow — 정의되지 않음) ==="
+)
 do
 	local q: any = newQuad()
 	local sources, log = {}, {}
@@ -269,8 +286,15 @@ do
 	local ok, err = pcall(function()
 		q.Dispatch.drive(Instance.new("Frame"), { a })
 	end)
-	assert(not ok and string.find(tostring(err), "Quad0070 State: the value chain is circular", 1, true) ~= nil, tostring(err))
-	assert(string.find(tostring(err), "stack overflow", 1, true) == nil and string.find(tostring(err), "Brand.luau", 1, true) == nil, "no leaf blame: " .. tostring(err))
+	assert(
+		not ok and string.find(tostring(err), "Quad0070 State: the value chain is circular", 1, true) ~= nil,
+		tostring(err)
+	)
+	assert(
+		string.find(tostring(err), "stack overflow", 1, true) == nil
+			and string.find(tostring(err), "Brand.luau", 1, true) == nil,
+		"no leaf blame: " .. tostring(err)
+	)
 	local s = q.Source(nil :: any)
 	s:Set(s)
 	local ok2, err2 = pcall(function()

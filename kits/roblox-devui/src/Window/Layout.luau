@@ -106,12 +106,14 @@ export type DockGroup = {
 export type WindowLayout = {
 	Version: number,
 	Windows: { [string]: WindowEntry },
-	Floating: { {
-		Position: { number },
-		Size: { number },
-		Collapsed: boolean,
-		Node: Node,
-	} },
+	Floating: {
+		{
+			Position: { number },
+			Size: { number },
+			Collapsed: boolean,
+			Node: Node,
+		}
+	},
 	Left: DockGroup?,
 	Right: DockGroup?,
 }

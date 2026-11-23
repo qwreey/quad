@@ -15,7 +15,8 @@ local themed = StoryParts.themed
 -- inner corners 8 (4 while pressed), a selected cell a pill in the selected colors. `Multiple` switches the story
 -- between the two forms (`Value: Source<string?>` / `Values: Source<{ [string]: boolean }>`); `Variant`, the icons, the
 -- fill width and `Required` are construction-time (rebuild).
-type Look = { Variant: MaterialM.ButtonGroupVariant, Multiple: boolean, Icons: boolean, Fill: boolean, Required: boolean }
+type Look =
+	{ Variant: MaterialM.ButtonGroupVariant, Multiple: boolean, Icons: boolean, Fill: boolean, Required: boolean }
 
 local function setText(set: { [string]: boolean }): string
 	local keys: { string } = {}
@@ -95,17 +96,44 @@ return StoryKit.story({
 					})
 				end)
 			),
-			caption(theme, show<<string?>>(single, "Value: ", function(v: string?)
-				return v or "(nil)"
-			end)),
+			caption(
+				theme,
+				show<<string?>>(single, "Value: ", function(v: string?)
+					return v or "(nil)"
+				end)
+			),
 			caption(theme, show<<{ [string]: boolean }>>(many, "Values: ", setText)),
 			caption(theme, show<<number>>(changes, "User changes: ", tostring)),
 			caption(theme, "All variants (static, one Source)"),
 			row({
-				Material.ButtonGroup({ Items = two, Value = staticValue, Variant = "Filled", Theme = theme, Disabled = c.Disabled }),
-				Material.ButtonGroup({ Items = two, Value = staticValue, Variant = "Tonal", Theme = theme, Disabled = c.Disabled }),
-				Material.ButtonGroup({ Items = two, Value = staticValue, Variant = "Elevated", Theme = theme, Disabled = c.Disabled }),
-				Material.ButtonGroup({ Items = two, Value = staticValue, Variant = "Outlined", Theme = theme, Disabled = c.Disabled }),
+				Material.ButtonGroup({
+					Items = two,
+					Value = staticValue,
+					Variant = "Filled",
+					Theme = theme,
+					Disabled = c.Disabled,
+				}),
+				Material.ButtonGroup({
+					Items = two,
+					Value = staticValue,
+					Variant = "Tonal",
+					Theme = theme,
+					Disabled = c.Disabled,
+				}),
+				Material.ButtonGroup({
+					Items = two,
+					Value = staticValue,
+					Variant = "Elevated",
+					Theme = theme,
+					Disabled = c.Disabled,
+				}),
+				Material.ButtonGroup({
+					Items = two,
+					Value = staticValue,
+					Variant = "Outlined",
+					Theme = theme,
+					Disabled = c.Disabled,
+				}),
 			}),
 		})
 	end,

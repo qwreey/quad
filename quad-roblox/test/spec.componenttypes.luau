@@ -75,12 +75,18 @@ local function _markerChildren()
 	outer:Add(slot) -- Slot 요소 자리도 마커: Slot<Frame> -> Slot<Instance>
 	outer:Add(frameState)
 	local got: QuadTypes.SlotItem<Instance>? = outer:Get(1) -- 출력은 전체형(SlotItem)
-	return q.Elem "Frame"({ frameState, maybe, slot, slotState, refState, obsState, effState, got :: any }), q.Elem "ScrollingFrame"({ outer })
+	return q.Elem "Frame"({ frameState, maybe, slot, slotState, refState, obsState, effState, got :: any }),
+		q.Elem "ScrollingFrame"({ outer })
 end
 
 local function _neverCalled()
 	local ref = q.Ref(nil :: TextButton?)
-	local a: TextButton = MaterialButton({ Text = "a", Modifier = q.Modifier "TextButton"():BackgroundTransparency(0.5), Ref = ref, Content = q.Elem "TextLabel"({}) })
+	local a: TextButton = MaterialButton({
+		Text = "a",
+		Modifier = q.Modifier "TextButton"():BackgroundTransparency(0.5),
+		Ref = ref,
+		Content = q.Elem "TextLabel"({}),
+	})
 	local b: TextButton = MaterialButton({ Modifier = q.Modifier "GuiObject"():ZIndex(2) }) -- 상위 클래스 Modifier도 Into<TextButton>
 	local Material = q.Raw.Modifier.TypedFactory<<MaterialModifier>>("MaterialButtonTyped")
 	q.Raw.Modifier.DefineSubtype("TextButton", "MaterialButtonTyped")
@@ -98,17 +104,33 @@ end
 -- Ref: 2026-10-12 Q144 (a) round13 round14 P6
 local function _applyObjects()
 	local count = q.Source(0)
-	local unannotated = { __apply = function(self, state) return state end }
+	local unannotated = {
+		__apply = function(self, state)
+			return state
+		end,
+	}
 	local a = count:Apply(unannotated)
-	local innerAnnotated = { __apply = function(self, state)
-		return state:Compute(function(c: QuadTypes.StateData<number>): number return c:Get() * 2 end)
-	end }
+	local innerAnnotated = {
+		__apply = function(self, state)
+			return state:Compute(function(c: QuadTypes.StateData<number>): number
+				return c:Get() * 2
+			end)
+		end,
+	}
 	local b: QuadTypes.State<number> = count:Apply(innerAnnotated)
-	local typedState = { __apply = function(self, state: QuadTypes.State<number>): QuadTypes.State<number>
-		return state:Compute(function(c: QuadTypes.StateData<number>): number return c:Get() * 2 end)
-	end }
+	local typedState = {
+		__apply = function(self, state: QuadTypes.State<number>): QuadTypes.State<number>
+			return state:Compute(function(c: QuadTypes.StateData<number>): number
+				return c:Get() * 2
+			end)
+		end,
+	}
 	local c: QuadTypes.State<number> = count:Apply(typedState)
-	local anyState = { __apply = function(self: any, state: any): any return state end }
+	local anyState = {
+		__apply = function(self: any, state: any): any
+			return state
+		end,
+	}
 	local d: QuadTypes.State<number> = count:Apply(anyState)
 	local e = count:Apply(q.Blocker())
 	local f = count:Apply(q.Debounce({ Time = 0.1 }))

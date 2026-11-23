@@ -68,9 +68,12 @@ return StoryKit.story({
 					})
 				end)
 			),
-			caption(theme, show<<string?>>(value, "Value = ", function(v: string?)
-				return if v == nil then "nil" else v
-			end)),
+			caption(
+				theme,
+				show<<string?>>(value, "Value = ", function(v: string?)
+					return if v == nil then "nil" else v
+				end)
+			),
 			caption(theme, show<<string>>(picked, "Last OnChange: ", tostr)),
 		})
 	end,

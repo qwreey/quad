@@ -64,7 +64,8 @@ local function RobloxFactory(module: any): any
 	-- table is that extension and `RobloxExtension` (init.luau) types it. The class-first curried
 	-- surface lives in `Surface/Runtime.luau`; the descriptor stages are module-level.
 	-- Ref: H-299 H-305 (d'), 2026-10-20 (replaced the generated `Declaration`)
-	local surface = SurfaceRuntime.install(module, OnChangeModule.makeOnChange, OnChangeModule.makeOut, OnEventModule.OnEvent)
+	local surface =
+		SurfaceRuntime.install(module, OnChangeModule.makeOnChange, OnChangeModule.makeOut, OnEventModule.OnEvent)
 	return {
 		Elem = surface.Elem,
 		Modifier = surface.Modifier,
@@ -78,7 +79,13 @@ local function RobloxFactory(module: any): any
 		Out = surface.Out,
 		-- eager literal-option check shares Tween's validator (and its debug Info-overlap line)
 		-- Ref: H-464
-		Animate = installAnimate(module, tween.validateFields, tween.tweenOutermost, tween.warnInfoOverlap, tween.debugPrint),
+		Animate = installAnimate(
+			module,
+			tween.validateFields,
+			tween.tweenOutermost,
+			tween.warnInfoOverlap,
+			tween.debugPrint
+		),
 		Tween = tween.Tween, -- already on the module (install) - listed so the typed extension is honest
 		isTween = tween.isTween,
 	}

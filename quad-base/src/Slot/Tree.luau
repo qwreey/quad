@@ -12,7 +12,6 @@
 local Types = require("./types")
 
 return function(S: Types.SlotInternal, module: any)
-
 	-- No forward declarations here: every tree
 	-- function is defined before its first same-file use (cross-file calls go through
 	-- `S.`), so each is a plain `local function`. Note that
@@ -23,7 +22,9 @@ return function(S: Types.SlotInternal, module: any)
 	-- Attach 3-family
 	local function makeBaseObserver(slot: any): any
 		local observer = slot.Offset:_internalObserver(function()
-			if slot._physicalTarget == nil then return end -- unmaterialized: swallow the install fire
+			if slot._physicalTarget == nil then
+				return
+			end -- unmaterialized: swallow the install fire
 			local bk = S.BK.getBookkeeping(slot)
 			bk.offsetCacheValidUpTo, bk.offsetSetUpTo = 0, 0 -- base changed -> all
 			S.maybeRecompute(slot, bk)
@@ -32,7 +33,9 @@ return function(S: Types.SlotInternal, module: any)
 	end
 
 	local function materializeSlotTree(slot: any, physicalTarget: any, ownerKey: any, position: number)
-		if slot._destroyed then S.Err.errorBefore("Quad0140 Slot: destroyed Slot cannot be mounted", S.SURFACE) end -- error-code: shared
+		if slot._destroyed then
+			S.Err.errorBefore("Quad0140 Slot: destroyed Slot cannot be mounted", S.SURFACE) -- error-code: shared
+		end
 		slot._physicalTarget = physicalTarget
 		-- While this walk runs, public CRUD (and :List/:Single install) on THIS Slot raises - a
 		-- nested :List's first `updateFn` (or an Observer fired by the recompute below) that
@@ -93,7 +96,9 @@ return function(S: Types.SlotInternal, module: any)
 		slot._materializing = true
 		raised[#raised + 1] = slot
 		for _, element in ipairs(slot._elements) do
-			if S.isSlot(element) then raiseTree(element, raised) end
+			if S.isSlot(element) then
+				raiseTree(element, raised)
+			end
 		end
 	end
 
@@ -107,7 +112,9 @@ return function(S: Types.SlotInternal, module: any)
 		slot._mounted = true
 		slot._mountedInst = physicalTarget
 		for _, element in ipairs(slot._elements) do
-			if S.isSlot(element) then markMountedTree(element, physicalTarget) end
+			if S.isSlot(element) then
+				markMountedTree(element, physicalTarget)
+			end
 		end
 	end
 
@@ -151,14 +158,20 @@ return function(S: Types.SlotInternal, module: any)
 	-- Ref: H6-9
 	local function teardownTree(slot: any)
 		for _, element in ipairs(slot._elements) do
-			if S.isSlot(element) then teardownTree(element) end
+			if S.isSlot(element) then
+				teardownTree(element)
+			end
 		end
 		local bk = S.BK.getBookkeeping(slot)
 		for _, observer in pairs(bk.observers) do
 			module.Backend.unbindLifetime(observer)
 		end
-		if slot._listObserver then module.Backend.unbindLifetime(slot._listObserver) end
-		if slot._detachCleanup then module.Backend.unbindLifetime(slot._detachCleanup) end
+		if slot._listObserver then
+			module.Backend.unbindLifetime(slot._listObserver)
+		end
+		if slot._detachCleanup then
+			module.Backend.unbindLifetime(slot._detachCleanup)
+		end
 		module.Backend.unbindLifetime(slot._baseObserver)
 		slot._mounted, slot._mountedInst = false, nil
 		slot._physicalTarget = nil
@@ -190,7 +203,9 @@ return function(S: Types.SlotInternal, module: any)
 	end
 
 	local function destroySlotTree(slot: any)
-		if slot._destroyed then return end
+		if slot._destroyed then
+			return
+		end
 		-- No CRUD on a Slot whose elements are being destroyed/released under it
 		-- Ref: Q185 round14
 		slot._materializing = true
@@ -212,14 +227,18 @@ return function(S: Types.SlotInternal, module: any)
 			local bk = S.BK.getBookkeeping(slot)
 			for _, element in ipairs(slot._elements) do
 				S.releaseOwner(element, slot)
-				if S.isSlot(element) and (element :: any)._wrapped ~= nil then releaseSugarWrapper(element) end
+				if S.isSlot(element) and (element :: any)._wrapped ~= nil then
+					releaseSugarWrapper(element)
+				end
 			end
 			table.clear(slot._elements)
 			table.clear(bk.indexOfElement) -- 1:1 with `_elements` (every writer keeps it so) - one clear states that
 			if slot._detached then
 				for key, element in pairs(slot._detached) do
 					S.releaseOwner(element, slot)
-					if S.isSlot(element) and (element :: any)._wrapped ~= nil then releaseSugarWrapper(element) end
+					if S.isSlot(element) and (element :: any)._wrapped ~= nil then
+						releaseSugarWrapper(element)
+					end
 					slot._detached[key] = nil
 				end
 			end
@@ -252,7 +271,9 @@ return function(S: Types.SlotInternal, module: any)
 			module.Backend.unbindLifetime(slot._detachCleanup)
 			slot._detachCleanup = nil
 		end
-		if slot._listObserver then module.Backend.unbindLifetime(slot._listObserver) end
+		if slot._listObserver then
+			module.Backend.unbindLifetime(slot._listObserver)
+		end
 		module.Backend.unbindLifetime(slot._baseObserver)
 		local bk = S.BK.getBookkeeping(slot)
 		for _, observer in pairs(bk.observers) do

@@ -16,15 +16,42 @@ local StoryParts = require("./StoryParts")
 local themed = StoryParts.themed
 
 local ROLES: { MaterialM.Role } = {
-	"Primary", "OnPrimary", "PrimaryContainer", "OnPrimaryContainer",
-	"Secondary", "OnSecondary", "SecondaryContainer", "OnSecondaryContainer",
-	"Tertiary", "OnTertiary", "TertiaryContainer", "OnTertiaryContainer",
-	"Error", "OnError", "ErrorContainer", "OnErrorContainer",
-	"Background", "OnBackground", "Surface", "OnSurface",
-	"SurfaceVariant", "OnSurfaceVariant", "SurfaceDim", "SurfaceBright",
-	"SurfaceContainerLowest", "SurfaceContainerLow", "SurfaceContainer", "SurfaceContainerHigh",
-	"SurfaceContainerHighest", "Outline", "OutlineVariant", "InverseSurface",
-	"InverseOnSurface", "InversePrimary", "Shadow", "Scrim",
+	"Primary",
+	"OnPrimary",
+	"PrimaryContainer",
+	"OnPrimaryContainer",
+	"Secondary",
+	"OnSecondary",
+	"SecondaryContainer",
+	"OnSecondaryContainer",
+	"Tertiary",
+	"OnTertiary",
+	"TertiaryContainer",
+	"OnTertiaryContainer",
+	"Error",
+	"OnError",
+	"ErrorContainer",
+	"OnErrorContainer",
+	"Background",
+	"OnBackground",
+	"Surface",
+	"OnSurface",
+	"SurfaceVariant",
+	"OnSurfaceVariant",
+	"SurfaceDim",
+	"SurfaceBright",
+	"SurfaceContainerLowest",
+	"SurfaceContainerLow",
+	"SurfaceContainer",
+	"SurfaceContainerHigh",
+	"SurfaceContainerHighest",
+	"Outline",
+	"OutlineVariant",
+	"InverseSurface",
+	"InverseOnSurface",
+	"InversePrimary",
+	"Shadow",
+	"Scrim",
 }
 
 local function text(theme: MaterialM.Theme, value: string | q.State<string>, order: number): TextLabel
@@ -109,18 +136,35 @@ return StoryKit.story({
 					Padding = UDim.new(0, 12),
 				},
 				Material.Button({ Theme = brand, Label = "Filled", Modifier = TextButtonModifier():LayoutOrder(1) }),
-				Material.Button({ Theme = brand, Variant = "Outlined", Label = "Outlined", Modifier = TextButtonModifier():LayoutOrder(2) }),
-				Material.Switch({ Theme = brand, Value = q.Source(true), Modifier = TextButtonModifier():LayoutOrder(3) }),
+				Material.Button({
+					Theme = brand,
+					Variant = "Outlined",
+					Label = "Outlined",
+					Modifier = TextButtonModifier():LayoutOrder(2),
+				}),
+				Material.Switch({
+					Theme = brand,
+					Value = q.Source(true),
+					Modifier = TextButtonModifier():LayoutOrder(3),
+				}),
 				-- the bar is full width by default: in this row it would run past the row's end, so it gets a fixed width
-				Material.LinearProgress({ Theme = brand, Value = 0.6, Modifier = FrameModifier():LayoutOrder(4):Size(UDim2.fromOffset(240, 4)) }),
+				Material.LinearProgress({
+					Theme = brand,
+					Value = 0.6,
+					Modifier = FrameModifier():LayoutOrder(4):Size(UDim2.fromOffset(240, 4)),
+				}),
 			}
 		end, { Size = UDim2.new(1, 0, 0, 80), AutomaticSize = Enum.AutomaticSize.None, LayoutOrder = 4 })
 
 		-- taller than the UI Labs view: a scrolling page (StoryParts.scrollPage); the palette wraps to the page width
 		return StoryParts.scrollPage(theme, follow, {
-			text(theme, c.Scheme:Compute(function(self: q.StateData<any>): string
-				return `Color roles — scheme: {self:Get()}`
-			end), 1),
+			text(
+				theme,
+				c.Scheme:Compute(function(self: q.StateData<any>): string
+					return `Color roles — scheme: {self:Get()}`
+				end),
+				1
+			),
 			Frame {
 				Name = "Palette",
 				LayoutOrder = 2,

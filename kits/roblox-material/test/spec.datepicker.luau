@@ -23,7 +23,10 @@ local UIS = H.UserInputService
 local GuiService = H.GuiService
 local function uisConns(): number
 	local u = UIS :: any
-	return #u.InputChanged.connections + #u.InputEnded.connections + #u.WindowFocusReleased.connections + #u.InputBegan.connections
+	return #u.InputChanged.connections
+		+ #u.InputEnded.connections
+		+ #u.WindowFocusReleased.connections
+		+ #u.InputBegan.connections
 end
 local baseConns = uisConns()
 local L = Tokens.Color.Light
@@ -106,14 +109,20 @@ H.section("mount 2026-02, Sunday first: layout, header, fixed 6x7 grid", functio
 	assert(cells[28].Text == "28" and cells[28].Visible and not cells[29].Visible, "28 days visible, the rest hidden")
 	assert(#visibleTexts(root) == 28)
 	assert(cells[1].Size == UDim2.fromOffset(40, 40) and cells[1].Position == UDim2.fromOffset(4, 4))
-	assert(cells[8].Position == UDim2.fromOffset(4, 52) and cells[7].Position == UDim2.fromOffset(292, 4), "48 px slots, chip centred")
+	assert(
+		cells[8].Position == UDim2.fromOffset(4, 52) and cells[7].Position == UDim2.fromOffset(292, 4),
+		"48 px slots, chip centred"
+	)
 	-- today: outlined, not filled
 	local ring = H.find(cells[12], "Ring")
 	assert(ring.Transparency == 0 and ring.Thickness == 1 and ring.Color == L.Outline, "today outline")
 	assert(cells[12].BackgroundTransparency == 1 and cells[12].TextColor3 == L.Primary)
 	assert(H.find(cells[13], "Ring").Transparency == 1, "other days no outline")
 	assert(cells[3].TextColor3 == L.OnSurface and cells[3].TextTransparency == 0)
-	assert(cells[1].SelectionImageObject == Interactive.noSelectionImage(), "day chips share the Interactive no-selection image")
+	assert(
+		cells[1].SelectionImageObject == Interactive.noSelectionImage(),
+		"day chips share the Interactive no-selection image"
+	)
 	local count = H.countDescendants(root)
 	print("DatePicker.Docked descendants at rest: " .. count .. " (+1 host = " .. (count + 1) .. ")")
 	H.resetOutput()
@@ -133,7 +142,10 @@ H.section("Monday first: weekday header order and the grid offset", function()
 	for i = 1, 6 do
 		assert(not cells[i].Visible, "Jan 26..31 hidden, cell " .. i)
 	end
-	assert(cells[7].Text == "1" and cells[7].Visible and cells[7].Position == UDim2.fromOffset(292, 4), "Feb 1 is a Sunday = last column")
+	assert(
+		cells[7].Text == "1" and cells[7].Visible and cells[7].Position == UDim2.fromOffset(292, 4),
+		"Feb 1 is a Sunday = last column"
+	)
 	assert(cells[34].Text == "28" and cells[34].Visible and not cells[35].Visible)
 	q.dispose(root)
 	H.assertNoDebugOutput("monday")
@@ -196,7 +208,10 @@ H.section("Min / Max stop prev / next and disable days", function()
 	local prev, nxt = H.find(root, "Prev"), H.find(root, "Next")
 	assert(prev.Interactable == false and nxt.Interactable == true, "Feb is the first allowed month")
 	local cells = days(root)
-	assert(cells[9].Interactable == false and cells[9].TextTransparency == 1 - Tokens.State.Opacity.DisabledContent, "Feb 9 disabled")
+	assert(
+		cells[9].Interactable == false and cells[9].TextTransparency == 1 - Tokens.State.Opacity.DisabledContent,
+		"Feb 9 disabled"
+	)
 	assert(cells[10].Interactable == true and cells[10].TextTransparency == 0, "Feb 10 allowed")
 	click(cells[9])
 	assert(value:Get() == nil, "clicking a disabled day does nothing")
@@ -249,7 +264,10 @@ H.section("selection round trip: click -> Value, external Value -> UI and visibl
 	click(cells[14])
 	assert(iso(value:Get()) == "2026-02-14" and picked[1] == "2026-02-14")
 	H.finishTweens()
-	assert(cells[14].BackgroundColor3 == L.Primary and cells[14].BackgroundTransparency == 0, "selected = filled primary")
+	assert(
+		cells[14].BackgroundColor3 == L.Primary and cells[14].BackgroundTransparency == 0,
+		"selected = filled primary"
+	)
 	assert(cells[14].TextColor3 == L.OnPrimary)
 	assert(cells[13].BackgroundTransparency == 1)
 	-- external set in the same month
@@ -302,46 +320,64 @@ H.section("today defaults from the UTC offset, not the machine time zone", funct
 end)
 
 -- header arrow (10th QA) --------------------------------------------------
-H.section("header: the year-menu arrow is the month-year Button's TRAILING icon image (arrowDown / arrowUp); glyphs in the label without the images", function()
-	local root = Docked({ Value = q.Source<<Date?>>(nil), Today = TODAY })
-	local btn = headerButton(root)
-	local icon = H.find(btn, "Icon")
-	local label = H.find(btn, "Label")
-	assert(icon ~= nil and icon.ClassName == "ImageLabel", "an image, not a glyph")
-	assert(icon.Image == IconsModule.Defaults.arrowDown and label.Text == "February 2026", "arrow_drop_down; the label is the text alone")
-	assert(icon.Size == UDim2.fromOffset(18, 18) and icon.LayoutOrder > label.LayoutOrder, "18 px, after the label")
-	local pad: any = nil
-	for _, c in H.find(btn, "Content"):GetChildren() do
-		if c.ClassName == "UIPadding" then
-			pad = c
+H.section(
+	"header: the year-menu arrow is the month-year Button's TRAILING icon image (arrowDown / arrowUp); glyphs in the label without the images",
+	function()
+		local root = Docked({ Value = q.Source<<Date?>>(nil), Today = TODAY })
+		local btn = headerButton(root)
+		local icon = H.find(btn, "Icon")
+		local label = H.find(btn, "Label")
+		assert(icon ~= nil and icon.ClassName == "ImageLabel", "an image, not a glyph")
+		assert(
+			icon.Image == IconsModule.Defaults.arrowDown and label.Text == "February 2026",
+			"arrow_drop_down; the label is the text alone"
+		)
+		assert(icon.Size == UDim2.fromOffset(18, 18) and icon.LayoutOrder > label.LayoutOrder, "18 px, after the label")
+		local pad: any = nil
+		for _, c in H.find(btn, "Content"):GetChildren() do
+			if c.ClassName == "UIPadding" then
+				pad = c
+			end
 		end
+		assert(
+			pad.PaddingLeft == UDim.new(0, 16) and pad.PaddingRight == UDim.new(0, 12),
+			"Text button with a trailing icon: 16 / 12"
+		)
+		click(btn)
+		assert(
+			icon.Image == IconsModule.Defaults.arrowUp,
+			"year grid open: arrow_drop_up (Compose rotates ArrowDropDown 180)"
+		)
+		q.dispose(root)
+		-- an arrow image overridden away: the glyphs return to the label, no icon
+		IconsModule.override({ arrowUp = false })
+		local plain = Docked({ Value = q.Source<<Date?>>(nil), Today = TODAY })
+		assert(H.find(headerButton(plain), "Icon") == nil and header(plain) == "February 2026 \u{25BC}")
+		click(headerButton(plain))
+		assert(header(plain) == "February 2026 \u{25B2}")
+		q.dispose(plain)
+		IconsModule.override({ arrowUp = IconsModule.Defaults.arrowUp })
+		H.assertNoDebugOutput("header arrow")
 	end
-	assert(pad.PaddingLeft == UDim.new(0, 16) and pad.PaddingRight == UDim.new(0, 12), "Text button with a trailing icon: 16 / 12")
-	click(btn)
-	assert(icon.Image == IconsModule.Defaults.arrowUp, "year grid open: arrow_drop_up (Compose rotates ArrowDropDown 180)")
-	q.dispose(root)
-	-- an arrow image overridden away: the glyphs return to the label, no icon
-	IconsModule.override({ arrowUp = false })
-	local plain = Docked({ Value = q.Source<<Date?>>(nil), Today = TODAY })
-	assert(H.find(headerButton(plain), "Icon") == nil and header(plain) == "February 2026 \u{25BC}")
-	click(headerButton(plain))
-	assert(header(plain) == "February 2026 \u{25B2}")
-	q.dispose(plain)
-	IconsModule.override({ arrowUp = IconsModule.Defaults.arrowUp })
-	H.assertNoDebugOutput("header arrow")
-end)
+)
 
 -- Held until the ripple filled it, the month-year button (auto width, trailing icon)
 -- jumped to the full width of the picker - the disc took Size Scale 1 at full cover. Nothing below the ripple group may
 -- have a Scale, through the expand and after full cover (Ripple.luau "NOT SCALE", "FULL COVER").
-H.section("header: the month-year button's ripple never puts a Scale below its group, through full cover (docked)", function()
-	local root = Docked({ Value = q.Source<<Date?>>(nil), Today = TODAY })
-	local btn = headerButton(root)
-	assert(btn.AutomaticSize == Enum.AutomaticSize.X and H.find(btn, "Icon") ~= nil, "auto width with the trailing icon")
-	Bounded.pressBounded(btn, 137.5, 40, "docked header")
-	q.dispose(root)
-	H.assertNoDebugOutput("header ripple")
-end)
+H.section(
+	"header: the month-year button's ripple never puts a Scale below its group, through full cover (docked)",
+	function()
+		local root = Docked({ Value = q.Source<<Date?>>(nil), Today = TODAY })
+		local btn = headerButton(root)
+		assert(
+			btn.AutomaticSize == Enum.AutomaticSize.X and H.find(btn, "Icon") ~= nil,
+			"auto width with the trailing icon"
+		)
+		Bounded.pressBounded(btn, 137.5, 40, "docked header")
+		q.dispose(root)
+		H.assertNoDebugOutput("header ripple")
+	end
+)
 
 -- year grid ---------------------------------------------------------------
 H.section("year grid: toggles with the label, 3 columns, selects a year, keeps the month", function()
@@ -353,14 +389,23 @@ H.section("year grid: toggles with the label, 3 columns, selects a year, keeps t
 	assert(#named(years, "Year") == 12, "2020..2031 = 12 chips, got " .. #named(years, "Year"))
 	click(headerButton(root))
 	assert(years.Visible == true and month.Visible == false and header(root) == "February 2026 \u{25B2}")
-	assert(H.find(root, "Prev").Visible == false and H.find(root, "Next").Visible == false, "arrows hidden in year mode")
+	assert(
+		H.find(root, "Prev").Visible == false and H.find(root, "Next").Visible == false,
+		"arrows hidden in year mode"
+	)
 	local chips = named(years, "Year")
 	assert(chips[1].Text == "2020" and chips[1].Position == UDim2.fromOffset(20, 8), chips[1].Text)
-	assert(chips[2].Position == UDim2.fromOffset(132, 8) and chips[4].Position == UDim2.fromOffset(20, 60), "3 columns of 112")
+	assert(
+		chips[2].Position == UDim2.fromOffset(132, 8) and chips[4].Position == UDim2.fromOffset(20, 60),
+		"3 columns of 112"
+	)
 	assert(years.CanvasSize == UDim2.fromOffset(0, 4 * 52))
 	H.finishTweens()
 	local selected = chips[7] -- 2026
-	assert(selected.Text == "2026" and selected.BackgroundTransparency == 0 and selected.BackgroundColor3 == L.Primary, "visible year filled")
+	assert(
+		selected.Text == "2026" and selected.BackgroundTransparency == 0 and selected.BackgroundColor3 == L.Primary,
+		"visible year filled"
+	)
 	click(chips[10]) -- 2029
 	assert(years.Visible == false and month.Visible == true)
 	assert(header(root) == "February 2029 \u{25BC}", header(root))
@@ -369,7 +414,12 @@ H.section("year grid: toggles with the label, 3 columns, selects a year, keeps t
 	-- the picked year is filled, the current year (2026) is only outlined
 	chips = named(years, "Year")
 	assert(chips[10].BackgroundTransparency == 0 and H.find(chips[10], "Ring").Transparency == 1)
-	assert(chips[7].BackgroundTransparency == 1 and H.find(chips[7], "Ring").Transparency == 0 and chips[7].TextColor3 == L.Primary, "this year outlined")
+	assert(
+		chips[7].BackgroundTransparency == 1
+			and H.find(chips[7], "Ring").Transparency == 0
+			and chips[7].TextColor3 == L.Primary,
+		"this year outlined"
+	)
 	-- year pick clamped into the allowed months: 2031 with Max 2031-03 and month Feb ok; 2020 with Min June -> June
 	click(headerButton(root))
 	click(named(years, "Year")[1])
@@ -396,7 +446,10 @@ H.section("year grid is windowed: an unbounded picker builds a few chips, not 20
 	assert(#named(years, "Year") <= 27)
 	-- opening centers the visible year
 	click(headerButton(root))
-	assert(near(years.CanvasPosition.Y, math.clamp(((2026 - 1926) // 3) * 52 - (328 - 52) / 2, 0, 67 * 52 - 328)), tostring(years.CanvasPosition))
+	assert(
+		near(years.CanvasPosition.Y, math.clamp(((2026 - 1926) // 3) * 52 - (328 - 52) / 2, 0, 67 * 52 - 328)),
+		tostring(years.CanvasPosition)
+	)
 	local texts2: { [string]: boolean } = {}
 	for _, c in named(years, "Year") do
 		texts2[c.Text] = true
@@ -436,9 +489,15 @@ end)
 -- keyboard ----------------------------------------------------------------
 H.section("keyboard: connection only while a cell is focused; arrows, page, home/end, Enter", function()
 	local value = q.Source<<Date?>>(nil)
-	local root = Docked({ Value = value, Today = TODAY, Min = date(2026, 1, 20), Max = date(2026, 4, 10), IsDisabled = function(d: Date): boolean
-		return d.Month == 2 and d.Day == 12
-	end })
+	local root = Docked({
+		Value = value,
+		Today = TODAY,
+		Min = date(2026, 1, 20),
+		Max = date(2026, 4, 10),
+		IsDisabled = function(d: Date): boolean
+			return d.Month == 2 and d.Day == 12
+		end,
+	})
 	local cells = days(root)
 	assert(uisConns() == baseConns, "no global connection before focus")
 	H.fire(cells[10], "SelectionGained") -- Feb 10
@@ -458,7 +517,10 @@ H.section("keyboard: connection only while a cell is focused; arrows, page, home
 	-- Ref: 2026-10-13 Studio
 	local before = iso(value:Get())
 	key(Enum.KeyCode.Return)
-	assert(iso(value:Get()) == before, "the Return key alone picks nothing (the engine's Activated does): " .. iso(value:Get()))
+	assert(
+		iso(value:Get()) == before,
+		"the Return key alone picks nothing (the engine's Activated does): " .. iso(value:Get())
+	)
 	click(GuiService.SelectedObject)
 	assert(iso(value:Get()) == "2026-02-21", iso(value:Get()))
 	-- page down moves the visible month and the engine selection
@@ -470,23 +532,39 @@ H.section("keyboard: connection only while a cell is focused; arrows, page, home
 	key(Enum.KeyCode.PageDown) -- clamped at Max (Apr 10): moving to May is not allowed
 	assert(header(root) == "April 2026 \u{25BC}")
 	-- `processed` is not consulted (the engine marks nav keys processed while a cell holds selection): the key moves focus
-	local before = GuiService.SelectedObject
-	;(UIS :: any).InputBegan:Fire(H.input({ UserInputType = Enum.UserInputType.Keyboard, KeyCode = Enum.KeyCode.Left }), true)
+	local before = GuiService.SelectedObject;
+	(UIS :: any).InputBegan:Fire(
+		H.input({ UserInputType = Enum.UserInputType.Keyboard, KeyCode = Enum.KeyCode.Left }),
+		true
+	)
 	assert(GuiService.SelectedObject ~= before, "processed key still delivered")
 	-- cells do NOT pin NextSelection*: the gamepad D-pad is the engine's geometric selection and may leave the grid
 	local free: any = GuiService.SelectedObject
-	assert(free.NextSelectionLeft == nil and free.NextSelectionRight == nil and free.NextSelectionUp == nil and free.NextSelectionDown == nil)
+	assert(
+		free.NextSelectionLeft == nil
+			and free.NextSelectionRight == nil
+			and free.NextSelectionUp == nil
+			and free.NextSelectionDown == nil
+	)
 	-- D-pad presses are not ours (the engine moves selection); L1/R1 page the previous / next month (gamepad)
-	local before2 = GuiService.SelectedObject
-	;(UIS :: any).InputBegan:Fire(H.input({ UserInputType = Enum.UserInputType.Gamepad1, KeyCode = Enum.KeyCode.DPadDown }), false)
+	local before2 = GuiService.SelectedObject;
+	(UIS :: any).InputBegan:Fire(
+		H.input({ UserInputType = Enum.UserInputType.Gamepad1, KeyCode = Enum.KeyCode.DPadDown }),
+		false
+	)
 	assert(GuiService.SelectedObject == before2, "D-pad is left to the engine")
-	local hdr = header(root)
-	;(UIS :: any).InputBegan:Fire(H.input({ UserInputType = Enum.UserInputType.Gamepad1, KeyCode = Enum.KeyCode.ButtonL1 }), false)
-	assert(header(root) ~= hdr, "L1 pages to the previous month")
-	;(UIS :: any).InputBegan:Fire(H.input({ UserInputType = Enum.UserInputType.Gamepad1, KeyCode = Enum.KeyCode.ButtonR1 }), false)
-	assert(header(root) == hdr, "R1 pages forward again: " .. header(root))
-	-- non-keyboard input is ignored
-	;(UIS :: any).InputBegan:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1 }), false)
+	local hdr = header(root);
+	(UIS :: any).InputBegan:Fire(
+		H.input({ UserInputType = Enum.UserInputType.Gamepad1, KeyCode = Enum.KeyCode.ButtonL1 }),
+		false
+	)
+	assert(header(root) ~= hdr, "L1 pages to the previous month");
+	(UIS :: any).InputBegan:Fire(
+		H.input({ UserInputType = Enum.UserInputType.Gamepad1, KeyCode = Enum.KeyCode.ButtonR1 }),
+		false
+	)
+	assert(header(root) == hdr, "R1 pages forward again: " .. header(root)); -- non-keyboard input is ignored
+	(UIS :: any).InputBegan:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1 }), false)
 	-- (the engine fires Lost on the cell that held selection - the last one we focused - when selection moves on)
 	H.fire(cells[10], "SelectionLost")
 	assert(uisConns() == baseConns, "closed on blur")
@@ -541,7 +619,10 @@ H.section("RangeDocked: first click starts, second completes (normalized), third
 	assert(cells[10].BackgroundColor3 == L.Primary and cells[10].BackgroundTransparency == 0, "end filled")
 	for i = 6, 9 do
 		assert(cells[i].BackgroundColor3 == L.SecondaryContainer and cells[i].BackgroundTransparency == 0, "band " .. i)
-		assert(cells[i].Size == UDim2.fromOffset(48, 40), "in-range chip widens to the slot: " .. tostring(cells[i].Size))
+		assert(
+			cells[i].Size == UDim2.fromOffset(48, 40),
+			"in-range chip widens to the slot: " .. tostring(cells[i].Size)
+		)
 		assert(H.find(cells[i], "_quad_round").CornerRadius == UDim.new(0, 0), "squared")
 		assert(cells[i].TextColor3 == L.OnSecondaryContainer)
 	end
@@ -554,9 +635,14 @@ H.section("RangeDocked: first click starts, second completes (normalized), third
 	assert(bs.Size == UDim2.fromOffset(24, 40) and be.Size == UDim2.fromOffset(24, 40))
 	assert(cells[5].ZIndex == 2 and bs.ZIndex == 1)
 	-- start chip spans x [p+4, p+44] of its slot: the band starts at its center p+24 and meets the next slot at p+48
-	assert(bs.Position.X.Offset == cells[5].Position.X.Offset + 20 and bs.Position.Y.Offset == cells[5].Position.Y.Offset)
+	assert(
+		bs.Position.X.Offset == cells[5].Position.X.Offset + 20 and bs.Position.Y.Offset == cells[5].Position.Y.Offset
+	)
 	assert(bs.Position.X.Offset + 24 == cells[6].Position.X.Offset, "start half band meets the strip")
-	assert(be.Position.X.Offset + 24 == cells[10].Position.X.Offset + 20, "end half band ends at the end circle's center")
+	assert(
+		be.Position.X.Offset + 24 == cells[10].Position.X.Offset + 20,
+		"end half band ends at the end circle's center"
+	)
 	assert(be.Position.X.Offset == cells[9].Position.X.Offset + 48, "end half band starts where the strip ends")
 	click(cells[20]) -- complete range -> restart
 	assert(iso(s:Get()) == "2026-02-20" and e:Get() == nil)
@@ -722,16 +808,25 @@ H.section("modal: draft / OK commits / Cancel discards, headline in the locale",
 	H.advance(0.5)
 	assert(H.find(screen, "DatePickerModal") == nil and overlay.Count:Get() == 0, "removed after the exit")
 	-- second dialog: OK commits
-	local h2 = Modal.open({ Overlay = overlay, Value = value, Today = TODAY, OnConfirm = function(d: Date)
-		table.insert(confirmed, iso(d))
-	end, OnCancel = function()
-		cancelled += 1
-	end })
+	local h2 = Modal.open({
+		Overlay = overlay,
+		Value = value,
+		Today = TODAY,
+		OnConfirm = function(d: Date)
+			table.insert(confirmed, iso(d))
+		end,
+		OnCancel = function()
+			cancelled += 1
+		end,
+	})
 	local card2 = H.find(screen, "DatePickerModal")
 	assert(H.find(card2, "Headline").Text == "Mon, Oct 5", "a fresh draft starts from the committed value")
 	click(days(card2)[25])
 	click(buttonByLabel(card2, "OK"))
-	assert(iso(value:Get()) == "2026-10-21" and confirmed[1] == "2026-10-21" and cancelled == 1, "OK commits, no cancel callback")
+	assert(
+		iso(value:Get()) == "2026-10-21" and confirmed[1] == "2026-10-21" and cancelled == 1,
+		"OK commits, no cancel callback"
+	)
 	assert(not h2.IsOpen:Get())
 	H.advance(0.5)
 	assert(overlay.Count:Get() == 0 and #screen:GetChildren() == 1)
@@ -742,9 +837,15 @@ end)
 H.section("modal: scrim click cancels; OK disabled with nothing picked; Korean headline", function()
 	local overlay, screen = setupModal()
 	local cancelled = 0
-	Modal.open({ Overlay = overlay, Locale = "ko", Today = TODAY, Initial = nil, OnCancel = function()
-		cancelled += 1
-	end })
+	Modal.open({
+		Overlay = overlay,
+		Locale = "ko",
+		Today = TODAY,
+		Initial = nil,
+		OnCancel = function()
+			cancelled += 1
+		end,
+	})
 	local card = H.find(screen, "DatePickerModal")
 	assert(H.find(card, "Headline").Text == "\u{2013}" and H.find(card, "Supporting").Text == "날짜 선택")
 	local ok = buttonByLabel(card, "확인")
@@ -765,18 +866,29 @@ end)
 H.section("modal input mode: parsing, errors, range, draft sync, OK gating", function()
 	local overlay, screen = setupModal()
 	local value = q.Source<<Date?>>(date(2026, 2, 10))
-	Modal.open({ Overlay = overlay, Value = value, Today = TODAY, Min = date(2026, 1, 1), Max = date(2026, 12, 31), IsDisabled = function(d: Date): boolean
-		return d.Month == 5 and d.Day == 5
-	end })
+	Modal.open({
+		Overlay = overlay,
+		Value = value,
+		Today = TODAY,
+		Min = date(2026, 1, 1),
+		Max = date(2026, 12, 31),
+		IsDisabled = function(d: Date): boolean
+			return d.Month == 5 and d.Day == 5
+		end,
+	})
 	local card = H.find(screen, "DatePickerModal")
 	local panel = H.find(card, "DateInput")
 	local field = H.find(panel, "Input")
 	local body = H.find(card, "DatePickerBody")
 	local toggle = H.find(card, "ModeToggle")
 	-- the toggle draws the Material edit / date_range images (Icons defaults; glyph fallback in spec.icons)
-	assert(panel.Visible == false and body.Visible == true and H.find(toggle, "Icon").Image == "rbxassetid://6034328955")
+	assert(
+		panel.Visible == false and body.Visible == true and H.find(toggle, "Icon").Image == "rbxassetid://6034328955"
+	)
 	click(toggle)
-	assert(panel.Visible == true and body.Visible == false and H.find(toggle, "Icon").Image == "rbxassetid://6022668894")
+	assert(
+		panel.Visible == true and body.Visible == false and H.find(toggle, "Icon").Image == "rbxassetid://6022668894"
+	)
 	assert(H.find(card, "Supporting").Text == "Enter date" or #named(card, "Supporting") == 2)
 	assert(field.Text == "2026-02-10", "field shows the draft: " .. field.Text)
 	local support = H.find(panel, "Supporting")
@@ -826,7 +938,11 @@ H.section("modal starts in input mode; field focus ring and error color follow t
 	Modal.open({ Overlay = overlay, Initial = date(2026, 2, 3), Today = TODAY, StartInInput = true, Locale = "ko" })
 	local card = H.find(screen, "DatePickerModal")
 	local field = H.find(H.find(card, "DateInput"), "Input")
-	assert(field.Text == "2026-02-03" and H.find(card, "DateInput").Visible == true and H.find(card, "Supporting").Text == "날짜 입력")
+	assert(
+		field.Text == "2026-02-03"
+			and H.find(card, "DateInput").Visible == true
+			and H.find(card, "Supporting").Text == "날짜 입력"
+	)
 	local outline = H.find(H.find(card, "DateField"), "Outline")
 	H.finishTweens()
 	assert(outline.Color == L.Outline and outline.Thickness == 1)
@@ -855,40 +971,56 @@ local function fade(inst: any): (number?, number?)
 	return nil, nil
 end
 
-H.section("modal input mode: the kit's Outlined TextField, the format placeholder fades with focus (Compose DateInput)", function()
-	local overlay, screen = setupModal()
-	Modal.open({ Overlay = overlay, Today = TODAY, StartInInput = true, Locale = "ko" })
-	local panel = H.find(H.find(screen, "DatePickerModal"), "DateInput")
-	local host = H.find(panel, "DateField")
-	assert(H.countDescendants(panel) == 26, "panel descendants: " .. H.countDescendants(panel))
-	-- Compose InputTextFieldPadding: start 24, end 24, top 10
-	assert(host.ClassName == "Frame" and host.Position == UDim2.fromOffset(24, 10) and host.Size == UDim2.fromOffset(312, 0))
-	assert(#named(host, "OutlineBottom") == 1 and H.find(host, "Label").Text == "날짜", "Outlined, the label in the outline")
-	local box = H.find(host, "Input")
-	local ph = H.find(host, "Placeholder")
-	assert(box.ClassName == "TextBox" and box.Text == "" and box.PlaceholderText ~= "YYYY-MM-DD", "no engine placeholder")
-	assert(ph.Parent == box and ph.Text == "YYYY-MM-DD" and ph.TextTransparency == 1, "empty, label at rest: placeholder out")
-	H.fire(box, "Focused")
-	local target, time = fade(ph)
-	assert(target == 0 and time == Tokens.Motion.Duration.Medium1, "focus: fades in (SlowEffects)")
-	H.finishTweens()
-	H.fire(box, "FocusLost", false, H.input({}))
-	target, time = fade(ph)
-	assert(target == 1 and time == Tokens.Motion.Duration.Short2, "blur while empty: fades out (FastEffects)")
-	H.finishTweens()
-	-- the supporting row: error text only, but it stays mounted (a fixed 20 px) while empty, so the field keeps its
-	-- height when an error appears (Compose: 32 dp under the container either way)
-	local support = H.find(host, "Supporting")
-	assert(support.Text == "" and support.Size == UDim2.new(1, 0, 0, 20), "empty: no hint, row kept")
-	box.Text = "2026"
-	assert(not ph.Visible, "typing hides it")
-	assert(support.Parent == host and support.Size == UDim2.new(1, 0, 0, 20), "same row, same height")
-	assert(support.Text:find("올바른") ~= nil, "the error text")
-	box.Text = "2026-02-03"
-	assert(support.Text == "", "valid: empty again")
-	q.dispose(screen)
-	H.assertNoDebugOutput("modal input placeholder")
-end)
+H.section(
+	"modal input mode: the kit's Outlined TextField, the format placeholder fades with focus (Compose DateInput)",
+	function()
+		local overlay, screen = setupModal()
+		Modal.open({ Overlay = overlay, Today = TODAY, StartInInput = true, Locale = "ko" })
+		local panel = H.find(H.find(screen, "DatePickerModal"), "DateInput")
+		local host = H.find(panel, "DateField")
+		assert(H.countDescendants(panel) == 26, "panel descendants: " .. H.countDescendants(panel))
+		-- Compose InputTextFieldPadding: start 24, end 24, top 10
+		assert(
+			host.ClassName == "Frame"
+				and host.Position == UDim2.fromOffset(24, 10)
+				and host.Size == UDim2.fromOffset(312, 0)
+		)
+		assert(
+			#named(host, "OutlineBottom") == 1 and H.find(host, "Label").Text == "날짜",
+			"Outlined, the label in the outline"
+		)
+		local box = H.find(host, "Input")
+		local ph = H.find(host, "Placeholder")
+		assert(
+			box.ClassName == "TextBox" and box.Text == "" and box.PlaceholderText ~= "YYYY-MM-DD",
+			"no engine placeholder"
+		)
+		assert(
+			ph.Parent == box and ph.Text == "YYYY-MM-DD" and ph.TextTransparency == 1,
+			"empty, label at rest: placeholder out"
+		)
+		H.fire(box, "Focused")
+		local target, time = fade(ph)
+		assert(target == 0 and time == Tokens.Motion.Duration.Medium1, "focus: fades in (SlowEffects)")
+		H.finishTweens()
+		H.fire(box, "FocusLost", false, H.input({}))
+		target, time = fade(ph)
+		assert(target == 1 and time == Tokens.Motion.Duration.Short2, "blur while empty: fades out (FastEffects)")
+		H.finishTweens()
+		-- the supporting row: error text only, but it stays mounted (a fixed 20 px) while empty, so the field keeps its
+		-- height when an error appears (Compose: 32 dp under the container either way)
+		local support = H.find(host, "Supporting")
+		assert(support.Text == "" and support.Size == UDim2.new(1, 0, 0, 20), "empty: no hint, row kept")
+		box.Text = "2026"
+		assert(not ph.Visible, "typing hides it")
+		assert(support.Parent == host and support.Size == UDim2.new(1, 0, 0, 20), "same row, same height")
+		assert(support.Text:find("올바른") ~= nil, "the error text")
+		box.Text = "2026-02-03"
+		assert(support.Text == "", "valid: empty again")
+		q.dispose(screen)
+		H.assertNoDebugOutput("modal input placeholder")
+	end
+)
 
 H.section("modal: Overlay empty after close, default overlay works, dispose mid-exit", function()
 	local screen = Frame { Overlay.default().Layer }
@@ -920,8 +1052,10 @@ local function trapped(root: any): boolean
 end
 
 H.section("D5 modal: Escape / B dismiss like Cancel; the selection starts on Cancel and is trapped", function()
-	local overlay, screen = setupModal()
-	;(H.UserInputService :: any).GetLastInputType = function() return Enum.UserInputType.Gamepad1 end
+	local overlay, screen = setupModal();
+	(H.UserInputService :: any).GetLastInputType = function()
+		return Enum.UserInputType.Gamepad1
+	end
 	local cancelled, confirmed = 0, 0
 	local handle = Modal.open({
 		Overlay = overlay,
@@ -936,44 +1070,50 @@ H.section("D5 modal: Escape / B dismiss like Cancel; the selection starts on Can
 	local card = H.find(screen, "DatePickerModal")
 	assert(H.GuiService.SelectedObject == buttonByLabel(card, "Cancel"), "initial selection: Cancel")
 	assert(trapped(screen))
-	H.UserInputService.InputBegan:Fire(H.input({ KeyCode = Enum.KeyCode.Escape, UserInputType = Enum.UserInputType.Keyboard }), false)
+	H.UserInputService.InputBegan:Fire(
+		H.input({ KeyCode = Enum.KeyCode.Escape, UserInputType = Enum.UserInputType.Keyboard }),
+		false
+	)
 	assert(not handle.IsOpen:Get() and cancelled == 1 and confirmed == 0, "Escape = Cancel")
 	assert(not trapped(screen))
-	H.advance(0.5)
-	;(H.UserInputService :: any).GetLastInputType = nil
+	H.advance(0.5);
+	(H.UserInputService :: any).GetLastInputType = nil
 	H.GuiService.SelectedObject = nil
 	q.dispose(screen)
 	H.assertNoDebugOutput("modal escape")
 end)
 
-H.section("D3 modal: the card scales down to fit a small layer, and keeps full size on a roomy or unmeasured one", function()
-	local overlay, screen = setupModal()
-	H.setAbs(overlay.Layer, 0, 0, 328, 400)
-	Modal.open({ Overlay = overlay, Today = TODAY })
-	local card = H.find(screen, "DatePickerModal")
-	local function scaleOf(c: any): any
-		return H.findAll(c, function(x: any)
-			return x.ClassName == "UIScale"
-		end)[1]
+H.section(
+	"D3 modal: the card scales down to fit a small layer, and keeps full size on a roomy or unmeasured one",
+	function()
+		local overlay, screen = setupModal()
+		H.setAbs(overlay.Layer, 0, 0, 328, 400)
+		Modal.open({ Overlay = overlay, Today = TODAY })
+		local card = H.find(screen, "DatePickerModal")
+		local function scaleOf(c: any): any
+			return H.findAll(c, function(x: any)
+				return x.ClassName == "UIScale"
+			end)[1]
+		end
+		local scale = scaleOf(card)
+		H.finishTweens()
+		local want = math.min(1, (328 - 32) / 360, (400 - 32) / 569)
+		assert(math.abs(scale.Scale - want) < 1e-6, "fit factor " .. want .. " got " .. scale.Scale)
+		local roomy, screen2 = setupModal()
+		H.setAbs(roomy.Layer, 0, 0, 1280, 720)
+		Modal.open({ Overlay = roomy, Today = TODAY })
+		H.finishTweens()
+		assert(scaleOf(H.find(screen2, "DatePickerModal")).Scale == 1, "roomy: 1")
+		local blind, screen3 = setupModal()
+		Modal.open({ Overlay = blind, Today = TODAY })
+		H.finishTweens()
+		assert(scaleOf(H.find(screen3, "DatePickerModal")).Scale == 1, "unmeasured: 1")
+		q.dispose(screen)
+		q.dispose(screen2)
+		q.dispose(screen3)
+		H.assertNoDebugOutput("modal fit")
 	end
-	local scale = scaleOf(card)
-	H.finishTweens()
-	local want = math.min(1, (328 - 32) / 360, (400 - 32) / 569)
-	assert(math.abs(scale.Scale - want) < 1e-6, "fit factor " .. want .. " got " .. scale.Scale)
-	local roomy, screen2 = setupModal()
-	H.setAbs(roomy.Layer, 0, 0, 1280, 720)
-	Modal.open({ Overlay = roomy, Today = TODAY })
-	H.finishTweens()
-	assert(scaleOf(H.find(screen2, "DatePickerModal")).Scale == 1, "roomy: 1")
-	local blind, screen3 = setupModal()
-	Modal.open({ Overlay = blind, Today = TODAY })
-	H.finishTweens()
-	assert(scaleOf(H.find(screen3, "DatePickerModal")).Scale == 1, "unmeasured: 1")
-	q.dispose(screen)
-	q.dispose(screen2)
-	q.dispose(screen3)
-	H.assertNoDebugOutput("modal fit")
-end)
+)
 
 -- lifecycle --------------------------------------------------------------
 H.section("dispose: nothing left behind (connections back to baseline, instances destroyed)", function()

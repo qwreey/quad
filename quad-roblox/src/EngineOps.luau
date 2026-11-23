@@ -79,7 +79,13 @@ local function install(quad: any)
 		-- no-op on purpose (see header) - order is bookkeeping, not physical, on Roblox
 	end
 
-	local function nativeSwap(_target: any, _offsetA: number, _elementsA: { any }, _offsetB: number, _elementsB: { any })
+	local function nativeSwap(
+		_target: any,
+		_offsetA: number,
+		_elementsA: { any },
+		_offsetB: number,
+		_elementsB: { any }
+	)
 		-- no-op on purpose (see header)
 	end
 
@@ -154,14 +160,22 @@ local function install(quad: any)
 		if type(delay) ~= "number" or delay ~= delay or delay < 0 then
 			-- a number tail shows the value (-1, nan); inf still passes
 			-- Ref: 2026-09-28 round13 Q90 6), Q100 a2 (not taken)
-			Err.errorBefore(`Quad0216 setTimeout: delay must be a non-negative number (got {if type(delay) == "number" then tostring(delay) else typeof(delay)})`, SURFACE)
+			Err.errorBefore(
+				`Quad0216 setTimeout: delay must be a non-negative number (got {if type(delay) == "number"
+					then tostring(delay)
+					else typeof(delay)})`,
+				SURFACE
+			)
 		end
 		return { __quadTimeout = true :: true, _native = task.delay(delay, func) } -- NOTE: order flipped vs the op
 	end
 
 	local function clearTimeout(timeout: any)
 		if type(timeout) ~= "table" or timeout.__quadTimeout ~= true then
-			Err.errorBefore(`Quad0217 clearTimeout: timeout must be a Timeout from setTimeout (got {typeof(timeout)})`, SURFACE)
+			Err.errorBefore(
+				`Quad0217 clearTimeout: timeout must be a Timeout from setTimeout (got {typeof(timeout)})`,
+				SURFACE
+			)
 		end
 		-- `task.cancel` on an already-fired (dead) thread is a silent no-op (measured in
 		-- Studio) - a late cancel by a user holding the handle needs no guard.
@@ -186,7 +200,23 @@ local function install(quad: any)
 
 	-- tag everything the backend installs (see LifetimeHandle.luau)
 	-- Ref: H-238
-	Err.setFuncLevel(SURFACE, nativeInsert, nativeExtract, nativeRemove, nativeMove, nativeSwap, nativeDispose, isInst, onDestroying, nativeFindChild, addTag, removeTag, setAttr, setTimeout, clearTimeout)
+	Err.setFuncLevel(
+		SURFACE,
+		nativeInsert,
+		nativeExtract,
+		nativeRemove,
+		nativeMove,
+		nativeSwap,
+		nativeDispose,
+		isInst,
+		onDestroying,
+		nativeFindChild,
+		addTag,
+		removeTag,
+		setAttr,
+		setTimeout,
+		clearTimeout
+	)
 end
 
 return install

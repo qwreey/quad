@@ -20,9 +20,13 @@ local FrameModifier = q.Modifier "Frame"
 type Ctx = Common.Ctx
 
 local function readout<T>(ctx: Ctx, prefix: string, source: q.State<T>, fmt: (T) -> string): TextLabel
-	return Common.Caption(ctx, Common.text<<T>>(source, function(v: T)
-		return prefix .. fmt(v)
-	end), false)
+	return Common.Caption(
+		ctx,
+		Common.text<<T>>(source, function(v: T)
+			return prefix .. fmt(v)
+		end),
+		false
+	)
 end
 
 local function show(v: any): string
@@ -109,7 +113,13 @@ return function(ctx: Ctx): Instance
 				{ Option = "l", Label = "L" },
 			},
 		}),
-		Material.Radio({ Theme = theme, Value = q.Source("a"), Option = "a", Disabled = true, Label = "Disabled, selected" }),
+		Material.Radio({
+			Theme = theme,
+			Value = q.Source("a"),
+			Option = "a",
+			Disabled = true,
+			Label = "Disabled, selected",
+		}),
 	}
 
 	-- switches
@@ -121,9 +131,21 @@ return function(ctx: Ctx): Instance
 	end)
 	local switches: { Instance } = {
 		Common.Labeled(ctx, Material.Switch({ Theme = theme, Value = wifi }), "Plain"),
-		Common.Labeled(ctx, Material.Switch({ Theme = theme, Value = sound, IconOn = ctx.Icon, IconOff = ctx.Icon }), "With icons"),
-		Common.Labeled(ctx, Material.Switch({ Theme = theme, Value = q.Source(true), Disabled = true }), "Disabled, on"),
-		Common.Labeled(ctx, Material.Switch({ Theme = theme, Value = q.Source(false), Disabled = true }), "Disabled, off"),
+		Common.Labeled(
+			ctx,
+			Material.Switch({ Theme = theme, Value = sound, IconOn = ctx.Icon, IconOff = ctx.Icon }),
+			"With icons"
+		),
+		Common.Labeled(
+			ctx,
+			Material.Switch({ Theme = theme, Value = q.Source(true), Disabled = true }),
+			"Disabled, on"
+		),
+		Common.Labeled(
+			ctx,
+			Material.Switch({ Theme = theme, Value = q.Source(false), Disabled = true }),
+			"Disabled, off"
+		),
 	}
 
 	-- sliders
@@ -184,7 +206,14 @@ return function(ctx: Ctx): Instance
 			readout<<string>>(ctx, "Continuous: ", pair(rangeLo, rangeHi, "%.1f .. %.1f"), show),
 			Material.RangeSlider({ Theme = theme, Start = stepLo, End = stepHi, Min = 0, Max = 10, Step = 1 }),
 			readout<<string>>(ctx, "Discrete (ticks): ", pair(stepLo, stepHi, "%d .. %d"), show),
-			Material.RangeSlider({ Theme = theme, Start = q.Source(30), End = q.Source(60), Min = 0, Max = 100, Disabled = true }),
+			Material.RangeSlider({
+				Theme = theme,
+				Start = q.Source(30),
+				End = q.Source(60),
+				Min = 0,
+				Max = 100,
+				Disabled = true,
+			}),
 		}, 320, 8),
 	}
 
@@ -210,7 +239,11 @@ return function(ctx: Ctx): Instance
 	local cmpOn = ctx.Memo("cmp.on", function()
 		return q.Source(true)
 	end)
-	type Looks = { Slider: typeof(Material.Slider), RangeSlider: typeof(Material.RangeSlider), Switch: typeof(Material.Switch) }
+	type Looks = {
+		Slider: typeof(Material.Slider),
+		RangeSlider: typeof(Material.RangeSlider),
+		Switch: typeof(Material.Switch),
+	}
 	local function column(title: string, L: Looks): Frame
 		return Common.Column({
 			Common.Caption(ctx, title, false),
@@ -219,7 +252,14 @@ return function(ctx: Ctx): Instance
 			L.Slider({ Theme = theme, Value = q.Source(60), Min = 0, Max = 100, Disabled = true }),
 			L.RangeSlider({ Theme = theme, Start = cmpLo, End = cmpHi, Min = 0, Max = 100 }),
 			L.RangeSlider({ Theme = theme, Start = cmpStepLo, End = cmpStepHi, Min = 0, Max = 10, Step = 1 }),
-			L.RangeSlider({ Theme = theme, Start = q.Source(30), End = q.Source(60), Min = 0, Max = 100, Disabled = true }),
+			L.RangeSlider({
+				Theme = theme,
+				Start = q.Source(30),
+				End = q.Source(60),
+				Min = 0,
+				Max = 100,
+				Disabled = true,
+			}),
 			Common.Flow({
 				Common.Labeled(ctx, L.Switch({ Theme = theme, Value = cmpOn }), "Drag or tap"),
 				Common.Labeled(ctx, L.Switch({ Theme = theme, Value = q.Source(true), Disabled = true }), "Disabled"),
@@ -296,28 +336,78 @@ return function(ctx: Ctx): Instance
 				TrackIconActiveStart = "check",
 				TrackIconInactiveEnd = "close",
 			}),
-			Material.Slider({ Theme = theme, Value = loud, Min = 0, Max = 100, Size = "M", TrackIconActiveStart = "\u{266A}", Disabled = true }),
+			Material.Slider({
+				Theme = theme,
+				Value = loud,
+				Min = 0,
+				Max = 100,
+				Size = "M",
+				TrackIconActiveStart = "\u{266A}",
+				Disabled = true,
+			}),
 		}, 320, 8),
 		Common.Flow({
-			tall("Vertical", Material.Slider({ Theme = theme, Value = vUp, Min = 0, Max = 100, Orientation = "Vertical", Modifier = vModifier(44) })),
+			tall(
+				"Vertical",
+				Material.Slider({
+					Theme = theme,
+					Value = vUp,
+					Min = 0,
+					Max = 100,
+					Orientation = "Vertical",
+					Modifier = vModifier(44),
+				})
+			),
 			tall(
 				"TopToBottom",
-				Material.Slider({ Theme = theme, Value = vDown, Min = 0, Max = 100, Orientation = "Vertical", TopToBottom = true, Modifier = vModifier(44) })
+				Material.Slider({
+					Theme = theme,
+					Value = vDown,
+					Min = 0,
+					Max = 100,
+					Orientation = "Vertical",
+					TopToBottom = true,
+					Modifier = vModifier(44),
+				})
 			),
 			tall(
 				"Centered, M",
-				Material.Slider({ Theme = theme, Value = vPan, Min = -50, Max = 50, Orientation = "Vertical", Centered = true, Size = "M", Modifier = vModifier(44) })
+				Material.Slider({
+					Theme = theme,
+					Value = vPan,
+					Min = -50,
+					Max = 50,
+					Orientation = "Vertical",
+					Centered = true,
+					Size = "M",
+					Modifier = vModifier(44),
+				})
 			),
 			tall(
 				"Range, S",
-				Material.RangeSlider({ Theme = theme, Start = vLo, End = vHi, Min = 0, Max = 100, Orientation = "Vertical", Size = "S", Modifier = vModifier(44) })
+				Material.RangeSlider({
+					Theme = theme,
+					Start = vLo,
+					End = vHi,
+					Min = 0,
+					Max = 100,
+					Orientation = "Vertical",
+					Size = "S",
+					Modifier = vModifier(44),
+				})
 			),
 		}, 8),
 	}
 
 	local comparison: { Instance } = {
-		column("M3 (Material.Slider / RangeSlider / Switch)", { Slider = Material.Slider, RangeSlider = Material.RangeSlider, Switch = Material.Switch }),
-		column("M2 (Material.M2.*)", { Slider = Material.M2.Slider, RangeSlider = Material.M2.RangeSlider, Switch = Material.M2.Switch }),
+		column(
+			"M3 (Material.Slider / RangeSlider / Switch)",
+			{ Slider = Material.Slider, RangeSlider = Material.RangeSlider, Switch = Material.Switch }
+		),
+		column(
+			"M2 (Material.M2.*)",
+			{ Slider = Material.M2.Slider, RangeSlider = Material.M2.RangeSlider, Switch = Material.M2.Switch }
+		),
 	}
 
 	return Common.Section(ctx, "Selection", "Selection controls", {
@@ -334,10 +424,20 @@ return function(ctx: Ctx): Instance
 			"Sizes XS / S / M / L / XL share one value. Centered: the active track runs from the middle. Inset icons (M and up): hidden when their track piece gets shorter than icon + 20. Vertical: Min at the bottom (TopToBottom flips it), Up / Down keys; the label shows on the left."
 		),
 		Common.Group(ctx, "Checkbox", checkboxes),
-		Common.Group(ctx, "Checkbox: tri-state parent", triState, "The parent shows the dash while the children differ; a click sets both children."),
+		Common.Group(
+			ctx,
+			"Checkbox: tri-state parent",
+			triState,
+			"The parent shows the dash while the children differ; a click sets both children."
+		),
 		Common.Group(ctx, "Radio / RadioGroup", radios),
 		Common.Group(ctx, "Switch", switches),
-		Common.Group(ctx, "Slider", sliders, "Drag, or focus and use the arrow keys / D-pad. The label bubble appears while dragging."),
+		Common.Group(
+			ctx,
+			"Slider",
+			sliders,
+			"Drag, or focus and use the arrow keys / D-pad. The label bubble appears while dragging."
+		),
 		Common.Group(
 			ctx,
 			"Range slider",

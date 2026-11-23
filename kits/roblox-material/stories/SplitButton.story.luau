@@ -65,7 +65,13 @@ return StoryKit.story({
 				Material.SplitButton({ Label = "Tonal", Variant = "Tonal", Theme = theme, Disabled = c.Disabled }),
 				Material.SplitButton({ Label = "Elevated", Variant = "Elevated", Theme = theme, Disabled = c.Disabled }),
 				Material.SplitButton({ Label = "Outlined", Variant = "Outlined", Theme = theme, Disabled = c.Disabled }),
-				Material.SplitButton({ Label = "Selected", Icon = "check", Selected = true, Theme = theme, Disabled = c.Disabled }),
+				Material.SplitButton({
+					Label = "Selected",
+					Icon = "check",
+					Selected = true,
+					Theme = theme,
+					Disabled = c.Disabled,
+				}),
 			}),
 		})
 	end,

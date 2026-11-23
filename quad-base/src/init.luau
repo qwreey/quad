@@ -76,7 +76,10 @@ local pluginRelate = Relate()
 -- an unchecked caller. Lives in `q.Marker` (see the contract on quad-types `Quad.Marker`).
 local function markerToState(m: any): any
 	if not Brand.isState(m) then
-		Err.errorBeforeNearest(`Quad0290 Marker.toState: expected a State (got {typeof(m)}) - normalize literals first: if type(v) == "string" then q.Source(v) else q.Marker.toState(v)`, QuadTypes.ERROR_LEVEL_SURFACE)
+		Err.errorBeforeNearest(
+			`Quad0290 Marker.toState: expected a State (got {typeof(m)}) - normalize literals first: if type(v) == "string" then q.Source(v) else q.Marker.toState(v)`,
+			QuadTypes.ERROR_LEVEL_SURFACE
+		)
 	end
 	return m
 end
@@ -85,7 +88,10 @@ end
 -- only when the caller cast it, so the brand check is what stops a write into a derived node.
 local function markerToSource(m: any): any
 	if not Brand.isSource(m) then
-		Err.errorBeforeNearest(`Quad0291 Marker.toSource: expected a Source (got {if Brand.isState(m) then "a derived State" else typeof(m)}) - the SourceMarker type already refuses this, so check the type first: look for a cast or an any that let it through; a slot the component writes needs a q.Source, not a :Compute result`, QuadTypes.ERROR_LEVEL_SURFACE)
+		Err.errorBeforeNearest(
+			`Quad0291 Marker.toSource: expected a Source (got {if Brand.isState(m) then "a derived State" else typeof(m)}) - the SourceMarker type already refuses this, so check the type first: look for a cast or an any that let it through; a slot the component writes needs a q.Source, not a :Compute result`,
+			QuadTypes.ERROR_LEVEL_SURFACE
+		)
 	end
 	return m
 end
@@ -96,19 +102,28 @@ end
 -- Ref: 2026-11-06
 local function markerToRef(m: any): any
 	if not Brand.isRef(m) then
-		Err.errorBeforeNearest(`Quad0292 Marker.toRef: expected a Ref (got {typeof(m)}) - pass a q.Ref, q.PreRef or q.PostRef`, QuadTypes.ERROR_LEVEL_SURFACE) -- error-code: shared
+		Err.errorBeforeNearest(
+			`Quad0292 Marker.toRef: expected a Ref (got {typeof(m)}) - pass a q.Ref, q.PreRef or q.PostRef`, -- error-code: shared
+			QuadTypes.ERROR_LEVEL_SURFACE
+		)
 	end
 	return m
 end
 local function markerToRefOut(m: any): any
 	if not Brand.isRef(m) then
-		Err.errorBeforeNearest(`Quad0292 Marker.toRefOut: expected a Ref (got {typeof(m)}) - pass a q.Ref, q.PreRef or q.PostRef`, QuadTypes.ERROR_LEVEL_SURFACE) -- error-code: shared
+		Err.errorBeforeNearest(
+			`Quad0292 Marker.toRefOut: expected a Ref (got {typeof(m)}) - pass a q.Ref, q.PreRef or q.PostRef`, -- error-code: shared
+			QuadTypes.ERROR_LEVEL_SURFACE
+		)
 	end
 	return m
 end
 local function markerToRefIn(m: any): any
 	if not Brand.isRef(m) then
-		Err.errorBeforeNearest(`Quad0292 Marker.toRefIn: expected a Ref (got {typeof(m)}) - pass a q.Ref, q.PreRef or q.PostRef`, QuadTypes.ERROR_LEVEL_SURFACE) -- error-code: shared
+		Err.errorBeforeNearest(
+			`Quad0292 Marker.toRefIn: expected a Ref (got {typeof(m)}) - pass a q.Ref, q.PreRef or q.PostRef`, -- error-code: shared
+			QuadTypes.ERROR_LEVEL_SURFACE
+		)
 	end
 	return m
 end
@@ -233,7 +248,10 @@ local function New(): Quad
 			-- without this gate nil would die in Relate ("key must not be nil", leaf blame), a number
 			-- as "attempt to call"; the sibling entries have the same gate
 			-- Ref: 2026-09-16 H-566 round11 (probe G' 4), hunt F
-			Err.errorBeforeNearest(`Quad0208 RunInit: initFn must be a function (got {typeof(initFn)})`, QuadTypes.ERROR_LEVEL_SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0208 RunInit: initFn must be a function (got {typeof(initFn)})`,
+				QuadTypes.ERROR_LEVEL_SURFACE
+			)
 		end
 		if runInitRelate:GetStrong(self, initFn) then
 			return -- this initFn already ran on this module instance, no-op
@@ -250,7 +268,10 @@ local function New(): Quad
 		-- would die in this loop ("attempt to iterate over a nil value", this file blamed)
 		-- Ref: 2026-09-16 hunt F
 		if type(extension) ~= "table" then
-			Err.errorBeforeNearest(`Quad0209 {who}: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)`, QuadTypes.ERROR_LEVEL_SURFACE) -- Nearest like the sibling gates -- error-code: shared
+			Err.errorBeforeNearest(
+				`Quad0209 {who}: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)`, -- error-code: shared
+				QuadTypes.ERROR_LEVEL_SURFACE
+			) -- Nearest like the sibling gates
 		end
 		for k, v in extension do
 			self[k] = v
@@ -259,7 +280,10 @@ local function New(): Quad
 
 	function module.AddPlugin(self, pluginFn)
 		if type(pluginFn) ~= "function" then -- nil would reach Relate ("key must not be nil", leaf file blamed)
-			Err.errorBeforeNearest(`Quad0210 AddPlugin: plugin must be a function (got {typeof(pluginFn)})`, QuadTypes.ERROR_LEVEL_SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0210 AddPlugin: plugin must be a function (got {typeof(pluginFn)})`,
+				QuadTypes.ERROR_LEVEL_SURFACE
+			)
 		end
 		-- identity dedup like RunInit - when several scripts require the same module and each
 		-- calls `:AddPlugin(spring)`, it installs once. Marked after success (same reason as
@@ -270,7 +294,10 @@ local function New(): Quad
 		end
 		local extension = pluginFn(self)
 		if type(extension) ~= "table" then -- before the debug loop below iterates it (the debug path must not skip the gate)
-			Err.errorBeforeNearest(`Quad0209 AddPlugin: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)`, QuadTypes.ERROR_LEVEL_SURFACE) -- error-code: shared
+			Err.errorBeforeNearest(
+				`Quad0209 AddPlugin: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)`, -- error-code: shared
+				QuadTypes.ERROR_LEVEL_SURFACE
+			)
 		end
 		-- overwriting an existing field is not blocked (no reason to close off plugins that
 		-- extend the core on purpose) - but it is a risky surface, so under debug it is reported
@@ -303,7 +330,10 @@ local function New(): Quad
 	-- Ref: H-294 H-305 (d')
 	function module.UseProvider(self, providerFn)
 		if type(providerFn) ~= "function" then -- `UseProvider(nil)` would be a silent no-op (nil == nil hits the idempotent branch)
-			Err.errorBeforeNearest(`Quad0212 UseProvider: provider must be a function (got {typeof(providerFn)})`, QuadTypes.ERROR_LEVEL_SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0212 UseProvider: provider must be a function (got {typeof(providerFn)})`,
+				QuadTypes.ERROR_LEVEL_SURFACE
+			)
 		end
 		local current = providerRelate:GetStrong(self, "provider")
 		if current == providerFn then
@@ -343,7 +373,10 @@ local function New(): Quad
 			Err.errorBeforeNearest("Quad0282 GetOrCreate: key must not be nil", QuadTypes.ERROR_LEVEL_SURFACE)
 		end
 		if type(build) ~= "function" then
-			Err.errorBeforeNearest(`Quad0283 GetOrCreate: build must be a function (got {typeof(build)})`, QuadTypes.ERROR_LEVEL_SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0283 GetOrCreate: build must be a function (got {typeof(build)})`,
+				QuadTypes.ERROR_LEVEL_SURFACE
+			)
 		end
 		local existing = created[key]
 		if existing ~= nil then
@@ -383,7 +416,9 @@ local function New(): Quad
 	function module.AssertProvider(self, name, versionPattern)
 		if type(name) ~= "string" or type(versionPattern) ~= "string" then
 			Err.errorBeforeNearest(
-				`Quad0286 AssertProvider: name and versionPattern must be strings (got {typeof(name)}, {typeof(versionPattern)})`,
+				`Quad0286 AssertProvider: name and versionPattern must be strings (got {typeof(name)}, {typeof(
+					versionPattern
+				)})`,
 				QuadTypes.ERROR_LEVEL_SURFACE
 			)
 		end
@@ -437,7 +472,14 @@ local function New(): Quad
 
 	-- the module surface joins the tag layer too - per-instance closures, so it is done here
 	-- Ref: H-231
-	Err.setFuncLevel(QuadTypes.ERROR_LEVEL_SURFACE, module.RunInit, module.AddPlugin, module.UseProvider, module.GetOrCreate, module.AssertProvider)
+	Err.setFuncLevel(
+		QuadTypes.ERROR_LEVEL_SURFACE,
+		module.RunInit,
+		module.AddPlugin,
+		module.UseProvider,
+		module.GetOrCreate,
+		module.AssertProvider
+	)
 	Err.setFuncLevel(
 		QuadTypes.ERROR_LEVEL_SURFACE,
 		module.Marker.toState,

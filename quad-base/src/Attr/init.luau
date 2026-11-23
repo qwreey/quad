@@ -103,14 +103,22 @@ end
 -- Ref: 2026-09-30 Q147 3) round13
 local function checkAttrValue(ctx: string, name: string, v: any)
 	if type(v) == "function" then
-		Err.errorBeforeNearest(`Quad0007 {ctx}: attribute "{name}" cannot be a function - attribute values are raw values or State`, SURFACE)
+		Err.errorBeforeNearest(
+			`Quad0007 {ctx}: attribute "{name}" cannot be a function - attribute values are raw values or State`,
+			SURFACE
+		)
 	end
 	if type(v) == "table" and v ~= None and not Brand.isState(v) then
 		-- The engine stores no table at all - a Slot/Ref/Tween/Modifier or any metatable'd
 		-- table would reach `setAttr` at dispatch depth (brands are not metatables, so
 		-- nothing else catches them)
 		-- Ref: 2026-09-08 H-368 H-498 I-5
-		Err.errorBeforeNearest(`Quad0008 {ctx}: attribute "{name}" cannot be a table - attribute values are raw values, None or State (got {typeof(v)})`, SURFACE)
+		Err.errorBeforeNearest(
+			`Quad0008 {ctx}: attribute "{name}" cannot be a table - attribute values are raw values, None or State (got {typeof(
+				v
+			)})`,
+			SURFACE
+		)
 	end
 end
 
@@ -224,7 +232,10 @@ local function scalarSugar(fnName: string, luaType: string): (string, any) -> an
 			Err.errorBeforeNearest(`Quad0014 {fnName}: value of "{name}" must not be nil - use None to delete`, SURFACE)
 		end
 		if not isState(value) and value ~= None and type(value) ~= luaType then
-			Err.errorBeforeNearest(`Quad0015 {fnName}: value of "{name}" must be a {luaType}, State or None (got {typeof(value)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0015 {fnName}: value of "{name}" must be a {luaType}, State or None (got {typeof(value)})`,
+				SURFACE
+			)
 		end
 		return newAttr({ [name] = value })
 	end
@@ -295,7 +306,10 @@ local function Init(quad: any)
 			-- Ref: H-41
 			local claimed = groupClaimKeys:GetStrong(inst, v)
 			if claimed ~= nil and claimed ~= k then
-				Err.errorBefore("Quad0016 Attr: the same group value is placed at two positions of this instance", SURFACE)
+				Err.errorBefore(
+					"Quad0016 Attr: the same group value is placed at two positions of this instance",
+					SURFACE
+				)
 			end
 			-- Dedup: the retractor below skips
 			-- teardown when the SAME immutable group is re-emitted, and it also

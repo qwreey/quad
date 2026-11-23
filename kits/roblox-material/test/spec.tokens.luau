@@ -72,7 +72,9 @@ H.section("typography font + motion enums + shape UDim (need the engine datatype
 	local f = Tokens.Typography.font("LabelLarge")
 	assert(f.Family == "rbxasset://fonts/families/Roboto.json" and f.Weight == Enum.FontWeight.Medium)
 	assert(Tokens.Typography.font("BodyLarge").Weight == Enum.FontWeight.Regular)
-	assert(Tokens.Typography.font("BodyLarge", Tokens.Typography.FallbackFamily).Family == Tokens.Typography.FallbackFamily)
+	assert(
+		Tokens.Typography.font("BodyLarge", Tokens.Typography.FallbackFamily).Family == Tokens.Typography.FallbackFamily
+	)
 	local o = Tokens.Motion.options("Medium2", "Emphasized")
 	assert(o.Time == 0.3 and o.Style == Enum.EasingStyle.Quint and o.Direction == Enum.EasingDirection.Out)
 	local a = Tokens.Motion.options("Short2", "StandardAccelerate")

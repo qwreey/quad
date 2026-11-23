@@ -24,20 +24,29 @@ return StoryKit.story({
 		local page = q.Source<<string>>("dest1")
 		local state: MaterialM.DrawerState? = nil
 
-		local config: q.State<Config> = c.Destinations:Compute(function(self: q.StateData<any>, _prev: Config?, kind: q.State<any>, gestures: q.State<any>): Config
-			return { Count = self:Get(), Kind = kind:Get(), Gestures = gestures:Get() == true }
-		end, c.Kind, c.GesturesEnabled)
+		local config: q.State<Config> = c.Destinations:Compute(
+			function(self: q.StateData<any>, _prev: Config?, kind: q.State<any>, gestures: q.State<any>): Config
+				return { Count = self:Get(), Kind = kind:Get(), Gestures = gestures:Get() == true }
+			end,
+			c.Kind,
+			c.GesturesEnabled
+		)
 
 		local drawer = StoryKit.rebuild<<Config>>(config, function(cfg: Config)
 			local items: { MaterialM.NavigationDrawerEntry<string> } = { { Headline = "Destinations" } }
 			for i = 1, cfg.Count do
-				table.insert(items, { Key = `dest{i}`, Label = `Destination {i}`, Icon = "check", Badge = if i == 1 then "3" else nil })
+				table.insert(
+					items,
+					{ Key = `dest{i}`, Label = `Destination {i}`, Icon = "check", Badge = if i == 1 then "3" else nil }
+				)
 			end
 			local divider: MaterialM.NavigationDrawerEntry<string> = "divider"
 			table.insert(items, divider)
 			table.insert(items, { Key = "settings", Label = "Settings" })
 			local list = Material.NavigationDrawerItems<<string>>({ Theme = theme, Items = items, Selected = page })
-			local content = q.Slot<<Instance>>({ StoryParts.caption(theme, StoryParts.show<<string>>(page, "Page: ", StoryParts.tostr)) })
+			local content = q.Slot<<Instance>>({
+				StoryParts.caption(theme, StoryParts.show<<string>>(page, "Page: ", StoryParts.tostr)),
+			})
 			local s = Material.DrawerState({ InitialValue = "Closed" })
 			state = s
 			local layout: Instance
@@ -46,7 +55,10 @@ return StoryKit.story({
 					Theme = theme,
 					DrawerState = s,
 					GesturesEnabled = cfg.Gestures,
-					DrawerContent = Material.ModalDrawerSheet({ Theme = theme, Children = q.Slot<<Instance>>({ list }) }),
+					DrawerContent = Material.ModalDrawerSheet({
+						Theme = theme,
+						Children = q.Slot<<Instance>>({ list }),
+					}),
 					Content = content,
 				})
 			elseif cfg.Kind == "Dismissible" then
@@ -54,13 +66,19 @@ return StoryKit.story({
 					Theme = theme,
 					DrawerState = s,
 					GesturesEnabled = cfg.Gestures,
-					DrawerContent = Material.DismissibleDrawerSheet({ Theme = theme, Children = q.Slot<<Instance>>({ list }) }),
+					DrawerContent = Material.DismissibleDrawerSheet({
+						Theme = theme,
+						Children = q.Slot<<Instance>>({ list }),
+					}),
 					Content = content,
 				})
 			else
 				layout = Material.PermanentNavigationDrawer({
 					Theme = theme,
-					DrawerContent = Material.PermanentDrawerSheet({ Theme = theme, Children = q.Slot<<Instance>>({ list }) }),
+					DrawerContent = Material.PermanentDrawerSheet({
+						Theme = theme,
+						Children = q.Slot<<Instance>>({ list }),
+					}),
 					Content = content,
 				})
 			end

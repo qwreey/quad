@@ -47,7 +47,10 @@ do
 	assert((pre :: any).__quadPreRef == true and (pre :: any).__quadPostRef == nil, "PreRef carries its marker only")
 	local post = PostRef(1)
 	assert((post :: any).__quadPostRef == true and (post :: any).__quadPreRef == nil, "PostRef carries its marker only")
-	assert((pre :: any)._fired == false and (post :: any)._fired == false, "one-shot guard starts unfired (unit ② flips it)")
+	assert(
+		(pre :: any)._fired == false and (post :: any)._fired == false,
+		"one-shot guard starts unfired (unit ② flips it)"
+	)
 	local co = coroutine.create(function()
 		post:Wait()
 	end)
@@ -58,7 +61,9 @@ do
 end
 
 print()
-print("=== 3. 값 자리 — Modifier 필드는 Ref 계열 전부 거부(modifier-plan 4절, isRef), Source 값은 런타임에선 통과(타입·디스패치 가드 몫) ===")
+print(
+	"=== 3. 값 자리 — Modifier 필드는 Ref 계열 전부 거부(modifier-plan 4절, isRef), Source 값은 런타임에선 통과(타입·디스패치 가드 몫) ==="
+)
 do
 	local q = require("./mock").newQuad()
 	for _, v in { q.PreRef(0), q.PostRef(0) } do

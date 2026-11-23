@@ -33,7 +33,11 @@ local function _types()
 	local ib = q.Elem "ImageButton"({ Image = q.Source("rbxassetid://1"), HoverImage = "rbxassetid://2" })
 	local _, _ = il, ib
 	local f3 = q.Elem "ImageButton"({ UICorner = q.Tween({ Value = 12, Time = 0.3 }) })
-	local m = q.Modifier "Frame"():UICorner(8):UIPadding(UDim.new(0, 2)):UIPaddingOffset(radius):UIScale(q.Tween({ Value = 1 }))
+	local m = q.Modifier "Frame"()
+		:UICorner(8)
+		:UIPadding(UDim.new(0, 2))
+		:UIPaddingOffset(radius)
+		:UIScale(q.Tween({ Value = 1 }))
 	local mAbove = q.Modifier "GuiObject"():UICorner(4) -- 상위 클래스 Modifier에도
 	-- 유니언 타입 숏핸드(`number | UDim`)에 State<number>, State<UDim>이 각각 들어간다
 	-- Ref: H-353
@@ -46,7 +50,9 @@ local function _types()
 	-- 돌려주거나 `old`를 UDim으로 좁힌다), 전체 유니언 값의 Tween도 그대로
 	-- Ref: H-362 H-363
 	local m3 = q.Modifier "Frame"():UICorner(function(old)
-		if typeof(old) == "UDim" then return old end
+		if typeof(old) == "UDim" then
+			return old
+		end
 		return UDim.new(0, 8)
 	end)
 	local v: number | UDim = 8
@@ -55,7 +61,9 @@ local function _types()
 	return f, f2, f3, m, mAbove, f4, f5, m2, f6, m3, f7, m4
 end
 
-print("=== 1. 런타임 대응 — 생성 D의 숏핸드 키가 실제 핸들러에 닿는다(mock 없이 타입만 — 본문은 실행하지 않음) ===")
+print(
+	"=== 1. 런타임 대응 — 생성 D의 숏핸드 키가 실제 핸들러에 닿는다(mock 없이 타입만 — 본문은 실행하지 않음) ==="
+)
 print("PASS")
 print()
 -- 유니언 T 자리에 `State<number | UDim>` 하나가 든다(멤버별 팔이나 숏핸드 전용 setter 없이),
@@ -66,9 +74,11 @@ local function _markerUnion()
 	local either = q.Source((8 :: any) :: number | UDim)
 	local f8 = q.Elem "Frame"({ UICorner = either })
 	local m5 = q.Modifier "Frame"():UICorner(either):UIScale(q.Source((nil :: any) :: number | Types.Tween<number>))
-	local honest: QuadTypes.State<number | Types.Tween<number>> = radius:Compute(function(h: QuadTypes.StateData<number>): number | Types.Tween<number>
-		return h:Get()
-	end)
+	local honest: QuadTypes.State<number | Types.Tween<number>> = radius:Compute(
+		function(h: QuadTypes.StateData<number>): number | Types.Tween<number>
+			return h:Get()
+		end
+	)
 	local f9 = q.Elem "Frame"({ UICorner = honest, ZIndex = honest })
 	-- 변환 함수의 old는 State 팔 하나(`State<T | Tween<T>>`) - 캐스트 뒤 :Get()이 선다
 	-- Ref: Q23 (a) round3

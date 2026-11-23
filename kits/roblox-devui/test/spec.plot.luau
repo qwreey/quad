@@ -59,7 +59,10 @@ H.section("PlotHistogram: fixed Min/Max clamp, flat series", function()
 	local values = q.Source({ 5, 50, 500 })
 	local plot = Plot.PlotHistogram({ Values = values, Min = 0, Max = 100 })
 	local bars = sortedBy(find(plot, "Bar"))
-	assert(near(bars[1].Size.Y.Scale, 0.05) and near(bars[2].Size.Y.Scale, 0.5) and near(bars[3].Size.Y.Scale, 1), "clamped above Max")
+	assert(
+		near(bars[1].Size.Y.Scale, 0.05) and near(bars[2].Size.Y.Scale, 0.5) and near(bars[3].Size.Y.Scale, 1),
+		"clamped above Max"
+	)
 	q.dispose(plot)
 	local flat = Plot.PlotHistogram({ Values = q.Source({ 7, 7, 7 }) })
 	for _, bar in find(flat, "Bar") do
@@ -103,8 +106,8 @@ H.section("PlotLines: segments between points follow size, range and series", fu
 	for _, s in segs do
 		assert((s :: any).Size == UDim2.fromOffset(0, 1))
 	end
-	H.setAbs(plot, 0, 0, 200, 100)
-	;(plot :: any).AbsoluteSize = Vector2.new(200, 100) -- fire the changed signal like a layout pass
+	H.setAbs(plot, 0, 0, 200, 100);
+	(plot :: any).AbsoluteSize = Vector2.new(200, 100) -- fire the changed signal like a layout pass
 	segs = find(plot, "Segment")
 	table.sort(segs, function(a: any, b: any)
 		return a.Position.X.Offset < b.Position.X.Offset

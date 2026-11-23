@@ -29,17 +29,49 @@ eq(t.Hour, 9, "hour")
 eq(t.Minute, 30, "minute")
 check(table.isfrozen(t), "frozen")
 check(C.equals(t, C.time(9, 30)) and not C.equals(t, C.time(9, 31)), "equals")
-throws(function() return C.time(24, 0) end, "hour 24")
-throws(function() return C.time(-1, 0) end, "hour -1")
-throws(function() return C.time(1, 60) end, "minute 60")
-throws(function() return C.time(1.5, 0) end, "fractional hour")
+throws(function()
+	return C.time(24, 0)
+end, "hour 24")
+throws(function()
+	return C.time(-1, 0)
+end, "hour -1")
+throws(function()
+	return C.time(1, 60)
+end, "minute 60")
+throws(function()
+	return C.time(1.5, 0)
+end, "fractional hour")
 check(C.isValid(0, 0) and C.isValid(23, 59) and not C.isValid(23, 60), "isValid")
 
 -- now (UTC + offset; never the machine zone)
-eq(hm(C.now(function() return 0 end)), "00:00", "epoch UTC")
-eq(hm(C.now(function() return 0 end, 9 * 3600)), "09:00", "epoch KST")
-eq(hm(C.now(function() return 86400 * 3 + 3600 * 23 + 60 * 59 + 30 end)), "23:59", "end of a day")
-eq(hm(C.now(function() return 3600 end, -2 * 3600)), "23:00", "negative offset wraps to the previous day")
+eq(
+	hm(C.now(function()
+		return 0
+	end)),
+	"00:00",
+	"epoch UTC"
+)
+eq(
+	hm(C.now(function()
+		return 0
+	end, 9 * 3600)),
+	"09:00",
+	"epoch KST"
+)
+eq(
+	hm(C.now(function()
+		return 86400 * 3 + 3600 * 23 + 60 * 59 + 30
+	end)),
+	"23:59",
+	"end of a day"
+)
+eq(
+	hm(C.now(function()
+		return 3600
+	end, -2 * 3600)),
+	"23:00",
+	"negative offset wraps to the previous day"
+)
 
 -- hours (TimePickerState.isPm / hourForDisplay / isValidHour)
 check(not C.isPm(11) and C.isPm(12) and C.isPm(23), "isPm")
@@ -48,9 +80,18 @@ for h, want in { [0] = 12, [1] = 1, [11] = 11, [12] = 12, [13] = 1, [23] = 11 } 
 end
 eq(C.hourForDisplay(0, true), 0, "24 h display 0")
 eq(C.hourForDisplay(17, true), 17, "24 h display 17")
-check(C.isValidHour(0, false, false) and C.isValidHour(11, false, false) and not C.isValidHour(12, false, false), "12 h AM 0..11")
-check(C.isValidHour(12, false, true) and C.isValidHour(23, false, true) and not C.isValidHour(11, false, true), "12 h PM 12..23")
-check(C.isValidHour(0, true, false) and C.isValidHour(23, true, true) and not C.isValidHour(24, true, false), "24 h 0..23")
+check(
+	C.isValidHour(0, false, false) and C.isValidHour(11, false, false) and not C.isValidHour(12, false, false),
+	"12 h AM 0..11"
+)
+check(
+	C.isValidHour(12, false, true) and C.isValidHour(23, false, true) and not C.isValidHour(11, false, true),
+	"12 h PM 12..23"
+)
+check(
+	C.isValidHour(0, true, false) and C.isValidHour(23, true, true) and not C.isValidHour(24, true, false),
+	"24 h 0..23"
+)
 eq(hm(C.withPeriod(C.time(7, 5), true)), "19:05", "to PM")
 eq(hm(C.withPeriod(C.time(19, 5), false)), "07:05", "to AM")
 eq(hm(C.withPeriod(C.time(0, 0), true)), "12:00", "midnight to PM = noon")
@@ -86,8 +127,14 @@ eq(C.hourAt(3, false, true, false), 3, "12 h ignores the ring")
 -- the hand
 eq(C.handDegrees("Hour", C.time(15, 40)), 90, "hand 15 h = 90 deg")
 eq(C.handDegrees("Minute", C.time(15, 40)), 240, "hand 40 min = 240 deg")
-check(C.onInnerRing("Hour", C.time(15, 0), true) and not C.onInnerRing("Hour", C.time(3, 0), true), "24 h PM hour on the inner ring")
-check(not C.onInnerRing("Minute", C.time(15, 0), true) and not C.onInnerRing("Hour", C.time(15, 0), false), "inner ring only for 24 h hours")
+check(
+	C.onInnerRing("Hour", C.time(15, 0), true) and not C.onInnerRing("Hour", C.time(3, 0), true),
+	"24 h PM hour on the inner ring"
+)
+check(
+	not C.onInnerRing("Minute", C.time(15, 0), true) and not C.onInnerRing("Hour", C.time(15, 0), false),
+	"inner ring only for 24 h hours"
+)
 eq(C.shortestDegrees(350, 10), 370, "shortest way forward across 12")
 eq(C.shortestDegrees(10, 350), -10, "shortest way back across 12")
 eq(C.shortestDegrees(720, 90), 810, "unwrapped turns kept")

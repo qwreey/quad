@@ -9,10 +9,12 @@ H.section("mount + event + q.Out + tween", function()
 	local clicks = 0
 	local text = q.Source("hi")
 	local hover = q.Source(false)
-	local color = hover:Compute(function(self)
-		return if self:Get() then Color3.new(1, 0, 0) else Color3.new(0, 0, 1)
-	end):Apply(q.Animate({ Time = 0.2 }))
-	local box = TextBox({ Text = text, q.Out "TextBox" "Text" (text) })
+	local color = hover
+		:Compute(function(self)
+			return if self:Get() then Color3.new(1, 0, 0) else Color3.new(0, 0, 1)
+		end)
+		:Apply(q.Animate({ Time = 0.2 }))
+	local box = TextBox({ Text = text, q.Out "TextBox" "Text"(text) })
 	local btn = TextButton({
 		Text = text,
 		BackgroundColor3 = color,
@@ -37,7 +39,9 @@ end)
 
 H.section("timers", function()
 	local fired = false
-	task.delay(1, function() fired = true end)
+	task.delay(1, function()
+		fired = true
+	end)
 	H.advance(0.5)
 	assert(not fired)
 	H.advance(0.6)

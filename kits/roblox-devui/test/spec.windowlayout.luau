@@ -29,7 +29,10 @@ local function assertPlain(v: any, path: string)
 	for k, child in v do
 		count += 1
 		if n > 0 then
-			assert(type(k) == "number" and k >= 1 and k <= n and k % 1 == 0, `{path}: an array with a stray key {tostring(k)}`)
+			assert(
+				type(k) == "number" and k >= 1 and k <= n and k % 1 == 0,
+				`{path}: an array with a stray key {tostring(k)}`
+			)
 		else
 			assert(type(k) == "string", `{path}: a non-string key {tostring(k)}`)
 		end
@@ -73,16 +76,22 @@ H.section("Key is the identity: a duplicate raises (and leaves nothing behind); 
 	for _, w in { a2, b, c, d } do
 		q.dispose(w)
 	end
-	assert(string.find(err(function()
-		Devui.Window({ Title = "x", Key = 5 :: any, Manager = m })
-	end), "Devui.Window: Key must be a string", 1, true) ~= nil)
+	assert(string.find(
+		err(function()
+			Devui.Window({ Title = "x", Key = 5 :: any, Manager = m })
+		end),
+		"Devui.Window: Key must be a string",
+		1,
+		true
+	) ~= nil)
 	H.assertNoDebugOutput("key")
 end)
 
 H.section("ExportLayout: version + tree shape, JSON-ready values only, round-trips through JSON", function()
 	local m = Devui.WindowManager.new()
 	local pos = q.Source(UDim2.new(0.5, -40, 0, 20))
-	local a = Devui.Window({ Title = "A", Key = "a", Manager = m, Position = pos, Size = q.Source(Vector2.new(320, 240)) })
+	local a =
+		Devui.Window({ Title = "A", Key = "a", Manager = m, Position = pos, Size = q.Source(Vector2.new(320, 240)) })
 	local b = Devui.Window({ Title = "B", Key = "b", Manager = m, Open = q.Source(false), Collapsed = q.Source(true) })
 	local layout = m:ExportLayout()
 	assertPlain(layout, "layout")
@@ -91,7 +100,10 @@ H.section("ExportLayout: version + tree shape, JSON-ready values only, round-tri
 	local ga, gb = layout.Floating[1], layout.Floating[2]
 	local gan: any = ga.Node
 	assert(gan.Tabs[1] == "a" and #gan.Tabs == 1 and gan.Selected == "a", "registration order; a one-tab node")
-	assert(ga.Position[1] == 0.5 and ga.Position[2] == -40 and ga.Position[3] == 0 and ga.Position[4] == 20, "UDim2 as 4 numbers")
+	assert(
+		ga.Position[1] == 0.5 and ga.Position[2] == -40 and ga.Position[3] == 0 and ga.Position[4] == 20,
+		"UDim2 as 4 numbers"
+	)
 	assert(ga.Size[1] == 320 and ga.Size[2] == 240 and ga.Collapsed == false)
 	assert(gb.Collapsed == true and layout.Windows.b.Open == false and layout.Windows.a.Open == true)
 	local back = json(layout)
@@ -113,12 +125,30 @@ H.section("ImportLayout before the window exists: pending, applied the moment it
 	m:ImportLayout({
 		Version = 1,
 		Windows = { tools = { Kind = "tools", Open = false } },
-		Floating = { { Position = { 0, 300, 0, 120 }, Size = { 250, 180 }, Collapsed = true, Node = { Tabs = { "tools" }, Selected = "tools" } } },
+		Floating = {
+			{
+				Position = { 0, 300, 0, 120 },
+				Size = { 250, 180 },
+				Collapsed = true,
+				Node = { Tabs = { "tools" }, Selected = "tools" },
+			},
+		},
 	})
 	local pos, size = q.Source(UDim2.fromOffset(1, 1)), q.Source(Vector2.new(10, 10))
 	local open, collapsed = q.Source(true), q.Source(false)
-	local w = Devui.Window({ Title = "Tools", Key = "tools", Manager = m, Position = pos, Size = size, Open = open, Collapsed = collapsed })
-	assert(pos:Get() == UDim2.fromOffset(300, 120) and size:Get() == Vector2.new(250, 180), "the app's Sources were written")
+	local w = Devui.Window({
+		Title = "Tools",
+		Key = "tools",
+		Manager = m,
+		Position = pos,
+		Size = size,
+		Open = open,
+		Collapsed = collapsed,
+	})
+	assert(
+		pos:Get() == UDim2.fromOffset(300, 120) and size:Get() == Vector2.new(250, 180),
+		"the app's Sources were written"
+	)
 	assert(open:Get() == false and collapsed:Get() == true)
 	assert((w :: any).Visible == false, "built from the applied state")
 	assert(m.Focused:Get() == 0, "applying at registration focuses nothing")
@@ -128,7 +158,8 @@ end)
 
 H.section("ImportLayout with the window on screen moves it; a window the layout does not name stays", function()
 	local m = Devui.WindowManager.new()
-	local pa, pb, pc = q.Source(UDim2.fromOffset(0, 0)), q.Source(UDim2.fromOffset(50, 50)), q.Source(UDim2.fromOffset(70, 70))
+	local pa, pb, pc =
+		q.Source(UDim2.fromOffset(0, 0)), q.Source(UDim2.fromOffset(50, 50)), q.Source(UDim2.fromOffset(70, 70))
 	local sa = q.Source(Vector2.new(300, 200))
 	local a = Devui.Window({ Title = "A", Key = "a", Manager = m, Position = pa, Size = sa })
 	local b = Devui.Window({ Title = "B", Key = "b", Manager = m, Position = pb })
@@ -144,7 +175,11 @@ H.section("ImportLayout with the window on screen moves it; a window the layout 
 	assert(pc:Get() == UDim2.fromOffset(70, 70), "the key-less window left as it was")
 	-- the export keeps b (after the layout's own keys)
 	local after = m:ExportLayout()
-	assert((after.Floating[1].Node :: any).Tabs[1] == "a" and (after.Floating[2].Node :: any).Tabs[1] == "b" and #after.Floating == 2)
+	assert(
+		(after.Floating[1].Node :: any).Tabs[1] == "a"
+			and (after.Floating[2].Node :: any).Tabs[1] == "b"
+			and #after.Floating == 2
+	)
 	q.dispose(a)
 	q.dispose(b)
 	q.dispose(loose)
@@ -159,13 +194,26 @@ H.section("pending keys survive a round trip: an unknown key is exported again u
 		Version = 1,
 		Windows = { a = { Kind = "a", Open = true }, server = { Kind = "serverProps", Open = true } },
 		Floating = {
-			{ Position = { 0, 5, 0, 5 }, Size = { 200, 100 }, Collapsed = false, Node = { Tabs = { "a" }, Selected = "a" } },
-			{ Position = { 1, -310, 0, 40 }, Size = { 300, 400 }, Collapsed = false, Node = { Tabs = { "server" }, Selected = "server" } },
+			{
+				Position = { 0, 5, 0, 5 },
+				Size = { 200, 100 },
+				Collapsed = false,
+				Node = { Tabs = { "a" }, Selected = "a" },
+			},
+			{
+				Position = { 1, -310, 0, 40 },
+				Size = { 300, 400 },
+				Collapsed = false,
+				Node = { Tabs = { "server" }, Selected = "server" },
+			},
 		},
 	}
 	m:ImportLayout(server)
 	local out = m:ExportLayout()
-	assert(out.Windows.server.Kind == "serverProps" and out.Floating[2].Position[1] == 1 and out.Floating[2].Size[2] == 400, "kept")
+	assert(
+		out.Windows.server.Kind == "serverProps" and out.Floating[2].Position[1] == 1 and out.Floating[2].Size[2] == 400,
+		"kept"
+	)
 	assert((m:ExportWindow("server") :: WindowState).Open == true, "a pending key's state")
 	-- a keyed window that goes away leaves its state pending: the layout does not change
 	local before = m:ExportLayout()
@@ -193,7 +241,12 @@ H.section("factories: by Kind, called with the key, only for keys open when save
 	}
 	local live = Devui.Window({ Title = "outline", Key = "outline", Manager = m })
 	local function group(key: string, x: number)
-		return { Position = { 0, x, 0, 0 }, Size = { 200, 100 }, Collapsed = false, Node = { Tabs = { key }, Selected = key } :: any }
+		return {
+			Position = { 0, x, 0, 0 },
+			Size = { 200, 100 },
+			Collapsed = false,
+			Node = { Tabs = { key }, Selected = key } :: any,
+		}
 	end
 	m:ImportLayout({
 		Version = 1,
@@ -204,27 +257,50 @@ H.section("factories: by Kind, called with the key, only for keys open when save
 			outline = { Kind = "outline", Open = true }, -- registered already: not made
 			ghost = { Kind = "unknownKind", Open = true }, -- no factory: stays pending
 		},
-		Floating = { group("note-1", 10), group("note-2", 20), group("note-3", 30), group("outline", 40), group("ghost", 50) },
+		Floating = {
+			group("note-1", 10),
+			group("note-2", 20),
+			group("note-3", 30),
+			group("outline", 40),
+			group("ghost", 50),
+		},
 	}, factories)
 	assert(#made == 2 and made[1] == "note-1" and made[2] == "note-2", `factory calls {table.concat(made, ",")}`)
-	assert((wins[1] :: any).Position == UDim2.fromOffset(10, 19) and (wins[2] :: any).Position == UDim2.fromOffset(20, 19),
-		"a window made by the factory took its pending state at registration")
+	assert(
+		(wins[1] :: any).Position == UDim2.fromOffset(10, 19) and (wins[2] :: any).Position == UDim2.fromOffset(20, 19),
+		"a window made by the factory took its pending state at registration"
+	)
 	local out = m:ExportLayout()
 	assert(out.Windows.ghost.Kind == "unknownKind" and out.Windows["note-3"].Open == false, "the others stay pending")
 	-- a second import does not call the factory for registered keys
 	table.clear(made)
 	m:ImportLayout(out, factories)
 	assert(#made == 0, "every open key is registered now")
-	assert(string.find(err(function()
-		m:ImportLayout(out, { unknownKind = 5 :: any })
-	end), "factories must map a Kind string to a function(key), got [string] = number", 1, true) ~= nil)
+	assert(string.find(
+		err(function()
+			m:ImportLayout(out, { unknownKind = 5 :: any })
+		end),
+		"factories must map a Kind string to a function(key), got [string] = number",
+		1,
+		true
+	) ~= nil)
 	-- a bad entry fails even when this layout would never call it (every key is registered or closed here)
-	assert(string.find(err(function()
-		m:ImportLayout(out, { Notepad = function(_key: string) end, nothingSaved = true :: any })
-	end), "got [string] = boolean", 1, true) ~= nil)
-	assert(string.find(err(function()
-		m:ExportWindow(5 :: any)
-	end), "Devui.WindowManager:ExportWindow: key must be a string", 1, true) ~= nil)
+	assert(string.find(
+		err(function()
+			m:ImportLayout(out, { Notepad = function(_key: string) end, nothingSaved = true :: any })
+		end),
+		"got [string] = boolean",
+		1,
+		true
+	) ~= nil)
+	assert(string.find(
+		err(function()
+			m:ExportWindow(5 :: any)
+		end),
+		"Devui.WindowManager:ExportWindow: key must be a string",
+		1,
+		true
+	) ~= nil)
 	for _, w in wins do
 		q.dispose(w)
 	end
@@ -294,48 +370,51 @@ local function tabsOf(layout: WindowLayout): string
 	return table.concat(out, ",")
 end
 
-H.section("stacking: exported bottom first, a raise moves the key up, windows built after an import stack as saved", function()
-	local m = Devui.WindowManager.new()
-	local a = Devui.Window({ Title = "A", Key = "a", Manager = m })
-	local b = Devui.Window({ Title = "B", Key = "b", Manager = m })
-	local c = Devui.Window({ Title = "C", Key = "c", Manager = m })
-	assert(tabsOf(m:ExportLayout()) == "a,b,c", "registration order = stacking order")
-	-- rebuilt with a Focused Source (setting it true raises the window, as a press does)
-	local focusedA = q.Source(false)
-	q.dispose(a)
-	a = Devui.Window({ Title = "A", Key = "a", Manager = m, Focused = focusedA })
-	assert(tabsOf(m:ExportLayout()) == "a,b,c", "a destroyed and rebuilt window takes its saved place back")
-	assert(stack({ a = a, b = b, c = c }) == "a,b,c", stack({ a = a, b = b, c = c }))
-	focusedA:Set(true)
-	assert(tabsOf(m:ExportLayout()) == "b,c,a", tabsOf(m:ExportLayout()))
-	local saved = m:ExportLayout()
-	for _, w in { a, b, c } do
-		q.dispose(w)
+H.section(
+	"stacking: exported bottom first, a raise moves the key up, windows built after an import stack as saved",
+	function()
+		local m = Devui.WindowManager.new()
+		local a = Devui.Window({ Title = "A", Key = "a", Manager = m })
+		local b = Devui.Window({ Title = "B", Key = "b", Manager = m })
+		local c = Devui.Window({ Title = "C", Key = "c", Manager = m })
+		assert(tabsOf(m:ExportLayout()) == "a,b,c", "registration order = stacking order")
+		-- rebuilt with a Focused Source (setting it true raises the window, as a press does)
+		local focusedA = q.Source(false)
+		q.dispose(a)
+		a = Devui.Window({ Title = "A", Key = "a", Manager = m, Focused = focusedA })
+		assert(tabsOf(m:ExportLayout()) == "a,b,c", "a destroyed and rebuilt window takes its saved place back")
+		assert(stack({ a = a, b = b, c = c }) == "a,b,c", stack({ a = a, b = b, c = c }))
+		focusedA:Set(true)
+		assert(tabsOf(m:ExportLayout()) == "b,c,a", tabsOf(m:ExportLayout()))
+		local saved = m:ExportLayout()
+		for _, w in { a, b, c } do
+			q.dispose(w)
+		end
+		-- a fresh manager: import first, then build the windows in another order
+		local m2 = Devui.WindowManager.new()
+		m2:ImportLayout(json(saved))
+		local loose = Devui.Window({ Title = "loose", Manager = m2 })
+		local a2 = Devui.Window({ Title = "A", Key = "a", Manager = m2 })
+		local c2 = Devui.Window({ Title = "C", Key = "c", Manager = m2 })
+		local b2 = Devui.Window({ Title = "B", Key = "b", Manager = m2 })
+		assert(stack({ a = a2, b = b2, c = c2 }) == "b,c,a", stack({ a = a2, b = b2, c = c2 }))
+		assert((loose :: any).ZIndex < (b2 :: any).ZIndex, "the key-less window kept its slot (the bottom)")
+		assert(m2.Focused:Get() == 0, "the stacking moves no focus")
+		-- an import on screen restacks the windows it names; an unnamed key rides with the named key below it
+		local d2 = Devui.Window({ Title = "D", Key = "d", Manager = m2 }) -- on top: b,c,a,d
+		m2:ImportLayout({
+			Version = 1,
+			Windows = { a = saved.Windows.a, b = saved.Windows.b },
+			Floating = { saved.Floating[3], saved.Floating[1] }, -- a below b
+		})
+		assert(tabsOf(m2:ExportLayout()) == "a,d,b,c", tabsOf(m2:ExportLayout())) -- c rode with b, d with a
+		assert(stack({ a = a2, b = b2, c = c2, d = d2 }) == "a,d,b,c", stack({ a = a2, b = b2, c = c2, d = d2 }))
+		for _, w in { a2, b2, c2, d2, loose } do
+			q.dispose(w)
+		end
+		H.resetOutput()
 	end
-	-- a fresh manager: import first, then build the windows in another order
-	local m2 = Devui.WindowManager.new()
-	m2:ImportLayout(json(saved))
-	local loose = Devui.Window({ Title = "loose", Manager = m2 })
-	local a2 = Devui.Window({ Title = "A", Key = "a", Manager = m2 })
-	local c2 = Devui.Window({ Title = "C", Key = "c", Manager = m2 })
-	local b2 = Devui.Window({ Title = "B", Key = "b", Manager = m2 })
-	assert(stack({ a = a2, b = b2, c = c2 }) == "b,c,a", stack({ a = a2, b = b2, c = c2 }))
-	assert((loose :: any).ZIndex < (b2 :: any).ZIndex, "the key-less window kept its slot (the bottom)")
-	assert(m2.Focused:Get() == 0, "the stacking moves no focus")
-	-- an import on screen restacks the windows it names; an unnamed key rides with the named key below it
-	local d2 = Devui.Window({ Title = "D", Key = "d", Manager = m2 }) -- on top: b,c,a,d
-	m2:ImportLayout({
-		Version = 1,
-		Windows = { a = saved.Windows.a, b = saved.Windows.b },
-		Floating = { saved.Floating[3], saved.Floating[1] }, -- a below b
-	})
-	assert(tabsOf(m2:ExportLayout()) == "a,d,b,c", tabsOf(m2:ExportLayout())) -- c rode with b, d with a
-	assert(stack({ a = a2, b = b2, c = c2, d = d2 }) == "a,d,b,c", stack({ a = a2, b = b2, c = c2, d = d2 }))
-	for _, w in { a2, b2, c2, d2, loose } do
-		q.dispose(w)
-	end
-	H.resetOutput()
-end)
+)
 
 H.section("ForgetWindow: a pending key goes at once, a live one when its window goes away", function()
 	local m = Devui.WindowManager.new()
@@ -344,16 +423,28 @@ H.section("ForgetWindow: a pending key goes at once, a live one when its window 
 		seen += 1
 	end)
 	obs:Subscribe()
-	m:ImportWindow("ghost", { Kind = "ghost", Open = true, Collapsed = false, Position = { 0, 1, 0, 1 }, Size = { 50, 50 } })
+	m:ImportWindow(
+		"ghost",
+		{ Kind = "ghost", Open = true, Collapsed = false, Position = { 0, 1, 0, 1 }, Size = { 50, 50 } }
+	)
 	local before = seen
 	m:ForgetWindow("ghost")
-	assert(m:ExportWindow("ghost") == nil and m:ExportLayout().Windows.ghost == nil and seen == before + 1, "pending: gone")
+	assert(
+		m:ExportWindow("ghost") == nil and m:ExportLayout().Windows.ghost == nil and seen == before + 1,
+		"pending: gone"
+	)
 	m:ForgetWindow("ghost") -- unknown now: a no-op
 	m:ForgetWindow("never")
 	assert(seen == before + 1)
 	-- live: forget, then destroy (a File > Exit item) - the same as destroy, then forget
 	local open = q.Source(true)
-	local w = Devui.Window({ Title = "W", Key = "w", Manager = m, Open = open, Position = q.Source(UDim2.fromOffset(40, 40)) })
+	local w = Devui.Window({
+		Title = "W",
+		Key = "w",
+		Manager = m,
+		Open = open,
+		Position = q.Source(UDim2.fromOffset(40, 40)),
+	})
 	m:ForgetWindow("w")
 	assert(m:ExportLayout().Windows.w ~= nil, "a live window stays in the layout while it is on screen")
 	q.dispose(w)
@@ -371,9 +462,14 @@ H.section("ForgetWindow: a pending key goes at once, a live one when its window 
 	q.dispose(w3)
 	assert(m:ExportLayout().Windows.w ~= nil, "imported again: kept pending")
 	obs:Unsubscribe()
-	assert(string.find(err(function()
-		m:ForgetWindow(5 :: any)
-	end), "Devui.WindowManager:ForgetWindow: key must be a string", 1, true) ~= nil)
+	assert(string.find(
+		err(function()
+			m:ForgetWindow(5 :: any)
+		end),
+		"Devui.WindowManager:ForgetWindow: key must be a string",
+		1,
+		true
+	) ~= nil)
 	H.assertNoDebugOutput("forget")
 end)
 
@@ -390,14 +486,25 @@ H.section("ExportWindow / ImportWindow: one window's state, live or pending", fu
 	m:ImportWindow("w", json(s))
 	assert(pos:Get() == UDim2.fromOffset(30, 40), "live: moved back")
 	-- not registered yet: pending, applied at registration, and part of the layout meanwhile
-	m:ImportWindow("later", { Kind = "later", Open = true, Collapsed = false, Position = { 0, 7, 0, 8 }, Size = { 90, 80 } })
+	m:ImportWindow(
+		"later",
+		{ Kind = "later", Open = true, Collapsed = false, Position = { 0, 7, 0, 8 }, Size = { 90, 80 } }
+	)
 	assert(m:ExportLayout().Windows.later ~= nil)
 	local lp = q.Source(UDim2.new())
 	local later = Devui.Window({ Title = "L", Key = "later", Manager = m, Position = lp })
 	assert(lp:Get() == UDim2.fromOffset(7, 8))
-	assert(string.find(err(function()
-		m:ImportWindow("w", { Kind = "w", Open = true, Collapsed = false, Position = { 1, 2 }, Size = { 1, 2 } } :: any)
-	end), "Devui.WindowManager:ImportWindow: state.Position must be an array of 4 numbers", 1, true) ~= nil)
+	assert(string.find(
+		err(function()
+			m:ImportWindow(
+				"w",
+				{ Kind = "w", Open = true, Collapsed = false, Position = { 1, 2 }, Size = { 1, 2 } } :: any
+			)
+		end),
+		"Devui.WindowManager:ImportWindow: state.Position must be an array of 4 numbers",
+		1,
+		true
+	) ~= nil)
 	q.dispose(w)
 	q.dispose(later)
 	H.assertNoDebugOutput("window round trip")
@@ -411,21 +518,44 @@ H.section("a bad layout raises: unknown version, a bad split, a bad tab set, a w
 	assert(string.find(e, "Devui.WindowManager:ImportLayout: unknown layout Version 2", 1, true) ~= nil, e)
 	assert(string.find(e, "spec.windowlayout", 1, true) ~= nil, `blames the calling line: {e}`)
 	-- (a tab set of several keys is a tab group - read since docking stage 3: spec.windowtabs)
-	assert(string.find(err(function()
-		m:ImportLayout({
-			Version = 1,
-			Windows = { a = { Kind = "a", Open = true }, b = { Kind = "b", Open = true } },
-			Floating = { { Position = { 0, 0, 0, 0 }, Size = { 1, 1 }, Collapsed = false, Node = { Tabs = { "a", "a" }, Selected = "a" } } },
-		} :: any)
-	end), 'Node.Tabs lists "a" twice', 1, true) ~= nil)
-	assert(string.find(err(function()
-		m:ImportLayout({ Version = 1, Windows = { a = { Kind = "a", Open = true } }, Floating = {} } :: any)
-	end), 'layout.Windows["a"] has no place', 1, true) ~= nil)
-	assert(string.find(err(function()
-		m:ImportLayout(nil :: any)
-	end), "layout must be a WindowLayout table", 1, true) ~= nil)
+	assert(string.find(
+		err(function()
+			m:ImportLayout({
+				Version = 1,
+				Windows = { a = { Kind = "a", Open = true }, b = { Kind = "b", Open = true } },
+				Floating = {
+					{
+						Position = { 0, 0, 0, 0 },
+						Size = { 1, 1 },
+						Collapsed = false,
+						Node = { Tabs = { "a", "a" }, Selected = "a" },
+					},
+				},
+			} :: any)
+		end),
+		'Node.Tabs lists "a" twice',
+		1,
+		true
+	) ~= nil)
+	assert(string.find(
+		err(function()
+			m:ImportLayout({ Version = 1, Windows = { a = { Kind = "a", Open = true } }, Floating = {} } :: any)
+		end),
+		'layout.Windows["a"] has no place',
+		1,
+		true
+	) ~= nil)
+	assert(string.find(
+		err(function()
+			m:ImportLayout(nil :: any)
+		end),
+		"layout must be a WindowLayout table",
+		1,
+		true
+	) ~= nil)
 	local function one(key: string, patch: { [string]: any }?): any
-		local g: { [string]: any } = { Position = { 0, 0, 0, 0 }, Size = { 1, 1 }, Collapsed = false, Node = { Tabs = { key }, Selected = key } }
+		local g: { [string]: any } =
+			{ Position = { 0, 0, 0, 0 }, Size = { 1, 1 }, Collapsed = false, Node = { Tabs = { key }, Selected = key } }
 		for k, v in patch or {} do
 			g[k] = v
 		end
@@ -441,19 +571,54 @@ H.section("a bad layout raises: unknown version, a bad split, a bad tab set, a w
 	bad({ Version = 1, Windows = wa, Floating = { one("a"), one("a") } }, 'window "a" is placed twice')
 	bad({ Version = 1, Windows = {}, Floating = { one("a") } }, 'layout.Windows["a"] must be')
 	bad({ Version = 1, Windows = wa, Floating = { one("a", { Collapsed = "no" }) } }, "Collapsed must be a boolean")
-	bad({ Version = 1, Windows = wa, Floating = { one("a", { Position = { 0, 0 / 0, 0, 0 } }) } }, "Position must be an array of 4 numbers")
-	bad({ Version = 1, Windows = wa, Floating = { one("a", { Size = { 1, 1, extra = 1 } }) } }, "Size must be an array of 2 numbers")
-	bad({ Version = 1, Windows = wa, Floating = { one("a", { Node = { Tabs = { "a" }, Selected = "b" } }) } }, "Selected must be one of its Tabs")
+	bad(
+		{ Version = 1, Windows = wa, Floating = { one("a", { Position = { 0, 0 / 0, 0, 0 } }) } },
+		"Position must be an array of 4 numbers"
+	)
+	bad(
+		{ Version = 1, Windows = wa, Floating = { one("a", { Size = { 1, 1, extra = 1 } }) } },
+		"Size must be an array of 2 numbers"
+	)
+	bad(
+		{ Version = 1, Windows = wa, Floating = { one("a", { Node = { Tabs = { "a" }, Selected = "b" } }) } },
+		"Selected must be one of its Tabs"
+	)
 	-- (docking stage 4 reads splits: an unknown Split value and a node that is both raise - spec.windowsplit has the rest)
-	bad({ Version = 1, Windows = wa, Floating = { one("a", { Node = { Split = "Horizontal" } }) } }, 'Node.Split must be "LeftRight" or "TopBottom"')
-	bad({ Version = 1, Windows = wa, Floating = { one("a", { Node = { Tabs = { "a" }, Selected = "a", Split = "LeftRight" } }) } }, "a node is either a tab set (Tabs) or a split (Split), not both")
-	bad({ Version = 1, Windows = { a = { Kind = 5, Open = true } }, Floating = { one("a") } }, 'layout.Windows["a"] must be')
-	assert(string.find(err(function()
-		m:ImportWindow("a", { Kind = 5, Open = true, Collapsed = false, Position = { 0, 0, 0, 0 }, Size = { 1, 1 } } :: any)
-	end), "state.Kind must be a string", 1, true) ~= nil)
-	assert(string.find(err(function()
-		m:ImportWindow("a", { Kind = "a", Open = 1, Collapsed = false, Position = { 0, 0, 0, 0 }, Size = { 1, 1 } } :: any)
-	end), "state.Open and state.Collapsed must be booleans", 1, true) ~= nil)
+	bad(
+		{ Version = 1, Windows = wa, Floating = { one("a", { Node = { Split = "Horizontal" } }) } },
+		'Node.Split must be "LeftRight" or "TopBottom"'
+	)
+	bad({
+		Version = 1,
+		Windows = wa,
+		Floating = { one("a", { Node = { Tabs = { "a" }, Selected = "a", Split = "LeftRight" } }) },
+	}, "a node is either a tab set (Tabs) or a split (Split), not both")
+	bad(
+		{ Version = 1, Windows = { a = { Kind = 5, Open = true } }, Floating = { one("a") } },
+		'layout.Windows["a"] must be'
+	)
+	assert(string.find(
+		err(function()
+			m:ImportWindow(
+				"a",
+				{ Kind = 5, Open = true, Collapsed = false, Position = { 0, 0, 0, 0 }, Size = { 1, 1 } } :: any
+			)
+		end),
+		"state.Kind must be a string",
+		1,
+		true
+	) ~= nil)
+	assert(string.find(
+		err(function()
+			m:ImportWindow(
+				"a",
+				{ Kind = "a", Open = 1, Collapsed = false, Position = { 0, 0, 0, 0 }, Size = { 1, 1 } } :: any
+			)
+		end),
+		"state.Open and state.Collapsed must be booleans",
+		1,
+		true
+	) ~= nil)
 	H.assertNoDebugOutput("bad layout")
 end)
 
@@ -475,140 +640,210 @@ end)
 -- edge docking (docking stage 2): Left / Right, WindowState.Dock / DockWidth --------------------------------------
 
 local function dockGroup(key: string, width: number, patch: { [string]: any }?): any
-	local g: { [string]: any } = { Width = width, Collapsed = false, Node = { Tabs = { key }, Selected = key }, Position = { 0, 40, 0, 50 }, Size = { 260, 180 } }
+	local g: { [string]: any } = {
+		Width = width,
+		Collapsed = false,
+		Node = { Tabs = { key }, Selected = key },
+		Position = { 0, 40, 0, 50 },
+		Size = { 260, 180 },
+	}
 	for k, v in patch or {} do
 		g[k] = v
 	end
 	return g
 end
 local function floatGroup(key: string, x: number): any
-	return { Position = { 0, x, 0, 0 }, Size = { 200, 100 }, Collapsed = false, Node = { Tabs = { key }, Selected = key } }
+	return {
+		Position = { 0, x, 0, 0 },
+		Size = { 200, 100 },
+		Collapsed = false,
+		Node = { Tabs = { key }, Selected = key },
+	}
 end
 
-H.section("Left / Right: written with the floating rectangle, read back (JSON round trip), a pending key docks at registration", function()
-	local m = Devui.WindowManager.new()
-	m:ImportLayout({
-		Version = 1,
-		Windows = { explorer = { Kind = "explorer", Open = true }, props = { Kind = "props", Open = true }, out = { Kind = "out", Open = true } },
-		Floating = { floatGroup("out", 300) },
-		Left = dockGroup("explorer", 280),
-		Right = dockGroup("props", 220, { Collapsed = true }),
-	})
-	local pos, size = q.Source(UDim2.new()), q.Source(Vector2.new(1, 1))
-	local explorer = Devui.Window({ Title = "Explorer", Key = "explorer", Manager = m, Position = pos, Size = size })
-	local props = Devui.Window({ Title = "Props", Key = "props", Manager = m })
-	local out = Devui.Window({ Title = "Out", Key = "out", Manager = m })
-	local st = m:ExportWindow("explorer") :: WindowState
-	assert(st.Dock == "Left" and st.DockWidth == 280, "docked at registration")
-	assert(pos:Get() == UDim2.fromOffset(40, 50) and size:Get() == Vector2.new(260, 180), "its floating rectangle written into the Sources")
-	assert((m:ExportWindow("props") :: WindowState).Dock == "Right" and (m:ExportWindow("props") :: WindowState).Collapsed == true)
-	local layout = m:ExportLayout()
-	assertPlain(layout, "layout")
-	local left, right = layout.Left :: any, layout.Right :: any
-	assert(left.Width == 280 and left.Node.Tabs[1] == "explorer" and left.Position[2] == 40 and left.Size[1] == 260)
-	assert(right.Width == 220 and right.Collapsed == true and right.Node.Selected == "props")
-	assert(#layout.Floating == 1 and (layout.Floating[1].Node :: any).Tabs[1] == "out", "Floating holds only the floating key")
-	assert(layout.Windows.explorer.Open == true and layout.Windows.props.Kind == "props", "Windows lists the docked keys too")
-	local back = json(layout)
-	assert(back.Left.Width == 280 and back.Right.Node.Tabs[1] == "props", "JSON round trip")
-	m:ImportLayout(back)
-	assert(serde.encode("json", m:ExportLayout()) == serde.encode("json", layout), "importing it back changes nothing")
-	for _, w in { explorer, props, out } do
-		q.dispose(w)
+H.section(
+	"Left / Right: written with the floating rectangle, read back (JSON round trip), a pending key docks at registration",
+	function()
+		local m = Devui.WindowManager.new()
+		m:ImportLayout({
+			Version = 1,
+			Windows = {
+				explorer = { Kind = "explorer", Open = true },
+				props = { Kind = "props", Open = true },
+				out = { Kind = "out", Open = true },
+			},
+			Floating = { floatGroup("out", 300) },
+			Left = dockGroup("explorer", 280),
+			Right = dockGroup("props", 220, { Collapsed = true }),
+		})
+		local pos, size = q.Source(UDim2.new()), q.Source(Vector2.new(1, 1))
+		local explorer =
+			Devui.Window({ Title = "Explorer", Key = "explorer", Manager = m, Position = pos, Size = size })
+		local props = Devui.Window({ Title = "Props", Key = "props", Manager = m })
+		local out = Devui.Window({ Title = "Out", Key = "out", Manager = m })
+		local st = m:ExportWindow("explorer") :: WindowState
+		assert(st.Dock == "Left" and st.DockWidth == 280, "docked at registration")
+		assert(
+			pos:Get() == UDim2.fromOffset(40, 50) and size:Get() == Vector2.new(260, 180),
+			"its floating rectangle written into the Sources"
+		)
+		assert(
+			(m:ExportWindow("props") :: WindowState).Dock == "Right"
+				and (m:ExportWindow("props") :: WindowState).Collapsed == true
+		)
+		local layout = m:ExportLayout()
+		assertPlain(layout, "layout")
+		local left, right = layout.Left :: any, layout.Right :: any
+		assert(left.Width == 280 and left.Node.Tabs[1] == "explorer" and left.Position[2] == 40 and left.Size[1] == 260)
+		assert(right.Width == 220 and right.Collapsed == true and right.Node.Selected == "props")
+		assert(
+			#layout.Floating == 1 and (layout.Floating[1].Node :: any).Tabs[1] == "out",
+			"Floating holds only the floating key"
+		)
+		assert(
+			layout.Windows.explorer.Open == true and layout.Windows.props.Kind == "props",
+			"Windows lists the docked keys too"
+		)
+		local back = json(layout)
+		assert(back.Left.Width == 280 and back.Right.Node.Tabs[1] == "props", "JSON round trip")
+		m:ImportLayout(back)
+		assert(
+			serde.encode("json", m:ExportLayout()) == serde.encode("json", layout),
+			"importing it back changes nothing"
+		)
+		for _, w in { explorer, props, out } do
+			q.dispose(w)
+		end
+		H.assertNoDebugOutput("dock layout")
 	end
-	H.assertNoDebugOutput("dock layout")
-end)
+)
 
-H.section("an edge group without Position / Size (an older save) is read: the window keeps its Sources' rectangle", function()
-	local m = Devui.WindowManager.new()
-	local layout: any = {
-		Version = 1,
-		Windows = { explorer = { Kind = "explorer", Open = true } },
-		Floating = {},
-		Left = { Width = 280, Collapsed = false, Node = { Tabs = { "explorer" }, Selected = "explorer" } },
-	}
-	m:ImportLayout(layout)
-	local waiting = m:ExportWindow("explorer") :: WindowState
-	assert(waiting.Position == nil and waiting.Size == nil and waiting.Dock == "Left", "a pending state without a rectangle")
-	assert(m:ExportLayout().Left ~= nil and (m:ExportLayout().Left :: any).Position == nil, "exported again as it came")
-	local pos, size = q.Source(UDim2.fromOffset(7, 8)), q.Source(Vector2.new(90, 80))
-	local w = Devui.Window({ Title = "E", Key = "explorer", Manager = m, Position = pos, Size = size })
-	assert(pos:Get() == UDim2.fromOffset(7, 8) and size:Get() == Vector2.new(90, 80), "nil Position / Size: the Sources are left alone")
-	local live = m:ExportWindow("explorer") :: WindowState
-	assert((live.Position :: { number })[2] == 7 and (live.Size :: { number })[1] == 90, "a live window's state always has them")
-	assert(((m:ExportLayout().Left :: any).Position :: { number })[4] == 8, "and the edge group too, once live")
-	-- ImportWindow without a rectangle, live: only the other facts change
-	m:ImportWindow("explorer", { Kind = "explorer", Open = true, Collapsed = true, Dock = "Left", DockWidth = 300 })
-	assert(pos:Get() == UDim2.fromOffset(7, 8) and (m:ExportWindow("explorer") :: WindowState).DockWidth == 300)
-	q.dispose(w)
-	H.assertNoDebugOutput("old save")
-end)
-
-H.section("stacking after a load: the docked windows start under the floating ones (their order is not saved)", function()
-	local m = Devui.WindowManager.new()
-	local a = Devui.Window({ Title = "A", Key = "a", Manager = m })
-	local b = Devui.Window({ Title = "B", Key = "b", Manager = m })
-	local d = Devui.Window({ Title = "D", Key = "d", Manager = m }) -- built last: on top
-	m:ImportLayout({
-		Version = 1,
-		Windows = { a = { Kind = "a", Open = true }, b = { Kind = "b", Open = true }, d = { Kind = "d", Open = true } },
-		Floating = { floatGroup("a", 0), floatGroup("b", 10) },
-		Left = dockGroup("d", 250),
-	})
-	assert(stack({ a = a, b = b, d = d }) == "d,a,b", stack({ a = a, b = b, d = d }))
-	-- raising the docked window at run time puts it on top; the saved Floating order is the floating keys only
-	m:ImportWindow("d", m:ExportWindow("d") :: WindowState)
-	local focusD = q.Source(false)
-	q.dispose(d)
-	d = Devui.Window({ Title = "D", Key = "d", Manager = m, Focused = focusD })
-	focusD:Set(true)
-	assert(stack({ a = a, b = b, d = d }) == "a,b,d", "raised like any window")
-	assert(tabsOf(m:ExportLayout()) == "a,b" and (m:ExportLayout().Left :: any).Node.Tabs[1] == "d")
-	-- built after an import in another order: the same
-	local saved = m:ExportLayout()
-	for _, w in { a, b, d } do
+H.section(
+	"an edge group without Position / Size (an older save) is read: the window keeps its Sources' rectangle",
+	function()
+		local m = Devui.WindowManager.new()
+		local layout: any = {
+			Version = 1,
+			Windows = { explorer = { Kind = "explorer", Open = true } },
+			Floating = {},
+			Left = { Width = 280, Collapsed = false, Node = { Tabs = { "explorer" }, Selected = "explorer" } },
+		}
+		m:ImportLayout(layout)
+		local waiting = m:ExportWindow("explorer") :: WindowState
+		assert(
+			waiting.Position == nil and waiting.Size == nil and waiting.Dock == "Left",
+			"a pending state without a rectangle"
+		)
+		assert(
+			m:ExportLayout().Left ~= nil and (m:ExportLayout().Left :: any).Position == nil,
+			"exported again as it came"
+		)
+		local pos, size = q.Source(UDim2.fromOffset(7, 8)), q.Source(Vector2.new(90, 80))
+		local w = Devui.Window({ Title = "E", Key = "explorer", Manager = m, Position = pos, Size = size })
+		assert(
+			pos:Get() == UDim2.fromOffset(7, 8) and size:Get() == Vector2.new(90, 80),
+			"nil Position / Size: the Sources are left alone"
+		)
+		local live = m:ExportWindow("explorer") :: WindowState
+		assert(
+			(live.Position :: { number })[2] == 7 and (live.Size :: { number })[1] == 90,
+			"a live window's state always has them"
+		)
+		assert(((m:ExportLayout().Left :: any).Position :: { number })[4] == 8, "and the edge group too, once live")
+		-- ImportWindow without a rectangle, live: only the other facts change
+		m:ImportWindow("explorer", { Kind = "explorer", Open = true, Collapsed = true, Dock = "Left", DockWidth = 300 })
+		assert(pos:Get() == UDim2.fromOffset(7, 8) and (m:ExportWindow("explorer") :: WindowState).DockWidth == 300)
 		q.dispose(w)
+		H.assertNoDebugOutput("old save")
 	end
-	local m2 = Devui.WindowManager.new()
-	m2:ImportLayout(json(saved))
-	local b2 = Devui.Window({ Title = "B", Key = "b", Manager = m2 })
-	local a2 = Devui.Window({ Title = "A", Key = "a", Manager = m2 })
-	local d2 = Devui.Window({ Title = "D", Key = "d", Manager = m2 })
-	assert(stack({ a = a2, b = b2, d = d2 }) == "d,a,b", stack({ a = a2, b = b2, d = d2 }))
-	for _, w in { a2, b2, d2 } do
-		q.dispose(w)
-	end
-	H.assertNoDebugOutput("dock stacking")
-end)
+)
 
-H.section("one window per edge: a pending docked key finds its edge held -> floats; a closed docked window behind an open one is saved floating", function()
-	local m = Devui.WindowManager.new()
-	local holder = Devui.Window({ Title = "H", Key = "holder", Manager = m })
-	m:ImportWindow("holder", { Kind = "holder", Open = true, Collapsed = false, Dock = "Left", DockWidth = 200 })
-	m:ImportWindow("late", { Kind = "late", Open = true, Collapsed = false, Dock = "Left", DockWidth = 300, Position = { 0, 70, 0, 80 }, Size = { 150, 100 } })
-	local lp = q.Source(UDim2.new())
-	local late = Devui.Window({ Title = "L", Key = "late", Manager = m, Position = lp })
-	assert((m:ExportWindow("late") :: WindowState).Dock == nil and lp:Get() == UDim2.fromOffset(70, 80), "the edge is held: it starts floating")
-	q.dispose(late)
-	-- a closed window remembering the edge while another one holds it: saved floating
-	local co = q.Source(false)
-	local closed = Devui.Window({ Title = "C", Key = "closed", Manager = m, Open = co })
-	m:ImportWindow("closed", { Kind = "closed", Open = false, Collapsed = false, Dock = "Left", DockWidth = 120 })
-	assert((m:ExportWindow("closed") :: WindowState).Dock == "Left", "a closed window keeps the edge remembered")
-	local layout = m:ExportLayout()
-	assert((layout.Left :: any).Node.Tabs[1] == "holder", "the open one holds the edge")
-	local floating: { string } = {}
-	for _, g in layout.Floating do
-		table.insert(floating, (g.Node :: any).Tabs[1])
+H.section(
+	"stacking after a load: the docked windows start under the floating ones (their order is not saved)",
+	function()
+		local m = Devui.WindowManager.new()
+		local a = Devui.Window({ Title = "A", Key = "a", Manager = m })
+		local b = Devui.Window({ Title = "B", Key = "b", Manager = m })
+		local d = Devui.Window({ Title = "D", Key = "d", Manager = m }) -- built last: on top
+		m:ImportLayout({
+			Version = 1,
+			Windows = {
+				a = { Kind = "a", Open = true },
+				b = { Kind = "b", Open = true },
+				d = { Kind = "d", Open = true },
+			},
+			Floating = { floatGroup("a", 0), floatGroup("b", 10) },
+			Left = dockGroup("d", 250),
+		})
+		assert(stack({ a = a, b = b, d = d }) == "d,a,b", stack({ a = a, b = b, d = d }))
+		-- raising the docked window at run time puts it on top; the saved Floating order is the floating keys only
+		m:ImportWindow("d", m:ExportWindow("d") :: WindowState)
+		local focusD = q.Source(false)
+		q.dispose(d)
+		d = Devui.Window({ Title = "D", Key = "d", Manager = m, Focused = focusD })
+		focusD:Set(true)
+		assert(stack({ a = a, b = b, d = d }) == "a,b,d", "raised like any window")
+		assert(tabsOf(m:ExportLayout()) == "a,b" and (m:ExportLayout().Left :: any).Node.Tabs[1] == "d")
+		-- built after an import in another order: the same
+		local saved = m:ExportLayout()
+		for _, w in { a, b, d } do
+			q.dispose(w)
+		end
+		local m2 = Devui.WindowManager.new()
+		m2:ImportLayout(json(saved))
+		local b2 = Devui.Window({ Title = "B", Key = "b", Manager = m2 })
+		local a2 = Devui.Window({ Title = "A", Key = "a", Manager = m2 })
+		local d2 = Devui.Window({ Title = "D", Key = "d", Manager = m2 })
+		assert(stack({ a = a2, b = b2, d = d2 }) == "d,a,b", stack({ a = a2, b = b2, d = d2 }))
+		for _, w in { a2, b2, d2 } do
+			q.dispose(w)
+		end
+		H.assertNoDebugOutput("dock stacking")
 	end
-	table.sort(floating)
-	assert(table.concat(floating, ",") == "closed,late", table.concat(floating, ","))
-	-- the saved layout reads back (no key placed twice)
-	m:ImportLayout(json(layout))
-	q.dispose(holder)
-	q.dispose(closed)
-	H.assertNoDebugOutput("one per edge")
-end)
+)
+
+H.section(
+	"one window per edge: a pending docked key finds its edge held -> floats; a closed docked window behind an open one is saved floating",
+	function()
+		local m = Devui.WindowManager.new()
+		local holder = Devui.Window({ Title = "H", Key = "holder", Manager = m })
+		m:ImportWindow("holder", { Kind = "holder", Open = true, Collapsed = false, Dock = "Left", DockWidth = 200 })
+		m:ImportWindow("late", {
+			Kind = "late",
+			Open = true,
+			Collapsed = false,
+			Dock = "Left",
+			DockWidth = 300,
+			Position = { 0, 70, 0, 80 },
+			Size = { 150, 100 },
+		})
+		local lp = q.Source(UDim2.new())
+		local late = Devui.Window({ Title = "L", Key = "late", Manager = m, Position = lp })
+		assert(
+			(m:ExportWindow("late") :: WindowState).Dock == nil and lp:Get() == UDim2.fromOffset(70, 80),
+			"the edge is held: it starts floating"
+		)
+		q.dispose(late)
+		-- a closed window remembering the edge while another one holds it: saved floating
+		local co = q.Source(false)
+		local closed = Devui.Window({ Title = "C", Key = "closed", Manager = m, Open = co })
+		m:ImportWindow("closed", { Kind = "closed", Open = false, Collapsed = false, Dock = "Left", DockWidth = 120 })
+		assert((m:ExportWindow("closed") :: WindowState).Dock == "Left", "a closed window keeps the edge remembered")
+		local layout = m:ExportLayout()
+		assert((layout.Left :: any).Node.Tabs[1] == "holder", "the open one holds the edge")
+		local floating: { string } = {}
+		for _, g in layout.Floating do
+			table.insert(floating, (g.Node :: any).Tabs[1])
+		end
+		table.sort(floating)
+		assert(table.concat(floating, ",") == "closed,late", table.concat(floating, ","))
+		-- the saved layout reads back (no key placed twice)
+		m:ImportLayout(json(layout))
+		q.dispose(holder)
+		q.dispose(closed)
+		H.assertNoDebugOutput("one per edge")
+	end
+)
 
 H.section("bad edge groups and dock states raise", function()
 	local m = Devui.WindowManager.new()
@@ -621,16 +856,45 @@ H.section("bad edge groups and dock states raise", function()
 	local wa = { a = { Kind = "a", Open = true } }
 	local wab = { a = { Kind = "a", Open = true }, b = { Kind = "b", Open = true } }
 	bad({ Version = 1, Windows = wa, Floating = {}, Left = 5 }, "layout.Left must be { Width = number")
-	bad({ Version = 1, Windows = wa, Floating = {}, Left = dockGroup("a", 0) }, "layout.Left.Width must be a positive number")
-	bad({ Version = 1, Windows = wa, Floating = {}, Right = dockGroup("a", 0 / 0) }, "layout.Right.Width must be a positive number")
-	bad({ Version = 1, Windows = wa, Floating = {}, Left = dockGroup("a", 200, { Collapsed = 1 }) }, "layout.Left.Collapsed must be a boolean")
-	bad({ Version = 1, Windows = wab, Floating = {}, Left = dockGroup("a", 200, { Node = { Tabs = { "a", "b" }, Selected = "c" } }) }, "layout.Left.Node: Selected must be one of its Tabs")
-	bad({ Version = 1, Windows = wa, Floating = {}, Left = dockGroup("a", 200, { Position = { 0, 0 } }) }, "layout.Left.Position must be an array of 4 numbers")
-	bad({ Version = 1, Windows = wa, Floating = {}, Left = dockGroup("a", 200, { Size = { 1 } }) }, "layout.Left.Size must be an array of 2 numbers")
-	bad({ Version = 1, Windows = wa, Floating = { floatGroup("a", 0) }, Left = dockGroup("a", 200) }, 'window "a" is placed twice in the layout (layout.Left and layout.Floating[1])')
-	bad({ Version = 1, Windows = wa, Floating = {}, Left = dockGroup("a", 200), Right = dockGroup("a", 200) }, 'window "a" is placed twice in the layout (layout.Left and layout.Right)')
+	bad(
+		{ Version = 1, Windows = wa, Floating = {}, Left = dockGroup("a", 0) },
+		"layout.Left.Width must be a positive number"
+	)
+	bad(
+		{ Version = 1, Windows = wa, Floating = {}, Right = dockGroup("a", 0 / 0) },
+		"layout.Right.Width must be a positive number"
+	)
+	bad(
+		{ Version = 1, Windows = wa, Floating = {}, Left = dockGroup("a", 200, { Collapsed = 1 }) },
+		"layout.Left.Collapsed must be a boolean"
+	)
+	bad({
+		Version = 1,
+		Windows = wab,
+		Floating = {},
+		Left = dockGroup("a", 200, { Node = { Tabs = { "a", "b" }, Selected = "c" } }),
+	}, "layout.Left.Node: Selected must be one of its Tabs")
+	bad(
+		{ Version = 1, Windows = wa, Floating = {}, Left = dockGroup("a", 200, { Position = { 0, 0 } }) },
+		"layout.Left.Position must be an array of 4 numbers"
+	)
+	bad(
+		{ Version = 1, Windows = wa, Floating = {}, Left = dockGroup("a", 200, { Size = { 1 } }) },
+		"layout.Left.Size must be an array of 2 numbers"
+	)
+	bad(
+		{ Version = 1, Windows = wa, Floating = { floatGroup("a", 0) }, Left = dockGroup("a", 200) },
+		'window "a" is placed twice in the layout (layout.Left and layout.Floating[1])'
+	)
+	bad(
+		{ Version = 1, Windows = wa, Floating = {}, Left = dockGroup("a", 200), Right = dockGroup("a", 200) },
+		'window "a" is placed twice in the layout (layout.Left and layout.Right)'
+	)
 	bad({ Version = 1, Windows = {}, Floating = {}, Left = dockGroup("a", 200) }, 'layout.Windows["a"] must be')
-	bad({ Version = 1, Windows = wab, Floating = {}, Left = dockGroup("a", 200) }, 'layout.Windows["b"] has no place in layout.Floating, layout.Left or layout.Right')
+	bad(
+		{ Version = 1, Windows = wab, Floating = {}, Left = dockGroup("a", 200) },
+		'layout.Windows["b"] has no place in layout.Floating, layout.Left or layout.Right'
+	)
 	local function badState(state: any, expect: string)
 		local e2 = err(function()
 			m:ImportWindow("a", state)

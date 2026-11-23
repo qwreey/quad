@@ -26,7 +26,10 @@ local L = Tokens.Color.Light
 
 local function uisConns(): number
 	local u = UIS :: any
-	return #u.InputChanged.connections + #u.InputEnded.connections + #u.WindowFocusReleased.connections + #u.InputBegan.connections
+	return #u.InputChanged.connections
+		+ #u.InputEnded.connections
+		+ #u.WindowFocusReleased.connections
+		+ #u.InputBegan.connections
 end
 local baseConns = uisConns()
 
@@ -70,15 +73,18 @@ local function at(deg: number, r: number, k: number?): Vector3
 	return Vector3.new(OX + s / 2 + r * (k or 1) * math.sin(a), OY + s / 2 - r * (k or 1) * math.cos(a), 0)
 end
 local function tap(face: any, p: Vector3)
-	H.fire(face, "InputBegan", H.input({ Position = p }))
-	;(UIS :: any).InputEnded:Fire(H.input({ Position = p }), false)
+	H.fire(face, "InputBegan", H.input({ Position = p }));
+	(UIS :: any).InputEnded:Fire(H.input({ Position = p }), false)
 end
 local function dragPath(face: any, points: { Vector3 })
 	H.fire(face, "InputBegan", H.input({ Position = points[1] }))
 	for i = 2, #points do
-		(UIS :: any).InputChanged:Fire(H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = points[i] }), false)
+		(UIS :: any).InputChanged:Fire(
+			H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = points[i] }),
+			false
+		)
 	end
-	;(UIS :: any).InputEnded:Fire(H.input({ Position = points[#points] }), false)
+	(UIS :: any).InputEnded:Fire(H.input({ Position = points[#points] }), false)
 end
 -- the hand's angle in [0, 360) (the Rotation itself is unwrapped: it takes the short way round)
 local function handRotation(root: any): number
@@ -99,7 +105,10 @@ local function assertNoPartialScale(root: any, labelText: string)
 		local full = p == UDim2.fromScale(0, 0) and z == UDim2.fromScale(1, 1)
 		local offsetOnly = p.X.Scale == 0 and p.Y.Scale == 0 and z.X.Scale == 0 and z.Y.Scale == 0
 		assert(full or offsetOnly, `{labelText}: {c.Name} has a partial Scale: {tostring(p)} {tostring(z)}`)
-		assert(c.AutomaticSize == nil or c.AutomaticSize == Enum.AutomaticSize.None, `{labelText}: {c.Name} is auto-sized`)
+		assert(
+			c.AutomaticSize == nil or c.AutomaticSize == Enum.AutomaticSize.None,
+			`{labelText}: {c.Name} is auto-sized`
+		)
 	end
 end
 
@@ -113,17 +122,29 @@ H.section("Dial (Vertical, 12 h): Compose dimensions, numbers, selector, instanc
 	assert(minute.Position == UDim2.fromOffset(120, 0), tostring(minute.Position))
 	assert(H.find(root, "Separator").Position == UDim2.fromOffset(96, -4) and H.find(root, "Separator").Text == ":")
 	assert(label(hour) == "09" and label(minute) == "30", label(hour) .. ":" .. label(minute))
-	assert(hour.BackgroundColor3 == L.PrimaryContainer and minute.BackgroundColor3 == L.SurfaceContainerHighest, "hour box selected")
+	assert(
+		hour.BackgroundColor3 == L.PrimaryContainer and minute.BackgroundColor3 == L.SurfaceContainerHighest,
+		"hour box selected"
+	)
 	assert(H.find(hour, "Label").TextColor3 == L.OnPrimaryContainer)
 	local toggle = H.find(root, "PeriodToggle")
 	assert(toggle.Size == UDim2.fromOffset(52, 80) and toggle.Position == UDim2.fromOffset(220, 0))
 	local am, pm = H.find(toggle, "AM"), H.find(toggle, "PM")
 	assert(am.Size == UDim2.fromOffset(52, 38) and pm.Position == UDim2.fromOffset(0, 42), tostring(pm.Position))
 	assert(am.BackgroundColor3 == L.PrimaryContainer and pm.BackgroundColor3 == L.SurfaceContainerLowest, "AM checked")
-	assert(own(am, "UICorner").CornerRadius == UDim.new(0, 12) and own(pm, "UICorner").CornerRadius == UDim.new(0, 19), "checked 12, unchecked full")
-	assert(H.find(am, "Label").FontFace.Weight == Enum.FontWeight.Bold and H.find(pm, "Label").FontFace.Weight == Enum.FontWeight.Medium)
+	assert(
+		own(am, "UICorner").CornerRadius == UDim.new(0, 12) and own(pm, "UICorner").CornerRadius == UDim.new(0, 19),
+		"checked 12, unchecked full"
+	)
+	assert(
+		H.find(am, "Label").FontFace.Weight == Enum.FontWeight.Bold
+			and H.find(pm, "Label").FontFace.Weight == Enum.FontWeight.Medium
+	)
 	local face = faceOf(root)
-	assert(face.Size == UDim2.fromOffset(256, 256) and face.Position == UDim2.fromOffset(8, 116), tostring(face.Position))
+	assert(
+		face.Size == UDim2.fromOffset(256, 256) and face.Position == UDim2.fromOffset(8, 116),
+		tostring(face.Position)
+	)
 	assert(face.BackgroundColor3 == L.SurfaceContainerHighest)
 	local hours = H.find(face, "Hours")
 	local nums = named(hours, "Number")
@@ -135,10 +156,15 @@ H.section("Dial (Vertical, 12 h): Compose dimensions, numbers, selector, instanc
 	-- the hand: 9 o'clock = 270 deg, outer ring
 	assert(handRotation(root) == 270, tostring(handRotation(root)))
 	assert(H.find(root, "Handle").ClassName == "CanvasGroup" and handleY(root) == 3, tostring(handleY(root)))
-	assert(H.find(root, "Handle").BackgroundColor3 == L.Primary and H.find(root, "Line").Size == UDim2.fromOffset(2, 77))
+	assert(
+		H.find(root, "Handle").BackgroundColor3 == L.Primary and H.find(root, "Line").Size == UDim2.fromOffset(2, 77)
+	)
 	assert(H.find(root, "Dot").Size == UDim2.fromOffset(8, 8))
 	local mirror = H.find(root, "Mirror")
-	assert((mirror.Rotation + H.find(root, "Hand").Rotation) == 0 and mirror.Position == UDim2.fromOffset(-104, -3), "the copy lies over the dial")
+	assert(
+		(mirror.Rotation + H.find(root, "Hand").Rotation) == 0 and mirror.Position == UDim2.fromOffset(-104, -3),
+		"the copy lies over the dial"
+	)
 	assert(H.find(H.find(mirror, "Hours"), "Number").TextColor3 == L.OnPrimary)
 	print(`[timepicker] Dial vertical 12 h: {H.countDescendants(root) + 1} instances`)
 	H.resetOutput()
@@ -154,18 +180,30 @@ H.section("Dial 24 h and Horizontal: inner ring, no toggle, sizes", function()
 	assert(H.find(root, "HourSelector").Position == UDim2.fromOffset(20, 0))
 	assert(label(H.find(root, "HourSelector")) == "15")
 	local nums = named(H.find(faceOf(root), "Hours"), "Number")
-	assert(#nums == 24 and nums[1].Text == "0" and nums[13].Text == "12" and nums[13].Position == UDim2.fromOffset(104, 35), "inner ring 12 at the top")
-	assert(handRotation(root) == 90 and handleY(root) == 35, "15 h on the inner ring: " .. handRotation(root) .. " " .. handleY(root))
+	assert(
+		#nums == 24 and nums[1].Text == "0" and nums[13].Text == "12" and nums[13].Position == UDim2.fromOffset(104, 35),
+		"inner ring 12 at the top"
+	)
+	assert(
+		handRotation(root) == 90 and handleY(root) == 35,
+		"15 h on the inner ring: " .. handRotation(root) .. " " .. handleY(root)
+	)
 	print(`[timepicker] Dial vertical 24 h: {H.countDescendants(root) + 1} instances`)
 	H.resetOutput()
 	assert(H.countDescendants(root) + 1 == 101, tostring(H.countDescendants(root) + 1))
 	q.dispose(root)
 	local wide = TimePicker.Dial({ Value = value, LayoutType = "Horizontal" })
 	assert(wide.Size == UDim2.fromOffset(508, 256))
-	assert(H.find(wide, "HourSelector").Position == UDim2.fromOffset(0, 61), tostring(H.find(wide, "HourSelector").Position))
+	assert(
+		H.find(wide, "HourSelector").Position == UDim2.fromOffset(0, 61),
+		tostring(H.find(wide, "HourSelector").Position)
+	)
 	local toggle = H.find(wide, "PeriodToggle")
 	assert(toggle.Size == UDim2.fromOffset(216, 38) and toggle.Position == UDim2.fromOffset(0, 157))
-	assert(H.find(toggle, "PM").Position == UDim2.fromOffset(110, 0) and H.find(toggle, "PM").Size == UDim2.fromOffset(106, 38))
+	assert(
+		H.find(toggle, "PM").Position == UDim2.fromOffset(110, 0)
+			and H.find(toggle, "PM").Size == UDim2.fromOffset(106, 38)
+	)
 	assert(faceOf(wide).Position == UDim2.fromOffset(252, 0))
 	q.dispose(wide)
 	H.assertNoDebugOutput("24 h / horizontal")
@@ -174,9 +212,12 @@ end)
 H.section("Dial: outside write snaps, user tap writes + OnChange + animates, hour tap switches to minutes", function()
 	local value = q.Source(Clock.time(9, 30))
 	local changes: { string } = {}
-	local root = TimePicker.Dial({ Value = value, OnChange = function(t: Time)
-		table.insert(changes, hm(t))
-	end })
+	local root = TimePicker.Dial({
+		Value = value,
+		OnChange = function(t: Time)
+			table.insert(changes, hm(t))
+		end,
+	})
 	local face = faceOf(root)
 	layout(face)
 	-- outside write: shown at once, hand snapped (no tween), no OnChange
@@ -195,7 +236,10 @@ H.section("Dial: outside write snaps, user tap writes + OnChange + animates, hou
 	H.advance(0.11)
 	H.finishTweens()
 	assert(H.find(root, "MinuteSelector").BackgroundColor3 == L.PrimaryContainer, "minute mode after 100 ms")
-	assert(named(H.find(face, "Minutes"), "Number")[1].TextTransparency == 0 and named(H.find(face, "Hours"), "Number")[1].TextTransparency == 1)
+	assert(
+		named(H.find(face, "Minutes"), "Number")[1].TextTransparency == 0
+			and named(H.find(face, "Hours"), "Number")[1].TextTransparency == 1
+	)
 	-- minute tap snaps to five: 37 min -> 35
 	tap(face, at(37 * 6 + 1, 101))
 	H.finishTweens()
@@ -210,42 +254,58 @@ H.section("Dial: outside write snaps, user tap writes + OnChange + animates, hou
 	H.assertNoDebugOutput("tap")
 end)
 
-H.section("Dial: drag follows the pointer, keeps every minute; 24 h inner ring by distance; release -> minutes", function()
-	local value = q.Source(Clock.time(3, 0))
-	local changes = 0
-	local root = TimePicker.Dial({ Value = value, Is24Hour = true, OnChange = function()
-		changes += 1
-	end })
-	local face = faceOf(root)
-	layout(face, 0.5) -- scaled to half (an ancestor UIScale): the radii scale with it
-	H.fire(face, "InputBegan", H.input({ Position = at(90, 101, 0.5) }))
-	-- within the 8 px slop: nothing
-	;(UIS :: any).InputChanged:Fire(H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = at(92, 101, 0.5) }), false)
-	assert(hm(value:Get()) == "03:00" and changes == 0)
-	-- a drag to 7 o'clock on the inner ring (closer than 74 px of 256): 19 h, the hand exactly under the pointer
-	;(UIS :: any).InputChanged:Fire(H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = at(212, 60, 0.5) }), false)
-	assert(hm(value:Get()) == "19:00", hm(value:Get()))
-	assert(handRotation(root) == 212 and handleY(root) == 35, "follows the pointer: " .. handRotation(root))
-	-- back out to the outer ring
-	;(UIS :: any).InputChanged:Fire(H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = at(212, 101, 0.5) }), false)
-	assert(hm(value:Get()) == "07:00" and handleY(root) == 3)
-	;(UIS :: any).InputEnded:Fire(H.input({ Position = at(212, 101, 0.5) }), false)
-	H.finishTweens()
-	assert(H.find(root, "MinuteSelector").BackgroundColor3 == L.PrimaryContainer, "release switches to minutes")
-	assert(handRotation(root) == 0, "the hand animates onto 0 minutes: " .. handRotation(root))
-	-- a minute drag keeps every minute (no snap to five)
-	dragPath(face, { at(0, 101, 0.5), at(20, 101, 0.5), at(6 * 23 + 1, 101, 0.5) })
-	assert(hm(value:Get()) == "07:23", hm(value:Get()))
-	assert(uisConns() == baseConns, "drag connections closed")
-	q.dispose(root)
-	H.assertNoDebugOutput("drag")
-end)
+H.section(
+	"Dial: drag follows the pointer, keeps every minute; 24 h inner ring by distance; release -> minutes",
+	function()
+		local value = q.Source(Clock.time(3, 0))
+		local changes = 0
+		local root = TimePicker.Dial({
+			Value = value,
+			Is24Hour = true,
+			OnChange = function()
+				changes += 1
+			end,
+		})
+		local face = faceOf(root)
+		layout(face, 0.5) -- scaled to half (an ancestor UIScale): the radii scale with it
+		H.fire(face, "InputBegan", H.input({ Position = at(90, 101, 0.5) })); -- within the 8 px slop: nothing
+		(UIS :: any).InputChanged:Fire(
+			H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = at(92, 101, 0.5) }),
+			false
+		)
+		assert(hm(value:Get()) == "03:00" and changes == 0); -- a drag to 7 o'clock on the inner ring (closer than 74 px of 256): 19 h, the hand exactly under the pointer
+		(UIS :: any).InputChanged:Fire(
+			H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = at(212, 60, 0.5) }),
+			false
+		)
+		assert(hm(value:Get()) == "19:00", hm(value:Get()))
+		assert(handRotation(root) == 212 and handleY(root) == 35, "follows the pointer: " .. handRotation(root)); -- back out to the outer ring
+		(UIS :: any).InputChanged:Fire(
+			H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = at(212, 101, 0.5) }),
+			false
+		)
+		assert(hm(value:Get()) == "07:00" and handleY(root) == 3);
+		(UIS :: any).InputEnded:Fire(H.input({ Position = at(212, 101, 0.5) }), false)
+		H.finishTweens()
+		assert(H.find(root, "MinuteSelector").BackgroundColor3 == L.PrimaryContainer, "release switches to minutes")
+		assert(handRotation(root) == 0, "the hand animates onto 0 minutes: " .. handRotation(root))
+		-- a minute drag keeps every minute (no snap to five)
+		dragPath(face, { at(0, 101, 0.5), at(20, 101, 0.5), at(6 * 23 + 1, 101, 0.5) })
+		assert(hm(value:Get()) == "07:23", hm(value:Get()))
+		assert(uisConns() == baseConns, "drag connections closed")
+		q.dispose(root)
+		H.assertNoDebugOutput("drag")
+	end
+)
 
 H.section("Dial keys: Right / Left step the focus ring (24 h outer -> inner), snapping", function()
 	local value = q.Source(Clock.time(11, 7))
 	local root = TimePicker.Dial({ Value = value, Is24Hour = true })
 	local face = faceOf(root)
-	assert(face.Selectable == true and face.NextSelectionLeft == face and face.NextSelectionRight == face, "pinned horizontally")
+	assert(
+		face.Selectable == true and face.NextSelectionLeft == face and face.NextSelectionRight == face,
+		"pinned horizontally"
+	)
 	H.fire(face, "SelectionGained")
 	assert(H.find(face, "FocusRing").Enabled == true, "focus ring while selected")
 	key(Enum.KeyCode.Right)
@@ -265,9 +325,12 @@ end)
 H.section("AM / PM toggle: moves the hour by 12, OnChange, morphs the shape", function()
 	local value = q.Source(Clock.time(7, 45))
 	local changes: { string } = {}
-	local root = TimePicker.Dial({ Value = value, OnChange = function(t: Time)
-		table.insert(changes, hm(t))
-	end })
+	local root = TimePicker.Dial({
+		Value = value,
+		OnChange = function(t: Time)
+			table.insert(changes, hm(t))
+		end,
+	})
 	local pm = H.find(root, "PM")
 	click(pm)
 	H.finishTweens()
@@ -291,25 +354,43 @@ end)
 H.section("Input (12 h): layout, typing rules, errors, auto-advance, OnChange user-only", function()
 	local value = q.Source(Clock.time(9, 5))
 	local changes: { string } = {}
-	local root = TimePicker.Input({ Value = value, OnChange = function(t: Time)
-		table.insert(changes, hm(t))
-	end })
+	local root = TimePicker.Input({
+		Value = value,
+		OnChange = function(t: Time)
+			table.insert(changes, hm(t))
+		end,
+	})
 	assert(root.Name == "TimePickerInput" and root.Size == UDim2.fromOffset(272, 111), tostring(root.Size))
 	local hourF, minuteF = H.find(root, "HourField"), H.find(root, "MinuteField")
 	assert(hourF.Size == UDim2.fromOffset(96, 72) and minuteF.Position == UDim2.fromOffset(120, 0))
-	assert(H.find(root, "PeriodToggle").Size == UDim2.fromOffset(52, 72) and H.find(root, "PeriodToggle").Position == UDim2.fromOffset(220, 0))
+	assert(
+		H.find(root, "PeriodToggle").Size == UDim2.fromOffset(52, 72)
+			and H.find(root, "PeriodToggle").Position == UDim2.fromOffset(220, 0)
+	)
 	assert(H.find(H.find(root, "PeriodToggle"), "PM").Size == UDim2.fromOffset(52, 34))
 	assert(hourF.Text == "09" and minuteF.Text == "05")
 	local hs, ms = H.find(root, "HourSupport"), H.find(root, "MinuteSupport")
-	assert(hs.Text == "Hour" and ms.Text == "Minute" and hs.Position == UDim2.fromOffset(0, 79) and hs.TextColor3 == L.OnSurfaceVariant)
-	assert(H.find(hourF, "Outline").Enabled == true and H.find(minuteF, "Outline").Enabled == false, "the hour field is the edited one")
+	assert(
+		hs.Text == "Hour"
+			and ms.Text == "Minute"
+			and hs.Position == UDim2.fromOffset(0, 79)
+			and hs.TextColor3 == L.OnSurfaceVariant
+	)
+	assert(
+		H.find(hourF, "Outline").Enabled == true and H.find(minuteF, "Outline").Enabled == false,
+		"the hour field is the edited one"
+	)
 	print(`[timepicker] Input 12 h: {H.countDescendants(root) + 1} instances`)
 	H.resetOutput()
 	assert(H.countDescendants(root) + 1 == 24, tostring(H.countDescendants(root) + 1))
 	-- focus: the edited field turns primaryContainer, 2 px
 	hourF:CaptureFocus()
 	H.finishTweens()
-	assert(hourF.BackgroundColor3 == L.PrimaryContainer and H.find(hourF, "Outline").Thickness == 2 and hourF.TextColor3 == L.OnPrimaryContainer)
+	assert(
+		hourF.BackgroundColor3 == L.PrimaryContainer
+			and H.find(hourF, "Outline").Thickness == 2
+			and hourF.TextColor3 == L.OnPrimaryContainer
+	)
 	-- a letter is reverted
 	hourF.Text = "0a"
 	assert(hourF.Text == "09" and hm(value:Get()) == "09:05")
@@ -320,7 +401,11 @@ H.section("Input (12 h): layout, typing rules, errors, auto-advance, OnChange us
 	hourF.Text = "13"
 	H.finishTweens()
 	assert(hm(value:Get()) == "01:05" and hs.Text == "Hour must be 1\u{2013}12" and hs.TextColor3 == L.Error, hs.Text)
-	assert(hourF.BackgroundColor3 == L.ErrorContainer and hourF.TextColor3 == L.Error and H.find(hourF, "Outline").Color == L.Error)
+	assert(
+		hourF.BackgroundColor3 == L.ErrorContainer
+			and hourF.TextColor3 == L.Error
+			and H.find(hourF, "Outline").Color == L.Error
+	)
 	-- a third digit replaces the field
 	hourF.Text = "136"
 	-- "6" is valid and a 12 h digit 2..9: on to the minute field (it takes the focus); the hour field now shows the
@@ -328,7 +413,10 @@ H.section("Input (12 h): layout, typing rules, errors, auto-advance, OnChange us
 	assert(hm(value:Get()) == "06:05" and hs.Text == "Hour" and hourF.Text == "06", hourF.Text)
 	assert(H.find(minuteF, "Outline").Enabled == true and minuteF:IsFocused(), "auto-advanced")
 	H.finishTweens()
-	assert(hourF.Text == "06" and hourF.BackgroundColor3 == L.SurfaceContainerHighest, "the other field shows the selector text")
+	assert(
+		hourF.Text == "06" and hourF.BackgroundColor3 == L.SurfaceContainerHighest,
+		"the other field shows the selector text"
+	)
 	-- minutes
 	minuteF.Text = "75"
 	assert(ms.Text == "Minute must be 0\u{2013}59" and hm(value:Get()) == "06:05")
@@ -412,14 +500,20 @@ H.section("Modal: draft / OK commits / Cancel discards; title, sizes, mode toggl
 	local card = H.find(screen, "TimePickerModal")
 	assert((card :: any).Active == true, "the card keeps 3D input out")
 	ClickSink.assertClickSink(card, "the time picker card (a click / dial drag on it must not reach the scrim)")
-	assert(card ~= nil and card.ClassName == "CanvasGroup" and card.Size == UDim2.fromOffset(320, 528), tostring(card and card.Size))
+	assert(
+		card ~= nil and card.ClassName == "CanvasGroup" and card.Size == UDim2.fromOffset(320, 528),
+		tostring(card and card.Size)
+	)
 	assert(card.BackgroundColor3 == L.SurfaceContainerHigh and own(card, "UICorner").CornerRadius == UDim.new(0, 28))
 	local title = H.find(card, "Title")
 	assert(title.Text == "Select Time" and title.Position == UDim2.fromOffset(24, 24))
 	local picker, input = H.find(card, "TimePicker"), H.find(card, "TimeInput")
 	assert(picker.Visible == true and input.Visible == false and picker.Position == UDim2.fromOffset(24, 60))
 	local actions = H.find(card, "Actions")
-	assert(actions.Position == UDim2.fromOffset(24, 456) and actions.Size == UDim2.fromOffset(272, 48), tostring(actions.Position))
+	assert(
+		actions.Position == UDim2.fromOffset(24, 456) and actions.Size == UDim2.fromOffset(272, 48),
+		tostring(actions.Position)
+	)
 	local toggle = H.find(card, "ModeToggle")
 	assert(H.find(toggle, "Icon").Image == "rbxassetid://6034818398", "keyboard icon in picker mode")
 	H.finishTweens()
@@ -460,9 +554,15 @@ H.section("Modal: draft / OK commits / Cancel discards; title, sizes, mode toggl
 	H.advance(0.5)
 	assert(H.find(screen, "TimePickerModal") == nil and overlay.Count:Get() == 0)
 	-- second dialog, 24 h, starting in the input: OK commits
-	local h2 = TimePicker.Modal.open({ Overlay = overlay, Value = value, Is24Hour = true, DisplayMode = "Input", OnConfirm = function(t: Time)
-		table.insert(confirmed, hm(t))
-	end })
+	local h2 = TimePicker.Modal.open({
+		Overlay = overlay,
+		Value = value,
+		Is24Hour = true,
+		DisplayMode = "Input",
+		OnConfirm = function(t: Time)
+			table.insert(confirmed, hm(t))
+		end,
+	})
 	local card2 = H.find(screen, "TimePickerModal")
 	assert(card2.Size == UDim2.fromOffset(264, 243), tostring(card2.Size))
 	local f2 = H.find(card2, "HourField")
@@ -476,34 +576,45 @@ H.section("Modal: draft / OK commits / Cancel discards; title, sizes, mode toggl
 	H.assertNoDebugOutput("modal")
 end)
 
-H.section("Modal: landscape layer -> Horizontal dial (556 x 332); short layer -> input only; scrim cancels; ko", function()
-	local overlay, screen = setupModal(1280, 720)
-	local cancelled = 0
-	TimePicker.Modal.open({ Overlay = overlay, Initial = Clock.time(13, 5), Locale = "ko", OnCancel = function()
-		cancelled += 1
-	end })
-	local card = H.find(screen, "TimePickerModal")
-	assert(card.Size == UDim2.fromOffset(556, 332), tostring(card.Size))
-	assert(H.find(card, "TimePicker").Size == UDim2.fromOffset(508, 256) and H.find(card, "TimePicker").Position == UDim2.fromOffset(24, 16))
-	assert(H.find(card, "Actions").Position == UDim2.fromOffset(24, 276))
-	assert(H.find(card, "Title").Text == "시간 선택" and label(H.find(card, "PM")) == "오후")
-	assert(label(H.find(card, "HourSelector")) == "01")
-	click(H.find(screen, "Scrim"))
-	assert(cancelled == 1)
-	H.advance(0.5)
-	-- a layer at most 300 tall: no dial, no toggle (TimePickerDialogDefaults.MinHeightForTimePicker)
-	H.setAbs(overlay.Layer, 0, 0, 800, 280)
-	TimePicker.Modal.open({ Overlay = overlay, Initial = Clock.time(6, 0) })
-	local card2 = H.find(screen, "TimePickerModal")
-	assert(card2.Size == UDim2.fromOffset(320, 243) and H.find(card2, "TimeInput").Visible == true)
-	assert(H.find(card2, "ModeToggle").Visible == false)
-	assert(own(card2, "UIScale").Scale < 1, "fits the short layer")
-	H.find(card2, "HourField"):ReleaseFocus()
-	click(buttonByLabel(card2, "Cancel"))
-	H.advance(0.5)
-	q.dispose(screen)
-	H.assertNoDebugOutput("modal landscape")
-end)
+H.section(
+	"Modal: landscape layer -> Horizontal dial (556 x 332); short layer -> input only; scrim cancels; ko",
+	function()
+		local overlay, screen = setupModal(1280, 720)
+		local cancelled = 0
+		TimePicker.Modal.open({
+			Overlay = overlay,
+			Initial = Clock.time(13, 5),
+			Locale = "ko",
+			OnCancel = function()
+				cancelled += 1
+			end,
+		})
+		local card = H.find(screen, "TimePickerModal")
+		assert(card.Size == UDim2.fromOffset(556, 332), tostring(card.Size))
+		assert(
+			H.find(card, "TimePicker").Size == UDim2.fromOffset(508, 256)
+				and H.find(card, "TimePicker").Position == UDim2.fromOffset(24, 16)
+		)
+		assert(H.find(card, "Actions").Position == UDim2.fromOffset(24, 276))
+		assert(H.find(card, "Title").Text == "시간 선택" and label(H.find(card, "PM")) == "오후")
+		assert(label(H.find(card, "HourSelector")) == "01")
+		click(H.find(screen, "Scrim"))
+		assert(cancelled == 1)
+		H.advance(0.5)
+		-- a layer at most 300 tall: no dial, no toggle (TimePickerDialogDefaults.MinHeightForTimePicker)
+		H.setAbs(overlay.Layer, 0, 0, 800, 280)
+		TimePicker.Modal.open({ Overlay = overlay, Initial = Clock.time(6, 0) })
+		local card2 = H.find(screen, "TimePickerModal")
+		assert(card2.Size == UDim2.fromOffset(320, 243) and H.find(card2, "TimeInput").Visible == true)
+		assert(H.find(card2, "ModeToggle").Visible == false)
+		assert(own(card2, "UIScale").Scale < 1, "fits the short layer")
+		H.find(card2, "HourField"):ReleaseFocus()
+		click(buttonByLabel(card2, "Cancel"))
+		H.advance(0.5)
+		q.dispose(screen)
+		H.assertNoDebugOutput("modal landscape")
+	end
+)
 
 H.section("Modal: default value is the time now at UtcOffset; icons overridden away -> glyph toggle", function()
 	local overlay, screen = setupModal()
@@ -529,7 +640,8 @@ H.section("Hooks / Modifier on the hosts; ripples bounded; dispose leaves nothin
 		end) }
 	end
 	local value = q.Source(Clock.time(10, 10))
-	local dial = TimePicker.Dial({ Value = value, Hooks = hooks(), Modifier = FrameModifier():Position(UDim2.fromOffset(5, 6)) })
+	local dial =
+		TimePicker.Dial({ Value = value, Hooks = hooks(), Modifier = FrameModifier():Position(UDim2.fromOffset(5, 6)) })
 	local input = TimePicker.Input({ Value = value, Hooks = hooks() })
 	assert(seen[1] == dial and seen[2] == input, "Hooks reached the hosts")
 	assert(dial.Position == UDim2.fromOffset(5, 6))

@@ -65,8 +65,14 @@ do
 	Brand.RefBrand:Register(plain)
 
 	assert(Brand.isRef(pre) and Brand.isRef(post) and Brand.isRef(plain), "isRef passes {Ref, PreRef, PostRef}")
-	assert(Brand.isPreRef(pre) and not Brand.isPreRef(post) and not Brand.isPreRef(plain), "isPreRef is the most specific identity")
-	assert(Brand.isPostRef(post) and not Brand.isPostRef(pre) and not Brand.isPostRef(plain), "isPostRef is the most specific identity")
+	assert(
+		Brand.isPreRef(pre) and not Brand.isPreRef(post) and not Brand.isPreRef(plain),
+		"isPreRef is the most specific identity"
+	)
+	assert(
+		Brand.isPostRef(post) and not Brand.isPostRef(pre) and not Brand.isPostRef(plain),
+		"isPostRef is the most specific identity"
+	)
 	-- Leaf 매치 핸들러가 쓰는 좁힘(`isRef(v) and not isPreRef(v) and not isPostRef(v)`)
 	local function isPlainRef(v)
 		return Brand.isRef(v) and not Brand.isPreRef(v) and not Brand.isPostRef(v)

@@ -38,9 +38,12 @@ return StoryKit.story({
 			}
 		end, c.Size, c.Contained)
 		return page(theme, follow, {
-			caption(theme, show<<any>>(c.Value, "Value = ", function(v: number)
-				return string.format("%.2f", v)
-			end)),
+			caption(
+				theme,
+				show<<any>>(c.Value, "Value = ", function(v: number)
+					return string.format("%.2f", v)
+				end)
+			),
 			holder(
 				260,
 				StoryKit.rebuild<<Look>>(look, function(l: Look)
@@ -59,7 +62,12 @@ return StoryKit.story({
 						if value ~= nil
 							then Material.WavyProgress({ Value = value, Visible = c.Visible, Theme = theme })
 							else q.None,
-						Material.LoadingIndicator({ Size = l.Size, Contained = l.Contained, Visible = c.Visible, Theme = theme }),
+						Material.LoadingIndicator({
+							Size = l.Size,
+							Contained = l.Contained,
+							Visible = c.Visible,
+							Theme = theme,
+						}),
 						Frame {
 							Name = "Rings",
 							Size = UDim2.new(1, 0, 0, l.Size),
@@ -70,10 +78,34 @@ return StoryKit.story({
 								SortOrder = Enum.SortOrder.LayoutOrder,
 								Padding = UDim.new(0, 12),
 							},
-							Material.CircularProgress({ Value = value, Size = l.Size, Thickness = l.Size * 0.05, Visible = c.Visible, Theme = theme }),
-							Material.CircularProgress({ Value = value, Size = l.Size, Thickness = l.Size * 0.10, Visible = c.Visible, Theme = theme }),
-							Material.CircularProgress({ Value = value, Size = l.Size, Thickness = l.Size * 0.15, Visible = c.Visible, Theme = theme }),
-							Material.CircularProgress({ Value = value, Size = l.Size, Thickness = l.Size * 0.20, Visible = c.Visible, Theme = theme }),
+							Material.CircularProgress({
+								Value = value,
+								Size = l.Size,
+								Thickness = l.Size * 0.05,
+								Visible = c.Visible,
+								Theme = theme,
+							}),
+							Material.CircularProgress({
+								Value = value,
+								Size = l.Size,
+								Thickness = l.Size * 0.10,
+								Visible = c.Visible,
+								Theme = theme,
+							}),
+							Material.CircularProgress({
+								Value = value,
+								Size = l.Size,
+								Thickness = l.Size * 0.15,
+								Visible = c.Visible,
+								Theme = theme,
+							}),
+							Material.CircularProgress({
+								Value = value,
+								Size = l.Size,
+								Thickness = l.Size * 0.20,
+								Visible = c.Visible,
+								Theme = theme,
+							}),
 						},
 					}
 				end)

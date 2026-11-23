@@ -86,7 +86,10 @@ do
 	-- (B) 분기: leaf 철거(nil) 후 NoneHandler 설치 -> nil 재귀 -> NilHandler가 0 등록
 	-- (nil, true) - retractFrom 경유 단순 철거 신호
 	-- Ref: H-258 H-281
-	assert(log[1] == "leaf:retract:1:nil:true", "previous occupant retracted by the descending diff, flagged as teardown")
+	assert(
+		log[1] == "leaf:retract:1:nil:true",
+		"previous occupant retracted by the descending diff, flagged as teardown"
+	)
 	assert(sources[2]:Get() == 0, "trailing offset follows the 0 contribution")
 
 	-- 자리 1: None -> 값 (복원)

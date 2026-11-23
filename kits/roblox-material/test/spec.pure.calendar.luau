@@ -26,7 +26,18 @@ local function throws(f: () -> any, msg: string)
 end
 
 -- leap years
-for y, want in { [1900] = false, [2000] = true, [2024] = true, [2100] = false, [2400] = true, [2023] = false, [1600] = true, [4] = true } do
+for y, want in
+	{
+		[1900] = false,
+		[2000] = true,
+		[2024] = true,
+		[2100] = false,
+		[2400] = true,
+		[2023] = false,
+		[1600] = true,
+		[4] = true,
+	}
+do
 	eq(C.isLeapYear(y), want, "leap " .. y)
 end
 
@@ -36,8 +47,12 @@ for m = 1, 12 do
 	eq(C.daysInMonth(2023, m), normal[m], "dim 2023-" .. m)
 	eq(C.daysInMonth(2024, m), if m == 2 then 29 else normal[m], "dim 2024-" .. m)
 end
-throws(function() return C.daysInMonth(2024, 13) end, "dim month 13")
-throws(function() return C.daysInMonth(2024, 0) end, "dim month 0")
+throws(function()
+	return C.daysInMonth(2024, 13)
+end, "dim month 13")
+throws(function()
+	return C.daysInMonth(2024, 0)
+end, "dim month 0")
 
 -- validation
 check(C.isValid(2024, 2, 29), "2024-02-29 valid")
@@ -49,15 +64,23 @@ check(not C.isValid(0, 1, 1), "year 0 invalid")
 check(not C.isValid(10000, 1, 1), "year 10000 invalid")
 check(not C.isValid(2025.5, 1, 1), "fractional year invalid")
 check(not C.isValid(2025, 1, 1.5), "fractional day invalid")
-throws(function() return C.date(2025, 2, 29) end, "date(2025,2,29)")
+throws(function()
+	return C.date(2025, 2, 29)
+end, "date(2025,2,29)")
 local ok, err = pcall(C.date, 2025, 2, 30)
 check(not ok and string.find(tostring(err), "not a valid date", 1, true) ~= nil, "date error message")
 check(table.isfrozen(d(2026, 10, 5)), "date frozen")
 
 -- weekday anchors
 local anchors: { { number } } = {
-	{ 2000, 1, 1, 6 }, { 1970, 1, 1, 4 }, { 2026, 10, 5, 1 }, { 1900, 1, 1, 1 },
-	{ 9999, 12, 31, 5 }, { 1, 1, 1, 1 }, { 2024, 2, 29, 4 }, { 2000, 2, 29, 2 },
+	{ 2000, 1, 1, 6 },
+	{ 1970, 1, 1, 4 },
+	{ 2026, 10, 5, 1 },
+	{ 1900, 1, 1, 1 },
+	{ 9999, 12, 31, 5 },
+	{ 1, 1, 1, 1 },
+	{ 2024, 2, 29, 4 },
+	{ 2000, 2, 29, 2 },
 }
 for _, a in anchors do
 	eq(C.weekday(d(a[1], a[2], a[3])), a[4], ("weekday %d-%d-%d"):format(a[1], a[2], a[3]))
@@ -87,10 +110,16 @@ do
 	while not (y == 2401 and m == 1 and dd == 1) do
 		local cur = d(y, m, dd)
 		local o = C.toOrdinal(cur)
-		if o ~= ord0 + n then bad += 1 end
+		if o ~= ord0 + n then
+			bad += 1
+		end
 		local back = C.fromOrdinal(o)
-		if back.Year ~= y or back.Month ~= m or back.Day ~= dd then bad += 1 end
-		if C.weekday(cur) ~= wd then bad += 1 end
+		if back.Year ~= y or back.Month ~= m or back.Day ~= dd then
+			bad += 1
+		end
+		if C.weekday(cur) ~= wd then
+			bad += 1
+		end
 		-- advance
 		n += 1
 		wd = (wd + 1) % 7
@@ -165,7 +194,9 @@ check(C.isInRange(d(2000, 1, 1), nil, nil), "range open")
 eq(table.concat(C.weekdayOrder(), ","), "0,1,2,3,4,5,6", "order default")
 eq(table.concat(C.weekdayOrder(1), ","), "1,2,3,4,5,6,0", "order monday")
 eq(table.concat(C.weekdayOrder(6), ","), "6,0,1,2,3,4,5", "order saturday")
-throws(function() return C.weekdayOrder(7) end, "order 7")
+throws(function()
+	return C.weekdayOrder(7)
+end, "order 7")
 
 -- monthGrid
 local function gridCheck(y: number, m: number, fdow: number, fixed: boolean)
@@ -213,7 +244,9 @@ do
 	end
 	local all = true
 	for w = 0, 6 do
-		if not seen[w] then all = false end
+		if not seen[w] then
+			all = false
+		end
 	end
 	check(all, "all weekdays occur as month start")
 end
@@ -234,8 +267,12 @@ do
 	g = C.monthGrid(9999, 12)
 	eq(iso(g[6][7].Date), "9999-12-31", "edge clamp last cell")
 end
-throws(function() return C.monthGrid(2026, 13) end, "monthGrid month 13")
-throws(function() return C.monthGrid(2026, 1, { FirstDayOfWeek = 9 }) end, "monthGrid fdow 9")
+throws(function()
+	return C.monthGrid(2026, 13)
+end, "monthGrid month 13")
+throws(function()
+	return C.monthGrid(2026, 1, { FirstDayOfWeek = 9 })
+end, "monthGrid fdow 9")
 
 -- navigation
 check(C.canGoToPrevMonth(2026, 10, nil), "prev open")
@@ -254,8 +291,20 @@ eq(iso(C.firstSelectableInMonth(2026, 10, d(2026, 10, 12), nil)), "2026-10-12", 
 eq(iso(C.firstSelectableInMonth(2026, 10, d(2026, 10, 12), d(2026, 10, 12))), "2026-10-12", "single day")
 eq(iso(C.firstSelectableInMonth(2026, 10, d(2026, 11, 1), nil)), "nil", "none after min")
 eq(iso(C.firstSelectableInMonth(2026, 10, nil, d(2026, 9, 30))), "nil", "none before max")
-eq(iso(C.firstSelectableInMonth(2026, 10, nil, nil, function(x: Date) return C.weekday(x) == 4 or C.weekday(x) == 5 end)), "2026-10-03", "skips disabled (Thu,Fri)")
-eq(iso(C.firstSelectableInMonth(2026, 10, nil, nil, function() return true end)), "nil", "all disabled")
+eq(
+	iso(C.firstSelectableInMonth(2026, 10, nil, nil, function(x: Date)
+		return C.weekday(x) == 4 or C.weekday(x) == 5
+	end)),
+	"2026-10-03",
+	"skips disabled (Thu,Fri)"
+)
+eq(
+	iso(C.firstSelectableInMonth(2026, 10, nil, nil, function()
+		return true
+	end)),
+	"nil",
+	"all disabled"
+)
 
 local t = d(2026, 10, 7) -- Wednesday
 eq(iso(C.moveFocus(t, "left")), "2026-10-06", "left")
@@ -277,8 +326,14 @@ eq(iso(C.moveFocus(d(2026, 10, 3), "left", bounds)), "2026-10-03", "left clamped
 eq(iso(C.moveFocus(d(2026, 10, 5), "up", bounds)), "2026-10-03", "up clamped at min")
 eq(iso(C.moveFocus(d(2026, 10, 20), "right", bounds)), "2026-10-20", "right clamped at max")
 eq(iso(C.moveFocus(d(2026, 10, 18), "pageDown", bounds)), "2026-10-20", "page clamped at max")
-eq(iso(C.moveFocus(d(2026, 10, 5), "home", { Min = d(2026, 10, 5) })), "2026-10-05", "home clamped (Sun-start, min Mon)")
-throws(function() return C.moveFocus(t, "bogus" :: any) end, "unknown action")
+eq(
+	iso(C.moveFocus(d(2026, 10, 5), "home", { Min = d(2026, 10, 5) })),
+	"2026-10-05",
+	"home clamped (Sun-start, min Mon)"
+)
+throws(function()
+	return C.moveFocus(t, "bogus" :: any)
+end, "unknown action")
 
 -- ISO parse / format
 eq(C.formatISO(d(2026, 10, 5)), "2026-10-05", "formatISO")
@@ -287,7 +342,21 @@ do
 	local p, why = C.parseISO("2026-10-05")
 	eq(iso(p), "2026-10-05", "parseISO ok")
 	check(why == nil, "parseISO no reason")
-	for _, bad in { "2025-02-29", "2026-13-01", "2026-00-10", "2026-10-32", "2026-1-5", "20261005", "", "abc", "2026-10-05x", " 2026-10-05", "0000-01-01" } do
+	for _, bad in
+		{
+			"2025-02-29",
+			"2026-13-01",
+			"2026-00-10",
+			"2026-10-32",
+			"2026-1-5",
+			"20261005",
+			"",
+			"abc",
+			"2026-10-05x",
+			" 2026-10-05",
+			"0000-01-01",
+		}
+	do
 		local r, reason = C.parseISO(bad)
 		check(r == nil and reason ~= nil, "parseISO rejects '" .. bad .. "'")
 	end
@@ -298,7 +367,9 @@ do
 	local bad = 0
 	for _ = 1, 2000 do
 		local back = C.parseISO(C.formatISO(cur))
-		if not back or not C.equals(back, cur) then bad += 1 end
+		if not back or not C.equals(back, cur) then
+			bad += 1
+		end
 		cur = C.addDays(cur, 1)
 	end
 	eq(bad, 0, "ISO round trip")
@@ -322,7 +393,9 @@ eq(C.format(fd, "MMMM", "ko"), "10월", "fmt ko month")
 eq(C.format(fd, C.locales.ko.LongPattern, "ko"), "2026년 10월 5일", "ko LongPattern")
 eq(C.format(fd, C.locales.en.LongPattern), "October 5, 2026", "en LongPattern")
 eq(C.format(d(7, 3, 9), "YYYY-MM-DD"), "0007-03-09", "fmt pad year")
-throws(function() return C.format(fd, "D", "xx") end, "unknown locale")
+throws(function()
+	return C.format(fd, "D", "xx")
+end, "unknown locale")
 for wd = 0, 6 do
 	eq(C.weekdayName("ko", wd, true), ({ "일", "월", "화", "수", "목", "금", "토" })[wd + 1], "ko wd " .. wd)
 end
@@ -332,11 +405,21 @@ eq(C.monthName("en", 2, true), "Feb", "en month short")
 -- parseLocalized
 do
 	local good: { { string } } = {
-		{ "2026-10-05", "en" }, { "2026/10/05", "en" }, { "2026.10.05", "en" }, { "2026.10.5.", "ko" },
-		{ "  2026-10-5  ", "en" }, { "2026/1/5", "en" }, { "2026 . 10 . 05", "en" },
-		{ "2026년 10월 5일", "ko" }, { "2026년10월5일", "ko" }, { "2026년 10월 05일", "en" },
-		{ "October 5, 2026", "en" }, { "Oct 5, 2026", "en" }, { "oct. 5 2026", "en" },
-		{ "October 05,2026", "en" }, { "Oct 5 , 2026", "en" },
+		{ "2026-10-05", "en" },
+		{ "2026/10/05", "en" },
+		{ "2026.10.05", "en" },
+		{ "2026.10.5.", "ko" },
+		{ "  2026-10-5  ", "en" },
+		{ "2026/1/5", "en" },
+		{ "2026 . 10 . 05", "en" },
+		{ "2026년 10월 5일", "ko" },
+		{ "2026년10월5일", "ko" },
+		{ "2026년 10월 05일", "en" },
+		{ "October 5, 2026", "en" },
+		{ "Oct 5, 2026", "en" },
+		{ "oct. 5 2026", "en" },
+		{ "October 05,2026", "en" },
+		{ "Oct 5 , 2026", "en" },
 	}
 	for _, g in good do
 		local r, why = C.parseLocalized(g[1], g[2])
@@ -344,9 +427,23 @@ do
 		eq(iso(r), want, ("parseLocalized '%s' (%s) %s"):format(g[1], g[2], tostring(why)))
 	end
 	local bad: { string } = {
-		"2025-02-29", "2025/02/29", "2025년 2월 29일", "2026-13-01", "2026-10-00", "", "   ", "hello",
-		"2026-10/05", "10/5/2026", "2026년 13월 1일", "Foo 5, 2026", "February 30, 2026", "0000-01-01", "2026-10-05-1",
-		"October 52026", "October 5,,2026",
+		"2025-02-29",
+		"2025/02/29",
+		"2025년 2월 29일",
+		"2026-13-01",
+		"2026-10-00",
+		"",
+		"   ",
+		"hello",
+		"2026-10/05",
+		"10/5/2026",
+		"2026년 13월 1일",
+		"Foo 5, 2026",
+		"February 30, 2026",
+		"0000-01-01",
+		"2026-10-05-1",
+		"October 52026",
+		"October 5,,2026",
 	}
 	for _, b in bad do
 		local r, why = C.parseLocalized(b, "en")
@@ -361,7 +458,9 @@ do
 		for _, loc in { "en", "ko" } do
 			local text = C.format(cur, (C.locales :: { [string]: C.Locale })[loc].LongPattern, loc)
 			local back = C.parseLocalized(text, loc)
-			if not back or not C.equals(back, cur) then badc += 1 end
+			if not back or not C.equals(back, cur) then
+				badc += 1
+			end
 		end
 		cur = C.addDays(cur, 1)
 	end
@@ -385,14 +484,62 @@ do
 end
 
 -- today
-eq(iso(C.today(function() return 0 end)), "1970-01-01", "today epoch")
-eq(iso(C.today(function() return 86399 end)), "1970-01-01", "today end of day")
-eq(iso(C.today(function() return 86400 end)), "1970-01-02", "today next day")
-eq(iso(C.today(function() return -1 end)), "1969-12-31", "today negative")
-eq(iso(C.today(function() return 1759622400 end)), "2025-10-05", "today 2025-10-05T00:00Z")
-eq(iso(C.today(function() return 1759622400 - 1 end)), "2025-10-04", "today 1s before")
-eq(iso(C.today(function() return 1759622400 - 1 end, 9 * 3600)), "2025-10-05", "today KST offset")
-eq(iso(C.today(function() return 1759622400 end, -5 * 3600)), "2025-10-04", "today negative offset")
+eq(
+	iso(C.today(function()
+		return 0
+	end)),
+	"1970-01-01",
+	"today epoch"
+)
+eq(
+	iso(C.today(function()
+		return 86399
+	end)),
+	"1970-01-01",
+	"today end of day"
+)
+eq(
+	iso(C.today(function()
+		return 86400
+	end)),
+	"1970-01-02",
+	"today next day"
+)
+eq(
+	iso(C.today(function()
+		return -1
+	end)),
+	"1969-12-31",
+	"today negative"
+)
+eq(
+	iso(C.today(function()
+		return 1759622400
+	end)),
+	"2025-10-05",
+	"today 2025-10-05T00:00Z"
+)
+eq(
+	iso(C.today(function()
+		return 1759622400 - 1
+	end)),
+	"2025-10-04",
+	"today 1s before"
+)
+eq(
+	iso(C.today(function()
+		return 1759622400 - 1
+	end, 9 * 3600)),
+	"2025-10-05",
+	"today KST offset"
+)
+eq(
+	iso(C.today(function()
+		return 1759622400
+	end, -5 * 3600)),
+	"2025-10-04",
+	"today negative offset"
+)
 check(C.isValid(C.today().Year, C.today().Month, C.today().Day), "today() default valid")
 
 print(("calendar spec: %d checks, %d failed"):format(count, failed))

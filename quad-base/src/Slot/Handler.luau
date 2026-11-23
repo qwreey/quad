@@ -50,7 +50,9 @@ local function register(dispatch: any, module: any)
 			end
 			return function(nextValue: any, _retracting: boolean)
 				-- nextValue is nil or a Slot the same handler will process (typed)
-				if slotValue == nextValue then return end
+				if slotValue == nextValue then
+					return
+				end
 				internal.unmountSlotTree(slotValue)
 				-- The one terminal-registration body
 				-- Ref: H-39

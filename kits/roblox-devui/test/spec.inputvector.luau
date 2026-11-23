@@ -22,7 +22,11 @@ end
 -- a Drag field: click (press + release in place) opens its editor, then type and commit
 local function clickType(box: any, text: string)
 	box.CaptureFocus = function() end
-	H.fire(box, "InputBegan", H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(0, 0, 0) }))
+	H.fire(
+		box,
+		"InputBegan",
+		H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(0, 0, 0) })
+	)
 	UIS.InputEnded:Fire(
 		H.input({
 			UserInputType = Enum.UserInputType.MouseButton1,

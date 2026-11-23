@@ -118,7 +118,12 @@ function Demo.DemoWindow(props: DemoProps?): Frame
 				Style = style,
 				Children = function(scope)
 					return Kids(
-						Devui.MenuToggle({ Text = "Style Editor", Value = styleEditorOpen, Scope = scope, Style = style }),
+						Devui.MenuToggle({
+							Text = "Style Editor",
+							Value = styleEditorOpen,
+							Scope = scope,
+							Style = style,
+						}),
 						Devui.MenuToggle({ Text = "Runtime Info", Value = runtimeOpen, Scope = scope, Style = style })
 					)
 				end,

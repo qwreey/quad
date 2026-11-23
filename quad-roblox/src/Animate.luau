@@ -66,16 +66,29 @@ end
 -- an `Info` State gets the "while it holds a value" wording (one holding nil leaves the
 -- tween Info-less, the convenience fields then apply).
 -- Ref: 2026-10-06 round14 Q179, round14 check pass code-review 4 and 5
-local function warnUnknownOptions(info: { [any]: any }, warnInfoOverlap: (string, any, boolean) -> (), isState: (any) -> boolean, debugPrint: (string) -> ())
+local function warnUnknownOptions(
+	info: { [any]: any },
+	warnInfoOverlap: (string, any, boolean) -> (),
+	isState: (any) -> boolean,
+	debugPrint: (string) -> ()
+)
 	for key in info do
 		if not KNOWN_OPTIONS[key] then
-			debugPrint(`Animate: unknown option "{tostring(key)}" is ignored (known: {table.concat(FIELDS, ", ")}, CanAnimate)`)
+			debugPrint(
+				`Animate: unknown option "{tostring(key)}" is ignored (known: {table.concat(FIELDS, ", ")}, CanAnimate)`
+			)
 		end
 	end
 	warnInfoOverlap("Animate", info, isState(info.Info))
 end
 
-local function install(quad: any, validateFields: (any, any?) -> (), tweenOutermost: (any) -> any, warnInfoOverlap: (string, any, boolean) -> (), debugPrint: (string) -> ()): any
+local function install(
+	quad: any,
+	validateFields: (any, any?) -> (),
+	tweenOutermost: (any) -> any,
+	warnInfoOverlap: (string, any, boolean) -> (),
+	debugPrint: (string) -> ()
+): any
 	local isState = quad.isState
 	local None = quad.None
 	-- the error namespace shared with quad-base
@@ -94,7 +107,10 @@ local function install(quad: any, validateFields: (any, any?) -> (), tweenOuterm
 
 	local function Animate(info: any): any
 		if type(info) ~= "table" then
-			Err.errorBeforeNearest(`Quad0214 Animate: options must be a table, e.g. Animate\{ Time = ... \} (got {typeof(info)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0214 Animate: options must be a table, e.g. Animate\{ Time = ... \} (got {typeof(info)})`,
+				SURFACE
+			)
 		end
 		if quad.debug then
 			warnUnknownOptions(info, warnInfoOverlap, isState, debugPrint) -- debug layer (top of file)
@@ -121,7 +137,10 @@ local function install(quad: any, validateFields: (any, any?) -> (), tweenOuterm
 		-- Ref: 2026-09-28 round13 Q116 (a)
 		local canAnimateOpt = info.CanAnimate
 		if canAnimateOpt ~= nil and not isState(canAnimateOpt) and type(canAnimateOpt) ~= "boolean" then
-			Err.errorBeforeNearest(`Quad0253 Animate: CanAnimate must be a boolean or a State<boolean> (got {typeof(canAnimateOpt)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0253 Animate: CanAnimate must be a boolean or a State<boolean> (got {typeof(canAnimateOpt)})`,
+				SURFACE
+			)
 		end
 		return function(self: any): any
 			-- A State-only factory, the Operator `Quad0018`
@@ -131,6 +150,8 @@ local function install(quad: any, validateFields: (any, any?) -> (), tweenOuterm
 			-- line; the setter transform arm is untagged, so there it falls back to this line.
 			-- Ref: 2026-09-28 round13 Q104 (a), H-250
 			if not isState(self) then
+				-- the error-code note must sit on the id line, and the id is inside a multi-line interpolation once formatted
+				-- stylua: ignore
 				Err.errorBeforeNearest(`Quad0018 Animate: Apply target must be a State (got {if quad.isModifier(self) then "Modifier" elseif quad.isTag(self) then "Tag" else typeof(self)}) - put the Animate on the State that feeds the field: state:Apply(q.Animate\{ ... \})`, SURFACE) -- error-code: shared
 			end
 			return self:Compute(function(selfH: any): any
@@ -149,7 +170,10 @@ local function install(quad: any, validateFields: (any, any?) -> (), tweenOuterm
 				elseif type(canAnimate) ~= "boolean" then
 					-- a State-valued CanAnimate, resolved per run (its own ID - one raise site, one ID)
 					-- Ref: Q116 (a)
-					Err.errorBefore(`Quad0254 Animate: CanAnimate State must hold a boolean or nil (got {typeof(canAnimate)})`, SURFACE)
+					Err.errorBefore(
+						`Quad0254 Animate: CanAnimate State must hold a boolean or nil (got {typeof(canAnimate)})`,
+						SURFACE
+					)
 				end
 				if not canAnimate then
 					-- callbacks must still fire without animation
@@ -163,7 +187,14 @@ local function install(quad: any, validateFields: (any, any?) -> (), tweenOuterm
 					if started == nil and completed == nil and cancelled == nil then
 						return v -- bypass: plain value, no Tween wrapper
 					end
-					return tweenOutermost({ Value = v, Time = 0, Dedup = resolve(info.Dedup), Started = started, Completed = completed, Cancelled = cancelled })
+					return tweenOutermost({
+						Value = v,
+						Time = 0,
+						Dedup = resolve(info.Dedup),
+						Started = started,
+						Completed = completed,
+						Cancelled = cancelled,
+					})
 				end
 
 				local opts: { [string]: any } = { Value = v }

@@ -13,7 +13,6 @@
 local Types = require("./types")
 
 return function(S: Types.SlotInternal, module: any)
-
 	-- reindexFrom: rewrite bk.indexOfElement from `from` to end. Every place
 	-- that shifts _elements calls this - regardless of materialization.
 	local function reindexFrom(self: any, from: number)
@@ -80,7 +79,9 @@ return function(S: Types.SlotInternal, module: any)
 	-- raw* tail and the reconcile/List tails.
 	-- Ref: 2026-09-03 H-119 dispatch-core-plan.md
 	local function maybeRecompute(self: any, bk: any)
-		if S.BK._getBlocker(self).Blocking or bk.recomputeBlocker.Blocking then return end
+		if S.BK._getBlocker(self).Blocking or bk.recomputeBlocker.Blocking then
+			return
+		end
 		S.BK._recompute(self, bk)
 	end
 
@@ -88,7 +89,9 @@ return function(S: Types.SlotInternal, module: any)
 	-- only; constants have none) goes with the position.
 	local function unbindObserverAt(bk: any, index: number)
 		local observer = bk.observers[index]
-		if observer then module.Backend.unbindLifetime(observer) end
+		if observer then
+			module.Backend.unbindLifetime(observer)
+		end
 	end
 
 	-- vacate - the shared tail of the raw 3-family (rawRemove/rawUnmount/
@@ -151,7 +154,13 @@ return function(S: Types.SlotInternal, module: any)
 	-- No pcall (contract): a backend call that throws leaves the flag up on the chain, like a throw
 	-- inside the attach window.
 	-- Ref: 2026-10-12 2026-10-13 Q52 Q185 Q186 round14
-	local function rawAdd(self: any, element: any, index: number?, fromDetached: boolean?, deferPhysical: boolean?): number
+	local function rawAdd(
+		self: any,
+		element: any,
+		index: number?,
+		fromDetached: boolean?,
+		deferPhysical: boolean?
+	): number
 		S.claimOwner(element, self, fromDetached)
 		index = index or (#self._elements + 1)
 		table.insert(self._elements, index, element)
@@ -190,8 +199,14 @@ return function(S: Types.SlotInternal, module: any)
 	-- non-destroying rawReplace, rawSplice): unmount (logical only when the
 	-- caller batches the physical op), then drop a sugar wrapper's inner claim.
 	local function leaveAsElement(element: any, deferPhysical: boolean?)
-		if deferPhysical then S.teardownTree(element) else S.unmountSlotTree(element) end
-		if element._wrapped ~= nil then S.releaseSugarWrapper(element) end
+		if deferPhysical then
+			S.teardownTree(element)
+		else
+			S.unmountSlotTree(element)
+		end
+		if element._wrapped ~= nil then
+			S.releaseSugarWrapper(element)
+		end
 	end
 
 	-- raw 3-family - two axes decide the head (destroy? / release ownership?),
@@ -207,7 +222,8 @@ return function(S: Types.SlotInternal, module: any)
 		-- Backend-call window (see the raw layer note above)
 		-- Ref: Q185 Q186
 		local chainSlots, chainOlds = raiseChain(self)
-		if S.isSlot(element) then S.destroySlotTree(element)
+		if S.isSlot(element) then
+			S.destroySlotTree(element)
 		elseif self._mounted then
 			module.Backend.nativeRemove(self._mountedInst, S.BK.getOffsetAt(self, index), { element })
 		else
@@ -229,7 +245,8 @@ return function(S: Types.SlotInternal, module: any)
 		-- ExtractAll/Splice - 3000 elements at depth 20, 5.7 -> 18 ms in mock; accepted.)
 		-- Ref: 2026-10-15 Q185 Q186
 		local chainSlots, chainOlds = raiseChain(self)
-		if S.isSlot(element) then leaveAsElement(element, deferPhysical)
+		if S.isSlot(element) then
+			leaveAsElement(element, deferPhysical)
 		elseif self._mounted and not deferPhysical then
 			module.Backend.nativeExtract(self._mountedInst, S.BK.getOffsetAt(self, index), { element })
 		end
@@ -246,7 +263,8 @@ return function(S: Types.SlotInternal, module: any)
 		-- (no backend-call window here: rawDetach is reached only from a `:List` reconcile, and a `:List`
 		-- Slot refuses every public CRUD already -`assertManual`.)
 		-- Ref: Q185
-		if S.isSlot(element) then S.unmountSlotTree(element)
+		if S.isSlot(element) then
+			S.unmountSlotTree(element)
 		elseif self._mounted then
 			module.Backend.nativeExtract(self._mountedInst, S.BK.getOffsetAt(self, index), { element })
 		end
@@ -282,8 +300,12 @@ return function(S: Types.SlotInternal, module: any)
 				-- Unmaterialized: nothing to tear down, but a sugar wrapper that
 				-- was mounted earlier still holds its claim - release.
 				-- Ref: H6-23 H6-24
-				if self._physicalTarget ~= nil then S.teardownTree(oldElement) end
-				if oldElement._wrapped ~= nil then S.releaseSugarWrapper(oldElement) end
+				if self._physicalTarget ~= nil then
+					S.teardownTree(oldElement)
+				end
+				if oldElement._wrapped ~= nil then
+					S.releaseSugarWrapper(oldElement)
+				end
 			end
 			if self._physicalTarget ~= nil and S.isSlot(newElement) then
 				S.attachSlot(newElement, self._physicalTarget, self, index, false)
@@ -299,7 +321,11 @@ return function(S: Types.SlotInternal, module: any)
 		local offset = S.BK.getOffsetAt(self, index)
 		if S.isSlot(oldElement) or S.isSlot(newElement) then
 			if S.isSlot(oldElement) then
-				if destroyOld then S.destroySlotTree(oldElement) else leaveAsElement(oldElement) end
+				if destroyOld then
+					S.destroySlotTree(oldElement)
+				else
+					leaveAsElement(oldElement)
+				end
 			else
 				local op = if destroyOld then module.Backend.nativeRemove else module.Backend.nativeExtract
 				op(self._mountedInst, offset, { oldElement })
@@ -329,15 +355,21 @@ return function(S: Types.SlotInternal, module: any)
 	local function rotateInPlace(arr: any, from: number, to: number)
 		local v = arr[from]
 		if from < to then
-			for i = from, to - 1 do arr[i] = arr[i + 1] end
+			for i = from, to - 1 do
+				arr[i] = arr[i + 1]
+			end
 		else
-			for i = from, to + 1, -1 do arr[i] = arr[i - 1] end
+			for i = from, to + 1, -1 do
+				arr[i] = arr[i - 1]
+			end
 		end
 		arr[to] = v
 	end
 
 	local function rawMove(self: any, fromIndex: number, toIndex: number)
-		if fromIndex == toIndex then return end
+		if fromIndex == toIndex then
+			return
+		end
 		local els = self._elements
 		if self._mounted then
 			-- raw* regulation 5, 6: the physical op gets the flattened leaves and
@@ -359,7 +391,9 @@ return function(S: Types.SlotInternal, module: any)
 		-- Only the rotated span, not the tail
 		-- Ref: H-505
 		reindexRange(self, lo, math.max(fromIndex, toIndex))
-		if self._physicalTarget == nil then return end
+		if self._physicalTarget == nil then
+			return
+		end
 		-- raw* regulation 1 - lengthList/sourceList/observers move with the
 		-- SAME permutation as _elements. sourceList especially is ELEMENT-bound
 		-- (a nested Slot's own .Offset), not position-bound; permuting only
@@ -378,20 +412,26 @@ return function(S: Types.SlotInternal, module: any)
 	-- rawSwap: the O(1) pair exchange - the middle stays put (that is why
 	-- nativeSwap exists apart from nativeMove). Same regulations as rawMove.
 	local function rawSwap(self: any, indexA: number, indexB: number)
-		if indexA == indexB then return end
+		if indexA == indexB then
+			return
+		end
 		local els = self._elements
 		local lo, hi = math.min(indexA, indexB), math.max(indexA, indexB)
 		if self._mounted then
 			module.Backend.nativeSwap(
 				self._mountedInst,
-				S.BK.getOffsetAt(self, lo), S.leavesOf(els[lo]),
-				S.BK.getOffsetAt(self, hi), S.leavesOf(els[hi])
+				S.BK.getOffsetAt(self, lo),
+				S.leavesOf(els[lo]),
+				S.BK.getOffsetAt(self, hi),
+				S.leavesOf(els[hi])
 			)
 		end
 		els[lo], els[hi] = els[hi], els[lo]
 		local bk = S.BK.getBookkeeping(self)
 		bk.indexOfElement[els[lo]], bk.indexOfElement[els[hi]] = lo, hi
-		if self._physicalTarget == nil then return end
+		if self._physicalTarget == nil then
+			return
+		end
 		for _, arr in { bk.lengthList, bk.sourceList, bk.observers } :: { any } do
 			arr[lo], arr[hi] = arr[hi], arr[lo]
 		end
@@ -417,14 +457,19 @@ return function(S: Types.SlotInternal, module: any)
 		local mounted = self._mounted
 		local gate = if self._physicalTarget ~= nil then S.BK._getBlocker(self) else nil
 		local ownsGate = gate ~= nil and not gate.Blocking
-		if ownsGate then gate:On() end
+		if ownsGate then
+			gate:On()
+		end
 
 		local base, removedLeaves: { any } = 0, {}
 		if mounted then
 			base = S.BK.getOffsetAt(self, index) -- before the mutation - the cache describes the current layout
 			for _, element in ipairs(removed) do
-				if S.isSlot(element) then S.collectLeaves(element, removedLeaves)
-				else table.insert(removedLeaves, element) end
+				if S.isSlot(element) then
+					S.collectLeaves(element, removedLeaves)
+				else
+					table.insert(removedLeaves, element)
+				end
 			end
 		end
 		for i = index + removeCount - 1, index, -1 do
@@ -436,24 +481,36 @@ return function(S: Types.SlotInternal, module: any)
 		if mounted then
 			local newLeaves = {}
 			for k, element in ipairs(newElements) do
-				if S.isSlot(element) then S.collectLeaves(element, newLeaves)
-				else table.insert(newLeaves, element) end
+				if S.isSlot(element) then
+					S.collectLeaves(element, newLeaves)
+				else
+					table.insert(newLeaves, element)
+				end
 			end
 			-- Backend-call window - the owner chain and the arriving subtrees
 			-- Ref: Q185 Q186
 			local chainSlots, chainOlds = raiseChain(self)
 			local raised = {}
 			for _, element in ipairs(newElements) do
-				if S.isSlot(element) then S.raiseTree(element, raised) end
+				if S.isSlot(element) then
+					S.raiseTree(element, raised)
+				end
 			end
 			if #removedLeaves > 0 then
-				module.Backend.nativeExtract(self._mountedInst, base, removedLeaves, if #newLeaves > 0 then newLeaves else nil)
+				module.Backend.nativeExtract(
+					self._mountedInst,
+					base,
+					removedLeaves,
+					if #newLeaves > 0 then newLeaves else nil
+				)
 			elseif #newLeaves > 0 then
 				module.Backend.nativeInsert(self._mountedInst, base, newLeaves)
 			end
 			S.lowerTree(raised)
 			for _, element in ipairs(newElements) do
-				if S.isSlot(element) then S.markMountedTree(element, self._mountedInst) end
+				if S.isSlot(element) then
+					S.markMountedTree(element, self._mountedInst)
+				end
 			end
 			restoreChain(chainSlots, chainOlds)
 		end
@@ -481,8 +538,11 @@ return function(S: Types.SlotInternal, module: any)
 			end
 			return
 		end
-		if self._owned ~= false then rawRemove(self, index :: number)
-		else rawUnmount(self, index :: number) end
+		if self._owned ~= false then
+			rawRemove(self, index :: number)
+		else
+			rawUnmount(self, index :: number)
+		end
 	end
 
 	local function indexOfRaw(self: any, element: any): number?

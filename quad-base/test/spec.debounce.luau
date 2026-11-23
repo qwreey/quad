@@ -38,27 +38,45 @@ local function fresh()
 	mock.resetTimers()
 end
 
-print("=== 1. 생성 게이트 — Time 필수·음수 거부, Leading/Trailing 둘 다 false 거부, Throttle MaxTime 거부, Handle은 Ref, Apply 대상은 State ===")
+print(
+	"=== 1. 생성 게이트 — Time 필수·음수 거부, Leading/Trailing 둘 다 false 거부, Throttle MaxTime 거부, Handle은 Ref, Apply 대상은 State ==="
+)
 do
 	fresh()
-	local errLine = (debug.info(1, "l") :: any) + 1
-	local ok, err = pcall(function() return Debounce({}) end)
+	local errLine = (debug.info(1, "l") :: any) + 2
+	local ok, err = pcall(function()
+		return Debounce({})
+	end)
 	assert(not ok and string.find(tostring(err), "Time is required", 1, true), "Time required")
 	mock.assertBlamesUser(err, SPEC_FILE, "Time required blame", errLine)
-	ok, err = pcall(function() return Debounce({ Time = -1 }) end)
+	ok, err = pcall(function()
+		return Debounce({ Time = -1 })
+	end)
 	assert(not ok and string.find(tostring(err), "non%-negative"), "negative Time")
-	ok, err = pcall(function() return Debounce({ Time = "0.3" }) end)
+	ok, err = pcall(function()
+		return Debounce({ Time = "0.3" })
+	end)
 	assert(not ok and string.find(tostring(err), "got string", 1, true), "string Time")
-	ok, err = pcall(function() return Throttle({ Time = 1, Leading = false, Trailing = false }) end)
+	ok, err = pcall(function()
+		return Throttle({ Time = 1, Leading = false, Trailing = false })
+	end)
 	assert(not ok and string.find(tostring(err), "both false", 1, true), "both false")
-	ok, err = pcall(function() return Throttle({ Time = 1, MaxTime = 2 }) end)
+	ok, err = pcall(function()
+		return Throttle({ Time = 1, MaxTime = 2 })
+	end)
 	assert(not ok and string.find(tostring(err), "Debounce%-only"), "Throttle MaxTime")
-	ok, err = pcall(function() return Debounce({ Time = 1, Handle = {} }) end)
+	ok, err = pcall(function()
+		return Debounce({ Time = 1, Handle = {} })
+	end)
 	assert(not ok and string.find(tostring(err), "Handle must be a Ref", 1, true), "Handle Ref")
-	ok, err = pcall(function() return Debounce({ Time = 1, Leading = 1 }) end)
+	ok, err = pcall(function()
+		return Debounce({ Time = 1, Leading = 1 })
+	end)
 	assert(not ok and string.find(tostring(err), "Leading must be a boolean", 1, true), "flag type")
 	local f = Debounce({ Time = 0.3 })
-	ok, err = pcall(function() return f:__apply({}) end)
+	ok, err = pcall(function()
+		return f:__apply({})
+	end)
 	assert(not ok and string.find(tostring(err), "Apply target must be a State", 1, true), "Apply non-State")
 	assert(tostring(f) == "Debounce(Time=0.3)", `tostring: {tostring(f)}`)
 	assert(tostring(Throttle({ Time = 1 })) == "Throttle(Time=1)", "tostring Throttle")
@@ -66,7 +84,9 @@ do
 end
 
 print()
-print("=== 2. Debounce 기본(Leading=false, Trailing=true) — 버스트 중 침묵, 조용해지고 Time 뒤 1회; 창 안 :Get()은 최신값((A) emit-gate) ===")
+print(
+	"=== 2. Debounce 기본(Leading=false, Trailing=true) — 버스트 중 침묵, 조용해지고 Time 뒤 1회; 창 안 :Get()은 최신값((A) emit-gate) ==="
+)
 do
 	fresh()
 	local s = Source(1)
@@ -111,12 +131,18 @@ do
 	-- The restart schedules the new window BEFORE clearing the old one (the
 	-- rule at the caller: a throwing Time read must not drop the only window) - set precedes clear
 	-- Ref: 2026-09-16 hunt B H-509
-	assert(table.concat(mock.timerLog(), ",") == "set(0.3)@0,set(0.3)@0.2,clear@0.2,set(0.3)@0.4,clear@0.4,fire@0.7,set(0.3)@0.7", table.concat(mock.timerLog(), ","))
+	assert(
+		table.concat(mock.timerLog(), ",")
+			== "set(0.3)@0,set(0.3)@0.2,clear@0.2,set(0.3)@0.4,clear@0.4,fire@0.7,set(0.3)@0.7",
+		table.concat(mock.timerLog(), ",")
+	)
 	print("PASS")
 end
 
 print()
-print("=== 4. Throttle 사용자 시나리오(1-1절) — 0.0 즉시(leading), 0.1 눌러둠, 1.0 통과(trailing)+창 재개방, 1.05 눌러둠, 2.0 통과, 3.0 idle, 3.5 즉시 ===")
+print(
+	"=== 4. Throttle 사용자 시나리오(1-1절) — 0.0 즉시(leading), 0.1 눌러둠, 1.0 통과(trailing)+창 재개방, 1.05 눌러둠, 2.0 통과, 3.0 idle, 3.5 즉시 ==="
+)
 do
 	fresh()
 	local s = Source(0)
@@ -143,7 +169,9 @@ do
 end
 
 print()
-print("=== 5. Leading=true, Trailing=false — 버스트 시작에 한 번, 나머지는 창 끝에 버려진다(emit(false) — 집합이 빈다) ===")
+print(
+	"=== 5. Leading=true, Trailing=false — 버스트 시작에 한 번, 나머지는 창 끝에 버려진다(emit(false) — 집합이 빈다) ==="
+)
 do
 	fresh()
 	local s = Source(0)
@@ -171,7 +199,9 @@ do
 end
 
 print()
-print("=== 6. MaxTime(Debounce 전용) — 신호가 안 끊겨도 MaxTime마다 통과, 창은 통과 뒤 재개방 ===")
+print(
+	"=== 6. MaxTime(Debounce 전용) — 신호가 안 끊겨도 MaxTime마다 통과, 창은 통과 뒤 재개방 ==="
+)
 do
 	fresh()
 	local s = Source(0)
@@ -188,12 +218,17 @@ do
 	end
 	assert(p.count == 2 and mock.now() == 2, "and again at 2.0 (the 1.8 signal rode that cap)")
 	advance(1)
-	assert(p.count == 2 and mock.pendingTimers() == 0, "reopened window (2.0→2.3) had nothing → idle, no timers (cap cleared with the commit)")
+	assert(
+		p.count == 2 and mock.pendingTimers() == 0,
+		"reopened window (2.0→2.3) had nothing → idle, no timers (cap cleared with the commit)"
+	)
 	print("PASS")
 end
 
 print()
-print("=== 7. 제어 핸들 — Handle Ref가 Apply 시점에 채워짐; Flush는 즉시 커밋(+창 재개방)·idle이면 no-op, Cancel은 버림 ===")
+print(
+	"=== 7. 제어 핸들 — Handle Ref가 Apply 시점에 채워짐; Flush는 즉시 커밋(+창 재개방)·idle이면 no-op, Cancel은 버림 ==="
+)
 do
 	fresh()
 	local s = Source(0)
@@ -213,7 +248,10 @@ do
 	assert(mock.pendingTimers() == 0, "idle")
 	s:Set(2)
 	handle:Cancel()
-	assert(p.count == 1 and next((g :: any)._withheld) == nil and mock.pendingTimers() == 0, "Cancel: dropped, idle, no timer")
+	assert(
+		p.count == 1 and next((g :: any)._withheld) == nil and mock.pendingTimers() == 0,
+		"Cancel: dropped, idle, no timer"
+	)
 	s:Set(3)
 	advance(1)
 	assert(p.count == 2, "gate keeps working after Cancel")
@@ -221,7 +259,9 @@ do
 end
 
 print()
-print("=== 7b. Flush는 Trailing과 무관(배너 (4)) — Trailing=false 게이트도 명시적 Flush면 보류분을 통과; 창 안 Time 오류는 상태를 안 남긴다(H-509) ===")
+print(
+	"=== 7b. Flush는 Trailing과 무관(배너 (4)) — Trailing=false 게이트도 명시적 Flush면 보류분을 통과; 창 안 Time 오류는 상태를 안 남긴다(H-509) ==="
+)
 do
 	fresh()
 	local s = Source(0)
@@ -229,8 +269,8 @@ do
 	local g: State<number> = s:Apply(Debounce({ Time = 1, Leading = true, Trailing = false, Handle = h }))
 	local p = probe(g)
 	s:Set(1) -- leading
-	s:Set(2) -- withheld (would be discarded at 1.0)
-	;(h.Value :: GateHandle):Flush()
+	s:Set(2); -- withheld (would be discarded at 1.0)
+	(h.Value :: GateHandle):Flush()
 	assert(p.count == 2, "explicit Flush passes the withheld batch even with Trailing=false")
 	advance(1)
 	assert(mock.pendingTimers() == 0, "idle")
@@ -241,8 +281,13 @@ do
 	local g2: State<number> = s2:Apply(Throttle({ Time = t }))
 	local p2 = probe(g2)
 	t:Set("x")
-	assert(not pcall(function() s2:Set(1) end), "throws at the window open that follows the leading pass (Time is read when a window opens)")
-	assert(p2.count == 1 and mock.pendingTimers() == 0, "the leading signal had passed; the open read Time before turning the Blocker On, so no window and no half state")
+	assert(not pcall(function()
+		s2:Set(1)
+	end), "throws at the window open that follows the leading pass (Time is read when a window opens)")
+	assert(
+		p2.count == 1 and mock.pendingTimers() == 0,
+		"the leading signal had passed; the open read Time before turning the Blocker On, so no window and no half state"
+	)
 	t:Set(1)
 	s2:Set(2)
 	assert(p2.count == 2, "after the throw the gate is idle again: this signal leads (Blocker was not left On)")
@@ -251,7 +296,9 @@ do
 end
 
 print()
-print("=== 7d. H-509 호출자 층 — Leading=false idle과 Debounce 재개방에서 Time 오류가 Blocker On/창 없음을 안 남긴다(hunt B) ===")
+print(
+	"=== 7d. H-509 호출자 층 — Leading=false idle과 Debounce 재개방에서 Time 오류가 Blocker On/창 없음을 안 남긴다(hunt B) ==="
+)
 do
 	fresh()
 	local t = Source(1 :: any)
@@ -259,11 +306,16 @@ do
 	local g: State<number> = s:Apply(Throttle({ Time = t, Leading = false }))
 	local p = probe(g)
 	t:Set(-1)
-	assert(not pcall(function() s:Set(1) end), "idle non-leading: throws at the schedule")
+	assert(not pcall(function()
+		s:Set(1)
+	end), "idle non-leading: throws at the schedule")
 	t:Set(1)
 	s:Set(2)
 	advance(1)
-	assert(p.count == 1, "after the throw the gate was idle: the next signal opens a window and passes at its end (not withheld forever)")
+	assert(
+		p.count == 1,
+		"after the throw the gate was idle: the next signal opens a window and passes at its end (not withheld forever)"
+	)
 	advance(1) -- the pass at the window end opens one more (plan 8절 2xTime) - let it lapse
 	assert(p.count == 1 and mock.pendingTimers() == 0, "idle again")
 	-- Debounce restart: a throwing Time read on the restart keeps the OLD window alive
@@ -273,7 +325,9 @@ do
 	local p2 = probe(g2)
 	s2:Set(1)
 	t2:Set("x")
-	assert(not pcall(function() s2:Set(2) end), "restart: throws at the schedule")
+	assert(not pcall(function()
+		s2:Set(2)
+	end), "restart: throws at the schedule")
 	assert(mock.pendingTimers() == 1, "the old window survived the failed restart")
 	t2:Set(1) -- the window end re-opens one (2xTime) and reads Time again
 	advance(1)
@@ -282,7 +336,9 @@ do
 end
 
 print()
-print("=== 7c. (j) 같은 Handle Ref로 두 번 :Apply — 둘째가 조용히 덮어쓰지 않고 에러(사용자 결정, round9) ===")
+print(
+	"=== 7c. (j) 같은 Handle Ref로 두 번 :Apply — 둘째가 조용히 덮어쓰지 않고 에러(사용자 결정, round9) ==="
+)
 do
 	fresh()
 	local h = Ref(nil :: GateHandle?)
@@ -313,7 +369,9 @@ do
 end
 
 print()
-print("=== 8. 팩토리 브로드캐스트 — factory:Flush()/Cancel()은 그 팩토리로 만든 게이트 전부에; 레지스트리는 weak ===")
+print(
+	"=== 8. 팩토리 브로드캐스트 — factory:Flush()/Cancel()은 그 팩토리로 만든 게이트 전부에; 레지스트리는 weak ==="
+)
 do
 	fresh()
 	local f = Debounce({ Time = 1 })
@@ -348,7 +406,9 @@ do
 end
 
 print()
-print("=== 9. Time = State<number> — 창을 열 때마다 읽는다(2026-10-02 사용자 결정 — round10 Q55 (b) 진입 캐시 철거): 바꿔도 진행 중인 창은 그대로, 다음에 여는 창부터 ===")
+print(
+	"=== 9. Time = State<number> — 창을 열 때마다 읽는다(2026-10-02 사용자 결정 — round10 Q55 (b) 진입 캐시 철거): 바꿔도 진행 중인 창은 그대로, 다음에 여는 창부터 ==="
+)
 do
 	fresh()
 	local t = Source(1)
@@ -390,7 +450,10 @@ do
 	local okT, errT = pcall(function()
 		advance(1) -- window end -> trailing passes 2 -> the reopen reads "x"
 	end)
-	assert(not okT and string.find(tostring(errT), "Time must be a non%-negative number"), "thrown in the timer path: " .. tostring(errT))
+	assert(
+		not okT and string.find(tostring(errT), "Time must be a non%-negative number"),
+		"thrown in the timer path: " .. tostring(errT)
+	)
 	assert(p2.count == 2, "the batch went out before the reopen threw")
 	assert(mock.pendingTimers() == 0, "observed: no window left")
 	t2:Set(0.3)
@@ -404,7 +467,9 @@ do
 	local m4 = Source("bad" :: any)
 	local s4 = Source(0)
 	local _g4: State<number> = s4:Apply(Debounce({ Time = 0.3, MaxTime = m4 }))
-	local okM, errM = pcall(function() s4:Set(1) end)
+	local okM, errM = pcall(function()
+		s4:Set(1)
+	end)
 	assert(not okM and string.find(tostring(errM), "MaxTime must be a non%-negative number"), tostring(errM))
 	assert(mock.pendingTimers() == 0, "no window was opened before the MaxTime read threw")
 	-- a Time change with no signal in between reaches the very next window open (here the trailing reopen)
@@ -427,7 +492,9 @@ do
 end
 
 print()
-print("=== 10. 재진입 — flush 도중 하류 Effect가 상류를 :Set해도 창은 하나(타이머 하나), 두 번째 신호는 새 창으로 ===")
+print(
+	"=== 10. 재진입 — flush 도중 하류 Effect가 상류를 :Set해도 창은 하나(타이머 하나), 두 번째 신호는 새 창으로 ==="
+)
 do
 	-- The re-entry comes from a downstream Effect (an upstream Set of its own dep - a defined path the
 	-- deferred re-run resolves). A downstream Observer feeding its upstream is UB (reference core/03 Gate),
@@ -455,7 +522,9 @@ do
 end
 
 print()
-print("=== 10b. 타이머 경로 재진입 — 창 끝 flush 중 하류 Effect가 상류를 :Set하면 보류되고(창 하나), 다음 창에서 통과 ===")
+print(
+	"=== 10b. 타이머 경로 재진입 — 창 끝 flush 중 하류 Effect가 상류를 :Set하면 보류되고(창 하나), 다음 창에서 통과 ==="
+)
 do
 	fresh()
 	local s = Source(0)
@@ -495,7 +564,9 @@ do
 end
 
 print()
-print("=== 12. round11 H-541/H-542 (2026-09-17) — 게이트 핸들 Flush의 blame은 사용자 줄; Trailing = false Debounce는 MaxTime을 읽지도 않는다 ===")
+print(
+	"=== 12. round11 H-541/H-542 (2026-09-17) — 게이트 핸들 Flush의 blame은 사용자 줄; Trailing = false Debounce는 MaxTime을 읽지도 않는다 ==="
+)
 do
 	-- The per-gate handle's Flush is public surface - a backend-less throw blames this file
 	-- Ref: H-541
@@ -511,7 +582,7 @@ do
 	local errLine = 0
 	local ok, err = pcall(function()
 		errLine = (debug.info(1, "l") :: any) + 1
-		;(handle.Value :: GateHandle):Flush() -- something withheld -> emit -> reopen -> setTimeout stub throws
+		(handle.Value :: GateHandle):Flush() -- something withheld -> emit -> reopen -> setTimeout stub throws
 	end)
 	assert(not ok and string.find(tostring(err), "setTimeout is not available", 1, true), tostring(err))
 	mock.assertBlamesUser(err, SPEC_FILE, "handle Flush blames the user's line, not Debounce.luau", errLine)
@@ -542,7 +613,9 @@ do
 end
 
 print()
-print("=== 13. flush 도중 하류가 같은 게이트의 handle:Cancel()/Flush()를 부름 — 정의되지 않은 동작(round9 (h), 2026-10-02 round11 H-570 철거); q.debug면 한 줄 알림(동작 불변) — flush는 창 끝·핸들 Flush·leading 통과(round14 Q174 보강) ===")
+print(
+	"=== 13. flush 도중 하류가 같은 게이트의 handle:Cancel()/Flush()를 부름 — 정의되지 않은 동작(round9 (h), 2026-10-02 round11 H-570 철거); q.debug면 한 줄 알림(동작 불변) — flush는 창 끝·핸들 Flush·leading 통과(round14 Q174 보강) ==="
+)
 do
 	local LINE = "handle:Cancel() was called from a callback this gate's own flush reached"
 	local lines: { string } = {}
@@ -582,7 +655,7 @@ do
 				cancel(h)
 			end
 		end
-		;(g :: any)._subs[p] = true
+		(g :: any)._subs[p] = true
 		s:Set(1) -- leading: passes, opens a window
 		s:Set(2) -- withheld
 		if path == "timer" then
@@ -632,7 +705,7 @@ do
 				f:Cancel()
 			end
 		end
-		;(g :: any)._subs[p] = true
+		(g :: any)._subs[p] = true
 		s:Set(1)
 		s:Set(2)
 		advance(1)
@@ -659,11 +732,17 @@ do
 	capture(function()
 		scene("timer", ownFlush)
 	end)
-	assert(countOf(FLUSH_LINE) == 1 and countOf(LINE) == 0, "debug on, re-entrant Flush from the window-end flush: one line: " .. table.concat(lines, " | "))
+	assert(
+		countOf(FLUSH_LINE) == 1 and countOf(LINE) == 0,
+		"debug on, re-entrant Flush from the window-end flush: one line: " .. table.concat(lines, " | ")
+	)
 	capture(function()
 		scene("flush", ownFlush)
 	end)
-	assert(countOf(FLUSH_LINE) == 1, "debug on, re-entrant Flush from the handle Flush: one line: " .. table.concat(lines, " | "))
+	assert(
+		countOf(FLUSH_LINE) == 1,
+		"debug on, re-entrant Flush from the handle Flush: one line: " .. table.concat(lines, " | ")
+	)
 	-- a leading pass: the subscriber receives 1 from inside the upstream `Set` (Throttle passes it at once)
 	local function leadingScene(onFirst: (h: any) -> ())
 		fresh()
@@ -679,7 +758,7 @@ do
 				onFirst(h)
 			end
 		end
-		;(g :: any)._subs[p] = true
+		(g :: any)._subs[p] = true
 		s:Set(1) -- leading pass: the flush runs inside this call
 		advance(2)
 	end
@@ -717,14 +796,19 @@ do
 		ls:Set(1)
 		ownCancel(hl)
 	end)
-	assert(countOf(LINE) == 0 and countOf(FLUSH_LINE) == 0, "no line outside a flush or for another gate's Flush: " .. table.concat(lines, " | "))
+	assert(
+		countOf(LINE) == 0 and countOf(FLUSH_LINE) == 0,
+		"no line outside a flush or for another gate's Flush: " .. table.concat(lines, " | ")
+	)
 	q.debug = false
 	advance(2)
 	print("PASS")
 end
 
 print()
-print("=== round13 Q100 (a) (user decision 2026-09-28) - Time/MaxTime = math.huge is refused (an infinite window only closes on Flush); a number tail shows the value ===")
+print(
+	"=== round13 Q100 (a) (user decision 2026-09-28) - Time/MaxTime = math.huge is refused (an infinite window only closes on Flush); a number tail shows the value ==="
+)
 do
 	local src = q.Source(0)
 	local errLine = 0
@@ -732,19 +816,49 @@ do
 		errLine = (debug.info(1, "l") :: any) + 1
 		return src:Apply(q.Debounce({ Time = math.huge }))
 	end)
-	assert(not ok and string.find(tostring(err), "Quad0041 Debounce: Time must be a non-negative number less than math.huge, or a State<number> (got inf)", 1, true) ~= nil, "literal inf: " .. tostring(err))
+	assert(
+		not ok
+			and string.find(
+					tostring(err),
+					"Quad0041 Debounce: Time must be a non-negative number less than math.huge, or a State<number> (got inf)",
+					1,
+					true
+				)
+				~= nil,
+		"literal inf: " .. tostring(err)
+	)
 	mock.assertBlamesUser(err, SPEC_FILE, "literal inf blame", errLine)
 	local ok2, err2 = pcall(function()
 		return src:Apply(q.Debounce({ Time = 1, MaxTime = -1 }))
 	end)
-	assert(not ok2 and string.find(tostring(err2), "MaxTime must be a non-negative number less than math.huge, or a State<number> (got -1)", 1, true) ~= nil, "negative MaxTime shows the value: " .. tostring(err2))
+	assert(
+		not ok2
+			and string.find(
+					tostring(err2),
+					"MaxTime must be a non-negative number less than math.huge, or a State<number> (got -1)",
+					1,
+					true
+				)
+				~= nil,
+		"negative MaxTime shows the value: " .. tostring(err2)
+	)
 	local t = q.Source(math.huge)
 	local gated = src:Apply(q.Throttle({ Time = t }))
 	gated:Get()
 	local ok3, err3 = pcall(function()
 		src:Set(1)
 	end)
-	assert(not ok3 and string.find(tostring(err3), "Quad0039 Throttle: Time must be a non-negative number less than math.huge (got inf)", 1, true) ~= nil, "State-held inf read at signal time: " .. tostring(err3))
+	assert(
+		not ok3
+			and string.find(
+					tostring(err3),
+					"Quad0039 Throttle: Time must be a non-negative number less than math.huge (got inf)",
+					1,
+					true
+				)
+				~= nil,
+		"State-held inf read at signal time: " .. tostring(err3)
+	)
 	print("PASS")
 end
 
@@ -766,7 +880,10 @@ do
 			errLine = (debug.info(1, "l") :: any) + 1
 			src:Set(1)
 		end)
-		assert(not ok and string.find(tostring(err), "Quad0039", 1, true) ~= nil, "State Time " .. tostring(bad) .. " read at signal time: " .. tostring(err))
+		assert(
+			not ok and string.find(tostring(err), "Quad0039", 1, true) ~= nil,
+			"State Time " .. tostring(bad) .. " read at signal time: " .. tostring(err)
+		)
 		mock.assertBlamesUser(err, SPEC_FILE, "Quad0039 blames the :Set line", errLine)
 		local _ = p
 	end

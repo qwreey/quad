@@ -13,3 +13,5 @@
 # [2026-09-07 회신 4차 Q21] `luau` CLI도 핀 — 엔진 무관 analyze 그룹과 스펙 49개가 이 버전으로 돈다
 # (typing-limits의 실측은 전부 빌드별). selene은 같은 날 폐기(아무도 안 돌렸고 luau-analyze lint와 겹침).
 luau = "0.734"
+# stylua.toml의 syntax = "Luau"가 필수(f<<T>>를 시프트로 오해한다). 저장소 루트에서만 돌린다.
+stylua = "2.5.2"

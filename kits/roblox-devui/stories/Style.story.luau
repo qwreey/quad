@@ -47,7 +47,10 @@ return StoryKit.story({
 				Devui.SeparatorText({ Text = "Sample widgets", Style = style }),
 				Devui.SameLine({
 					Style = style,
-					Children = Kids(Devui.Button({ Text = "Button", Style = style }), Devui.SmallButton({ Text = "small", Style = style })),
+					Children = Kids(
+						Devui.Button({ Text = "Button", Style = style }),
+						Devui.SmallButton({ Text = "small", Style = style })
+					),
 				}),
 				Devui.Checkbox({ Text = "checkbox", Style = style }),
 				Devui.RadioButton<<string>>({ Text = "radio a", Value = flavor, Option = "a", Style = style }),

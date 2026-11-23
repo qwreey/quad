@@ -20,7 +20,10 @@ do
 	assert(s.Revision == 0, "initial revision")
 	assert(Quad.isSource(s) and Quad.isEpoch(s), "Source is both Source and Epoch")
 	assert(Quad.isState(s), "isState passes a Source by composition")
-	assert(Brand.StateBrand:Is(s) == false, "…but it is NOT registered in StateBrand (predicate composition, not double registration)")
+	assert(
+		Brand.StateBrand:Is(s) == false,
+		"…but it is NOT registered in StateBrand (predicate composition, not double registration)"
+	)
 	assert(not Quad.isRef(s) and not Quad.isStore(s), "nothing else")
 	local n: Source<number?> = Source(nil :: number?)
 	assert(n:Get() == nil, "Source(nil) holds nil")
@@ -99,7 +102,9 @@ do
 end
 
 print()
-print("=== 7. :SetIfChanged (2026-10-01 사용자 결정) — `==`면 무동작(리비전·통지 없음), 다르면 Set과 같음, self 반환 ===")
+print(
+	"=== 7. :SetIfChanged (2026-10-01 사용자 결정) — `==`면 무동작(리비전·통지 없음), 다르면 Set과 같음, self 반환 ==="
+)
 do
 	local mock = require("./mock")
 	local dq = mock.newQuad()
@@ -126,9 +131,11 @@ do
 	local _ = obs
 
 	-- d. Luau `==`: a shared `__eq` decides (user: "의도에 맞게 override 될 수 있거든")
-	local byId = { __eq = function(x: any, y: any): boolean
-		return x.id == y.id
-	end }
+	local byId = {
+		__eq = function(x: any, y: any): boolean
+			return x.id == y.id
+		end,
+	}
 	local a1 = setmetatable({ id = 1, n = 1 }, byId)
 	local a2 = setmetatable({ id = 1, n = 2 }, byId)
 	local t = dq.Source(a1 :: any)
@@ -139,9 +146,11 @@ do
 	t:SetIfChanged(a3)
 	assert(rawequal(t:Get(), a3) and t.Revision ~= rt, "__eq says different: written")
 	-- a different `__eq` on each side is not called by Luau - they compare unequal and the write happens
-	local other = setmetatable({ id = 2 }, { __eq = function(): boolean
-		return true
-	end })
+	local other = setmetatable({ id = 2 }, {
+		__eq = function(): boolean
+			return true
+		end,
+	})
 	local rt2 = t.Revision
 	t:SetIfChanged(other)
 	assert(rawequal(t:Get(), other) and t.Revision ~= rt2, "mismatched __eq: unequal, written")
@@ -161,9 +170,11 @@ do
 	assert(ns.Revision ~= rn, "NaN always writes")
 
 	-- f. the value gate runs FIRST and raises Set's error, blaming the user line - even when `==` would say equal
-	local alwaysEq = { __eq = function(): boolean
-		return true
-	end }
+	local alwaysEq = {
+		__eq = function(): boolean
+			return true
+		end,
+	}
 	local cur = setmetatable({}, alwaysEq)
 	local mod = setmetatable({}, alwaysEq)
 	Brand.ModifierBrand:Register(mod)
@@ -182,7 +193,10 @@ do
 		local str = tostring(e)
 		return string.sub(str, (string.find(str, "Quad0181", 1, true) or 1))
 	end
-	assert(body(errC) == body(errS) and string.find(body(errC), "Quad0181 Source: cannot Set a Modifier", 1, true) == 1, "same error as Set: " .. tostring(errC))
+	assert(
+		body(errC) == body(errS) and string.find(body(errC), "Quad0181 Source: cannot Set a Modifier", 1, true) == 1,
+		"same error as Set: " .. tostring(errC)
+	)
 	mock.assertBlamesUser(errC, "spec.source.luau", "SetIfChanged Modifier blame", errCLine)
 	assert(rawequal(g:Get(), cur), "value untouched after the rejected call")
 
@@ -197,7 +211,10 @@ do
 		errWLine = (debug.info(1, "l") :: any) + 1
 		seat:SetIfChanged(slot) -- second mount of the same Slot -> SlotHandler raises inside the wave
 	end)
-	assert(not okW and string.find(tostring(errW), "already mounted", 1, true) ~= nil, "wave error surfaces: " .. tostring(errW))
+	assert(
+		not okW and string.find(tostring(errW), "already mounted", 1, true) ~= nil,
+		"wave error surfaces: " .. tostring(errW)
+	)
 	mock.assertBlamesUser(errW, "spec.source.luau", "wave-depth error blames the SetIfChanged line", errWLine)
 
 	-- h. an Effect trimming its own dep converges with SetIfChanged; the same shape with Set hits Quad0263
@@ -207,15 +224,24 @@ do
 		runs += 1
 		hp:SetIfChanged(math.clamp(hp:Get(), 0, 100))
 	end, hp)
-	assert(hp:Get() == 100 and runs == 2, "converges: one trimming re-run, then the equal write is a no-op (" .. runs .. ")")
+	assert(
+		hp:Get() == 100 and runs == 2,
+		"converges: one trimming re-run, then the equal write is a no-op (" .. runs .. ")"
+	)
 	local hp2 = dq.Source(120)
 	local okL, errL = pcall(function()
 		dq.Effect(function()
 			hp2:Set(math.clamp(hp2:Get(), 0, 100))
 		end, hp2)
 	end)
-	assert(not okL and string.find(tostring(errL), "Quad0263", 1, true) ~= nil, "Set in the same shape never settles: " .. tostring(errL))
-	assert(string.find(tostring(errL), "SetIfChanged", 1, true) ~= nil, "Quad0263 points at SetIfChanged: " .. tostring(errL))
+	assert(
+		not okL and string.find(tostring(errL), "Quad0263", 1, true) ~= nil,
+		"Set in the same shape never settles: " .. tostring(errL)
+	)
+	assert(
+		string.find(tostring(errL), "SetIfChanged", 1, true) ~= nil,
+		"Quad0263 points at SetIfChanged: " .. tostring(errL)
+	)
 
 	-- i. a Store field is a Source - the method is there as-is
 	local store = dq.Store({ hp = dq.Source(5) })
@@ -228,7 +254,9 @@ do
 end
 
 print()
-print("=== 8. :SetAndDispose (2026-08-20 SL-74 확정, 2026-10-01 구현) — Set 전파가 먼저, 그 뒤 옛 값 dispose ===")
+print(
+	"=== 8. :SetAndDispose (2026-08-20 SL-74 확정, 2026-10-01 구현) — Set 전파가 먼저, 그 뒤 옛 값 dispose ==="
+)
 do
 	local mock = require("./mock")
 	local dq = mock.newQuad()
@@ -248,7 +276,10 @@ do
 	local okEarly, errEarly = pcall(function()
 		dq.dispose(s1)
 	end)
-	assert(not okEarly and string.find(tostring(errEarly), "Quad0179", 1, true) ~= nil, "dispose before the Set is refused: " .. tostring(errEarly))
+	assert(
+		not okEarly and string.find(tostring(errEarly), "Quad0179", 1, true) ~= nil,
+		"dispose before the Set is refused: " .. tostring(errEarly)
+	)
 	local seenDuringWave: { boolean } = {}
 	local obs = seat:Observer(function()
 		table.insert(seenDuringWave, s1._destroyed == true or mock.isDestroyed(f1))
@@ -258,7 +289,10 @@ do
 	local r0 = seat.Revision
 	assert(seat:SetAndDispose(s2) == seat, "returns self")
 	assert(rawequal(seat:Get(), s2) and seat.Revision ~= r0, "Set's write (value + revision)")
-	assert(#seenDuringWave == 2 and seenDuringWave[2] == false, "the wave saw the old value still alive (dispose comes after)")
+	assert(
+		#seenDuringWave == 2 and seenDuringWave[2] == false,
+		"the wave saw the old value still alive (dispose comes after)"
+	)
 	assert(s1._destroyed and mock.isDestroyed(f1), "old Slot disposed after the wave (its element with it)")
 	assert(f2.Parent == host and not mock.isDestroyed(f2), "new value seated")
 	local _ = obs
@@ -268,7 +302,10 @@ do
 	local r1 = seat.Revision
 	seat:SetAndDispose(s2)
 	assert(seat.Revision ~= r1, "same value: the write still propagates (H-68)")
-	assert(not s2._destroyed and not mock.isDestroyed(f2) and f2.Parent == host, "same value: not disposed, still seated")
+	assert(
+		not s2._destroyed and not mock.isDestroyed(f2) and f2.Parent == host,
+		"same value: not disposed, still seated"
+	)
 
 	-- c. new value nil: the seat empties and the old value is disposed (remove-and-destroy in one call)
 	seat:SetAndDispose(nil)
@@ -287,7 +324,10 @@ do
 	local fa, fb = mock.Instance.new("Frame"), mock.Instance.new("Frame")
 	local free = dq.Source(fa :: any)
 	free:SetAndDispose(fb):SetAndDispose(nil)
-	assert(mock.isDestroyed(fa) and mock.isDestroyed(fb) and free:Get() == nil, "chain: each replaced Instance destroyed")
+	assert(
+		mock.isDestroyed(fa) and mock.isDestroyed(fb) and free:Get() == nil,
+		"chain: each replaced Instance destroyed"
+	)
 
 	-- f. old value dispose cannot take (a number): dispose's own error AFTER the write, blaming the user line
 	local num = dq.Source(5 :: any)
@@ -297,7 +337,17 @@ do
 		errNLine = (debug.info(1, "l") :: any) + 1
 		num:SetAndDispose(6)
 	end)
-	assert(not okN and string.find(body(errN, "Quad0180"), "Quad0180 dispose: this backend cannot dispose this value", 1, true) == 1, "dispose's error: " .. tostring(errN))
+	assert(
+		not okN
+			and string.find(
+					body(errN, "Quad0180"),
+					"Quad0180 dispose: this backend cannot dispose this value",
+					1,
+					true
+				)
+				== 1,
+		"dispose's error: " .. tostring(errN)
+	)
 	assert(num:Get() == 6 and num.Revision ~= rn, "the write already happened (no rollback, no pcall)")
 	mock.assertBlamesUser(errN, "spec.source.luau", "SetAndDispose dispose-error blame", errNLine)
 
@@ -328,8 +378,14 @@ do
 		errDLine = (debug.info(1, "l") :: any) + 1
 		g:SetAndDispose(mod :: any)
 	end)
-	assert(not okS and not okD and body(errD, "Quad0181") == body(errS, "Quad0181"), "same error as Set: " .. tostring(errD))
-	assert(rawequal(g:Get(), fm) and g.Revision == rg and not mock.isDestroyed(fm), "rejected: value, revision and old value untouched")
+	assert(
+		not okS and not okD and body(errD, "Quad0181") == body(errS, "Quad0181"),
+		"same error as Set: " .. tostring(errD)
+	)
+	assert(
+		rawequal(g:Get(), fm) and g.Revision == rg and not mock.isDestroyed(fm),
+		"rejected: value, revision and old value untouched"
+	)
 	mock.assertBlamesUser(errD, "spec.source.luau", "SetAndDispose Modifier blame", errDLine)
 
 	-- i. a Store field is a Source - the method is there as-is

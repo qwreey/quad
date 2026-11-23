@@ -12,12 +12,12 @@ local Root = require("../src")
 local q = Quad.NewModule():UseProvider(Root.QuadRoblox)
 
 local function _neverCalled()
-	local frame = q.Modifier "Frame" ():Visible(true)
+	local frame = q.Modifier "Frame"():Visible(true)
 	local size: Root.ModifierField<UDim2> = UDim2.new()
 	local peeked = frame:Size(size):Peek<<UDim2>>("Size")
 	local stored: Root.ModifierFieldOut<UDim2>? = nil
-	local tb: Root.Modifier<TextButton> = q.Modifier "TextButton" ():Text("hi")
-	local gui: Root.Modifier<GuiObject> = q.Modifier "GuiObject" ():Visible(true)
+	local tb: Root.Modifier<TextButton> = q.Modifier "TextButton"():Text("hi")
+	local gui: Root.Modifier<GuiObject> = q.Modifier "GuiObject"():Visible(true)
 	-- an input position takes the marker: same class or an ancestor
 	local into: Root.ModifierInto<TextButton> = gui
 	local into2: Root.ModifierInto<TextButton> = tb
@@ -31,8 +31,10 @@ local function _neverCalled()
 	local made: Frame = ctor(props)
 	local mprops: Root.MapperProps<Frame> = { Visible = true }
 	local size2: index<Root.PropertyMap<Frame>, "Size"> = UDim2.new()
-	local changed: Root.OnChangeDescriptor<"Size"> = q.OnChange "Frame" "Size" (function(_v: UDim2) end)
-	local entered: Root.OnEventDescriptor<"MouseEnter"> = q.OnEvent "Frame" "MouseEnter" (function(_x: number, _y: number) end)
+	local changed: Root.OnChangeDescriptor<"Size"> = q.OnChange "Frame" "Size"(function(_v: UDim2) end)
+	local entered: Root.OnEventDescriptor<"MouseEnter"> = q.OnEvent "Frame" "MouseEnter"(
+		function(_x: number, _y: number) end
+	)
 	return peeked, stored, into, into2, narrowed, spreadIn, hash, item, made, mprops, size2, changed, entered
 end
 

@@ -148,7 +148,8 @@ function RunService.IsStudio(_self: any): boolean
 	return false
 end
 
-local GuiService = { MenuOpened = mock.newSignal(), SelectedObject = nil :: any, SelectionParents = {} :: { [string]: any } }
+local GuiService =
+	{ MenuOpened = mock.newSignal(), SelectedObject = nil :: any, SelectionParents = {} :: { [string]: any } }
 function GuiService.AddSelectionParent(self: any, name: string, inst: any)
 	self.SelectionParents[name] = inst
 end

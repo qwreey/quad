@@ -71,12 +71,22 @@ local function isInt(n: number): boolean
 end
 
 local function isValid(h: number, m: number): boolean
-	return type(h) == "number" and type(m) == "number" and isInt(h) and isInt(m) and h >= 0 and h <= 23 and m >= 0 and m <= 59
+	return type(h) == "number"
+		and type(m) == "number"
+		and isInt(h)
+		and isInt(m)
+		and h >= 0
+		and h <= 23
+		and m >= 0
+		and m <= 59
 end
 
 local function time(h: number, m: number): Time
 	if not isValid(h, m) then
-		error(`Material.Clock.time: {tostring(h)}:{tostring(m)} is not a time of day (hour 0..23, minute 0..59, integers)`, 2)
+		error(
+			`Material.Clock.time: {tostring(h)}:{tostring(m)} is not a time of day (hour 0..23, minute 0..59, integers)`,
+			2
+		)
 	end
 	return table.freeze({ Hour = h, Minute = m })
 end

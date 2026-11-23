@@ -88,12 +88,18 @@ return StoryKit.story({
 					})
 				end)
 			),
-			caption(theme, show<<string>>(both, "Start .. End = ", function(s: string)
-				return s
-			end)),
-			caption(theme, show<<string>>(ended, "Last drag ended at ", function(s: string)
-				return s
-			end)),
+			caption(
+				theme,
+				show<<string>>(both, "Start .. End = ", function(s: string)
+					return s
+				end)
+			),
+			caption(
+				theme,
+				show<<string>>(ended, "Last drag ended at ", function(s: string)
+					return s
+				end)
+			),
 			caption(theme, "A press grabs the nearest handle; keys move one handle, Return / gamepad X switches."),
 		})
 	end,

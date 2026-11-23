@@ -99,7 +99,13 @@ local function readTime(name: string, field: string, t: any): number
 	-- Ref: 2026-09-28 Q100 (a) Q90 6) round13
 	if type(v) ~= "number" or v ~= v or v < 0 or v == math.huge then
 		-- reached from emit depth (upstream signal), from timer callbacks and from `Flush` - outermost
-		Err.errorBefore(`Quad0039 {name}: {field} must be a non-negative number less than math.huge (got {if type(v) == "number" then tostring(v) else typeof(v)})`, SURFACE)
+		Err.errorBefore(
+			`Quad0039 {name}: {field} must be a non-negative number less than math.huge (got {if type(v)
+					== "number"
+				then tostring(v)
+				else typeof(v)})`,
+			SURFACE
+		)
 	end
 	return v
 end
@@ -115,7 +121,14 @@ local function checkTime(name: string, field: string, t: any, optional: boolean)
 		return
 	end
 	if type(t) ~= "number" or t ~= t or t < 0 or t == math.huge then -- finite only (see readTime)
-		Err.errorBeforeNearest(`Quad0041 {name}: {field} must be a non-negative number less than math.huge, or a State<number> (got {if type(t) == "number" then tostring(t) else typeof(t)})`, SURFACE)
+		Err.errorBeforeNearest(
+			`Quad0041 {name}: {field} must be a non-negative number less than math.huge, or a State<number> (got {if type(
+					t
+				) == "number"
+				then tostring(t)
+				else typeof(t)})`,
+			SURFACE
+		)
 	end
 end
 
@@ -144,7 +157,9 @@ local function checkHandleInFlush(name: string, method: string, commitIdle: any,
 			return
 		end
 		if f == commitIdle or f == flush or f == onUpstreamEmit then
-			debugPrint(`{name}: handle:{method}() was called from a callback this gate's own flush reached (undefined - the window may reopen); call it outside that callback`)
+			debugPrint(
+				`{name}: handle:{method}() was called from a callback this gate's own flush reached (undefined - the window may reopen); call it outside that callback`
+			)
 			return
 		end
 		level += 1
@@ -194,7 +209,10 @@ function FactoryImpl.__apply(self: any, state: any): any
 		-- OUTERMOST (this frame is tagged, so Nearest would blame State.luau -
 		-- the quad-error "guard reached only through tagged frames" rule).
 		-- Ref: 2026-09-08 H-509 H-517 Q7 round9 (j)
-		Err.errorBefore(`Quad0044 {name}: Handle is already filled - one Handle Ref per :Apply (make a new Ref, or drop Handle and use the factory's :Flush()/:Cancel() broadcast; a Ref with a non-nil default is rejected the same way)`, SURFACE)
+		Err.errorBefore(
+			`Quad0044 {name}: Handle is already filled - one Handle Ref per :Apply (make a new Ref, or drop Handle and use the factory's :Flush()/:Cancel() broadcast; a Ref with a non-nil default is rejected the same way)`,
+			SURFACE
+		)
 	end
 
 	-- the per-gate handle: Flush/Cancel + the timer state (fields, not
@@ -378,7 +396,9 @@ local function make(module: any, name: string, reset: boolean, opts: any): any
 	if module.debug then
 		for key in opts do
 			if not KNOWN_OPTIONS[key] then
-				debugPrint(`{name}: unknown option "{tostring(key)}" is ignored (known: Time, Leading, Trailing, MaxTime, Handle)`)
+				debugPrint(
+					`{name}: unknown option "{tostring(key)}" is ignored (known: Time, Leading, Trailing, MaxTime, Handle)`
+				)
 			end
 		end
 	end
@@ -388,7 +408,10 @@ local function make(module: any, name: string, reset: boolean, opts: any): any
 	if reset then
 		checkTime(name, "MaxTime", opts.MaxTime, true)
 	elseif opts.MaxTime ~= nil then
-		Err.errorBeforeNearest("Quad0046 Throttle: MaxTime is Debounce-only (a throttle already passes every Time)", SURFACE)
+		Err.errorBeforeNearest(
+			"Quad0046 Throttle: MaxTime is Debounce-only (a throttle already passes every Time)",
+			SURFACE
+		)
 	end
 	if opts.Handle ~= nil and not isRef(opts.Handle) then
 		Err.errorBeforeNearest(`Quad0047 {name}: Handle must be a Ref (got {typeof(opts.Handle)})`, SURFACE)

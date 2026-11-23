@@ -23,9 +23,12 @@ return StoryKit.story({
 	},
 	render = function(c, ctx)
 		local theme, follow = themed(c.Scheme)
-		local config: q.State<Config> = c.Delay:Compute(function(self: q.StateData<any>, _prev: Config?, gap: q.State<any>): Config
-			return { Delay = self:Get(), Gap = gap:Get() }
-		end, c.Gap)
+		local config: q.State<Config> = c.Delay:Compute(
+			function(self: q.StateData<any>, _prev: Config?, gap: q.State<any>): Config
+				return { Delay = self:Get(), Gap = gap:Get() }
+			end,
+			c.Gap
+		)
 
 		local target = StoryKit.rebuild<<Config>>(config, function(cfg: Config)
 			local tip = Material.Tooltip.hook({

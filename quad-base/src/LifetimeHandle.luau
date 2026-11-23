@@ -85,7 +85,11 @@ local BindableBrand = Brand.BindableBrand
 -- the blame reasoning above is repeated in that file's header)
 -- Ref: H-231 H-348 H-370 H-373 H-378 4 Q7, Q3 2
 local function notInstalled(name: string): (...any) -> ...any
-	return NotInstalled(name, "the lifetime primitives / engine ops", "; headless tests install their own provider the same way")
+	return NotInstalled(
+		name,
+		"the lifetime primitives / engine ops",
+		"; headless tests install their own provider the same way"
+	)
 end
 
 -- cheap entry gate: only a value with an identity can be bound. A primitive passed to the backend's
@@ -99,7 +103,10 @@ end
 local function checkIdentityValue(fnName: string, value: any, raise: (string, any) -> ())
 	local t = type(value)
 	if t ~= "table" and t ~= "function" and t ~= "userdata" then
-		raise(`Quad0265 {fnName}: value must be a table, function or userdata (got {typeof(value)}) - a primitive has no identity to bind`, SURFACE)
+		raise(
+			`Quad0265 {fnName}: value must be a table, function or userdata (got {typeof(value)}) - a primitive has no identity to bind`,
+			SURFACE
+		)
 	end
 end
 
@@ -161,7 +168,9 @@ local function Init(module: any)
 			Err.errorBefore( -- error-code: inline if
 				if isGlobal
 					then "Quad0104 bindLifetime: value is already subscribed"
-					elseif Backend.isHeldBy(value, inst) then "Quad0232 bindLifetime: value is already bound to this Instance (the same handle at two positions?)" -- error-code: shared
+					elseif
+						Backend.isHeldBy(value, inst)
+					then "Quad0232 bindLifetime: value is already bound to this Instance (the same handle at two positions?)" -- error-code: shared
 					else "Quad0232 bindLifetime: value is already bound to another Instance", -- error-code: shared
 				SURFACE
 			)

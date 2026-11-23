@@ -73,7 +73,10 @@ do
 		errCLine = (debug.info(1, "l") :: any) + 1
 		q.Tag(123 :: any) -- deliberate misuse (runtime gate); luau-lsp 1.70.1 rejects it statically
 	end)
-	assert(not okC and string.find(tostring(errC), "names must be strings", 1, true) ~= nil, "constructor validates: " .. tostring(errC))
+	assert(
+		not okC and string.find(tostring(errC), "names must be strings", 1, true) ~= nil,
+		"constructor validates: " .. tostring(errC)
+	)
 	mock.assertBlamesUser(errC, "spec.tag.luau", "constructor blame", errCLine)
 	-- Removed도 Added와 같은 검증 - 비문자열은 조용한 no-op이 아니다
 	-- Ref: H-344 handover review
@@ -82,7 +85,10 @@ do
 		errRLine = (debug.info(1, "l") :: any) + 1
 		q.Tag("a"):Removed(123 :: any)
 	end)
-	assert(not okR and string.find(tostring(errR), "names must be strings", 1, true) ~= nil, "Removed validates: " .. tostring(errR))
+	assert(
+		not okR and string.find(tostring(errR), "names must be strings", 1, true) ~= nil,
+		"Removed validates: " .. tostring(errR)
+	)
 	mock.assertBlamesUser(errR, "spec.tag.luau", "Removed blame", errRLine)
 	-- A nil ARGUMENT is "nothing" -`Added`/`Removed`/constructor slots/`Merged` slots;
 	-- the immutable idiom `tag:Added(if cond then "x" else nil)` stays an expression that must be assigned
@@ -100,7 +106,10 @@ do
 	local okH, errH = pcall(function()
 		q.Tag({ "a", nil, "c" } :: any) -- deliberate misuse; luau-lsp 1.70.1 rejects it statically
 	end)
-	assert(not okH and string.find(tostring(errH), "nil holes", 1, true) ~= nil, "a nil HOLE in a list is still a validation error: " .. tostring(errH))
+	assert(
+		not okH and string.find(tostring(errH), "nil holes", 1, true) ~= nil,
+		"a nil HOLE in a list is still a validation error: " .. tostring(errH)
+	)
 	assert(q.Tag.Merged(q.Tag("a"), nil, q.Tag("b")):Contains("b"), "Merged skips nil slots")
 	local okCn = pcall(function()
 		return q.Tag("a"):Contains(nil :: any)
@@ -118,18 +127,36 @@ do
 	-- is not in this set: `names` is `string | Tag | { names }` everywhere, see the positives below.
 	-- Ref: H-380, 2026-09-07 archive/surveys/2026-09-07-source-layout-plan.md 3 (b)
 	local a = q.Tag("alpha")
-	for label, bad in { source = q.Source(1), attrKey = q.AttrKey("k"), hash = { gamma = true }, hole = { "b", nil, "c" }, nested = { "b", { 42 } } } :: { [string]: any } do
+	for label, bad in
+		{
+			source = q.Source(1),
+			attrKey = q.AttrKey("k"),
+			hash = { gamma = true },
+			hole = { "b", nil, "c" },
+			nested = { "b", { 42 } },
+		} :: { [string]: any }
+	do
 		local errLLine = 0
 		local okL, errL = pcall(function()
 			errLLine = (debug.info(1, "l") :: any) + 1
 			a:Added(bad)
 		end)
-		assert(not okL and string.find(tostring(errL), "names must be strings", 1, true) ~= nil, label .. " is not a name list: " .. tostring(errL))
+		assert(
+			not okL and string.find(tostring(errL), "names must be strings", 1, true) ~= nil,
+			label .. " is not a name list: " .. tostring(errL)
+		)
 		mock.assertBlamesUser(errL, "spec.tag.luau", label .. " blame", errLLine)
-		assert(not pcall(function() a:Removed(bad) end), label .. ": Removed validates too")
-		assert(not pcall(function() q.Tag(bad) end), label .. ": constructor validates too")
+		assert(not pcall(function()
+			a:Removed(bad)
+		end), label .. ": Removed validates too")
+		assert(not pcall(function()
+			q.Tag(bad)
+		end), label .. ": constructor validates too")
 	end
-	assert(a:Added({ "b", "c" }):Contains("c") and not a:Added({}):Contains("b"), "a real {string} list (and an empty one) still works")
+	assert(
+		a:Added({ "b", "c" }):Contains("c") and not a:Added({}):Contains("b"),
+		"a real {string} list (and an empty one) still works"
+	)
 	-- The three shapes through every door - constructor, Added, Removed -
 	-- and nested to any depth; Tag.Merged stays the Tags-only strict spelling
 	-- Ref: 2026-09-07 source-layout-plan 3 (b)
@@ -139,24 +166,62 @@ do
 		assert(mixed:Contains(name), "constructor flattens strings, Tags and nested lists: " .. name)
 	end
 	assert(q.Tag({ "a", "b" }):Contains("b"), "constructor takes a list directly (H-389 reversed)")
-	assert(a:Added(g):Contains("delta") and a:Added({ g, "z" }):Contains("z"), "Added takes a Tag / a list holding a Tag")
-	assert(not mixed:Removed(g):Contains("gamma") and mixed:Removed({ "x", g }):Contains("alpha"), "Removed takes the same union")
-	assert(not pcall(function() q.Tag.Merged(g, "x" :: any) end), "Merged stays Tags-only")
+	assert(
+		a:Added(g):Contains("delta") and a:Added({ g, "z" }):Contains("z"),
+		"Added takes a Tag / a list holding a Tag"
+	)
+	assert(
+		not mixed:Removed(g):Contains("gamma") and mixed:Removed({ "x", g }):Contains("alpha"),
+		"Removed takes the same union"
+	)
+	assert(not pcall(function()
+		q.Tag.Merged(g, "x" :: any)
+	end), "Merged stays Tags-only")
 	-- An empty name is rejected at the surface, not inside the engine op
 	-- Ref: H-417 G-01 external review
-	local errELine = (debug.info(1, "l") :: any) + 1
-	for label, f in { ctor = function() q.Tag("") end, added = function() a:Added("") end, list = function() a:Added({ "b", "" }) end } :: { [string]: () -> () } do
+	-- each case records its own line just before the call it expects to raise
+	local errELine = 0
+	for label, f in
+		{
+			ctor = function()
+				errELine = (debug.info(1, "l") :: any) + 1
+				q.Tag("")
+			end,
+			added = function()
+				errELine = (debug.info(1, "l") :: any) + 1
+				a:Added("")
+			end,
+			list = function()
+				errELine = (debug.info(1, "l") :: any) + 1
+				a:Added({ "b", "" })
+			end,
+		} :: { [string]: () -> () }
+	do
 		local okE, errE = pcall(f)
-		assert(not okE and string.find(tostring(errE), "empty string", 1, true) ~= nil, label .. ": empty tag name rejected: " .. tostring(errE))
+		assert(
+			not okE and string.find(tostring(errE), "empty string", 1, true) ~= nil,
+			label .. ": empty tag name rejected: " .. tostring(errE)
+		)
 		mock.assertBlamesUser(errE, "spec.tag.luau", label .. " empty-name blame", errELine)
 	end
 	-- The metatable message names the shape, the plain-branded
 	-- message names its kind - neither mentions a metatable it has not got
 	-- Ref: H-389 (ii) (iii)
-	local _, errMT = pcall(function() a:Added(setmetatable({ "b" }, {}) :: any) end)
-	assert(string.find(tostring(errMT), "table with a metatable", 1, true) ~= nil, "non-Tag metatable table: shape message: " .. tostring(errMT))
-	local _, errAK = pcall(function() a:Added(q.AttrKey("k") :: any) end)
-	assert(string.find(tostring(errAK), "AttrKey/Mapper descriptor", 1, true) ~= nil and string.find(tostring(errAK), "metatable", 1, true) == nil, "plain-branded value: names its kind, not a metatable it has not got (5순회): " .. tostring(errAK))
+	local _, errMT = pcall(function()
+		a:Added(setmetatable({ "b" }, {}) :: any)
+	end)
+	assert(
+		string.find(tostring(errMT), "table with a metatable", 1, true) ~= nil,
+		"non-Tag metatable table: shape message: " .. tostring(errMT)
+	)
+	local _, errAK = pcall(function()
+		a:Added(q.AttrKey("k") :: any)
+	end)
+	assert(
+		string.find(tostring(errAK), "AttrKey/Mapper descriptor", 1, true) ~= nil
+			and string.find(tostring(errAK), "metatable", 1, true) == nil,
+		"plain-branded value: names its kind, not a metatable it has not got (5순회): " .. tostring(errAK)
+	)
 	assert((a :: any).__quadTag == true, "TagMarker field readable (H-300)")
 	print("PASS")
 end
@@ -181,7 +246,10 @@ do
 	src:Set(q.Tag("b", "c")) -- a 빠지고 c 들어옴, b 생존
 	assert(table.concat(mock.getTags(inst), ",") == "b,c", "diffed to b,c")
 	-- 진짜 바뀐 이름에만 엔진 호출: remove a -> add c (b는 어느 쪽에도 없음)
-	assert(#log == 3 and log[2] == "removeTag:a" and log[3] == "addTag:c", "no flicker on survivor: " .. table.concat(log, " | "))
+	assert(
+		#log == 3 and log[2] == "removeTag:a" and log[3] == "addTag:c",
+		"no flicker on survivor: " .. table.concat(log, " | ")
+	)
 
 	src:Set(nil) -- 핸들러 교체(NilHandler) - 전량 제거
 	assert(#mock.getTags(inst) == 0, "all names removed on nil")
@@ -200,7 +268,10 @@ do
 	local s2 = q.Source(q.Tag("a", "b"))
 	q.Dispatch.drive(inst, { s1, s2 })
 	assert(table.concat(mock.getTags(inst), ",") == "a,b", "union")
-	assert(log[1] == "addTag:a" and log[2] == "addTag:b", "second position adds only the new name: " .. table.concat(log, " | "))
+	assert(
+		log[1] == "addTag:a" and log[2] == "addTag:b",
+		"second position adds only the new name: " .. table.concat(log, " | ")
+	)
 
 	s2:Set(q.Tag()) -- 위치 2가 a,b를 놓음 - a는 위치 1이 아직 잡고 있다
 	assert(table.concat(mock.getTags(inst), ",") == "a", "a survives via position 1")
@@ -243,17 +314,31 @@ do
 	print("PASS")
 end
 
-print("=== Gemini 5차 G-20 — Contains는 가변인자(전부 있으면 true, 0개는 true), nil/비문자열은 에러(Q32, H-468) ===")
+print(
+	"=== Gemini 5차 G-20 — Contains는 가변인자(전부 있으면 true, 0개는 true), nil/비문자열은 에러(Q32, H-468) ==="
+)
 do
 	local q = newQuad()
 	local t = q.Tag("a", "b")
 	assert(t:Contains("a") and t:Contains("a", "b") and not t:Contains("a", "c") and t:Contains(), "vararg membership")
-	local errLine = (debug.info(1, "l") :: any) + 1
-	local ok, err = pcall(function() return t:Contains(nil) end)
-	assert(not ok and string.find(tostring(err), "Tag:Contains: names must be strings (got nil at argument 1)", 1, true) ~= nil, "Contains(nil) errors: " .. tostring(err))
+	local errLine = (debug.info(1, "l") :: any) + 2
+	local ok, err = pcall(function()
+		return t:Contains(nil)
+	end)
+	assert(
+		not ok
+			and string.find(tostring(err), "Tag:Contains: names must be strings (got nil at argument 1)", 1, true)
+				~= nil,
+		"Contains(nil) errors: " .. tostring(err)
+	)
 	mock.assertBlamesUser(err, "spec.tag.luau", "Contains(nil) blame", errLine)
-	local ok2, err2 = pcall(function() return t:Contains("a", 5) end)
-	assert(not ok2 and string.find(tostring(err2), "got number at argument 2", 1, true) ~= nil, "Contains non-string errors: " .. tostring(err2))
+	local ok2, err2 = pcall(function()
+		return t:Contains("a", 5)
+	end)
+	assert(
+		not ok2 and string.find(tostring(err2), "got number at argument 2", 1, true) ~= nil,
+		"Contains non-string errors: " .. tostring(err2)
+	)
 	print("PASS")
 end
 
@@ -262,11 +347,18 @@ print()
 print("=== 7. 2026-09-08 2차 감사 H-497 — Tag:Apply(비함수)는 표면 에러(옛: Tag.luau VM 에러) ===")
 do
 	local q = newQuad()
-	local errLine = (debug.info(1, "l") :: any) + 1
-	local ok, err = pcall(function() return q.Tag("a"):Apply(5) end)
-	assert(not ok and string.find(tostring(err), "Tag: Apply factory must be a function (got number)", 1, true) ~= nil, "gate: " .. tostring(err))
+	local errLine = (debug.info(1, "l") :: any) + 2
+	local ok, err = pcall(function()
+		return q.Tag("a"):Apply(5)
+	end)
+	assert(
+		not ok and string.find(tostring(err), "Tag: Apply factory must be a function (got number)", 1, true) ~= nil,
+		"gate: " .. tostring(err)
+	)
 	mock.assertBlamesUser(err, "spec.tag.luau", "Tag:Apply gate", errLine)
-	assert(q.Tag("a"):Apply(function(t) return t end) ~= nil, "function factory still works")
+	assert(q.Tag("a"):Apply(function(t)
+		return t
+	end) ~= nil, "function factory still works")
 	print("PASS")
 end
 

@@ -38,7 +38,8 @@ local function Basic(ctx: Context): Instance
 		return if self:Get() then "toggle row: selected" else "toggle row: not selected"
 	end)
 
-	local saveTip = Devui.Tooltip({ Text = "Hover for 0.5 s: a plain text tooltip.", Style = style, Overlay = ctx.Overlay })
+	local saveTip =
+		Devui.Tooltip({ Text = "Hover for 0.5 s: a plain text tooltip.", Style = style, Overlay = ctx.Overlay })
 	local richTip = Devui.Tooltip({
 		Style = style,
 		Overlay = ctx.Overlay,
@@ -47,7 +48,11 @@ local function Basic(ctx: Context): Instance
 			return Devui.Group({
 				Style = style,
 				Children = Kids(
-					Devui.TextColored({ Text = "A factory-built tooltip", Color = style.Color.PlotLinesHovered, Style = style }),
+					Devui.TextColored({
+						Text = "A factory-built tooltip",
+						Color = style.Color.PlotLinesHovered,
+						Style = style,
+					}),
 					Devui.Text({ Text = counterText, Style = style })
 				),
 			})
@@ -61,7 +66,10 @@ local function Basic(ctx: Context): Instance
 		Children = Kids(
 			Devui.SeparatorText({ Text = "Text", Style = style }),
 			Devui.Text({ Text = "Text — one line.", Style = style }),
-			Devui.TextWrapped({ Text = "TextWrapped wraps at the available width, so a long sentence like this one keeps growing downwards instead of running out of the window.", Style = style }),
+			Devui.TextWrapped({
+				Text = "TextWrapped wraps at the available width, so a long sentence like this one keeps growing downwards instead of running out of the window.",
+				Style = style,
+			}),
 			Devui.TextColored({ Text = "TextColored", Color = Color3.fromRGB(255, 120, 120), Style = style }),
 			Devui.TextDisabled({ Text = "TextDisabled", Style = style }),
 			Devui.LabelText({ Label = "label", Text = "value (LabelText)", Style = style }),
@@ -96,7 +104,12 @@ local function Basic(ctx: Context): Instance
 				Style = style,
 				Children = Kids(
 					Devui.RadioButton<<string>>({ Text = "vanilla", Value = flavor, Option = "vanilla", Style = style }),
-					Devui.RadioButton<<string>>({ Text = "chocolate", Value = flavor, Option = "chocolate", Style = style }),
+					Devui.RadioButton<<string>>({
+						Text = "chocolate",
+						Value = flavor,
+						Option = "chocolate",
+						Style = style,
+					}),
 					Devui.RadioButton<<string>>({ Text = "mint", Value = flavor, Option = "mint", Style = style })
 				),
 			}),
@@ -113,7 +126,10 @@ local function Basic(ctx: Context): Instance
 				Style = style,
 				Children = Kids(
 					Devui.Text({ Text = "Indent", Style = style }),
-					Devui.Indent({ Style = style, Children = Kids(Devui.Text({ Text = "Indent, nested", Style = style })) })
+					Devui.Indent({
+						Style = style,
+						Children = Kids(Devui.Text({ Text = "Indent, nested", Style = style })),
+					})
 				),
 			}),
 			Devui.Separator({ Style = style }),
@@ -122,11 +138,17 @@ local function Basic(ctx: Context): Instance
 				Children = Kids(
 					Devui.Group({
 						Style = style,
-						Children = Kids(Devui.Text({ Text = "Group A", Style = style }), Devui.Text({ Text = "second line", Style = style })),
+						Children = Kids(
+							Devui.Text({ Text = "Group A", Style = style }),
+							Devui.Text({ Text = "second line", Style = style })
+						),
 					}),
 					Devui.Group({
 						Style = style,
-						Children = Kids(Devui.Text({ Text = "Group B", Style = style }), Devui.Text({ Text = "second line", Style = style })),
+						Children = Kids(
+							Devui.Text({ Text = "Group B", Style = style }),
+							Devui.Text({ Text = "second line", Style = style })
+						),
 					})
 				),
 			})

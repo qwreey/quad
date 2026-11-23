@@ -86,7 +86,10 @@ function Selection.modeFromKeys(service: UserInputService?): Mode
 	end
 	if down(Enum.KeyCode.LeftShift, Enum.KeyCode.RightShift) then
 		return "Extend"
-	elseif down(Enum.KeyCode.LeftControl, Enum.KeyCode.RightControl) or down(Enum.KeyCode.LeftSuper, Enum.KeyCode.RightSuper) then
+	elseif
+		down(Enum.KeyCode.LeftControl, Enum.KeyCode.RightControl)
+		or down(Enum.KeyCode.LeftSuper, Enum.KeyCode.RightSuper)
+	then
 		return "Toggle"
 	end
 	return "Replace"

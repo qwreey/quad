@@ -20,7 +20,8 @@ local q = Quad.NewModule():UseProvider(QuadRoblox)
 
 local function _types()
 	-- 생성자 제네릭 추론(리터럴, 엔진 타입 필드 포함)
-	local t: Types.Tween<UDim2> = q.Tween({ Value = UDim2.new(0, 10, 0, 10), Time = 0.3, Style = Enum.EasingStyle.Bounce })
+	local t: Types.Tween<UDim2> =
+		q.Tween({ Value = UDim2.new(0, 10, 0, 10), Time = 0.3, Style = Enum.EasingStyle.Bounce })
 	local refined: Types.TweenData<UDim2> = t -- 데이터부 자리(D 유니언 멤버)에 전체형이 든다
 	-- 엔진 타입 필드가 정밀하다(any가 아니다)
 	-- Ref: 2026-09-07
@@ -34,16 +35,25 @@ local function _types()
 		end),
 		-- 콜백 셋 - 인자 없는 함수도 들어간다(호출은 (inst, prop, value))
 		-- Ref: 2026-09-21 2026-09-28 round13 bundle 1
-		Rotation = q.Tween({ Value = 90, Time = 0.2, Started = function() end, Completed = function() end, Cancelled = function() end }),
+		Rotation = q.Tween({
+			Value = 90,
+			Time = 0.2,
+			Started = function() end,
+			Completed = function() end,
+			Cancelled = function() end,
+		}),
 	})
 	local src = q.Source(UDim2.new())
-	local anim: QuadTypes.State<Types.Tween<UDim2>> = src:Compute(function(h: QuadTypes.StateData<UDim2>): Types.Tween<UDim2>
-		return q.Tween({ Value = h:Get(), Time = 0.3 })
-	end)
+	local anim: QuadTypes.State<Types.Tween<UDim2>> = src:Compute(
+		function(h: QuadTypes.StateData<UDim2>): Types.Tween<UDim2>
+			return q.Tween({ Value = h:Get(), Time = 0.3 })
+		end
+	)
 	local f2 = q.Elem "Frame"({ Position = anim })
 	-- Animate: factory 결과는 State<Tween<T>>로 선언 - D 슬롯, setter에 들어간다
 	-- Ref: unit 3 H-334
-	local animated: QuadTypes.State<Types.Tween<UDim2>> = src:Apply(q.Animate({ Time = 0.3, Style = Enum.EasingStyle.Bounce, CanAnimate = q.Source(true) }))
+	local animated: QuadTypes.State<Types.Tween<UDim2>> =
+		src:Apply(q.Animate({ Time = 0.3, Style = Enum.EasingStyle.Bounce, CanAnimate = q.Source(true) }))
 	local f3 = q.Elem "Frame"({ Position = animated })
 	local m3 = q.Modifier "Frame"():Position(animated)
 	-- 센티널, 옵션 타입
@@ -53,9 +63,12 @@ local function _types()
 	-- 콜백 인자 (inst, prop, value) - 인자 없는 함수도 그대로,
 	-- 세 인자는 생성자 옵션에서 T로 정밀; Wrapped / Mapped(fn, wrap)의 핸들, 셋
 	-- Ref: 2026-09-28 round13 bundle 1 tween-callback-structure 8-1
-	local t3 = q.Tween({ Value = 90, Completed = function(inst: Instance, prop: string, value: number)
-		local _a, _b, _c = inst.Name, prop:upper(), value + 1
-	end })
+	local t3 = q.Tween({
+		Value = 90,
+		Completed = function(inst: Instance, prop: string, value: number)
+			local _a, _b, _c = inst.Name, prop:upper(), value + 1
+		end,
+	})
 	local w: Types.Tween<number> = t3:Wrapped(function(cb)
 		return cb:Map(function(f)
 			return f

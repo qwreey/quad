@@ -30,7 +30,12 @@ local SURFACE = QuadTypes.ERROR_LEVEL_SURFACE
 -- descriptor stages: their quad-base copy's; the per-install surface: that quad's own)
 local function checkClass(ns: any, fn: string, name: any, hint: string?)
 	if type(name) ~= "string" or name == "" then
-		ns.errorBeforeNearest(`Quad0278 {fn}: the first argument must be a class name string (got {if name == "" then '""' else typeof(name)}){hint or ""}`, SURFACE)
+		ns.errorBeforeNearest(
+			`Quad0278 {fn}: the first argument must be a class name string (got {if name == ""
+				then '""'
+				else typeof(name)}){hint or ""}`,
+			SURFACE
+		)
 	end
 end
 
@@ -39,7 +44,10 @@ end
 -- Dispatch, or drop the callback - refuse the extra argument at the call (class and member stage alike)
 local function checkOneArg(ns: any, fn: string, extra: number)
 	if extra > 0 then
-		ns.errorBeforeNearest(`Quad0281 {fn}: each stage takes one argument - write q.{fn} "Class" "Name" (…) (3.3's q.{fn}(name, …) form is gone)`, SURFACE) -- error-code: shared
+		ns.errorBeforeNearest(
+			`Quad0281 {fn}: each stage takes one argument - write q.{fn} "Class" "Name" (…) (3.3's q.{fn}(name, …) form is gone)`, -- error-code: shared
+			SURFACE
+		)
 	end
 end
 
@@ -71,7 +79,13 @@ end
 
 -- the per-copy descriptor stages (see the header note): `ctx` carries the copy's error namespace and brand predicates
 -- into the untagged `make*` bodies
-local function buildDescriptorStages(ns: any, ctx: any, makeOnChange: any, makeOut: any, makeOnEvent: any): { [string]: any }
+local function buildDescriptorStages(
+	ns: any,
+	ctx: any,
+	makeOnChange: any,
+	makeOut: any,
+	makeOnEvent: any
+): { [string]: any }
 	local members = {
 		OnChange = curried(ns, "OnChange", function(name: any, v: any): any
 			return makeOnChange(name, v, ctx)
@@ -106,7 +120,12 @@ local stagesByCopy: { [any]: { [string]: any } } = {}
 
 -- install(quad, makeOnChange, makeOut, makeOnEvent) -> the extension fields (merged by `UseProvider`). The three
 -- `make*` are the untagged descriptor bodies.
-local function install(quad: any, makeOnChange: (string, any, any) -> any, makeOut: (string, any, any) -> any, makeOnEvent: (string, any, any) -> any): { [string]: any }
+local function install(
+	quad: any,
+	makeOnChange: (string, any, any) -> any,
+	makeOut: (string, any, any) -> any,
+	makeOnEvent: (string, any, any) -> any
+): { [string]: any }
 	local copyNs = quad.errorNamespace
 	local descriptorStages = stagesByCopy[copyNs]
 	if descriptorStages == nil then
@@ -150,7 +169,10 @@ local function install(quad: any, makeOnChange: (string, any, any) -> any, makeO
 	-- drop the props, failing far away in Dispatch - the same mistake as a second argument at a descriptor stage
 	local function checkClassStageArgs(fn: string, extra: number, shape: string)
 		if extra > 0 then
-			ns.errorBeforeNearest(`Quad0281 {fn}: each stage takes one argument - write q.{fn} "Class" {shape}`, SURFACE) -- error-code: shared
+			ns.errorBeforeNearest(
+				`Quad0281 {fn}: each stage takes one argument - write q.{fn} "Class" {shape}`, -- error-code: shared
+				SURFACE
+			)
 		end
 	end
 	function surface.Elem(className: any, ...: any): any

@@ -18,7 +18,8 @@ local themed = StoryParts.themed
 -- percent. Combinations the slider refuses are skipped here: TopToBottom only when Vertical, inset icons only from size
 -- M on a standard (not centered) slider.
 type Look = { Min: number, Max: number, Step: number?, Ticks: boolean, Label: boolean, Percent: boolean }
-type Variant = { Size: MaterialM.SliderSize, Vertical: boolean, TopToBottom: boolean, Centered: boolean, Icons: boolean }
+type Variant =
+	{ Size: MaterialM.SliderSize, Vertical: boolean, TopToBottom: boolean, Centered: boolean, Icons: boolean }
 type Both = { Look: Look, Variant: Variant }
 
 return StoryKit.story({
@@ -106,9 +107,12 @@ return StoryKit.story({
 					})
 				end)
 			),
-			caption(theme, show<<number>>(value, "Value = ", function(v: number)
-				return string.format("%.2f", v)
-			end)),
+			caption(
+				theme,
+				show<<number>>(value, "Value = ", function(v: number)
+					return string.format("%.2f", v)
+				end)
+			),
 			caption(theme, show<<number>>(ended, "Last drag ended at ", tostr)),
 		})
 	end,

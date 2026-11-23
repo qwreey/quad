@@ -12,7 +12,10 @@ do
 	end)
 	frame.Visible = false
 	frame.Visible = true
-	assert(#fired == 2 and fired[1] == false and fired[2] == true, "changed signal must fire per write with the new value visible")
+	assert(
+		#fired == 2 and fired[1] == false and fired[2] == true,
+		"changed signal must fire per write with the new value visible"
+	)
 	print("PASS")
 end
 

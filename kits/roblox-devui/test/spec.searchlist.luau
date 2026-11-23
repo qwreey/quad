@@ -32,9 +32,11 @@ local function shown(layer: any): { string }
 	return out
 end
 local function lit(layer: any): any
-	for _, r: any in H.findAll(layer, function(i: any)
-		return i.Name == "SearchRow" and i.Parent.Visible ~= false
-	end) do
+	for _, r: any in
+		H.findAll(layer, function(i: any)
+			return i.Name == "SearchRow" and i.Parent.Visible ~= false
+		end)
+	do
 		if r.BackgroundTransparency < 1 then
 			return (H.find(r, "Label") :: any).Text
 		end
@@ -43,7 +45,8 @@ local function lit(layer: any): any
 end
 
 H.section("filter: case-insensitive substring, prefix matches first, each group in the given order", function()
-	local list = SearchList.filter({ "Part", "SpawnLocation", "PartOperation", "Model", "WedgePart" }, "part", tostring, nil)
+	local list =
+		SearchList.filter({ "Part", "SpawnLocation", "PartOperation", "Model", "WedgePart" }, "part", tostring, nil)
 	local texts: { string } = {}
 	for _, r in list do
 		table.insert(texts, r.Text)
@@ -111,7 +114,10 @@ H.section("OpenSearchList: typing filters, Up / Down skip blocked rows, Enter / 
 	for _, r: any in rows do
 		click(r)
 	end
-	assert(#picked == 2 and picked[2] == "Model" and not again.IsOpen:Get(), "the blocked row did nothing, Model picked")
+	assert(
+		#picked == 2 and picked[2] == "Model" and not again.IsOpen:Get(),
+		"the blocked row did nothing, Model picked"
+	)
 	local third = Devui.OpenSearchList({ At = Vector2.zero, Items = { "x" }, OnPick = function() end, Overlay = o })
 	key(Enum.KeyCode.Escape)
 	assert(not third.IsOpen:Get() and o.Count:Get() == 0)
@@ -136,7 +142,10 @@ H.section("SearchCombo: the box opens the search list under it; picking writes V
 	assert(box.Text == "Part")
 	H.setAbs(box, 10, 10, 150, 19)
 	click(box)
-	assert(H.find(o.Layer, "SearchList") ~= nil and H.find(o.Layer, "PopupHolder").Position == UDim2.fromOffset(10, 29), "under the box")
+	assert(
+		H.find(o.Layer, "SearchList") ~= nil and H.find(o.Layer, "PopupHolder").Position == UDim2.fromOffset(10, 29),
+		"under the box"
+	)
 	local list = H.find(o.Layer, "VirtualRows") :: any
 	list.CanvasPosition = Vector2.zero
 	list.AbsoluteWindowSize = Vector2.new(150, 100)

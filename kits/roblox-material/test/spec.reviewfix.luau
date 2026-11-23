@@ -33,7 +33,9 @@ local function sinkOf(holder: any): any
 	error("no ClickSink")
 end
 local function mouseMove(x: number, y: number)
-	UIS.InputChanged:Fire(H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(x, y, 0) }))
+	UIS.InputChanged:Fire(
+		H.input({ UserInputType = Enum.UserInputType.MouseMovement, Position = Vector3.new(x, y, 0) })
+	)
 end
 local function mouseUp(x: number, y: number)
 	UIS.InputEnded:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(x, y, 0) }))
@@ -46,7 +48,10 @@ local function drawer(state: any): any
 	})
 end
 local function sheet(state: any, contentH: number): (any, any)
-	local host: any = BottomSheet.BottomSheetScaffold({ SheetState = state, SheetContent = q.Slot<<Instance>>({ Frame { Name = "Row" } }) })
+	local host: any = BottomSheet.BottomSheetScaffold({
+		SheetState = state,
+		SheetContent = q.Slot<<Instance>>({ Frame { Name = "Row" } }),
+	})
 	local screen = Frame { host }
 	local s: any = H.find(host, "BottomSheet")
 	H.setAbs(host, 0, 0, 400, 800)
@@ -92,7 +97,10 @@ H.section("A2 Slide: a drawer destroyed mid-drag does not write the state anothe
 	local h2: any = drawer(state) -- the rebuilt drawer takes the state over (a Slot:Single builds new before it removes old)
 	q.dispose(h1)
 	H.advance(0.5)
-	assert(state.TargetValue:Get() == "Open" and state.CurrentValue:Get() == "Open", `target {state.TargetValue:Get()} / current {state.CurrentValue:Get()}`)
+	assert(
+		state.TargetValue:Get() == "Open" and state.CurrentValue:Get() == "Open",
+		`target {state.TargetValue:Get()} / current {state.CurrentValue:Get()}`
+	)
 	q.dispose(h2)
 	-- without a takeover: destroying mid-drag leaves the value alone too
 	local state2 = Nav.DrawerState({ InitialValue = "Open" })
@@ -102,25 +110,38 @@ H.section("A2 Slide: a drawer destroyed mid-drag does not write the state anothe
 	mouseMove(0, 300)
 	q.dispose(h3)
 	H.advance(0.5)
-	assert(state2.TargetValue:Get() == "Open" and state2.CurrentValue:Get() == "Open", "destroyed mid-drag: the state keeps its value")
+	assert(
+		state2.TargetValue:Get() == "Open" and state2.CurrentValue:Get() == "Open",
+		"destroyed mid-drag: the state keeps its value"
+	)
 end)
 
-H.section("A3 Slide: a relayout during a motion re-aims the tween AND its settle (Current follows the new end)", function()
-	local state = SheetStateModule.SheetState({ InitialValue = "PartiallyExpanded", EnabledValues = { "PartiallyExpanded", "Expanded" } })
-	local screen, s = sheet(state, 200)
-	state.Expand()
-	H.advance(0.15)
-	H.setAbs(H.find(s, "Content"), 0, 0, 400, 300) -- the content grows mid-motion: a fresh 0.2 s tween starts at 0.15
-	H.advance(0.06)
-	assert(state.CurrentValue:Get() == "PartiallyExpanded", "at 0.21 the re-aimed motion (ends at 0.35) has not settled")
-	H.advance(0.15)
-	assert(state.CurrentValue:Get() == "Expanded", "settled when the re-aimed motion ends")
-	H.finishTweens()
-	q.dispose(screen)
-end)
+H.section(
+	"A3 Slide: a relayout during a motion re-aims the tween AND its settle (Current follows the new end)",
+	function()
+		local state = SheetStateModule.SheetState({
+			InitialValue = "PartiallyExpanded",
+			EnabledValues = { "PartiallyExpanded", "Expanded" },
+		})
+		local screen, s = sheet(state, 200)
+		state.Expand()
+		H.advance(0.15)
+		H.setAbs(H.find(s, "Content"), 0, 0, 400, 300) -- the content grows mid-motion: a fresh 0.2 s tween starts at 0.15
+		H.advance(0.06)
+		assert(
+			state.CurrentValue:Get() == "PartiallyExpanded",
+			"at 0.21 the re-aimed motion (ends at 0.35) has not settled"
+		)
+		H.advance(0.15)
+		assert(state.CurrentValue:Get() == "Expanded", "settled when the re-aimed motion ends")
+		H.finishTweens()
+		q.dispose(screen)
+	end
+)
 
 H.section("A4 Slide: a request during a drag does not settle Current while the finger is down", function()
-	local state = SheetStateModule.SheetState({ InitialValue = "Expanded", EnabledValues = { "PartiallyExpanded", "Expanded" } })
+	local state =
+		SheetStateModule.SheetState({ InitialValue = "Expanded", EnabledValues = { "PartiallyExpanded", "Expanded" } })
 	local screen, s = sheet(state, 400)
 	H.fire(sinkOf(s), "InputBegan", H.input({ Position = Vector3.new(200, 500, 0) }))
 	H.advance(0.05)
@@ -189,32 +210,40 @@ H.section("A7 Slider / RangeSlider: Disabled set during a drag stops the drag's 
 	assert(a:Get() == at2, "range: disabled mid-drag keeps the value")
 end)
 
-H.section("C1 SplitButton: the first layout places the content without a tween; a press still animates the optical shift", function()
-	local host: any = SplitButton({ Label = "Save" })
-	local _screen = Frame { host }
-	local trailing: any = H.find(host, "Trailing")
-	local lc: any, tc: any = H.find(H.find(host, "Leading"), "Content"), H.find(trailing, "Content")
-	H.mock.resetTweenLog()
-	H.setAbs(lc, 0, 0, 68, 40)
-	H.setAbs(tc, 0, 0, 48, 40)
-	for _, e in H.tweenLog() do
-		assert(e.inst ~= lc and e.inst ~= tc, "no Position tween at the first layout")
-	end
-	assert(lc.Position == UDim2.fromOffset(0, 0) and tc.Position == UDim2.fromOffset(-2, 0), `placed: {lc.Position} / {tc.Position}`)
-	H.mock.resetTweenLog()
-	H.fire(trailing, "InputBegan", H.input({ Position = Vector3.new(80, 20, 0) }))
-	local animated = false
-	for _, e in H.tweenLog() do
-		if e.inst == tc and e.props.Position ~= nil then
-			animated = true
+H.section(
+	"C1 SplitButton: the first layout places the content without a tween; a press still animates the optical shift",
+	function()
+		local host: any = SplitButton({ Label = "Save" })
+		local _screen = Frame { host }
+		local trailing: any = H.find(host, "Trailing")
+		local lc: any, tc: any = H.find(H.find(host, "Leading"), "Content"), H.find(trailing, "Content")
+		H.mock.resetTweenLog()
+		H.setAbs(lc, 0, 0, 68, 40)
+		H.setAbs(tc, 0, 0, 48, 40)
+		for _, e in H.tweenLog() do
+			assert(e.inst ~= lc and e.inst ~= tc, "no Position tween at the first layout")
 		end
+		assert(
+			lc.Position == UDim2.fromOffset(0, 0) and tc.Position == UDim2.fromOffset(-2, 0),
+			`placed: {lc.Position} / {tc.Position}`
+		)
+		H.mock.resetTweenLog()
+		H.fire(trailing, "InputBegan", H.input({ Position = Vector3.new(80, 20, 0) }))
+		local animated = false
+		for _, e in H.tweenLog() do
+			if e.inst == tc and e.props.Position ~= nil then
+				animated = true
+			end
+		end
+		assert(animated, "pressed: the optical shift (-2 -> -1) animates")
+		UIS.InputEnded:Fire(
+			H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(80, 20, 0) })
+		)
+		H.fire(trailing, "InputEnded", H.input({ Position = Vector3.new(80, 20, 0) }))
+		H.finishTweens()
+		H.advance(1)
 	end
-	assert(animated, "pressed: the optical shift (-2 -> -1) animates")
-	UIS.InputEnded:Fire(H.input({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(80, 20, 0) }))
-	H.fire(trailing, "InputEnded", H.input({ Position = Vector3.new(80, 20, 0) }))
-	H.finishTweens()
-	H.advance(1)
-end)
+)
 
 -- Review triage 2: one section per class-A fix. Each section FAILS on the unpatched source.
 -- Ref: 2026-10-13 review triage 2
@@ -270,9 +299,12 @@ H.section("R1 closing phase: a second tap on a menu item / Select option within 
 	local handle = Menu.open({
 		Anchor = anchor,
 		Overlay = overlay,
-		Items = { { Label = "Delete", OnClick = function()
-			clicks += 1
-		end } },
+		Items = { {
+			Label = "Delete",
+			OnClick = function()
+				clicks += 1
+			end,
+		} },
 		OnClose = function()
 			closes += 1
 		end,
@@ -287,9 +319,16 @@ H.section("R1 closing phase: a second tap on a menu item / Select option within 
 	H.advance(0.5)
 	assert(overlay.Count:Get() == 0)
 	-- dismissed by the scrim, then a tap on a row during the exit: the menu was dismissed, the item does nothing
-	Menu.open({ Anchor = anchor, Overlay = overlay, Items = { { Label = "Delete", OnClick = function()
-		clicks += 1
-	end } } })
+	Menu.open({
+		Anchor = anchor,
+		Overlay = overlay,
+		Items = { {
+			Label = "Delete",
+			OnClick = function()
+				clicks += 1
+			end,
+		} },
+	})
 	click(H.find(screen, "Scrim"))
 	click(H.find(screen, "Item"))
 	assert(clicks == 1, "an item of a dismissed menu does nothing")
@@ -297,9 +336,15 @@ H.section("R1 closing phase: a second tap on a menu item / Select option within 
 	-- Select: OnChange once
 	local value = q.Source(nil :: string?)
 	local changes = 0
-	local field: any = Select({ Label = "F", Options = { "A", "B" }, Value = value, Overlay = overlay, OnChange = function()
-		changes += 1
-	end })
+	local field: any = Select({
+		Label = "F",
+		Options = { "A", "B" },
+		Value = value,
+		Overlay = overlay,
+		OnChange = function()
+			changes += 1
+		end,
+	})
 	local container: any = H.find(field, "Container")
 	H.setAbs(container, 50, 20, 240, 56)
 	H.fire(container, "InputBegan", H.input({}))
@@ -319,9 +364,14 @@ H.section("R1 closing phase: OK of a date / time modal commits once; OK after Ca
 	local overlay, screen = overlayRig()
 	local value = q.Source(nil :: Calendar.Date?)
 	local confirms, cancels = 0, 0
-	DatePicker.Modal.open({ Overlay = overlay, Value = value, Today = Calendar.date(2026, 10, 5), OnConfirm = function()
-		confirms += 1
-	end })
+	DatePicker.Modal.open({
+		Overlay = overlay,
+		Value = value,
+		Today = Calendar.date(2026, 10, 5),
+		OnConfirm = function()
+			confirms += 1
+		end,
+	})
 	local card: any = H.find(screen, "DatePickerModal")
 	local cells = named(card, "Day")
 	click(cells[25])
@@ -341,11 +391,17 @@ H.section("R1 closing phase: OK of a date / time modal commits once; OK after Ca
 	-- Cancel, then OK within the exit time
 	local value2 = q.Source(Calendar.date(2026, 10, 7) :: Calendar.Date?)
 	confirms = 0
-	DatePicker.Modal.open({ Overlay = overlay, Value = value2, Today = Calendar.date(2026, 10, 5), OnConfirm = function()
-		confirms += 1
-	end, OnCancel = function()
-		cancels += 1
-	end })
+	DatePicker.Modal.open({
+		Overlay = overlay,
+		Value = value2,
+		Today = Calendar.date(2026, 10, 5),
+		OnConfirm = function()
+			confirms += 1
+		end,
+		OnCancel = function()
+			cancels += 1
+		end,
+	})
 	local card2: any = H.find(screen, "DatePickerModal")
 	click(named(card2, "Day")[20])
 	click(buttonByLabel(card2, "Cancel"))
@@ -357,22 +413,32 @@ H.section("R1 closing phase: OK of a date / time modal commits once; OK after Ca
 	-- time picker
 	local time = q.Source(Clock.time(8, 15))
 	local tConfirms, tCancels = 0, 0
-	TimePicker.Modal.open({ Overlay = overlay, Value = time, OnConfirm = function()
-		tConfirms += 1
-	end, OnCancel = function()
-		tCancels += 1
-	end })
+	TimePicker.Modal.open({
+		Overlay = overlay,
+		Value = time,
+		OnConfirm = function()
+			tConfirms += 1
+		end,
+		OnCancel = function()
+			tCancels += 1
+		end,
+	})
 	local tcard: any = H.find(screen, "TimePickerModal")
 	local tok = buttonByLabel(tcard, "OK")
 	click(tok)
 	click(tok)
 	assert(tConfirms == 1, `time OnConfirm ran {tConfirms} times`)
 	H.advance(0.5)
-	TimePicker.Modal.open({ Overlay = overlay, Value = time, OnConfirm = function()
-		tConfirms += 1
-	end, OnCancel = function()
-		tCancels += 1
-	end })
+	TimePicker.Modal.open({
+		Overlay = overlay,
+		Value = time,
+		OnConfirm = function()
+			tConfirms += 1
+		end,
+		OnCancel = function()
+			tCancels += 1
+		end,
+	})
 	local tcard2: any = H.find(screen, "TimePickerModal")
 	click(buttonByLabel(tcard2, "Cancel"))
 	click(buttonByLabel(tcard2, "OK"))
@@ -391,9 +457,13 @@ H.section("R1 closing phase: a dialog action / a snackbar action runs once for a
 		Headline = "Discard?",
 		Actions = {
 			{ Label = "Cancel", Result = false },
-			{ Label = "Discard", Result = true, OnClick = function()
-				discards += 1
-			end },
+			{
+				Label = "Discard",
+				Result = true,
+				OnClick = function()
+					discards += 1
+				end,
+			},
 		},
 		OnClose = function(r: unknown?)
 			table.insert(results, r)
@@ -409,9 +479,13 @@ H.section("R1 closing phase: a dialog action / a snackbar action runs once for a
 		Headline = "Discard?",
 		Actions = {
 			{ Label = "Cancel", Result = false },
-			{ Label = "Discard", Result = true, OnClick = function()
-				discards += 1
-			end },
+			{
+				Label = "Discard",
+				Result = true,
+				OnClick = function()
+					discards += 1
+				end,
+			},
 		},
 	})
 	click(buttonByLabel(screen, "Cancel"))
@@ -420,9 +494,16 @@ H.section("R1 closing phase: a dialog action / a snackbar action runs once for a
 	H.advance(0.5)
 	local bar = Snackbar.new({ Overlay = overlay })
 	local undone = 0
-	bar:Show({ Text = "Archived", Duration = math.huge, Action = { Label = "Undo", OnClick = function()
-		undone += 1
-	end } })
+	bar:Show({
+		Text = "Archived",
+		Duration = math.huge,
+		Action = {
+			Label = "Undo",
+			OnClick = function()
+				undone += 1
+			end,
+		},
+	})
 	local act: any = H.find(H.find(screen, "Snackbar"), "Action")
 	click(act)
 	click(act)
@@ -437,9 +518,14 @@ H.section("R2 Menu: the anchor being destroyed closes the menu (and the Select's
 	local anchor: any = Frame { Name = "Anchor" }
 	H.setAbs(anchor, 100, 50, 200, 56)
 	local reasons: { string } = {}
-	local handle = Menu.open({ Anchor = anchor, Overlay = overlay, Items = { { Label = "A" } }, OnClose = function(reason: string)
-		table.insert(reasons, reason)
-	end })
+	local handle = Menu.open({
+		Anchor = anchor,
+		Overlay = overlay,
+		Items = { { Label = "A" } },
+		OnClose = function(reason: string)
+			table.insert(reasons, reason)
+		end,
+	})
 	assert(overlay.Count:Get() == 1)
 	q.dispose(anchor)
 	assert(handle.IsOpen:Get() == false and #reasons == 1, "the menu closes with its anchor")
@@ -449,14 +535,20 @@ H.section("R2 Menu: the anchor being destroyed closes the menu (and the Select's
 	local anchor2: any = Frame { Name = "Anchor" }
 	H.setAbs(anchor2, 100, 50, 200, 56)
 	local closes = 0
-	local h2 = Menu.open({ Anchor = anchor2, Overlay = overlay, Items = { { Label = "A" } }, OnClose = function()
-		closes += 1
-	end })
+	local h2 = Menu.open({
+		Anchor = anchor2,
+		Overlay = overlay,
+		Items = { { Label = "A" } },
+		OnClose = function()
+			closes += 1
+		end,
+	})
 	h2.Close()
 	H.advance(0.5)
 	q.dispose(anchor2)
 	assert(closes == 1)
-	local field: any = Select({ Label = "F", Options = { "A", "B" }, Value = q.Source(nil :: string?), Overlay = overlay })
+	local field: any =
+		Select({ Label = "F", Options = { "A", "B" }, Value = q.Source(nil :: string?), Overlay = overlay })
 	local holder = Frame { field }
 	local container: any = H.find(field, "Container")
 	H.setAbs(container, 50, 20, 240, 56)
@@ -473,9 +565,13 @@ end)
 H.section("R3 Disabled set during a drag: a Switch release and the color areas write nothing", function()
 	local value, disabled = q.Source(false), q.Source(false)
 	local changes = 0
-	local sw: any = Switch({ Value = value, Disabled = disabled, OnChange = function()
-		changes += 1
-	end })
+	local sw: any = Switch({
+		Value = value,
+		Disabled = disabled,
+		OnChange = function()
+			changes += 1
+		end,
+	})
 	local root = Frame { sw }
 	H.fire(sw, "InputBegan", H.input({ Position = Vector3.new(100, 10, 0) }))
 	mouseMove(105, 10)
@@ -498,9 +594,14 @@ H.section("R3 Disabled set during a drag: a Switch release and the color areas w
 
 	local color, off = q.Source(Color3.fromRGB(235, 153, 255)), q.Source(false)
 	local colorChanges = 0
-	local panel: any = ColorPicker.Panel({ Value = color, Disabled = off, Recent = q.Source({} :: { Color3 }), OnChange = function()
-		colorChanges += 1
-	end })
+	local panel: any = ColorPicker.Panel({
+		Value = color,
+		Disabled = off,
+		Recent = q.Source({} :: { Color3 }),
+		OnChange = function()
+			colorChanges += 1
+		end,
+	})
 	local area: any, hue: any = H.find(panel, "SVArea"), H.find(panel, "HueSlider")
 	H.setAbs(panel, 80, 40, 340, 500)
 	H.setAbs(area, 100, 50, 300, 160)
@@ -526,40 +627,53 @@ H.section("R3 Disabled set during a drag: a Switch release and the color areas w
 	H.advance(0.5)
 end)
 
-H.section("R4 ColorPicker channel boxes: a typed edit is remembered at blur; a rejected text remembers nothing", function()
-	local color, recent = q.Source(Color3.fromRGB(235, 153, 255)), q.Source({} :: { Color3 })
-	local panel: any = ColorPicker.Panel({ Value = color, Recent = recent })
-	local g: any = H.find(panel, "Channel2")
-	local function edit(text: string)
+H.section(
+	"R4 ColorPicker channel boxes: a typed edit is remembered at blur; a rejected text remembers nothing",
+	function()
+		local color, recent = q.Source(Color3.fromRGB(235, 153, 255)), q.Source({} :: { Color3 })
+		local panel: any = ColorPicker.Panel({ Value = color, Recent = recent })
+		local g: any = H.find(panel, "Channel2")
+		local function edit(text: string)
+			H.fire(g, "Focused")
+			g.Text = text
+			H.fire(g, "FocusLost", false)
+		end
+		edit("abc")
+		assert(#recent:Get() == 0, "a rejected text changed nothing: nothing to remember")
 		H.fire(g, "Focused")
-		g.Text = text
 		H.fire(g, "FocusLost", false)
+		assert(#recent:Get() == 0, "focus alone remembers nothing")
+		edit("10")
+		assert(
+			#recent:Get() == 1 and math.abs(recent:Get()[1].G * 255 - 10) < 1e-3,
+			`a typed channel is remembered ({#recent:Get()})`
+		)
+		-- typed live, then left with a text that does not parse: the color DID change during the edit
+		H.fire(g, "Focused")
+		g.Text = "77"
+		g.Text = ""
+		H.fire(g, "FocusLost", false)
+		assert(
+			#recent:Get() == 2 and math.abs(recent:Get()[1].G * 255 - 77) < 1e-3,
+			"a live commit is remembered whatever the last text was"
+		)
+		q.dispose(panel)
+		H.advance(0.5)
 	end
-	edit("abc")
-	assert(#recent:Get() == 0, "a rejected text changed nothing: nothing to remember")
-	H.fire(g, "Focused")
-	H.fire(g, "FocusLost", false)
-	assert(#recent:Get() == 0, "focus alone remembers nothing")
-	edit("10")
-	assert(#recent:Get() == 1 and math.abs(recent:Get()[1].G * 255 - 10) < 1e-3, `a typed channel is remembered ({#recent:Get()})`)
-	-- typed live, then left with a text that does not parse: the color DID change during the edit
-	H.fire(g, "Focused")
-	g.Text = "77"
-	g.Text = ""
-	H.fire(g, "FocusLost", false)
-	assert(#recent:Get() == 2 and math.abs(recent:Get()[1].G * 255 - 77) < 1e-3, "a live commit is remembered whatever the last text was")
-	q.dispose(panel)
-	H.advance(0.5)
-end)
+)
 
 H.section("R5 DatePicker keys: Home / End stop at the selectable day nearest to the row end", function()
 	local GuiService: any = H.GuiService
 	local value = q.Source(nil :: Calendar.Date?)
 	-- weekends disabled, Sunday first: the row of Wed Oct 14 2026 is Sun 11 (disabled) .. Sat 17 (disabled)
-	local picker: any = DatePicker.Docked({ Value = value, Today = Calendar.date(2026, 10, 14), IsDisabled = function(d: any): boolean
-		local w = Calendar.weekday(d)
-		return w == 0 or w == 6
-	end })
+	local picker: any = DatePicker.Docked({
+		Value = value,
+		Today = Calendar.date(2026, 10, 14),
+		IsDisabled = function(d: any): boolean
+			local w = Calendar.weekday(d)
+			return w == 0 or w == 6
+		end,
+	})
 	local root = Frame { picker }
 	local function focusOn(day: number)
 		for _, c in named(picker, "Day") do

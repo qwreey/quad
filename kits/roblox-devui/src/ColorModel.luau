@@ -216,7 +216,12 @@ end
 
 --- Same, from 0..255 channel values (any number; clamped, not rounded).
 function ColorModel.fromBytesPreservingHue(r: number, g: number, b: number, previous: HSV?): HSV
-	return ColorModel.fromRGBPreservingHue(ColorModel.fromByte(r), ColorModel.fromByte(g), ColorModel.fromByte(b), previous)
+	return ColorModel.fromRGBPreservingHue(
+		ColorModel.fromByte(r),
+		ColorModel.fromByte(g),
+		ColorModel.fromByte(b),
+		previous
+	)
 end
 
 --- Replace one of the displayed R/G/B bytes. The other two channels are first quantised to the bytes the

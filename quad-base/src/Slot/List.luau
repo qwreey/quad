@@ -26,7 +26,6 @@ local function dataKeyMessage(k: any): string
 end
 
 return function(S: Types.SlotInternal, module: any)
-
 	-- Debug-only checks (the debug layer; kept out of the logic below).
 	-- The full key pass over `:List` data: O(N) on
 	-- every reconcile, so it runs only with `q.debug` on. What only it catches: an array that ALSO carries
@@ -45,12 +44,19 @@ return function(S: Types.SlotInternal, module: any)
 				S.Err.errorBefore(dataKeyMessage(k), S.SURFACE) -- error-code: via dataKeyMessage
 			end
 			count += 1
-			if k > highest then highest = k end
+			if k > highest then
+				highest = k
+			end
 		end
 		if count ~= highest then
 			local hole = 1
-			while items[hole] ~= nil do hole += 1 end
-			S.Err.errorBefore(`Quad0269 Slot:List: data has a nil hole at index {hole} (the array goes on to index {highest}) - the list would end there and every item behind it would be treated as gone, its element destroyed; remove the nil or put a placeholder value there`, S.SURFACE)
+			while items[hole] ~= nil do
+				hole += 1
+			end
+			S.Err.errorBefore(
+				`Quad0269 Slot:List: data has a nil hole at index {hole} (the array goes on to index {highest}) - the list would end there and every item behind it would be treated as gone, its element destroyed; remove the nil or put a placeholder value there`,
+				S.SURFACE
+			)
 		end
 	end
 	-- The `Quad0070` value-chain walk over an identity `:Single`/`:List`'s items: debug layer - with
@@ -65,7 +71,9 @@ return function(S: Types.SlotInternal, module: any)
 	-- :List / :Single
 	local function identityUpdateFn(ctx: any): any
 		local item = ctx.Item
-		if item == S.KeyGone then return nil end
+		if item == S.KeyGone then
+			return nil
+		end
 		return item
 	end
 
@@ -80,13 +88,18 @@ return function(S: Types.SlotInternal, module: any)
 			-- Effect - nothing ever reruns, it is the path that needs no Effect. Marked activated BEFORE
 			-- `fn` runs: a raise from `fn` is the user's (no pcall) and is not retried by a later mount.
 			-- Ref: 2026-10-15
-			if self._listActivated then return end
+			if self._listActivated then
+				return
+			end
 			self._listActivated = true
 			local fn = self._lazyFn
 			self._lazyFn = nil
 			local out = table.pack(fn())
 			if out.n > 1 then
-				S.Err.errorBefore(`Quad0272 Slot:Lazy: fn must return one value (got {out.n}) - put several elements in a Slot and return that (what fn returned is not cleaned up; the Slot stays empty)`, S.SURFACE)
+				S.Err.errorBefore(
+					`Quad0272 Slot:Lazy: fn must return one value (got {out.n}) - put several elements in a Slot and return that (what fn returned is not cleaned up; the Slot stays empty)`,
+					S.SURFACE
+				)
 			end
 			local result = out[1]
 			if result ~= nil and result ~= S.None then
@@ -130,7 +143,9 @@ return function(S: Types.SlotInternal, module: any)
 					S.releaseElement(self, idx, prev, wasDetached ~= nil)
 				end
 				mounted[key] = nil
-				if detached then detached[key] = nil end
+				if detached then
+					detached[key] = nil
+				end
 			elseif result == S.unwrapElement(prev) then
 				if wasDetached ~= nil then
 					detached[key] = nil
@@ -138,7 +153,9 @@ return function(S: Types.SlotInternal, module: any)
 					mounted[key] = prev
 				else
 					local idx = S.indexOfRaw(self, wasMounted) :: number
-					if idx ~= slotPos then S.rawMove(self, idx, slotPos) end
+					if idx ~= slotPos then
+						S.rawMove(self, idx, slotPos)
+					end
 				end
 			else
 				local element = S.wrapElement(result, S.Err.errorBefore) -- reconcile depth -> outermost
@@ -149,7 +166,9 @@ return function(S: Types.SlotInternal, module: any)
 				elseif wasMounted ~= nil then
 					local idx = S.indexOfRaw(self, wasMounted) :: number
 					S.rawReplace(self, idx, element, self._owned ~= false)
-					if idx ~= slotPos then S.rawMove(self, idx, slotPos) end
+					if idx ~= slotPos then
+						S.rawMove(self, idx, slotPos)
+					end
 				else
 					S.rawAdd(self, element, slotPos)
 				end
@@ -162,7 +181,10 @@ return function(S: Types.SlotInternal, module: any)
 				-- `#items` on nil/non-table would be a VM error blaming this file - reached from State
 				-- emit depth too, so outermost; branded tables are not arrays either
 				-- Ref: H-441 H-446 G-11 round3
-				S.Err.errorBefore(`Quad0142 Slot:List: data must be a plain array (got {typeof(items)}) - a data State must hold one too`, S.SURFACE) -- error-code: shared
+				S.Err.errorBefore(
+					`Quad0142 Slot:List: data must be a plain array (got {typeof(items)}) - a data State must hold one too`, -- error-code: shared
+					S.SURFACE
+				)
 			end
 			-- A dictionary (an id-keyed map, a decoded JSON object) passes the table check, `ipairs`
 			-- sees nothing and the KeyGone pass would silently destroy every element. A nil hole
@@ -187,7 +209,10 @@ return function(S: Types.SlotInternal, module: any)
 					-- nonzero Index and vanish in the idiom's first line (no `Quad0147` limit either).
 					-- Outermost: same depth as the raises below.
 					-- Ref: 2026-09-30 Q134 3) round13
-					S.Err.errorBefore(`Quad0260 Slot:List: data item #{i} is q.KeyGone - it is the marker updateFn receives when a key disappears, not a data value`, S.SURFACE)
+					S.Err.errorBefore(
+						`Quad0260 Slot:List: data item #{i} is q.KeyGone - it is the marker updateFn receives when a key disappears, not a data value`,
+						S.SURFACE
+					)
 				end
 				local key = keyFn(item, i)
 				if key == nil or key ~= key then -- NaN is the same raw "table index is NaN" trap
@@ -197,7 +222,10 @@ return function(S: Types.SlotInternal, module: any)
 					-- data:Set), never as a direct user call;
 					-- same for the duplicate-key raise below
 					-- Ref: 2026-09-16 H10-2
-					S.Err.errorBefore(`Quad0144 Slot:List: keyFn returned {if key == nil then "nil" else "NaN"} for item #{i}`, S.SURFACE)
+					S.Err.errorBefore(
+						`Quad0144 Slot:List: keyFn returned {if key == nil then "nil" else "NaN"} for item #{i}`,
+						S.SURFACE
+					)
 				end
 				if seen[key] then
 					S.Err.errorBefore(`Quad0145 Slot:List: duplicate key {tostring(key)}`, S.SURFACE)
@@ -212,11 +240,15 @@ return function(S: Types.SlotInternal, module: any)
 			-- Checked BEFORE the batch gate goes On so the raise leaves this Slot showing its previous
 			-- element (the State already holds the new value - that write happened before this ran).
 			-- Ref: 2026-10-01 Q113 round13
-			if module.debug and updateFn == identityUpdateFn then checkItemChains(items) end
+			if module.debug and updateFn == identityUpdateFn then
+				checkItemChains(items)
+			end
 
 			local blocker = S.BK._getBlocker(self)
 			local ownsGate = not blocker.Blocking
-			if ownsGate then blocker:On() end
+			if ownsGate then
+				blocker:On()
+			end
 
 			-- KeyGone pass FIRST: the keys of last cycle that are
 			-- gone now are settled before the item loop, the mounted ones from the HIGHEST raw position down. In the
@@ -246,12 +278,20 @@ return function(S: Types.SlotInternal, module: any)
 			end
 			for _, key in gone do
 				local prev = S.unwrapElement(mounted[key] or (self._detached and self._detached[key]))
-				local result, ud = updateFn({ Item = S.KeyGone, Index = 0, Offset = offset, Prev = prev, UserData = userdata[key] })
-				if result == S.None then result = nil end
+				local result, ud =
+					updateFn({ Item = S.KeyGone, Index = 0, Offset = offset, Prev = prev, UserData = userdata[key] })
+				if result == S.None then
+					result = nil
+				end
 				local detach = (result == S.Detach)
-				if detach then result = nil end
+				if detach then
+					result = nil
+				end
 				if result ~= nil then
-					S.Err.errorBefore("Quad0147 Slot:List: KeyGone accepts only nil/None (destroy) or Detach (hold)", S.SURFACE)
+					S.Err.errorBefore(
+						"Quad0147 Slot:List: KeyGone accepts only nil/None (destroy) or Detach (hold)",
+						S.SURFACE
+					)
 				end
 				settle(key, result, detach, 0)
 				userdata[key] = ud
@@ -266,16 +306,26 @@ return function(S: Types.SlotInternal, module: any)
 				-- A FRESH context table per call - a reused one would let a closure
 				-- made inside updateFn read a later item's fields
 				-- Ref: 2026-09-15 audit/updatefn-ctx-table-bench-2026-09-15
-				local result, ud = updateFn({ Item = item, Index = physIndex, Offset = offset, Prev = prev, UserData = userdata[key] })
+				local result, ud =
+					updateFn({ Item = item, Index = physIndex, Offset = offset, Prev = prev, UserData = userdata[key] })
 				if result == S.KeyGone then
 					-- The third sentinel is an INPUT marker, never a return - name it instead of "cannot mount this value"
 					-- Ref: round11 I 5
-					S.Err.errorBefore("Quad0146 Slot:List: updateFn returned q.KeyGone - it is the marker updateFn RECEIVES when a key disappears; return nil/q.None to drop the element or q.Detach to hold it", S.SURFACE)
+					S.Err.errorBefore(
+						"Quad0146 Slot:List: updateFn returned q.KeyGone - it is the marker updateFn RECEIVES when a key disappears; return nil/q.None to drop the element or q.Detach to hold it",
+						S.SURFACE
+					)
 				end
-				if result == S.None then result = nil end
+				if result == S.None then
+					result = nil
+				end
 				local detach = (result == S.Detach)
-				if detach then result = nil end
-				if result ~= nil then slotPos = candidateSlot end
+				if detach then
+					result = nil
+				end
+				if result ~= nil then
+					slotPos = candidateSlot
+				end
 				settle(key, result, detach, slotPos)
 				userdata[key] = ud
 			end
@@ -295,7 +345,9 @@ return function(S: Types.SlotInternal, module: any)
 
 		self._detachCleanup = module.Effect(function()
 			return function()
-				if not self._detached then return end
+				if not self._detached then
+					return
+				end
 				for key, element in pairs(self._detached) do
 					S.releaseOwner(element, self)
 					S.destroyElement(element)
@@ -311,7 +363,9 @@ return function(S: Types.SlotInternal, module: any)
 			-- upstream-feedback debug check
 			local observer = data:_internalObserver(function()
 				reconcile(data:Get())
-				if S.pending ~= nil then S.settle() end -- `slot:WhenIdle` requests made inside this reconcile's backend calls
+				if S.pending ~= nil then
+					S.settle()
+				end -- `slot:WhenIdle` requests made inside this reconcile's backend calls
 			end)
 			self._listObserver = observer
 			module.Backend.bindLifetime(physicalTarget, observer)
@@ -329,7 +383,10 @@ return function(S: Types.SlotInternal, module: any)
 	-- Ref: 2026-09-30 H-385 Q134 4) round13
 	local function checkOwnsElements(opts: any, surface: string)
 		if opts ~= nil and opts.OwnsElements ~= nil and type(opts.OwnsElements) ~= "boolean" then
-			S.Err.errorBeforeNearest(`Quad0259 {surface}: opts.OwnsElements must be a boolean (got {typeof(opts.OwnsElements)})`, S.SURFACE)
+			S.Err.errorBeforeNearest(
+				`Quad0259 {surface}: opts.OwnsElements must be a boolean (got {typeof(opts.OwnsElements)})`,
+				S.SURFACE
+			)
 		end
 	end
 
@@ -338,8 +395,15 @@ return function(S: Types.SlotInternal, module: any)
 		-- No install from inside a mount walk
 		-- Ref: Q52 round10
 		S.assertNotMounting(self)
-		if self._listed then S.Err.errorBeforeNearest("Quad0148 Slot: already has :List/:Single/:Lazy installed", S.SURFACE) end
-		if self._crudUsed then S.Err.errorBeforeNearest("Quad0149 Slot: cannot install :List/:Single/:Lazy on a manual Slot (one that used CRUD or was built as Slot{ ... }, even empty)", S.SURFACE) end
+		if self._listed then
+			S.Err.errorBeforeNearest("Quad0148 Slot: already has :List/:Single/:Lazy installed", S.SURFACE)
+		end
+		if self._crudUsed then
+			S.Err.errorBeforeNearest(
+				"Quad0149 Slot: cannot install :List/:Single/:Lazy on a manual Slot (one that used CRUD or was built as Slot{ ... }, even empty)",
+				S.SURFACE
+			)
+		end
 	end
 
 	function S.Slot_mt.List(self: any, data: any, updateFn: any, keyFn: any?, opts: any?): any
@@ -347,13 +411,19 @@ return function(S: Types.SlotInternal, module: any)
 		if type(updateFn) ~= "function" then
 			-- updateFn is required and checked at the public entry
 			-- Ref: H-441 round3
-			S.Err.errorBeforeNearest(`Quad0150 Slot:List: updateFn must be a function (got {typeof(updateFn)})`, S.SURFACE)
+			S.Err.errorBeforeNearest(
+				`Quad0150 Slot:List: updateFn must be a function (got {typeof(updateFn)})`,
+				S.SURFACE
+			)
 		end
 		if not ((type(data) == "table" and getmetatable(data) == nil) or S.isState(data)) then
 			-- A plain array or a State of one - branded tables (None/Store/Tween/Modifier)
 			-- have metatables and must not pass as an empty list
 			-- Ref: H-441 H-446 round3
-			S.Err.errorBeforeNearest(`Quad0142 Slot:List: data must be a plain array or a State of one (got {typeof(data)})`, S.SURFACE) -- error-code: shared
+			S.Err.errorBeforeNearest(
+				`Quad0142 Slot:List: data must be a plain array or a State of one (got {typeof(data)})`, -- error-code: shared
+				S.SURFACE
+			)
 		end
 		if S.isState(data) then
 			-- A data State from another module instance
@@ -378,8 +448,12 @@ return function(S: Types.SlotInternal, module: any)
 		self._listed = true
 		self._listData = data
 		self._updateFn = updateFn
-		self._keyFn = keyFn or function(_item: any, index: number) return index end
-		if opts and opts.OwnsElements == false then self._owned = false end
+		self._keyFn = keyFn or function(_item: any, index: number)
+			return index
+		end
+		if opts and opts.OwnsElements == false then
+			self._owned = false
+		end
 		if module.debug and type(opts) == "table" then
 			-- Unknown option keys (typos, the old name `Owned`) are reported
 			-- only under `q.debug`; execution continues
@@ -394,7 +468,9 @@ return function(S: Types.SlotInternal, module: any)
 		if self._physicalTarget then
 			self:_activateList(self._physicalTarget)
 			S.maybeRecompute(self, S.BK.getBookkeeping(self))
-			if S.pending ~= nil then S.settle() end -- `slot:WhenIdle`: an install on a mounted Slot is an operation entry
+			if S.pending ~= nil then
+				S.settle()
+			end -- `slot:WhenIdle`: an install on a mounted Slot is an operation entry
 		end
 		return self
 	end
@@ -406,7 +482,10 @@ return function(S: Types.SlotInternal, module: any)
 		if updateFn ~= nil and type(updateFn) ~= "function" then
 			-- The List gate sees only the wrapper
 			-- Ref: H-446 round3
-			S.Err.errorBeforeNearest(`Quad0154 Slot:Single: updateFn must be a function (got {typeof(updateFn)})`, S.SURFACE)
+			S.Err.errorBeforeNearest(
+				`Quad0154 Slot:Single: updateFn must be a function (got {typeof(updateFn)})`,
+				S.SURFACE
+			)
 		end
 		-- Same gate at this entry so the blame is this call
 		-- Ref: 2026-09-16
@@ -428,10 +507,15 @@ return function(S: Types.SlotInternal, module: any)
 		-- Ref: H-467 G-16 Q30
 		local None = S.None
 		local data = if S.isState(state)
-			then state:Compute(function(v: any) local g = v:Get(); return (if g == nil or g == None then {} else { g }) end)
+			then state:Compute(function(v: any)
+				local g = v:Get()
+				return (if g == nil or g == None then {} else { g })
+			end)
 			else (if state == nil or state == None then {} else { state })
 		-- same context shape as :List (Index included - one updateFn works for both)
-		return self:List(data, uf, function() return true end, opts)
+		return self:List(data, uf, function()
+			return true
+		end, opts)
 	end
 
 	-- `slot:Lazy(fn)`: install a one-shot builder -`fn()` runs when this Slot is first
@@ -449,7 +533,9 @@ return function(S: Types.SlotInternal, module: any)
 		if self._physicalTarget then -- already mounted: build now (mount is a one-shot event, as :List)
 			self:_activateList(self._physicalTarget)
 			S.maybeRecompute(self, S.BK.getBookkeeping(self))
-			if S.pending ~= nil then S.settle() end -- `slot:WhenIdle`: an install on a mounted Slot is an operation entry
+			if S.pending ~= nil then
+				S.settle()
+			end -- `slot:WhenIdle`: an install on a mounted Slot is an operation entry
 		end
 		return self
 	end

@@ -30,7 +30,10 @@ return StoryKit.story({
 					Devui.Text({ Text = "not indented" }),
 					Devui.Indent({
 						Width = width,
-						Children = Kids(Devui.Text({ Text = "indented" }), Devui.Indent({ Children = Kids(Devui.Text({ Text = "nested (default width)" })) })),
+						Children = Kids(
+							Devui.Text({ Text = "indented" }),
+							Devui.Indent({ Children = Kids(Devui.Text({ Text = "nested (default width)" })) })
+						),
 					})
 				),
 			})
@@ -38,12 +41,7 @@ return StoryKit.story({
 		return Devui.Window({
 			Title = "Layout",
 			Size = q.Source(Vector2.new(300, 260)),
-			Children = Kids(
-				Devui.SeparatorText({ Text = c.Heading }),
-				row,
-				Devui.Separator({}),
-				indent
-			),
+			Children = Kids(Devui.SeparatorText({ Text = c.Heading }), row, Devui.Separator({}), indent),
 		})
 	end,
 })

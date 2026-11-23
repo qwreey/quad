@@ -40,7 +40,10 @@ local function splitArgs(name: string, args: { any }, n: number, kind: string): 
 			deps[#deps + 1] = a
 			isDep[i] = true
 		elseif type(a) ~= kind then
-			Err.errorBeforeNearest(`Quad0119 Operator.{name}: argument #{i} must be a {kind} or a State<{kind}> (got {typeof(a)})`, SURFACE)
+			Err.errorBeforeNearest(
+				`Quad0119 Operator.{name}: argument #{i} must be a {kind} or a State<{kind}> (got {typeof(a)})`,
+				SURFACE
+			)
 		end
 	end
 	local function read(...: any): { any }
@@ -58,9 +61,17 @@ local function splitArgs(name: string, args: { any }, n: number, kind: string): 
 				-- this runs inside Compute, so the user's `:Get()`/`:Set` line is the frame that matters.
 				-- Ref: H-1 H-199 round10
 				if v == nil then
-					Err.errorBefore(`Quad0120 Operator.{name}: argument #{i} is a State whose current value is nil`, SURFACE)
+					Err.errorBefore(
+						`Quad0120 Operator.{name}: argument #{i} is a State whose current value is nil`,
+						SURFACE
+					)
 				elseif type(v) ~= kind then
-					Err.errorBefore(`Quad0121 Operator.{name}: argument #{i} is a State whose current value must be a {kind} (got {typeof(v)})`, SURFACE)
+					Err.errorBefore(
+						`Quad0121 Operator.{name}: argument #{i} is a State whose current value must be a {kind} (got {typeof(
+							v
+						)})`,
+						SURFACE
+					)
 				end
 				out[i] = v
 			else
@@ -77,7 +88,10 @@ end
 -- Ref: H-535 round10
 local function checkTarget(name: string, v: any, kind: string)
 	if type(v) ~= kind then
-		Err.errorBefore(`Quad0122 Operator.{name}: the Apply target's current value must be a {kind} (got {typeof(v)})`, SURFACE)
+		Err.errorBefore(
+			`Quad0122 Operator.{name}: the Apply target's current value must be a {kind} (got {typeof(v)})`,
+			SURFACE
+		)
 	end
 	return v
 end
@@ -93,7 +107,11 @@ end
 -- it untouched (-1 -> -1) while one argument and `Bnot` give the `bit32` result (-1 -> 4294967295);
 -- normalizing the start makes zero arguments agree
 -- Ref: 2026-09-30 Q141 1) round13
-local function fold(name: string, op: (number, number) -> number, normalize: ((number) -> number)?): (...any) -> (any) -> any
+local function fold(
+	name: string,
+	op: (number, number) -> number,
+	normalize: ((number) -> number)?
+): (...any) -> (any) -> any
 	return function(...: any)
 		local deps, read = splitArgs(name, { ... }, select("#", ...), "number")
 		return function(self: any): any
@@ -174,7 +192,10 @@ function Operator.Clamp(lo: any, hi: any): (any) -> any
 				-- `math.clamp` raises its own "max must be greater than or equal to min" blaming
 				-- this file - reactive bounds crossing for a frame is ordinary
 				-- Ref: H-553 round11 (probe C'' 2)
-				Err.errorBefore(`Quad0124 Operator.Clamp: min must be <= max and neither NaN (got min {r[1]}, max {r[2]})`, SURFACE)
+				Err.errorBefore(
+					`Quad0124 Operator.Clamp: min must be <= max and neither NaN (got min {r[1]}, max {r[2]})`,
+					SURFACE
+				)
 			end
 			return math.clamp(checkTarget("Clamp", h:Get(), "number"), r[1], r[2])
 		end, table.unpack(deps))
@@ -194,14 +215,20 @@ function Operator.Indexed(key: any): (any) -> any
 		-- every sibling takes `T | State<T>`, so a State key is a natural guess - it would
 		-- silently read `t[<State object>]` (always nil) forever
 		-- Ref: H-553 round11 (probe C'' 5)
-		Err.errorBeforeNearest("Quad0126 Operator.Indexed: key must be a plain value, not a State (the key is not reactive)", SURFACE)
+		Err.errorBeforeNearest(
+			"Quad0126 Operator.Indexed: key must be a plain value, not a State (the key is not reactive)",
+			SURFACE
+		)
 	end
 	return function(self: any): any
 		checkSelf("Indexed", self)
 		return self:Compute(function(h: any)
 			local t = h:Get()
 			if type(t) ~= "table" then
-				Err.errorBefore(`Quad0127 Operator.Indexed: value is not a table (got {typeof(t)}) - cannot read [{tostring(key)}]`, SURFACE)
+				Err.errorBefore(
+					`Quad0127 Operator.Indexed: value is not a table (got {typeof(t)}) - cannot read [{tostring(key)}]`,
+					SURFACE
+				)
 			end
 			return t[key]
 		end)
@@ -237,6 +264,22 @@ end
 -- inside `State.Apply`, itself tagged; the unary entries (`Not`/`Bnot`) ARE the factory, so the tag lands on
 -- the factory itself (a direct `Operator.Not(x)` call blames the caller)
 -- Ref: H-231
-Err.setFuncLevel(SURFACE, Operator.Not, Operator.Sum, Operator.Product, Operator.Min, Operator.Max, Operator.Band, Operator.Bor, Operator.Bxor, Operator.Bnot, Operator.Shl, Operator.Shr, Operator.Clamp, Operator.Indexed, Operator.Alternative)
+Err.setFuncLevel(
+	SURFACE,
+	Operator.Not,
+	Operator.Sum,
+	Operator.Product,
+	Operator.Min,
+	Operator.Max,
+	Operator.Band,
+	Operator.Bor,
+	Operator.Bxor,
+	Operator.Bnot,
+	Operator.Shl,
+	Operator.Shr,
+	Operator.Clamp,
+	Operator.Indexed,
+	Operator.Alternative
+)
 
 return { Operator = Operator }
