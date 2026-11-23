@@ -79,7 +79,7 @@ Q99 c는 철거 창에서 "도달했지만 `Cancelled`"를 내므로 **도달 �
 `Cancelled`가 던지면 새 트윈이 만들어졌지만 재생되지 않고 값이 유실). 사용자 판단: 구조적으로는 UB, 관측된 회복 조건은 문단으로 —
 (a)(b) 둘 다 맞다.
 
-## 7. 스파이크 결과 — "모으고 → 쓰고 → 부른다" (2026-09-28, `audit/round13-tween-callback-structure-spike/`)
+## 7. 스파이크 결과 — "모으고 → 쓰고 → 부른다" (2026-09-28, `audit/round13/tween-callback-structure-spike/`)
 
 mock만, `src` 무변경(워크트리). 요지:
 - **기존 spec 전부 통과**(철거 창 Completed/Cancelled × 무장 시점 두 설정, 넷 다 exit 0) — 비재진입 경로의 관측 순서는 한 칸도 안 바뀐다
@@ -144,9 +144,9 @@ inst 는 부모(숏핸드 대상) 으로 두고, prop 는 정직하게 두는 �
   `Wrapped` — 사본을 즉시 돌려주는 메소드는 과거분사(`source-state-plan.md` "`Compute`가 `-ed`가 아닌 이유"), 인자 `wrap`과 한 낱말족,
   `Map` 어근을 피해 값 매핑과 혼동 없음; `With*`는 `:With`→`:Depend` 개명 전례로 제외, `Overridden`은 Tween의 `Override` 필드와 충돌)
   뒤 사용자 *"해당 ed 형 나도 동의해"*. 슈거(떼기·인자 고정)는 두지 않는다(내부자 권고 — 떼기는 `wrap`이 `{}`, 인자 고정은 평범한 클로저).
-- **합친 프로토타입 진행 중**(opus, 워크트리) — 결과 `audit/round13-tween-callback-proto/`.
+- **합친 프로토타입 진행 중**(opus, 워크트리) — 결과 `audit/round13/tween-callback-proto/`.
 
-## 9. 합친 프로토타입 결과(2026-09-28, `audit/round13-tween-callback-proto/`)
+## 9. 합친 프로토타입 결과(2026-09-28, `audit/round13/tween-callback-proto/`)
 
 - test.sh exit 0, 기존 spec 런타임 단정 무수정 통과(새 spec 넷 추가). 패딩 `UIPaddingOffset` 10→101→102→103: 네 변 103·고아 0·콜백
   단계마다 1회, 인자 `(부모, "UIPaddingOffset", 사용자 값)`; `UIPadding` 같음. 도는 중 동기 새 발행(대표 `Cancelled`에서 `:Set`) —
@@ -171,7 +171,7 @@ inst 는 부모(숏핸드 대상) 으로 두고, prop 는 정직하게 두는 �
 사용자 결정: 4.0에서 콜백 셋은 unstable API(*"진짜 사실이 맞고. 더 파봐야하는 표면이였어"*) — 이 절의 결론이 4.0을 막지 않는다.
 머리의 출발점 다섯을 하나씩:
 
-- **실기기 전제** — `audit/tween-premises-2026-10-22/REPORT.md`. `Play`는 동기로 쓰지 않고, `Play`·`Cancel`은 잰 어떤 경우에도
+- **실기기 전제** — `audit/tween/premises-2026-10-22/REPORT.md`. `Play`는 동기로 쓰지 않고, `Play`·`Cancel`은 잰 어떤 경우에도
   던지지 않으며(던지는 것은 `Create`뿐 — 옛 트윈을 건드리기 전), 한 연결의 에러는 다른 연결을 막지 않고, 같은 프레임 통지 순서는
   정해져 있지 않다. 통지 대기 창은 사용자 코드(형제 통지 안, 프레임 신호 여섯)에서 한 번도 보이지 않았다.
 - **엔진 `Play` 예외 구멍(`H-874`)** — 실측으로 닿지 않는다. 코드 그대로, `Property.luau` 주석에 근거.

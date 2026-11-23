@@ -2,7 +2,7 @@
 --[[
 	Selection - the multi-selection rules of an explorer-style list, as pure functions over keys (any value: an
 	Instance, an id). Ported from devplorer (the user's project, `Rows/Select`).
-	Ref: 2026-10-21 audit/naming-devui-2026-10-21d/
+	Ref: 2026-10-21 audit/naming/devui-2026-10-21d/
 
 		Selection.apply(current: { key }, anchor: key?, order: { key }, index: number, mode: Mode) -> (next, anchor)
 			order: the keys of the rows shown now, in order; index: the clicked row's place in `order`.

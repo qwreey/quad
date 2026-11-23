@@ -48,7 +48,7 @@ callback을 쓰는게 일반적이여 보이긴 해. 타입으로도 편하기�
    사용자가 타이핑 → 엔진이 `Text` 변경 → (Deferred면 다음 재개점에) `OnChange` → `src:Set(text)` → Property 핸들러가 `inst.Text = text`
    (**같은 값**) → 엔진이 같은 값 대입에 변경 시그널을 내지 않아서 여기서 멈춘다. quad는 같은 값 `Set`도 아래로 통지하고 plain 쓰기는
    항상 쓰므로(`H-478`·Q33), 이 왕복이 끊기는 근거는 **엔진의 같은 값 재대입 무발화**뿐이다 — 그리고 그건 이미 실측됐다
-   (`audit/studio-docs-2026-09-10.md` A절: `Visible = true`(현재값과 같음) 0회, 같은 값 재대입 추가 0회, `Changed`도 동일;
+   (`audit/studio/studio-docs-2026-09-10.md` A절: `Visible = true`(현재값과 같음) 0회, 같은 값 재대입 추가 0회, `Changed`도 동일;
    `base/onchange-plan.md`의 `H-429` 확정 문단). 처음 쓸 땐 `todos.md`의 옛 "실기기 몫" 문구를 믿고 미확인으로 적었다가 감사자가 잡았다.
    시작하기에 되돌리기를 적을 때 이 한 줄("같은 값을 되쓰면 엔진이 시그널을 내지 않아 왕복이 멈춘다")이 들어가야 한다.
 

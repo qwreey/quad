@@ -38,7 +38,7 @@
 10. **`how-to/07-studio-ui-binding-and-claim.md` — 템플릿 → `:Clone()` → `Claim` → `q.Mapper` 매핑.** 정적 프로퍼티는 템플릿에 구워 두고 동적 바인딩만 Claim이 심는다는 그림(C 실측 2번과 같이).
 11. **`overview/01-why-quad.md` §1·§6 — 전파 모델 셋 나란히.** Fusion(push 무효화+pull, eager 표시) / Vide(순수 push, 깊이우선) / Quad(신호만 push, 계산은 pull). 3번 그림의 확장판이라 같이 그리면 된다.
 12. ~~**`docs/README.md` Diátaxis 사분면** — 17번 그대로.~~ **[2026-09-11 해소 — 17번과 함께 스킵]**
-13. ~~**[2026-09-11 밤 신설] `*-observer-effect.md` §4 게임패드 선택 예제** — `GuiService.SelectedObject`를 `Effect`에서 걸고 cleanup에서 푸는 것이 실기기에서 그대로 되는지(mock은 `{ SelectedObject = nil }` 셰임으로만 확인). 파괴 때 cleanup이 선택을 풀어 죽은 버튼이 선택된 채 남지 않는지.~~ **[2026-09-21 실측 완료 — `audit/round11-studio-2026-09-21/REPORT.md` 6번]** 정상 사용(PlayerGui 아래)에서 서술대로; 파괴 때 선택을 비우는 건 엔진이 아니라 cleanup(대조군). 캐비엇 둘(PlayerGui 밖이면 대입이 던짐, 파괴 cleanup은 한 틱 뒤)은 문서 묶음.
+13. ~~**[2026-09-11 밤 신설] `*-observer-effect.md` §4 게임패드 선택 예제** — `GuiService.SelectedObject`를 `Effect`에서 걸고 cleanup에서 푸는 것이 실기기에서 그대로 되는지(mock은 `{ SelectedObject = nil }` 셰임으로만 확인). 파괴 때 cleanup이 선택을 풀어 죽은 버튼이 선택된 채 남지 않는지.~~ **[2026-09-21 실측 완료 — `audit/studio/round11-studio-2026-09-21/REPORT.md` 6번]** 정상 사용(PlayerGui 아래)에서 서술대로; 파괴 때 선택을 비우는 건 엔진이 아니라 cleanup(대조군). 캐비엇 둘(PlayerGui 밖이면 대입이 던짐, 파괴 cleanup은 한 틱 뒤)은 문서 묶음.
 14. **[2026-09-11 밤 신설] `*-tag-attr.md` §4 `Instance:QueryDescendants`가 Studio 밖 실제 클라이언트에서도 되는지** — 문서는 Studio 0.738 실측만 근거로 답니다(열린 탐사 리뷰어 지적).
 
 #### B. 눈으로 볼 것 — 사람 시각 검토 각도 (밀도·흐름·큰 틀·레이아웃)
@@ -62,9 +62,9 @@
 5. **`State<Instance?>`를 자리에 놓고 갈아 끼울 때 옛 원소가 파괴되지 않고 `Parent = nil`로 남는지**(mock 실측만 있음) — `*-slot.md` §6 서술의 실기기 확인.
 6. **Deferred 시그널 플레이스에서 `Effect` cleanup이 `Destroy` 직후로 지연되는지** — 오버뷰 (4) "알아 둘 것"의 근거는 설계 실측(`lifecycle-pattern.md`)뿐이라 현 빌드에서 한 번 더.
 7. **14.2** `roblox_sync_config_generator` 없이 Studio 싱크(그대로).
-10. ~~**[2026-09-17 round11]** `q.OnChange("className", fn)` — 소문자 Deprecated 별칭이 읽기 표면에 있는데 `GetPropertyChangedSignal("className")`이 실기기에서 유효한지(J′). 무효면 생성기 읽기 표면에서 뺄 것.~~ **[2026-09-21 실측 완료 — `audit/round11-studio-2026-09-21/REPORT.md` 1번]** 시그널은 만들어지지만 발화하지 않는다(죽은 시그널). Deprecated 허용목록(`FontSize`/`TextWrap`)으로 반영 완료(같은 날).
-11. **[2026-09-17 round11]** ~~Slot 원소로 자기/조상 Instance를 넣었을 때 엔진 circular-reference raise 뒤 남는 상태(Q62 — `Add`/`Replace`/`Splice`/`Extract` 네 입구)~~ **[2026-09-21 실측 완료 — `audit/round11-studio-2026-09-21/REPORT.md` 3번]** `Add`/`Replace`/`Splice(1,1)`은 `Extract`로 회복, `Splice` 삽입은 Blocker 창 동결(Q40 UB), 조상 케이스의 `Extract`는 조상을 실제 부모에서 뜯음; **문서의 "`Remove`로 회복"은 틀림(host/조상 파괴) — 정정 대기**. ~~남은 것: `nativeRemove`/`nativeExtract`의 `Parent` 대입이 잠긴·파괴된 인스턴스에서 던지는 경우 `releaseOwner` → `vacate` 사이 창(B″ 8).~~ **[2026-09-21 실측 완료 — 같은 문서 4번]** 좀비 호스트 위 여섯 연산 전부 `Parent` 대입 throw 없음 → 창은 실기기에서 도달 불가(Q9 UB 그대로, 문서 추가 준비). 11번 완결.
-12. ~~**[2026-09-17 round11]** 물리 자식 순서 — mock `nativeInsert`가 offset을 무시해 CLI로 관측 불가(K′). 형제 Slot·`Move`/`Swap`·`:List` 재정렬 뒤 실제 자식 순서가 부기와 맞는지 한 번.~~ **[2026-09-21 실측 완료 — `audit/round11-studio-2026-09-21/REPORT.md` 2번]** 물리 순서는 부모 대입 순서로 고정, 부기는 논리 순서를 정확히 셈 — 설계 그대로, 문서도 이미 서술. 변경 없음(사용자 확인).
+10. ~~**[2026-09-17 round11]** `q.OnChange("className", fn)` — 소문자 Deprecated 별칭이 읽기 표면에 있는데 `GetPropertyChangedSignal("className")`이 실기기에서 유효한지(J′). 무효면 생성기 읽기 표면에서 뺄 것.~~ **[2026-09-21 실측 완료 — `audit/studio/round11-studio-2026-09-21/REPORT.md` 1번]** 시그널은 만들어지지만 발화하지 않는다(죽은 시그널). Deprecated 허용목록(`FontSize`/`TextWrap`)으로 반영 완료(같은 날).
+11. **[2026-09-17 round11]** ~~Slot 원소로 자기/조상 Instance를 넣었을 때 엔진 circular-reference raise 뒤 남는 상태(Q62 — `Add`/`Replace`/`Splice`/`Extract` 네 입구)~~ **[2026-09-21 실측 완료 — `audit/studio/round11-studio-2026-09-21/REPORT.md` 3번]** `Add`/`Replace`/`Splice(1,1)`은 `Extract`로 회복, `Splice` 삽입은 Blocker 창 동결(Q40 UB), 조상 케이스의 `Extract`는 조상을 실제 부모에서 뜯음; **문서의 "`Remove`로 회복"은 틀림(host/조상 파괴) — 정정 대기**. ~~남은 것: `nativeRemove`/`nativeExtract`의 `Parent` 대입이 잠긴·파괴된 인스턴스에서 던지는 경우 `releaseOwner` → `vacate` 사이 창(B″ 8).~~ **[2026-09-21 실측 완료 — 같은 문서 4번]** 좀비 호스트 위 여섯 연산 전부 `Parent` 대입 throw 없음 → 창은 실기기에서 도달 불가(Q9 UB 그대로, 문서 추가 준비). 11번 완결.
+12. ~~**[2026-09-17 round11]** 물리 자식 순서 — mock `nativeInsert`가 offset을 무시해 CLI로 관측 불가(K′). 형제 Slot·`Move`/`Swap`·`:List` 재정렬 뒤 실제 자식 순서가 부기와 맞는지 한 번.~~ **[2026-09-21 실측 완료 — `audit/studio/round11-studio-2026-09-21/REPORT.md` 2번]** 물리 순서는 부모 대입 순서로 고정, 부기는 논리 순서를 정확히 셈 — 설계 그대로, 문서도 이미 서술. 변경 없음(사용자 확인).
 8. **[2026-09-11 열린 탐사]** **리스폰과 quad 트리** — `PlayerGui`에 스크립트가 직접 붙인 `ScreenGui`가 `ResetOnSpawn = true`일 때 리스폰에서 지워지는지(GS 01은 `false`로 두고 한 줄 주석만 달았다), `StarterPlayerScripts`의 LocalScript 재실행과 겹치면 어떤 증상인지. 실측이 오면 how-to에 "리스폰·플레이어 생명주기" 절을 쓴다(지금 문서엔 respawn 서술이 0건).
 9. **[2026-09-11 열린 탐사]** **최소 요구 버전** — GS 01이 `const`와 문자열 `require("@game/…")`를 쓰는데 어느 Studio/luau 버전부터 되는지 문서 어디에도 없다. Studio에서 `const`가 도는 것은 확인됐지만(8번 해소) 하한 버전은 미확인 — 알려 주면 00 설치에 한 줄.
 
@@ -91,7 +91,7 @@
 
 #### G. [2026-09-26 신설] Studio 기본 편집기 프로브 — 플래그 없이 쓰면 무엇을 잃는가
 
-docs-review 3-1 (4)의 답을 쓰려면 사용자 기기가 필요하다(사용자: *"studio 편집기에서 멀쩡히 작동하던것 같긴 한데, 내가 확인해야하는 목록과 그걸 확인하는 프로브를 주면 내가 확인해줄 수 있어"*). 프로브와 체크리스트는 **`.claude/audit/studio-editor-probe-2026-09-26/README.md`**가 소스 — 그 폴더에서 `rojo serve probe.project.json`으로 `src/` 셋을 `StarterPlayer/StarterPlayerScripts`에 싱크하고, README의 표에 관측만 적어 주면 문장 확정은 에이전트가 한다. 답이 오기 전엔 오버뷰에 (4)를 적지 않는다.
+docs-review 3-1 (4)의 답을 쓰려면 사용자 기기가 필요하다(사용자: *"studio 편집기에서 멀쩡히 작동하던것 같긴 한데, 내가 확인해야하는 목록과 그걸 확인하는 프로브를 주면 내가 확인해줄 수 있어"*). 프로브와 체크리스트는 **`.claude/audit/studio/studio-editor-probe-2026-09-26/README.md`**가 소스 — 그 폴더에서 `rojo serve probe.project.json`으로 `src/` 셋을 `StarterPlayer/StarterPlayerScripts`에 싱크하고, README의 표에 관측만 적어 주면 문장 확정은 에이전트가 한다. 답이 오기 전엔 오버뷰에 (4)를 적지 않는다.
 
 #### H. [2026-09-27 신설] 생성기 입력(API dump) 신선도 — 사람만 다시 받을 수 있다
 
@@ -99,11 +99,11 @@ docs-review 3-1 (4)의 답을 쓰려면 사용자 기기가 필요하다(사용�
 
 #### I. [2026-09-27 신설] round13 자율 루프가 남긴 실기기(Studio) 실측 후보 — 결정을 막는 것 + 정보만(개수는 초안 파일이 소스 — 루프가 도는 동안 계속 늘었다)
 
-자율 수집 루프(`.claude/qa-request/post-implementation-review-round13.md`)는 CLI mock으로만 돌았고, 엔진 사실이 필요한 항목은 전부 "미실측"으로 남겼다. 한 표로 모은 초안이 **`.claude/audit/round13-drafts-2026-09-27/human-todo-realdevice-draft.md`**(출처·엔진 사실 한 문장·프로브 한 줄·결정을 막는가)이고, 그 파일이 소스 — 여기서 다시 나열하지 않는다. **결정을 막는 것은 다섯**(전부 Tween 계열이라 프로브 팩 하나로 묶을 수 있다): 트윈 완료값의 float32/정수 저장 왕복(Q97 → Q81 (b) 전제), 보간 중 매 프레임 `Changed` 신호(Q78), 같은 프레임에 끝나는 트윈들의 통지 순서·`PlaybackState` 선행(Q91/Q99), 철거 뒤 연결을 유지했을 때 지연 통지 도착(Q99 b2), Claim 자식 경로의 `IsA` 하위 클래스 통과(Q84 — 낮은 확신). 나머지는 정보만(개수는 초안 표가 소스)(**[2026-09-27 E25 추가]** `TextButton`·`TextBox`에서 레거시 `Font`/`FontSize`/`TextWrap`이 `Permits.Write == Edit`로 오는가 — `TextLabel`만 실측됨, 거부되면 런타임 `Quad0076`; `Font`/`FontSize`/`TextWrap`/`Transparency`의 `GetPropertyChangedSignal`이 발화하는가; `task.delay(0)`/`math.huge`·`FindFirstChild` nil/숫자 키·`SetAttribute`/태그 이름 규칙·`Destroying` 발화 순서·`:Clone()`의 Attr/Tag 복사·ResetOnSpawn·CanvasPosition 클램핑 등). 결과만 알려 주면 문장 확정·문항 닫기는 에이전트가 한다. 프로브 팩 작성은 결정(어느 다섯을 먼저)이 나면 에이전트 몫. **[2026-09-27 11:05 종결]** 루프가 끝나 초안 표는 더 늘지 않는다 — 추가 절 2-E29~2-E79(마지막은 Deferred 전달 다섯: 클릭 vs 키 입력 순서·`task.delay` vs 큐·Destroy 뒤 대기 전달·재진입 한도·Immediate 리스너 격리 — Q157·Q149·Q142가 이 결과에 걸림)까지 포함, 초안 3절이 프로브 팩 묶음 제안 셋(Tween 다섯 / 수명·GC 넷 / 나머지는 18-C 개별 항목).
+자율 수집 루프(`.claude/qa-request/post-implementation-review-round13.md`)는 CLI mock으로만 돌았고, 엔진 사실이 필요한 항목은 전부 "미실측"으로 남겼다. 한 표로 모은 초안이 **`.claude/audit/round13/drafts-2026-09-27/human-todo-realdevice-draft.md`**(출처·엔진 사실 한 문장·프로브 한 줄·결정을 막는가)이고, 그 파일이 소스 — 여기서 다시 나열하지 않는다. **결정을 막는 것은 다섯**(전부 Tween 계열이라 프로브 팩 하나로 묶을 수 있다): 트윈 완료값의 float32/정수 저장 왕복(Q97 → Q81 (b) 전제), 보간 중 매 프레임 `Changed` 신호(Q78), 같은 프레임에 끝나는 트윈들의 통지 순서·`PlaybackState` 선행(Q91/Q99), 철거 뒤 연결을 유지했을 때 지연 통지 도착(Q99 b2), Claim 자식 경로의 `IsA` 하위 클래스 통과(Q84 — 낮은 확신). 나머지는 정보만(개수는 초안 표가 소스)(**[2026-09-27 E25 추가]** `TextButton`·`TextBox`에서 레거시 `Font`/`FontSize`/`TextWrap`이 `Permits.Write == Edit`로 오는가 — `TextLabel`만 실측됨, 거부되면 런타임 `Quad0076`; `Font`/`FontSize`/`TextWrap`/`Transparency`의 `GetPropertyChangedSignal`이 발화하는가; `task.delay(0)`/`math.huge`·`FindFirstChild` nil/숫자 키·`SetAttribute`/태그 이름 규칙·`Destroying` 발화 순서·`:Clone()`의 Attr/Tag 복사·ResetOnSpawn·CanvasPosition 클램핑 등). 결과만 알려 주면 문장 확정·문항 닫기는 에이전트가 한다. 프로브 팩 작성은 결정(어느 다섯을 먼저)이 나면 에이전트 몫. **[2026-09-27 11:05 종결]** 루프가 끝나 초안 표는 더 늘지 않는다 — 추가 절 2-E29~2-E79(마지막은 Deferred 전달 다섯: 클릭 vs 키 입력 순서·`task.delay` vs 큐·Destroy 뒤 대기 전달·재진입 한도·Immediate 리스너 격리 — Q157·Q149·Q142가 이 결과에 걸림)까지 포함, 초안 3절이 프로브 팩 묶음 제안 셋(Tween 다섯 / 수명·GC 넷 / 나머지는 18-C 개별 항목).
 
 #### J. ~~[2026-10-06 신설] 소비자 킷 둘(가칭 devui·material) Studio 눈 확인 — 도구가 준비되면~~ **[2026-10-16 해소 — 사용자가 UI Labs로 두 킷 스토리 전부 확인, 결과 `.claude/feedback/consumer-kits-uilabs-2026-10-16.md`]** 아래는 원문.
 
-**[2026-10-15 정정]** 아래 "대기 중"은 지났다 — 2026-10-07부터 사용자가 Studio에서 material 킷을 보며 관측을 주었고(`.claude/feedback/consumer-kits-studio-qa-2026-10-07.md`), 2026-10-13부터는 에이전트가 Studio MCP로 킷을 실측했다(`.claude/audit/kit-studio-2026-10-13/REPORT.md`·`kit-studio-2026-10-15/REPORT.md`). 아래 1~4 중 남은 것(UI Labs 스토리 모드, Escape·터치·게임패드 등 사람 손)은 사용자 확인 뒤 정리.
+**[2026-10-15 정정]** 아래 "대기 중"은 지났다 — 2026-10-07부터 사용자가 Studio에서 material 킷을 보며 관측을 주었고(`.claude/feedback/consumer-kits-studio-qa-2026-10-07.md`), 2026-10-13부터는 에이전트가 Studio MCP로 킷을 실측했다(`.claude/audit/studio/kit-studio-2026-10-13/REPORT.md`·`kit-studio-2026-10-15/REPORT.md`). 아래 1~4 중 남은 것(UI Labs 스토리 모드, Escape·터치·게임패드 등 사람 손)은 사용자 확인 뒤 정리.
 
 **[2026-10-06 기준] 대기 중.** 이 환경의 Studio(wine)에서 플러그인 위젯 크기·도킹을 바꿀 수 없어 UI Labs 창을 못 키웠다. 사용자가 에이전트용 rojo·Studio 도구를 이 샌드박스 밖에서 다듬는 중이고(스테이징), 그게 올라오면 다시 본다. 준비물은 커밋 `d911100a`까지로 끝나 있다 — 킷 쪽 할 일은 없다.
 
@@ -193,12 +193,12 @@ pesde 첫 게시(사용자 결정 2026-09-10: 레지스트리는 `3.0.0`부터, 
 
 ### ✅ 12. ~~Studio 프로세스 재기동 (rojo 라이브 싱크의 자율 운영 한계)~~ **[2026-10-16 해소 — 사용자: "rojo 는 이제 자동화가 있고 이런건 프로젝트 컨벤션은 아니고 툴링 이슈"]** 싱크는 `studio-sync` CLI(대상은 PlaceId로)가 맡고, Studio를 띄우고 플레이스를 여는 것은 이 레포의 할 일이 아니라 실행 환경의 일이다 — 운용 요령은 에이전트 메모리 `reference-studio-mcp-input`. 아래는 원문.
 
-**[2026-09-06 추가 관측]** Studio를 재시작하면 rojo 플러그인의 autoReconnect가 붙지 않았다(콘솔 *"Couldn't connect to the Rojo server"* → WebSocket 400; 이 쪽 `rojo serve`는 살아 있음). 다음 Studio 세션에서 **플러그인 Connect를 한 번 눌러 줄 것** — 그 전까지 에이전트는 바뀐 모듈의 `.Source`를 직접 패치해 실측했다(`audit/m11-unit2-studio-2026-09-06.md` 경위). **[2026-09-06 아침 해소]** 사용자가 Connect → 전체 재싱크 확인(패치본은 정본 파일로 덮임). rojo serve 자체는 `pesde install` 중 패키지 경로가 잠시 사라지면 죽는다(에이전트가 재기동).
+**[2026-09-06 추가 관측]** Studio를 재시작하면 rojo 플러그인의 autoReconnect가 붙지 않았다(콘솔 *"Couldn't connect to the Rojo server"* → WebSocket 400; 이 쪽 `rojo serve`는 살아 있음). 다음 Studio 세션에서 **플러그인 Connect를 한 번 눌러 줄 것** — 그 전까지 에이전트는 바뀐 모듈의 `.Source`를 직접 패치해 실측했다(`audit/studio/m11-unit2-studio-2026-09-06.md` 경위). **[2026-09-06 아침 해소]** 사용자가 Connect → 전체 재싱크 확인(패치본은 정본 파일로 덮임). rojo serve 자체는 `pesde install` 중 패키지 경로가 잠시 사라지면 죽는다(에이전트가 재기동).
 
 M5 단위 ⑤에서 확립한 반입 경로(rojo serve + 공식 플러그인)는 **Studio
 프로세스가 살아 있는 동안은** 사람 손이 필요 없다 — `autoReconnect`가
 켜져 있어 플러그인 로드 시 자동 재연결되고, 변경 컨펌도 꺼둠(설정은
-사용자가 2026-09-02에 1회 수행, `.claude/audit/m5-unit5-first-render-2026-09-02.md`가
+사용자가 2026-09-02에 1회 수행, `.claude/audit/studio/m5-unit5-first-render-2026-09-02.md`가
 소스). serve 프로세스 생존은 개발 머신 쪽이라 에이전트 몫.
 
 **남는 사람 몫 하나**: **Studio 프로세스 자체가 죽으면**(잘 죽는 편 —
@@ -233,7 +233,7 @@ VSCode를 실제로 띄운 게 아님 — 다음에 VSCode를 열면 워크스�
 설정이 잘 먹었는지(같은 `.luau` 파일에서 CLI 결과와 에디터의 빨간 줄이
 일치하는지) 한 번만 눈으로 확인해주면 이 항목은 완전히 닫힘. 배경은
 `.claude/base/typing-limits.md` 8번, 실측은
-`.claude/audit/type-recursion-issue/REPORT.md` 5절.
+`.claude/audit/types/type-recursion-issue/REPORT.md` 5절.
 
 ### ✅ 17. ~~[2026-09-10 밤 신설] `docs/README.md`의 Diátaxis 사분면 그림을 SVG로~~ **[2026-09-11 밤 해소 — 사용자 결정: 스킵]** `docs/README.md`는 사이트에 노출되지 않는 GitHub 전용 파일이고(사용자: "페이지 렌더링인 줄 알았는데 … 그냥 딱히 그릴 이유 없는 듯"), 에이전트도 그림을 읽기 어려워 얻는 이점이 없다. 아스키아트는 그대로 둔다.
 
@@ -333,7 +333,7 @@ op만 주입(웹의 `className`/`data-*` 대응 때문). 상세는
 > 스파이크 재실측으로 원인이 콜백 계약이 아니라 **Luau 자체의 한계**임이
 > 확정됐고, 대응은 "파생 State를 만드는 자리마다 결과 타입 명시 주석
 > 바인딩" 관례 하나. 규약은 `.claude/base/typing-limits.md`, 근거는
-> `.claude/audit/type-recursion-issue/`. 거기서 파생된 작은 확인거리
+> `.claude/audit/types/type-recursion-issue/`. 거기서 파생된 작은 확인거리
 > 하나(에디터의 Luau 솔버 설정)만 아래 6번에 남아 있음 — M0 착수 때
 > 확인하면 되고 지금 막고 있진 않음.
 
@@ -420,7 +420,7 @@ Debounce/Throttle 작업에 쓴 워크트리는 **사용자 확인 후 정리 �
 ### ✅ 12. ~~Studio에서 `ReflectionService`가 Hidden/Deprecated 프로퍼티를 Write 권한과 함께 주는지 확인~~ **[2026-09-09 해소 — 사용자 실측: `Font`/`FontSize`/`TextWrap`/`Transparency` 넷 다 `Permits.Write == Edit`("아마 예상된 결과로 보임")]** → 같은 날 gen-d 패치 적용
 
 사용자 결정(2026-09-09): 생성 `D`에 Deprecated 프로퍼티 전부 + Hidden 중 `Font`/`Transparency`를 되살린다(v1 마이그레이션 자동완성용 — 실측·패치는
-`.claude/audit/deprecated-props-spike-2026-09-09/REPORT.md`). 그런데 `quad-roblox/src/Handlers/Property.luau`의 런타임 매치가 `ReflectionService:GetPropertiesOfClass`의
+`.claude/audit/types/deprecated-props-spike-2026-09-09/REPORT.md`). 그런데 `quad-roblox/src/Handlers/Property.luau`의 런타임 매치가 `ReflectionService:GetPropertiesOfClass`의
 `Permits.Write`라, 그 서비스가 Hidden/Deprecated 멤버를 빼면 타입은 광고하는데 런타임이 `Dispatch: no handler matched key Font`로 죽는다. mock 스펙은 이걸 못 본다.
 **Studio 커맨드 바에서 한 줄**(에이전트 MCP 호출은 이 세션 분류기에 막혔음):
 
@@ -430,7 +430,7 @@ for _, d in game:GetService("ReflectionService"):GetPropertiesOfClass("TextLabel
 
 넷 다 이름과 Write 권한이 찍히면 에이전트가 패치를 적용한다(`todos.md` 00번). 하나라도 안 나오면 그 프로퍼티는 타입에서도 빼야 한다(계약 불일치).
 
-### ✅ 13. ~~[2026-09-07 7순회 `H-429`] Studio 1줄 프로브 — 기본값과 같은 props의 OnChange 초기 발화~~ **[2026-09-10 밤 해소 — 에이전트 MCP 실측: 엔진 0회 / mock 1회, 셋째 헤지 확정(`audit/studio-docs-2026-09-10.md` A절); `onchange-plan.md`·레퍼런스 05-onchange 갱신]**
+### ✅ 13. ~~[2026-09-07 7순회 `H-429`] Studio 1줄 프로브 — 기본값과 같은 props의 OnChange 초기 발화~~ **[2026-09-10 밤 해소 — 에이전트 MCP 실측: 엔진 0회 / mock 1회, 셋째 헤지 확정(`audit/studio/studio-docs-2026-09-10.md` A절); `onchange-plan.md`·레퍼런스 05-onchange 갱신]**
 
 `Frame { Visible = true, OnChange("Visible", fn) }`(Frame 기본 `Visible = true`)에서 `fn`이 몇 번
 도는지. mock은 같은 값 대입에도 `Changed`를 쏘지만 실 엔진은 동일값 대입에 시그널을 안 쏘는

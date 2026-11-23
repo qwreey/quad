@@ -101,7 +101,7 @@
 	decides; `Devui.MenuBar` is the full width and its rows' height) and not scrolling. The content starts under it:
 	the window follows the bar's AbsoluteSize, so the content area and `AvailableSize` lose its height by themselves. In
 	a tab group each window's bar comes with its surface, so the selected tab's bar shows.
-	Ref: 2026-10-21 U21 feedback/devplorer-2026-10-21.md audit/naming-devui-2026-10-21/
+	Ref: 2026-10-21 U21 feedback/devplorer-2026-10-21.md audit/naming/devui-2026-10-21/
 
 	Returns the surface root Frame (named "Window"): root > [MenuBar] + Content (ScrollingFrame + UIListLayout + UIPadding). It is
 	shown while the window is open and not collapsed. Closing keeps the instances and hides them -`Open:Set(true)`
@@ -231,7 +231,7 @@ local function Window(props: WindowProps): Frame
 	-- state, and a write from outside asks - true raises and focuses (`slot:Focus()`), false drops the focus
 	-- (`slot:Blur()`). A
 	-- `true` the Source already holds when the window is built is a request too (an explicit ask, unlike the default).
-	-- Ref: 2026-10-20 feedback/devplorer-2026-10-20.md audit/naming-devui-2026-10-20/
+	-- Ref: 2026-10-20 feedback/devplorer-2026-10-20.md audit/naming/devui-2026-10-20/
 	local openInstalled = false
 	local reportOpen = open:Observer(function(self)
 		if not openInstalled then

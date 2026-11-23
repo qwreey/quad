@@ -184,7 +184,7 @@
     **Studio가 돌아오면 먼저 볼 것 [2026-10-12 저녁 기준].** (1) ~~Dialog 인스턴스 본문의 카드 높이가 48 모자라는 것~~ ... (2) 코어 GUI 인셋 ...
     ```
 - **근거 2 (뒤집거나 닫은 쪽)**:
-  - 파일 및 줄: `.claude/research/consumer-kits-plan.md:137` [code-review 실기기 결과 2026-10-13 밤 — `audit/kit-studio-2026-10-13/REPORT.md` 13번] 및 `session/2026-10-13-01-q186-kit-build-and-review.md`
+  - 파일 및 줄: `.claude/research/consumer-kits-plan.md:137` [code-review 실기기 결과 2026-10-13 밤 — `audit/studio/kit-studio-2026-10-13/REPORT.md` 13번] 및 `session/2026-10-13-01-q186-kit-build-and-review.md`
   - 인용:
     `Studio 복귀(플레이스 quad-test, PlaceId로 확인; 오후부터 Immediate 신호) ... 실기기로 뒤 창 포커스·MouseLeave 부재 확정.`
 - **제안하는 처리**:
@@ -377,7 +377,7 @@
   - 인용:
     ```markdown
     72: - ~~**[2026-09-16 round10 H-528 철회분]** ...~~ **[2026-10-01 닫힘 — 사용자 결정 "debug 로 내리기에 동의해"]** ... 캐시 후보는 필요 없어졌다.
-    73: - ... **[2026-09-21 실측 완료 — `audit/round11-studio-2026-09-21/REPORT.md` 5번]** 유지하지 않는다 ... 강한 저장은 안전, 처방 불필요(사용자 확인). 닫힘.
+    73: - ... **[2026-09-21 실측 완료 — `audit/studio/round11-studio-2026-09-21/REPORT.md` 5번]** 유지하지 않는다 ... 강한 저장은 안전, 처방 불필요(사용자 확인). 닫힘.
     ```
 - **근거 2 (뒤집거나 닫은 쪽)**:
   - 파일 및 줄: `ROADMAP.md:45-47`
@@ -416,12 +416,12 @@
   - 파일 및 줄: `HUMAN_TODO.md:61-63`
   - 인용:
     ```markdown
-    61: 10. ~~[2026-09-17 round11] q.OnChange("className", fn)...~~ [2026-09-21 실측 완료 — audit/round11-studio-2026-09-21/REPORT.md 1번] ... 10번 완결
+    61: 10. ~~[2026-09-17 round11] q.OnChange("className", fn)...~~ [2026-09-21 실측 완료 — audit/studio/round11-studio-2026-09-21/REPORT.md 1번] ... 10번 완결
     62: 11. [2026-09-17 round11] ~~Slot 원소로 자기/조상 Instance를 넣었을 때...~~ [2026-09-21 실측 완료 ...] ... 11번 완결.
-    63: 12. ~~[2026-09-17 round11] 물리 자식 순서...~~ [2026-09-21 실측 완료 — audit/round11-studio-2026-09-21/REPORT.md 2번] ... 12번 완결
+    63: 12. ~~[2026-09-17 round11] 물리 자식 순서...~~ [2026-09-21 실측 완료 — audit/studio/round11-studio-2026-09-21/REPORT.md 2번] ... 12번 완결
     ```
 - **근거 2 (뒤집거나 닫은 쪽)**:
-  - 파일 및 줄: `HUMAN_TODO.md:9` 및 `audit/round11-studio-2026-09-21/REPORT.md`
+  - 파일 및 줄: `HUMAN_TODO.md:9` 및 `audit/studio/round11-studio-2026-09-21/REPORT.md`
 - **제안하는 처리**:
   - 18.C의 10, 11, 12번 완결 불릿을 `## 해소됨` 절로 이동 제안.
 - **확신도**: 실측
@@ -457,9 +457,9 @@
     [2026-10-06 기준] 대기 중. 이 환경의 Studio(wine)에서 플러그인 위젯 크기·도킹을 바꿀 수 없어 UI Labs 창을 못 키웠다. 사용자가 에이전트용 rojo·Studio 도구를 이 샌드박스 밖에서 다듬는 중이고...
     ```
 - **근거 2 (뒤집거나 닫은 쪽)**:
-  - 파일 및 줄: `session/2026-10-13-01-q186-kit-build-and-review.md` 및 `audit/kit-studio-2026-10-13/REPORT.md`
+  - 파일 및 줄: `session/2026-10-13-01-q186-kit-build-and-review.md` 및 `audit/studio/kit-studio-2026-10-13/REPORT.md`
   - 인용:
-    `Studio 복귀(플레이스 quad-test, PlaceId로 확인; 오후부터 Immediate 신호) ... 밤: 두 킷 전체 code-review(audit/code-review-2026-10-13/) 반영, 실기기로 뒤 창 포커스·MouseLeave 부재 확정.`
+    `Studio 복귀(플레이스 quad-test, PlaceId로 확인; 오후부터 Immediate 신호) ... 밤: 두 킷 전체 code-review(audit/review/code-review-2026-10-13/) 반영, 실기기로 뒤 창 포커스·MouseLeave 부재 확정.`
 - **제안하는 처리**:
   - 18.J의 서술을 "2026-10-13 Studio 복귀 후 1차 확인 완료, 남은 확인 항목 유지"로 상태 갱신 제안.
 - **확신도**: 실측

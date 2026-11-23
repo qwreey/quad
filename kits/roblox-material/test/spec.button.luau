@@ -973,7 +973,7 @@ end)
 -- and the middle of the button had no shadow. Now every face casts its own shadow (outer radius / inner radius) through
 -- a clip that is open on the three sides that are not the split line. What it LOOKS like is a Studio matter
 -- (measured by screenshots); this pins the structure.
--- Ref: 2026-10-13 Studio QA, audit/kit-studio-2026-10-13 split-shadow-*.jpg
+-- Ref: 2026-10-13 Studio QA, audit/studio/kit-studio-2026-10-13 split-shadow-*.jpg
 H.section(
 	"SplitButton Elevated: a UIShadow per face (the half's own shape), clips open by the shadow's reach outside and by the gap inside",
 	function()

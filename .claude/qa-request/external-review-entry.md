@@ -25,7 +25,7 @@
 1. **Tween 콜백 `Started`/`Completed`/`Cancelled`(2026-09-21, 가장 신선함)** — `quad-roblox/src/Handlers/Property.luau`(머리 주석이 발화 계약의
    소스: `stopRunning`·`snap`·`zeroTime`·완료 연결), `quad-roblox/src/Animate.luau`(`CanAnimate = false` + 콜백 → `Time = 0` Tween),
    `quad-roblox/src/Tween.luau`(함수 타입 검증·`Mapped` 승계), mock `quad-base/test/mock.luau`의 가짜 트윈 `Completed` 시그널(엔진과 달리
-   `Cancel`이 **동기** 발화). 정본 `base/tween-plan.md` 끝 두 절, 엔진 실측 `audit/tween-completed-2026-09-21/REPORT.md`(사실 1~8 — 여기 적힌
+   `Cancel`이 **동기** 발화). 정본 `base/tween-plan.md` 끝 두 절, 엔진 실측 `audit/tween/completed-2026-09-21/REPORT.md`(사실 1~8 — 여기 적힌
    엔진 동작은 실측이니 반박하려면 근거를 댈 것). 각도: 순서 불변식(이전 Cancelled → 새 Started → 새 Completed)이 깨지는 경로, 콜백 안에서
    같은 프로퍼티·다른 프로퍼티에 `:Set`하는 재진입, 던지는 콜백 뒤 레코드 상태, 연결 클로저의 GC 포획, deferred 완료 창(`H-581`)의 mock
    재현이 엔진과 같은가. **실기기 배선은 아직 미실측**(Studio에서 돌린 적 없음) — 코드 읽기로 잡을 수 있는 것이 값지다.

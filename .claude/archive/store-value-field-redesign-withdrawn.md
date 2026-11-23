@@ -314,7 +314,7 @@ type Store<T> = StoreOf<CheckReserved<T>>
   (`Type 'number' does not have key 'Compute'`). 파생은 프리미티브를
   거친다 — `store:Of("hp"):Compute(...)`.
 - **⭐ `store:Of(k)`의 반환값 추론은 무주석으로 정확하다 — Store 특유의
-  타입 문제는 없다.** 실측(`audit/type-store-index-keyof/spikes/08`):
+  타입 문제는 없다.** 실측(`audit/types/type-store-index-keyof/spikes/08`):
   ```lua
   local hp = store:Of("hp")     -- 무주석
   local a: number = hp:Get()    -- ✅   (string 대조군은 정확히 걸림)
@@ -336,7 +336,7 @@ type Store<T> = StoreOf<CheckReserved<T>>
   깨진다), §0의 *"Luau의 한계를 우회하려고 타입/API를 비틀지 않는다"*에
   따라 표면을 비틀지 않는다.
 - **파생 결과에 명시 주석을 다는 상시 규약은 그대로 유효하다** —
-  `audit/type-recursion-issue/REPORT.md` 3-1절이 실측(`43`)으로 확인한
+  `audit/types/type-recursion-issue/REPORT.md` 3-1절이 실측(`43`)으로 확인한
   대로, 명시 주석 이후 **다운스트림 전체는 정상 체크**되고 구멍은 그 한
   줄(RHS가 실제로 그 타입인지)뿐이다.
 - **`__call` 경로는 죽었다** — 타입 레벨 `__call`은 `self`를 못 받고,

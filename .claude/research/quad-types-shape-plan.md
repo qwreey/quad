@@ -16,7 +16,7 @@ status: active
 
 ## 2. 실측
 
-opus 실측 에이전트, 격리 worktree(커밋 `ba447b08`). 결과·프로브·측정 도구는 `.claude/audit/type-shape-cost-2026-11-10/`에 있다(2026-11-19 main 반입 — 워크트리 정리로 근거가 사라지지 않게; 961줄짜리 변형 사본은 빼고 생성기 `gen_*.py`만 둠, 기준 파일은 `git show 436ae61e:quad-types/src/init.luau`).
+opus 실측 에이전트, 격리 worktree(커밋 `ba447b08`). 결과·프로브·측정 도구는 `.claude/audit/types/type-shape-cost-2026-11-10/`에 있다(2026-11-19 main 반입 — 워크트리 정리로 근거가 사라지지 않게; 961줄짜리 변형 사본은 빼고 생성기 `gen_*.py`만 둠, 기준 파일은 `git show 436ae61e:quad-types/src/init.luau`).
 
 방법: 변형마다 init.luau를 갈아 끼우고, test.sh와 같은 플래그로 실제 소비자 다섯 그룹(구 분석기, 신 솔버 엔진 무관, roblox, devui·material strict)과 스트레스 프로브를 돌렸다. 기준과 변형을 번갈아 5라운드 돌려 중앙값을 냈다. 잡음 수준은 ±3%. 스트레스 N은 메모리 상한 때문에 1500에서 300(항목 1)으로, 800(항목 5)으로 줄였다. 변형마다 test.sh 전체는 돌리지 않았다.
 

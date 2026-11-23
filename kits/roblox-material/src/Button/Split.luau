@@ -61,7 +61,7 @@
 	here instead of 2 x (Frame + UICorner + UIShadow). Engine facts measured in Studio: a UIShadow is drawn for a
 	transparent parent too, as a FILLED shape - one transparent caster across both halves shows through the gap as a
 	dark line; ClipsDescendants of an ancestor cuts a UIShadow.)
-	Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md 9
+	Ref: 2026-10-13 audit/studio/kit-studio-2026-10-13/REPORT.md 9
 	Every size that feeds the layout below the host is Offset (no Scale fraction under an auto-sized ancestor -
 	`Ripple.luau` "NOT SCALE"; the Selected overlay is a full-cover Scale leaf under an Offset-sized face, which is fine):
 	a half's width W = max(48, its content's width), read from the content frame's AbsoluteSize in local units (divided

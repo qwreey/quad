@@ -111,7 +111,7 @@ quad 실제 self-핸들 계약에서 **부분 성공**(다운스트림 타입은
 
 ## 관련 문서
 
-`.claude/audit/type-recursive-issue-try-callback/`(REPORT.md + spikes
+`.claude/audit/types/type-recursive-issue-try-callback/`(REPORT.md + spikes
 35개), `base/typing-limits.md` §1/§7, `.claude/README.md`,
-`CLAUDE.md`, `.claude/audit/type-recursion-issue/REPORT.md`,
+`CLAUDE.md`, `.claude/audit/types/type-recursion-issue/REPORT.md`,
 `.claude/session/2026-08-15-01-typeof-recursive-generic-workaround.md`.

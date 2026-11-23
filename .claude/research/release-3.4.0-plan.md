@@ -3,7 +3,7 @@
 > **[2026-10-20 신설 — 사용자 요청 "계획 잡기부터 천천히", 결정 아님]** 설계 결정은 전부 다른 문서가 소스다 — 표면은
 > `research/declaration-surface-plan.md` 5절, 이름은 `research/declaration-naming-table.md` 5절, Spread는
 > `research/component-flatten-sugar-plan.md` 5절, 스텁 표·주석 규약은 `qa-request/code-quality-review-round15.md`(H-929·Q188),
-> 실측은 `audit/decl-typefn-probe-2026-10-16/REPORT.md`. 이 문서는 **순서·단위·게이트·남은 결정**만 쥔다. 바뀌는 자리 전수 조사는
+> 실측은 `audit/types/decl-typefn-probe-2026-10-16/REPORT.md`. 이 문서는 **순서·단위·게이트·남은 결정**만 쥔다. 바뀌는 자리 전수 조사는
 > 2026-10-20 sonnet 인벤토리(아래 1절에 요지).
 
 ## 1. 범위 — 바뀌는 자리 (2026-10-20 인벤토리 요지)
@@ -27,7 +27,7 @@
 ## 3. 단위 (순서대로)
 
 **단위 0 — 사전 실측.** 섞인 대형 파일(꺼내 둔 Elem·Modifier·Spread·`:Append`·OnChange·OnEvent를 섞은 수천 줄)의 too complex를 sync·vsc·pin으로 잰다(2026-10-20 할 일). 무너지면 계획 전체가 멈추므로 맨 앞. Lib4·Ext4 위에서 프로브로.
-**[2026-10-20 결과]** 지금 꼴은 한 모듈 약 2300줄(호출 약 1500)에서 무너졌다 — 원인은 Studio 동기화 값 `LuauSolverConstraintLimit=1500`, 꺼내 둔 생성자의 인자 타입이 줄지 않은 타입 함수 적용이라 호출마다 제약이 쌓임. **생성자·Spread·Modifier 팩토리의 함수 타입을 통째 타입 함수로 만들면**(꺼내 두는 자리에서 한 번 줆) 5730줄도 깨끗하고 자동완성·hover는 같다 → 단위 2의 구현 꼴로 채택(공개 이름 변화 없음 — `ElemCtor<C>`가 그 타입). 이벤트·변화 디스크립터는 한 모듈 약 1200개가 문턱(문서에 적을 것). pin(luau-lsp 1.69.0)만 테이블 안 `OnEvent` 콜백에 문맥 타입이 안 흐른다 — 아래 4절. 근거 `audit/decl-typefn-probe-2026-10-16/REPORT.md` 끝 절.
+**[2026-10-20 결과]** 지금 꼴은 한 모듈 약 2300줄(호출 약 1500)에서 무너졌다 — 원인은 Studio 동기화 값 `LuauSolverConstraintLimit=1500`, 꺼내 둔 생성자의 인자 타입이 줄지 않은 타입 함수 적용이라 호출마다 제약이 쌓임. **생성자·Spread·Modifier 팩토리의 함수 타입을 통째 타입 함수로 만들면**(꺼내 두는 자리에서 한 번 줆) 5730줄도 깨끗하고 자동완성·hover는 같다 → 단위 2의 구현 꼴로 채택(공개 이름 변화 없음 — `ElemCtor<C>`가 그 타입). 이벤트·변화 디스크립터는 한 모듈 약 1200개가 문턱(문서에 적을 것). pin(luau-lsp 1.69.0)만 테이블 안 `OnEvent` 콜백에 문맥 타입이 안 흐른다 — 아래 4절. 근거 `audit/types/decl-typefn-probe-2026-10-16/REPORT.md` 끝 절.
 
 **단위 1 — 정책 데이터와 생성기.** `gen-d.py`를 데이터 전용으로: 클래스 맵 둘(만들 수 있는 것 / 추상 포함), 정의 클래스 기준 Policy(Deny·DenyIn·DenyWrite·Inject·Child), Hidden·Deprecated 허용목록(비GUI `Position` 등, `GuiObject.Transparency` 드리프트 대응 — M4 발견 셋). `check` 게이트는 새 데이터 파일을 본다. 아직 아무도 안 쓰는 새 모듈이라 공존에 해가 없다. **[2026-10-20 완료]** `gen-d.py`: 되살리기 허용목록을 정의 클래스 기준 `LEGACY_KEEP`(어느 태그든 유지 — 새 덤프에서 `GuiObject.Transparency` 유지 확인)과 비GUI `HIDDEN_CORE_KEEP`(BasePart·Attachment 위치·방향)로, normalize에 `policy`(만들 수 있는 클래스 사슬 전부 — owner 138·이름 588 / 쓰기 owner 74·이름 153), emit이 `quad-roblox-types/src/Surface/Data.luau`(CreatableMap 31·ModClassMap·DenyIn·DenyWriteIn·Inject·Shorthand)를 찍고 `check`가 함께 본다. 덤프는 지금 판(268c) 그대로 — 새 덤프로 올리는 것은 공존 기간 잡음을 피해 뒤로.
 

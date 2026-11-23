@@ -25,7 +25,7 @@
 
 	`KeepOpen = true` on an item or a toggle: clicking it
 	runs it and leaves the menu open (several toggles in a row - Dear ImGui's DontClosePopups).
-	Ref: 2026-10-21 U26 research/devui-popup-model-plan.md audit/naming-devui-2026-10-21b/
+	Ref: 2026-10-21 U26 research/devui-popup-model-plan.md audit/naming/devui-2026-10-21b/
 
 	THE SCOPE (decision): a menu's items are built LAZILY -`Children` is a factory called every time the menu opens, and
 	the Overlay owns (and destroys) what it returns when the menu closes. So a closed menu costs one bar item, and

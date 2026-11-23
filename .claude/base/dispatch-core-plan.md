@@ -193,7 +193,7 @@ v1의 `ProcessQuadProperty`(`qwreey/quad@f867ccb:src/class.lua` 134~214행)는
   `debugOnly` 핸들러는 진단 출력을 할 수 있다. 첫 사용자: 문자 키에 놓인 배열 전용 quad 값 경고 필터(`DebugKeyFilter.luau`,
   각 모듈 Init이 `kindOf`로 등록 — 브랜드 지식은 소유 모듈에(`H-278`), NORMAL + 2·`keyType = "string"`·경고 뒤 `false`·같은
   (inst, key)는 한 번). FALLBACK 가드 덮어쓰기 계약(`spec.leaf` §7)과 반영 프로퍼티 키가 Property로 가는 동작은 그대로다.
-  프로토·실측 `audit/round13-fordebug-proto/`.
+  프로토·실측 `audit/round13/fordebug-proto/`.
 
 디스패치는 등록된 핸들러를 우선순위 순으로 스캔하며 `isHandlable`을 호출,
 첫 매치가 처리(Fusion의 SpecialKey 우선순위 스캔과 유사하되 4단계 고정이 아니라
@@ -2124,7 +2124,7 @@ function Dispatch.getOffsetAt(ownerKey, at)
     -- Compute 순수성(C2) 위반 — 정의되지 않음(원 재현인 "fn이 자기 owner를 건드림"은 round10
     -- Q50 (a) 뒤 `Quad0184` 재진입 에러가 먼저 던진다). 그래서 재시작 가지도, 그것이 기대던
     -- 한 칸씩 커서 쓰기도 없앴다 — 커서는 채우기를 마친 뒤 `= at` 한 번(옛 꼬리 쓰기). 근거
-    -- `audit/round14-principle-audit/followup-2026-10-02.md` 11절.
+    -- `audit/round14/principle-audit/followup-2026-10-02.md` 11절.
     local i = bk.offsetCacheValidUpTo
     local cur = bk.offsetCache[i]
     while i < at do

@@ -37,7 +37,7 @@
 	(`IgnoreGuiInset = false` / ScreenInsets CoreUISafeInsets); with the inset ignored the snackbar is under the top bar's
 	icons - raise Offset. `Scaffold` is not adapted: it places its SnackbarHost layer for the bottom (above the FAB /
 	bottom bar) and that layer starts at the scaffold's top, so a "Top" host in it draws over the top app bar.
-	Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md 10
+	Ref: 2026-10-13 audit/studio/kit-studio-2026-10-13/REPORT.md 10
 	Item (the kit-wide handle shape - closures WITHOUT self): Close(result?) (the result is ignored: a snackbar has none;
 	`Dismiss()` is an alias), IsOpen State<boolean> (queued or on screen; false once dismissed), Visible State<boolean>
 	(currently on screen, including the exit), Done State<boolean> (the inverse of IsOpen).

@@ -15,7 +15,7 @@ status: active
 `archive/onchange-hash-key-reversed.md`와
 `session/2026-09-03-05-onchange-array-reversal.md`). quad-roblox 전용
 (`Handlers/OnChange.luau`), 구현·Studio 실측 완료(round16 `H10-14`,
-`audit/m10-events-studio-2026-09-03.md` 3절). 옛 모양은 구현까지 됐다가 같은
+`audit/studio/m10-events-studio-2026-09-03.md` 3절). 옛 모양은 구현까지 됐다가 같은
 날 뒤집혔다 — 이 문서에 옛 서술은 남기지 않는다(archive가 소스).
 
 ## 문제
@@ -49,7 +49,7 @@ status: active
   약속하는 유일한 순서) Connect가 **같은 props의 프로퍼티 대입보다 항상
   먼저** 산다. 따라서 `Frame { Text = "a", OnChange("Text", fn) }`에서 `fn`은
   초기값 `"a"`에도 발화한다(Deferred 시그널 환경에선 한 틱 뒤, 배달 시점의
-  값을 읽어 — `audit/m10-events-studio-2026-09-03.md`). **사용자 확정**
+  값을 읽어 — `audit/studio/m10-events-studio-2026-09-03.md`). **사용자 확정**
   (2026-09-03): *"초기값 발화는 계약으로. … observer 와 유사한 동작이 난다는
   점도 의외로 흔한 디자인이 돼. 다만 설정 뒤에서 안 하면, emit 안 나긴 하고,
   AbsolutePosition 같은게 바로 계산되진 않겠지만, 그냥 프로퍼티 셋 이전에
@@ -61,7 +61,7 @@ status: active
   쏘므로 발화 없음이 정상 — 실측: 엔진 층(`GetPropertyChangedSignal`/`Changed`) 0회, quad 층
   `D.Frame { Visible = true, q.OnChange("Visible", fn) }` 생성 시 0회·이어 `false` 쓰면 1회,
   `Text = "Label"`(기본값)도 0회; mock은 `fireChanged`가 값 비교 없이 쏘므로 CLI 1회 —
-  **엔진 0 / mock 1**로 갈리는 것이 정상(`audit/studio-docs-2026-09-10.md` A절). 콜백이 초기값을 걸러야 하면 사용자가 `==`로
+  **엔진 0 / mock 1**로 갈리는 것이 정상(`audit/studio/studio-docs-2026-09-10.md` A절). 콜백이 초기값을 걸러야 하면 사용자가 `==`로
   거른다(사용자: *"== 비교가 엄청 싸서 그 안에서 dedup 하면 되는 부분"*) —
   quad가 초기값을 억제하지 않는다.
 - **핸들러(`"OnChange"`, NORMAL − 1 — [2026-09-17 round10 Q58 (나)] `InstanceChild`와의 동률을 밴드 오프셋으로 해소, 술어가 배타적이라 동작 무변경)**: `type(k) == "number"` ∧ 디스크립터
@@ -160,7 +160,7 @@ TextBox { Text = textSrc, Out("Text", textSrc) }
 - **이름 `Out`**(사용자 *"권고대로"*): 외부자·내부자 탐사 둘이 수렴(`archive/surveys/2026-09-21-writeback-naming-exploration.md`) — `Bind`는
   `bindLifetime` 핵심 어휘와 충돌하고 "한 줄이면 양방향"이라는 틀린 멘탈 모델을 심는다, `Out`은 Fusion의 같은 역할 이름과 뜻이 같다.
   콜백을 안 받는 배열부 값이라 `On*`가 아니라 `Tag`·`Attr` 부류의 맨 파스칼.
-- **같은 값 건너뛰기는 메아리 방지**: 엔진은 같은 값 재대입에 시그널을 안 쏘므로(`audit/studio-docs-2026-09-10.md` A절) 루프는 저절로 끊긴다.
+- **같은 값 건너뛰기는 메아리 방지**: 엔진은 같은 값 재대입에 시그널을 안 쏘므로(`audit/studio/studio-docs-2026-09-10.md` A절) 루프는 저절로 끊긴다.
   그러나 배열부→해시부 순서(이 문서 초기 발화 계약)로 `Text = src`의 첫 쓰기가 이미 연결된 콜백에 닿고 `Source:Set`은 같은 값도 emit(`H-68`)
   이라, 건너뛰지 않으면 `src`의 모든 구독자가 바인딩마다 한 번 더 돈다.
 - **`src`는 쓸 수 있는 값이어야 한다**(사용자 캐비엇 *"compute 해서 in 을 넣으면 안 된다"*): 타입 ~~`Source<index<PropTypesRead, K>>`~~ **[2026-11-06]** `SourceMarker<index<PropTypesRead, K>>`(입력 자리 마커, `typing-limits.md` 8.42)가 `:Compute`
@@ -172,7 +172,7 @@ TextBox { Text = textSrc, Out("Text", textSrc) }
   `qa-request/post-implementation-review-round13.md` Q78(사용자 미답, 메인 권고는 캐비엇+관용구 문서화, 새 메커니즘 없음) — 레퍼런스 roblox/05·GS 06에 캐비엇 반영 완료.
 - **[2026-09-26 E7, round13 `H-623`/`Q87`]** 클래스 간 타입이 충돌하는 이름 여섯(`CanvasSize`/`Color`/`Offset`/`Padding`/`Style`/`Transparency`,
   `PropTypesRead`에서 `any`)에서는 `OnChange` 콜백 인자 타입이 무검사이고, `OutFn`의 `src: Source<index<PropTypesRead, K>>`(옛 전체형 — 2026-11-06에 `SourceMarker`로 바뀜, 아래는 2026-09 시점 서술)가 `Source<any>`로
-  풀리는 그 자리에서는 **올바른 `Source`도 타입이 거부한다**(추론 실패 — 실측으로 확인, 재현 `.claude/audit/round13-e7-types-probe.luau`의
+  풀리는 그 자리에서는 **올바른 `Source`도 타입이 거부한다**(추론 실패 — 실측으로 확인, 재현 `.claude/audit/round13/e7-types-probe.luau`의
   `probe.e7m.luau` 블록·`probe.e7g.luau`의 `_out1`). `Source<T?>`(nilable)도 어느 이름에서든 같은 이유로 거부된다. 처방은 `Q87`(갈래: `OutFn`
   재설계 / 생성기가 충돌 이름을 클래스별로 가름 / 캐비엇+우회만) — 레퍼런스 roblox/05에 캐비엇 반영 완료, 코드 변경은 아직 없음.
 

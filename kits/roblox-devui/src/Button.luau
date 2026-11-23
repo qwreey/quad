@@ -15,12 +15,12 @@
 	properties): while true the button shows its pressed look
 	(the `ButtonActive` tokens) - a toggle button or filter chip. The button never writes it: `OnClick` flips your Source.
 	A disabled button shows its resting look either way.
-	Ref: 2026-10-20 feedback/devplorer-2026-10-20.md audit/naming-devui-2026-10-20/
+	Ref: 2026-10-20 feedback/devplorer-2026-10-20.md audit/naming/devui-2026-10-20/
 	`Icon`: an image id drawn TextSize square in
 	the text colour (dimmed with it); with `Text` the icon comes first, then the text; alone it is a square icon button
 	(even padding on every side). The icon is an ImageLabel inside the button, not the button's own image - a
 	button's image fills the whole button and ignores its UIPadding (measured in Studio). Give `Text`, `Icon` or both.
-	Ref: 2026-10-21 U22 feedback/devplorer-2026-10-21.md audit/naming-devui-2026-10-21/
+	Ref: 2026-10-21 U22 feedback/devplorer-2026-10-21.md audit/naming/devui-2026-10-21/
 
 	One TextButton (+ UICorner / UIStroke / UIPadding helpers). Background colour/transparency follow
 	Button / ButtonHovered / ButtonActive tokens via Interaction.hover(); size defaults to auto (text + FramePadding).

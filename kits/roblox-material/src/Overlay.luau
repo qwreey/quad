@@ -301,7 +301,7 @@ local function new(o: Options?): Overlay
 	-- and under Global a CanvasGroup neither clips its children nor fades them with GroupTransparency - a dialog's
 	-- content is drawn outside its card and only the card's background fades (measured in Studio). Nothing raises, so
 	-- the first Open says it.
-	-- Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md
+	-- Ref: 2026-10-13 audit/studio/kit-studio-2026-10-13/REPORT.md
 	local zIndexChecked = false
 	local function open(_self: Overlay, oo: OpenOptions): Handle
 		if isDead() then

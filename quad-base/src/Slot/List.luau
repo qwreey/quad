@@ -259,7 +259,7 @@ return function(S: Types.SlotInternal, module: any)
 			-- same (differential fuzz); the ORDER of updateFn calls in a cycle is not a
 			-- contract. The gone keys are collected into a list
 			-- before any user code runs, so `prevKeys` is not traversed while updateFn executes.
-			-- Ref: 2026-10-15 H-480 H-486 Q76 round13 audit/round13-q76b-proto
+			-- Ref: 2026-10-15 H-480 H-486 Q76 round13 audit/round13/q76b-proto
 			local gone: { any } = {}
 			for key in pairs(prevKeys) do
 				if not seen[key] then
@@ -305,7 +305,7 @@ return function(S: Types.SlotInternal, module: any)
 				local physIndex = S.BK.getOffsetAt(self, candidateSlot) - offset:Get() + 1
 				-- A FRESH context table per call - a reused one would let a closure
 				-- made inside updateFn read a later item's fields
-				-- Ref: 2026-09-15 audit/updatefn-ctx-table-bench-2026-09-15
+				-- Ref: 2026-09-15 audit/perf/updatefn-ctx-table-bench-2026-09-15
 				local result, ud =
 					updateFn({ Item = item, Index = physIndex, Offset = offset, Prev = prev, UserData = userdata[key] })
 				if result == S.KeyGone then

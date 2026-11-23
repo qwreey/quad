@@ -190,12 +190,12 @@ local bad2 = s:NoSuchMethod()    -- ✅ 에러남
 ## 7. 이번 세션의 문서 작업
 
 사용자 지시: "try-ignoreme에서 luau 폴더와 luau-lsp-bin, lsp-settings.json,
-v.luau를 지우고 `.claude/audit/type-recursion-issue` 등 적절한 폴더 안으로
+v.luau를 지우고 `.claude/audit/types/type-recursion-issue` 등 적절한 폴더 안으로
 이동. 또 이 리서치를 기반으로 타이핑 전역에 있어 우리의 한계, 우리가
 해두어야 하는 지점을 정리. 전체 문서에 대해 이 사항을 적용."
 
 1. **정리**: clone(24M)/lsp 바이너리(16M)/설정/스크래치 삭제,
-   `REPORT.md` + `spikes/` 44개를 `.claude/audit/type-recursion-issue/`로
+   `REPORT.md` + `spikes/` 44개를 `.claude/audit/types/type-recursion-issue/`로
    이동(`try-ignoreme/`는 제거). audit 폴더에 스크립트를 같이 두는 건
    기존 관례의 예외라 그 이유를 문서에 명시.
 2. **`base/typing-limits.md` 신설** — 흩어져 있던 타입 한계를 통합

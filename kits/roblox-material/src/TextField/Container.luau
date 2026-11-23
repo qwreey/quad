@@ -39,7 +39,7 @@
 	Deviation (mid-tween frames only): the cut is `(label width + 8) x progress` - it opens from nothing. Compose's is
 	`label width x progress + 8` (8 px wide from the first frame, gone on the last), MDC's opens whole at once.
 	A field WITHOUT a label has no notch: one UICorner + UIStroke on the container.
-	Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md 12
+	Ref: 2026-10-13 audit/studio/kit-studio-2026-10-13/REPORT.md 12
 ]]
 
 local Quad = require("../Quad")
@@ -252,7 +252,7 @@ local function notchedOutline(c: Ctx.Ctx, notch: Notch, look: StrokeLook): (Inst
 		-- a label wider than the field: the window's width would go negative (a negative-size window draws mirrored,
 		-- past the field's right edge - measured in Studio). A UISizeConstraint holds it at 0: the cut then reaches the
 		-- field's right edge, as Compose's does (`right.coerceAtMost(size.width)`).
-		-- Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md 12
+		-- Ref: 2026-10-13 audit/studio/kit-studio-2026-10-13/REPORT.md 12
 		UISizeConstraint {},
 		outlineBox(look, Vector2.new(1, 0), UDim2.new(1, -Margin, 0, Margin), UDim2.fromOffset(BoxSpan, 32)),
 	}

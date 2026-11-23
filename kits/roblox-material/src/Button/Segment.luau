@@ -59,7 +59,7 @@
 	ring's side (measured in Studio: a middle cell's ring shows on the left and is missing on the right; a split
 	button's leading ring is cut by the trailing half). Needs `ZIndexBehavior = Sibling` on the ScreenGui, as the kit
 	does everywhere.
-	Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md 9 11
+	Ref: 2026-10-13 audit/studio/kit-studio-2026-10-13/REPORT.md 9 11
 ]]
 
 local Quad = require("../Quad")

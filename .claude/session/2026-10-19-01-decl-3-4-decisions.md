@@ -20,11 +20,11 @@
 
 ## 4. 2차 실측 M1~M4 결과 (opus 서브에이전트)
 
-본문은 `audit/decl-typefn-probe-2026-10-16/REPORT.md` 끝 절(그대로 저장). 요지: M1 `typeof` 서명 꺼내기 됨(놓침 하나 — 다른 클래스로 부분 적용한 함수 대입); M2 ReadOnly 포함 읽기 표면 됨, 체커엔 읽기 전용 표시가 전혀 없어 쓰기 표면 제외는 덤프 데이터(`DenyWrite`); M3 Modifier As·Into·숏핸드는 vsc에선 킷 꼴 전부 서지만 sync에선 추상 클래스 As 트리 + Into 자리가 too complex(타입 함수 결과에 이름 정체성이 없어 구조 비교 — 추정); M4 맵 자체는 싸나 한 바운드에 361~417 이름은 sync 한도를 넘음(위치·클래스 크기 효과), 분야별 84는 깨끗, 비GUI에서 Policy 문제 셋(전역 이름 Deny가 `Part.Shape`를 지움, Hidden 규칙이 `Position` 등을 지움, `GuiObject.Transparency`가 새 덤프에서 Deprecated로 흘러감). 시스템 업데이트 예약으로 사용자가 "중간에 끝나면 잠시 멈춰줘" — Studio 싱크·후속 실측은 하지 않고 멈춤. Instance As 트리 실측이 3 GiB 상한에서 `bad_alloc`으로 남긴 코어 덤프 둘(각 3 GiB, gitignore 대상)은 메인이 지웠다.
+본문은 `audit/types/decl-typefn-probe-2026-10-16/REPORT.md` 끝 절(그대로 저장). 요지: M1 `typeof` 서명 꺼내기 됨(놓침 하나 — 다른 클래스로 부분 적용한 함수 대입); M2 ReadOnly 포함 읽기 표면 됨, 체커엔 읽기 전용 표시가 전혀 없어 쓰기 표면 제외는 덤프 데이터(`DenyWrite`); M3 Modifier As·Into·숏핸드는 vsc에선 킷 꼴 전부 서지만 sync에선 추상 클래스 As 트리 + Into 자리가 too complex(타입 함수 결과에 이름 정체성이 없어 구조 비교 — 추정); M4 맵 자체는 싸나 한 바운드에 361~417 이름은 sync 한도를 넘음(위치·클래스 크기 효과), 분야별 84는 깨끗, 비GUI에서 Policy 문제 셋(전역 이름 Deny가 `Part.Shape`를 지움, Hidden 규칙이 `Position` 등을 지움, `GuiObject.Transparency`가 새 덤프에서 Deprecated로 흘러감). 시스템 업데이트 예약으로 사용자가 "중간에 끝나면 잠시 멈춰줘" — Studio 싱크·후속 실측은 하지 않고 멈춤. Instance As 트리 실측이 3 GiB 상한에서 `bad_alloc`으로 남긴 코어 덤프 둘(각 3 GiB, gitignore 대상)은 메인이 지웠다.
 
 ## 5. M3 후속 — Into 자리 too complex의 갈래
 
-사용자 *"실측 띄워줘"*. opus 서브에이전트가 (다) 하강 목록 좁히기·(라) 얇은 Into를 쟀다(본문 `audit/decl-typefn-probe-2026-10-16/REPORT.md` 끝 절): (다)는 GuiObject 하강 2~3개까지만 sync 깨끗(4개면 호출 자리, 5개 이상 전부 무너짐 — 노드 수 문턱), (라)는 효과 없음(메소드 반환 Modifier 사본끼리 비교가 원인, 태그만은 깨끗). 메인이 킷 꼴을 다시 보니 Into 자리 넷은 하강한 값을 놓기만 하고, 런타임은 놓는 자리에서 태그를 안 본다 — 메인 추가 실측: 전체형 `Modifier<GuiObject>?` prop도 sync에서 무너짐(사본 비교는 Into 고유가 아님), **마커 prop(C와 조상 태그만)을 As 없이 놓는 꼴은 세 모드 모두 깨끗·NEG 전부**(전체형이 놓치던 Frame·ScreenGui Modifier까지 거부). 이 방향(놓기만 하는 Modifier prop은 마커 — quad-types "입력 자리 = 마커" 규칙 그대로)과 이름은 사용자 결정 대기. 메인 실수 하나: `pkill -f`가 자기 셸을 맞혀 명령이 exit 144로 끊김(메모리 `feedback-pgrep-self-match`가 이미 경고한 것 — 피해 없음).
+사용자 *"실측 띄워줘"*. opus 서브에이전트가 (다) 하강 목록 좁히기·(라) 얇은 Into를 쟀다(본문 `audit/types/decl-typefn-probe-2026-10-16/REPORT.md` 끝 절): (다)는 GuiObject 하강 2~3개까지만 sync 깨끗(4개면 호출 자리, 5개 이상 전부 무너짐 — 노드 수 문턱), (라)는 효과 없음(메소드 반환 Modifier 사본끼리 비교가 원인, 태그만은 깨끗). 메인이 킷 꼴을 다시 보니 Into 자리 넷은 하강한 값을 놓기만 하고, 런타임은 놓는 자리에서 태그를 안 본다 — 메인 추가 실측: 전체형 `Modifier<GuiObject>?` prop도 sync에서 무너짐(사본 비교는 Into 고유가 아님), **마커 prop(C와 조상 태그만)을 As 없이 놓는 꼴은 세 모드 모두 깨끗·NEG 전부**(전체형이 놓치던 Frame·ScreenGui Modifier까지 거부). 이 방향(놓기만 하는 Modifier prop은 마커 — quad-types "입력 자리 = 마커" 규칙 그대로)과 이름은 사용자 결정 대기. 메인 실수 하나: `pkill -f`가 자기 셸을 맞혀 명령이 exit 144로 끊김(메모리 `feedback-pgrep-self-match`가 이미 경고한 것 — 피해 없음).
 
 ## 6. 2026-10-20 — 마커 결정, 킷 규모 시험
 
@@ -37,7 +37,7 @@ devplorer가 `quad-upstream-2026-10-20.md`를 냈다(사용자: 핵심 셋 — q
 
 ## 8. 2026-10-20 — 킷 규모 시험 결과, 문서 손질, U17, Studio
 
-- **킷 규모 시험**(opus, `audit/decl-typefn-probe-2026-10-16/REPORT.md` 끝 절): 두 킷 330파일을 변환 시제품으로 새 표면에 옮겨 검사 — 마커 결정 때문의 새 오류 0, too complex 세 모드 0, 입력 Modifier에 메소드가 필요한 자리 0; sync(override 없음)에서 기준선은 파일마다 심은 오류 0/194를 잡고(생성 D가 무너져 검사가 꺼진 상태) 변환본은 194/194; 옛 b2 놓침 81/81 닫힘. 기계 변환 1382/1384, 못 바꾼 자리 둘(모듈 밖으로 나가는 OnChange 훅, any 캐스트로 묶은 D). 실제 타입 함수 구현에 필요한 보강 셋(진짜 `NewChild`, Ref 마커 팔, `StateMarker<T | Tween<T>>`)과 base `Modifier`는 quad-types를 직접 고쳐야 뺄 수 있다는 것, 변환 스크립트 고칠 점 열하나.
+- **킷 규모 시험**(opus, `audit/types/decl-typefn-probe-2026-10-16/REPORT.md` 끝 절): 두 킷 330파일을 변환 시제품으로 새 표면에 옮겨 검사 — 마커 결정 때문의 새 오류 0, too complex 세 모드 0, 입력 Modifier에 메소드가 필요한 자리 0; sync(override 없음)에서 기준선은 파일마다 심은 오류 0/194를 잡고(생성 D가 무너져 검사가 꺼진 상태) 변환본은 194/194; 옛 b2 놓침 81/81 닫힘. 기계 변환 1382/1384, 못 바꾼 자리 둘(모듈 밖으로 나가는 OnChange 훅, any 캐스트로 묶은 D). 실제 타입 함수 구현에 필요한 보강 셋(진짜 `NewChild`, Ref 마커 팔, `StateMarker<T | Tween<T>>`)과 base `Modifier`는 quad-types를 직접 고쳐야 뺄 수 있다는 것, 변환 스크립트 고칠 점 열하나.
 - **devui 문서 손질**(`2237890c`) — devplorer 보고 S 묶음. **U17** 재현 안 됨(모의·Studio). **Studio**: 18번 `[RW]` 줄이 리눅스와 같음(Studio도 읽기 전용 표시 없음), `studio-analysis`가 목록 일부만 읽어 19~29번 미완.
 - 사용자에게 묶음 가(포인터 아래 맨 위 판정 — 10-16 리뷰 5·6·7·8 포함) 결정 재료 전달.
 
@@ -57,7 +57,7 @@ devplorer가 `quad-upstream-2026-10-20.md`를 냈다(사용자: 핵심 셋 — q
 - **마**: Studio 실측으로 채우기는 새 이름 불필요(창 안 자식에 `UIFlexItem` Fill — 300×300에서 20px→258px, 창보다 크면 줄어듦), 숫자용 출력 `AvailableSize`(처음 `ContentSize` → 이름 검토로 개명).
 - **라**: `VirtualRows`+내부 `RowWindow`(+순수 스펙) devplorer에서 이식 — `const`→`local`(Lune), 영어 주석, devui Style, Window 안 레시피(Modifier는 UIFlexItem 자식 불가 Quad0059 → Fill 프레임으로 감쌈). Studio 1만 행 슬롯 20.
 - **바**: 사용자 질문 "파생 Style을 Modifier로 하면 안 되나" → 안 되는 이유 셋(인라인 우선·토큰은 계산 재료·안쪽 부품). 사용자 정리: Store(전부 Set, 파생 없음)·Spread(한 곳·mut)·Modifier(immut·여러 곳)·Context·토큰(CSS 변수 같은 파생)은 다 다르다 → `style:With` 안 넣음, base 토큰 지원은 `research/design-token-plan.md`, 다섯 비교 문서는 Spread와 함께. 나머지는 `Button.Toggled`·`TabBar.NoPages`·`TabRounding`·`drag OnFrame`.
-- **이름 검토 세 계열**(`audit/naming-devui-2026-10-20/`): codex(`gpt-6-luna`) 첫 실사용 — uid 61000·빈 디렉터리·read-only로 동작, `auth_mode: chatgpt`(구독 과금, API 키 없음; 사용자 화면에 사용량 100% 그대로 — luna가 싸서로 추정). 수렴: `Toggled`(셋 다)·`NoPages`·`TabRounding` 유지; 갈림 뒤 메인 권고 `OnFrame`·`AvailableSize`(Roblox `AbsoluteContentSize`와 반대 뜻 — Gemini 근거)·`ScrollToRow`; `Focused` 방향 혼재는 Window도 양방향으로(+`ManagerSlot:Blur()`). 사용자 *"전부 동의해"*. README 값 규약에 `Source` 방향 셋(양방향·출력·명령).
+- **이름 검토 세 계열**(`audit/naming/devui-2026-10-20/`): codex(`gpt-6-luna`) 첫 실사용 — uid 61000·빈 디렉터리·read-only로 동작, `auth_mode: chatgpt`(구독 과금, API 키 없음; 사용자 화면에 사용량 100% 그대로 — luna가 싸서로 추정). 수렴: `Toggled`(셋 다)·`NoPages`·`TabRounding` 유지; 갈림 뒤 메인 권고 `OnFrame`·`AvailableSize`(Roblox `AbsoluteContentSize`와 반대 뜻 — Gemini 근거)·`ScrollToRow`; `Focused` 방향 혼재는 Window도 양방향으로(+`ManagerSlot:Blur()`). 사용자 *"전부 동의해"*. README 값 규약에 `Source` 방향 셋(양방향·출력·명령).
 - 커밋: `171a6c83`(Focused·S17·S18) `870c0a44`(AvailableSize 전신) `d99f23c2`(VirtualRows) `9bf47ef4`(todos) `65cca807`(design-token) `f02fe182`(바·개명·양방향).
 - **다음**: Spread 정의 확장 결정 재료(메인), 3.4.0 이름 정리(읽기 쪽 맵·탈출구 — 세 계열로), H-929·Q188, U10 compact, devplorer 묶음 다(팝업 — 저쪽 안정 뒤), 토큰 연구(사용자 결정 뒤).
 
@@ -68,6 +68,6 @@ devplorer가 `quad-upstream-2026-10-20.md`를 냈다(사용자: 핵심 셋 — q
 새 세션이 이어받을 것은 아래와 같다. 진행 순서는 §10 끝 "다음" 줄이 소스다.
 
 - **처음 할 일**: Spread 정의 확장 결정 재료를 메인이 준비한다. 소스는 `research/component-flatten-sugar-plan.md` 5절이다(이름과 (1)~(4)는 닫혔고 `Split` 관계만 보류). 남은 것은 Add·CRUD 정의 완결과, 키트 안쪽 요소 자리(`InputText.FieldModifier`, 상자 Ref·훅)를 Spread로 받을지다. 후자는 입력 자리 마커(`ModifierInto`, §6)와 같은 축이다. 런타임 `q.Spread`는 아직 없다.
-- **결정 요청 방식**: 주제별 산문으로 메인 의견과 근거를 같이 낸다(메모리 `feedback-decision-presentation-style`). 새 공개 이름은 세 계열(Gemini agy·sonnet·codex `gpt-6-luna`) 검토 뒤 사용자가 정한다. codex 절차는 메모리 `reference-codex-delegation`, 지난 검토의 꼴은 `audit/naming-devui-2026-10-20/`.
+- **결정 요청 방식**: 주제별 산문으로 메인 의견과 근거를 같이 낸다(메모리 `feedback-decision-presentation-style`). 새 공개 이름은 세 계열(Gemini agy·sonnet·codex `gpt-6-luna`) 검토 뒤 사용자가 정한다. codex 절차는 메모리 `reference-codex-delegation`, 지난 검토의 꼴은 `audit/naming/devui-2026-10-20/`.
 - **이 세션에서 지켜 온 제약**(대부분 conventions·메모리에 있고, 없던 것은 메모리 `feedback-session-operating-constraints`로 옮김): push 금지(origin 자유, github는 요청 때만, upstream 금지), `git stash`·`checkout`·`restore` 금지, Studio는 quad-test(PlaceId 105962699098904)만 쓰고 실행 전에 PlaceId를 assert, table-sim·devplorer 레포는 읽기 전용, 무거운 실행은 `choom -n 1000`과 `ulimit -c 0`(§4의 3 GiB 코어 덤프 사고), devui 커밋 게이트는 `quad-roblox-devui/test/run.sh` exit 0.
 - **사용자가 고치는 중인 것**: `studio-analysis`(같은 줄 수의 중복 에러가 이어지면 스크롤 끝으로 오판). 고쳐지면 2차 실측 19~29번 Studio 진단을 다시 읽는다(§8).

@@ -150,7 +150,7 @@ M8 규약(`m8-implementation-round18-brief.md` §2~§5 = M7 = M5 = M4 = M3
 | (해석) override 정책의 **주체** | 정본은 `Override`를 `Tween{...}` 옵션에 두고 슬롯엔 `{ Tween, Value }`만 저장한다(`H-155` — `Finish`가 목표값을 알아야 해서). 그러면 활성 트윈이 있을 때 참조되는 정책은 **들어오는 값의 `Override`**(= "이 트윈이 앞의 것을 어떻게 덮을지")이고, 들어오는 값이 plain이면 정책이 없어 `Cancel`과 같다(정본 "Tween→plain 전환은 두 옵션 모두 정리 후 즉시 덮어쓰기") — 슬롯에 정책을 안 넣는 정본 모양과 유일하게 맞는 해석. 발견 `H-328`로 기록, §4 확인 항목 | "override 정책" 절 |
 | `quad-base/test/mock.luau` | `gameShim`에 `TweenService` 심 — `Create(inst, info, props)`는 호출을 기록하고 `{ Play, Cancel, PlaybackState }`(보간 없음 — Cancel 시 프로퍼티 그대로)를 돌려준다. `TweenInfo` 전역은 Property env에 심(`getfenv`) — 인자 그대로 기록하는 테이블 | — |
 | `quad-roblox/test/spec.tweenproperty.luau` | 첫 세팅 스냅(Tween이어도 `Create` 0회) / plain→Tween(Create 1·Play 1·슬롯) / Tween→Tween Cancel(이전 Cancel 1, 스냅 없음, 새 Create) / Tween→Tween Finish(이전 Cancel 뒤 `prev.Value` 대입 → 새 Create) / Tween→plain(Cancel 뒤 대입, Create 없음) / `Info` 우선(편의 필드 무시)·편의 필드 nil 전달 / `State<Tween>` 재발행 경로(StoreBind 언랩 뒤 같은 분기) / `v == nil` skip 유지 / Mapped 값 | — |
-| **Studio**(Q7 여섯) | `audit/m11-unit2-studio-2026-09-06.md` — rojo 싱크 후 `task.wait`로 보간 관측 | — |
+| **Studio**(Q7 여섯) | `audit/studio/m11-unit2-studio-2026-09-06.md` — rojo 싱크 후 `task.wait`로 보간 관측 | — |
 
 **[2026-09-06 단위 ② 완료 — `H-328`(구현)·`H-333`]** 위 표대로 + `spec.tweenproperty`(6절)·mock `TweenService`/`TweenInfo` 심, Studio 6/6(플러그인 미연결로 런타임 모듈 다섯을 Source 패치해 실측 — audit 경위).
 

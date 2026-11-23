@@ -138,7 +138,7 @@ Tween으로 켜면 아무것도 안 쓴다")은 Q33 (a)로 None이 nil 쓰기 �
 **[2026-09-06 구현됨 — M11 단위 ②, round19]** `Handlers/Property.luau`의 `process`가
 아래 분기 1~3 그대로다(슬롯은 install 스코프의 `quad.Relate()`, 키는 프로퍼티 이름).
 override 정책의 **주체는 들어오는 값의 `Override`**(`H-328` — 슬롯엔 정책이 없다;
-plain 값이 오면 Cancel과 같다). Studio 6/6(`audit/m11-unit2-studio-2026-09-06.md`) —
+plain 값이 오면 Cancel과 같다). Studio 6/6(`audit/studio/m11-unit2-studio-2026-09-06.md`) —
 첫 세팅 스냅·Cancel 이어가기·Finish 스냅·Tween→plain·기본값/`Info` 우선·Destroy 무해.
 
 처음엔 "첫 세팅 여부(`hasBeenSet: boolean`)"와 "실행 중인 엔진 Tween
@@ -722,7 +722,7 @@ process될 때 위 "3-상태 저장"의 `prev`가 `{Tween, Value}` 테이블 분
 **계기**: `research/docs-review-2026-09-14.md` 1-5(문서 어디에도 "트윈 완료 신호가 없다"는 말이 없다) — 사용자: *"흔한 요소이고 breaking 없이
 추가해줄 수 있는 부분임 … Tween 안에 OnCancelled 나 OnCompleted 를 넣고 … OnStarted 를 두어 OnCancelled 가 먼저 나고, OnStarted 가
 난 다음, OnCompleted 가 나서 Dialog 의 Visible 을 트윈에 맞게 처리하는 방법이 가능한가 보고싶음"*, 실측 세 가지를 먼저 요구(연결 자동
-해제 / 끝난 트윈의 Cancel / Deferred 순서). 실측은 `audit/tween-completed-2026-09-21/REPORT.md`(사실 1~8).
+해제 / 끝난 트윈의 Cancel / Deferred 순서). 실측은 `audit/tween/completed-2026-09-21/REPORT.md`(사실 1~8).
 
 **모양**: `Tween{ …, Started = fn?, Completed = fn?, Cancelled = fn? }` — ~~전부 `() -> ()`, 인자 없음~~ **[2026-09-28]** 전부 `(inst, prop, value) -> ()`(인자 없는 함수도 됨). `Animate{…}`도 같은 세 필드를
 받아 그대로 싣고(`FIELDS`), `:Mapped`는 복사한다. 추가라 BREAKING 아님. 이름은 sonnet 둘(외부자·내부자) 판정 뒤 사용자 결정 —
@@ -754,7 +754,7 @@ process될 때 위 "3-상태 저장"의 `prev`가 `{Tween, Value}` 테이블 분
 `Completed`를 내는 엔진 동작(사실 5·6)은 연결이 먼저 끊겨 콜백에 닿지 않는다.~~ **[2026-09-21 round12 `H-593` 정정]** 그 문장은 철거가
 retractor를 거칠 때만 참이다 — **파괴 경로(`Destroy`/`q.dispose`/Slot 트리 파괴)는 프로퍼티 체인의 retractor를 돌리지 않는다**(Dispatch·
 Bookkeeping 어디에도 `Destroying` 훅이 없다, GS 19 "`Destroy()`할 때도 이 되돌리기가 도나요?" 그대로). 그래서 콜백을 실은 트윈은 파괴된
-인스턴스 위에서 끝까지 돌고 엔진은 `Completed` 통지를 그대로 보낸다(`Cancelled`는 안 온다). **[같은 날 저녁 Q71 닫힘 — 사용자 결정, `H-594`] 되돌리지 않고 무시한다**: `Completed` 연결이 `Backend.isClaimed(tween.Instance)`가 거짓이면 콜백을 안 부른다 — 사용자: *"isClaimed 를 통해서 완료 이후 inst 가 gcconn 이 disconnected 상태라면 무시할 수 있다고 봐. claim 이 안 돌면 tween 자체를 못 굴려서, 판정대상으로 쓸 수 있어. 되돌리지는 않지만, 무시할 수는 있는것 같음. defer 이여도 gcconn 판정 자체는 싱크로 돌거야"*. 근거 셋이 다 기실측이다: `Destroy`는 gcconn을 동기로 끊고(`H-548`·`H-574`), 프로퍼티 핸들러는 claim된 인스턴스에서만 돌며, 인스턴스는 `tween.Instance`로 읽어 클로저가 `inst`를 새로 잡지 않는다(엔진 트윈이 어차피 쥔다). 스펙 11 마지막 케이스(mock `Destroy` → `simulateCompleted` 무발화·무취소). 실기기 배선 확인은 여전히 rojo 재기동 뒤 사람 몫. **GC(사용자 후속 우려 *"두 클로저를 nil로 필드를 지워? … gc가 순환되지 않아서 inst/callback 이 gc되지 않는 문제가 없어?"*)**: 정착 자리 넷(자연 완료 핸들러·`stopRunning` 두 갈래·`H-594` 무시 갈래) 전부 `rec.Cb = nil`·`rec.Conn = nil`·`Disconnect`라 콜백과 포획은 정착 즉시 놓이고, 순환(레코드 ↔ 연결 클로저)은 연결이 끊기면 루트를 잃어 수거된다 — mock 프로브 다섯 경로 × 콜백 유무에서 콜백이 있어도 생존 집합이 같았다(`audit/tween-completed-2026-09-21/REPORT.md` 끝 절, `gc-probe.luau`). 잔여 하나(같은 날 밤 sonnet Studio 실측 `audit/tween-completed-2026-09-21/infinite-tween-probe.md`): 엔진은 트윈의 Lua 핸들을 붙잡지 않으므로 사슬을 살리는 건 콜백 연결뿐이다 — 콜백이 있으면 통지가 올 때까지(유한이면 `Time` 상한), 없으면 인스턴스 수거와 함께 끝. `RepeatCount = -1`은 파괴로 안 끊기고(`Parent = nil`도 동일) 핸들이 수거되면 더는 취소할 수 없어 엔진 작업이 영원히 남는다 — 레퍼런스 캐비엇 한 줄(파괴 전에 끊을 것).
+인스턴스 위에서 끝까지 돌고 엔진은 `Completed` 통지를 그대로 보낸다(`Cancelled`는 안 온다). **[같은 날 저녁 Q71 닫힘 — 사용자 결정, `H-594`] 되돌리지 않고 무시한다**: `Completed` 연결이 `Backend.isClaimed(tween.Instance)`가 거짓이면 콜백을 안 부른다 — 사용자: *"isClaimed 를 통해서 완료 이후 inst 가 gcconn 이 disconnected 상태라면 무시할 수 있다고 봐. claim 이 안 돌면 tween 자체를 못 굴려서, 판정대상으로 쓸 수 있어. 되돌리지는 않지만, 무시할 수는 있는것 같음. defer 이여도 gcconn 판정 자체는 싱크로 돌거야"*. 근거 셋이 다 기실측이다: `Destroy`는 gcconn을 동기로 끊고(`H-548`·`H-574`), 프로퍼티 핸들러는 claim된 인스턴스에서만 돌며, 인스턴스는 `tween.Instance`로 읽어 클로저가 `inst`를 새로 잡지 않는다(엔진 트윈이 어차피 쥔다). 스펙 11 마지막 케이스(mock `Destroy` → `simulateCompleted` 무발화·무취소). 실기기 배선 확인은 여전히 rojo 재기동 뒤 사람 몫. **GC(사용자 후속 우려 *"두 클로저를 nil로 필드를 지워? … gc가 순환되지 않아서 inst/callback 이 gc되지 않는 문제가 없어?"*)**: 정착 자리 넷(자연 완료 핸들러·`stopRunning` 두 갈래·`H-594` 무시 갈래) 전부 `rec.Cb = nil`·`rec.Conn = nil`·`Disconnect`라 콜백과 포획은 정착 즉시 놓이고, 순환(레코드 ↔ 연결 클로저)은 연결이 끊기면 루트를 잃어 수거된다 — mock 프로브 다섯 경로 × 콜백 유무에서 콜백이 있어도 생존 집합이 같았다(`audit/tween/completed-2026-09-21/REPORT.md` 끝 절, `gc-probe.luau`). 잔여 하나(같은 날 밤 sonnet Studio 실측 `audit/tween/completed-2026-09-21/infinite-tween-probe.md`): 엔진은 트윈의 Lua 핸들을 붙잡지 않으므로 사슬을 살리는 건 콜백 연결뿐이다 — 콜백이 있으면 통지가 올 때까지(유한이면 `Time` 상한), 없으면 인스턴스 수거와 함께 끝. `RepeatCount = -1`은 파괴로 안 끊기고(`Parent = nil`도 동일) 핸들이 수거되면 더는 취소할 수 없어 엔진 작업이 영원히 남는다 — 레퍼런스 캐비엇 한 줄(파괴 전에 끊을 것).
 
 ### 콜백 셋 후속 판정과 검토 반영
 
@@ -788,6 +788,6 @@ Gemini 스스로 기각, 확인 기록; "슬롯이 영구 고착"은 틀렸다 �
 안 온 사이 같은 자리가 재진입되는 경로)이 실제 결함일 수 있다는 진단은 **Q91**
 (`post-implementation-review-round13.md`) — **[2026-09-28 닫힘]** 콜백 절 머리 배너.
 
-**[2026-09-27 round13 Q91·Q92 검토 중 → 2026-09-28 닫힘 — 콜백 절 머리 배너, 구조 조사는 `research/tween-callback-structure.md`]** Q91 프로토타입은 `audit/round13-q91-proto/`(완료 통지가
+**[2026-09-27 round13 Q91·Q92 검토 중 → 2026-09-28 닫힘 — 콜백 절 머리 배너, 구조 조사는 `research/tween-callback-structure.md`]** Q91 프로토타입은 `audit/round13/q91-proto/`(완료 통지가
 `process` 안에서 불려 "Completed에서 다음 트윈 잇기"가 재진입이 되고 엔진 트윈이 고아가 되는 경로).
 **Q92 추가** — 패딩 숏핸드의 콜백 4회를 한 번으로 줄일지(닫힘 — 마지막 키 대표로 한 번).

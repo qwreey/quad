@@ -211,7 +211,7 @@ local function new(o: Options): MonthView
 		-- Enter / KeypadEnter is NOT handled here: the engine activates the selected cell on Return (its `Activated`
 		-- picks - Chip.luau). Handling it here as well picks TWICE per press (measured in Studio: Docked `OnChange`
 		-- twice; a range closed start = end on one Enter).
-		-- Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md
+		-- Ref: 2026-10-13 audit/studio/kit-studio-2026-10-13/REPORT.md
 		end
 	end
 

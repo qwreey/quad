@@ -109,7 +109,7 @@
     ```markdown
     **[2026-09-27 round13 Q76·Q77 검토 중]** 아래 `reconcile`...이 O(n)이라는 전제와 무관하게,
     `Slot:List` 전체 교체가 O(N²)로 도는 경로(Q76)와 전체 역순에서 쓰지도 않는 offset 계산이 O(N²)를 만드는
-    경로(Q77)가 성능 탐사에서 나왔다 — 프로토타입은 `audit/round13-q76-proto/`. 사용자 문항이 열려 있다
+    경로(Q77)가 성능 탐사에서 나왔다 — 프로토타입은 `audit/round13/q76-proto/`. 사용자 문항이 열려 있다
     (`qa-request/post-implementation-review-round13.md` §4). 본문은 결정 전이라 그대로 둔다.
     ```
   - 파일: `.claude/base/slot-plan.md:1744-1833`

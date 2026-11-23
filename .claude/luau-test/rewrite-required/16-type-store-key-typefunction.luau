@@ -9,7 +9,7 @@
 	ProcessStoreType 스케치를 그대로 옮김. `archive/surveys/2026-08-06-pre-implementation-audit.md`
 	1-10 해소 근거.
 
-	[2026-08-15 audit/type-recursive-issue-with-typeof/REPORT.md 6-1절에서 복구]
+	[2026-08-15 audit/types/type-recursive-issue-with-typeof/REPORT.md 6-1절에서 복구]
 	원래 실패 원인은 설계 문제가 아니라 **API 버전 드리프트**였음 —
 	`types.newfunction`의 시그니처가 `(parameters: {head: {type}?, tail:
 	type?}, returns: {head: {type}?, tail: type?}?, generics: {type}?): type`

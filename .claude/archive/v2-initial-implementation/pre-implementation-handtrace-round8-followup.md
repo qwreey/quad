@@ -210,7 +210,7 @@ local function onStateFire(_, _, from) fire(from) end   -- Observer: 3번째가 
 
 ### `H-115` — 실측 표의 출처가 재현 불가 **(정정만)**
 
-`store-plan.md`의 최종형 실측 표가 `audit/type-store-index-keyof/`를 출처로
+`store-plan.md`의 최종형 실측 표가 `audit/types/type-store-index-keyof/`를 출처로
 인용하는데 **그 폴더에 최종형 결합을 도는 파일이 없다**(대부분 철회된
 재설계 대상). 표의 측정값 자체는 8라운드 스파이크로 대체 재확인됐으므로
 캐비엇을 달았고, **`STATUS.md`의 `16`/`21` 재작성 때 최종형 +
@@ -390,7 +390,7 @@ children 배열 관용구 캐비엇) · `base/ref-plan.md`(콜백 계약 항목�
 클로저 읽기 형태로 교정했다. 이 예시는 `userdata`/`LayoutOrder` 관용구의
 **정본 본보기**라 그대로 옮겨질 위험이 컸다.
 
-**같은 배치로 `audit/type-recursion-issue/spikes/`의 `23`/`24`에 배너를
+**같은 배치로 `audit/types/type-recursion-issue/spikes/`의 `23`/`24`에 배너를
 달았다** — 그 폴더는 "직접 다시 돌려 판정을 재현"하라고 남겨둔 것이라,
 `slot-plan`만 고치면 나중 재실행이 옛 콜백 계약을 "재확인"하는 모양이 된다.
 스파이크의 **측정값(타입 추론)은 그대로 유효**하므로 모델링은 안 건드리고

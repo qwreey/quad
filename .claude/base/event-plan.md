@@ -17,7 +17,7 @@ status: active
 (M10 엔진 축 둘째 단위, round16 `H10-13`) — 아래 두 절 그대로. 판별 API는
 `ReflectionService:GetEventsOfClass`(디스크립터 `.Name`, 상속 포함,
 `GetPropertiesOfClass`와 집합이 겹치지 않음 — Studio 실측
-`audit/m10-events-studio-2026-09-03.md`). 같은 props 안에서 프로퍼티 대입과
+`audit/studio/m10-events-studio-2026-09-03.md`). 같은 props 안에서 프로퍼티 대입과
 이 해시부 바인딩의 상대 순서는 계약 밖(해시 파트 안 순서는 약속하지 않는다)
 — 이벤트는 프로퍼티 대입으로 발화하지 않아 영향 없음. `OnChange`는 그 순서가
 문제라 같은 날 배열부 값으로 역전됐다(`base/onchange-plan.md`).

@@ -59,7 +59,7 @@
 	dialog is open keeps the open-time width cap and body cap; (2) the layer size is in screen pixels while the caps
 	are used in the card's local units, so under an ancestor UIScale above 1 the card can come out larger than the
 	layer by that factor (below 1: smaller than it had to be).
-	Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md 1
+	Ref: 2026-10-13 audit/studio/kit-studio-2026-10-13/REPORT.md 1
 	BODY HEIGHT (the scroll wrapper): the kit WRITES the wrapper's height; the engine's automatic sizing is not used for
 	it. The body (`Body`, AutomaticSize Y) is laid out in `BodyRoom`, a transparent frame of a fixed, very tall height
 	inside the wrapper; its laid-out height H is read from its AbsoluteSize (re-read whenever that changes, so a body

@@ -10,7 +10,7 @@ status: active
 
 > *"팝업이 화면 안에 머물기는 여타 다른 wayland 컴포지터와 유사하게 가능할것 같네. 팝업 안이 더 크면 문제가 되니까. 창 밖에 렌더되어야하는것 같고. 일반 팝업과 똑같은데 중앙에 열리냐 아니면 그 창에 인접하게 열리냐가 중요한듯. 그런데 다른것도 봤어. 중간에 열리는것 중에 다른 액션을 차단해야하는 중요한건 toplevel 로 놓이는것도 필요가 보이는듯. 삭제나 그런것을 위해서? 그리고 팝업은 내 생각엔 다른 창보다 항상 최상위이고 toplevel 과 차이는 배경을 dim 하는 범위 차이인듯. 연 창을 dim 하냐, 아니면 그냥 따로 보고 dim 아무것도 안하냐, 글로벌 하게 dim 해서 입력을 빼앗냐 차이? 특히 삭제 이런건 다이어로그 도중 유저가 창 안에 다른걸 만지면 안되니까 필요하지 않나 싶음(입력을 빼앗는 오버레이로)"*
 
-같은 회신에서 닫힌 것: 분할 단추와 메뉴 단추를 위젯 하나로(`OnClick`이 있으면 분할, 없으면 단추 전체가 메뉴), 메뉴 유지 옵션(가칭 `KeepOpen`), 팝업 몸통 공개(가칭 `PopupPanel`). 이름은 세 모델 검토 뒤(사용자 지시 — `audit/naming-devui-2026-10-21/`의 방식).
+같은 회신에서 닫힌 것: 분할 단추와 메뉴 단추를 위젯 하나로(`OnClick`이 있으면 분할, 없으면 단추 전체가 메뉴), 메뉴 유지 옵션(가칭 `KeepOpen`), 팝업 몸통 공개(가칭 `PopupPanel`). 이름은 세 모델 검토 뒤(사용자 지시 — `audit/naming/devui-2026-10-21/`의 방식).
 
 ## 2. 지금 상태 [2026-10-21 기준]
 
@@ -73,7 +73,7 @@ status: active
 ## 결정 기록
 
 - **[2026-10-21]** 사용자 동의: 분할·메뉴 단추 하나로 합치기, 메뉴 유지 옵션, 팝업 몸통 공개(이름은 세 모델 검토 뒤). 5절 1~5는 대기.
-- **[2026-10-21]** 사용자: *"확인. 권고대로 갈게. … 순서도 동의."* — 5절 1~5 모두 권고대로 닫힘: 배치(뒤집기 → 밀기 → 줄이기)를 Overlay 기본 동작으로, 막는 범위 셋 + 대화상자 기본값 "여는 창", 대화상자는 처음엔 끌지 않음, 메뉴 선언 (가), 순서 4절. 1단계 이름(앵커 사각형 옵션)과 2단계 이름 넷은 세 모델 검토(`audit/naming-devui-2026-10-21b/`).
-- **[2026-10-21] 1·2단계 구현.** 이름 세 모델 검토(`audit/naming-devui-2026-10-21b/`): `AnchorRect`(sonnet·luna; Gemini `AttachTo`), `PopupPanel`(셋), `OpenMenu`(luna·Gemini; sonnet `ContextMenu`), `MenuButton`(셋)과 그 팩토리 `Children`(sonnet·luna; Gemini `Menu`), `KeepOpen`(셋). 1단계: `Overlay:Open`이 내용 크기가 정해질 때마다 넘치는 축을 `AnchorRect` 반대쪽으로 뒤집고 안으로 밈 — 메뉴·하위 메뉴·Combo·툴팁이 넘김. 2단계: `PopupPanel`·`OpenMenu`·`MenuButton`·`KeepOpen`. 줄이기(스크롤 되는 내용만)는 Combo가 자체로 하고, 긴 메뉴 스크롤은 아직(후보 목록 5번). 3단계(막는 범위·대화상자)는 다음.
-- **[2026-10-21] 3단계 구현.** 사용자: *"다음 단계는 동의함. 전부 괜찮아보여."* — 메인 초안(대화상자 함수 + 막는 범위 prop 셋 + 확인 도우미, `Window` 없이 "Window"면 에러) 그대로. 이름 세 모델 검토(`audit/naming-devui-2026-10-21c/`) 다수안: `OpenDialog`(셋), `Modal`(sonnet·Gemini; luna `Modality`), `"None" | "Window" | "Global"`(luna·Gemini; sonnet `"Screen"`), `OpenConfirm`(sonnet·Gemini; luna `ConfirmDialog`), `ConfirmLabel`/`CancelLabel`(sonnet·luna; Gemini `ConfirmText`), `OnResult`(sonnet·luna; Gemini `OnConfirm`+`OnCancel`). "여는 창" 덮개는 `Window`가 돌려주는 루트(내용 표면) 안이라 제목줄은 덮지 않는다 — 옮기기(대화상자가 따라감)와 닫기(대화상자 취소)는 계속 된다(Studio 실측: 덮개 = 내용 사각형). 초안에 있던 "포커스는 취소 단추"는 아직 없다 — Roblox의 키보드 포커스는 글 상자에만 있고 단추 선택은 게임패드 `GuiService.SelectedObject`라, 넣을 값이 있는지부터 봐야 한다.
+- **[2026-10-21]** 사용자: *"확인. 권고대로 갈게. … 순서도 동의."* — 5절 1~5 모두 권고대로 닫힘: 배치(뒤집기 → 밀기 → 줄이기)를 Overlay 기본 동작으로, 막는 범위 셋 + 대화상자 기본값 "여는 창", 대화상자는 처음엔 끌지 않음, 메뉴 선언 (가), 순서 4절. 1단계 이름(앵커 사각형 옵션)과 2단계 이름 넷은 세 모델 검토(`audit/naming/devui-2026-10-21b/`).
+- **[2026-10-21] 1·2단계 구현.** 이름 세 모델 검토(`audit/naming/devui-2026-10-21b/`): `AnchorRect`(sonnet·luna; Gemini `AttachTo`), `PopupPanel`(셋), `OpenMenu`(luna·Gemini; sonnet `ContextMenu`), `MenuButton`(셋)과 그 팩토리 `Children`(sonnet·luna; Gemini `Menu`), `KeepOpen`(셋). 1단계: `Overlay:Open`이 내용 크기가 정해질 때마다 넘치는 축을 `AnchorRect` 반대쪽으로 뒤집고 안으로 밈 — 메뉴·하위 메뉴·Combo·툴팁이 넘김. 2단계: `PopupPanel`·`OpenMenu`·`MenuButton`·`KeepOpen`. 줄이기(스크롤 되는 내용만)는 Combo가 자체로 하고, 긴 메뉴 스크롤은 아직(후보 목록 5번). 3단계(막는 범위·대화상자)는 다음.
+- **[2026-10-21] 3단계 구현.** 사용자: *"다음 단계는 동의함. 전부 괜찮아보여."* — 메인 초안(대화상자 함수 + 막는 범위 prop 셋 + 확인 도우미, `Window` 없이 "Window"면 에러) 그대로. 이름 세 모델 검토(`audit/naming/devui-2026-10-21c/`) 다수안: `OpenDialog`(셋), `Modal`(sonnet·Gemini; luna `Modality`), `"None" | "Window" | "Global"`(luna·Gemini; sonnet `"Screen"`), `OpenConfirm`(sonnet·Gemini; luna `ConfirmDialog`), `ConfirmLabel`/`CancelLabel`(sonnet·luna; Gemini `ConfirmText`), `OnResult`(sonnet·luna; Gemini `OnConfirm`+`OnCancel`). "여는 창" 덮개는 `Window`가 돌려주는 루트(내용 표면) 안이라 제목줄은 덮지 않는다 — 옮기기(대화상자가 따라감)와 닫기(대화상자 취소)는 계속 된다(Studio 실측: 덮개 = 내용 사각형). 초안에 있던 "포커스는 취소 단추"는 아직 없다 — Roblox의 키보드 포커스는 글 상자에만 있고 단추 선택은 게임패드 `GuiService.SelectedObject`라, 넣을 값이 있는지부터 봐야 한다.
 

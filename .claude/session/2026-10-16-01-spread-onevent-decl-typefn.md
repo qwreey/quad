@@ -6,14 +6,14 @@
 ## 1. 압축 전 — devui 핸들, `q.Spread`·`q.OnEvent`, 문서 정리, UI Labs QA, table-sim 리뷰
 
 - **devui 창 제어**: 핸들 없이 — `open:Set(true)`로 올리기, `Focused` 출력 Source. 깊은 곳은 Store/Context + 밖의 함수 패턴(사용자: *"이미 있는걸 잘 안 써서 생긴 문제"*), devui 내장 키는 소비자가 생길 때.
-- **`q.Spread`(이름 확정 — `audit/naming-spread-2026-10-15/`)**: 같은 키는 뒤가 이김(props만 — 사용자: *"props 는 진짜로 경쟁이 있으면 안 되는게 맞긴함"*), 재사용 허용, 펴기 순서
+- **`q.Spread`(이름 확정 — `audit/naming/spread-2026-10-15/`)**: 같은 키는 뒤가 이김(props만 — 사용자: *"props 는 진짜로 경쟁이 있으면 안 되는게 맞긴함"*), 재사용 허용, 펴기 순서
   Spread→Modifier→PreRef→본문·배열 값은 놓인 자리에, 내용 타입 포기 + `Spread<Ty>`/`SpreadMarker<Ty>`(안쪽 Spread는 만들 때 펴짐). 누적형(`:Add`, 놓이면 잠김)은 사용자 아이디어로 기록.
   `research/component-flatten-sugar-plan.md` 5절.
-- **`q.OnEvent(name, fn)` 확정**(`audit/naming-onevent-2026-10-16/` — sonnet·Gemini 둘 다): 배열부 이벤트 디스크립터, OnChange의 짝, 문자 키 이벤트는 그대로.
+- **`q.OnEvent(name, fn)` 확정**(`audit/naming/onevent-2026-10-16/` — sonnet·Gemini 둘 다): 배열부 이벤트 디스크립터, OnChange의 짝, 문자 키 이벤트는 그대로.
 - **문서 정리**(Gemini, `audit/doc-cleanup-2026-10-15/`): `backlog/` 신설, upward-flow archive, 회신 끝난 round1~12·round14 반영표 archive, question·todos 정리.
 - **UI Labs QA**(`feedback/consumer-kits-uilabs-2026-10-16.md`): material TextField placeholder·affix 페이드, DatePicker 입력 모드 정본 맞춤, 스토리 스크롤.
 - **table-sim 리뷰**(`feedback/table-sim-2026-10-16.md`): 스킬 보강 A1~A8, UB 셋, distinct 파생 공백, 누적 Spread 필요 다섯 곳 — 후속은 사용자 결정 대기.
-- **Declaration 트랙 재개**: 사용자 *"q.Spread 부터 보러 가고 싶어. quad 를 어느정도 이제 끝내 놓으려고"* → 프로브 `audit/decl-typefn-probe-2026-10-16/`(CLI·LSP 하네스, 사용자 Roblox 동기 FFlag
+- **Declaration 트랙 재개**: 사용자 *"q.Spread 부터 보러 가고 싶어. quad 를 어느정도 이제 끝내 놓으려고"* → 프로브 `audit/types/decl-typefn-probe-2026-10-16/`(CLI·LSP 하네스, 사용자 Roblox 동기 FFlag
   재구성). 사용자 방향: *"덤프 데이터에서 타입 함수가 필요한 부분을 채워넣어주는건 있을 수 있겠다"* — 생성기는 데이터만.
 
 ## 2. Studio 진단 읽기 — `studio-analysis`
@@ -38,13 +38,13 @@
 - **백엔드 계약**: 메인이 `Self & P` 교집합에 타입드 멤버를 얹어도 온전함을 실측했으나 사용자: *"무리하게 나중에 luau 가 바뀔 경우 어떻게 될 지 모르는, 단지 지금 관측일 뿐인 부분에
   얹혀 있기 보다 … 적절한 분리 표면이 있어야"*, *"처음부터 Modifier/Spread 가 base 만 있을 땐 타입이 무정의가 맞으니까 … 탑 래밸에 있을만한 것이 아니라"*, *"백엔드가 묶어야 진짜
   프리미티브가 돼"* → base는 그 이름에 `notInstalled` 스텁, quad-roblox가 런타임·타입을 채움, 원재료는 `q.Raw`(메인 권고 — Modifier 원재료가 묶음이라). `q.New()` → `NewModule`.
-- 이름 탐색 둘(`audit/naming-ctor-2026-10-16/`, `audit/naming-arritem-2026-10-16/`): 생성자 꺼내기 X — sonnet `Class`, Gemini `New`; 사용자 둘 다 기각(`Class`는 Luau RFC `class` 문·묶음처럼
+- 이름 탐색 둘(`audit/naming/ctor-2026-10-16/`, `audit/naming/arritem-2026-10-16/`): 생성자 꺼내기 X — sonnet `Class`, Gemini `New`; 사용자 둘 다 기각(`Class`는 Luau RFC `class` 문·묶음처럼
   보임, `New`는 즉시 생성으로 읽힘), `Elem`으로 기울고 지금 타입 쪽 `Elem`을 비키게. 배열 자리 타입 — sonnet `Entry`, Gemini `Content`(Roblox `Content` 타입과 충돌, 메인 확인); 사용자:
   `Entry`는 *"작지만 네이밍을 소진시켜"*, 그리고 질문을 넓힘 — *"새로 들어올 Build 를 쓰는 네이밍들이 모두 자기서술적이고, 사용 빈도에 비해서 네이밍이 그게 맞는가"*.
 
 ## 5. 이름표 — `research/declaration-naming-table.md`
 
-메인이 실제 사용 빈도(킷·문서)를 세어 원칙(빈도에 맞춘 길이·자기서술·부모 접두·값과 타입 같은 이름·안 쓰는 부품 비노출)으로 표를 짰다. 검토 `audit/naming-table-review-2026-10-16/`(Gemini
+메인이 실제 사용 빈도(킷·문서)를 세어 원칙(빈도에 맞춘 길이·자기서술·부모 접두·값과 타입 같은 이름·안 쓰는 부품 비노출)으로 표를 짰다. 검토 `audit/naming/table-review-2026-10-16/`(Gemini
 체계 검토 + sonnet 찬반 토론 — 사용자: *"Elem 관해서는 토론을 붙여보는 쪽이 맞아보임"*). 사용자 근거 *"type Elem<T> = Ctor<T> … 다만 이것은 커링 함수가 생성자 결과인것이고, Modifier 는
 생성자가 커링된것"*(본인 단서: *"주관적이므로 과신하진 말고"*) — 토론이 "값·타입 이름을 갈라도 되나"로 좁혀짐. 결정: 값 `Elem "Frame"` + 생성자 타입 `ElemCtor<C>`, `ModifierInto<C>`,
 `Spread<C>`(마커는 입력 자리 전용 — quad-types 정의), `ModifierField<T>`(변형 열은 *"지금은 내지 않고"*), `PropertyMap` 계열, `PropsArrayItem<C>`·`PropsHashPart<C>`.
@@ -73,6 +73,6 @@ Modifier 32는 삶, 40은 넘침; 반환하지 않으면 정상). 사용자: *"�
   레지스트리 조회로 roblox 타깃 셋(`quad_types`·`quad_base`·`quad_roblox`)이 빠진 것을 확인, `publish.py`에 429 대기 재시도·이미 게시된 것 건너뛰기(HAVE)·실패 시 멈춤.
 - **4절 3~5**: 셋 다 같은 뿌리(31 클래스를 한 이름 맵에) — Q87·Q127은 클래스 먼저 커리(`Out "ScrollingFrame" "CanvasSize" (src)`, Instance 계열 읽기 `T?` 타입 함수 규칙)로 실측상 해소,
   Q122는 이름표로 — 사용자 결정 대기(그대로 전달).
-- **감사 다섯 라운드**(sonnet `quad-doc-auditor`, 한 번에 하나): 14 → 8 → 3 → 1 → 0. **코드 리뷰**(`audit/code-review-2026-10-16/`): 셋 고침(Lazy `None` 타입 — `--!nocheck` 스펙은 타입 변이를
+- **감사 다섯 라운드**(sonnet `quad-doc-auditor`, 한 번에 하나): 14 → 8 → 3 → 1 → 0. **코드 리뷰**(`audit/review/code-review-2026-10-16/`): 셋 고침(Lazy `None` 타입 — `--!nocheck` 스펙은 타입 변이를
   못 잡아 strict `spec.slottypes`로 옮김, Quad0156 문구, 429 판정), 다섯 사용자 결정 대기.
 - **밤 마무리**: 사용자 재실행으로 3.3.0 게시 완료(다섯 패키지·아홉 타깃), upstream main·태그 싱크와 사이트 배포는 사용자. 코드 품질 round15(`qa-request/code-quality-review-round15.md` — sonnet 둘·Gemini 둘, opus 진행·판정, H-899~H-926, Q188~Q193)는 사용자 요청 *"3.4 이 나온 다음에 할 일이 쌓여있도록 하는 장치"*로 3.4.0 뒤 후보. 2026-10-18 사용자가 같은 원장에 opus 독립 한 패스를 더 붙여 모델별 수렴을 보자고 했다(원장 §6).

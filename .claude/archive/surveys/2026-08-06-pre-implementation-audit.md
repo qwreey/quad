@@ -308,7 +308,7 @@ base 인터페이스가 그보다 늦은 M8에서 만들어지는 순서 역전.
 안 옮겨도 됨. 상세는 `base/typing-limits.md` "`store.key` 레코드 필드
 타이핑" 절, 실제 문법 실측은 `luau-test/rewrite-required/16-type-store-key-
 typefunction.luau`(**[2026-08-15] 통과** — 원래 스파이크가 API 버전
-드리프트로 깨져있던 걸 고침, `audit/type-recursive-issue-with-typeof/
+드리프트로 깨져있던 걸 고침, `audit/types/type-recursive-issue-with-typeof/
 REPORT.md` 6-1절). 아래는 원래 발견 당시 기록.
 
 **위치**: `archive/v2-initial-implementation/roadmap.md` M0 vs M2 `"store.key dot-access 타입 추론 확인"`.

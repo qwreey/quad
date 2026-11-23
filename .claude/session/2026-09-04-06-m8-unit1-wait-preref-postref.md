@@ -48,7 +48,7 @@ documentation-content-map·README 두 행, `Modifier 필드` 잔여 2곳, round1
 선례) / `Ref.luau`(`RefLeafHandler` + 가드 둘, `H-278`). `spec.refhandlers` — Q4
 재진입 케이스가 dedup으로 통과함을 실물로 확인. Studio: rojo serve가 죽어
 있어(sourcemap 워처만) 재기동 → 플러그인 autoReconnect가 잠시 뒤 잡힘 → 8/8
-(`audit/m8-unit2-studio-2026-09-04.md`). `H-320`.
+(`audit/studio/m8-unit2-studio-2026-09-04.md`). `H-320`.
 
 감사 1라운드가 **정본과의 순서 모순 둘**을 잡았다 — PostRef fire를 배치
 종료·recompute 뒤에 뒀는데 정본(`H-17` 두 곳·bind-system (c))은 배치 닫기

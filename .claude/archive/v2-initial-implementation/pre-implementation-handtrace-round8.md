@@ -50,7 +50,7 @@
 `brand-plan` / `typing-limits` / `architecture`), `dispatch-core-plan`의
 Length/Offset·`recompute`·`setLength` 절, `ROADMAP.md` M2 절 전체,
 `question.md`, `luau-test/STATUS.md`, 커밋된 코드 전량(`quad-base/src/`,
-`quad-types/src/` 표면, 테스트), `audit/type-store-index-keyof/`,
+`quad-types/src/` 표면, 테스트), `audit/types/type-store-index-keyof/`,
 `audit/handtrace-round7-reference-impl/`(참조용으로만 — 규칙 6 준수).
 **안 본 범위는 §6.**
 
@@ -297,7 +297,7 @@ Length/Offset·`recompute`·`setLength` 절, `ROADMAP.md` M2 절 전체,
   키가 없는 완전히 유효한 Store 사용 지점 전부에** `TypeError: Type
   functions do not currently support types of the form '*error-type*'`가
   뜬다. 7라운드가 `CheckReserved`를 실측한 스파이크
-  (`audit/type-store-index-keyof/spikes/05-checkreserved.luau`)는 철회된
+  (`audit/types/type-store-index-keyof/spikes/05-checkreserved.luau`)는 철회된
   재설계의 `T`(`{hp: number}` — **스칼라 필드**)로 돌렸기 때문에 이 함정을
   못 봤다 — 최종형에선 `T`의 필드가 스칼라가 아니라 `Source<T>`다.
 - **실측** (스파이크 전문:
@@ -429,7 +429,7 @@ Length/Offset·`recompute`·`setLength` 절, `ROADMAP.md` M2 절 전체,
 ### `H-115` 🟢 — 최종형 Store 실측 표의 출처가 재현 불가다
 
 `base/store-plan.md`의 "`store.key` 레코드 필드 타이핑" 절 실측 표는
-*"실측 전량은 `audit/type-store-index-keyof/`가 소스"*라고 하는데, 그
+*"실측 전량은 `audit/types/type-store-index-keyof/`가 소스"*라고 하는데, 그
 폴더의 스파이크 대부분이 **철회된 재설계**(`__store` 팬텀 +
 `keyof<index<…>>`, 값 필드 스칼라)를 대상으로 하고 — 최종형
 (`Store<T> = T & {Of, Names}`, 필드가 `Source<T>`)을 도는 파일이 없다.
@@ -639,7 +639,7 @@ REPORT 상단 배너도 철회를 명시한다. 표의 측정값 자체는 이 �
 - **실측**: 코퍼스 grep — **라이브 문서(`base/`) 안에서는** 이 모양(다중
   파라미터 `:Compute` 콜백, `prev` 이름 아님)이 이 한 곳뿐이다.
   **[code-review 정정]** 밖에는 더 있다 — `archive/batch-rejected.md:29`
-  (히스토리 문서라 방치 가능)와 **`audit/type-recursion-issue/spikes/`의
+  (히스토리 문서라 방치 가능)와 **`audit/types/type-recursion-issue/spikes/`의
   `23`/`24`**(`23`은 주석으로 slot-plan의 바로 그 줄을 인용). 그 폴더의
   스파이크는 "직접 다시 돌려 판정을 재현"하라고 남겨둔 것이라, slot-plan만
   고치면 나중에 재실행이 옛 콜백 계약을 "재확인"하는 모양이 된다 —

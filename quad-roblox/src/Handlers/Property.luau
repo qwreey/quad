@@ -142,7 +142,7 @@ local function install(quad: any)
 	-- but the state after a throw is an observation, not a promise: the exception-safety contract in `architecture.md`);
 	-- `Cb` is released as soon as it has been handed out.
 	-- Ref: 2026-09-21 docs-review 1-5, 2026-09-28 round13 bundle 1 (tween-callback-structure 8-1), round13 3/7
-	-- Ref: audit/tween-completed-2026-09-21/REPORT.md (7, 8 and the REPORT numbers above), H-581 Q99, H-589
+	-- Ref: audit/tween/completed-2026-09-21/REPORT.md (7, 8 and the REPORT numbers above), H-581 Q99, H-589
 	-- Ref: round13 Q82 (a), round12 Q71 H-594, 2026-10-02 (throw order)
 	local function fire(v: any, name: string, inst: any, k: any, value: any)
 		-- annotated on purpose: an unannotated `v[name]` narrowed by `~= nil` comes out as `*error-type* | ~nil`

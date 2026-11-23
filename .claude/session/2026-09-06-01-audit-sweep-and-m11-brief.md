@@ -115,7 +115,7 @@ too complex를 풀었다"고 한 번 판정했으나 그 편집이 assert 실패
 Studio는 재시작돼 플러그인이 재연결되지 않아(콘솔 "Couldn't connect" → WS 400)
 런타임 모듈 다섯을 `.Source` 직접 패치로 올려 실측 — 첫 실행이 `TweenInfo.new`의
 명시적 nil 거부(`H-333`)를 잡았고 기본값을 명시해 채운 뒤 **6/6 PASS**
-(`audit/m11-unit2-studio-2026-09-06.md`). Studio Connect는 HUMAN_TODO 12에 추가.
+(`audit/studio/m11-unit2-studio-2026-09-06.md`). Studio Connect는 HUMAN_TODO 12에 추가.
 
 ## 9. M11 단위 ③ — `Animate` (round19 `H-334`)
 
@@ -136,7 +136,7 @@ tween-plan 본문 문장·dispatch-core `None` 캐비엇 M11 줄·머리말 3층
 `:Mapped`, `NORMAL + 1`) + `spec.shorthand` 6절(첫 실행 통과) → 단위 ② 생성기
 (GuiObject 계열 10클래스 Param·Modifier에 키 넷, `H-336`) — "too complex"는 이번엔
 `LuauSolverConstraintLimit`이 푼다(`H-337`; Tarjan·TypeInfer 무효) → Studio 6/6
-(`audit/m10-shorthand-studio-2026-09-06.md`). §4 열린 문항 0. **M10 잔여 없음.**
+(`audit/studio/m10-shorthand-studio-2026-09-06.md`). §4 열린 문항 0. **M10 잔여 없음.**
 
 ## 11. M9 — 컴포넌트 합성 관례 검증 (round21 `H-340`/`H-341`)
 

@@ -2,7 +2,7 @@
 --[[
 	TreeRows - flattens a tree into the array of rows shown now: the data side of a virtual tree (pair it with
 	VirtualRows). Pure (no Roblox API). Ported from devplorer (the user's project, `Rows/Flatten`).
-	Ref: 2026-10-21 audit/naming-devui-2026-10-21d/
+	Ref: 2026-10-21 audit/naming/devui-2026-10-21d/
 
 	It knows nodes only through an accessor, so an Instance tree and nodes received from a server are the same to it:
 		Accessor<N> = {

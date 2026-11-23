@@ -5,7 +5,7 @@
 ## 1. 타입 패키지 분리와 입력 자리 마커 (11-05~06)
 
 - `quad_roblox_types` 분리(`0e57ee43`) — 킷은 타입 패키지와 quad-types만 런타임에 의존한다(`research/kit-packaging-plan.md` 4.5절, lockstep 넷·lock 일곱).
-- 킷 입력 자리를 메소드 없는 마커로(`e292dd64`·`380cf0b9`·`7c5894e0`·`f88acf90`) — 읽는 자리는 `StateMarker<T>`(공변), 쓰는 자리는 `SourceMarker<T>`(불변), 본문은 진입 때 `q.Marker.toState`/`toSource`로 한 번 실체화. 근거와 실측은 `base/typing-limits.md` 8.11·8.41, 감사 폴더 `audit/input-marker-asymmetry-2026-11-06/`.
+- 킷 입력 자리를 메소드 없는 마커로(`e292dd64`·`380cf0b9`·`7c5894e0`·`f88acf90`) — 읽는 자리는 `StateMarker<T>`(공변), 쓰는 자리는 `SourceMarker<T>`(불변), 본문은 진입 때 `q.Marker.toState`/`toSource`로 한 번 실체화. 근거와 실측은 `base/typing-limits.md` 8.11·8.41, 감사 폴더 `audit/types/input-marker-asymmetry-2026-11-06/`.
 
 ## 2. Ref 마커 (11-06, 사용자 주도)
 
@@ -15,7 +15,7 @@
 - 뷰 `RefOut<T>`/`RefIn<T>` — 비제네릭 `read` 메소드, 자기 참조 없음. 전체 `Ref`는 캐스트 없이 마커·뷰 모두를 만족한다. 사용자: *"Marker.toRefOut(Ref) 의 성립 이유는 Ref자체가 RefOutMarker 를 성립하기에 자연스러워보여"*.
 - `q.Marker.toRef`/`toRefOut`/`toRefIn`(같은 실수 → `Quad0292` 공유).
 - `Ref<nil>`은 없는 타입으로 둔다(사용자 동의). `Ref:Unwrap`은 `self: any`.
-- **H10-3 재측정**(사용자 요청: *"제네릭을 두 번 거칠 때 추론이 통째로 무너지는 일(H10-3) 은 정확히 무엇인지 서브에이전트로 재보게 하자"*) — Luau는 함수∩테이블을 never로 취급하고, 그런 값을 쥔 레코드가 `a == b` 정제와 `<Self>` 풀이에서 무너진다. 그래서 교집합 호출 가능 테이블은 이중 캐스트로도 못 쓰고, 필드 있는 제네릭 생성자는 명시 인스턴스화를 막아 `q.Ref.asOut` 꼴은 불가능하다. `setmetatable` `__call` 인자 구멍은 luau-lsp 1.70.1에서 닫혔다(8.6 배너). 폴더 `audit/ref-marker-h10-3-2026-11-06/`.
+- **H10-3 재측정**(사용자 요청: *"제네릭을 두 번 거칠 때 추론이 통째로 무너지는 일(H10-3) 은 정확히 무엇인지 서브에이전트로 재보게 하자"*) — Luau는 함수∩테이블을 never로 취급하고, 그런 값을 쥔 레코드가 `a == b` 정제와 `<Self>` 풀이에서 무너진다. 그래서 교집합 호출 가능 테이블은 이중 캐스트로도 못 쓰고, 필드 있는 제네릭 생성자는 명시 인스턴스화를 막아 `q.Ref.asOut` 꼴은 불가능하다. `setmetatable` `__call` 인자 구멍은 luau-lsp 1.70.1에서 닫혔다(8.6 배너). 폴더 `audit/types/ref-marker-h10-3-2026-11-06/`.
 
 ## 3. 전체 감사 (11-08)
 

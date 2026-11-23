@@ -67,8 +67,8 @@ round13 열린 문항을 이전 결정과 대조하는 서브에이전트 검토
 - `docs/reference/core/06-slot.md`, `docs/reference/errors/02-dispatch-bookkeeping.md` — Quad0070 서술 수정 (L26098, L26113)
 - `.claude/base/dispatch-core-plan.md` — `getBlocker` 내부화 표시 (L26077)
 - `.claude/research/bindable-hooks-plan.md` (L25847); `.claude/research/README.md` 색인 (L26170)
-- `.claude/audit/round13-retro-review-2026-10-01/README.md` (L25683)
-- `.claude/audit/round13-q135-priority/` 프로토타입 결과 (L26369)
+- `.claude/audit/round13/retro-review-2026-10-01/README.md` (L25683)
+- `.claude/audit/round13/q135-priority/` 프로토타입 결과 (L26369)
 - `.claude/session/2026-09-28-01-round13-batch-reply.md` 회신 기록 (L25648, L26184)
 - `.claude/qa-request/post-implementation-review-round13.md` 닫힘 문단 21개 (L26022, L26053)
 
@@ -170,8 +170,8 @@ Claim 1패스를 순수 매핑으로 되돌리고 `Quad0031`을 폐기해 `80627
 - docs/reference/errors/02-dispatch-bookkeeping.md (L27038)
 - .claude/base/architecture.md (L27328)
 - docs/skills/quad-ui-dev/SKILL.md (L27464)
-- .claude/audit/round13-fordebug-proto/ (L26556)
-- .claude/audit/round13-guard-inventory-2026-10-01/README.md (L27022)
+- .claude/audit/round13/fordebug-proto/ (L26556)
+- .claude/audit/round13/guard-inventory-2026-10-01/README.md (L27022)
 - .claude/session/2026-09-28-01-round13-batch-reply.md (세션 기록 추가) (L26591, L27184, L27476)
 
 ### 실측 수치
@@ -243,7 +243,7 @@ id: 375233bc-3 · summary: quad 레포 원칙 감사·SetIfChanged·SetAndDispos
 - `44d97069`: `source:SetAndDispose(value)` 구현, `Slot/init.luau`의 `disposeValue` 분리, round14 이관 (L28437, L28486)
 - `6aa3c256`: how-to 09 모달·시작하기 11장 §6·21장 `SetAndDispose` 반영, 원칙 감사 기록 (L28591, L28606)
 - `.claude/reference/feedback-path-survey.md`, `.claude/reference/equality-cutoff-survey.md` (L27981, L28105)
-- `.claude/qa-request/post-implementation-review-round14.md`, `.claude/audit/round14-principle-audit/*` (L28370, L28408, L28479)
+- `.claude/qa-request/post-implementation-review-round14.md`, `.claude/audit/round14/principle-audit/*` (L28370, L28408, L28479)
 - `docs/how-to/02-form-validation-pattern.md` §6 입력 다듬기 (L27763)
 - `quad-base/test/spec.observer.luau`, `quad-base/src/Brand.luau` 주석 변경 (L27681, L28001)
 
@@ -311,7 +311,7 @@ id: 375233bc-4 · summary: 라운드14 회신 정리 — 원칙 감사·Gemini(a
 - 7adbdbfb, fe326dbb, 5241faf6 — quad-74 세션의 OOM 훅·메모리 규칙 커밋 (L29640, L29690, L29696)
 - bdd3e0bd — 탐사 D 시작 기록 세션 한 줄 (L29798)
 - 8592751f — 회신 여섯 건 원장 닫힘 기록 (L29735) ⚠근거 줄 다름
-- 탐사 D 보고서 저장 `audit/round14-explore-2026-10-04/D-docs.md` (L29820)
+- 탐사 D 보고서 저장 `audit/round14/explore-2026-10-04/D-docs.md` (L29820)
 
 ### 실측 수치
 - 설명 Q 실측: setter 비용 중 Modifier 검사 52%, 10필드 생성자 79%; `type` 먼저 적용 시 setter 0.71→0.38µs, 생성자 4.39→1.80µs (subagent report, L28761)
@@ -388,7 +388,7 @@ id: 375233bc-5 · summary: quad 라운드14 탐사·소비자 킷 위임부터 Q
 - 탐사 E: 생존 중 동등 변이 18개, UB·debug 전용 8개, spec 공백 7개 (subagent report, L29856)
 - 탐사 A: 무작위 그래프 퍼저 시드 80,000개 실패 0 (subagent report, L29876) ⚠원문 불일치
 - 탐사 C: 논리 차등 0, 축마다 시드 2만 안팎 (subagent report, L29936)
-- 검증자: spec 62개 전부 통과, 판정 소스 `audit/round14-explore-2026-10-04/V-verify.md` (subagent report, L29982) ⚠근거 줄 다름
+- 검증자: spec 62개 전부 통과, 판정 소스 `audit/round14/explore-2026-10-04/V-verify.md` (subagent report, L29982) ⚠근거 줄 다름
 - 탐사 A: Q181 재현 — `extract debug=false` `#warn=0`, `debug=true` `#warn=1` (subagent report, L29870)
 - 탐사 A: Q164 재현 — 스냅 `Completed` 왕복 약 1,538번째 stack overflow (L31294 권고 근거, L31292)
 - 소비자 킷 devui: src 48파일 7,375줄, 스펙 24파일 143섹션 (subagent report, L30331)
@@ -496,7 +496,7 @@ Also "Slot 사전 스캔 ... H-517 되돌림" — decision from L31750? no.
 
 Changed files: P0 key paths: quad-base/src/StateHandler.luau, quad-base/test/spec.statehandler.luau (L31871). P1: quad-base/src/Debounce.luau (L31921). P2: quad-base/src/Observer? P3: quad-base/src/Observer.luau, quad-roblox/src/Handlers/Property.luau (L32062). P3b: quad-roblox/src/Handlers/OnChange.luau (L32116). Also Slot/Elements.luau (L32062). Cite lines.
 
-Commit sequence. Also doc: research/component-flatten-sugar-plan.md (L31674). .claude/qa-request/round14-reflection-plan.md (L31845). Audit dirs .claude/audit/round14-debug-coverage-2026-10-06/ (L31523) and consumer-type-surface-2026-10-06 (L31722).
+Commit sequence. Also doc: research/component-flatten-sugar-plan.md (L31674). .claude/qa-request/round14-reflection-plan.md (L31845). Audit dirs .claude/audit/round14/debug-coverage-2026-10-06/ (L31523) and consumer-type-surface-2026-10-06 (L31722).
 
 ### 실측 수치:
 - 스캔 O(N²) 길이 1000 −17~23% (L31318? Actually L31318? It's in L31315 agent) — L31315 "길이 1000에서 −17~23%가 실측됐습니다." yes L31315. Also L31315 "비용이 잡음 수준(6%)" yes L31315? That's "H-517 ... 비용이 잡음 수준(6%)" in L31315. Good.

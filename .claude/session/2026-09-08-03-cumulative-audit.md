@@ -101,7 +101,7 @@ O(3차 커밋 리뷰)·P(문서 감사자)로 닫았다. O는 코드 정확성�
 ## 8. 실기기 실측 (사용자가 rojo 플러그인 Connect)
 
 rojo serve를 `0.0.0.0:34872`로 띄우고(172.17.7.3) Studio MCP(`Place1.rbxl`, Edit)로 `execute_luau` 다섯 번. 첫 프로브가 `H-500` 게이트 메시지를
-돌려줘 오늘 코드가 싱크됐음을 확인. 결과는 `audit/round8-studio-2026-09-08.md` 표와 round8 §15. 프로브 요지:
+돌려줘 오늘 코드가 싱크됐음을 확인. 결과는 `audit/studio/round8-studio-2026-09-08.md` 표와 round8 §15. 프로브 요지:
 - Q41: `q.D.New("Frmae")({})` → `Unable to create an Instance of type "Frmae"`.
 - Q42: 처음엔 `Instance.new("Frame")`를 마운트 타깃으로 써서 `bindLifetime: Instance is not claimed by quad`에 먼저 걸렸다(실측 설계 실수) →
   `q.D.Frame({ s })`로 다시: `Attempt to set Frame as its own parent`; 뒤 상태 `IndexOf(F)==1, Length==0, F.Parent==nil`, `Remove(1)`로 복구.

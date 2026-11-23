@@ -49,7 +49,7 @@
 	(measured in Studio), and following those readings fed back through the re-placing into "Maximum event re-entrancy
 	depth exceeded". The first reading sets the panel's UIScale to 1 and back to the closed scale in the same step (nothing
 	is drawn in between). While it animates open the panel's width breathes with the text's whole font sizes.
-	Ref: 2026-10-15 audit/kit-studio-2026-10-15/REPORT.md session/2026-10-15-01-release-recheck-kits-list-lazy.md
+	Ref: 2026-10-15 audit/studio/kit-studio-2026-10-15/REPORT.md session/2026-10-15-01-release-recheck-kits-list-lazy.md
 
 	Placement: below the anchor, flipped above when the list does not fit below and there is more room above;
 	clamped horizontally into the overlay layer (so the layer's AbsoluteSize must be laid out - with a zero
@@ -259,7 +259,7 @@ local function itemRow(
 						-- a reading during the open animation is not proportional (measured in Studio - following those
 						-- readings feeds back through the panel's re-placing into "Maximum event re-entrancy depth
 						-- exceeded"); a change under 2 px is ignored (sub-pixel jitter)
-						-- Ref: 2026-10-15 audit/kit-studio-2026-10-15/REPORT.md
+						-- Ref: 2026-10-15 audit/studio/kit-studio-2026-10-15/REPORT.md
 						local function measure()
 							local sc = fit.Scale
 							local abs = inst.AbsoluteSize
@@ -331,7 +331,7 @@ local function dividerRow(theme: ThemeM.Theme, fit: boolean)
 		Name = "Divider",
 		-- (fit) a scale width inside the automatic-width list feeds back into it (measured in Studio: the panel grows
 		-- to half the layer); stretched like the rows instead
-		-- Ref: 2026-10-15 audit/kit-studio-2026-10-15/REPORT.md
+		-- Ref: 2026-10-15 audit/studio/kit-studio-2026-10-15/REPORT.md
 		Size = if fit then UDim2.fromOffset(0, DividerHeight) else UDim2.new(1, 0, 0, DividerHeight),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,

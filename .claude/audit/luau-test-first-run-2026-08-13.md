@@ -16,7 +16,7 @@
 > 확정됐고, 콜백의 lazy 핸들 계약은 **그대로 유지**됩니다.
 >
 > - 지금 유효한 규약: **`base/typing-limits.md`**
-> - 재실측 전문: **`audit/type-recursion-issue/`**(개수는 `spikes/` 폴더가 소스)
+> - 재실측 전문: **`audit/types/type-recursion-issue/`**(개수는 `spikes/` 폴더가 소스)
 >
 > 아래 런타임 스파이크 결과(12개 통과, `04`/`07`/`18` 절)는 **그대로
 > 유효**합니다 — 정정 대상은 타입 절뿐입니다.
@@ -124,7 +124,7 @@ relate4의 살아있는 엔트리 총 개수:            0   (기대 0)
 | `13-type-ref-preref-subtype` | ✅ 통과 | `PreRef<T>`가 `Ref<T>` 자리에 대입 가능 — 진단 0건 |
 | `14-type-nilable-default-overload` | ⚠️ 부분통과 | 의도한 오용은 정확히 막지만 **정상 nilable 사용례까지 같이 막아** 현 스케치로는 채택 불가 |
 | `15-type-compute-trailing-deps-typepack` | ❌ 검증불가 | 음성 대조군의 타입 표기가 `TypeError`가 아니라 `SyntaxError`로 걸려 파일 전체가 파싱 실패. 다만 파서가 복구 후 낸 진단에서 **아래 1번 이슈**가 드러남 |
-| `16-type-store-key-typefunction` | ❌ 실패(당시) → **[2026-08-15] ✅ 통과로 복구** | `type function` 스케치의 `types.newfunction` 시그니처가 설치된 버전의 실제 API와 안 맞음(레코드 대신 배열을 넘기고 있었음) — 설계 문제 아니라 API 버전 드리프트였음이 나중에 확인됨. 상세: `audit/type-recursive-issue-with-typeof/REPORT.md` 6-1절, `luau-test/rewrite-required/16-type-store-key-typefunction.luau` |
+| `16-type-store-key-typefunction` | ❌ 실패(당시) → **[2026-08-15] ✅ 통과로 복구** | `type function` 스케치의 `types.newfunction` 시그니처가 설치된 버전의 실제 API와 안 맞음(레코드 대신 배열을 넘기고 있었음) — 설계 문제 아니라 API 버전 드리프트였음이 나중에 확인됨. 상세: `audit/types/type-recursive-issue-with-typeof/REPORT.md` 6-1절, `luau-test/rewrite-required/16-type-store-key-typefunction.luau` |
 
 ## ⚠️ 실측으로 드러난 진짜 설계 이슈 — `:Compute(fn)`의 lazy 핸들 계약이 Luau 추론과 충돌
 
@@ -146,7 +146,7 @@ relate4의 살아있는 엔트리 총 개수:            0   (기대 0)
 > **[13차 세션 정정] 위 문단이 틀렸음.** 원인은 커링 계약이 아니라
 > `Compute`의 **반환 타입**(`State<U>`)이고, raw 값을 넘겨도 "완벽히
 > 추론"되지 않음(진단만 0건). 정확한 원인 분리와 근거는
-> `audit/type-recursion-issue/`, 규약은 `base/typing-limits.md`.
+> `audit/types/type-recursion-issue/`, 규약은 `base/typing-limits.md`.
 
 ```lua
 -- 지금 확정된 관용구 — 타입 추론 실패

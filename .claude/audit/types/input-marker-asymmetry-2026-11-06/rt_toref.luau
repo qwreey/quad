@@ -1,0 +1,16 @@
+-- Runtime check of the scratch q.Marker.toRefOut/toRefIn (2026-11-06). Run after scripts/relink.sh:
+--   luau .claude/audit/types/input-marker-asymmetry-2026-11-06/rt_toref.luau
+local q = require("../../../../quad-base/src")
+local r = q.Ref(nil)
+assert(q.Marker.toRefOut(r) == r and q.Marker.toRefIn(r) == r, "same value back")
+local p = q.PreRef(nil)
+assert(q.Marker.toRefOut(p) == p, "PreRef is a Ref")
+local o = q.PostRef(nil)
+assert(q.Marker.toRefIn(o) == o, "PostRef is a Ref")
+assert(type(r.__quadRefAccepts) == "function", "runtime brand field present (metatable)")
+assert(r.Value == nil and type(r.Revision) == "number", "Value/Revision are real fields")
+assert(not pcall(q.Marker.toRefOut, q.Source(1)), "Source rejected")
+assert(not pcall(q.Marker.toRefIn, {}), "table rejected")
+local ok, err = pcall(q.Marker.toRefIn, { __quadRefAccepts = function() end })
+assert(not ok, "structural look-alike rejected by the brand set")
+print("RT PASS:", err)

@@ -54,14 +54,14 @@
 
 ## 5. [2026-10-16] 트랙 재개 — `Spread`·`OnEvent`가 같이 들어옴
 
-사용자가 `q.Spread`와 배열부 이벤트 디스크립터 `q.OnEvent`(2026-10-16 이름 확정 — sonnet·Gemini 둘 다 추천, `audit/naming-onevent-2026-10-16/`)의 타입을 이 트랙에서 같이 설계하기로 했다 —
+사용자가 `q.Spread`와 배열부 이벤트 디스크립터 `q.OnEvent`(2026-10-16 이름 확정 — sonnet·Gemini 둘 다 추천, `audit/naming/onevent-2026-10-16/`)의 타입을 이 트랙에서 같이 설계하기로 했다 —
 *"타입 함수를 통해서 구성하는걸 생각해뒀던 부분도 처리를 해야할 때가 와가는 느낌 … 그걸 처리하면서 같이 Speard 를 생각해보는게 좋겠음"*, *"declaration 이 또 길어지겠다만, 타입 함수와 같이 처리가 가능해진다면 해소될 것으로 보이고, 이미 크기에 어쨋거나 필요한 일이였어서 다음 트랙에서 같이 설계하면 되겠음"*.
 타입 모양(사용자): `Spread<Ty>({ ... })`는 만드는 자리에서 `New`와 같은 자동완성, 결과는 내용 타입이 없는 `SpreadMarker<Ty>`, `New`가 그 마커를 받는다; 안쪽 Spread는 만들 때 편다
-(`research/component-flatten-sugar-plan.md` 5절 2026-10-16 문단). 첫 단계는 실측 — 프로브 `audit/decl-typefn-probe-2026-10-16/`(CLI·LSP 하네스는 에이전트, Studio·VSCode는 사용자 — 2026-09-16과 같은 방식).
+(`research/component-flatten-sugar-plan.md` 5절 2026-10-16 문단). 첫 단계는 실측 — 프로브 `audit/types/decl-typefn-probe-2026-10-16/`(CLI·LSP 하네스는 에이전트, Studio·VSCode는 사용자 — 2026-09-16과 같은 방식).
 
-**[2026-10-16 첫 실측 뒤 사용자]** *"덤프 데이터에서 타입 함수가 필요한 부분을 채워넣어주는건 있을 수 있겠다"* — 4절 4번(생성기의 남는 역할)의 방향: 생성기는 엔진 API 덤프에서 **데이터**(읽기 전용·제외 목록, Hidden·Deprecated 되살림, 필요하면 클래스별 허용목록 — 프로브의 `Policy`)만 뽑아 타입 함수에 채워 넣는다. 실측 결과는 `audit/decl-typefn-probe-2026-10-16/REPORT.md`, Studio·VSCode 관측은 사용자 진행 중.
+**[2026-10-16 첫 실측 뒤 사용자]** *"덤프 데이터에서 타입 함수가 필요한 부분을 채워넣어주는건 있을 수 있겠다"* — 4절 4번(생성기의 남는 역할)의 방향: 생성기는 엔진 API 덤프에서 **데이터**(읽기 전용·제외 목록, Hidden·Deprecated 되살림, 필요하면 클래스별 허용목록 — 프로브의 `Policy`)만 뽑아 타입 함수에 채워 넣는다. 실측 결과는 `audit/types/decl-typefn-probe-2026-10-16/REPORT.md`, Studio·VSCode 관측은 사용자 진행 중.
 
-**[2026-10-16 4절 1번 회신 — 사용자]** 실측은 `audit/decl-typefn-probe-2026-10-16/REPORT.md` 끝 절들, 이름 탐색은 `audit/naming-ctor-2026-10-16/`.
+**[2026-10-16 4절 1번 회신 — 사용자]** 실측은 `audit/types/decl-typefn-probe-2026-10-16/REPORT.md` 끝 절들, 이름 탐색은 `audit/naming/ctor-2026-10-16/`.
 - **값은 이름, 타입은 클래스 타입** — 런타임에 부르는 것은 클래스 이름 문자열을 커리로 받고(`X "Frame"`, `Spread "Frame" {…}`, `Modifier "Frame"`, `Mapper "Frame"`),
   주석 쪽은 클래스 타입을 받는 타입 함수(`Props<Frame>`·`Modifier<Frame>`·`SpreadMarker<Frame>`… — 같은 날 이름표로 `Spread<C>`, `research/declaration-naming-table.md` 5절). 이름→클래스는 덤프가 채우는 클래스맵 데이터(전역 클래스 타입을 그대로 가리킴 — 실측).
 - **Spread는 커리 `Spread "Frame" {…}`** — 사용자는 New와 모양을 맞추려 했고, 실측으로 두 인자 꼴이 틀린 꼴(같은 호출 안 테이블이 문맥 타입을 못 받아 맞는 테이블도 거부)이라 기술적으로도 갈렸다.
@@ -90,7 +90,7 @@
 - Spread가 클래스 이름을 런타임 태그로 심을지는 결정 불필요(사용자) — 타입만으로 충분.
 - 근거 실측(2026-10-16): 킷 둘은 base `q.Modifier()`를 0곳, 타입드 `D.Modifier.<Class>`를 176곳 쓴다; `TypedFactory`·`DefineSubtype`·`newMapperClass`는 quad-roblox 소스만 쓴다.
 
-**[2026-10-16 4절 2번 — 사용자] 이전 생성 D는 포기, 필요한 곳에서 생성.** 사용자: *"이전 D는 포기하자. 필요 부분에서 생성하는것으로 두어야한다고 생각해."* 근거 실측(`audit/decl-typefn-probe-2026-10-16/REPORT.md`
+**[2026-10-16 4절 2번 — 사용자] 이전 생성 D는 포기, 필요한 곳에서 생성.** 사용자: *"이전 D는 포기하자. 필요 부분에서 생성하는것으로 두어야한다고 생각해."* 근거 실측(`audit/types/decl-typefn-probe-2026-10-16/REPORT.md`
 끝 절): 지금 생성 D는 Studio에서 이미 too complex로 무너져 있고(같은 날 첫 Studio 실측), 같은 범위를 타입 함수로 다시 지어 한 모듈로 내보내도 실사용자 설정에서 무너진다(Studio는 조용히 NEG 0).
 이어서 사용자 질문: *"타입 검사 시점에서 그 *모듈* 밖으로 안 나가면 다른 모듈과 겹치지 않고 임계가 모듈에 가둬진다면 … 지금 q.Frame 식으로 만들라가 아니라 파일마다 만들라가 더 나을 수 있는 지점"* —
 실측으로 한도는 모듈이 내보내는 타입에 걸리고 파일 안의 무게는 그 파일에 갇힌다(같은 절). 권장 꼴(파일별 vs 공용 모듈)은 사용자 결정 대기.
@@ -114,14 +114,14 @@
 - **매퍼 루트는 지금처럼 값·타입 짝** — 사용자: Source()·Source<T>처럼 프리미티브는 런타임·타입을 짝으로 내보내니 싱글턴인 MapperRoot도 None과 같은 처리가 일치. 메인 확인: 이미 그렇다 — quad-types가 `None`·`Detach`·`KeyGone`·`MapperRoot` 넷 다 같은 이름의 `export type`과 q 값을 짝으로 둔다(`quad-types/src/init.luau` 89·90·97·103행, 값 744~779행). 생성 D와 함께 사라지는 것은 별칭 `D.Mapper.Root`뿐.
 - **이름 정리(읽기 쪽 맵 이름, 탈출구)는 "정리 이후 더 크게"**(사용자) — 2차 실측(M1~M4) 결과를 본 뒤.
 
-**[2026-10-20 — 사용자, 2차 실측 M3·M4 뒤] 입력 자리의 Modifier는 마커, 클래스 맵은 GUI 중심 유지.** 실측은 `audit/decl-typefn-probe-2026-10-16/REPORT.md` 끝 절들(2차 M1~M4, M3 후속, 메인 추가 실측). 경과 `session/2026-10-19-01-decl-3-4-decisions.md` 5·6절.
+**[2026-10-20 — 사용자, 2차 실측 M3·M4 뒤] 입력 자리의 Modifier는 마커, 클래스 맵은 GUI 중심 유지.** 실측은 `audit/types/decl-typefn-probe-2026-10-16/REPORT.md` 끝 절들(2차 M1~M4, M3 후속, 메인 추가 실측). 경과 `session/2026-10-19-01-decl-3-4-decisions.md` 5·6절.
 - **`ModifierInto<C>` = 마커** — `{ read __quadModifier: "C" | <C의 조상 이름들> }`, 메소드 없음. "C에 들어갈 수 있는 Modifier". 근거(실측): 타입 함수 Modifier는 사본마다 이름 정체성이 없어, 추상 클래스 Modifier를 표기가 다른 주석 자리(전체형 prop·옛 Into 인터페이스·잎 Into 헬퍼)로 넘기면 override 없는 설정에서 too complex — 마커 prop을 As 없이 그대로 놓는 꼴은 sync·vsc·pin 모두 깨끗하고 전체형이 놓치던 형제 클래스 Modifier까지 거부. quad-types의 "입력받는 자리 전용은 마커, 메소드가 필요한 자리는 전체형" 규칙을 Modifier prop에 그대로 적용한 것. 사용자: *"그냥 입력 받는 부는 전부 Into 를 마커 필드로써 될 수 있는걸로 두고 많은 부분이 해결될 것으로 보이긴함. 시도해보자"* — 킷 규모 시험 중(같은 세션 파일 6절).
   - 물러나는 것: `base/modifier-plan.md` 11절의 Rust식 `Into` 인터페이스(`As<C>` 메소드 하나만 구현한 값도 받는 성질) — 킷 사용 0, 추상 클래스 원천에서 어차피 무너짐. 그 절에 배너를 달았다(구현은 3.4.0).
   - 그대로인 것: Modifier 값의 `As<Desc>` 하강 메소드(주석 경계를 넘지 않으면 비용 없음, 하강 뒤 세터를 부를 저자용), 무검사 `As<<T>>()`.
 - **클래스 맵은 GUI 중심의 작은 맵 유지(M4 (가))** — 361~417 이름을 한 바운드에 넣으면 override 없는 설정에서 꺼내기 줄마다 too complex(위치·클래스 크기 효과), 분야별 맵은 새 공개 이름 문제라 수요가 보일 때. 탈출구 이름은 이름 정리 때. 범위와 무관한 데이터 손질(태그가 여럿 붙어도 허용목록 적용 — `GuiObject.Transparency`가 새 덤프에서 Deprecated로 흘러 빠지는 것 방지, Deny는 정의 클래스 기준)은 구현 때.
 
-**[2026-10-20 — 사용자, 이름 정리 둘] 읽기 쪽 맵은 비노출, 탈출구는 사용자 클래스 맵.** 실측 `audit/decl-typefn-probe-2026-10-16/REPORT.md` 끝 절("탈출구 모양·읽기 쪽 맵"), 경과 `session/2026-10-20-01-spread-add-crud.md`. 사용자: *"나도 사용자 맵 꼴 찬성. 타입 없는 탈출구는 따로 두지 말자. 읽기 맵도 동의."*
+**[2026-10-20 — 사용자, 이름 정리 둘] 읽기 쪽 맵은 비노출, 탈출구는 사용자 클래스 맵.** 실측 `audit/types/decl-typefn-probe-2026-10-16/REPORT.md` 끝 절("탈출구 모양·읽기 쪽 맵"), 경과 `session/2026-10-20-01-spread-add-crud.md`. 사용자: *"나도 사용자 맵 꼴 찬성. 타입 없는 탈출구는 따로 두지 말자. 읽기 맵도 동의."*
 - **읽기 쪽 프로퍼티 맵은 내보내지 않는다** — 체커의 클래스 타입에 `index<C, "Name">`이 ReadOnly 포함 그대로 읽히므로 OnChange·`Out` 안쪽 부품으로만 둔다(원칙 5). 클래스 타입과의 차이(Q127 Instance 계열 `T?`)는 문서 한 줄.
-- **탈출구 = 사용자 클래스 맵을 받는 함수 하나 — 이름 `q.ForClasses`**(세 계열 검토 `audit/naming-classmap-escape-2026-10-20/` 뒤 사용자 *"확인. 전부 동의해"*; 셋 다 `With` 변경, 1순위 갈림 `For`·`Classes`·`ForClasses` — 한 번만 적는 드문 이름이라 서술성 우선): `local W = q.ForClasses<<{ Part: Part, Beam: Beam }>>()` 뒤 `W.Elem "Part"`·`W.Modifier`·`W.Spread` 등 기본 표면과 같은 커리 꼴을 돌려준다. 큰 클래스도 깨끗하고(바운드가 사용자 맵 크기), 이름 오타는 사용자 맵으로 걸러진다. 키·타입 어긋남과 추상 클래스 생성은 사용자 책임. M4 때 미룬 분야별 맵은 quad가 내보내지 않고 이것으로 대신한다. 기각: 클래스 타입을 직접 주는 `…Of<<C>>` 일곱 짝(이름 대조 불가, 이름 일곱).
+- **탈출구 = 사용자 클래스 맵을 받는 함수 하나 — 이름 `q.ForClasses`**(세 계열 검토 `audit/naming/classmap-escape-2026-10-20/` 뒤 사용자 *"확인. 전부 동의해"*; 셋 다 `With` 변경, 1순위 갈림 `For`·`Classes`·`ForClasses` — 한 번만 적는 드문 이름이라 서술성 우선): `local W = q.ForClasses<<{ Part: Part, Beam: Beam }>>()` 뒤 `W.Elem "Part"`·`W.Modifier`·`W.Spread` 등 기본 표면과 같은 커리 꼴을 돌려준다. 큰 클래스도 깨끗하고(바운드가 사용자 맵 크기), 이름 오타는 사용자 맵으로 걸러진다. 키·타입 어긋남과 추상 클래스 생성은 사용자 책임. M4 때 미룬 분야별 맵은 quad가 내보내지 않고 이것으로 대신한다. 기각: 클래스 타입을 직접 주는 `…Of<<C>>` 일곱 짝(이름 대조 불가, 이름 일곱).
 - **타입 없는 탈출구는 두지 않는다**(옛 `D.New(name)`의 `any` props 자리) — 체커가 모르는 클래스 같은 드문 경우는 캐스트.
 - **문서에 적을 것(검토 셋 공통)**: 내장 맵과 합쳐지지 않는다(GUI는 `q.Elem`, 그 밖은 `W.Elem` — 나란히; 합치면 바운드가 다시 커져 합치지 않는 모양 유지), 거짓 맵은 검사되지 않는다, 사용자 맵이 커지면 too complex가 다시 난다(M4: `keyof` 바운드 130개까지 깨끗) — 레시피 "100개 아래로, 분야별로 나눠서".

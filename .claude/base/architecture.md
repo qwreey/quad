@@ -661,7 +661,7 @@ debug 는 치명적 부분 아니면 기본적으로 계속 실행은 시켜주�
   배열에 두고 버킷을 두 벌(포함·미포함, 안정 병합) 만들어 `getHandler`가 `module.debug`를 호출 시점에 읽어 고른다 — 평소 비용은
   분기 하나, 토글은 즉시, 평소 핸들러끼리의 순서(동률 포함)는 불변(같은 배열에 넣으면 불안정 정렬이 debug를 꺼도 FALLBACK 동률
   순서를 바꾼다 — 프로토 실측). 첫 사용자는 문자 키 경고 필터(`DebugKeyFilter.luau`, NORMAL + 2, 경고 후 `false`). 정본은
-  `dispatch-core-plan.md`의 `debugOnly` 항목, 프로토·실측은 `audit/round13-fordebug-proto/`.
+  `dispatch-core-plan.md`의 `debugOnly` 항목, 프로토·실측은 `audit/round13/fordebug-proto/`.
 - **2026-10-01 현재 읽는 자리**: 진단 줄 — Dispatch 동률, `AddPlugin` 덮어쓰기, 옵션 테이블 모르는 키(`Debounce`/`Throttle`,
   `Slot:List`/`:Single` opts, `Tween`, `Animate`), `Claim` 디스크립터, 배열 전용 quad 값의 문자 키(`debugOnly` 필터),
   Compute 감지기 둘(계산 함수 도중의 `Source:Set`/`:Emit`, 멈춘 계산 위의 새 실행 — `source-state-plan.md` "Compute 순수성" 절),

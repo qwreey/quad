@@ -5,7 +5,7 @@
 
 <path> is a .luau file or a directory (walked for .luau files). Files are rewritten IN PLACE unless --check (then only
 the report is printed). Re-running on converted code changes nothing. Plan `.claude/research/release-3.4.0-plan.md`
-단위 5 (ported from the kit-trial prototype `.claude/audit/decl-typefn-probe-2026-10-16/harness/codemod-proto.py`
+단위 5 (ported from the kit-trial prototype `.claude/audit/types/decl-typefn-probe-2026-10-16/harness/codemod-proto.py`
 with the eleven fixes of that REPORT's "킷 규모 시험" 8절). Surface canon: `research/declaration-surface-plan.md` 5절,
 names `research/declaration-naming-table.md` 5절.
 

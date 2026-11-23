@@ -28,7 +28,7 @@ Flush·Cancel 뒤 신호·flush 중 재진입)을 전부 통과시켰고 창 이
 - **`H-513` (LOW) GC 상한이 한 창 짧게 적혀 있었다.** 통과가 창을 다시 열므로 마지막 신호 뒤 실제 상한은 `2 × Time`(헤더·정본
   8절). 그리고 사용자가 쥔 `Handle` Ref가 게이트를 고정한다는 사실이 어디에도 없었다 — 헤더·5-4절에 한 줄.
 - **`H-514` (LOW) mock 헤더가 실측과 반대를 적었다.** "Roblox `task.cancel`은 dead thread에 에러"라고 썼는데 같은 diff의
-  EngineOps 주석·`audit/sugar-studio-2026-09-08.md`는 무해한 no-op으로 실측. 문장 정정.
+  EngineOps 주석·`audit/studio/sugar-studio-2026-09-08.md`는 무해한 no-op으로 실측. 문장 정정.
 - **`H-515` (LOW) 스펙 구멍 둘 + 제목 하나.** 배너 (4) *"Flush는 Trailing과 무관"*을 지키는 스펙이 없었고(7b절 신설), 헤더의 중심
   주장인 타이머 경로 재진입("보류되고 창은 하나")은 10절이 idle 경로만 봤다(10b절 신설). spec.hooks 4절 제목이 없는
   `Unsubscribe`를 말했다(제목 정정).

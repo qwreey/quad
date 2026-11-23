@@ -32,7 +32,7 @@
 	room below and there is more above. The height is set from the rows' content size, not left to AutomaticSize: an
 	automatically sized ScrollingFrame ignores a UISizeConstraint (measured in Studio: 61 rows under a 163 cap grew to
 	1159 px).
-	Ref: 2026-10-21 U20 feedback/devplorer-2026-10-21.md audit/naming-devui-2026-10-21e/
+	Ref: 2026-10-21 U20 feedback/devplorer-2026-10-21.md audit/naming/devui-2026-10-21e/
 	Choosing a row writes the Source and closes; Escape, a click outside (the Overlay's catcher) and destroying the Combo
 	close it too. Every open builds a fresh list (the Overlay owns and destroys it), so a closed Combo holds nothing but
 	the box. While open, a changing `Options` State updates the list in place.

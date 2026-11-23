@@ -35,7 +35,7 @@ status: active
 > 0-Y)이었으나 **그대로 유지로 확정**됨. 남은 것은 quad 설계 문제가
 > 아니라 Luau의 현 한계(파생 State의 반환 타입이 정적으로 검증되지
 > 않아 사용처에서 명시 주석 바인딩이 필요) — 전역 규약은
-> **`base/typing-limits.md`**, 실측 근거는 `audit/type-recursion-issue/`.
+> **`base/typing-limits.md`**, 실측 근거는 `audit/types/type-recursion-issue/`.
 
 ## 핵심 온톨로지
 
@@ -746,7 +746,7 @@ Tag/Modifier의 클론은 호출 즉시 결과가 확정되는 값이라 "-ed"(�
 > 한때 이 계약이 Luau 추론과 충돌한다며 `question.md` 0-Y로 열려 있었고,
 > "콜백이 raw 값을 받으면 완전히 클린"이라는 1차 판정까지 붙어 있었음.
 > **스파이크 재실측 결과 그 1차 판정이 뒤집혔음**(스파이크 개수·구성은
-> 여기서 세지 않음 — 소스는 아래 `audit/type-recursion-issue/` 폴더) —
+> 여기서 세지 않음 — 소스는 아래 `audit/types/type-recursion-issue/` 폴더) —
 > raw 값 계약도 똑같이 불안전했고, 진짜 문제는 콜백 계약이 아니라 **`Compute`가
 > `State<U>`(자기 이름을 다른 타입 인자로 감싼 타입)를 반환한다는 것
 > 자체**였음(Luau의 현 한계, RFC가 `Promise<T>.andThen`으로 예시 든 바로
@@ -754,7 +754,7 @@ Tag/Modifier의 클론은 호출 즉시 결과가 확정되는 값이라 "-ed"(�
 > 확정**이며, 콜백 파라미터 추론은 타입 선언을 "데이터부/메소드부"로
 > 쪼개면 해결됨. 반환 타입만 사용처에서 명시 주석으로 바인딩하면 됨 —
 > 규약 전문은 **`base/typing-limits.md`**, 실측 근거는
-> `audit/type-recursion-issue/`.
+> `audit/types/type-recursion-issue/`.
 
 - 최초안(self 값은 포지셔널 raw 값, with한 값만 클로저로 읽음)에는 실제
   단점이 있었음 — self가 raw 값이면 `fn` 호출 전에 항상 self를 먼저
@@ -2054,7 +2054,7 @@ Observer 문단). 사용자 원문: *"compute 안에서 상위를 set 하는 그
 `Get`은 한 번 통과다: 카운터가 어긋났거나 `Refresh` 드리프트(닫힌 게이트 뒤 상류 — 정의된 경로)면 한 번 재계산한다. fn 직전
 스탬프(`H-198`)는 비용 0이라 두었고, UB 피해를 줄이는 것일 뿐 계약이 아니다(fn 도중 움직임은 다음 `Get`이 드리프트로 따라잡는다 —
 관측). (2) **round13 Q93(자기 세대 도장만 지우기)·Q98 (a″)(새 세대의 유효 캐시를 덮지 않기)도 걷어냈다** — 사용자 *"yield 쪽
-가드는 드러낸다 동의해"*. 둘 다 yield(UB) 전용이었고 정의된 경로에선 동작이 같았다(`audit/round13-bundle5-guard/` 5만 시드).
+가드는 드러낸다 동의해"*. 둘 다 yield(UB) 전용이었고 정의된 경로에선 동작이 같았다(`audit/round13/bundle5-guard/` 5만 시드).
 `_recompute`는 Q50 세대 도장·`H-540` 드리프트 가지·`H-85` 카운터가 정한 단순형(fn이 돌아오면 도장을 내리고 캐시를 쓴다)으로
 돌아갔다. Compute yield는 debug 감지기 (a)가 계속 알린다. (3) **Observer는 최종 소비자다** — 사용자 원칙: 다른 대상을 `Set`하는
 것은 정상, **자기 상류(관측 대상과 그 상류)를 직·간접으로 되먹이면 UB**; `Effect`의 자기 의존성 `Set`만 지연 재실행이라는 도구가

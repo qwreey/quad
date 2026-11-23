@@ -53,7 +53,7 @@
 	level change of the kit.
 	M3 deviations: Filled/Outlined do not raise on hover (no shadow instance; canon: Hover Level1); disabled
 	non-interactive cards do not exist; the disabled content color is the caller's.
-	Ref: 2026-10-13 token audit, audit/kit-studio-2026-10-13/REPORT.md 12
+	Ref: 2026-10-13 token audit, audit/studio/kit-studio-2026-10-13/REPORT.md 12
 ]]
 
 local Quad = require("./Quad")

@@ -1075,7 +1075,7 @@ Luau 코드로 부딪혀본 적 없는 세 가지**를 던지는 코드로 검�
       **[2026-09-02 완료, M5 단위 ⑤]** rojo 라이브 싱크(사용자 1회
       Connect + autoReconnect — 반입 경로도 이날 확립) 경유, 정적/반응형
       프로퍼티/반응형 자식 교체 3/3 PASS + 뷰포트 시각 확인 —
-      `audit/m5-unit5-first-render-2026-09-02.md`가 소스. `H-25` 확인분
+      `audit/studio/m5-unit5-first-render-2026-09-02.md`가 소스. `H-25` 확인분
       (quad-types `Quad`에 M5 탑레벨 전량 추가)은 같은 날 반영, `D` 타입
       표면은 §4 `H-305`로 올라가 **같은 날 (d′) 사용자 확정·반영 완료**
       (`UseProvider` — 위 `RobloxFactory.luau` 불릿 참고)
@@ -1104,7 +1104,7 @@ Luau 코드로 부딪혀본 적 없는 세 가지**를 던지는 코드로 검�
 > 닫혔다**(상태·목록은 그 절이 소스 — 여기 재나열하지 않는다) + `H-25`
 > quad-types `Slot<T>`(아래 체크박스). 발견 `H6-9`~`H6-24`, §4 문항 넷은 같은 날
 > 사용자 회신으로 전량 반영(열린 문항 0 — 그 원장이 소스). 실기기 실측은
-> `audit/m6-remainder-studio-2026-09-03.md`. **M6 잔여 없음.**
+> `audit/studio/m6-remainder-studio-2026-09-03.md`. **M6 잔여 없음.**
 
 ### 확정된 것 — 코드 아님, 구현 전 필독
 
@@ -1708,10 +1708,10 @@ Luau 코드로 부딪혀본 적 없는 세 가지**를 던지는 코드로 검�
 > 이 배너다**(다른 문서는 여기를 가리킬 것): ~~EngineOps 실구현
 > addTag/removeTag/setAttribute~~(**[2026-09-03 완료 — 엔진 축 첫 단위]**
 > `EngineOps.luau` 셋 + mockProvider 편입 + `spec.tagattribute` + Studio 7/7
-> `audit/m10-engine-axis-studio-2026-09-03.md`, round16 `H10-10`), ~~**Event/
+> `audit/studio/m10-engine-axis-studio-2026-09-03.md`, round16 `H10-10`), ~~**Event/
 > OnChange 핸들러**(`H-27` 포함)~~(**[2026-09-03 완료 — 엔진 축 둘째 단위]**
 > `Handlers/Event.luau`·`Handlers/OnChange.luau` + `spec.events` + Studio 8/8
-> `audit/m10-events-studio-2026-09-03.md`, round16 `H10-13`; **같은 날
+> `audit/studio/m10-events-studio-2026-09-03.md`, round16 `H10-13`; **같은 날
 > `OnChange`는 사용자 제안으로 배열부 값 `OnChange(name, fn)`으로 역전·재구현
 > — `H10-14`, `base/onchange-plan.md` 재작성, 옛 키 형태는
 > `archive/onchange-hash-key-reversed.md`. 그 역전이 `H10-11`(순서 → 초기값
@@ -1824,7 +1824,7 @@ Luau 코드로 부딪혀본 적 없는 세 가지**를 던지는 코드로 검�
       감싸 `HANDLER_PRIORITY_FALLBACK`으로 등록되는 별도 이름의 엔티티,
       등록 주체는 `AttributeKeyFallbackHandler`와 동일하게 **quad-base
       자신** — [재역전, 2026-08-18])
-- [x] **[2026-09-06 구현 — round20 `H-335`~`H-337`, CLI 47/47; Studio는 `audit/m10-shorthand-studio-2026-09-06.md`]** **[2026-08-14 세션에 누락 발견, 신규]** `quad-roblox/Handlers/
+- [x] **[2026-09-06 구현 — round20 `H-335`~`H-337`, CLI 47/47; Studio는 `audit/studio/m10-shorthand-studio-2026-09-06.md`]** **[2026-08-14 세션에 누락 발견, 신규]** `quad-roblox/Handlers/
       InstanceShorthand.luau` — UI 편의 숏핸드 `UICorner`/`UIPadding`
       (+`UIPaddingOffset`)/`UIScale`(`base/ui-shorthand-plan.md`). 이
       마일스톤 전후로 구현하기로 그 문서가 이미 지정해뒀는데 체크리스트에
@@ -1867,7 +1867,7 @@ Luau 코드로 부딪혀본 적 없는 세 가지**를 던지는 코드로 검�
 - [x] **[2026-09-06 M11 단위 ① 완료 — round19 `H-323`~`H-327`]** `quad-base/Tween.luau`(값 타입만 — `Tween(opts)` 팩토리가 `TweenBrand`에
       등록, **[2026-08-28]** 브랜드 인스턴스와 `isTween`은 `Brand.luau`에 추가,
       `Value: T` plain만 받고 State 재귀 없음)
-- [x] **[2026-09-06 M11 단위 ② 완료 — round19 `H-328`/`H-333`, Studio 6/6 `audit/m11-unit2-studio-2026-09-06.md`]** `Handlers/Property.luau`에 `isTween(realv)` 분기 추가(기존
+- [x] **[2026-09-06 M11 단위 ② 완료 — round19 `H-328`/`H-333`, Studio 6/6 `audit/studio/m11-unit2-studio-2026-09-06.md`]** `Handlers/Property.luau`에 `isTween(realv)` 분기 추가(기존
       `Handlers/Tween.luau` 독립 핸들러는 폐기) + 3-상태 릴레이션 슬롯
       (**[2026-08-28 `H-155`]** `base/tween-plan.md`의 "3-상태 저장" 절이 소스 —
       활성 트윈은 엔진 객체가 아니라 `{Tween, Value}` **테이블**, `Tween.Finish`가

@@ -53,7 +53,7 @@ quad-types: `AttributeSugar<T> = (name, T | State<T> | None) -> Attribute`,
   하강 diff가 옛 그룹을 먼저 물려 충돌이 아니다(충돌은 다른 자리).
 - `spec.onchangetypes`에 `Tag`/`State<Tag>`/그룹/슈가 셋 양성. pesde
   재설치(새 export type).
-- Studio 실측(`audit/m10-engine-axis-studio-2026-09-03.md` 후속 절): 슈가
+- Studio 실측(`audit/studio/m10-engine-axis-studio-2026-09-03.md` 후속 절): 슈가
   셋 + `AttributeKey` Color3 동거, State 갱신·None 삭제, 거부 셋 blame,
   같은 이름 충돌.
 - 문서: `attribute-plan.md` 머리 배너(옛 `AttributeKey<<T>>`·"패밀리 = 같은

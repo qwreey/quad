@@ -600,7 +600,7 @@ store:Of<<boolean>>("dynamicName")      -- 동적 키
   주석이 `store.hp`든 독립 `Source`든 양쪽 다 안 걸림). 살아나는 건
   **콜백 파라미터** 쪽이고, 철회된 `Self` 제네릭을 거치면 그것마저 깨졌다.
 
-실측 전량은 `audit/type-store-index-keyof/`(측정값은 유효, 결론만 철회됨).
+실측 전량은 `audit/types/type-store-index-keyof/`(측정값은 유효, 결론만 철회됨).
 
 ### ⛔ `H-75` · `H-76` — **무효**. `WrapStore`/`ProcessStoreType`이 폐기된다
 

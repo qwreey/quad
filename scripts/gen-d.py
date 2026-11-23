@@ -29,7 +29,7 @@ raw 덤프 취득(재생성 때만 네트워크 필요 — 테스트 경로 의�
             — [사용자 결정 2026-09-09] Deprecated/Hidden 갈래는 좁혀졌다: v1 마이그레이션
               자동완성을 위해 Deprecated는 통째로, Hidden은 이름 허용목록(`Font`/`Transparency`)만
               표면에 남기고 `-- @deprecated` 주석으로 표시한다(PROP_TAG_LEGACY/옛 HIDDEN_NAME_KEEP·DEPRECATED_NAME_KEEP → [2026-10-20] 정의 클래스 기준 LEGACY_KEEP — [2026-09-21] Deprecated도 허용목록;
-              실측·선택지는 `.claude/audit/deprecated-props-spike-2026-09-09/REPORT.md`).
+              실측·선택지는 `.claude/audit/types/deprecated-props-spike-2026-09-09/REPORT.md`).
               ReadOnly는 그대로 Q19 (a)의 readProps 경로, NotScriptable/보안은 그대로 제외.
   H-298 (a)+H-326 스칼라 = T | TweenData<T> | StateMarker<T | Tween<T>> | None(2026-09-07 마커; Tween 팔은 보간 가능 타입만 — Q34, 2026-09-08),
             이벤트 = 콜백 | StateMarker<콜백> | None, children = NewChild(types.luau) — None 표현은
@@ -73,12 +73,12 @@ PROP_TAG_EXCLUDE = {"ReadOnly", "Deprecated", "NotScriptable", "Hidden"}
 # `Draggable`-`DistanceLowerLimit`/`DistanceUpperLimit`도 뺀다.
 # `Font`/`Transparency`는 Deprecated가 아니라 Hidden(+NotReplicated)이라 이름으로 연다.
 # 되살린 프로퍼티는 Data.luau의 `Inject` 표로 나간다(체커의 클래스 타입에 없는 멤버를 타입 함수가 덧붙인다).
-# Ref: 2026-09-09 2026-09-21 2026-09-27 round11 round13 E25 audit/deprecated-props-spike-2026-09-09/REPORT.md audit/round11-studio-2026-09-21/REPORT.md
+# Ref: 2026-09-09 2026-09-21 2026-09-27 round11 round13 E25 audit/types/deprecated-props-spike-2026-09-09/REPORT.md audit/studio/round11-studio-2026-09-21/REPORT.md
 PROP_TAG_LEGACY = {"Deprecated", "Hidden"}
 # The allow-list is keyed by the DECLARING class and keeps the member whichever of Deprecated/Hidden it
 # carries - name-per-tag lists (`Font`/`Transparency` for Hidden, `FontSize`/`TextWrap` for Deprecated)
 # drop `GuiObject.Transparency` the moment a newer dump tags it Deprecated too.
-# Ref: 2026-10-20 3.4.0 unit 1 M4 audit/decl-typefn-probe-2026-10-16/REPORT.md
+# Ref: 2026-10-20 3.4.0 unit 1 M4 audit/types/decl-typefn-probe-2026-10-16/REPORT.md
 LEGACY_KEEP = {("GuiObject", "Transparency")} | {
     (c, n) for c in ("TextLabel", "TextButton", "TextBox") for n in ("Font", "FontSize", "TextWrap")
 }

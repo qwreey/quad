@@ -68,7 +68,7 @@
 > 2026-08-15 — `16`이 `types.newfunction` API 버전 드리프트
 > (배열이 아니라 `{head=..., tail=...}` 레코드를 받음) 수정으로 통과,
 > `rewrite-required/` → `done/` 이동. 근거:
-> `audit/type-recursive-issue-with-typeof/REPORT.md` 6-1절.
+> `audit/types/type-recursive-issue-with-typeof/REPORT.md` 6-1절.
 > 직전 갱신은 2026-08-14(**"emit은 항상 전파"** 정정으로 `05`가 옛 모델을
 > 검증 중이라 `rewrite-required/`로 이동 —
 > `archive/invalidate-dedup-propagation-reversed.md`). 직전 갱신은 같은 날 **다섯 번째 세션**(`bindLifetime`/`canExecute`/
@@ -117,7 +117,7 @@
 
 - 지금 유효한 규약: **`base/typing-limits.md`**
 - 실측 근거 전문(스파이크 다수 포함 — 개수는 `spikes/` 폴더가 소스):
-  `audit/type-recursion-issue/`
+  `audit/types/type-recursion-issue/`
 
 `15`도 같은 계약을 다루지만 **스파이크 자체가 파싱 실패**라
 `rewrite-required/`에 그대로 둠 — 재작성 대상이지 사람 결정 대상이
@@ -155,7 +155,7 @@
 "검증됨"으로 오독하게 된다. 재작성 지침은 위 표의 그 행.
 
 **⭐ [2026-08-26, 8라운드 `H-115`/`H-112`] `16`/`21` 재작성 때 넣을 것** —
-`base/store-plan.md`의 최종형 실측 표가 `audit/type-store-index-keyof/`를
+`base/store-plan.md`의 최종형 실측 표가 `audit/types/type-store-index-keyof/`를
 출처로 인용하는데 **그 폴더에 최종형 결합을 도는 파일이 없다**(대부분 철회된
 재설계 대상). 재작성이 최종형(`Store<T> = T & {Of, Names, __reservedCheck}`,
 필드가 `Source<T>`)과 **`CheckReservedKeys<keyof<T>>` 배선**을 같이 담으면
@@ -258,7 +258,7 @@ spec 대체 폐기 상태다(각 행 참고 — `03`은 통과로 들어와 있�
 | `14-type-nilable-default-overload` | ⚠️ 부분 — 의도한 오용은 막지만 정상 nilable 사용례까지 막아 현 스케치로는 채택 불가. **설계 결정은 아직 필요 없음**(대안이 이미 UB 경고로 존재)이라 `review-required`가 아님 |
 | `28-type-class-param-shared-generic` (타입체크 전용) | ✅ **[2026-09-02 신설, M5 단위 ② 착수 전 — claim-plan §9 요구]** `<Class>Param<E>` 공유 제네릭 메커니즘 통과 — 같은 Param을 `D.Frame`(E=NewChild)/`D.Mapper.Frame`(E=NewChild\|MapperDescriptor)이 공유하고 리턴만 다름, 기대 음성 3건만 정확히 발생(`Parent` 부재가 H-142의 타입판임을 겸증). 필드 유니언 구성은 자리표시자(round14 `H-298`이 정본화 대기) |
 | `30-type-onchange-array-descriptor` (타입체크 전용) | ✅ **[2026-09-03 신설, `OnChange` 배열부 역전 착수 전 — 사용자 제안의 실현 경계]** `K & keyof<PropTypes>` + `index<PropTypes, K>` 팩토리 + 클래스별 디스크립터 유니언 `E` — 양성 클린(무주석 추론·`State<디스크립터>` 캐스트 경유·같은 이름 둘), NEG 4줄만 진단. 기각 형태 셋(제네릭 K 싱글톤 넓힘 / 큰 싱글톤 유니언 `K &` / 오버로드 교집합)은 파일 헤더가 기록. 실물 규모 회귀는 `spec.onchangetypes`(test.sh `LuauSubtypingIterationLimit`) |
-| `31-type-union-subtyping-recursive-collision` (타입체크 전용) | ✅ **[2026-09-04 신설, M7 단위 ④ 착수 전 — 사용자 제안 스파이크의 격리판]** (Q1) 새 솔버 결함 — 재귀 함수 필드 + 유니언 멤버의 같은 이름 함수 필드 → 유니언 검사가 조용히 통과(그 줄은 의도적으로 NEG가 아님: 진단이 생기면 결함이 고쳐진 것), 나머지 조합은 정상 거부 / (Q2·Q3) `Apply` any 처방 뒤 클래스 태그 마커가 형제를 거부하고 상위·자기·무타입을 수용, `As<Desc>`·`As<<T>>()`·`Into<Class>`(self any) 성립 / (Q4) 교집합 Param은 키 있는 리터럴·`{}` 둘 다 거부. NEG 11줄. 실물 규모는 `spec.modifiertypes` + `audit/m7-unit4-as-modifier-2026-09-04.md`, 규칙은 `typing-limits.md` 8.9절 |
+| `31-type-union-subtyping-recursive-collision` (타입체크 전용) | ✅ **[2026-09-04 신설, M7 단위 ④ 착수 전 — 사용자 제안 스파이크의 격리판]** (Q1) 새 솔버 결함 — 재귀 함수 필드 + 유니언 멤버의 같은 이름 함수 필드 → 유니언 검사가 조용히 통과(그 줄은 의도적으로 NEG가 아님: 진단이 생기면 결함이 고쳐진 것), 나머지 조합은 정상 거부 / (Q2·Q3) `Apply` any 처방 뒤 클래스 태그 마커가 형제를 거부하고 상위·자기·무타입을 수용, `As<Desc>`·`As<<T>>()`·`Into<Class>`(self any) 성립 / (Q4) 교집합 Param은 키 있는 리터럴·`{}` 둘 다 거부. NEG 11줄. 실물 규모는 `spec.modifiertypes` + `audit/studio/m7-unit4-as-modifier-2026-09-04.md`, 규칙은 `typing-limits.md` 8.9절 |
 | `33-type-tween-ctor-intersection-vs-setmetatable` (타입체크 전용) | ✅ **[2026-09-06 신설, M11 단위 ① — `H-324`]** A(`setmetatable<A, B>` + 제네릭 `__call`) 블록은 음성 둘이 **조용히 통과**(결함 재현), B(함수∩테이블 교집합)는 음성 셋이 정확히 에러 — 8.6절 조건부 예외의 근거, `done/` 직행 |
 | `34-type-state-marker-covariance` (타입체크 전용) | ✅ **[2026-09-07 신설 — 마커 결정 실측]** 읽기 전용 팬텀 필드 마커는 T에 공변, 전체형 값은 폭 서브타이핑으로 든다(typing-limits 8.11). **이 행은 2026-09-07 밤 뒤늦게 추가 — 신설 당시 STATUS 갱신 누락** |
 | `35-type-state-marker-pv-arms` (타입체크 전용) | ✅ **[2026-09-07 신설]** 생성 D 슬롯 유니언의 State 팔을 마커 하나로 — `State<m>`·`State<Tween<m>>`·정직한 `State<T | Tween<T>>` 전부 통과, 음성 유지(8.11). 위와 같이 뒤늦게 추가 |

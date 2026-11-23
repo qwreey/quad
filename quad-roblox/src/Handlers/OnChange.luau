@@ -90,7 +90,7 @@ end
 -- part connects before the hash part writes, so the initial `Text = src` write reaches this callback with
 -- the value `src` already holds, and `Source:Set` emits even for an equal value - every subscriber
 -- of `src` would re-run once per bind. Hence `Source:SetIfChanged` (no write, no emit when `==`).
--- Ref: 2026-09-21 archive/surveys/2026-09-21-upward-flow-plan.md 8, audit/studio-docs-2026-09-10.md A (engine skip), H-68
+-- Ref: 2026-09-21 archive/surveys/2026-09-21-upward-flow-plan.md 8, audit/studio/studio-docs-2026-09-10.md A (engine skip), H-68
 local function makeOut(name: string, src: any, ctx: any): OnChangeDescriptor
 	if type(name) ~= "string" or name == "" then
 		ctx.errNS.errorBeforeNearest("Quad0223 Out: property name must be a non-empty string", SURFACE)

@@ -136,7 +136,7 @@
 	stays on the handle; unengaged Down walks to the next handle. Seen, not changed: a lifted row at the edge of a
 	ScrollingFrame loses its shadow there (a UIShadow is cut by an ancestor's clip). NOT verified: touch (no touch input
 	through the tooling), a UIScale other than 1, Deferred signals.
-	Ref: 2026-10-13 audit/kit-studio-2026-10-13/REPORT.md 11 (sources read, the wait rule, the Studio run)
+	Ref: 2026-10-13 audit/studio/kit-studio-2026-10-13/REPORT.md 11 (sources read, the wait rule, the Studio run)
 ]]
 
 local Quad = require("./Quad")

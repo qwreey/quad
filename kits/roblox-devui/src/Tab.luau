@@ -33,7 +33,7 @@
 	a tab strip / segmented selector whose content the caller shows elsewhere from `Selected`. A Tab with `Children`
 	then has nowhere to go: that is an error (its Slot would be left unmounted). Tab corners use the `TabRounding`
 	metric (same default as FrameRounding).
-	Ref: 2026-10-20 feedback/devplorer-2026-10-20.md audit/naming-devui-2026-10-20/
+	Ref: 2026-10-20 feedback/devplorer-2026-10-20.md audit/naming/devui-2026-10-20/
 ]]
 
 local Quad = require("./Quad")

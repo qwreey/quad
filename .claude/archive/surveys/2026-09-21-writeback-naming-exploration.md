@@ -191,7 +191,7 @@ number, Set: (self, T) -> Source<T>, Emit: (self) -> Source<T> }`(219행 부근)
 
 `quad-base/src/Source.luau`의 `Set`은 `H-68` 계약대로 **동일값이어도 항상 Revision을 올리고 emit한다**(주석 원문: *"`Source:Set(v)`는
 동일값이어도 항상 갱신하고 emit한다"*, 79행 부근 `bumpAndEmit`). 반면 엔진 프로퍼티 대입은 동일값 재대입에서 `GetPropertyChangedSignal`을
-쏘지 않는다(`audit/studio-docs-2026-09-10.md` A절 실측 — quad 층은 엔진 0회/mock 1회로 갈림).
+쏘지 않는다(`audit/studio/studio-docs-2026-09-10.md` A절 실측 — quad 층은 엔진 0회/mock 1회로 갈림).
 
 이 두 사실을 스케치의 초기 바인딩 순서와 겹쳐보면 실제 함정이 보인다. `base/onchange-plan.md`의 확정 계약은 "배열부가
 해시부보다 먼저 돈다 → Connect가 같은 props의 프로퍼티 대입보다 항상 먼저 산다"이고, `fn`이 발화하는 건 연결 시점의

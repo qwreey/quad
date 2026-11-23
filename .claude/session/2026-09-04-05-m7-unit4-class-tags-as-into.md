@@ -1,7 +1,7 @@
 # 2026-09-04 (05) — M7 단위 ④: 클래스 태그·`Define`·`As`·`Into`·상위 클래스 Modifier
 
 > 원문 로그. 정본은 `base/modifier-plan.md` 11절(구성), `base/typing-limits.md`
-> 8.8·8.9절(솔버 규칙), `audit/m7-unit4-as-modifier-2026-09-04.md`(실측),
+> 8.8·8.9절(솔버 규칙), `audit/studio/m7-unit4-as-modifier-2026-09-04.md`(실측),
 > `archive/v2-initial-implementation/m7-implementation-round17.md` `H-314`(발견 원장). 이 파일은 대화의
 > 흐름과 사용자 발언 원문만 남긴다.
 

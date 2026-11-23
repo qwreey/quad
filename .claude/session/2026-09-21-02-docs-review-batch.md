@@ -19,7 +19,7 @@
 4. **3-7 Agents 트랙**(사용자: 설치·사용 페이지 + 에이전트 사용자 섹션; 문항 둘은 권고 (a)·2 동의) — `docs/agents/`, TRACKS, 토픽.
 5. **1-5 Tween 완료 신호** — 사용자 `->`가 설계 방향과 실측 요구 셋을 담고 있었다. sonnet 탐사자가 엔진 사실 1~6을 재고, 7·8(ephemeron)은
    **탐사자 코드가 무효**(`key = nil`이 클로저가 잡은 바로 그 업밸류를 비움)라 메인이 복사 업밸류로 재실측 → 약한 키 테이블은 ephemeron이
-   아님, 트윈 객체가 살아 있으면 연결 클로저의 포획도 산다(`audit/tween-completed-2026-09-21/REPORT.md`). 설계안(엔진 시그널은
+   아님, 트윈 객체가 살아 있으면 연결 클로저의 포획도 산다(`audit/tween/completed-2026-09-21/REPORT.md`). 설계안(엔진 시그널은
    Completed에만, Cancelled·Started는 quad의 Cancel/Play 호출부에서 동기, Done 게이트, 연결 자기 해제, 인자 없음, Time=0 스냅) → 사용자
    결정 셋: (1) CanAnimate=false는 (a), (2) 인자 없음(*"visible 같은 경우 ref 경로가 아닌 프롭으로 설정된 source 경로"*), (3) 이름은
    sonnet 둘에게 — 외부자 `OnStarted/OnFinished/OnCancelled`(엔진 `Completed`가 취소 때도 나서 `OnCompleted` 오해), 내부자

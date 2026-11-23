@@ -74,7 +74,7 @@
 
 ### 정리 — 어긋남은 아니나 일관성·규약
 
-**C1. 2026-11-05·06의 설계 결정(quad_roblox_types 분리, 입력 마커 비대칭, Ref 마커 셋·뷰 둘, 8.41·8.42)에 `session/` 파일과 `session-summary.md` 항목이 없다.** `ls .claude/session | grep 2026-11` 0건, summary의 마지막 항목은 "[2026-10-22-01, 2026-11-04까지]". `audit/input-marker-asymmetry-2026-11-06/`·`ref-marker-h10-3-2026-11-06/`·`naming-marker-helper-2026-11-06/`과 `research/kit-packaging-plan.md` 4.5절이 경위를 쥐고 있긴 하다. `conventions.md` "설계 결정이 오간 세션은 … session/ 원문을 반드시 남길 것" 위반. 갈래: 사용자 판단(지나간 공백은 재구성하지 않는다는 2026-08-19 결정과 같은 처리인지).
+**C1. 2026-11-05·06의 설계 결정(quad_roblox_types 분리, 입력 마커 비대칭, Ref 마커 셋·뷰 둘, 8.41·8.42)에 `session/` 파일과 `session-summary.md` 항목이 없다.** `ls .claude/session | grep 2026-11` 0건, summary의 마지막 항목은 "[2026-10-22-01, 2026-11-04까지]". `audit/types/input-marker-asymmetry-2026-11-06/`·`ref-marker-h10-3-2026-11-06/`·`naming-marker-helper-2026-11-06/`과 `research/kit-packaging-plan.md` 4.5절이 경위를 쥐고 있긴 하다. `conventions.md` "설계 결정이 오간 세션은 … session/ 원문을 반드시 남길 것" 위반. 갈래: 사용자 판단(지나간 공백은 재구성하지 않는다는 2026-08-19 결정과 같은 처리인지).
 
 **C2. CHANGELOG `[Unreleased]` Changed 항목 둘이 4.x 마이너에 실린 "바꾸세요" 지시다.** `__quadRefAccepts` → `__quadRefIn` 이름 변경("이 이름을 직접 적은 타입이 있으면 바꾸세요")과 `Ref:Unwrap`의 `self: any`. CHANGELOG 머리 규약은 "호환이 깨지는 변경은 메이저에만, BREAKING 표기". 팬텀 필드 이름이 공개 계약인지(손으로 쓴 마커 타입은 그 이름을 적는다)는 정해진 적이 없어 보인다 — session 파일이 없어(C1) 확인 못 함. 갈래: **사용자 결정 필요**(계약 범위 정의 + 표기).
 

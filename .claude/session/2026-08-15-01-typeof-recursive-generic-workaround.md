@@ -21,7 +21,7 @@ typing-limits를 풀어보자, 오래 걸려도 되니까 정확하게 처리해
 
 ## 방법론
 
-`audit/type-recursion-issue/`(0-Y 원래 실측)와 동일한 3단 교차검증을
+`audit/types/type-recursion-issue/`(0-Y 원래 실측)와 동일한 3단 교차검증을
 매 formulation에 적용: (1) `luau-analyze --annotate`로 실제 추론된
 타입을 눈으로 확인(진단 0건 ≠ 안전), (2) 양성 대조군(정상 사용이
 진짜 통과하는지), (3) 음성 대조군(명백히 틀린 사용이 진짜 에러
@@ -85,7 +85,7 @@ type function으로 0-Y 자체(재귀 `Compute`)를 우회하는 시도는
   (복구 완료), `STATUS.md`/`README.md` 동기화(rewrite-required 7→6,
   done 13→14).
 - `archive/surveys/2026-08-06-pre-implementation-audit.md` 1-10에 실측 완료 포인터 추가.
-- 전체 실측 원문+스파이크 15개: `audit/type-recursive-issue-with-typeof/`
+- 전체 실측 원문+스파이크 15개: `audit/types/type-recursive-issue-with-typeof/`
   (`REPORT.md` + `spikes/`, 사용자가 만든 `test-ignoreme`/`test2`/`test3`도
   `00`대 파일로 보존).
 

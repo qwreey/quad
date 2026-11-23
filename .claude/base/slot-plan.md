@@ -993,9 +993,9 @@ Slot의 좀비 배열이 조용히 자란다(아래 "파괴된 Slot은 재사용
   하나로만 고정됨.
 - **[2026-09-08 Q42 사용자 확정] Instance를 매개로 한 순환은 UB** — `F = D.Frame{ s }; s:Add(F)`처럼 이 Slot의 마운트
   타깃(또는 그 조상)을 요소로 넣는 것. `H-500`의 Slot–Slot 순환 게이트는 후보가 Slot일 때만 owner 체인을 걷고, Instance
-  후보의 조상 사슬은 엔진 조회(새 백엔드 op)라 만들지 않는다. 실물(`audit/round8-studio-2026-09-08.md`)은 엔진이 "Attempt to
+  후보의 조상 사슬은 엔진 조회(새 백엔드 op)라 만들지 않는다. 실물(`audit/studio/round8-studio-2026-09-08.md`)은 엔진이 "Attempt to
   set Frame as its own parent"/"circular reference"로 raise하고, 그 뒤 요소는 들어갔는데 부기·물리는 안 된 반쪽 상태가 남는다
-  (~~`Remove(1)`로 복구 가능~~ **[2026-09-21 실측 정정 — `audit/round11-studio-2026-09-21/REPORT.md` 3번]** `Remove`는 그 인스턴스(자기/조상)를 파괴하므로 안 됨 — `Extract` 뒤 원부모 재부착; `Splice` 삽입은 Blocker 창 동결(Q40)) — 사용자: *"애초에 UB임. 엔진 자체도 UB이고 … 에러 난 다음 반쪽짜리 데이터로 정확하지 않게 되어도
+  (~~`Remove(1)`로 복구 가능~~ **[2026-09-21 실측 정정 — `audit/studio/round11-studio-2026-09-21/REPORT.md` 3번]** `Remove`는 그 인스턴스(자기/조상)를 파괴하므로 안 됨 — `Extract` 뒤 원부모 재부착; `Splice` 삽입은 Blocker 창 동결(Q40)) — 사용자: *"애초에 UB임. 엔진 자체도 UB이고 … 에러 난 다음 반쪽짜리 데이터로 정확하지 않게 되어도
   그건 quad가 이전부터 허용해왔던 UB 뒤 깨짐"*. Q9 좀비·재진입성과 같은 범주. **[2026-09-18 round11 Q62 재확인]** 정적 자식 자리에
   `H-545`(quad-roblox `InstanceChild`의 조상 walk)가 생겨 비대칭이 됐지만 Slot 쪽은 그대로 UB — 사용자: *"리컬션을 막는 비용 대비
   이득 trade-off 가 불균형이라 나도 막을 이유를 못 느꼈어"*. 백엔드 술어 추가(계약 BREAKING)·`rawAdd` 순서 변경 둘 다 기각. 사용자
@@ -1059,7 +1059,7 @@ Slot의 좀비 배열이 조용히 자란다(아래 "파괴된 Slot은 재사용
   뭔가 넣는거랑 유사한 경우 아닌가"* — 같은 프로브의 한 겹 안쪽 장면은 이미 `Quad0167`이었다), 안 걸리던 이유는 창의 틈(부기 walk가 플래그를
   내린 **뒤에** 물리 삽입)이었다. 그래서 (1) 하위 트리의 물리 삽입 동안 그 하위 트리 Slot 전부(`raiseTree`가 올린 Slot을 임시 배열에 적어 두고 `lowerTree`가 그 배열로 내린다 — **[2026-10-12 code-review 정정]** 처음엔 `markMountedTree`가 `_elements`를 다시 훑어 내렸는데, 삽입 도중 신호 콜백이 State를 바꿔 그 하위 트리 안의 `:Single`/`:List`가 재조정되면(재조정은 raw 층이라 거부되지 않는다) 빠져나간 Slot에 두 번째 훑기가 닿지 않아 플래그가 영구히 남았다 — `Quad0167`로 계속 거부되고 `WhenIdle` 요청이 영영 안 돎; 스펙 `spec.slot` Q185 절 (9)),
   (2) raw 연산의 엔진 호출 동안 그 Slot(`rawAdd`·`rawRemove`·`rawUnmount`·`rawReplace`·`rawSplice` — `self`만: 평범한 원소 연산은 조상에
-  아무것도 잡아 두지 않는다 — **⚠️ [2026-10-12 code-review] 이 근거는 틀렸다**: 자식의 `Length`가 호출 뒤에 갱신되므로 그 창에서 조상에 자식 뒤 자리로 넣으면 엔진에 넘기는 오프셋이 어긋난다(오프셋을 따르는 백엔드에서 화면 순서가 갈림; Roblox는 오프셋을 안 씀). **[2026-10-13 사용자 결정 — Q186 (a)] raw 창 넷이 `self` 대신 owner 사슬 전체에 플래그를 올린다(`raiseChain`, Q74와 같은 함수 — 새 필드 없음)** — 사용자: *"when 이라는 경로를 터줬으니, 그 계약이 성립하려면 그렇게 되는게 맞는것 같음 … 그게 정확히 돌도록 하기 위해 이미 한 walk 를 더 넣은 정도다 보니 사슬 막는 위로 올라가는것도 맞겠다"*. 조상의 직접 CRUD는 `Quad0167`, 조상에 건 `WhenIdle` 요청은 자식 연산의 진입점 끝(자식의 `Length`가 갱신된 뒤)에 실행된다. 형제 Slot과 무관한 Slot은 그대로 통과. 비용은 원소 2000개 Slot의 `Add`/`Extract`에서 깊이 1·4·8 모두 잡음 안(`audit/code-review-2026-10-12/probes/`). 스펙 `spec.slot` Q185 절 (8)), (3) `destroySlotTree`가 도는 동안 그 Slot에 플래그가 선다. 언마운트는 논리 절반(`teardownTree`)을 엔진 호출
+  아무것도 잡아 두지 않는다 — **⚠️ [2026-10-12 code-review] 이 근거는 틀렸다**: 자식의 `Length`가 호출 뒤에 갱신되므로 그 창에서 조상에 자식 뒤 자리로 넣으면 엔진에 넘기는 오프셋이 어긋난다(오프셋을 따르는 백엔드에서 화면 순서가 갈림; Roblox는 오프셋을 안 씀). **[2026-10-13 사용자 결정 — Q186 (a)] raw 창 넷이 `self` 대신 owner 사슬 전체에 플래그를 올린다(`raiseChain`, Q74와 같은 함수 — 새 필드 없음)** — 사용자: *"when 이라는 경로를 터줬으니, 그 계약이 성립하려면 그렇게 되는게 맞는것 같음 … 그게 정확히 돌도록 하기 위해 이미 한 walk 를 더 넣은 정도다 보니 사슬 막는 위로 올라가는것도 맞겠다"*. 조상의 직접 CRUD는 `Quad0167`, 조상에 건 `WhenIdle` 요청은 자식 연산의 진입점 끝(자식의 `Length`가 갱신된 뒤)에 실행된다. 형제 Slot과 무관한 Slot은 그대로 통과. 비용은 원소 2000개 Slot의 `Add`/`Extract`에서 깊이 1·4·8 모두 잡음 안(`audit/review/code-review-2026-10-12/probes/`). 스펙 `spec.slot` Q185 절 (8)), (3) `destroySlotTree`가 도는 동안 그 Slot에 플래그가 선다. 언마운트는 논리 절반(`teardownTree`)을 엔진 호출
   앞으로 옮겨 가드 없이 동작한다. 재정렬로 "동작하게" 만드는 갈래는 기각 — 조합마다 맞춰야 했고(새 조합 다섯 중 하나만 고침) 한 겹 안쪽은
   여전히 던져 비대칭이었다. 받아들인 귀결(계약, pcall 없음): 엔진 호출이 던지면 플래그가 남아 그 Slot은 이후 CRUD를 거부한다.
   **`slot:WhenIdle(fn)`** — `fn(slot)`을 그 Slot이 한가하면 즉시, 연산 중이면 그 연산이 끝난 직후 실행한다. 사용자: *"뭔가 처리 이후 처리가
@@ -1176,7 +1176,7 @@ splice 의미)와 `Swap`(O(1), 순수 페어 교환)을 공개 CRUD에 추가 �
 
 ## `Slot:List(data, updateFn, keyFn?)` — 키 기반 동적 컬렉션 재조정 (2026-08-09 세 번째 세션, `archive/surveys/2026-08-06-additional-primitives-plan.md`에서 승격·통합)
 
-> **[2026-09-15 사용자 결정] `updateFn`은 위치 인자 대신 매 호출 새 테이블 하나를 받는다** — `updateFn(ctx)`, `ctx.Item`/`Index`/`Offset`/`Prev`/`UserData`(PascalCase), `:Single`도 같은 모양(`Index` 포함), 반환 `(result, userdata)`는 그대로, `Offset`의 공개 타입은 읽기 전용 `State<number>`. 이 절의 위치 인자 서술은 그 시점 원문이다. 새 테이블을 고른 실측은 `audit/updatefn-ctx-table-bench-2026-09-15/REPORT.md`, 경위는 `research/public-surface-pre-adoption-review.md` (7)번.
+> **[2026-09-15 사용자 결정] `updateFn`은 위치 인자 대신 매 호출 새 테이블 하나를 받는다** — `updateFn(ctx)`, `ctx.Item`/`Index`/`Offset`/`Prev`/`UserData`(PascalCase), `:Single`도 같은 모양(`Index` 포함), 반환 `(result, userdata)`는 그대로, `Offset`의 공개 타입은 읽기 전용 `State<number>`. 이 절의 위치 인자 서술은 그 시점 원문이다. 새 테이블을 고른 실측은 `audit/perf/updatefn-ctx-table-bench-2026-09-15/REPORT.md`, 경위는 `research/public-surface-pre-adoption-review.md` (7)번.
 
 Fusion `ForPairs`/`ForKeys`/`ForValues`, Vide `indexes()`/`values()`, React
 `key` prop에 대응하는 프리미티브 — 데이터 배열을 정체성(key) 기준으로
@@ -1776,7 +1776,7 @@ function activateList(self, physicalTarget)
     --     걷었다. 사용자: *"updateFn 자체가 던진 이후 상태를 우린 정의한 적 없어. 정의 하고자
     --     하지도 않고"*. 키 집합은 사이클 끝에 `prevKeys = seen` 한 번으로 바꾼다(`H-480` 첫 안).
     --     던지면 그 교체가 안 돌아 그 사이클에 새로 생긴 키는 다음 사이클에 다시 묻지 않는다 —
-    --     관측, 계약 아님. 근거 `audit/round14-principle-audit/followup-2026-10-02.md` 2절.
+    --     관측, 계약 아님. 근거 `audit/round14/principle-audit/followup-2026-10-02.md` 2절.
     local function reconcile(items)
         -- 선행 패스 1 — 키 수집 + 중복 검사. 여기선 아무것도 mutate하지 않는다.
         local keys, seen = table.create(#items), {}
@@ -2427,7 +2427,7 @@ UI에 직접 관측, (2) `Dispatch.setLength(inst, i, slot.Length)`가 형제
 
 ## `Slot:Single(state, updateFn?, opts?)` — 확정 (2026-08-11 세션, `:List` 위의 순수 sugar)
 
-> **[2026-09-15 사용자 결정] `updateFn`은 위치 인자 대신 매 호출 새 테이블 하나를 받는다** — `updateFn(ctx)`, `ctx.Item`/`Index`/`Offset`/`Prev`/`UserData`(PascalCase), `:Single`도 같은 모양(`Index` 포함), 반환 `(result, userdata)`는 그대로, `Offset`의 공개 타입은 읽기 전용 `State<number>`. 이 절의 위치 인자 서술은 그 시점 원문이다. 새 테이블을 고른 실측은 `audit/updatefn-ctx-table-bench-2026-09-15/REPORT.md`, 경위는 `research/public-surface-pre-adoption-review.md` (7)번.
+> **[2026-09-15 사용자 결정] `updateFn`은 위치 인자 대신 매 호출 새 테이블 하나를 받는다** — `updateFn(ctx)`, `ctx.Item`/`Index`/`Offset`/`Prev`/`UserData`(PascalCase), `:Single`도 같은 모양(`Index` 포함), 반환 `(result, userdata)`는 그대로, `Offset`의 공개 타입은 읽기 전용 `State<number>`. 이 절의 위치 인자 서술은 그 시점 원문이다. 새 테이블을 고른 실측은 `audit/perf/updatefn-ctx-table-bench-2026-09-15/REPORT.md`, 경위는 `research/public-surface-pre-adoption-review.md` (7)번.
 
 기존 "백로그, 미착수"에서 실제 설계까지 완료됨 — 새 reconcile 로직
 없이 **`:List`를 정확히 0/1개짜리 배열로 감싸는 sugar**:
@@ -2490,7 +2490,7 @@ sugar로 재정의되면서, `updateFn` 생략이 유효해야 그 sugar가 성�
 
 **왜**: 컴포넌트가 자기 본문에서 Context 등을 채운 **뒤에** 자식을 짓게 하려는 것 — 받는 컴포넌트는 평범한 `Slot`으로 받는다. 사용자 착안: *"Slot 중에서 List/Single 모양에 있어서는 실제 마운트에서 실체화잖아. 이걸 그대로 이용할 수 있지 않나"*. `:Single` 위 슈거가 아니라 별도 가벼운 분기다 — State·Observer·Effect 없음(사용자: *"Effect 가 완전 필요하지 않은 경로 … 단순 얹혀서 구현하는건 안 맞지 않나"*, *"뽑고 다른 곳에 심어도 다시 실행은 없게"*).
 
-**규칙**: 설치 규칙과 수동 CRUD 잠금은 `:List`/`:Single`과 같다(사용자, 이름이 정해지기 전 표기로: *":Defer 실행 이후 CRUD 잠기는건 똑같게"* — `Quad0148`/`Quad0149`/`Quad0166` 문구가 `:Lazy`도 말한다). `fn`이 함수가 아니면 `Quad0271`, 값을 둘 이상 돌려주면 `Quad0272`. 활성 표시는 `fn`을 부르기 **전**에 하므로 `fn`이 던지면 사용자 몫(pcall 없음)이고 다음 마운트가 다시 시도하지 않는다. 이름은 sonnet·Gemini 둘 다 `Lazy`(`Defer`는 `task.defer`와 겹침 — `audit/naming-defer-2026-10-15/`) — 사용자 *"동의. 더 어울리는 단어같아"*. flatten 슈거와 묶지 않은 순수 추가. 경위 `session/2026-10-15-01-release-recheck-kits-list-lazy.md` 4절.
+**규칙**: 설치 규칙과 수동 CRUD 잠금은 `:List`/`:Single`과 같다(사용자, 이름이 정해지기 전 표기로: *":Defer 실행 이후 CRUD 잠기는건 똑같게"* — `Quad0148`/`Quad0149`/`Quad0166` 문구가 `:Lazy`도 말한다). `fn`이 함수가 아니면 `Quad0271`, 값을 둘 이상 돌려주면 `Quad0272`. 활성 표시는 `fn`을 부르기 **전**에 하므로 `fn`이 던지면 사용자 몫(pcall 없음)이고 다음 마운트가 다시 시도하지 않는다. 이름은 sonnet·Gemini 둘 다 `Lazy`(`Defer`는 `task.defer`와 겹침 — `audit/naming/defer-2026-10-15/`) — 사용자 *"동의. 더 어울리는 단어같아"*. flatten 슈거와 묶지 않은 순수 추가. 경위 `session/2026-10-15-01-release-recheck-kits-list-lazy.md` 4절.
 
 ## Slot-in-Slot 중첩 — 확정 (2026-08-11 세션)
 

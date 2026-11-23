@@ -177,7 +177,7 @@ status: active
 - **개인·환경 식별자**: `conventions.md`가 커밋 트레일러 규약을 적으며 사용자 이메일과 제한 계정
   이름, 비-GitHub 원격 호스트를 그대로 쥐고 있다(같은 절 안 네 줄). 이 파일은 3절에서 이미 공개
   후보 밖으로 뒀지만, 링크를 걸지 않아도 레포엔 그대로 있다는 점은 사용자가 알고 있어야 한다.
-- **내부 네트워크 주소** 1곳: `audit/m5-unit5-first-render-2026-09-02.md`의 Studio 실측 절에 개발
+- **내부 네트워크 주소** 1곳: `audit/studio/m5-unit5-first-render-2026-09-02.md`의 Studio 실측 절에 개발
   머신 사설 IP·포트가 한 줄 있다. `session/2026-09-09-01-docs-polish.md`를 비롯한 몇 곳엔 개발용
   호스트명이 나온다(사이트 설정에도 이미 하나 들어가 있어 새로 노출되는 건 아니다).
 - **제3자 코드 경로** 5곳: `artworks/`(PA님 실 코드) 인용이 `project-context.md`·`.claude/README.md`·

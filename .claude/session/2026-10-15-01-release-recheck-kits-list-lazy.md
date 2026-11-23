@@ -13,8 +13,8 @@
 
 ## 2. 3.3.0 전 재검사 (사용자: *"breaking 안 나도록 수렴했는지 검사를 못 해본듯 … gemini/opus 를 써봄직"*)
 
-셋 — 공개 표면 수렴(opus, `audit/surface-convergence-2026-10-15/`), 라운드 사이 상호작용(Gemini, `audit/gemini-core-2026-10-15/`), 리뷰 안 된 Q186 커밋(sonnet,
-`audit/code-review-2026-10-15/`). 확정 동작 결함 0. CHANGELOG 사실 오류 여섯 정정(범용 둘 버전 줄, debug 층 검사의 3.2.0 기준, 마운트 창 "전에는", Tween 힌트, 옵션 `read`,
+셋 — 공개 표면 수렴(opus, `audit/types/surface-convergence-2026-10-15/`), 라운드 사이 상호작용(Gemini, `audit/review/gemini-core-2026-10-15/`), 리뷰 안 된 Q186 커밋(sonnet,
+`audit/review/code-review-2026-10-15/`). 확정 동작 결함 0. CHANGELOG 사실 오류 여섯 정정(범용 둘 버전 줄, debug 층 검사의 3.2.0 기준, 마운트 창 "전에는", Tween 힌트, 옵션 `read`,
 엔진 호출 창 BREAKING 표기). Gemini의 "High" 둘은 UB 장면(콜백이 자기 자리에 직접 process)과 Q170에서 사용자가 고른 결과. 사용자 결정: 클래스별 타입 재수출·Tween 콜백·
 실수↔번호 대응은 *"4까지는 다 다듬어 질 수 있다고 하자"* → "4.0.0 전까지 바뀔 수 있음" 표시. bump는 여전히 사용자 지시 뒤.
 

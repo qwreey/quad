@@ -121,7 +121,7 @@ store.hp:Compute(function(s) ... end)
   요구하지만~~ **[2026-09-27 round13 E13 정정]** 타입은 요구하지 않는다 — 생성자
   타입 `(() -> Store<{}>) & (<T>(defaults: T) -> Store<T>)`는 값에 제약이 없어
   strict 신 솔버에서도 `q.Store({ x = 5 })`·`q.Store({ c = q.Context() })`가
-  진단 0으로 통과하고 `local v: number = s.x`까지 통과한다(`audit/round13-e13-types-probe.luau`
+  진단 0으로 통과하고 `local v: number = s.x`까지 통과한다(`audit/round13/e13-types-probe.luau`
   T7~T9). 그래서 막는 것은 이 런타임 화이트리스트(`Quad0198`) **하나뿐**이다 —
   타입에서도 막으려면 새 타입 장치가 필요하다(문항으로 올리지 않음 — 런타임이 막는다).
   `--!nocheck`/동적 코드뿐 아니라 strict 코드도 `{hp = 100}`(raw 값)을 넘길 수 있는데 지금
@@ -338,7 +338,7 @@ type Store<T> = T & {
   (`Store<T> = CheckReserved<T> & {…}`) 거기 더해 `does not have key 'hp'`로
   **필드 접근까지 전멸**한다.
 - 7라운드가 이걸 못 본 이유: 그때 돌린 스파이크
-  (`audit/type-store-index-keyof/spikes/05-checkreserved.luau`)의 `T`가
+  (`audit/types/type-store-index-keyof/spikes/05-checkreserved.luau`)의 `T`가
   **철회된 재설계의 스칼라 필드**(`{hp: number}`)였다. 최종형에선 필드가
   스칼라가 아니라 `Source<T>`다.
 
@@ -397,7 +397,7 @@ end
   이건 Store와 무관한 `base/typing-limits.md` §1의 **문제 B**이고,
   `store.hp`든 독립 `Source`든 **똑같이** 조용히 안전성을 잃는다(실측:
   틀린 주석 `local x: State<string> = src:Compute(...)`이 양쪽 다 안 걸림).
-  `audit/type-recursion-issue/REPORT.md` 3-1절이 확정한 대로 **명시 주석
+  `audit/types/type-recursion-issue/REPORT.md` 3-1절이 확정한 대로 **명시 주석
   이후 다운스트림 전체는 정상 체크**되고 구멍은 그 한 줄뿐이다.
   살아나는 건 **콜백 파라미터** 쪽이다 — 그리고 철회된 재설계의
   `Self` 제네릭을 거치면 **그것마저 깨졌다**(`s`가 `unknown`으로 떨어짐).
@@ -405,7 +405,7 @@ end
   `typeof(f<<T>>)`로 타입 인자를 넘기는 것도 실패한다(실측). 같은 사실이
   `base/source-state-plan.md`의 `:Apply`에도 적용된다(7라운드 `H-94`).
 
-실측 전량은 `audit/type-store-index-keyof/`가 소스. **⚠️ [2026-08-26,
+실측 전량은 `audit/types/type-store-index-keyof/`가 소스. **⚠️ [2026-08-26,
 8라운드 `H-115`] 다만 그 폴더에 최종형 결합을 도는 파일이 없다** — 대부분이
 철회된 재설계(`__store` 팬텀 + `keyof<index<…>>`, 값 필드가 스칼라)를
 대상으로 한다(REPORT 상단 배너도 철회를 명시). 위 표의 측정값 자체는

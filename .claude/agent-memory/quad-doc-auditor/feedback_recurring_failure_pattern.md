@@ -33,7 +33,7 @@ base/effect-plan.md, luau-test/STATUS.md 등)은 정정을 반영했는데,
 **변형 — 형제 파일 간에도 같은 일이 난다(2026-08-16 두 번째 라운드
 발견)**: "N개"류 self-referential 카운트를 없애는 라운드에서, 같은
 카운트를 인용하던 형제 문서 5곳(`luau-test/STATUS.md`,
-`base/typing-limits.md`, `README.md`, `audit/type-recursion-issue/REPORT.md`
+`base/typing-limits.md`, `README.md`, `audit/types/type-recursion-issue/REPORT.md`
 자신, `base/source-state-plan.md`)은 전부 "개수는 `spikes/` 폴더가
 소스"로 고쳐졌는데, 같은 값을 인용하던 `audit/luau-test-first-run-
 2026-08-13.md:19`(스파이크 44개) 하나만 그대로 남아 있었음 — 심지어

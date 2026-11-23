@@ -615,7 +615,7 @@ State 층 dedup이 못 닫던 갭이다 — `Effect`가 자기 맵을 들면 그
 
 **[2026-10-01 사용자 결정 — round13 Q93·Q98 가드 철회]** 2026-09-29에 넣은 두 가드(돌아온 fn은 자기 세대 도장만 지운다 /
 현재 목표에 이미 유효한 캐시는 덮지 않는다)는 걷어냈다 — 사용자 *"yield 쪽 가드는 드러낸다 동의해"*. 둘 다 yield(또는 fn 안
-자기 의존성 `Set`) — UB — 에서만 참·거짓이 갈렸고 정의된 경로에선 동작이 같았다(`audit/round13-bundle5-guard/`). `_recompute`는
+자기 의존성 `Set`) — UB — 에서만 참·거짓이 갈렸고 정의된 경로에선 동작이 같았다(`audit/round13/bundle5-guard/`). `_recompute`는
 fn이 돌아오면 도장을 `-1`로 내리고 캐시를 쓴다(Q50 세대 도장·`H-540`·`H-85`가 정한 단순형). 겹친 yield 실행이 무엇을 남기는지는
 정하지 않으며, Compute 안 yield는 debug 감지기 (a)가 알린다(`source-state-plan.md`의 "Compute 순수성" 절). 원문·근거는
 `archive/ub-mitigation-loops-and-guards-withdrawn.md` 3절. **blame(Q88)은 그대로**: quad 내부가 이 노드를 읽다 나는 `Quad0184`는

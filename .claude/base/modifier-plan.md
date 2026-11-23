@@ -58,7 +58,7 @@ cascade 문제가 그대로 오는데, 이건 이미 확정된 "Store 바인드 
 > `New`의 ③은 사라졌고 `Claim`은 같은 경로로 자동 봉합됐다(`bind-system-plan.md`
 > 파이프라인 의사코드 정정). `ProcessedModifier`는 `Dispatch/Modifier/init.luau` export(내부 —
 > 최상위 재노출 없음, 아래 "공개 표면 위치" 항목대로). spec은
-> `quad-base/test/spec.flatten.luau`, Studio 실측 `audit/m7-unit2-studio-2026-09-04.md`.
+> `quad-base/test/spec.flatten.luau`, Studio 실측 `audit/studio/m7-unit2-studio-2026-09-04.md`.
 
 **여기 있던 갭**: 위 문단은 "Modifier 항목의 필드를 뽑아 merge한다"고만 적고
 **뽑아낸 그 배열 자리를 어떻게 하는지를 한 번도 안 적었다.** 그냥 지우면
@@ -861,7 +861,7 @@ error" 규칙에 안 걸림(`Tween<T>`는 `process`/`retract`를 가진 dispatch
 **계기**: 단위 ③이 children 자리의 클래스 소속 검사를 잃었고(`H-313` — 마커
 `{ read __quadModifier: true }`만 보므로 `Frame { textLabelMod }`가 통과), Q5
 상위 클래스 Modifier(`Boldify`를 TextLabel/TextButton이 같이 쓰기)가 후순위로
-남아 있었다. 사용자 제안 스파이크 둘의 실측(`audit/m7-unit4-as-modifier-2026-09-04.md`)
+남아 있었다. 사용자 제안 스파이크 둘의 실측(`audit/studio/m7-unit4-as-modifier-2026-09-04.md`)
 에서 (1) 클래스 문자열 마커는 통과하지만 **`Apply`가 재귀인 한 검사가 새고**
 (8.9절 솔버 결함), (2) 공유 props의 `&` 호이스팅은 **성립하지 않는다**는 게
 드러났고, 이어진 대화에서 아래 구성이 확정됐다.

@@ -16,7 +16,7 @@
 	opens `OpenColorPicker` on the same Value (live; Cancel puts the colour back) over the window the row is in - that
 	window is blocked while it is open (Modal "Window"), or the whole screen outside a devui window. `NoPicker = true`
 	keeps the swatch a plain swatch (the picker's own row uses it).
-	Ref: 2026-10-21 audit/naming-devui-2026-10-21d/
+	Ref: 2026-10-21 audit/naming/devui-2026-10-21d/
 ]]
 
 local Quad = require("../Quad")

@@ -46,13 +46,13 @@
   base가 실제 시계를 읽어 mock 가상 시간과 어긋난다 — 스펙이 결정론을 잃는다. 7절 (b) 형태(타이머 둘) 채택, 문항 (c).
 - **스펙의 부동소수 누적** — `advance(0.2)` 열 번은 1.9999999999999998이라 2.0의 cap이 안 돈다. 절대 시각으로 전진하는 `advanceTo`.
 - **Studio require 캐시** — rojo 싱크된 새 파일이 `require(quad-base.src)`엔 안 보인다(옛 본문 캐시). 폴더 `:Clone()` 뒤 사본을
-  `require`하면 된다(`audit/sugar-studio-2026-09-08.md`).
+  `require`하면 된다(`audit/studio/sugar-studio-2026-09-08.md`).
 - **`task.cancel`은 dead thread에 무해** — 처음엔 "Studio가 에러 낸다"고 가정하고 `coroutine.status` 가드를 넣었는데 실측은 에러
   없음. 가드·주석 제거.
 
 ## 3. 실측(Studio)
 
-`audit/sugar-studio-2026-09-08.md`: Throttle 0.00/0.51/1.01/1.79, Debounce 0.42 — 정본 1-1절 표와 일치.
+`audit/studio/sugar-studio-2026-09-08.md`: Throttle 0.00/0.51/1.01/1.79, Debounce 0.42 — 정본 1-1절 표와 일치.
 
 ## 4. 사용자 몫 — `question.md` 0절 (a)~(g)
 

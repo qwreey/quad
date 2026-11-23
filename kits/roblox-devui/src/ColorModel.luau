@@ -6,7 +6,7 @@ A COPY of kits/roblox-material/src/ColorPicker/ColorModel.luau, public in devui 
 not depend on the material kit, so the file is copied rather than required. Everything below this header is the
 region BODY of the material file: edit the material file and copy the region over; the devui kit gate
 (scripts/check-copies.py) fails on drift.
-Ref: 2026-10-21 audit/naming-devui-2026-10-21d/
+Ref: 2026-10-21 audit/naming/devui-2026-10-21d/
 
 The core works on plain numbers only, so the whole file runs (and is tested) under the plain `luau` CLI.
 Roblox datatypes are touched in exactly two thin adapters at the bottom (`toColor3` / `fromColor3`).

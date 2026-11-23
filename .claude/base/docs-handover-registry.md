@@ -48,9 +48,9 @@ status: active
 - **소스로 전파된 발견**(재작성 중 실측): `quad-types`의 훅 주석이 처방하던 `q.OnCreated(function(inst: Frame))` 형태는 신 솔버에서 죽고
   `q.OnCreated<<Frame>>(fn)`만 통과(`typing-limits.md` 8.16, 주석 정정됨); `[q.AttrKey("Hp")] = v` 문자 키는 런타임 정상이나 strict에서 생성 prop 타입에
   인덱서가 없어 에러 — **사용자 결정(2026-09-09): 타입은 열지 않는다**, 문서는 숫자 키 부분 `Attr`/`StringAttr` 형태를 안내; `Font = Enum.Font.X`는 생성 `D`에 없었음
-  (`Hidden` 태그 — Deprecated가 아님) — **사용자 결정(2026-09-09): Deprecated 전부 + Hidden `Font`/`Transparency`를 되살린다** → **[2026-09-09 적용 완료]**(**[2026-09-21 정정]** Deprecated도 허용목록 `FontSize`/`TextWrap`으로 좁힘 — `audit/round11-studio-2026-09-21/REPORT.md` 1번)
+  (`Hidden` 태그 — Deprecated가 아님) — **사용자 결정(2026-09-09): Deprecated 전부 + Hidden `Font`/`Transparency`를 되살린다** → **[2026-09-09 적용 완료]**(**[2026-09-21 정정]** Deprecated도 허용목록 `FontSize`/`TextWrap`으로 좁힘 — `audit/studio/round11-studio-2026-09-21/REPORT.md` 1번)
   Studio 실측(`HUMAN_TODO.md` 12 — `ReflectionService`가 넷 다 `Permits.Write == Edit`로 준다)이 확인된 뒤 `scripts/gen-d.py`에 반영했다(`PROP_TAG_LEGACY`/
-  `HIDDEN_NAME_KEEP`, 실측 원장은 `.claude/audit/deprecated-props-spike-2026-09-09/REPORT.md`). 이제 `Font`/`FontSize`/`TextWrap`/`Transparency`가 생성 `D`에
+  `HIDDEN_NAME_KEEP`, 실측 원장은 `.claude/audit/types/deprecated-props-spike-2026-09-09/REPORT.md`). 이제 `Font`/`FontSize`/`TextWrap`/`Transparency`가 생성 `D`에
   다시 있고 `-- @deprecated (Roblox <tags>)` 주석이 붙는다 — **문서의 권장은 그대로 `FontFace`**(현행 API), `Font`는 v1 마이그레이션용 레거시로만 안내한다.
   ⚠️ 작성 지점 경고는 불가(테이블 키 자동완성은 독 주석도 deprecated 태그도 안 싣는다 — 실측) → 경고는 문서가 하는 수밖에 없다.
 - **[2026-09-09 밤] API 레퍼런스 26페이지 신설**(§2 참고) — 작성 다섯·검사 둘·수정 둘, 커버리지 게이트 154/154, 사이트 첫 빌드 103페이지. `en/` 번역은 잠정 유보(사용자가 여러 번 보고 실개발자 조언을 모은 뒤).

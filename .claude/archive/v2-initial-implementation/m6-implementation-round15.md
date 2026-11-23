@@ -24,7 +24,7 @@
 | `H6-7` | ① | 🟡 | **[2026-09-03 통합 `/code-review`]** `SlotHandler.isHandlable`이 `isSlot(v)`만 보고 **`type(k) == "number"` 가드(`H-52`, Tag/Attribute 핸들러엔 있음)가 없었다** — 이름 키에 놓인 Slot이 HIGH 매치 → claim·bindLifetime 커밋 뒤 `Bookkeeping.checkPosition`이 내부 에러로 터지며 소유권·생명주기 바인드가 고아로 남음 | ✅ 반영 — 가드 추가, spec.slot 16절(매치 실패로 떨어지고 `canBound(s) == true` — 고아 없음) |
 | `H6-8` | ① | 🟡 | **[통합 `/code-review`]** `:List` reconcile이 keyFn의 nil 반환을 검사하지 않아 `seen[key] = true`에서 Luau 원시 에러("table index is nil") | ✅ 반영 — 도메인 에러(`Slot:List — keyFn returned nil for item #i`). **blame 실측 하나**: reconcile은 마운트/emission 깊이에서 돌아 `errorBeforeNearest`가 raise 자리로 폴백 → 옆의 중복 키 raise와 함께 `errorBefore`(최외곽, `H10-2` 규칙)로 통일, spec이 사용자 줄 blame 단언 |
 | — | 🟢 | — | (통합 `/code-review` 정리 후보 — 사용자 판단) `rawUnmount`/`rawDetach`/`rawRemove`의 동일 7줄 꼬리 + recompute 게이트 4곳 복붙 — slot-plan이 "raw 삼형제"로 **의도적 분리**를 문서화한 자리라 헬퍼 추출은 정본 갱신을 동반하는 설계 변경(conventions 2026-08-27: 새 헬퍼는 사용자 결정) → 아침 검토 목록 6번 | ✅ **[2026-09-03 사용자 확정 — 공용화 승인]** *"코드 스타일/유지보수성 문제라, 적절히 함수로 빼어내 관리가 된다면 … 개발 문서와 주석만 충분하고 흐름을 인간이 읽기 좋다면, 난 찬성"* — **[같은 날 반영]** `vacate`(꼬리)·`maybeRecompute`(게이트)·`unbindObserverAt`(머리 첫 줄) 추출, slot-plan "raw 3형제" 절 동기 |
-| `H6-9` | ② | 🟢 | **[2026-09-03 M6 잔여 마감]** `Splice`의 물리 op 형태 — 정본 native* 절은 *"`Splice`도 `nativeExtract(…, removed, newElements)` 한 호출로 표현된다(리플로우 2회와 그 사이 창 제거)"*인데, 구현 `rawSplice`는 Blocker 합침으로 **recompute 1회**는 지키되 **물리 op은 요소별**(`rawUnmount` 역순 + `rawAdd`)이다. 한 호출로 만들려면 새 요소 중 중첩 Slot의 리프를 먼저 실체화만 하고(mount 없이) 리프를 모아 실은 뒤 마운트 플래그만 세우는 walk(= `mountSlotTree`를 플래그/물리로 쪼개는 새 헬퍼)가 필요 — 새 메커니즘이라 ② | ✅ **[2026-09-03 사용자 확정 — (b)]** *"사실, b가 정확한 구현이긴 해. 그리고 그걸 위해 collectLeaves 를 만들었던거 아녔어?"* — 마운트/언마운트를 플래그 walk(`markMountedTree`/`teardownTree`)와 물리 op 하나로 분리, `rawSplice`가 `deferPhysical`로 부기만 세운 뒤 리프를 모아 `nativeExtract(target, offset, removed, new)` 한 번(삽입만이면 `nativeInsert`). 부수로 일반 마운트/언마운트도 서브트리당 한 호출. `spec.slot` 19 스파이 단언, Studio 11/11(`audit/m6-remainder-studio-2026-09-03.md` 2절) |
+| `H6-9` | ② | 🟢 | **[2026-09-03 M6 잔여 마감]** `Splice`의 물리 op 형태 — 정본 native* 절은 *"`Splice`도 `nativeExtract(…, removed, newElements)` 한 호출로 표현된다(리플로우 2회와 그 사이 창 제거)"*인데, 구현 `rawSplice`는 Blocker 합침으로 **recompute 1회**는 지키되 **물리 op은 요소별**(`rawUnmount` 역순 + `rawAdd`)이다. 한 호출로 만들려면 새 요소 중 중첩 Slot의 리프를 먼저 실체화만 하고(mount 없이) 리프를 모아 실은 뒤 마운트 플래그만 세우는 walk(= `mountSlotTree`를 플래그/물리로 쪼개는 새 헬퍼)가 필요 — 새 메커니즘이라 ② | ✅ **[2026-09-03 사용자 확정 — (b)]** *"사실, b가 정확한 구현이긴 해. 그리고 그걸 위해 collectLeaves 를 만들었던거 아녔어?"* — 마운트/언마운트를 플래그 walk(`markMountedTree`/`teardownTree`)와 물리 op 하나로 분리, `rawSplice`가 `deferPhysical`로 부기만 세운 뒤 리프를 모아 `nativeExtract(target, offset, removed, new)` 한 번(삽입만이면 `nativeInsert`). 부수로 일반 마운트/언마운트도 서브트리당 한 호출. `spec.slot` 19 스파이 단언, Studio 11/11(`audit/studio/m6-remainder-studio-2026-09-03.md` 2절) |
 | `H6-10` | ① | 🟡 | **[M6 잔여 마감]** Slot 공개 표면이 `H-238` 미태깅(fork는 `dispose`만) — `H10-7`이 Tag/Attribute에서 닫은 것과 같은 결. `slot:Move(0, 1)` 같은 인자 검증 에러가 사용자 줄이 아니라 `Slot.luau`를 blame | ✅ 생성자 `Slot`·공개 메소드 전부 `setFuncLevel`(전부 테이블 저장 함수라 스파이크 27 인라이닝 규칙 충족), `spec.slot` 17이 blame 단언 |
 | `H6-11` | ① | 🟢 | **[M6 잔여 마감]** `spec.slot` 12의 `theFrame._destroyed` 단언이 **vacuous** — mock 프록시엔 그 필드가 없어(`data.destroyed`는 내부) 항상 `nil`이라 "파괴 안 됨"이 검증된 적이 없었다 | ✅ `mock.isDestroyed(inst)` 술어 신설, 12와 새 절 전부 그걸로 단언(실제로 파괴/생존이 갈리는 걸 확인) |
 | `H6-12` | ② | 🟡 | **[M6 잔여 마감 — 손 트레이싱, 통합 리뷰가 재현으로 확정]** `Owned = false` Slot(`Add(state)`의 래퍼 포함)이 **살아서 나갈 때 안쪽 요소의 소유권을 안 놓는다** — 파괴 walk(`destroySlotTree` → `unmountSlotTree`)뿐 아니라 **공개 `Extract`/`ExtractAll`/`Splice`로 State 요소를 빼낼 때도** 같다(`rawUnmount(래퍼)` → `unmountSlotTree`는 래퍼 자신의 요소를 반납 안 함). 리뷰 재현: `st = Source(g); s:Add(st); s:Extract(1)`은 `st`를 돌려주지만 `elementOwner[g]`가 버려진 래퍼로 남아 **다음 `s:Add(st)`가 "already mounted"**, `dispose(g)`도 거부 — 래퍼가 GC되면 통과라 비결정(정본 *"요소를 살려서 내보내는 경로는 소유권 반납을 GC에 맡기면 안 됨"* 위반). `:List` 안의 교체/제거는 `releaseElement → rawUnmount`로 반납하므로 그쪽은 멀쩡 | ✅ **[2026-09-03 사용자 확정 — (b), 좁은 처방]** *"우리가 래핑해 가지는 구현은 State -> Slot 구현 뿐이라서 … 래퍼라서 문제 되는 부분인지라, 그 부분만 좁게 해결하는게 맞아보여"* — `_wrapped ~= nil`인 슈가 래퍼가 요소로서 떠날 때(`leaveAsElement`: `rawUnmount`/비파괴 `rawReplace`/`rawSplice`)와 파괴 walk의 `_owned == false` 분기에서만 안쪽 요소 `releaseOwner`(`releaseSugarWrapper`). 재클레임 자리 없음 — 슈가 래퍼는 재마운트되지 않는다. 포탈·사용자 `Owned = false` 리스트는 그대로. `spec.slot` 18이 재-Add·`dispose`·`Remove` 뒤 재클레임 단언, Studio 실측 |
@@ -54,7 +54,7 @@
 
 **[2026-09-03 M6 잔여 마감 — 상태]** 아래 여섯이 **전부 닫혔다**(마지막
 실기기 검증은 같은 날 Studio 세션이 살아 있어 바로 실측 —
-`audit/m6-remainder-studio-2026-09-03.md`, 11/11 PASS).
+`audit/studio/m6-remainder-studio-2026-09-03.md`, 11/11 PASS).
 
 - ✅ **공개 CRUD 잔여** — `Move`/`Swap`/`Extract`/`Splice`/`Replace` +
   `collectLeaves` + `rawSwap`/`rawSplice` 구현(`Slot.luau`), `spec.slot` 17~19·21.
@@ -66,7 +66,7 @@
   mock/Roblox는 no-op이라 무해.)
 - ✅ **`KeyGone`의 파괴 분기** — `spec.slot` 20이 세 갈래(`nil` 파괴 / `Detach`
   홀드→재마운트 / 새 값 error)와 `Owned = false`의 언마운트-only를 단언.
-- ✅ **실기기 검증** — `audit/m6-remainder-studio-2026-09-03.md`: 공개 CRUD
+- ✅ **실기기 검증** — `audit/studio/m6-remainder-studio-2026-09-03.md`: 공개 CRUD
   다섯·중첩 Move의 실물 회귀 + Deferred 축(owner `Destroy()` 뒤
   `_detachCleanup`이 **한 틱 뒤** 홀드 요소를 정리 — 계약대로, `H-291` 일반론의
   한 사례) 11/11 PASS. (원문: Deferred 시그널 배달이 `_detachCleanup`/leaf 사망

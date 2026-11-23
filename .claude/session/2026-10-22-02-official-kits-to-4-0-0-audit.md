@@ -139,8 +139,8 @@ id: a406edbc-2 · summary: quad 4.0.0 준비: 킷 Kit(q) 전환·패키지화, T
 - 340472f7: `docs/how-to/11-library-on-quad.md`, 계획서, ROADMAP, 세션 기록 (L11446)
 - fa34d46c: 킷 `pesde.toml`, 루트 워크스페이스 `kits/*`, `scripts/check-version.py`(bump-kit), `scripts/publish.py`(--kits), `scripts/relink.sh`, `scripts/check-kit-surface.py`, `consumer-kits.project.json`, 태그 `quad_kit_roblox_*/3.0.0` (L11676, L11712, L11720, L11829, L11874, L12163)
 - 8404d7dd: `.claude/research/release-4.0.0-plan.md`, 킷 3.0.0 CHANGELOG 절단 되돌림, 3.0.0 태그 삭제 시도 (L12345, L12375, L12389)
-- 1270cbae: `.claude/audit/perf-studio-2026-10-22/` 성능 실측 (L12625, L12665)
-- Tween 파보기 커밋(해시 미기록): `.claude/research/tween-callback-structure.md` §11, `.claude/audit/tween-premises-2026-10-22/` (L12824, L12837)
+- 1270cbae: `.claude/audit/studio/perf-studio-2026-10-22/` 성능 실측 (L12625, L12665)
+- Tween 파보기 커밋(해시 미기록): `.claude/research/tween-callback-structure.md` §11, `.claude/audit/tween/premises-2026-10-22/` (L12824, L12837)
 - 2e8130f7: 에러 번호 통합, `scripts/error-codes.py` 공유 표시 규칙, CHANGELOG 대응표, `Property.luau` 정산 (L13186, L13277, L13302)
 - 0ce59408: `quad-roblox/src/Handlers/Property.luau` `PlaybackState` 분기 제거, 폐기 번호 접기 (L13339, L13353, L13494)
 - 4.0.0 bump: 패키지 다섯 개 버전, 문서, lock (L13393, L13406)
@@ -148,7 +148,7 @@ id: a406edbc-2 · summary: quad 4.0.0 준비: 킷 Kit(q) 전환·패키지화, T
 - 62ef1e1b, ea016200: 감사 2·3라운드 반영 (L13604, L13642)
 - 0fb5f44f: 리뷰 반영 (L13681, L13719)
 - c86e20f8: 최종 커밋, origin 푸시. 태그는 아직 f8829759 (L14067)
-- `.claude/audit/tween-settle-2026-11-04/REPORT.md`: 엔진 실측 보고서, 커밋 전 (L13813, L13957)
+- `.claude/audit/tween/settle-2026-11-04/REPORT.md`: 엔진 실측 보고서, 커밋 전 (L13813, L13957)
 - `docs/site/astro.config.mjs`: 허용 호스트 한 줄, 커밋 전 (L14088, L14106)
 - `docs/reference/errors/03-slot.md` 등: 폐기 절 헤딩 변경, 진행 중 (L14123)
 
@@ -242,7 +242,7 @@ id: a406edbc-3 · summary: quad 4.0.0 게시·태그·사이트 배포 후 quad_
 - `18aeebaa`: 킷 marker 관례와 breaking 결정 기록 (L14918)
 - `e292dd64`: `q.Marker.toState` 이름 변경 (L15660)
 - `380cf0b9`: base에 `SourceMarker`, `q.Marker.toSource` 추가 (L15756)
-- `.claude/audit/naming-marker-helper-2026-11-06/`: GPT·Gemini 이름 검토 원문과 대조 결과 (L15536)
+- `.claude/audit/naming/marker-helper-2026-11-06/`: GPT·Gemini 이름 검토 원문과 대조 결과 (L15536)
 - `kits/roblox-devui/src/Quad.luau`, `kits/roblox-material/src/Quad.luau`: `Source` props를 `SourceMarker`로 기계 치환, 커밋 안 됨 (L15761)
 
 ### 실측 수치

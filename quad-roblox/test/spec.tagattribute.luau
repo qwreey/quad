@@ -11,7 +11,7 @@
 	mock의 `gameShim` - CollectionService 네 멤버가 mock 인스턴스의 태그 저장소
 	위에서 돈다. Attr는 mock 인스턴스의 `SetAttribute`/`GetAttribute` 그대로.
 	실물 CollectionService/SetAttribute 회귀는 Studio 실측으로 본다.
-	Ref: 2026-09-03 M10 audit/m10-engine-axis-studio-2026-09-03.md
+	Ref: 2026-09-03 M10 audit/studio/m10-engine-axis-studio-2026-09-03.md
 ]]
 
 local Quad = require("../luau_packages/quad_base")

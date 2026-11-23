@@ -5,9 +5,9 @@
 > **[2026-10-16 신설 — 사용자 요청, 결정 없음]** `declaration-surface-plan.md` 4절 1번(값은 이름·타입은 클래스 타입, 백엔드 계약, `q.Raw`) 회신 중 사용자가
 > 배열 자리 타입 이름을 고르다 질문을 넓혔다: *"질문의 범위가 그렇게 국소적인게 아니라, 새로 들어올 Build 를 쓰는 네이밍들이 모두 자기서술적이고, 사용 빈도에 비해서
 > 네이밍이 그게 맞는가 의심되는 부분"*. 이 문서는 그 이름 전체를 한 표에 놓은 초안이다 — 초안 이름은 메인 제안이고 결정이 아니다. 실측 근거는
-> `audit/decl-typefn-probe-2026-10-16/REPORT.md`, 이름 탐색 둘은 `audit/naming-ctor-2026-10-16/`·`audit/naming-arritem-2026-10-16/`.
+> `audit/types/decl-typefn-probe-2026-10-16/REPORT.md`, 이름 탐색 둘은 `audit/naming/ctor-2026-10-16/`·`audit/naming/arritem-2026-10-16/`.
 >
-> **[2026-10-16 같은 날 — 검토(`audit/naming-table-review-2026-10-16/`) 뒤 사용자 결정]** 5절이 결정 목록이다 — 3절 표의 "초안" 칸 중 5절과 다른 것은 5절이 이긴다.
+> **[2026-10-16 같은 날 — 검토(`audit/naming/table-review-2026-10-16/`) 뒤 사용자 결정]** 5절이 결정 목록이다 — 3절 표의 "초안" 칸 중 5절과 다른 것은 5절이 이긴다.
 
 ## 1. 원칙(사용자 2026-10-16, 메인 정리)
 
@@ -92,7 +92,7 @@
 
 ## 5. 결정 [2026-10-16 — 사용자, 검토 뒤]
 
-검토는 `audit/naming-table-review-2026-10-16/`(Gemini 체계 검토 + sonnet 찬반 토론). 사용자: *"동의. ElemCtor 도 맞아보임. Into 도 ModifierInto 로 두는거 동의. modifierField 도 동의 … 다른 부분도 동의"*.
+검토는 `audit/naming/table-review-2026-10-16/`(Gemini 체계 검토 + sonnet 찬반 토론). 사용자: *"동의. ElemCtor 도 맞아보임. Into 도 ModifierInto 로 두는거 동의. modifierField 도 동의 … 다른 부분도 동의"*.
 - **값 `Elem "Frame"`은 그대로, 생성자 타입은 `ElemCtor<C>`**(타입 `Elem<C>`는 만들지 않는다). 토론이 "값·타입 이름을 갈라도 되나"로 좁혀졌고, 원칙 4를 "이름은 최종 산물을 가리킨다"로 읽으면
   `Elem "Frame"`의 산물은 `Frame`이라 `Elem<…>` 타입이 없어야 깨지지 않는다(Modifier도 이 읽기 — `Modifier "Frame"`의 산물이 `Modifier<Frame>`). 생성자 타입은 드물어 길어도 된다(원칙 1).
 - **`Into<C>` → `ModifierInto<C>`**(무엇으로 into인지 + 부모 접두). **[2026-10-20]** 뜻은 "C에 들어갈 수 있는 Modifier" 마커로 바뀐다(인터페이스 아님) — `research/declaration-surface-plan.md` 5절 끝 문단.
@@ -104,7 +104,7 @@
   부품 비노출)도 동의.
 - **표에 빠졌던 축**(Gemini 발견, 메인 확인 — 이름은 다음 개정에서; **[2026-10-20]** 공용 모듈 레코드는 D와 함께 삭제, 서명 타입·읽기 쪽 맵은 비노출, 매퍼 루트는 값·타입 짝, 탈출구는 사용자 클래스 맵 함수 `q.ForClasses<<Map>>()` 하나 — `research/declaration-surface-plan.md` 5절 끝): 공용 모듈 레코드 타입(`Declaration`·`DeclarationMapper`·`DeclarationModifier`), 서명 타입 `OnChangeFn`·`OutFn`(·`OnEventFn`),
   31 클래스 밖 동적 탈출구(지금 `D.New(name)`, 프로브 `NewLoose`), 매퍼 루트 센티널 타입.
-- **OnEvent·OnChange 커리** — 사용자: *"커리 꼴이 되면 타이핑 문제에 해결이 보일것 같다 … 오버라이딩으로 선택될 수 있는지 보는게 필요"*. 실측(`audit/decl-typefn-probe-2026-10-16/REPORT.md`
+- **OnEvent·OnChange 커리** — 사용자: *"커리 꼴이 되면 타이핑 문제에 해결이 보일것 같다 … 오버라이딩으로 선택될 수 있는지 보는게 필요"*. 실측(`audit/types/decl-typefn-probe-2026-10-16/REPORT.md`
   끝 절): 클래스 먼저 커리 `OnEvent "Frame" "MouseEnter" (fn)`는 제네릭·오버로드 둘 다 콜백에 문맥 타입이 흐르나 **오버로드는 이름 자동완성을 잃는다** — 확정 여부는 사용자 몫.
 - **[확정] OnEvent·OnChange는 클래스 먼저 커리 `OnEvent "Frame" "MouseEnter" (fn)`·`OnChange "Frame" "Visible" (fn)`, 둘째 호출은 제네릭(`K & keyof<…>` + `index<>`)** — 사용자:
   *"모양 자체는 커링으로 같기에. breaking 자체는 없을것임. 지금 가장 안정적인 방법인 그것으로 가자"*. 즉 둘째 호출의 타이핑 방식(제네릭↔오버로드)은 모양이 같아 나중에 바꿔도

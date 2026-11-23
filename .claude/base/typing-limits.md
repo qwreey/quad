@@ -90,7 +90,7 @@ status: active
 
 ## 1. ⭐ 재귀 제네릭이 다른 타입 인자로 자기를 반환하면 타입 안전성이 조용히 사라짐
 
-**실측 근거: `audit/type-recursion-issue/`**(REPORT.md + `spikes/`의 재현
+**실측 근거: `audit/types/type-recursion-issue/`**(REPORT.md + `spikes/`의 재현
 스파이크 — 개수는 폴더가 소스). 이게 이 문서에서 가장 크고, 가장 넓게
 영향을 주는 항목입니다.
 
@@ -201,7 +201,7 @@ export type State<T> = StateData<T> & {
 
 ### 그래서 우리가 하는 것 — ③ 선언 스타일: 인라인 대신 `typeof(named function)`
 
-**[2026-08-15 추가, 근거: `audit/type-recursive-issue-with-typeof/REPORT.md`]**
+**[2026-08-15 추가, 근거: `audit/types/type-recursive-issue-with-typeof/REPORT.md`]**
 ①②와 별개로 추가 검증된 **선언 스타일 규약**입니다 — ①의 "명시 바인딩
 강제" 원칙을 대체하지 않고, 그 위에 얹히는 보강입니다.
 
@@ -236,7 +236,7 @@ type State<T> = {
 - **콜백 파라미터는 여전히 명시 주석 필요**(`function(a0: State<T>)`) —
   ②의 "쪼개기"가 다루던 문제는 별개이고, `typeof`가 대신 풀어주지
   않습니다. 무주석이면 자유 타입 변수(`a0: unknown`에 가까움).
-  **[2026-08-15 추가 확인, `audit/type-recursive-issue-try-callback/`]**
+  **[2026-08-15 추가 확인, `audit/types/type-recursive-issue-try-callback/`]**
   사용자 요청으로 이 캐비엇을 뚫을 방법이 있는지 type function/메타테이블/
   오버로드/제네릭 디폴트 등 20개 formulation으로 재시도했으나 quad의
   `state:Compute(fn)` 단일 호출 모양을 유지한 채로는 여전히 못 뚫음(REPORT
@@ -432,7 +432,7 @@ RFC가 순수 내부 변경이고 우리 선언이 이미 그 대상 모양이�
 > 해보지 않았다.
 
 **[2026-08-15 확정, 근거: `luau-test/rewrite-required/16-type-store-key-typefunction.luau`,
-`audit/type-recursive-issue-with-typeof/REPORT.md` 6-1절 — 폐기 전 기록]**
+`audit/types/type-recursive-issue-with-typeof/REPORT.md` 6-1절 — 폐기 전 기록]**
 
 `Store<T>` → `{[K]: Source<V>}` 합성을 Luau `type function`으로 하는
 설계(`archive/surveys/2026-08-06-pre-implementation-audit.md` 1-10)는 그 시점 **설계와 실측 둘 다
@@ -461,7 +461,7 @@ function은 구체 타입에 대해서만 동작하는 실행 모델이라, RFC�
 주려는 "진짜 lazy expansion"과 다름 — `types` 라이브러리에 지연 적용을
 표현하는 API 자체가 없음). 이 항목(레코드 필드 합성)과 1번은 **서로
 다른 문제**이고, `type function`이 도와주는 건 이쪽뿐입니다. 상세는
-`audit/type-recursive-issue-with-typeof/REPORT.md` 6-2절.
+`audit/types/type-recursive-issue-with-typeof/REPORT.md` 6-2절.
 
 ---
 
@@ -574,7 +574,7 @@ local extended = checked:AddPlugin(somePlugin) -- 안 깨짐 — checked의 T �
   Luau 자체의 성질로만 기록해둔다. 사용자 관찰:
   *"K& 를 걸고 유니온 스트링을 걸면, K 가 싱글톤으로써, string 으로
   뭉개지지 않고 전해진다."* 대조 전량은
-  `audit/type-store-index-keyof/REPORT.md`.
+  `audit/types/type-store-index-keyof/REPORT.md`.
 - **⛔ 타입 레벨 `__call`은 죽은 경로다**(**[2026-08-25 실측]**) — `self`를
   못 받고(`Argument count mismatch`), `typeof(f<<T>>)`로 타입 인자를
   실어 나르는 것도 실패한다. 그래서 콜러블 팩토리는 `__call`이 아니라
@@ -726,7 +726,7 @@ A/B 실측). 실사용은 `quad-types`의 `TagConstructor`/`AttrConstructor`.
 비제네릭으로만 두고(Tag/Attr/Modifier), 제네릭 생성자엔 필드를 얹지 말 것**(옵션
 enum은 문자열 싱글톤 `"a" | "b"`로 — Fusion 관례와 같다).
 
-**[2026-11-06 재실측 — luau-lsp 1.70.1, `audit/ref-marker-h10-3-2026-11-06/`] H10-3의 정체와 잔여 구멍.**
+**[2026-11-06 재실측 — luau-lsp 1.70.1, `audit/types/ref-marker-h10-3-2026-11-06/`] H10-3의 정체와 잔여 구멍.**
 (1) **잔여 구멍은 닫혔다** — `setmetatable` 형의 `__call` 인자가 이제 검사된다(실물 `q.Tag(123)` 거부; `q.Attr`는 의도된
 `...any`). (2) **H10-3은 "제네릭 이중 통과"가 아니었다** — 솔버가 함수∩테이블 교집합을 값 없는 타입(never)으로
 다루는 것이 원인이다(교집합 값을 `local s: string = mk()`에 넣어도 진단이 없고, 호출 자리만 정상 검사된다). 그 필드를
@@ -764,7 +764,7 @@ enum은 문자열 싱글톤 `"a" | "b"`로 — Fusion 관례와 같다).
    호출 자리에서 잡히고, ~~**무주석 콜백의 파라미터가 추론된다**(`index<>`가
    파라미터 타입을 직접 만들어 주므로 — §7·`type-recursive-issue-try-callback/`
    의 "제네릭 콜백 인자에 컨텍스트가 안 흐른다"의 예외)~~.
-   **[2026-10-16 정정 — 사용자 VSCode 관측 + LSP 하네스, `audit/decl-typefn-probe-2026-10-16/`]** 예외가 아니다 —
+   **[2026-10-16 정정 — 사용자 VSCode 관측 + LSP 하네스, `audit/types/decl-typefn-probe-2026-10-16/`]** 예외가 아니다 —
    무주석 콜백은 **검사만** 된다: 본문 사용으로 `v`의 타입이 먼저 굳고, 그 뒤 콜백 전체가 `(index<…>) -> ()`와 대조돼
    잘못 쓰면 `function(v)` 자리에 `Expected this to be 'boolean', but got 'string'`이 뜬다(멤버를 거친 오용도 같음).
    **문맥 타입은 파라미터로 흘러들지 않는다** — `v` hover는 `unknown`, `v.` 자동완성 없음(luau-lsp 1.70.1, Studio도 이벤트
@@ -833,7 +833,7 @@ base는 `{ read __quadModifier: true }`(`QuadTypes.ModifierMarker`, `NewChild` �
 `Animate`는 `(self: any) -> State<Tween<any>>`(교차-T 음성 하나만 잃음 — **[2026-09-27 round13 E24 정정]** 실제로는 `:Apply` 결과가 무검사(8.29·§1)라 보간 불가 슬롯(`Name`·`FontFace`·`TextXAlignment`)에 `src:Apply(Animate{})`를 놓아도 통과한다 — Q34의 "타입 에러" 약속은 plain `q.Tween{}` 경로에만 성립). `State<T |
 Tween<T>>`를 슬롯 유니언에 넣는 건 어디든 too complex.
 
-**[2026-09-04 실측, M7 단위 ④ — `luau-test/done/31`, `audit/m7-unit4-as-modifier-2026-09-04.md`]**
+**[2026-09-04 실측, M7 단위 ④ — `luau-test/done/31`, `audit/studio/m7-unit4-as-modifier-2026-09-04.md`]**
 새 솔버(luau-lsp 1.69.0)의 유니언 서브타이핑 결함. 규칙:
 
 > 서브타입 테이블에 **자기 타입을 참조하는 함수 필드**가 있고, 슈퍼타입
@@ -947,7 +947,7 @@ Slot<Instance> = q.Slot()`는 전부 "too complex" 또는 불일치(배열 타�
   버그**(1번 ③ "시도했지만 채택 안 함") — quad는 이 formulation을
   안 쓰기로 해서 quad 쪽에서 더 팔 필요는 없지만, Luau 0.733의 실제
   솔버 버그로 보이므로 이미 알려진 이슈인지 확인 후 업스트림 제보
-  검토(최소 재현 9줄, `audit/type-recursive-issue-with-typeof/spikes/
+  검토(최소 재현 9줄, `audit/types/type-recursive-issue-with-typeof/spikes/
   08-metatable-BUG-contradictory-diagnostics.luau`).
 
 ## 8.10. `index<>`로 만든 파라미터 타입은 연산자 앞에서 `unknown`이다 (2026-09-07 7순회 `H-428`)
@@ -1039,10 +1039,10 @@ D 파일 안에서 유니언을 새로 조립하거나 유니언 인자로 인�
 
 - **인라인 `:Compute`**: `q.Declaration.Frame({ ZIndex = n:Compute(function(h) return h:Get() + 1 end) })`가 strict + 신 솔버에서 TypeError(*"Expected
   `(StateData<number>, number?, ...any) -> number` but got `<a>(t1) -> add<a, number>` … `Get` is a read-only property"*). 함수 **인자로 넘기는 테이블
-  리터럴 안**에서만 깨진다 — typed 파라미터·주석 대입(`local t: Rec = {...}`)·`:With`/`:Gate`/`:Apply`/`:Mapped` 인라인은 통과. ~~children 배열 자리~~ **[2026-09-27 round13 S6 정정]** children(숫자 키) 자리도 똑같이 깨진다 — `D.Frame({ q.Tag("Card"), count:Compute(function(c) … end) })`(GS 05)와 배열부에 직접 넣은 `state:Compute(function(c) … return D.TextLabel({…}) end)` 둘 다 named field와 같은 "Get is a read-only property" 에러(`audit/round13-s6-inline-compute/iso-g-*`·`iso-h-*`). 자리가 아니라 **인라인 `:Compute` 호출 자체**가 관건. 처방은 파라미터 타입 주석(`c: q.StateData<number>`) 또는 지역 변수 추출 — 단 Instance를 돌려주며 `nil` 분기가 있는 콜백은 지역 변수로 빼도 `Expected TextLabel, got nil`이라 반환형 주석(`function(c): TextLabel?`)까지 필요(`iso-h-*-after2`; **[2026-09-27 S10]** 실 문서 사례는 GS 14 §5 `:Single` 콜백 — 안쪽 `o:` 주석과 무관하게 이 두 에러가 나고 수정 전부터 그랬다, `audit/round13-s10-snippet-recheck/probe-gs14-min.luau`). **곁가지(원인 미규명)**: `n:Compute(function(s, previous, d) … end, doubled)`처럼 파라미터 셋 + 후행 dep의 무주석 Compute(GS 19:64)는 테이블 밖 평범한 대입에서도 결과 State가 무제약 타입이 돼(`local x: string = total`이 통과) 그 뒤 인라인 사용의 에러가 조용히 사라진다 — 8.13이 없어서가 아니라 앞선 추론 실패 때문(`gs19-laziness.luau`·`iso-f-total-type.luau`). **[같은 날 P-S6b로 닫힘 — 별개 구멍이 아니라 §1 그 자체]**: 무주석으로 받은 `:Compute` 결과는 파라미터 수·dep 유무·주석 여부와 **무관하게 전부** 에러 타입이다(quad 없는 최소 재현 매트릭스 `audit/round13-s6b-compute-hole/min-matrix.luau` — 변수는 "재귀 반환의 타입 인자가 `T`와 다른가" 하나; 같은 GS 19의 `doubled`(파라미터 하나·dep 없음)도 똑같이 무제약). 8.13 에러는 **리시버 타입이 살아 있을 때**(Source·주석 달린 State)만 뜨고, 리시버가 무주석 Compute 결과면 그 위의 호출은 통째로 무검사 — GS 19를 고친다면 바인딩 주석(`local total: q.State<number> =`)과 `s:` 주석을 같이. 처방 후보 다섯 중 통과하는 것은 바인딩 주석뿐(§1① 규칙 그대로; 단 RHS 콜백은 여전히 무검사). 곁 효과 하나(어느 항목에도 없던 관측): 후행 dep 파라미터 `d`는 `...any`에서 오므로 `any`고, 반환식에 `d:Get()`이 산술로 섞이면 `U = any`가 된다(비재귀 `Box<U>` 대조에서 확인) — quad-types `...any` 설계("콜백 안 dep 파라미터에 주석")를 어겼을 때의 비용이며 지금은 §1이 가려 관측되지 않는다. 문서 전수: 후행 dep을 넘기는 `:Compute` 12건 중 11건이 무주석 바인딩(core/03:91만 주석), 후행 dep 없는 것까지 합치면 무주석 바인딩 45줄·주석 14줄 — round13 `Q105`.
+  리터럴 안**에서만 깨진다 — typed 파라미터·주석 대입(`local t: Rec = {...}`)·`:With`/`:Gate`/`:Apply`/`:Mapped` 인라인은 통과. ~~children 배열 자리~~ **[2026-09-27 round13 S6 정정]** children(숫자 키) 자리도 똑같이 깨진다 — `D.Frame({ q.Tag("Card"), count:Compute(function(c) … end) })`(GS 05)와 배열부에 직접 넣은 `state:Compute(function(c) … return D.TextLabel({…}) end)` 둘 다 named field와 같은 "Get is a read-only property" 에러(`audit/round13/s6-inline-compute/iso-g-*`·`iso-h-*`). 자리가 아니라 **인라인 `:Compute` 호출 자체**가 관건. 처방은 파라미터 타입 주석(`c: q.StateData<number>`) 또는 지역 변수 추출 — 단 Instance를 돌려주며 `nil` 분기가 있는 콜백은 지역 변수로 빼도 `Expected TextLabel, got nil`이라 반환형 주석(`function(c): TextLabel?`)까지 필요(`iso-h-*-after2`; **[2026-09-27 S10]** 실 문서 사례는 GS 14 §5 `:Single` 콜백 — 안쪽 `o:` 주석과 무관하게 이 두 에러가 나고 수정 전부터 그랬다, `audit/round13/s10-snippet-recheck/probe-gs14-min.luau`). **곁가지(원인 미규명)**: `n:Compute(function(s, previous, d) … end, doubled)`처럼 파라미터 셋 + 후행 dep의 무주석 Compute(GS 19:64)는 테이블 밖 평범한 대입에서도 결과 State가 무제약 타입이 돼(`local x: string = total`이 통과) 그 뒤 인라인 사용의 에러가 조용히 사라진다 — 8.13이 없어서가 아니라 앞선 추론 실패 때문(`gs19-laziness.luau`·`iso-f-total-type.luau`). **[같은 날 P-S6b로 닫힘 — 별개 구멍이 아니라 §1 그 자체]**: 무주석으로 받은 `:Compute` 결과는 파라미터 수·dep 유무·주석 여부와 **무관하게 전부** 에러 타입이다(quad 없는 최소 재현 매트릭스 `audit/round13/s6b-compute-hole/min-matrix.luau` — 변수는 "재귀 반환의 타입 인자가 `T`와 다른가" 하나; 같은 GS 19의 `doubled`(파라미터 하나·dep 없음)도 똑같이 무제약). 8.13 에러는 **리시버 타입이 살아 있을 때**(Source·주석 달린 State)만 뜨고, 리시버가 무주석 Compute 결과면 그 위의 호출은 통째로 무검사 — GS 19를 고친다면 바인딩 주석(`local total: q.State<number> =`)과 `s:` 주석을 같이. 처방 후보 다섯 중 통과하는 것은 바인딩 주석뿐(§1① 규칙 그대로; 단 RHS 콜백은 여전히 무검사). 곁 효과 하나(어느 항목에도 없던 관측): 후행 dep 파라미터 `d`는 `...any`에서 오므로 `any`고, 반환식에 `d:Get()`이 산술로 섞이면 `U = any`가 된다(비재귀 `Box<U>` 대조에서 확인) — quad-types `...any` 설계("콜백 안 dep 파라미터에 주석")를 어겼을 때의 비용이며 지금은 §1이 가려 관측되지 않는다. 문서 전수: 후행 dep을 넘기는 `:Compute` 12건 중 11건이 무주석 바인딩(core/03:91만 주석), 후행 dep 없는 것까지 합치면 무주석 바인딩 45줄·주석 14줄 — round13 `Q105`.
   `luau-analyze`(구 솔버)는 통과라 `test.sh`는 못 보고 사용자 에디터는 본다. §1②의 "무주석으로 통과"는 이 자리엔 해당 없음. 우회: 별도 문장으로
   빼서 `local lbl: State<string> = n:Compute(...)`. 순수 Luau 최소 재현은 실패(`Box<T>` 모사는 신 솔버에서도 클린) — quad의 `StateData`/`State`
-  분리 + `previous: U?` + `...any` 조합 특유일 가능성, 원인 미확정. **[2026-10-06 원인 확인 — `audit/consumer-type-surface-2026-10-06/` F1]** 뿌리는
+  분리 + `previous: U?` + `...any` 조합 특유일 가능성, 원인 미확정. **[2026-10-06 원인 확인 — `audit/types/consumer-type-surface-2026-10-06/` F1]** 뿌리는
   quad 모양이 아니라 luau-lsp 1.69.0(Luau release 729)의 순수 Luau 한계다: **다른 호출의 인자인 테이블 리터럴 안에서 호출에 넘긴 람다는 기대 함수
   타입으로 매개변수가 정해지지 않고**, 본문 사용에서 구조 타입이 추론된다(`take({ cb(function(inst) … end) })` — 테이블이 인자가 아니거나 테이블이
   없으면 통과; 순수 재현 `probes/pure`의 repro_inline_lambda_pure). 같은 파일이 luau-analyze 0.734에서는 통과해 더 새 Luau에서 고쳐졌을 가능성이
@@ -1129,17 +1129,17 @@ indexer`; (b) `Param & { [AttrKey]: V }` 교집합은 평범한 배열 리터럴
 
 그런데 **luau-lsp 1.69.0은 적용 뒤에도 `CheckVersion`을 평가하지 않는다.** 원인을 좁히니 우리 코드가 아니다 — 한 줄짜리 `export type function Echo(t) return types.singleton(t:value()) end`를 다른 파일에 두고 `local a: M.Echo<"q"> = 5`를 검사하면 `luau-analyze`는 `Expected "q", got number`를 내지만 luau-lsp `analyze`는 진단 0이다(같은 파일 안의 type function은 luau-lsp도 정상 평가 — `print`·`types.never`·런타임 에러 전부 보인다). 즉 **모듈 경계를 넘는 type function은 luau-lsp에서 조용히 무효**다. 따라서 편집기에서 `CheckedQuad` 컴파일 타임 게이트는 여전히 안 보이고, 런타임 게이트(`UseProvider`의 버전 검사)가 정본이라는 사실은 그대로다. luau-lsp 버전을 올릴 때 이 프로브(`Echo` 두 파일)를 다시 돌려 보면 된다.
 
-**⚠️ [2026-09-16 정정 — 위 둘째 문단은 틀렸다.]** "모듈 경계를 넘는 type function은 luau-lsp에서 조용히 무효"는 우리 검사 명령의 **FFlag 구성**이 만든 관측이었다. 원인은 플래그 하나 — `LuauDoNotExportBrokenTypeFunction`. `luau-lsp analyze`는 옵션 없이 부르면 **모든 FFlag를 켠 채** 돈다(`--help`: *"--no-flags-enabled: do not enable all Luau FFlags by default"*), 그 상태에서 이 플래그가 `true`라 **정의 모듈이 자기 type function을 한 번도 인스턴스화하지 않으면 그 함수가 수출되지 않아** 소비자 쪽 `M.Fn<…>`이 진단 없이 `*error-type*`이 된다. Luau 컴파일 기본값과 Roblox 동기값(2026-09-16 clientsettingscdn)은 둘 다 `false`이고, VSCode 확장은 `--no-flags-enabled` + 동기값으로 서버를 띄우므로 **실사용자(VSCode 확장·Studio)에겐 이 문제가 없다** — `CheckedQuad` 편집기 게이트도 그쪽에선 2026-09-10 이후 줄곧 동작하고 있었다. 실측 경위·이분탐색은 `audit/d-factory-studio-probe-2026-09-16/REPORT.md`. 재현: `luau-lsp analyze --flag:LuauSolverV2=true --flag:LuauDoNotExportBrokenTypeFunction=false <소비자 파일>`이면 같은 바이너리가 정상 진단을 낸다. **규칙(8.22)**: 수출하는 type function은 정의 모듈 안에서 한 번 인스턴스화해 둔다("프라이밍") — 그러면 이 플래그가 켜져도(앞으로 기본값이 될 수 있다 — "전부 켬"에 든 플래그는 개발 중 동작이다) 소비자가 임의 인자로 쓸 수 있다(인스턴스화 한 번이 함수 전체를 열고, 인자는 달라도 된다 — 실측). ~~test.sh의 analyze는 그대로 "전부 켬"으로 둔다 — 프라이밍 누락을 미리 잡는 조기 경보다.~~ **[같은 날 code-review 정정]** 그 구성은 경보가 아니다 — 프라이밍 없는 함수의 오용은 소비자 쪽이 `*error-type*`으로 조용히 흡수돼 exit 0이다(실측; `CheckVersion`이 며칠간 미프라이밍인 채 통과한 것이 증거). 기계 규칙으로 대체: `scripts/type-surface-check.py`가 소스 폴더의 `export type function F`마다 같은 파일에 `F<` 인스턴스화가 있는지 검사한다(test.sh 게이트).
+**⚠️ [2026-09-16 정정 — 위 둘째 문단은 틀렸다.]** "모듈 경계를 넘는 type function은 luau-lsp에서 조용히 무효"는 우리 검사 명령의 **FFlag 구성**이 만든 관측이었다. 원인은 플래그 하나 — `LuauDoNotExportBrokenTypeFunction`. `luau-lsp analyze`는 옵션 없이 부르면 **모든 FFlag를 켠 채** 돈다(`--help`: *"--no-flags-enabled: do not enable all Luau FFlags by default"*), 그 상태에서 이 플래그가 `true`라 **정의 모듈이 자기 type function을 한 번도 인스턴스화하지 않으면 그 함수가 수출되지 않아** 소비자 쪽 `M.Fn<…>`이 진단 없이 `*error-type*`이 된다. Luau 컴파일 기본값과 Roblox 동기값(2026-09-16 clientsettingscdn)은 둘 다 `false`이고, VSCode 확장은 `--no-flags-enabled` + 동기값으로 서버를 띄우므로 **실사용자(VSCode 확장·Studio)에겐 이 문제가 없다** — `CheckedQuad` 편집기 게이트도 그쪽에선 2026-09-10 이후 줄곧 동작하고 있었다. 실측 경위·이분탐색은 `audit/studio/d-factory-studio-probe-2026-09-16/REPORT.md`. 재현: `luau-lsp analyze --flag:LuauSolverV2=true --flag:LuauDoNotExportBrokenTypeFunction=false <소비자 파일>`이면 같은 바이너리가 정상 진단을 낸다. **규칙(8.22)**: 수출하는 type function은 정의 모듈 안에서 한 번 인스턴스화해 둔다("프라이밍") — 그러면 이 플래그가 켜져도(앞으로 기본값이 될 수 있다 — "전부 켬"에 든 플래그는 개발 중 동작이다) 소비자가 임의 인자로 쓸 수 있다(인스턴스화 한 번이 함수 전체를 열고, 인자는 달라도 된다 — 실측). ~~test.sh의 analyze는 그대로 "전부 켬"으로 둔다 — 프라이밍 누락을 미리 잡는 조기 경보다.~~ **[같은 날 code-review 정정]** 그 구성은 경보가 아니다 — 프라이밍 없는 함수의 오용은 소비자 쪽이 `*error-type*`으로 조용히 흡수돼 exit 0이다(실측; `CheckVersion`이 며칠간 미프라이밍인 채 통과한 것이 증거). 기계 규칙으로 대체: `scripts/type-surface-check.py`가 소스 폴더의 `export type function F`마다 같은 파일에 `F<` 인스턴스화가 있는지 검사한다(test.sh 게이트).
 
 ## 8.19. 제네릭 팔이 든 함수 오버로드(교집합)는 신 솔버가 제네릭 팔을 고르지 못한다 — `Slot:Single`은 한 시그니처로 (2026-09-11 실측)
 
 `Slot:Single`을 `:List`처럼 `<Item, UD>`로 바꾸면서(D10, 사용자 확정) `updateFn` 생략 슈거만 `Item = T`로 묶고 싶어
 `((self, state: T? | StateMarker<T?>, updateFn: nil?, opts?) -> Slot<T>) & (<Item, UD>(self, state: Item? | StateMarker<Item?>, updateFn: (…) -> (any, UD?), opts?) -> Slot<T>)`
-두 팔을 교집합으로 뒀다(순서 양쪽 다 시도). 결과(luau-lsp 1.69, `LuauSolverV2`): 매핑 `updateFn`을 주는 호출이 *"None of the overloads for function that accept 3 arguments are compatible"*로 죽고, "Available overloads"에 제네릭 팔이 나열되긴 하나 선택되지 않는다. 비제네릭 팔만 있는 교집합(`Apply`의 두 팔)은 되므로, 실패 조건은 **팔 하나가 메소드 제네릭인 것**. 한 시그니처 `Single: <Item, UD>(self, state: Item? | StateMarker<Item?>, updateFn: (… )?, opts?)`로 두면 양성 넷(매핑·identity·리터럴+opts·`:List` 대조군, `quad-roblox/test/spec.slottypes.luau`) 전부 통과하고, 그 대가로 identity 슈거에 원소가 아닌 State(`Source<string?>`)를 넘기는 오용을 타입이 못 잡는다 — 런타임 가드(`Slot: this backend cannot mount this value`)가 잡으므로 수용. ~~`Item?` 형태의 파라미터 추론은 문제 없었다(`Source<string?>` → `Item = string`)~~ **[2026-09-27 round13 E33 정정]** 틀렸다 — 매핑 `updateFn`을 주는 호출은 타입 인자를 명시(`sl:Single<<string, nil>>(…)`)하거나 `ctx`를 `Item = any`로 주석해야만 통과한다: 무주석 람다는 `ctx`가 `unknown`으로 굳고, `ctx`를 `Item = string`으로 정확히 주석하면 *"No valid instantiation could be inferred for generic type parameter Item"*(`Item?` 팔이 넘긴 State 자체를 `Item`의 하한으로 잡음). 게이트 `spec.slottypes.luau` 24행이 바로 `Ctx<any, number>` 모양이라 이 결함을 못 봤다. `:List`는 같은 무주석 람다로 통과(대조군). 재현 `audit/round13-e33-reference-signatures/probe_single3.luau`; 처방은 round13 `Q121`.
+두 팔을 교집합으로 뒀다(순서 양쪽 다 시도). 결과(luau-lsp 1.69, `LuauSolverV2`): 매핑 `updateFn`을 주는 호출이 *"None of the overloads for function that accept 3 arguments are compatible"*로 죽고, "Available overloads"에 제네릭 팔이 나열되긴 하나 선택되지 않는다. 비제네릭 팔만 있는 교집합(`Apply`의 두 팔)은 되므로, 실패 조건은 **팔 하나가 메소드 제네릭인 것**. 한 시그니처 `Single: <Item, UD>(self, state: Item? | StateMarker<Item?>, updateFn: (… )?, opts?)`로 두면 양성 넷(매핑·identity·리터럴+opts·`:List` 대조군, `quad-roblox/test/spec.slottypes.luau`) 전부 통과하고, 그 대가로 identity 슈거에 원소가 아닌 State(`Source<string?>`)를 넘기는 오용을 타입이 못 잡는다 — 런타임 가드(`Slot: this backend cannot mount this value`)가 잡으므로 수용. ~~`Item?` 형태의 파라미터 추론은 문제 없었다(`Source<string?>` → `Item = string`)~~ **[2026-09-27 round13 E33 정정]** 틀렸다 — 매핑 `updateFn`을 주는 호출은 타입 인자를 명시(`sl:Single<<string, nil>>(…)`)하거나 `ctx`를 `Item = any`로 주석해야만 통과한다: 무주석 람다는 `ctx`가 `unknown`으로 굳고, `ctx`를 `Item = string`으로 정확히 주석하면 *"No valid instantiation could be inferred for generic type parameter Item"*(`Item?` 팔이 넘긴 State 자체를 `Item`의 하한으로 잡음). 게이트 `spec.slottypes.luau` 24행이 바로 `Ctx<any, number>` 모양이라 이 결함을 못 봤다. `:List`는 같은 무주석 람다로 통과(대조군). 재현 `audit/round13/e33-reference-signatures/probe_single3.luau`; 처방은 round13 `Q121`.
 
 ## 8.20. `<<I>>`로 고정한 생명주기 훅 콜백 안에서 `inst:GetChildren()`의 반환이 `unknown`이 된다 (2026-09-11 실측, GS 08 작성 중)
 
-`q.OnRendered<<Frame>>(function(inst) print(#inst:GetChildren()) end)`가 신 솔버 strict에서 `Operator '#' could not be applied to operand of type unknown`. 같은 식이 최상위나 `PostRef<Frame?>`의 `:Callback` 콜백에서는 통과하고, 같은 콜백 안의 `inst.Size`·`inst.ClassName`·`inst:FindFirstChildOfClass(...)`도 통과한다 — **제네릭 파라미터 `I`로 들어온 인스턴스의 배열 반환 메소드만** 걸린다. 우회는 지역 변수 주석 `const kids: { Instance } = inst:GetChildren()`(**[2026-09-27 E27 정정]** GS 훅 장(지금 09장)이 한때 그 형태였으나 `d3790cdc`에서 주석을 지워 지금 `09-lifecycle-hooks.md` 98행은 무주석 `const kids = inst:GetChildren()`이고 strict에서 이 진단이 그대로 난다 — GS는 nonstrict 전제라 방치, `audit/round13-e27-gs-chain/probe-09-inline-hooks-strict.luau`. 부수 관측: 생성자 테이블 안에서는 `q.OnCreated<<Frame>>`의 콜백 파라미터도 `Frame`으로 고정되지 않고 구조 추론된다 — 테이블 밖에선 `Frame`으로 잡힘(`probe-09-standalone-hooks-strict.luau`)). `reference/sugar/04-lifecycle-hooks.md`의 예제는 `inst.Size`/`inst.ClassName`이라 지금은 안 걸리지만, 자식 순회 예제를 넣을 때 같은 벽 — 8.16과 같은 뿌리(훅의 `I`는 타입 인자로만 채워진다)로 보이나 원인은 좁히지 않았다.
+`q.OnRendered<<Frame>>(function(inst) print(#inst:GetChildren()) end)`가 신 솔버 strict에서 `Operator '#' could not be applied to operand of type unknown`. 같은 식이 최상위나 `PostRef<Frame?>`의 `:Callback` 콜백에서는 통과하고, 같은 콜백 안의 `inst.Size`·`inst.ClassName`·`inst:FindFirstChildOfClass(...)`도 통과한다 — **제네릭 파라미터 `I`로 들어온 인스턴스의 배열 반환 메소드만** 걸린다. 우회는 지역 변수 주석 `const kids: { Instance } = inst:GetChildren()`(**[2026-09-27 E27 정정]** GS 훅 장(지금 09장)이 한때 그 형태였으나 `d3790cdc`에서 주석을 지워 지금 `09-lifecycle-hooks.md` 98행은 무주석 `const kids = inst:GetChildren()`이고 strict에서 이 진단이 그대로 난다 — GS는 nonstrict 전제라 방치, `audit/round13/e27-gs-chain/probe-09-inline-hooks-strict.luau`. 부수 관측: 생성자 테이블 안에서는 `q.OnCreated<<Frame>>`의 콜백 파라미터도 `Frame`으로 고정되지 않고 구조 추론된다 — 테이블 밖에선 `Frame`으로 잡힘(`probe-09-standalone-hooks-strict.luau`)). `reference/sugar/04-lifecycle-hooks.md`의 예제는 `inst.Size`/`inst.ClassName`이라 지금은 안 걸리지만, 자식 순회 예제를 넣을 때 같은 벽 — 8.16과 같은 뿌리(훅의 `I`는 타입 인자로만 채워진다)로 보이나 원인은 좁히지 않았다.
 
 ## 8.21. 비균일 재귀 제네릭보다 **앞에 선언된** 별칭이 그걸 인스턴스화하면 그 참조가 통째로 에러 타입(any)이 된다 — `State`/`Source`는 파일 앞쪽에, 참조하는 별칭은 그 뒤에 (2026-09-15 실측, **신 솔버 전용**)
 
@@ -1166,7 +1166,7 @@ indexer`; (b) `Param & { [AttrKey]: V }` 교집합은 평범한 배열 리터럴
 
 > **⚠️ [2026-10-20 뒤집힘 — 3.4.0]** 아래 "결정(사용자, 2026-09-16): 지금의 생성 `Declaration`이 stable 표면이다"는 2026-10-16 사용자 결정("이전 D는 포기하자")으로 뒤집혔고 3.4.0에서 생성 `Declaration`은 지워졌다 — 표면은 타입 함수(`base/surface-plan.md`). 프라이밍·체커마다 다른 클래스 데이터 관측은 그대로 유효하다.
 
-생성 `Declaration`(5250줄)을 Luau type function으로 대체할 수 있는지 luau-lsp 1.69.0(핀 defs)·사용자 VSCode(확장 — 정의 파일은 확장이 받는 globalTypes PluginSecurity 판, 레포 밖)·Studio 셋에서 실측했다(팩·결과 `audit/d-factory-studio-probe-2026-09-16/`, 결정 `session/2026-09-16-01-d-typefunction-measurement.md`). 남기는 사실:
+생성 `Declaration`(5250줄)을 Luau type function으로 대체할 수 있는지 luau-lsp 1.69.0(핀 defs)·사용자 VSCode(확장 — 정의 파일은 확장이 받는 globalTypes PluginSecurity 판, 레포 밖)·Studio 셋에서 실측했다(팩·결과 `audit/studio/d-factory-studio-probe-2026-09-16/`, 결정 `session/2026-09-16-01-d-typefunction-measurement.md`). 남기는 사실:
 
 - **프라이밍 규칙** — 8.18 정정 참고. `export type function F(...)`를 두는 모듈은 `type _Prime = F<…>` 같은 인스턴스화를 하나 둔다(`export`는 불필요하고 공개 이름만 늘린다 — code-review 실측)(`type-version-check`에 2026-09-16 적용). 이 세션이 만들 뻔한 팩토리 생성기 출력에도 같은 규칙이 든다.
 - **type function은 extern(클래스) 타입을 걸어 올라갈 수 있다**: `cls:properties()`(그 레벨만), `cls:readparent()`, `tostring(cls)`가 클래스 이름. `:name()`·`:parent()`는 없다. `types.newtable`의 props 인자는 `{[type]: {read: type?, write: type?}}`(optional 주석이 아니면 본문 검사가 거부), ~~`types.optional`은 없다~~(**[2026-11-19 정정]** 있다 (2026-11-19 실측 — luau-lsp 1.70.1과 최신 Studio Script Analysis가 같은 결과, 사용자 결정 desk Q3로 최소 버전 1.70.1); 옛 우회: `unionof(t, singleton(nil))`).
@@ -1189,7 +1189,7 @@ indexer`; (b) `Param & { [AttrKey]: V }` 교집합은 평범한 배열 리터럴
 
 ## 8.25. 왼쪽이 교집합인 값은 구조 타입 하나에 대조할 때 **모든 조각**이 만족해야 한다 — `Source<T>`를 "마커 + `{ read Set }`"로 받을 수 없다 (2026-09-21 실측, 신 솔버; **원인 서술은 2026-10-06 정정 — 아래 배너**)
 
-> **[2026-10-06 정정 — 원인 서술과 "유일한 답" 결론; 근거 `audit/consumer-type-surface-2026-10-06/`의 "이미 알려진 한계와의 구분" 절]** 아래 표의 관측(다섯 모양 중 넷이 `q.Source("")`를 거부)은 그 조사의 원본 트리에서도 재현됐다(`probes/real/real_825` — 세 줄 그대로 실패). 그러나 **원인은 "교집합 조각을 따로 대조"가 아닐 가능성이 높다**: `StateData`·`State`·`Source`의 메소드를 `read` + 수신자 `self: any`로 바꾼 사본(`cov`)에서는 비제네릭 두 모양(`{ read Set: (self: any, value: string) -> any }`, `StateMarker<string> & { read Set: … }`)이 `q.Source("")`를 받고 음성(주석 단 `State<string>`, `q.Source(5)`)은 계속 거부했다. 즉 실제 원인은 **`Source`의 수신자 `self: Source<T>`가 목표의 `self: any`와 반공변 자리에서 맞지 않는 것**으로 보인다(제네릭 모양 `<T>(… M<T> & { read Set })`의 실패는 8.36의 A1 — 교집합 + 반공변 `T`). 결론의 "전체형 `Source<T>`가 유일한 답"도 반례가 있다 — 원본 타입 그대로에서 `self: never`로 적은 평평한 쓰기 마커(`{ read __quadState: true, read __quadStateValue: T, read Get: (self: never) -> T, read Set: (self: never, v: T) -> any }`)가 `q.Source`를 받고 파생 State·다른 `T`를 거부했다(`probes/real/real_never`, 어긋남 0). 다만 그 모양을 공개 타입으로 내는 갈래는 **사용자가 기각**했고(2026-10-06 — *"일시적 타입을 제공하는 꼴 같아서 … source 에만 선택적으로 이걸 풀어준다는건 다른 곳도 나도 해줘요 하고 나올 이유가 충분해"*), `q.Out`의 `src` 자리는 전체형 `Source<T>`(+ `type-surface: allow`) 그대로다 — 이 정정은 원인 기록이지 표면 변경이 아니다. 메인이 직접 다시 돌리지는 않았다(조사 결과 파일 `probes/results.txt` 대조).
+> **[2026-10-06 정정 — 원인 서술과 "유일한 답" 결론; 근거 `audit/types/consumer-type-surface-2026-10-06/`의 "이미 알려진 한계와의 구분" 절]** 아래 표의 관측(다섯 모양 중 넷이 `q.Source("")`를 거부)은 그 조사의 원본 트리에서도 재현됐다(`probes/real/real_825` — 세 줄 그대로 실패). 그러나 **원인은 "교집합 조각을 따로 대조"가 아닐 가능성이 높다**: `StateData`·`State`·`Source`의 메소드를 `read` + 수신자 `self: any`로 바꾼 사본(`cov`)에서는 비제네릭 두 모양(`{ read Set: (self: any, value: string) -> any }`, `StateMarker<string> & { read Set: … }`)이 `q.Source("")`를 받고 음성(주석 단 `State<string>`, `q.Source(5)`)은 계속 거부했다. 즉 실제 원인은 **`Source`의 수신자 `self: Source<T>`가 목표의 `self: any`와 반공변 자리에서 맞지 않는 것**으로 보인다(제네릭 모양 `<T>(… M<T> & { read Set })`의 실패는 8.36의 A1 — 교집합 + 반공변 `T`). 결론의 "전체형 `Source<T>`가 유일한 답"도 반례가 있다 — 원본 타입 그대로에서 `self: never`로 적은 평평한 쓰기 마커(`{ read __quadState: true, read __quadStateValue: T, read Get: (self: never) -> T, read Set: (self: never, v: T) -> any }`)가 `q.Source`를 받고 파생 State·다른 `T`를 거부했다(`probes/real/real_never`, 어긋남 0). 다만 그 모양을 공개 타입으로 내는 갈래는 **사용자가 기각**했고(2026-10-06 — *"일시적 타입을 제공하는 꼴 같아서 … source 에만 선택적으로 이걸 풀어준다는건 다른 곳도 나도 해줘요 하고 나올 이유가 충분해"*), `q.Out`의 `src` 자리는 전체형 `Source<T>`(+ `type-surface: allow`) 그대로다 — 이 정정은 원인 기록이지 표면 변경이 아니다. 메인이 직접 다시 돌리지는 않았다(조사 결과 파일 `probes/results.txt` 대조).
 
 **계기**: `q.Out(name, src)`(되쓰기 슈거, `archive/surveys/2026-09-21-upward-flow-plan.md` 8절)의 `src` 자리를 8.11 규칙대로 마커로 받되 "쓸 수 있는
 값"만 통과시키려고 `StateMarker<T> & { read Set: (self: any, value: T) -> any }`로 적었더니 `q.Source("")`를 넘기는 양성 호출이
@@ -1218,7 +1218,7 @@ indexer`; (b) `Param & { [AttrKey]: V }` 교집합은 평범한 배열 리터럴
 
 **최소 재현**(quad 없이): `type Box<T> = { read V: T, Put: (self: Box<T>, v: T) -> () }`에 대해 `local function G1(b: Box<number>?) end`을
 `G1((nil :: any) :: Box<string>)`으로 불러도 진단이 0이다(luau-analyze 0.734·luau-lsp 1.69.0 둘 다 동일 — 재현 파일
-`.claude/audit/round13-e7-types-probe.luau`의 `box2.luau` 블록). 조건은 **자기 재귀 메소드**(`Put`의 시그니처가 `self: Box<T>`로 자기 타입을
+`.claude/audit/round13/e7-types-probe.luau`의 `box2.luau` 블록). 조건은 **자기 재귀 메소드**(`Put`의 시그니처가 `self: Box<T>`로 자기 타입을
 받음)와 **옵셔널(유니언) 파라미터 자리**가 **동시**일 때뿐이다 — 자기 재귀 메소드가 없는 `Box4<T> = { Put: (v: T) -> () }`는 옵셔널이든
 아니든 정상 거부되고, 자기 재귀 메소드가 있어도 **비옵셔널 직접 매개변수**(`function R1(r: q.Ref<Frame?>) end`)나 `State<number>?`/`Source<number>?`
 (같은 옵셔널 자리인데도, 아래 "대조" 참고) 자리는 정상 거부된다.
@@ -1237,7 +1237,7 @@ Luau 쪽 한계라 quad 결함이 아니고, 처방은 미정이다 — 상류 �
 
 ## 8.27. 제네릭 K에 의존하는 type function이 `Source<any>`로 줄어드는 자리는 통과하지 못한다 — 직접 쓴 `Source<any>`는 통과한다 (2026-09-26 스파이크, luau-lsp 1.69.0 신 솔버; round13 Q87)
 
-`q.Out`의 `src: Source<index<PropTypesRead, K>>`에서 생성 맵의 값이 `any`인 이름(클래스 간 충돌 여섯 — `CanvasSize`/`Color`/`Offset`/`Padding`/`Style`/`Transparency`)은 올바른 `Source<UDim2>`를 넘겨도 23건 진단으로 거부된다(`Expected this to be exactly …` — `Source`의 불변 T 자리마다 한 번). 좁혀 본 결과(`audit/round13-q87-spike/candidates/`의 mini 프로브): `Source<index<P, "A">>`(비제네릭, 주석 시점에 이미 `any`)·`<K>(…, Source<any>)`·`<K>(…, Source<Id<any>>)`·K 의존이지만 `any`가 아닌 결과는 통과하고, **`<K>(K & keyof P, Source<index<P, K>>)`에서 `P.A`가 `any`인 경우와 `index<{ A: Source<any> }, K>`처럼 type function이 `Source<any>` 전체를 내는 경우만 실패**한다. 추론(미확정): 보류된 type function 적용을 상대로 기록된 "같은가" 대조가 `any`로 줄어든 뒤에도 실패로 남고, 직접 쓴 `Source<any>`만 `any` 특례를 탄다.
+`q.Out`의 `src: Source<index<PropTypesRead, K>>`에서 생성 맵의 값이 `any`인 이름(클래스 간 충돌 여섯 — `CanvasSize`/`Color`/`Offset`/`Padding`/`Style`/`Transparency`)은 올바른 `Source<UDim2>`를 넘겨도 23건 진단으로 거부된다(`Expected this to be exactly …` — `Source`의 불변 T 자리마다 한 번). 좁혀 본 결과(`audit/round13/q87-spike/candidates/`의 mini 프로브): `Source<index<P, "A">>`(비제네릭, 주석 시점에 이미 `any`)·`<K>(…, Source<any>)`·`<K>(…, Source<Id<any>>)`·K 의존이지만 `any`가 아닌 결과는 통과하고, **`<K>(K & keyof P, Source<index<P, K>>)`에서 `P.A`가 `any`인 경우와 `index<{ A: Source<any> }, K>`처럼 type function이 `Source<any>` 전체를 내는 경우만 실패**한다. 추론(미확정): 보류된 type function 적용을 상대로 기록된 "같은가" 대조가 `any`로 줄어든 뒤에도 실패로 남고, 직접 쓴 `Source<any>`만 `any` 특례를 탄다.
 
 부수 관측 둘: (1) **교집합 오버로드**(`OutFn = F1 & F2`)에서는 K가 문자열 싱글턴으로 추론되지 않고 `string`으로 넓어져(`Property 'string' does not exist on type 'PropTypesRead'`, 반환 `Desc<string>`) 비충돌 이름까지 D 문맥에서 실패한다 — 8.25의 마커+`{ read Set }`도 오버로드 층에서 먼저 막힌다. (2) 생성기가 충돌 이름에 `any` 대신 유니언(`UDim2 | Vector2`)을 내면 불변 `Source<T>` 때문에 `Source<UDim2>`가 들어가지 않고, `OnChange` 콜백은 반공변이라 `(Color3) -> ()`가 `(Color3 | ColorSequence) -> ()` 자리에 들어가지 않아 `spec.onchangetypes`가 회귀한다.
 
@@ -1253,17 +1253,17 @@ Luau 쪽 한계라 quad 결함이 아니고, 처방은 미정이다 — 상류 �
 
 ## 8.29. 선언된 테이블 타입의 제네릭 함수 필드는 `U`가 인자도 결과도 제약하지 않는다 — `mod:Apply(factory)`는 무검사 (2026-09-27 round13 E14 실측, luau-lsp 1.69.0·luau-analyze 0.734 공통)
 
-`Apply: <U>(self: any, factory: (any) -> U) -> U`를 **타입 별칭 안에 선언된 함수 필드**로 두면, `:`로 부르든 `.`로 부르든 `U`가 결과를 제약하지 않는다 — `D.Modifier.Frame():Apply(Boldify)`(TextButton으로 주석 단 팩토리)·`local z: number = D.Modifier.TextButton():Apply(Boldify)`·`D.Frame({ D.Modifier.TextButton():Apply(Boldify) })` 전부 진단 0. 대조군: 같은 값을 `local v: R.TextButtonModifier`에 담으면 거부된다. quad 없는 최소 재현은 `audit/round13-e14-types5.luau` — 자유 함수이거나 **추론된** 테이블의 제네릭 함수는 정상적으로 잡히고, 선언된 테이블 타입의 필드만 이렇다. 8.9 처방 1의 "주석 붙인 팩토리는 그대로 타입드"·roblox/03의 "주석을 달아야 클래스 검사가 살아난다"는 이 실측으로 정정했다. 8.15 "부수"가 `state:Apply` 결과 무검사를 Compute 순환 타입 탓으로 적었는데 이쪽이 더 일반적인 원인일 수 있다 — **[P-S6b 정정]** 적어도 `Compute`에는 해당하지 않는다(비재귀 `Box<U>` 대조에서 `U`는 정상 추론 — `Compute`의 무검사는 §1의 반환 래핑이지 `U` 추론 실패가 아님; `Apply` 쪽은 미확인). 상류 보고 후보(Q86과 같은 묶음).
+`Apply: <U>(self: any, factory: (any) -> U) -> U`를 **타입 별칭 안에 선언된 함수 필드**로 두면, `:`로 부르든 `.`로 부르든 `U`가 결과를 제약하지 않는다 — `D.Modifier.Frame():Apply(Boldify)`(TextButton으로 주석 단 팩토리)·`local z: number = D.Modifier.TextButton():Apply(Boldify)`·`D.Frame({ D.Modifier.TextButton():Apply(Boldify) })` 전부 진단 0. 대조군: 같은 값을 `local v: R.TextButtonModifier`에 담으면 거부된다. quad 없는 최소 재현은 `audit/round13/e14-types5.luau` — 자유 함수이거나 **추론된** 테이블의 제네릭 함수는 정상적으로 잡히고, 선언된 테이블 타입의 필드만 이렇다. 8.9 처방 1의 "주석 붙인 팩토리는 그대로 타입드"·roblox/03의 "주석을 달아야 클래스 검사가 살아난다"는 이 실측으로 정정했다. 8.15 "부수"가 `state:Apply` 결과 무검사를 Compute 순환 타입 탓으로 적었는데 이쪽이 더 일반적인 원인일 수 있다 — **[P-S6b 정정]** 적어도 `Compute`에는 해당하지 않는다(비재귀 `Box<U>` 대조에서 `U`는 정상 추론 — `Compute`의 무검사는 §1의 반환 래핑이지 `U` 추론 실패가 아님; `Apply` 쪽은 미확인). 상류 보고 후보(Q86과 같은 묶음).
 
 ## 8.30. 생성자 테이블의 숫자 키 자리에 인라인으로 넣은 무주석 `state:Observer(function(t) … end)`는 `t`가 `unknown`으로 굳는다 — 8.13의 이웃, `t: StateData<T>` 주석이 처방 (2026-09-27 round13 E15 실측, luau-lsp 1.69.0 신 솔버)
 
 > **[2026-11-08 재측정 — luau-lsp 1.70.1, 전체 감사]** 이 절의 "파라미터가 풀리지 않는다/`unknown`으로 굳는다"는 1.70.1에서 더 나지 않는다 — 함수 인자 테이블 리터럴 안의 인라인 `:Compute`와 숫자 키 자리의 인라인 `:Observer`·`PreRef:Callback` 모두 무주석 매개변수가 추론되어 안의 오용이 잡힌다. 남는 구멍은 **인라인 `:Compute`의 반환 타입이 그 프로퍼티와 대조되지 않는 것**(숫자를 `Text`에 돌려줘도 조용하다) — 그래서 "주석 단 지역 변수로 빼라" 권고는 그대로다. 사용자 문서(시작하기 05·08, how-to 01·02)는 같은 날 고쳤다.
 
-같은 코드를 독립 문장으로 쓰면 `local n: number = t:Get()`(t는 `State<string>`)가 잡히는데(`audit/round13-e15-probe-types-iso2.luau` J7), `D.Frame { …, count:Observer(function(t) … end) }`처럼 **children 자리에 인라인**이면 같은 줄이 진단 없이 통과한다(J1 — 검사가 꺼진 것). 값에 `#`·산술을 쓰면 `Operator '#' could not be applied to operand of type unknown`으로 거부된다(I2~I4). Source든 주석 붙은 `q.State<string>`(Compute·Debounce 결과)든 같다. `t: q.StateData<string>` 주석이면 정상(J5); `Effect`의 클로저 읽기는 정상(J6). 8.13이 "children 배열 자리는 통과"라 적은 것은 인라인 `:Compute`에 한한 관측이었다 — Observer 콜백은 그 자리에서 파라미터 타입을 잃는다. 원인은 좁히지 않았다(그 자리의 팔 유니언(`NewChild`)에 대한 문맥 타이핑 실패로 추정 — 미확인). **[2026-10-06 원인 추정 — `audit/consumer-type-surface-2026-10-06/` A5b·F1]** 8.13과 같은 뿌리로 보인다(F1과 같은 재현 모양; Observer 자체의 순수 Luau 재현 파일은 없음) — 다른 호출(`D.Frame(...)`)의 인자인 테이블 리터럴 안에서 호출(`:Observer`·`:Callback`)에 넘긴 람다는 기대 타입으로 매개변수가 정해지지 않는 luau-lsp 1.69.0의 순수 Luau 한계(같은 람다를 독립 문장·`return`·함수 인자로 두면 통과). `PreRef:Callback`의 무주석 매개변수(소비자 킷 A5b)도 같고, `Callback`을 어떤 모양(제네릭·비제네릭·`read`+`self: any`)으로 선언해도 순수 Luau에서 똑같이 재현됐다는 조사 기록이 있어(스크래치 — 재현 파일은 남기지 않음) quad 타입 모양으로는 못 풀 것으로 본다. 8.13 F1 문단처럼 같은 순수 재현이 luau-analyze 0.734에서는 통과 — 더 새 Luau에서 고쳐졌을 가능성(quad 실물 코드로는 미확인). 처방은 그대로 매개변수 주석(아래 8.36). 문서는 이 모양을 `print`로만 써서 드러나지 않았고(core/05·GS 08·how-to 02), `H-677`로 주석을 달았다.
+같은 코드를 독립 문장으로 쓰면 `local n: number = t:Get()`(t는 `State<string>`)가 잡히는데(`audit/round13/e15-probe-types-iso2.luau` J7), `D.Frame { …, count:Observer(function(t) … end) }`처럼 **children 자리에 인라인**이면 같은 줄이 진단 없이 통과한다(J1 — 검사가 꺼진 것). 값에 `#`·산술을 쓰면 `Operator '#' could not be applied to operand of type unknown`으로 거부된다(I2~I4). Source든 주석 붙은 `q.State<string>`(Compute·Debounce 결과)든 같다. `t: q.StateData<string>` 주석이면 정상(J5); `Effect`의 클로저 읽기는 정상(J6). 8.13이 "children 배열 자리는 통과"라 적은 것은 인라인 `:Compute`에 한한 관측이었다 — Observer 콜백은 그 자리에서 파라미터 타입을 잃는다. 원인은 좁히지 않았다(그 자리의 팔 유니언(`NewChild`)에 대한 문맥 타이핑 실패로 추정 — 미확인). **[2026-10-06 원인 추정 — `audit/types/consumer-type-surface-2026-10-06/` A5b·F1]** 8.13과 같은 뿌리로 보인다(F1과 같은 재현 모양; Observer 자체의 순수 Luau 재현 파일은 없음) — 다른 호출(`D.Frame(...)`)의 인자인 테이블 리터럴 안에서 호출(`:Observer`·`:Callback`)에 넘긴 람다는 기대 타입으로 매개변수가 정해지지 않는 luau-lsp 1.69.0의 순수 Luau 한계(같은 람다를 독립 문장·`return`·함수 인자로 두면 통과). `PreRef:Callback`의 무주석 매개변수(소비자 킷 A5b)도 같고, `Callback`을 어떤 모양(제네릭·비제네릭·`read`+`self: any`)으로 선언해도 순수 Luau에서 똑같이 재현됐다는 조사 기록이 있어(스크래치 — 재현 파일은 남기지 않음) quad 타입 모양으로는 못 풀 것으로 본다. 8.13 F1 문단처럼 같은 순수 재현이 luau-analyze 0.734에서는 통과 — 더 새 Luau에서 고쳐졌을 가능성(quad 실물 코드로는 미확인). 처방은 그대로 매개변수 주석(아래 8.36). 문서는 이 모양을 `print`로만 써서 드러나지 않았고(core/05·GS 08·how-to 02), `H-677`로 주석을 달았다.
 
 ## 8.31. 숫자 키 자리에 `q.Source(q.PreRef(…))`·`q.Source(q.PostRef(…))`·`q.Source(q.OnCreated(…))`를 넣어도 strict 신 솔버가 통과한다 — 런타임은 항상 `Quad0136` (2026-09-27 round13 E16 실측, luau-lsp 1.69.0)
 
-PreRef/PostRef가 `Ref`의 하위 타입이라 숫자 키 자리의 `State<Ref>` 팔을 그대로 탄다(`audit/round13-e16-probe-types.luau` — 같은 파일의 대조 줄 `local _c: number = st`는 에러라 파일이 실제로 검사됨). 런타임 가드(`Quad0136 PreRef: must be a literal array item - it reached array index … through a State/Store value, which the pre-pass cannot see`)가 잡으니 조용히 틀리는 것은 아니지만, 타입이 약속하는 "PreRef/PostRef는 리터럴 자리만"이 State 포장 한 겹에 뚫린다. E7의 구멍 목록에는 없던 아홉째. 타입에서 막으려면 `NewChild`의 State 팔에서 `Ref`를 하위 타입 배제하는 장치가 필요한데 Luau엔 부정 타입이 없다 — 기록만.
+PreRef/PostRef가 `Ref`의 하위 타입이라 숫자 키 자리의 `State<Ref>` 팔을 그대로 탄다(`audit/round13/e16-probe-types.luau` — 같은 파일의 대조 줄 `local _c: number = st`는 에러라 파일이 실제로 검사됨). 런타임 가드(`Quad0136 PreRef: must be a literal array item - it reached array index … through a State/Store value, which the pre-pass cannot see`)가 잡으니 조용히 틀리는 것은 아니지만, 타입이 약속하는 "PreRef/PostRef는 리터럴 자리만"이 State 포장 한 겹에 뚫린다. E7의 구멍 목록에는 없던 아홉째. 타입에서 막으려면 `NewChild`의 State 팔에서 `Ref`를 하위 타입 배제하는 장치가 필요한데 Luau엔 부정 타입이 없다 — 기록만.
 
 ## 8.32. 문서가 "정상 지원"이라 한 중첩 `State<State<T>>`를 strict가 타입 있는 모든 자리에서 거부한다 — 런타임 언랩과 타입 표면의 어긋남 (2026-09-27 round13 E23 실측, luau-lsp 1.69.0 신 솔버)
 
@@ -1271,19 +1271,19 @@ PreRef/PostRef가 `Ref`의 하위 타입이라 숫자 키 자리의 `State<Ref>`
 
 ## 8.33. nonstrict에서도 `table.clone(props.Rows:Get())`이 "Argument count mismatch"를 낸다 (2026-09-27 round13 E27 실측)
 
-GS 14 §3(`14-lists.md` 181행) `const nextRows = table.clone(props.Rows:Get())`이 신 솔버 **nonstrict**에서 `Argument count mismatch` 진단을 낸다 — GS 전체 nonstrict 검사에서 유일한 진단. quad 없이 한 줄(`table.clone(f())` 꼴, `audit/round13-e27-gs-chain/probe-14s3/pure4.luau`)로 재현되므로 Luau 추론 한계로 보이나 원인은 좁히지 않았다(추정). 우회는 지역 변수로 받기(`const rows = props.Rows:Get(); table.clone(rows)`) — 문서엔 반영하지 않았다(Q105 배치와 같이 볼 것).
+GS 14 §3(`14-lists.md` 181행) `const nextRows = table.clone(props.Rows:Get())`이 신 솔버 **nonstrict**에서 `Argument count mismatch` 진단을 낸다 — GS 전체 nonstrict 검사에서 유일한 진단. quad 없이 한 줄(`table.clone(f())` 꼴, `audit/round13/e27-gs-chain/probe-14s3/pure4.luau`)로 재현되므로 Luau 추론 한계로 보이나 원인은 좁히지 않았다(추정). 우회는 지역 변수로 받기(`const rows = props.Rows:Get(); table.clone(rows)`) — 문서엔 반영하지 않았다(Q105 배치와 같이 볼 것).
 
 ## 8.34. 하네스가 `quad-base/src`와 `quad-types/src`를 섞어 require하면 제네릭 `ctx` 주석이 든 `:List` 예제가 전부 strict에서 죽는다 — 타입 신원이 두 `quad_types` 파일로 갈림 (2026-09-27 round13 E31 실측)
 
-스크래치 하네스가 `quad-base/src`(그 안의 `luau_packages/quad_types`)와 `quad-types/src`를 따로 require하면 `Slot:List`의 `ctx: q.ListCtx<…>` 같은 주석이 *"No valid instantiation … Item"*으로 죽는다 — SKILL §4.2·recipes §2·core/06 예제·`spec.slottypes` 몸통까지 전부(같은 이름의 타입이 서로 다른 파일에서 와 신원이 다름; `relink.sh` 2.5단계가 잡는 "중첩 사본 둘" 문제와 같은 뿌리). 한 설치본(`quad-roblox/luau_packages` 한 벌)으로 돌리면 통과(`audit/round13-e31-skill-walkthrough/probe-req1~3`). 실사용자 환경(pesde 설치)엔 해당 없음. **스크래치 하네스는 한 `luau_packages` 벌에서만 require할 것** — ~~S10·E27 하네스는 s10-config 사본으로 한 벌을 썼으므로~~ **[2026-09-27 E56 정정]** S10·E27의 `s10-config.luau`·`strict-mod/Quad.luau`는 `quad-base/src`와 `quad-types/src`를 직접 require해 **섞은 판**이었다 — 다만 한 벌로 바꿔도 bare 진단 자리가 같고 반환 팩만 다는 경로도 섞은 판에서 클린이라 결과엔 영향이 없었다(`audit/round13-e56-gs-strict-path/probes/mixed/`), 그러므로 그 판정은 유효(E31이 의심한 "S10 오판"은 GS 14 §5가 한 벌 하네스에서도 같은 진단이라 성립하지 않음).
+스크래치 하네스가 `quad-base/src`(그 안의 `luau_packages/quad_types`)와 `quad-types/src`를 따로 require하면 `Slot:List`의 `ctx: q.ListCtx<…>` 같은 주석이 *"No valid instantiation … Item"*으로 죽는다 — SKILL §4.2·recipes §2·core/06 예제·`spec.slottypes` 몸통까지 전부(같은 이름의 타입이 서로 다른 파일에서 와 신원이 다름; `relink.sh` 2.5단계가 잡는 "중첩 사본 둘" 문제와 같은 뿌리). 한 설치본(`quad-roblox/luau_packages` 한 벌)으로 돌리면 통과(`audit/round13/e31-skill-walkthrough/probe-req1~3`). 실사용자 환경(pesde 설치)엔 해당 없음. **스크래치 하네스는 한 `luau_packages` 벌에서만 require할 것** — ~~S10·E27 하네스는 s10-config 사본으로 한 벌을 썼으므로~~ **[2026-09-27 E56 정정]** S10·E27의 `s10-config.luau`·`strict-mod/Quad.luau`는 `quad-base/src`와 `quad-types/src`를 직접 require해 **섞은 판**이었다 — 다만 한 벌로 바꿔도 bare 진단 자리가 같고 반환 팩만 다는 경로도 섞은 판에서 클린이라 결과엔 영향이 없었다(`audit/round13/e56-gs-strict-path/probes/mixed/`), 그러므로 그 판정은 유효(E31이 의심한 "S10 오판"은 GS 14 §5가 한 벌 하네스에서도 같은 진단이라 성립하지 않음).
 
 
 
 ## 8.35. `:UseProvider(p)`에 넘기는 프로바이더의 반환 타입이 `any`/`{ [any]: any }`면 그 뒤 모든 `q.<멤버>` 호출이 strict에서 `*error-type* in union`으로 죽는다 (2026-09-27 round13 E70 실측)
 
-`quad-types/src/init.luau` 653의 `UseProvider: <Self, P>(self: Self, (Self) -> P) -> Self & P`가 프로바이더 반환 `P`를 교집합에 넣으므로, `P`가 `any`나 인덱서 테이블이면 `Self & P`의 모든 멤버 접근이 오류 타입 유니언이 된다. `{}`·구체 필드 테이블(`{ Foo: number }`)·실 `QuadRoblox`는 진단 0(`audit/round13-e70-howto-examples/probes/strict-useprovider.luau`). 이 저장소의 `quad-base/test/mock.luau` 645 `mockProvider(quad: any): { [any]: any }`가 정확히 그 모양이고, how-to 06이 이걸 본보기로 권하므로 06 §3에 한 줄 경고를 넣었다(`H-826`). `mockProvider` 주석 자체를 바꿀지는 `Q153`(테스트 코드 변경 — 사용자 결정). 솔버 수준 원인은 좁히지 않았다.
+`quad-types/src/init.luau` 653의 `UseProvider: <Self, P>(self: Self, (Self) -> P) -> Self & P`가 프로바이더 반환 `P`를 교집합에 넣으므로, `P`가 `any`나 인덱서 테이블이면 `Self & P`의 모든 멤버 접근이 오류 타입 유니언이 된다. `{}`·구체 필드 테이블(`{ Foo: number }`)·실 `QuadRoblox`는 진단 0(`audit/round13/e70-howto-examples/probes/strict-useprovider.luau`). 이 저장소의 `quad-base/test/mock.luau` 645 `mockProvider(quad: any): { [any]: any }`가 정확히 그 모양이고, how-to 06이 이걸 본보기로 권하므로 06 §3에 한 줄 경고를 넣었다(`H-826`). `mockProvider` 주석 자체를 바꿀지는 `Q153`(테스트 코드 변경 — 사용자 결정). 솔버 수준 원인은 좁히지 않았다.
 
-## 8.36. 라이브러리 저자 레시피 — 제네릭 컴포넌트의 State props는 `StateMarker<T>`로 받고 본문에서 캐스트한다 (2026-10-06 사용자 결정, `audit/consumer-type-surface-2026-10-06/`)
+## 8.36. 라이브러리 저자 레시피 — 제네릭 컴포넌트의 State props는 `StateMarker<T>`로 받고 본문에서 캐스트한다 (2026-10-06 사용자 결정, `audit/types/consumer-type-surface-2026-10-06/`)
 
 > **[2026-11-06 대체 — 8.41]** 아래 1번의 캐스트는 `q.Marker.toState(props.Value)`로(같은 값, `T` 검사), 2번의 "쓰는 자리도 `StateMarker<T>` + 캐스트"는 `SourceMarker<T>`(불변, 파생 State를 타입에서 거부) + `q.Marker.toSource`로 바뀌었다. 끝 문단의 material `Radio.ValueSource<T>`는 그 뒤 지워졌다. 3~5번은 그대로다.
 
@@ -1362,7 +1362,7 @@ E56). 무주석 매개변수를 가진 함수 값은 제네릭 함수라 `any` �
 쓴다(예: Context로 실어 나른 Ref). State/Source가 마커 하나로 되는 것과 다른 것은 Ref의 성질 때문이다. 정의는
 `quad-types`의 `RefOutMarker`/`RefInMarker`/`RefMarker`/`RefOut`/`RefIn`, 변환은 `q.Marker.toRef`/`toRefOut`/`toRefIn`
 (`Quad0292` 공유). 뷰 변환을 `q.Ref.asOut`처럼 Ref 생성자에 두는 안은 8.6 2026-11-06 문단 (3)으로 불가.
-측정 원문: `audit/input-marker-asymmetry-2026-11-06/`(프리미티브 전수 조사, Ref 뷰 실측), `audit/ref-marker-h10-3-2026-11-06/`.
+측정 원문: `audit/types/input-marker-asymmetry-2026-11-06/`(프리미티브 전수 조사, Ref 뷰 실측), `audit/types/ref-marker-h10-3-2026-11-06/`.
 
 **실측으로 정해진 모양**:
 1. **팬텀은 둘 다 함수 모양** — `__quadRefOut: () -> T`(공변), `__quadRefIn: (T) -> ()`(반공변). Out 팬텀을 `read

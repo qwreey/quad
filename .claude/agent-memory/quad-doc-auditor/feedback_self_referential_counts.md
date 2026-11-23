@@ -34,7 +34,7 @@ CLAUDE.md 실제 43줄인데 "39줄"이라 적고, session-summary.md 실제 127
 **변형(2026-08-16 재확인)**: 자기 자신이 아니라 **다른(계속 자라는)
 폴더를 가리키는 카운트**도 같은 클래스임 — 예:
 `audit/luau-test-first-run-2026-08-13.md`가 "재실측 전문(스파이크 44개):
-audit/type-recursion-issue/"라고 적어둔 것. 같은 라운드에 다른 5곳
+audit/types/type-recursion-issue/"라고 적어둔 것. 같은 라운드에 다른 5곳
 (`typing-limits.md`/`README.md`/`STATUS.md`/`REPORT.md` 자기 자신 등)에서
 이 "44개"를 정확히 이 이유로 지웠는데 이 파일 하나만 놓쳤고, 실제 폴더는
 그새 48개로 자라 있었음(`ls spikes/ | wc -l`로 확인). **감사 시 절차**:

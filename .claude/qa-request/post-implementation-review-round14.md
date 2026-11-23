@@ -2,7 +2,7 @@
 
 **[2026-10-01 신설 — 사용자 지시]** *"round 13 이 지금 너무 방대해. 남은 문항은 round 14 로 옮기던가 하자. 또, 거기 문항도 지금처럼, 코드리뷰의 말이 충분히 검토되지 않아 생긴 문제가 있을지 없을지 모를것 같아. 14 로 옮기고 재검토 한번 돌고 나서 처리하는거 어때? 그러면서 한번 프로젝트 전체에 원칙 문제를 보고 시작하자. 뭔가 더 꼬이면 풀기 힘들어지겠어."* (`session/2026-09-28-01-round13-batch-reply.md` 2026-10-01 끝 절)
 
-**순서**: (1) 프로젝트 전체 원칙 감사(`audit/round14-principle-audit/` — 판정 기준 `PRINCIPLES.md`, 서브시스템별 읽기 전용 넷) → (2) 아래 이관 문항 각각을 같은 기준으로 재검토(그 문항의 발견·권고가 리뷰·탐사 입력을 사용자 결정처럼 받아 원칙을 넘는지 — 2026-10-01 회고에서 Q111·Q76·round1 Q4·`H-101`이 그 사고였다) → (3) 사용자 회신으로 처리. 발견 번호는 round13의 `H-nnn`을 이어 쓰고 문항 번호는 `Q`를 이어 쓴다(새 문항은 `Q160`부터).
+**순서**: (1) 프로젝트 전체 원칙 감사(`audit/round14/principle-audit/` — 판정 기준 `PRINCIPLES.md`, 서브시스템별 읽기 전용 넷) → (2) 아래 이관 문항 각각을 같은 기준으로 재검토(그 문항의 발견·권고가 리뷰·탐사 입력을 사용자 결정처럼 받아 원칙을 넘는지 — 2026-10-01 회고에서 Q111·Q76·round1 Q4·`H-101`이 그 사고였다) → (3) 사용자 회신으로 처리. 발견 번호는 round13의 `H-nnn`을 이어 쓰고 문항 번호는 `Q`를 이어 쓴다(새 문항은 `Q160`부터).
 
 **이관 방식**: 문항 본문(상황·갈래·권고·근거)은 round13 §4에 그대로 두고 여기엔 포인터와 재검토 결과만 쌓는다 — 본문을 복사하면 두 곳이 갈라진다(conventions "개수·목록·상태는 소스를 하나만"). 각 문항의 원문은 `post-implementation-review-round13.md` §4에서 `**Qnn [`로 찾는다. round13에서 **보류**로 닫힌 것(Q76·Q87·Q122·Q127, Q90 ⑬)은 이관하지 않는다 — 보류 결정이 그대로 유효하고, 재론은 사용자 지시 때.
 
@@ -36,11 +36,11 @@
 
 ## §1 원칙 감사 결과
 
-**[2026-10-01 완료]** 감사 넷(opus 읽기 전용, 판정 기준 `audit/round14-principle-audit/PRINCIPLES.md`)의 요지는 같은 폴더 `reactive-core.md`·`dispatch-slot.md`·`roblox.md`·`docs-spec-history.md`가 소스. 건수: 반응형 코어 (가) 2·(나) 3·(다) 1·작은 항목 5·(라) 약 130 / 디스패치·Slot (가) 3·(나) 2·(다) 4·(라) 약 80 / quad-roblox (가) 2·(다) 2·(라) 약 73 / 공개 약속·spec·이력 — 레퍼런스 약속 10, spec 4, 이력 표류 6, CHANGELOG 정정 3. 사용자에게 주제별로 제시(같은 날 세션 파일) — 결정은 §2·§4에.
+**[2026-10-01 완료]** 감사 넷(opus 읽기 전용, 판정 기준 `audit/round14/principle-audit/PRINCIPLES.md`)의 요지는 같은 폴더 `reactive-core.md`·`dispatch-slot.md`·`roblox.md`·`docs-spec-history.md`가 소스. 건수: 반응형 코어 (가) 2·(나) 3·(다) 1·작은 항목 5·(라) 약 130 / 디스패치·Slot (가) 3·(나) 2·(다) 4·(라) 약 80 / quad-roblox (가) 2·(다) 2·(라) 약 73 / 공개 약속·spec·이력 — 레퍼런스 약속 10, spec 4, 이력 표류 6, CHANGELOG 정정 3. 사용자에게 주제별로 제시(같은 날 세션 파일) — 결정은 §2·§4에.
 
 ## §2 재검토
 
-**[2026-10-02 재료]** Gemini(agy)가 감사 파일 없이 23문항을 HEAD와 대조한 결과 `audit/round14-principle-audit/agy-fresh-r14-2026-10-02.md`(메인 검증 머리 포함 — Q145 주장은 실측 반증: 옵셔널 반환은 두 갈래 `return nil`을 받는 대신 반환문 없는 함수·빈 `return`을 거부, 함수 유니언도 해법 아님). 문항별 재검토는 §4 결정 뒤 여기에 쌓는다.
+**[2026-10-02 재료]** Gemini(agy)가 감사 파일 없이 23문항을 HEAD와 대조한 결과 `audit/round14/principle-audit/agy-fresh-r14-2026-10-02.md`(메인 검증 머리 포함 — Q145 주장은 실측 반증: 옵셔널 반환은 두 갈래 `return nil`을 받는 대신 반환문 없는 함수·빈 `return`을 거부, 함수 유니언도 해법 아님). 문항별 재검토는 §4 결정 뒤 여기에 쌓는다.
 
 **[2026-10-07 메인 재판정 — 23문항]** 기준은 2026-10-02~10-06 결정이다: Q180 mock 정책(mock은 quad 계약 하네스, 엔진 차이는 실기기 팩과 문서), Q178 "있는 그대로 제공 — 엔진 동작을 보정하는 처방은 안 함", Q160·Q183(던진 뒤 상태는 관측 — 약속하는 회복은 Observer 자가 치유 하나, 비회복은 Effect 죽음 하나), Q172(수렴 안 하는 고리 = UB), Q177(에러 레퍼런스도 계약 아님 — "고치려면"은 원인만), Q170 (4)(같은 실수를 어느 경로가 언제 알리는지는 P5 에러 일관성 패스), 2026-10-06 사용자 지적(UB 경로를 debug에서 잡을 수 있으면 디버깅 편의가 크게 오른다 — 단 debug도 lazy를 깨지 않음), 소비자 킷 회신의 타입 원칙(Luau 한계를 우회하는 공개 타입은 두지 않고 문서 레시피로 — `feedback/consumer-kits-2026-10-05.md` 머리). 이 기준이 답을 주는 것은 메인이 닫고 반영 묶음(아래 "§0 반영 묶음")에 넣는다. 사용자 답이 필요한 것은 Q119·Q124 (4)·Q131(릴리즈 절차 한 주제), Q125(debug 감지 추가 — round13 권고 역전), Q154(spec 편입 범위·예산) 셋뿐이다.
 
@@ -80,7 +80,7 @@
 
 **Q153 닫힘(메인)** — (a). 주석 한 줄이고 how-to 06이 본보기로 권하는 자리라, 함정 모양을 가르치지 않게 `mockProvider` 반환 주석을 구체 타입이나 `{}`로 — test.sh strict 패스로 확인.
 
-**Q154 사용자** — 방향은 (a)가 Q180과 맞다(spec 하네스는 quad 계약을 단언하는 곳). 다만 그 사이 결정으로 일부가 바뀌었다: `Quad0201`은 퇴역(Q176), `H-240` 검사는 철거(Q171 — `BK02`/`BK04`는 대상이 사라짐), Debounce Time 캐시 철거, Slot CRUD 사전 패스와 `Quad0156` 시점 변경(Q170). 그래서 P1~P19·E73 공백 21·§5 일곱을 "지금 계약을 단언하는 것만"으로 다시 거르고(UB 결과를 단언하는 것은 빼고 — 예: `Remove` 뒤 `IndexOf(빠진 원소)`가 계약인지부터), 우선순위는 기준 ≠ 0 손자 Slot(P1) → `LifetimeHandle` hold op(E73) → Effect 재발행 dedup → Detach 수명 → 에러 id 묶음. 사용자에게 물을 것: 이 범위로 진행해도 되는지와 예산(opus 하나로 몇 시간 — spec 절 수십). 재료: 2026-09-27 자율 루프 E76이 이미 공백 48 중 44를 죽이는 spec 초안을 만들어 두었다(`audit/round13-drafts-2026-09-27/spec-drafts/` — `apply.py` 한 번) — 그 뒤 결정으로 바뀐 절만 걸러 내면 되므로 비용은 처음 짐작보다 작다.
+**Q154 사용자** — 방향은 (a)가 Q180과 맞다(spec 하네스는 quad 계약을 단언하는 곳). 다만 그 사이 결정으로 일부가 바뀌었다: `Quad0201`은 퇴역(Q176), `H-240` 검사는 철거(Q171 — `BK02`/`BK04`는 대상이 사라짐), Debounce Time 캐시 철거, Slot CRUD 사전 패스와 `Quad0156` 시점 변경(Q170). 그래서 P1~P19·E73 공백 21·§5 일곱을 "지금 계약을 단언하는 것만"으로 다시 거르고(UB 결과를 단언하는 것은 빼고 — 예: `Remove` 뒤 `IndexOf(빠진 원소)`가 계약인지부터), 우선순위는 기준 ≠ 0 손자 Slot(P1) → `LifetimeHandle` hold op(E73) → Effect 재발행 dedup → Detach 수명 → 에러 id 묶음. 사용자에게 물을 것: 이 범위로 진행해도 되는지와 예산(opus 하나로 몇 시간 — spec 절 수십). 재료: 2026-09-27 자율 루프 E76이 이미 공백 48 중 44를 죽이는 spec 초안을 만들어 두었다(`audit/round13/drafts-2026-09-27/spec-drafts/` — `apply.py` 한 번) — 그 뒤 결정으로 바뀐 절만 걸러 내면 되므로 비용은 처음 짐작보다 작다.
 
 **Q155 닫힘(메인)** — (a). 정적 자식은 호스트 수명에 못박힌다는 것이 round10 Q48/Q58의 귀결이고, 새 공개 op은 B1(관측된 실사용 문제 아님). errors 처방의 단서("옮겨 다닐 값은 State 자리나 Slot에")가 이미 있다.
 
@@ -92,7 +92,7 @@
 
 ## §4 새 문항
 
-**[2026-10-02 정리 — 사용자 요청 *"결정 안 된 부분과 찾았던 처방. 내가 결정을 하기 위한 근거나 주변 맥락"*]** 원칙 감사 넷과 후속(`followup-2026-10-02.md` 설명 열둘·`expensive-checks.md`·`gaps-2026-10-02.md`·`agy-roots-2026-10-02.md`, 모두 `audit/round14-principle-audit/`), Tween 관측(`audit/tween-api-polish-2026-10-02/REPORT.md`)에서 나온 결정 대기를 문항으로 모았다. 문항마다 상황 → 무엇이 막히나 → 갈래 → 메인 권고 순. 이관 23문항(§0)의 재검토는 이 문항들이 닫힌 뒤 §2에 쌓는다.
+**[2026-10-02 정리 — 사용자 요청 *"결정 안 된 부분과 찾았던 처방. 내가 결정을 하기 위한 근거나 주변 맥락"*]** 원칙 감사 넷과 후속(`followup-2026-10-02.md` 설명 열둘·`expensive-checks.md`·`gaps-2026-10-02.md`·`agy-roots-2026-10-02.md`, 모두 `audit/round14/principle-audit/`), Tween 관측(`audit/tween/api-polish-2026-10-02/REPORT.md`)에서 나온 결정 대기를 문항으로 모았다. 문항마다 상황 → 무엇이 막히나 → 갈래 → 메인 권고 순. 이관 23문항(§0)의 재검토는 이 문항들이 닫힌 뒤 §2에 쌓는다.
 
 **이미 정해졌고 반영만 남은 것(문항 아님)** — 2026-10-02 새벽 회신: Q50 세대 방식 유지(계약 지위는 Q160), `H-38` 사이클 끝 교체, Debounce Time 진입 캐시 철거(`Flush`의 nil 가드도 같이 사라짐), flush 중 Cancel을 round9 (h) UB로 되돌림(`H-570` 두 줄·`spec.debounce` 13·CHANGELOG Fixed 줄), 하류 Effect의 게이트 상류 Set은 정의된 경로로 확인(core/05에 Effect가 왜 되고 Observer는 왜 안 되는지 구조 설명 + Observer 캐비엇). 같은 날 앞서: Modifier 검사 둘(필드·setter, `Source:Set` 계열)에 `type(v) == "table"` 먼저(평소 경로 유지), checked 캐스트 조상 걷기에 양성 캐시, Dispatch 매치 실패 안내를 각 브랜드가 등록하는 방향(등록 표면은 Q161).
 
@@ -148,9 +148,9 @@
 
 **Q171 진행 [2026-10-06]** 사용자 질문 *"owner 커서를 낮추는 경우가 뭔데. 말 그대로 부모 말하는거임? extract 되거나?"* — 메인 설명 뒤 답 대기.
 
-**Q171 닫힘 [2026-10-06 사용자 회신]** (a) 걷기 — *"171 걷기 확인"*. 메인 설명: owner = 자식을 숫자 자리로 거느린 쪽(Slot·Instance)의 부기, 커서 = "어디까지 누적이 유효/어디까지 Offset을 Set했나"; 같은 owner의 앞 자식 길이가 바뀌면(형제 CRUD·Length 변화) 커서가 내려가 "거기부터 다시". 재계산 루프 안 사용자 코드 창 둘 중 Set 창(Offset 콜백 — 정의, Q73·되감기 한도)은 유지, Get 창(지연 Compute 길이의 fn)이 커서를 낮추는 것만 걷음 — 그 입력은 Compute 순수성 위반(UB)이고 원 재현은 `Quad0184`가 먼저 던짐. 사용자: *"디버그 모드에서 유용한지는 모르겠음. … 전반적 UB경로에 대해서 실수로 짜버려도 debug 모드에서 확인 가능하냐는 디버깅 편의를 크게 올릴것이거든. 지금까지 걷어낸것들에 대해서도 그런 생각이 필요할지도 모르겠다"* → 이 항목은 기존 일반 감지기(10-01 Compute 안 Set/Emit debug 경고 `checkWriteInCompute`)가 덮을 것으로 보임(마운트된 owner면 CRUD가 Length/Offset Source를 Set) — 실측은 아래 조사. **[2026-10-06 착수] 걷은(걷을) 가드 전체의 debug 커버리지 조사** — opus 하나, 보고 `audit/round14-debug-coverage-2026-10-06/`(항목마다 막던 UB·debug에서 보이나 실측·꺼졌을 때 조용히 틀리나·감지기 후보; 새 감지기는 사용자 결정).
+**Q171 닫힘 [2026-10-06 사용자 회신]** (a) 걷기 — *"171 걷기 확인"*. 메인 설명: owner = 자식을 숫자 자리로 거느린 쪽(Slot·Instance)의 부기, 커서 = "어디까지 누적이 유효/어디까지 Offset을 Set했나"; 같은 owner의 앞 자식 길이가 바뀌면(형제 CRUD·Length 변화) 커서가 내려가 "거기부터 다시". 재계산 루프 안 사용자 코드 창 둘 중 Set 창(Offset 콜백 — 정의, Q73·되감기 한도)은 유지, Get 창(지연 Compute 길이의 fn)이 커서를 낮추는 것만 걷음 — 그 입력은 Compute 순수성 위반(UB)이고 원 재현은 `Quad0184`가 먼저 던짐. 사용자: *"디버그 모드에서 유용한지는 모르겠음. … 전반적 UB경로에 대해서 실수로 짜버려도 debug 모드에서 확인 가능하냐는 디버깅 편의를 크게 올릴것이거든. 지금까지 걷어낸것들에 대해서도 그런 생각이 필요할지도 모르겠다"* → 이 항목은 기존 일반 감지기(10-01 Compute 안 Set/Emit debug 경고 `checkWriteInCompute`)가 덮을 것으로 보임(마운트된 owner면 CRUD가 Length/Offset Source를 Set) — 실측은 아래 조사. **[2026-10-06 착수] 걷은(걷을) 가드 전체의 debug 커버리지 조사** — opus 하나, 보고 `audit/round14/debug-coverage-2026-10-06/`(항목마다 막던 UB·debug에서 보이나 실측·꺼졌을 때 조용히 틀리나·감지기 후보; 새 감지기는 사용자 결정).
 
-**debug 감지기 셋 [2026-10-06 사용자 결정 — 조사 `audit/round14-debug-coverage-2026-10-06/`]** 걷은(걷을) UB 가드 열일곱 중 9 이미 덮임·1 반만·2 못 봄·5 불필요(조용히 틀리는 다섯 중 둘을 debug가 못 봄 — `H-570`·`H-877` 걷은 뒤). 채택 셋(전부 debug 전용, spec 전체 늘 켠 시험판 오경보 측정): (1) **Observer 보류 갈래에도 되먹임 검사** — `Observer.luau`의 `_rerunRequired = true` 직전에 `if module.debug then checkUpstreamFeedback(…) end`; 내부 Observer(Slot 자리 계산·`:List`·부기 — StateHandler는 Q174로 내부 표시를 뺌)는 `_internal`을 설치 **전에** 갖도록 비공개 생성 경로 하나(공개 표면 무변화) — 시험판 오경보 둘이 이 순서 때문; `H-886` 수정도 같이 적용 — 사용자 *"옵저버 쪽은 전부 동의"*. (2) **`Cancel` 머리 스택 검사**(`H-570` 대체 — 이 게이트의 flush 클로저가 스택에 있으면 한 줄; 새 필드 없음; 핸들 `Flush` 경로도 잡음) — *"비슷하게 쓰던 방법이라(디버깅 모드에선 스텍 트레이스 추적처럼 비싼것 허용) 괜찮고"*. (3) **`Dispatch.process` 입구 claim 확인**(`H-877` 대체 — Q166 방향의 자리 확정; `drive`도 지나므로 한 자리) — *"확인"*; 문구는 "claim되지 않은(파괴됐거나 quad가 만들지 않은) 인스턴스". 재진입 `Flush`까지 넣을지는 반영 때 보고.
+**debug 감지기 셋 [2026-10-06 사용자 결정 — 조사 `audit/round14/debug-coverage-2026-10-06/`]** 걷은(걷을) UB 가드 열일곱 중 9 이미 덮임·1 반만·2 못 봄·5 불필요(조용히 틀리는 다섯 중 둘을 debug가 못 봄 — `H-570`·`H-877` 걷은 뒤). 채택 셋(전부 debug 전용, spec 전체 늘 켠 시험판 오경보 측정): (1) **Observer 보류 갈래에도 되먹임 검사** — `Observer.luau`의 `_rerunRequired = true` 직전에 `if module.debug then checkUpstreamFeedback(…) end`; 내부 Observer(Slot 자리 계산·`:List`·부기 — StateHandler는 Q174로 내부 표시를 뺌)는 `_internal`을 설치 **전에** 갖도록 비공개 생성 경로 하나(공개 표면 무변화) — 시험판 오경보 둘이 이 순서 때문; `H-886` 수정도 같이 적용 — 사용자 *"옵저버 쪽은 전부 동의"*. (2) **`Cancel` 머리 스택 검사**(`H-570` 대체 — 이 게이트의 flush 클로저가 스택에 있으면 한 줄; 새 필드 없음; 핸들 `Flush` 경로도 잡음) — *"비슷하게 쓰던 방법이라(디버깅 모드에선 스텍 트레이스 추적처럼 비싼것 허용) 괜찮고"*. (3) **`Dispatch.process` 입구 claim 확인**(`H-877` 대체 — Q166 방향의 자리 확정; `drive`도 지나므로 한 자리) — *"확인"*; 문구는 "claim되지 않은(파괴됐거나 quad가 만들지 않은) 인스턴스". 재진입 `Flush`까지 넣을지는 반영 때 보고.
 
 **Q172 [2026-10-02, UB 경계 — 자기 Slot의 `Length`를 보는 Observer가 그 Slot을 뒤집는 고리]** 상황: 2026-10-02 부기 되감기 한도(`Quad0267`) 반영 중 발견 — 이 고리는 되감기가 아니라 중첩 재계산이라 한도에 닿지 않고 `Observer.luau` 줄의 stack overflow로 끝난다(실측). 반면 Slot `Offset` 콜백 고리는 되감기라 `Quad0267`이 잡는다(메시지·문서는 "Offset 콜백"으로 좁혀 둠). 1만 회 한도를 둔 논거는 "while 안이라 아무것도 멈춰 주지 않는다"였는데 이 고리는 stack overflow가 멈춰 준다. 갈래: (a) 문서에만 "수렴하지 않는 `Length` 고리는 stack overflow로 끝난다 — 관측" / (b) 중첩 깊이 한도로 ID 있는 에러(새 메커니즘). 메인 권고 (a) + Q164의 원칙 문장.
 
@@ -168,7 +168,7 @@
 
 **Q174 보강 2 [2026-10-06 P3 뒤 — 사용자 결정]** P3가 material 킷 실패 29절(다섯 파일)을 진단: 전부 `OnChange` 엔진 왕복 — `Text = shown` 대입 → mock `Changed` 동기 발화 → `q.OnChange("Text")` 콜백이 상류 `buffer:SetIfChanged`(Classic `EditRow`·Material `Fields`) — StateHandler Observer fn 안이라 감지기 경고. core/05가 "엔진이 `q.Out`·`OnChange`로 다시 올려 보내는 경로는 정상"(원칙의 정의된 예외)이라 오경보(Immediate 신호 모드에서 남; Deferred 기본값에선 대개 fn 밖). 결정(사용자 *"권고대로"*): (1) `OnChange`·`q.Out` 신호 콜백 프레임을 같은 정의된 재진입 프레임 등록부에 — core/05 debug 문장은 "엔진 왕복은 제외"로; (2) P3가 넓힌 Q179 경고의 `Animate` 갈래 **유지** — *"지우면 blame 위치가 완전 달라지는지라 그게 맞음"*; (3) 등록 프레임 함수는 테이블 필드를 거쳐 호출해 `-O2` 인라인으로 프레임이 사라지지 않게(공개 표면 무변화) — Roblox 실행 환경 최적화 수준은 미실측.
 
-**Q175 [2026-10-02, 이름 — `StoreBind`]** 상황: v1의 `myStore "color"`("스토어 바인드") 어휘에서 온 이름인데 지금은 State만 받고 v2 `q.Store`(이름 붙은 필드 묶음)는 오히려 거부한다. 등록 위치는 2026-10-01에 이미 `State.luau`로 옮겼다. 공개 타입엔 없지만 `q.Dispatch.listHandlers()` 출력으로 보이고 문서 다섯 곳(GS 20·11, how-to 10, Quadnomicon 08, SKILL)이 그 출력을 보여 준다; 파일·require 셋, `spec.dispatch` 이름 목록, base 문서 열댓, `dispatch-core-plan`의 Store 바인드 절 제목(절 인용이 걸림). 사용자(2026-10-02): *"storebind 라는 이름도 뭔가 애매하네 … quad v1 의 어휘를 그대로 가져온건데, state 와 다르게 예외로 둔 부분인거잖아"*. 이름은 사용자 결정. **[2026-10-02 Gemini 이름 검토 — `audit/round14-principle-audit/agy-name-storebind-2026-10-02.md`]** quad-base 핸들러 23개 중 이 하나만 역할 접미(`Handler`/`Guard`/`Filter`) 없이 동사 결합이고, 같은 "벗겨서 `index + 1`로" 위임형인 `NoneHandler`가 `<대상>Handler` 꼴이라는 선례; 공개 문서에서 "bind"는 `bindLifetime`(수명 결속)·Claim(기존 인스턴스 붙이기) 두 뜻으로만 쓰여 겹친다; `name`은 진단 전용(extend/02)이라 바꿔도 동작 영향 없음. 추천 `StateHandler`(파일 `StateHandler.luau` — `assertAcyclicChain` 헬퍼도 따라감), 차선 `StateUnwrapHandler`(GS 20의 "벗겨서(unwrap) 한 칸 아래로"와 같은 말), `StateBind`는 "bind" 혼동이 남는다고 평가. 메인 의견: `StateHandler` — 같은 날 Q173에서 순환 검사를 debug로 내리면 이 모듈이 공개하는 헬퍼도 줄어 이름이 더 맞아진다.
+**Q175 [2026-10-02, 이름 — `StoreBind`]** 상황: v1의 `myStore "color"`("스토어 바인드") 어휘에서 온 이름인데 지금은 State만 받고 v2 `q.Store`(이름 붙은 필드 묶음)는 오히려 거부한다. 등록 위치는 2026-10-01에 이미 `State.luau`로 옮겼다. 공개 타입엔 없지만 `q.Dispatch.listHandlers()` 출력으로 보이고 문서 다섯 곳(GS 20·11, how-to 10, Quadnomicon 08, SKILL)이 그 출력을 보여 준다; 파일·require 셋, `spec.dispatch` 이름 목록, base 문서 열댓, `dispatch-core-plan`의 Store 바인드 절 제목(절 인용이 걸림). 사용자(2026-10-02): *"storebind 라는 이름도 뭔가 애매하네 … quad v1 의 어휘를 그대로 가져온건데, state 와 다르게 예외로 둔 부분인거잖아"*. 이름은 사용자 결정. **[2026-10-02 Gemini 이름 검토 — `audit/round14/principle-audit/agy-name-storebind-2026-10-02.md`]** quad-base 핸들러 23개 중 이 하나만 역할 접미(`Handler`/`Guard`/`Filter`) 없이 동사 결합이고, 같은 "벗겨서 `index + 1`로" 위임형인 `NoneHandler`가 `<대상>Handler` 꼴이라는 선례; 공개 문서에서 "bind"는 `bindLifetime`(수명 결속)·Claim(기존 인스턴스 붙이기) 두 뜻으로만 쓰여 겹친다; `name`은 진단 전용(extend/02)이라 바꿔도 동작 영향 없음. 추천 `StateHandler`(파일 `StateHandler.luau` — `assertAcyclicChain` 헬퍼도 따라감), 차선 `StateUnwrapHandler`(GS 20의 "벗겨서(unwrap) 한 칸 아래로"와 같은 말), `StateBind`는 "bind" 혼동이 남는다고 평가. 메인 의견: `StateHandler` — 같은 날 Q173에서 순환 검사를 debug로 내리면 이 모듈이 공개하는 헬퍼도 줄어 이름이 더 맞아진다.
 
 **Q175 닫힘 [2026-10-02 사용자 회신]** `StateHandler` — 사용자: *"StateHandler 좋아. 내가 처음에 생각했던 선택안이였는데, 일부로 말 안 해줬었어"*(검토의 객관성을 보려고 사용자 후보를 숨기고 Gemini 검토를 받은 것 — 독립적으로 같은 답). 반영: 핸들러 `name`·파일 `StoreBind.luau` → `StateHandler.luau`(옛 이름은 `옛 \`StoreBind.luau\`` 표기)·`spec.storebind` → `spec.statehandler`·require 셋·`spec.dispatch` 이름 목록·공개 문서 여섯(+사이트 사본)·CHANGELOG(`listHandlers()` 출력 이름 변경 — 진단 전용 필드라 Changed 한 줄)·base 문서의 라이브 서술(히스토리 문서와 절 제목 인용은 그대로).
 
@@ -194,7 +194,7 @@
 
 ## §5 탐사(2026-10-04)
 
-**[2026-10-04 — 사용자 지시]** *"14 라운드에 포함시킬 조사 … 걸러내게 되었던 기준들이 더 깊게 확인되어야해. 문제가 나온 이후 그것에 대한 fact check 와 주변 확인이 정확해야해"* — opus 탐사 다섯(A 반응형 코어 이번 주 변경·B 디스패치/Slot/부기 이번 주 변경·C 모델 대조 빈 축·D 문서 실행·"고치려면" 분류·내부자 표기 전수·E 이번 주 변경 자리 변이 테스트) 병렬 → opus 독립 검증자 하나(새 사본에서 재현·결정 원문 직접 대조·거름 판정 표본 검증). 원문·공통 규칙·검증 판정 표는 `audit/round14-explore-2026-10-04/`(`V-verify.md`가 판정의 소스). 숫자: 코드 결함 0; 무작위 그래프 퍼저 8만 시드·debug 끔/켬 동일성 drive 1.2만·모델 대조 빈 축 축당 2만 시드 안팎 전부 차등 0; 변이 132(죽음 99, 생존 33 — 정의된 입력의 spec 공백 7). 검증자가 탐사자 판정을 보정한 셋: D-3/B1 결정 인용(10-01 규칙 자체는 사용자 승인 — 문제는 Q90 ⑩ 대조 누락), E T12 거름 이유(결론 유지, 이유 정정 — Q158 한계 안), D (3) docs/README 본문(Q138이 범위 밖으로 정함 — 위반 아님).
+**[2026-10-04 — 사용자 지시]** *"14 라운드에 포함시킬 조사 … 걸러내게 되었던 기준들이 더 깊게 확인되어야해. 문제가 나온 이후 그것에 대한 fact check 와 주변 확인이 정확해야해"* — opus 탐사 다섯(A 반응형 코어 이번 주 변경·B 디스패치/Slot/부기 이번 주 변경·C 모델 대조 빈 축·D 문서 실행·"고치려면" 분류·내부자 표기 전수·E 이번 주 변경 자리 변이 테스트) 병렬 → opus 독립 검증자 하나(새 사본에서 재현·결정 원문 직접 대조·거름 판정 표본 검증). 원문·공통 규칙·검증 판정 표는 `audit/round14/explore-2026-10-04/`(`V-verify.md`가 판정의 소스). 숫자: 코드 결함 0; 무작위 그래프 퍼저 8만 시드·debug 끔/켬 동일성 drive 1.2만·모델 대조 빈 축 축당 2만 시드 안팎 전부 차등 0; 변이 132(죽음 99, 생존 33 — 정의된 입력의 spec 공백 7). 검증자가 탐사자 판정을 보정한 셋: D-3/B1 결정 인용(10-01 규칙 자체는 사용자 승인 — 문제는 Q90 ⑩ 대조 누락), E T12 거름 이유(결론 유지, 이유 정정 — Q158 한계 안), D (3) docs/README 본문(Q138이 범위 밖으로 정함 — 위반 아님).
 
 **결정 없이 고칠 것(검증 CONFIRMED — 다음 반영 묶음에 같이)**:
 - **`H-886`** Observer 되먹임 debug 감지기가 Slot을 다시 앉힐 때의 `setOffsetSource`(`Bookkeeping.luau` 436 ← `Slot/Tree.luau` 51 `materializeSlotTree`) 경로로 온 정의된 Offset 고리를 거르지 못해 오경보(Extract+Add 장면; Move·앞 끼워 넣기는 `recompute` 경유라 이미 걸러짐). 사용자 규칙 *"부기가 묶는건 처리해준다로"*(2026-10-01)의 구현 범위를 맞춘다 — 감지기가 건너뛰는 부기 프레임에 `setOffsetSource` 포함 + `spec.observer` 14에 장면·음성 대조. 동작 영향 없음(debug 관측만).
@@ -261,7 +261,7 @@
 
 ## §7 code-review (2026-10-12 저녁)
 
-사용자 승인(*"코드리뷰 넣어도 될것 같음"*)으로 그날의 코어 변경(`26932869..1dd458f0`)과 material 킷(10-08 이후)을 리뷰했다. 구성·원문·재현 프로브는 `audit/code-review-2026-10-12/`. 흐름당 1회 — 아래 반영분의 재검증은 다음 감사·스펙의 몫이다.
+사용자 승인(*"코드리뷰 넣어도 될것 같음"*)으로 그날의 코어 변경(`26932869..1dd458f0`)과 material 킷(10-08 이후)을 리뷰했다. 구성·원문·재현 프로브는 `audit/review/code-review-2026-10-12/`. 흐름당 1회 — 아래 반영분의 재검증은 다음 감사·스펙의 몫이다.
 
 ### 반영한 것
 

@@ -2,7 +2,7 @@
 
 메인 opus 5.5(high). Studio가 돌아온 날이다 — 실기기 확인은 서브에이전트(opus 빌더·sonnet QA)가 하나씩 맡고, 그동안 메인은 결정 문항을
 "판단 근거와 주변 맥락을 같이 보여 주며" 대화형으로 처리했다(사용자: *"실 기기 확인 해도 돼. 서브에이전트 시켜도 좋고. 그동안 답을 해줘야할
-부분에 판단이 될 근거나 주변 맥락을 같이 보고 처내고 있을까?"*). 실측 원문은 `audit/kit-studio-2026-10-13/REPORT.md`(1~13번), 킷 결정의
+부분에 판단이 될 근거나 주변 맥락을 같이 보고 처내고 있을까?"*). 실측 원문은 `audit/studio/kit-studio-2026-10-13/REPORT.md`(1~13번), 킷 결정의
 소스는 `research/consumer-kits-plan.md` 5절의 2026-10-13 문단들, 코어 원장은 `qa-request/post-implementation-review-round14.md` §7 끝 문단들.
 이 파일은 흐름과 사용자 논거만 적는다.
 
@@ -37,7 +37,7 @@ Studio가 여럿 열린다(table-sim·rbvm-test). 사용자가 내 플레이스�
 ## 4. 두 킷 전체 code-review (밤)
 
 사용자: *"material ui 쪽이나 devui 쪽은 코드리뷰 더 받아봄직 한것 같은데. 전부 진행 이후 해볼래? 아마 거의 안했던것 같아서."* 구성은 파인더
-sonnet 셋 + Gemini 둘(격리 worktree) → opus 추림 → 메인 적용. 원문 `audit/code-review-2026-10-13/`, 판정은 킷 계획 5절 "code-review 2026-10-13" 문단.
+sonnet 셋 + Gemini 둘(격리 worktree) → opus 추림 → 메인 적용. 원문 `audit/review/code-review-2026-10-13/`, 판정은 킷 계획 5절 "code-review 2026-10-13" 문단.
 
 - 반영: `405ce844`(메인이 직접 짠 `NumberField`·`Unit`의 결함 일곱 — 스펙이 "글자를 치고 떠나는 경우"만 단언해 통과하고 있었다),
   `f9c1f380`(닫히는 중 이중 발화·앵커 파괴 뒤 남는 메뉴·포커스만으로 값을 쓰던 devui 칸 외), `d89bb54d`(Gemini 보고 판정), `72c11d7c`(실기기로
@@ -50,4 +50,4 @@ sonnet 셋 + Gemini 둘(격리 worktree) → opus 추림 → 메인 적용. 원�
 
 사용자 결정 대기는 킷 계획 5절(창 포커스·메뉴 폭·창 닫기 정리·포커스 승계·화면 밖 끌기·가장자리 뒤집기·닫히는 중 내용·`OnChangeEnd`, 아이콘 팩,
 3.3.0 시기). `72c11d7c`의 Studio 싱크. 기록만 한 리뷰 항목(`Progress/Loop`의 `Parent = nil` ScreenGui, 날짜 칸당 State 수, 슬라이더 핸들 두 벌,
-정본과 다른 텍스트 필드 색 둘, Filled 뜬 레이블 y)은 `audit/code-review-2026-10-13/triage-opus.md`.
+정본과 다른 텍스트 필드 색 둘, Filled 뜬 레이블 y)은 `audit/review/code-review-2026-10-13/triage-opus.md`.

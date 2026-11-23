@@ -13,7 +13,7 @@
 	`Build(mode, class, policy)` - one type function, many modes (each mode is one public or internal alias at the
 	bottom). Grown from the probe `Lib5`; measured there:
 	kit scale (330 files), the M1~M4 rounds, unit 0's large mixed file.
-	Ref: 2026-10-16 audit/decl-typefn-probe-2026-10-16/src/Lib5.luau
+	Ref: 2026-10-16 audit/types/decl-typefn-probe-2026-10-16/src/Lib5.luau
 	NOTE: A member whose type makes `parameters()`/`properties()` fail turns that class's whole surface into `never`:
 	luau-lsp 1.69.0 had no pcall in type functions, so such members are denied in `gen-d.py` and the surface gate
 	stays green. 1.70.1 and current Studio have pcall; catching here instead is a separate change.
@@ -474,7 +474,7 @@ export type function Build(mode: type, cls: type, policy: type)
 	-- (`local Frame = q.Elem "Frame"`) reduces it once and calls hit a plain function type. Returning `(Props<C>) -> C`
 	-- with an unreduced `Props<...>` leaves one type-function constraint per call, and a module of ~1500 calls hits
 	-- Studio's `LuauSolverConstraintLimit`.
-	-- Ref: 2026-10-20 3.4.0 unit 0, audit/decl-typefn-probe-2026-10-16/REPORT.md (unit 0 section)
+	-- Ref: 2026-10-20 3.4.0 unit 0, audit/types/decl-typefn-probe-2026-10-16/REPORT.md (unit 0 section)
 	if M == "props" then
 		return propsOf(cls)
 	elseif M == "hashpart" then

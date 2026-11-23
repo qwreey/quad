@@ -835,7 +835,7 @@ research/reference/luau-test/archive 전체는 정합성 문제 없음 확인 �
 하나(그 한 줄만 검증 안 되고 다운스트림 전체는 정상 체크됨을 실측 확인).
 흩어져 있던 타입 한계 5건을 **`base/typing-limits.md`로 통합 신설**(대전제
 "Luau 한계를 우회하려 타입/API를 비틀지 않는다" + 새 API 설계 체크리스트),
-실측 근거는 `audit/type-recursion-issue/`(REPORT + spikes 44개, audit
+실측 근거는 `audit/types/type-recursion-issue/`(REPORT + spikes 44개, audit
 폴더에 스크립트를 같이 둔 첫 예외). `question.md` 최우선이 2건→1건(0-Z만),
 스파이크 `08`이 `done/`으로 가며 `review-required/`가 비었음. **가장
 중요한 정정**: 판정이 뒤집힌 당사자인 `audit/luau-test-first-run-2026-08-13.md`에
@@ -1221,7 +1221,7 @@ include/markdown-magic이 선례임을 확인 후 build-vs-buy 논의, 문제가
 `typing-limits.md` §5를 "미검증"→"검증 완료"로 승격,
 `done/`으로 이동. type function으로 0-Y 자체를 우회하는 시도는
 `stack overflow`로 막다른 길 확인. 전체 실측:
-`audit/type-recursive-issue-with-typeof/`.
+`audit/types/type-recursive-issue-with-typeof/`.
 
 **2026-08-15 두 번째 세션 — 콜백 파라미터 무주석 추론 전방위 재시도,
 `/code-review` 2회전 정합성 수정**
@@ -2268,7 +2268,7 @@ Q4(`EffectHandle` 네 진입점 의사코드 — Observer 것 재사용, `Unsubs
   반영**(`H6-9` (b) 단일 물리 op — 마운트/언마운트 플래그 walk 분리 /
   `H6-12` (b) 슈가 래퍼만 소유권 반납 / `H6-16` (a) 마커 / `H6-20` (a)
   문구), 부수 `H6-23`·`H6-24`(점유자 단위 dedup). 실기기 Deferred 축도 같은 날 Studio 실측
-  (`audit/m6-remainder-studio-2026-09-03.md` 11/11 ×2) — M6 잔여 전부 닫힘,
+  (`audit/studio/m6-remainder-studio-2026-09-03.md` 11/11 ×2) — M6 잔여 전부 닫힘,
   §4 열린 문항 0.
 
 - `session/2026-09-03-03-m10-engine-axis.md` **[M10 엔진 축 첫 단위 —
@@ -2276,7 +2276,7 @@ Q4(`EffectHandle` 네 진입점 의사코드 — Observer 것 재사용, `Unsubs
   quad-roblox `EngineOps`에 `addTag`/`removeTag`(CollectionService)/
   `setAttribute` 설치, mockProvider가 같은 셋을 심고 로그는 재설치 opt-in,
   quad-types `Quad` op 필드, `spec.tagattribute` 신설·스텁 spec 셋 재편,
-  Studio 7/7(`audit/m10-engine-axis-studio-2026-09-03.md`), round16
+  Studio 7/7(`audit/studio/m10-engine-axis-studio-2026-09-03.md`), round16
   `H10-10`. M10 잔여는 Event/OnChange·InstanceShorthand(ROADMAP M10 배너).
 
 - `session/2026-09-03-04-m10-events.md` **[M10 엔진 축 둘째 단위 —
@@ -2284,7 +2284,7 @@ Q4(`EffectHandle` 네 진입점 의사코드 — Observer 것 재사용, `Unsubs
   뒤 `Handlers/Event.luau`(키 매치, `v == nil`이면 Connect 없음)·
   `Handlers/OnChange.luau`(이름별 weak 캐시, `H-27` 얼리리턴) 전사, 확장
   `{ D, OnChange }`, mock `declareEvents`, `spec.events` 6절, Studio 8/8
-  (`audit/m10-events-studio-2026-09-03.md`). 사용자 문항 둘 — `H10-11`(같은
+  (`audit/studio/m10-events-studio-2026-09-03.md`). 사용자 문항 둘 — `H10-11`(같은
   props의 초기 대입이 OnChange를 깨우는지는 해시 순서)·`H10-12`(특수 키가
   strict `<Class>Param<E>`에 안 들어감 — AttributeKey/Tag도 동일). M10 잔여는
   InstanceShorthand(M11 이후 권고)뿐.
@@ -2368,7 +2368,7 @@ Q4(`EffectHandle` 네 진입점 의사코드 — Observer 것 재사용, `Unsubs
   D 슬롯 `+ State<Tween<T>>`·별칭 `PVn`·`TweenConstructor` 8.6 조건부 예외·M7
   setter `Field<T>` 하자 정정) — §4 확인 항목 2. **[7절]** fable 탐사(치명 0·중대 2·경미 2 — `H-329` 문항, `H-330`~`H-332` 반영), `audit/fable-exploration-2026-09-06.md`. **[8절]** M11 단위 ② — Property 3-상태 슬롯·override 주체는
   들어오는 값(`H-328`), `TweenInfo.new` nil 거부 → 기본값 명시(`H-333`), Studio 6/6(플러그인
-  미연결로 Source 패치), `audit/m11-unit2-studio-2026-09-06.md`. **[9절]** 단위 ③ `Animate` — 타입 네 변형 실측 끝에
+  미연결로 Source 패치), `audit/studio/m11-unit2-studio-2026-09-06.md`. **[9절]** 단위 ③ `Animate` — 타입 네 변형 실측 끝에
   `(self: any) -> State<Tween<any>>`(`H-334`, 확인 항목), 단위 ② 감사 반영. **M11 세 단위 완료.** **[10절]** M10 잔여
   InstanceShorthand(round20 `H-335`~`H-337`) — 룩업 표 핸들러·생성기 키 넷·`LuauSolverConstraintLimit`,
   CLI 47/47·Studio 6/6. **M10 잔여 없음.** **[11절]** M9 관례 검증(round21) — `spec.component`/`spec.componenttypes`, 새 배선 없음;
@@ -2479,7 +2479,7 @@ Q4(`EffectHandle` 네 진입점 의사코드 — Observer 것 재사용, `Unsubs
   패스(1000개 38ms → 1ms대); 백로그 L-3(마운트 단발 CRUD의 recompute 전 자리)·전체 키 교체·addHandler·Modifier 체이닝; **Q47** Tween 슬롯
   Instance 회수(mock 30MB 누출 — 실물은 다를 가능성, 실기기). 사고: `git add -A`가 프로브를 커밋에 휩쓸음 → 경로 명시 규약.
   **수렴 확인(O 리뷰·P 감사)**: 코드 정확(실측), 메시지 주어 `Dispatch:`·spec 28절 마운트 팔·정본 의사코드 `checkOwner`/생성자 배치 — **소진 판정, 종료**.
-  **[같은 밤 실기기 실측 — 사용자 rojo Connect, `audit/round8-studio-2026-09-08.md`]** Q47 닫힘(실물은 회수 — mock Tween `Instance` 강참조가 원인, weak화),
+  **[같은 밤 실기기 실측 — 사용자 rojo Connect, `audit/studio/round8-studio-2026-09-08.md`]** Q47 닫힘(실물은 회수 — mock Tween `Instance` 강참조가 원인, weak화),
   Q41/Q42 엔진 문구·반쪽 상태 데이터, 부수 `H-507` Event 비함수 값 게이트(실물 `Connect(5)`는 던지지 않고 콘솔에만).
   **회신**: Q41 (c) 그대로·재개봉 금지(`bind-system-plan`), Q42 UB(`slot-plan` 에러 조건 절), `H-507` 유지.
   **타입 표면 회신**: Q43 스파이크 → **`H-508`** `Store` 생성자 오버로드 교집합(무인자 strict 클린, spec 캐스트 제거), Q44 (a)·Q46 (a) 문서화,
@@ -2491,7 +2491,7 @@ Q4(`EffectHandle` 네 진입점 의사코드 — Observer 것 재사용, `Unsubs
   (`LifetimeHandle.luau`)·Roblox `task` 배선(`EngineOps.luau`)·mock 가상 시계(`advanceTime`), `LifecycleHooks.luau`, `Fallback.luau`,
   quad-types 타입, 스펙 넷(54). 밟은 것: `Blocker:OffWithoutEmit()`은 `emit(false)`라 보류분을 버림 → 타이머 경로는 flush 먼저·Off는
   빈 집합에서만; `MaxTime`은 타이머 둘(base가 `os.clock`을 읽으면 mock 결정론이 깨짐); Studio require 캐시는 폴더 `:Clone()`로 우회;
-  `task.cancel`은 dead thread에 무해. 실측 `audit/sugar-studio-2026-09-08.md`(Throttle 0.00/0.51/1.01/1.79 — 정본 1-1절 일치).
+  `task.cancel`은 dead thread에 무해. 실측 `audit/studio/sugar-studio-2026-09-08.md`(Throttle 0.00/0.51/1.01/1.79 — 정본 1-1절 일치).
   `Operator`는 이름·범위 미정이라 뺌. 사용자 몫 `question.md` 0절 (a)~(g)(마커 이름·핸들 메소드형·타이머 둘·Flush 무조건·Fallback
   부분 트리 갈래·Operator·스텝 op 예약). 시간·스텝 op 자리에 대한 메인 의견(base 주입 경로, spring은 별도 패키지)은 세션 파일 배경.
   **round9**(`archive/post-implementation-review/post-implementation-review-round9.md`): opus 리뷰 HIGH 0 — `H-509` `openWindow` 읽기→상태 순서(`H-392`
@@ -2511,7 +2511,7 @@ Q4(`EffectHandle` 네 진입점 의사코드 — Observer 것 재사용, `Unsubs
   Q57 사용자 제안 — cleanup `dying: boolean` 인자, `OnDestroyed`가 그 값으로 죽음만 / Q58 (가) dispose 소유 미검사 캐비엇·(나) `Event`·`OnChange` NORMAL − 1 /
   Q53 (a) Tween 체인 retractor(철거 때 Cancel + 슬롯 비움; 사용자 실기기: 파괴된 인스턴스의 Tween은 삭제) / Q54 꼬리 구절. 원장 round10 문항 전부 닫힘.
 - **[2026-09-16-01] 생성 `Declaration` 팩토리화 실측 → stable D / unstable type function 경로**(`session/2026-09-16-01-d-typefunction-measurement.md`):
-  luau-lsp·사용자 VSCode·Studio 셋에서 실측 팩(`audit/d-factory-studio-probe-2026-09-16/`) — 체커는 같고 타입 정의만 다름(프로퍼티 수·Hidden·deprecated·
+  luau-lsp·사용자 VSCode·Studio 셋에서 실측 팩(`audit/studio/d-factory-studio-probe-2026-09-16/`) — 체커는 같고 타입 정의만 다름(프로퍼티 수·Hidden·deprecated·
   이벤트 표현), 읽기 전용 표시는 어디에도 없음, Studio는 생성 D에 too complex 없음. 사용자 결정: 생성 D를 릴리즈 stable 표면으로, 클래스 매개 type
   function 경로는 unstable 백로그. 부산물: typing-limits 8.18 정정(`LuauDoNotExportBrokenTypeFunction` — CLI "전 FFlag 켬"이 만든 관측, 실사용자 환경엔 없던
   문제) + 8.22(프라이밍 규칙), `type-version-check` `_Prime`. **같은 날 후속(§5)**: 시한 있는 결정 문항 일곱 대화형 처리 — HUMAN_TODO F 잠정 10월,
@@ -2522,9 +2522,9 @@ Q4(`EffectHandle` 네 진입점 의사코드 — Observer 것 재사용, `Unsubs
 
 - **[2026-09-18-01]** `session/2026-09-18-01-round11-batch-reply.md` — round11 원장 §4 `Q59`~`Q69` 열하나 대화형 회신 전부 닫힘. 코드: Q59 **생명주기 넷(`bindLifetime`/`unbindLifetime`/`canBound`/`canExecute`)은 quad-base가 구현, 백엔드는 hold op 넷 `holdLifetime`/`releaseLifetime`/`isHeld`/`isHeldBy`만 주입**(사용자: base 경계와 백엔드 경계가 섞여 두 백엔드가 40줄을 복제 — 이름은 sonnet 둘 독립 의견 일치, attach/detach는 `q.Detach`와 반대라 기각; 프로바이더 계약 BREAKING) / Q61 `OwnsElements=false` Slot의 파괴 경로(dispose·소유 부모 Remove)만 원소 release+비움, Extract는 쥔 채 / Q63 해제 진입점은 `_running` 게이트 없음(던져 죽은 핸들 영구 킵 누수) + Q68 fn 반환 시 실행 불가면 cleanup 즉시 소진 / Q64 **Claim 1패스 `isClaimed` 게이트 + mock "claim됐다" 플래그 통일(`Instance.foreign` 신설, 프록시 `__tostring`)** — 메인 권고 (a)를 사용자가 뒤집고 blast 실측(갈라진 스펙 세 줄) / Q65 Tween 3-상태 기록은 (inst, k)에 인스턴스 수명 동안, 철거는 진행 중 트윈만 Cancel→`true`(사용자: "초기"의 단위는 프로퍼티 슬롯) / Q66 `OnChange("Parent")`·`AncestryChanged.parent` `Instance?`(타입 BREAKING, 생성기 닫힌 목록 + 표면 JSON 패치). 문서: Q60 캐비엇(+"선행 검증 계약"은 사용자 원칙이 아니라 손 트레이싱 6라운드 발견이었음을 기록) / Q62 UB(Q42 재확인) / Q67 props 재사용 UB 승격 / Q69 캐비엇. 교훈: 문항 갈래가 증상 층위·미실측 비용 추정에 갇힌 채 띄워진 것 넷.
 
-- **[2026-09-21-01]** `session/2026-09-21-01-round11-studio-measurement.md` — round11 실측 라운드(Studio 샌드박스, sonnet 하나씩, 코드 무변경으로 사용자 의견 기록 → 라운드 끝에 묶음 반영). 환경: MCP 실행 스레드가 capability 제한 스레드가 되어 require 불가 → 스레드 capability 전수 열거 뒤 quad 폴더를 `ScriptGlobals` 없는 샌드박스 집합으로(`audit/round11-studio-2026-09-21/REPORT.md` 2번, 새 로드 관용구). 결과: 소문자 별칭 시그널은 죽은 시그널 → **Deprecated 허용목록 `FontSize`/`TextWrap`(타입 BREAKING, `Draggable` 제외)** / 물리 순서 설계 그대로 / Q62 회복은 `Extract`(문서의 `Remove`는 파괴 — 정정) / B″-8 창 도달 불가 / Tween은 Instance를 안 붙잡음(처방 불필요) / GS 07 예제 서술대로(비우는 건 cleanup). HUMAN_TODO 10~13·ROADMAP tweenSlots 닫음.
+- **[2026-09-21-01]** `session/2026-09-21-01-round11-studio-measurement.md` — round11 실측 라운드(Studio 샌드박스, sonnet 하나씩, 코드 무변경으로 사용자 의견 기록 → 라운드 끝에 묶음 반영). 환경: MCP 실행 스레드가 capability 제한 스레드가 되어 require 불가 → 스레드 capability 전수 열거 뒤 quad 폴더를 `ScriptGlobals` 없는 샌드박스 집합으로(`audit/studio/round11-studio-2026-09-21/REPORT.md` 2번, 새 로드 관용구). 결과: 소문자 별칭 시그널은 죽은 시그널 → **Deprecated 허용목록 `FontSize`/`TextWrap`(타입 BREAKING, `Draggable` 제외)** / 물리 순서 설계 그대로 / Q62 회복은 `Extract`(문서의 `Remove`는 파괴 — 정정) / B″-8 창 도달 불가 / Tween은 Instance를 안 붙잡음(처방 불필요) / GS 07 예제 서술대로(비우는 건 cleanup). HUMAN_TODO 10~13·ROADMAP tweenSlots 닫음.
 
-- **[2026-09-21-02]** `session/2026-09-21-02-docs-review-batch.md` — 문서 검토 합본 대화형 반영 1차: 1-1 용어 치환+각주 다이얼로그(popover 스크립트), 1-2 11·13장 코드 스냅샷, 1-6 09장 §4, 3-7 Agents 트랙, **1-5 Tween 콜백 `Started`/`Completed`/`Cancelled`**(엔진 실측 `audit/tween-completed-2026-09-21/` — 탐사자의 ephemeron 판정은 코드 무효라 메인 재실측: 약한 키는 ephemeron 아님; 이름은 sonnet 외부자·내부자 판정 뒤 사용자 권고 1 동의), 1-3 **15장 `q.Store` 독립 장 + 15~19 → 16~20 재번호**. 1-4부터 계속.
+- **[2026-09-21-02]** `session/2026-09-21-02-docs-review-batch.md` — 문서 검토 합본 대화형 반영 1차: 1-1 용어 치환+각주 다이얼로그(popover 스크립트), 1-2 11·13장 코드 스냅샷, 1-6 09장 §4, 3-7 Agents 트랙, **1-5 Tween 콜백 `Started`/`Completed`/`Cancelled`**(엔진 실측 `audit/tween/completed-2026-09-21/` — 탐사자의 ephemeron 판정은 코드 무효라 메인 재실측: 약한 키는 ephemeron 아님; 이름은 sonnet 외부자·내부자 판정 뒤 사용자 권고 1 동의), 1-3 **15장 `q.Store` 독립 장 + 15~19 → 16~20 재번호**. 1-4부터 계속.
 
 - **[2026-09-21-03]** `session/2026-09-21-03-round12-gemini-judgment.md` — Gemini 3.1 Pro 여러 에이전트 합본(`archive/post-implementation-review/post-implementation-review-round12.md`) 판정: ① `H-589`(콜백 안 같은 자리 재진입은 Q5 (a) UB — 가드 대신 문서화, 잇는 자리는 `Completed`)·`H-590`(yield 중 파괴 창의 `dying = false`는 플래그 정의대로)·`H-591`(스킬 문서 현행화)·`H-592`(GS 18·19 장 번호)·`H-593`(tween-plan 철거 문장 정정 — 파괴 경로는 retractor를 안 돌린다), ② `Q71`(파괴 뒤 `Completed` 발화)·`Q72`(Unsubscribe가 소비한 cleanup 안 재해제) — **같은 날 저녁 닫힘**: Q71은 사용자 넷째 안 `H-594`(되돌리지 않고 `isClaimed`로 무시), Q72는 (a) core/05 한 줄, ③ G-27·S-17~S-25 확인. 부수: 컴팩트 전 `quad-site-tester`는 정상 종료(하네스 목록 잔상).
 
@@ -2538,13 +2538,13 @@ Q4(`EffectHandle` 네 진입점 의사코드 — Observer 것 재사용, `Unsubs
 
 - **[2026-09-25-01 후속, 2026-09-26]** 같은 세션 파일 "## 2026-09-26 — docs-review 2-5" 절 — 2-5 닫힘 (b): `git mv` how-to `03-virtualized-infinite-scroll.md` → `03-long-lists-and-windowing.md`(본문 그대로), 링크 여덟·부록 한 문단, 옛 URL `_redirects` 301(`fd027bc9`). 사용자: 네트워크 요청 예시는 quad와 무관해 넣지 않음.
 
-- **[2026-09-25-01 후속, 2026-09-26 저녁]** 같은 세션 파일 "## 2026-09-26 — docs-review 3-1" 절 — 3-1 (1)(2)(3) 닫힘: 3.x = 안정화 구간(0.x처럼, 마이너에 BREAKING 가능) → 끝나면 **4.0.0**(HUMAN_TODO F), 실서비스 전·벤치마크는 실측 뒤(`research/perf-measurement-plan.md` 신설 — 문항 §4), v1 2.x 버그 수정 유지(`research/v1-compat-plan.md` §9 게이트 계획), (4)는 HUMAN_TODO G 편집기 프로브(`audit/studio-editor-probe-2026-09-26/`) 답 대기(`03d4062b`). **[2026-09-27 소급 추가 — round13 E68이 이 두 불릿의 누락을 발견(`H-815`)]**
+- **[2026-09-25-01 후속, 2026-09-26 저녁]** 같은 세션 파일 "## 2026-09-26 — docs-review 3-1" 절 — 3-1 (1)(2)(3) 닫힘: 3.x = 안정화 구간(0.x처럼, 마이너에 BREAKING 가능) → 끝나면 **4.0.0**(HUMAN_TODO F), 실서비스 전·벤치마크는 실측 뒤(`research/perf-measurement-plan.md` 신설 — 문항 §4), v1 2.x 버그 수정 유지(`research/v1-compat-plan.md` §9 게이트 계획), (4)는 HUMAN_TODO G 편집기 프로브(`audit/studio/studio-editor-probe-2026-09-26/`) 답 대기(`03d4062b`). **[2026-09-27 소급 추가 — round13 E68이 이 두 불릿의 누락을 발견(`H-815`)]**
 
 - **[2026-09-26-01 종결, 2026-09-27]** `session/2026-09-26-01-autonomous-loop.md` — 자율 수집 루프(사용자 지시 2026-09-26 20:50 KST, 예정 마감 09-28 05:00을 사용자 지시로 09-27 11:05에 조기 종료 — *"사용자 선택 부분을 수집하며 고치기를 해 나가도 좋을것 같아 … 소진되지 않았다면 … 다음주에 시도해보자"*). 회차 1~119(커밋 121), 발견 `H-595`~`H-865`(round13 §1 반영 270 — `H-687` 결번), 결함탐사 E1~E80(`E22` 결번·`E57` 항목 없음), 사용자 문항 `Q73`~`Q157`(85 — §0 요약표·결정 묶음이 답할 순서), 감사자 28라운드(각도 교대, formal 수렴 안 됨). 문서 사실 감사·mock 퍼저(수만~수십만 시드, 코어 산술 차등 0)·CLI 성능·변이 테스트(보정 87.5%, 공백 48 → spec 초안 44)·Deferred 셔임 등을 opus/sonnet 병행. 동작 결함 코드 변경은 `H-707` 하나 + mock 게이트·진단 문구·spec 위생. **다음: §0 결정 묶음 순서로 사용자 회신, 실기기 프로브 팩, 미소진 각도 일곱은 다음 주**(목록은 세션 파일 "종결" 절).
 
-- **[2026-10-12-01]** `session/2026-10-12-01-table-sim-feedback-and-q185.md` — (1) 레포 밖 첫 소비자 table-sim의 피드백 판정(버그 0, 문서 공백 반영, 킷 `ShowCounter`·호스트 `Name`을 기본 Modifier로; flatten 슈거는 "나중에"). (2) round14 Q185 닫힘 — 첫 권고 (a) 재정렬을 사용자가 Q52·Q74와 같은 종류라 짚어 (d) "가드 창을 엔진 호출까지"로 바뀌었고, 적용하자 devui 메뉴가 걸려 사용자가 "미루는 도구 없이는 모든 패턴이 어려워진다, 엔진으로 풀게 하는 것은 애매"라 판단 → **`slot:WhenIdle(fn)`** 신설(세 시선 검토 뒤 이름 확정). Studio는 그날 사용 불가. (저녁) code-review — 코어: 가드 플래그 회귀(`H-897`)·4.0.0 경계 게시 누락(`H-898`) 반영, 조상 사슬(`Q186`)·재조정 재진입(`Q187`)은 사용자 문항; material 킷: 확정 여덟 반영(시트 끌기 넷·레일 상태·슬라이더 둘·SplitButton), 결정 넷·실기기 넷은 킷 계획 5절. 원문 `audit/code-review-2026-10-12/`.
+- **[2026-10-12-01]** `session/2026-10-12-01-table-sim-feedback-and-q185.md` — (1) 레포 밖 첫 소비자 table-sim의 피드백 판정(버그 0, 문서 공백 반영, 킷 `ShowCounter`·호스트 `Name`을 기본 Modifier로; flatten 슈거는 "나중에"). (2) round14 Q185 닫힘 — 첫 권고 (a) 재정렬을 사용자가 Q52·Q74와 같은 종류라 짚어 (d) "가드 창을 엔진 호출까지"로 바뀌었고, 적용하자 devui 메뉴가 걸려 사용자가 "미루는 도구 없이는 모든 패턴이 어려워진다, 엔진으로 풀게 하는 것은 애매"라 판단 → **`slot:WhenIdle(fn)`** 신설(세 시선 검토 뒤 이름 확정). Studio는 그날 사용 불가. (저녁) code-review — 코어: 가드 플래그 회귀(`H-897`)·4.0.0 경계 게시 누락(`H-898`) 반영, 조상 사슬(`Q186`)·재조정 재진입(`Q187`)은 사용자 문항; material 킷: 확정 여덟 반영(시트 끌기 넷·레일 상태·슬라이더 둘·SplitButton), 결정 넷·실기기 넷은 킷 계획 5절. 원문 `audit/review/code-review-2026-10-12/`.
 
-- **[2026-10-13-01]** `session/2026-10-13-01-q186-kit-build-and-review.md` — Studio 복귀(플레이스 `quad-test`, PlaceId로 확인; 오후부터 Immediate 신호). 코어: round14 남은 문항 전부 닫힘 — **Q186 원소 연산의 가드 창을 owner 사슬 전체로**(`99c2d7a1`, 사용자: `WhenIdle` 경로를 터줬으니 계약이 성립하려면 그렇게), Q187 재조정 재진입 감지기는 안 넣음(애매), Q154 Slot은 양의 정수 키에만·Traceback trace는 계약 아님. 킷: 값 단위 `Unit`(사용자 제안 — 값은 정수, 표시만 단위로)·`NumberField`(별도 부품)·Step 배수 에러·`ButtonGroup`·`Detached` 사이드 시트·위쪽 스낵바(`Offset` 개명, 킷은 게시 전이라 호환 별칭 없음)·`OnReorder`·노치 클립 창·Card 비활성 합성·버튼 불투명도, `ScreenGui`는 `ZIndexBehavior = Sibling`(CanvasGroup 현상의 원인 — 메인이 렌더링 폴백으로 잘못 추정했음). 밤: 두 킷 전체 code-review(`audit/code-review-2026-10-13/`) 반영, 실기기로 뒤 창 포커스·`MouseLeave` 부재 확정. 남은 결정은 킷 계획 5절.
+- **[2026-10-13-01]** `session/2026-10-13-01-q186-kit-build-and-review.md` — Studio 복귀(플레이스 `quad-test`, PlaceId로 확인; 오후부터 Immediate 신호). 코어: round14 남은 문항 전부 닫힘 — **Q186 원소 연산의 가드 창을 owner 사슬 전체로**(`99c2d7a1`, 사용자: `WhenIdle` 경로를 터줬으니 계약이 성립하려면 그렇게), Q187 재조정 재진입 감지기는 안 넣음(애매), Q154 Slot은 양의 정수 키에만·Traceback trace는 계약 아님. 킷: 값 단위 `Unit`(사용자 제안 — 값은 정수, 표시만 단위로)·`NumberField`(별도 부품)·Step 배수 에러·`ButtonGroup`·`Detached` 사이드 시트·위쪽 스낵바(`Offset` 개명, 킷은 게시 전이라 호환 별칭 없음)·`OnReorder`·노치 클립 창·Card 비활성 합성·버튼 불투명도, `ScreenGui`는 `ZIndexBehavior = Sibling`(CanvasGroup 현상의 원인 — 메인이 렌더링 폴백으로 잘못 추정했음). 밤: 두 킷 전체 code-review(`audit/review/code-review-2026-10-13/`) 반영, 실기기로 뒤 창 포커스·`MouseLeave` 부재 확정. 남은 결정은 킷 계획 5절.
 
 - **[2026-10-15-01]** `session/2026-10-15-01-release-recheck-kits-list-lazy.md` — 킷 결정(devui 창: 누를 때 앞으로·승계·화면 밖 잘림·`ClickSink`·다시 열면 앞으로, 닫기 정리는 엔진 호버 재계산이 맡음 — 사용자; material 메뉴 내용 맞춤 폭). 3.3.0 전 재검사 셋(opus 수렴·Gemini 라운드 사이·sonnet Q186) — 확정 결함 0, CHANGELOG 사실 정정, 클래스 타입 재수출·Tween 콜백·실수↔번호 대응은 "4.0.0 전까지 바뀔 수 있음". round13 Q76 닫힘 — `:List`가 사라진 키를 먼저 정리(O(N)), `updateFn` 호출 순서는 정하지 않음(BREAKING, 사용자). **`slot:Lazy(fn)`** 신설 — 사용자 착안(마운트 때 실체화하는 Slot 모양을 그대로 쓰는 원샷 설치), 이름은 sonnet·Gemini 둘 다 `Lazy`.
 

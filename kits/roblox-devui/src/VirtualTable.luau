@@ -4,7 +4,7 @@
 	of text cells; tens of thousands of rows, only the ones on screen exist. Ported in shape from devplorer
 	(`InspectUi.listRows` / `header`), kept apart from `Table`
 	(which builds every row and lets a cell be any Instance: a different model).
-	Ref: 2026-10-21 audit/naming-devui-2026-10-21e/
+	Ref: 2026-10-21 audit/naming/devui-2026-10-21e/
 
 		VirtualTable<T> {
 			Columns: { VirtualColumn<T> },

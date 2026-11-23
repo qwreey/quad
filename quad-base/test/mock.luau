@@ -595,7 +595,7 @@ end
 	scheduled by a firing callback that falls inside the same advance fires in
 	that same call. `clearTimeout` on a fired/cancelled handle is a no-op - the
 	same as Roblox `task.cancel` on a dead thread (measured in Studio).
-	Ref: 2026-09-08 debounce-throttle-plan 6 11 audit/sugar-studio-2026-09-08.md
+	Ref: 2026-09-08 debounce-throttle-plan 6 11 audit/studio/sugar-studio-2026-09-08.md
 ]]
 type Timer = { at: number, seq: number, fn: () -> (), live: boolean }
 local clock = 0
@@ -975,7 +975,7 @@ local function newMockTween(inst: any, info: any, props: { [string]: any }): any
 		-- natural finish (measured in Studio). Here `Cancel` fires it
 		-- SYNCHRONOUSLY (stricter than the engine - quad must have disconnected before cancelling)
 		-- and the natural finish is simulated by `simulateCompleted` (no clock in the mock).
-		-- Ref: 2026-09-21 audit/tween-completed-2026-09-21/REPORT.md
+		-- Ref: 2026-09-21 audit/tween/completed-2026-09-21/REPORT.md
 		Completed = newSignal(),
 	}
 	function tween.Play(self: any)

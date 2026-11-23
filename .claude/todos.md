@@ -19,7 +19,7 @@ status: active
 - table-sim 리뷰 후속 — `feedback/table-sim-2026-10-16.md`.
 - round15 코드 품질 후보의 남은 것 — `qa-request/code-quality-review-round15.md` §7.
 - `q.Spread`와 `Split`의 관계(보류) — `research/component-flatten-sugar-plan.md` 5절.
-- devui 라벨 없는 compact(U10) — `audit/naming-devui-2026-10-20/README.md`; 파생 Style 대신 base 토큰 후보 — `research/design-token-plan.md`.
+- devui 라벨 없는 compact(U10) — `audit/naming/devui-2026-10-20/README.md`; 파생 Style 대신 base 토큰 후보 — `research/design-token-plan.md`.
 - devui 도킹 — `research/devui-docking-plan.md` 8절 끝 문단.
 - 열린 질문 전체는 `question.md`, 사람 손 일은 `HUMAN_TODO.md` 미해소 절, 계획서마다 걸린 결정은 `research/README.md` 표의 우선순위 칸.
 

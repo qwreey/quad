@@ -100,7 +100,7 @@ end
 -- ── Q4: 교집합 Param은 리터럴에서 성립하지 않는다 ─────────────────────────
 -- 인덱서를 가진 conjunct가 별도 별칭(`Leaf<E>`)이면 문자열 키를 가진 리터럴이
 -- 거부되고(실물 규모 `{ [number]: E } & InstanceProps & …`도 같은 결과 —
--- audit/m7-unit4-as-modifier-2026-09-04.md), 인라인 교집합에서도 `{}`는
+-- audit/studio/m7-unit4-as-modifier-2026-09-04.md), 인라인 교집합에서도 `{}`는
 -- `{number}`로 추론돼 거부된다. 평면 테이블은 둘 다 통과.
 type Shared = { Archivable: boolean?, Name: string? }
 type Leaf<E> = { [number]: E, Text: string? }
