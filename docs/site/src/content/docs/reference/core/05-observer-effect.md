@@ -74,14 +74,14 @@ local label = q.Elem "TextLabel" {
 ```luau
 Observer: (self: StateData<T>, fn: ObserverFn<T>?) -> Observer
 
-export type ObserverFn<T> = (targetState: StateData<T>, self: Observer, emitFrom: (Epoch | EpochSet)?) -> ()
+export type ObserverFn<T> = (targetState: State<T>, self: Observer, emitFrom: (Epoch | EpochSet)?) -> ()
 export type Observer = {
 	read __quadObserver: true,
 	read Subscribed: boolean,
-	Subscribe: (self: Observer) -> Observer,
-	WeakSubscribe: (self: Observer) -> Observer,
-	Unsubscribe: (self: Observer) -> Observer,
-	WeakUnsubscribe: (self: Observer) -> Observer,
+	read Subscribe: (self: Observer) -> Observer,
+	read WeakSubscribe: (self: Observer) -> Observer,
+	read Unsubscribe: (self: Observer) -> Observer,
+	read WeakUnsubscribe: (self: Observer) -> Observer,
 }
 ```
 
@@ -95,7 +95,7 @@ export type Observer = {
 
 | 자리 | 타입 | 설명 |
 |---|---|---|
-| `targetState` | `StateData<T>` | **관측 대상 노드의 핸들**. 값은 `:Get()`으로 읽습니다 — 값이 인자로 오지 않습니다. |
+| `targetState` | `State<T>` | **관측 대상 노드의 핸들**. 값은 `:Get()`으로 읽습니다 — 값이 인자로 오지 않습니다. |
 | `self` | `Observer` | 이 핸들 자신. |
 | `emitFrom` | `(Epoch \| EpochSet)?` | 이 발화의 출처. 설치 발화와 보류분 재생 때는 **`nil`**이고, 게이트를 지나온 발화에서는 하나가 아니라 집합입니다. |
 
@@ -205,11 +205,11 @@ export type EffectFn = (self: Effect) -> ...((dying: boolean) -> ())
 export type Effect = {
 	read __quadEffect: true,
 	read Subscribed: boolean,
-	Rerun: (self: Effect) -> Effect,
-	Subscribe: (self: Effect) -> Effect,
-	WeakSubscribe: (self: Effect) -> Effect,
-	Unsubscribe: (self: Effect) -> Effect,
-	WeakUnsubscribe: (self: Effect) -> Effect,
+	read Rerun: (self: Effect) -> Effect,
+	read Subscribe: (self: Effect) -> Effect,
+	read WeakSubscribe: (self: Effect) -> Effect,
+	read Unsubscribe: (self: Effect) -> Effect,
+	read WeakUnsubscribe: (self: Effect) -> Effect,
 }
 ```
 

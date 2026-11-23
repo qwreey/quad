@@ -16,6 +16,8 @@ description: quad 공개 표면 전체를 심볼 이름으로 찾아가는 색�
 
 quad는 [SemVer](https://semver.org/lang/ko/)를 따릅니다 — 호환이 깨지는 변경은 메이저 버전에만 실립니다. 바꿀 때는 새 표면을 먼저 내고 옛 것을 Deprecated로 두었다가 다음 메이저에서 지웁니다. 어떤 실수가 어느 [에러 번호](/reference/errors/00-index/)로 보고되는지도 이 약속 안이고, 메시지 문구는 밖입니다.
 
+타입을 실제 계약에 맞게 좁혀 문서가 허용한 적 없는 쓰임(예: 메소드 필드에 함수를 대입하는 것)을 타입 에러로 막는 변경은 마이너 버전에 실을 수 있고, [CHANGELOG](/changelog/)의 Changed에 적습니다.
+
 아래 **unstable** 표면은 이 약속 밖입니다. 마이너 버전에서도 바뀔 수 있고, 바뀌면 [CHANGELOG](/changelog/)의 Changed에 `(unstable)`을 달아 알립니다.
 
 - [`Tween`의 콜백 셋](/reference/roblox/06-tween-animate/#프로퍼티에서의-동작) — `Started`·`Completed`·`Cancelled`가 언제·몇 번·어떤 순서로 불리는지

@@ -2,7 +2,7 @@ status: active
 
 # quad-types 타입 모양 후속 — 보류 계획서
 
-**상태: 착수 보류 — [2026-11-19 사용자 지시] 하네스 정리·마이그레이션 작업이 끝난 뒤 수행.** 사용자: *"정리한 제안은 일단 정리&마이그레이션 작업 이후 수행할 수 있게 해당 부분을 작업은 당장 하진 말고 정리해둬줘"*. 아래 제안은 메인 의견이고 사용자 결정이 아니다(결정 칸은 비어 있다).
+**상태: [2026-11-23] 3절 (1)·(3) 반영됨(desk Q17 a, 5절) — 4절은 열림.** 처음 상태: 착수 보류 — [2026-11-19 사용자 지시] 하네스 정리·마이그레이션 작업이 끝난 뒤 수행. 사용자: *"정리한 제안은 일단 정리&마이그레이션 작업 이후 수행할 수 있게 해당 부분을 작업은 당장 하진 말고 정리해둬줘"*. 3절 제안은 메인 의견이고, 사용자 결정은 5절에 있다.
 
 ## 1. 경위
 
@@ -53,4 +53,15 @@ opus 실측 에이전트, 격리 worktree(커밋 `ba447b08`). 결과·프로브�
 
 ## 5. 결정 기록
 
-(비어 있음 — 착수 때 사용자 결정을 여기 적는다)
+**[2026-11-23] desk Q17 = a** — 사용자: *"메인 의견대로(1 메소드만·3·나머지 유지)"*. 3절의 (1)은 메소드 필드만, (3)은 그대로, (2)·(4)·(5)는 하지 않는다. `Quad`의 비메소드 함수 필드 38개와 생성 `<Class>Modifier` setter의 `read`화는 하지 않았다(따로 고를 수 있게 남김).
+
+한 일:
+- `quad-types/src/init.luau`의 메소드 필드 75개를 `read`로 바꿨다. 2026-11-10 실측의 v5a 변형과 같은 집합이다(`self`를 받는 필드 전부, `Slot:List`·`:Single`, `StateData.Get`, `Quad`의 `RunInit`·`AddPlugin`·`UseProvider`·`GetOrCreate`·`AssertProvider` 포함, `Operator.Not` 제외). `Handler`·`Dispatch`·`Bookkeeping`·`Backend`의 함수 필드는 메소드가 아니라 그대로 뒀다.
+- `ObserverFn<T>`의 `targetState`를 `State<T>`로 바꿨다. `Compute` 콜백 자리는 `StateData<T>` 그대로다.
+- 깨진 자리는 예상대로 `quad-base/src/init.luau`의 다섯 곳(`function module.RunInit` 등)뿐이었다. 실측 때의 `module :: any` 캐스트 대신, 다섯 필드 타입을 `typeof(module.X)`로 받은 쓰기 가능한 뷰(`moduleMethods`)를 거쳐 정의한다. 이렇게 하면 정의가 계속 `Quad` 타입과 대조되고 매개변수 문맥 타입도 남는다. 킷·quad-roblox는 0곳이었다.
+- 음성 검사는 `quad-roblox-types/test/surface/cases.luau`(surface-gate 고정물) 끝에 넣었다. `ref.Callback = f`, `src.Set = f`, `src.Observer = f`, `blocker.On = f`, `q.RunInit = f`가 NEG이고, `Observer`에 `State<number>` 주석을 단 콜백과 주석 없는 콜백이 OK, 틀린 값 타입이 NEG다. 대조군으로 바꾸기 전 타입을 넣으면 NEG 다섯이 빠지고 `State<number>` 주석 줄이 거부되는 것을 확인했다.
+- `docs/reference`의 레코드 타입 목록에 같은 `read`와 `ObserverFn` 변경을 반영했다(사이트 사본은 `sync-docs.py`로). CHANGELOG `[Unreleased]` Changed에 두 줄.
+
+재측정(devui·material strict, kits `run.sh`와 같은 명령, 각 3회 중앙값, 전후를 두 라운드 번갈아): devui 4.38s·4.48s → 4.16s·4.18s(약 −5~7%, 범위 겹치지 않음), material 7.78s·7.94s → 7.59s·7.59s(약 −2.5~4.5%). 2026-11-10 실측과 같은 방향과 크기다.
+
+4절은 그대로 열려 있다(8.43 원인 좁히기와 곁가지 발견은 이 작업에 넣지 않았다).

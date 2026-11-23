@@ -30,12 +30,12 @@ type Ref<T> = {
     read Revision: number,
     read Callbacks: { [RefCallback<T> | thread]: true },
     read WeakCallbacks: { [RefCallback<T>]: true },
-    Set: <Self>(self: Self, value: T) -> Self,
-    Callback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
-    WeakCallback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
-    Uncallback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
-    Wait: <Self>(self: Self, thread: thread?) -> Self,
-    Unwrap: (self: any) -> StripNil<T>,
+    read Set: <Self>(self: Self, value: T) -> Self,
+    read Callback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
+    read WeakCallback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
+    read Uncallback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
+    read Wait: <Self>(self: Self, thread: thread?) -> Self,
+    read Unwrap: (self: any) -> StripNil<T>,
 }
 
 type PreRef<T> = Ref<T> & { read __quadPreRef: true }

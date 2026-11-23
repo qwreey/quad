@@ -15,7 +15,13 @@
 	Layout (one file on purpose - fewer ModuleScripts to ship, less work for the language server): input-slot
 	markers and sentinels first, then value and handle types, then the `Quad` surface, `CheckedQuad` and the
 	runtime values. Each region below folds in editors that understand `--#region`.
+
+	Method fields (those taking `self`) are `read`: a value never needs to replace a method, and with a read-write field
+	`ref.Callback = f` or `src.Set = f` type-checked silently. A `read` field is also compared covariantly, which measured
+	slightly cheaper to check. Function fields of `Quad` that are not methods (constructors, predicates) and the backend's
+	generated setters are left read-write.
 	Ref: 2026-09-07 H-230 project-setup-plan.md, typing-limits.md
+	Ref: 2026-11-23 Q17 research/quad-types-shape-plan.md 3
 ]]
 
 local TypeVersionCheck = require("./luau_packages/type_version_check")
@@ -113,10 +119,10 @@ export type EpochSet = { [Epoch]: true } -- a set, not an array (a gate batch ar
 -- Ref: relate-plan.md
 --- A relation keyed weakly by `inst`; `Weak`/`Strong` name how the VALUE is held.
 export type Relate = {
-	SetStrong: (self: Relate, inst: any, key: any, value: any) -> (),
-	GetStrong: (self: Relate, inst: any, key: any) -> any?,
-	SetWeak: (self: Relate, inst: any, key: any, value: any) -> (),
-	GetWeak: (self: Relate, inst: any, key: any) -> any?,
+	read SetStrong: (self: Relate, inst: any, key: any, value: any) -> (),
+	read GetStrong: (self: Relate, inst: any, key: any) -> any?,
+	read SetWeak: (self: Relate, inst: any, key: any, value: any) -> (),
+	read GetWeak: (self: Relate, inst: any, key: any) -> any?,
 }
 --#endregion Error, Epoch, Relate
 
@@ -167,20 +173,20 @@ export type Ref<T> = {
 	--- Methods that return self are `<Self>` generic: returning `Ref<T>` would drop the marker of `PreRef<T>` (an
 	--- intersection) on the first chained call. Measured: chaining, marker kept, wrong T refused, plain Ref -> PreRef
 	--- refused.
-	Set: <Self>(self: Self, value: T) -> Self,
-	Callback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
-	WeakCallback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
-	Uncallback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
+	read Set: <Self>(self: Self, value: T) -> Self,
+	read Callback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
+	read WeakCallback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
+	read Uncallback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
 	-- Ref: Q5
 	--- Always waits for the NEXT `:Set`; given a thread it only registers it and returns self at once. Waiters are the
 	--- thread keys of `.Callbacks` (`:Set` drains and resumes them).
-	Wait: <Self>(self: Self, thread: thread?) -> Self,
+	read Wait: <Self>(self: Self, thread: thread?) -> Self,
 	-- Ref: 2026-11-06 ref-plan.md typing-limits 8.42
 	--- Empty -> error at the calling line, else the value with nil stripped (`ref:Unwrap():CaptureFocus()` inside an event
 	--- callback - only where the runtime guarantees a value). `self: any`, not `Ref<T>`: the only non-generic
 	--- self-referencing method; with it, a Ref built inline in an optional parameter typed `RefOut<T>?` was rejected even
 	--- for the same T (solver quirk).
-	Unwrap: (self: any) -> StripNil<T>,
+	read Unwrap: (self: any) -> StripNil<T>,
 }
 -- Ref: H-300 ref-plan.md
 --- `PreRef`/`PostRef`: a `Ref` at run time, nominal through a marker field (present on the value too). They differ only in
@@ -223,7 +229,7 @@ export type RefIn<T> = {
 --- are inferred. `Compute`'s `-> State<U>` is the known limit of 11) (a recursive type returned with a different type
 --- argument leaks silently), so code that derives a State annotates the result. Callbacks get
 --- `fn(self, previous?, ...deps)`, all lazy handles read with `:Get()`.
-export type StateData<T> = { read __quadState: true, read __quadStateValue: T, Get: (self: StateData<T>) -> T }
+export type StateData<T> = { read __quadState: true, read __quadStateValue: T, read Get: (self: StateData<T>) -> T }
 -- ORDER MATTERS: State/Source (and ModifierFieldOut) come right after StateData. A non-generic alias declared BEFORE the
 -- non-uniform recursive generic (`Compute: <U> -> State<U>`) that instantiates it turns the reference into the error type
 -- (any) in both solvers - options like `Time` and Operator results went unchecked. Aliases that name State/Source go
@@ -243,10 +249,10 @@ export type ModifierFieldOut<T> = T | State<T> | None
 export type State<T> = StateData<T> & {
 	--- deps are `...any`: narrowing positions with a type pack `D...` twisted callback dep inference into `{read Get: ...}`
 	--- in strict and blocked normal calls. Annotate dep parameters inside the callback.
-	Compute: <U>(self: StateData<T>, fn: (self: StateData<T>, previous: U?, ...any) -> U, ...any) -> State<U>,
+	read Compute: <U>(self: StateData<T>, fn: (self: StateData<T>, previous: U?, ...any) -> U, ...any) -> State<U>,
 	-- Ref: 2026-09-15
 	--- The value is the receiver's; only `...deps` are added (same word as `:Compute`/`q.Effect` deps). Formerly `With`.
-	Depend: (self: StateData<T>, ...any) -> State<T>,
+	read Depend: (self: StateData<T>, ...any) -> State<T>,
 	-- Ref: 2026-10-12 H-94 H-158 Q144 round13 round14 typing-limits 8.14 luau-test/done/26
 	--- An applicative factory is a function or an object with a method-style `__apply` (a public protocol hook). Declared
 	--- as an OVERLOAD INTERSECTION: as one union, an object with more fields (`Blocker`) could not width-subtype into the
@@ -254,26 +260,26 @@ export type State<T> = StateData<T> & {
 	--- `(self: any, state: any) -> any`, a user's `{ __apply = function(self, state) ... end }` was refused ("None of the
 	--- overloads") whether annotated or not (8.14); the arm only widens, so it was not breaking. The object arm returns
 	--- `any`, so annotate the result (`local g: State<number> = s:Apply(b)`, as for any derived State).
-	Apply: (<U>(self: StateData<T>, factory: (State<T>) -> U) -> U)
+	read Apply: (<U>(self: StateData<T>, factory: (State<T>) -> U) -> U)
 		& ((self: StateData<T>, factory: { read __apply: any }) -> any),
 	--- Runs once on registration. With no argument it is the "always observed" utility.
-	Observer: (self: StateData<T>, fn: ObserverFn<T>?) -> Observer,
+	read Observer: (self: StateData<T>, fn: ObserverFn<T>?) -> Observer,
 	--- One GateNode on the propagation path (the value is not hidden, only the notification is held). Same T.
-	Gate: (self: StateData<T>, setup: GateSetup) -> State<T>,
+	read Gate: (self: StateData<T>, setup: GateSetup) -> State<T>,
 }
 --- `Source` satisfies `State` structurally and is also an `Epoch` (multi-tagging).
 export type Source<T> = State<T> & {
 	read __quadSource: true, -- runtime `Impl.__quadSource = true` (Source.luau); input slots that write take `SourceMarker<T>`
 	__quadSourceValue: T, -- pure phantom (no runtime value, like `__quadStateValue`): makes `SourceMarker<T>` invariant
 	read Revision: number,
-	Set: (self: Source<T>, v: T) -> Source<T>,
+	read Set: (self: Source<T>, v: T) -> Source<T>,
 	-- Ref: 2026-10-01
 	--- Does nothing when `v == current` (Luau `==`, shared `__eq`), else the same as `Set`. Returns self.
-	SetIfChanged: (self: Source<T>, v: T) -> Source<T>,
+	read SetIfChanged: (self: Source<T>, v: T) -> Source<T>,
 	-- Ref: 2026-10-01 SL-74
 	--- `Set(v)`, then `dispose` the value it replaced (skips nil / None / the same reference). Returns self.
-	SetAndDispose: (self: Source<T>, v: T) -> Source<T>,
-	Emit: (self: Source<T>) -> Source<T>,
+	read SetAndDispose: (self: Source<T>, v: T) -> Source<T>,
+	read Emit: (self: Source<T>) -> Source<T>,
 }
 
 -- Ref: H-112 typing-limits 0
@@ -298,8 +304,8 @@ end
 --- `Store<T>`: `T` is the plain record (`{ hp: Source<number>, ... }`), no type function on it. `__reservedCheck` is a
 --- phantom (nil at run time, never read, not in `Names()`).
 export type Store<T> = T & {
-	Of: <U>(self: any, name: string) -> Source<U>,
-	Names: (self: any) -> { string },
+	read Of: <U>(self: any, name: string) -> Source<U>,
+	read Names: (self: any) -> { string },
 	__reservedCheck: CheckReservedKeys<keyof<T>>,
 }
 --#endregion State, Source, Store
@@ -315,12 +321,16 @@ export type Store<T> = T & {
 export type Observer = {
 	read __quadObserver: true, -- runtime `Impl.__quadObserver = true` (input slots take `ObserverMarker`)
 	read Subscribed: boolean,
-	Subscribe: (self: Observer) -> Observer,
-	WeakSubscribe: (self: Observer) -> Observer,
-	Unsubscribe: (self: Observer) -> Observer,
-	WeakUnsubscribe: (self: Observer) -> Observer,
+	read Subscribe: (self: Observer) -> Observer,
+	read WeakSubscribe: (self: Observer) -> Observer,
+	read Unsubscribe: (self: Observer) -> Observer,
+	read WeakUnsubscribe: (self: Observer) -> Observer,
 }
-export type ObserverFn<T> = (targetState: StateData<T>, self: Observer, emitFrom: (Epoch | EpochSet)?) -> () -- type-surface: allow - a callback's parameters are what quad hands the user
+-- Ref: 2026-11-23 Q17 research/quad-types-shape-plan.md 3
+--- `targetState` is the full `State<T>`, not `StateData<T>` as in a `Compute` callback: this alias is not generic over a
+--- result type, so unannotated callbacks still infer, and a user's `function(t: State<number>)` annotation fits (with
+--- `StateData<T>` the parameter is contravariant and that annotation was refused).
+export type ObserverFn<T> = (targetState: State<T>, self: Observer, emitFrom: (Epoch | EpochSet)?) -> () -- type-surface: allow - a callback's parameters are what quad hands the user
 
 -- Ref: H-144 effect-plan.md
 --- `Effect`: the handle of `Effect(fn, ...deps)`, `fn(self) -> ...cleanup`. The four entry points have Observer's names and
@@ -328,11 +338,11 @@ export type ObserverFn<T> = (targetState: StateData<T>, self: Observer, emitFrom
 export type Effect = {
 	read __quadEffect: true, -- runtime `Impl.__quadEffect = true` (input slots take `EffectMarker`)
 	read Subscribed: boolean,
-	Rerun: (self: Effect) -> Effect,
-	Subscribe: (self: Effect) -> Effect,
-	WeakSubscribe: (self: Effect) -> Effect,
-	Unsubscribe: (self: Effect) -> Effect,
-	WeakUnsubscribe: (self: Effect) -> Effect,
+	read Rerun: (self: Effect) -> Effect,
+	read Subscribe: (self: Effect) -> Effect,
+	read WeakSubscribe: (self: Effect) -> Effect,
+	read Unsubscribe: (self: Effect) -> Effect,
+	read WeakUnsubscribe: (self: Effect) -> Effect,
 }
 -- Ref: 2026-09-17 H-95 H-185 Q57 round10
 --- The pack only means "returning nothing is fine": the runtime takes the FIRST returned cleanup only (combine several
@@ -356,12 +366,12 @@ export type Blocker = {
 	--- The state is one field. Progressive, not `Blocked`: the past participle reads as "has blocked something" - a blocker
 	--- is an active subject (`Subscribed` is passive, hence a participle).
 	read Blocking: boolean,
-	On: (self: Blocker) -> Blocker,
-	Off: (self: Blocker) -> Blocker,
-	OffWithoutEmit: (self: Blocker) -> Blocker,
-	Policy: (self: Blocker, emit: GateEmit) -> () -> (),
+	read On: (self: Blocker) -> Blocker,
+	read Off: (self: Blocker) -> Blocker,
+	read OffWithoutEmit: (self: Blocker) -> Blocker,
+	read Policy: (self: Blocker, emit: GateEmit) -> () -> (),
 	--- `state:Apply(b)` returns the gated `State<T>` (same T) - the caller annotates the result (see `State.Apply`).
-	__apply: (self: any, state: any) -> any,
+	read __apply: (self: any, state: any) -> any,
 }
 
 -- Ref: 2026-09-08 H-300 debounce-throttle-plan.md 6절
@@ -372,8 +382,8 @@ export type Timeout = { read __quadTimeout: true, read _native: any }
 -- Ref: debounce-throttle-plan.md 5-4절
 --- Control handle: taken with `Handle = Ref<<GateHandle?>>(nil)`, method style (`h.Value:Flush()`).
 export type GateHandle = {
-	Flush: (self: GateHandle) -> (), -- pass the pending signal now (and reopen the window); no-op when nothing is pending
-	Cancel: (self: GateHandle) -> (), -- drop the pending signal and go idle (no propagation)
+	read Flush: (self: GateHandle) -> (), -- pass the pending signal now (and reopen the window); no-op when nothing is pending
+	read Cancel: (self: GateHandle) -> (), -- drop the pending signal and go idle (no propagation)
 }
 export type DebounceOptions = {
 	read Time: number | StateMarker<number>, -- window (s), reset by every signal; a State is read when scheduling (no subscription)
@@ -393,9 +403,9 @@ export type ThrottleOptions = {
 --- to every gate it made (weak registry). The caller annotates the result State
 --- (`local g: State<T> = s:Apply(Debounce{ Time = 0.3 })`, as for `Blocker`).
 export type TimedGate = {
-	Flush: (self: TimedGate) -> (),
-	Cancel: (self: TimedGate) -> (),
-	__apply: (self: any, state: any) -> any,
+	read Flush: (self: TimedGate) -> (),
+	read Cancel: (self: TimedGate) -> (),
+	read __apply: (self: any, state: any) -> any,
 }
 --#endregion Gate, Blocker, Debounce, Throttle
 
@@ -414,9 +424,9 @@ export type Provider<T> = {
 }
 export type Context = {
 	read __quadContext: true,
-	Set: <T>(self: Context, provider: Provider<T>, value: T) -> Context, -- changes this bag, returns self
-	Get: <T>(self: Context, provider: Provider<T>) -> T, -- error when missing
-	Peek: <T>(self: Context, provider: Provider<T>) -> T?, -- nil when missing - to check presence
+	read Set: <T>(self: Context, provider: Provider<T>, value: T) -> Context, -- changes this bag, returns self
+	read Get: <T>(self: Context, provider: Provider<T>) -> T, -- error when missing
+	read Peek: <T>(self: Context, provider: Provider<T>) -> T?, -- nil when missing - to check presence
 }
 export type ContextConstructor = setmetatable<
 	{ Provider: <T>(name: string?) -> Provider<T> },
@@ -467,12 +477,12 @@ export type Tag = setmetatable<
 		-- runtime `TagImpl.__quadTag = true`
 		-- Ref: H-300
 		read __quadTag: true,
-		Added: (self: Tag, names: TagNames?) -> Tag, -- nil = nothing to add -`tag:Added(if cond then "x" else nil)`
-		Removed: (self: Tag, names: TagNames?) -> Tag,
+		read Added: (self: Tag, names: TagNames?) -> Tag, -- nil = nothing to add -`tag:Added(if cond then "x" else nil)`
+		read Removed: (self: Tag, names: TagNames?) -> Tag,
 		-- true when all are present; vararg
 		-- Ref: H-468
-		Contains: (self: Tag, ...string) -> boolean,
-		Apply: <U>(self: Tag, factory: (Tag) -> U) -> U,
+		read Contains: (self: Tag, ...string) -> boolean,
+		read Apply: <U>(self: Tag, factory: (Tag) -> U) -> U,
 	},
 	{ __iter: TagIter }
 >
@@ -493,7 +503,7 @@ export type Attr = {
 	-- runtime `AttrImpl.__quadAttr = true`; input slots take `AttrMarker`
 	-- Ref: H-300
 	read __quadAttr: true,
-	NameMap: (self: Attr) -> { [string]: any },
+	read NameMap: (self: Attr) -> { [string]: any },
 }
 export type AttrConstructor = setmetatable<{
 	Merged: (...AttrMarker) -> Attr,
@@ -524,17 +534,17 @@ export type Modifier = {
 	--- `:Peek<<T>>(key)` (explicit instantiation, like `store:Of<<T>>`) returns `ModifierFieldOut<T>?` - the value as
 	--- stored, like a transform's `old`. `T` is the field's whole value algebra (backend vocabulary included -`X | Tween<X>`
 	--- under quad-roblox); a generated `<Class>Modifier`'s `Peek` overrides it with that alias.
-	Peek: <T>(self: Modifier, key: string) -> ModifierFieldOut<T>?,
+	read Peek: <T>(self: Modifier, key: string) -> ModifierFieldOut<T>?,
 	-- Ref: 2026-09-04 typing-limits 8.9
 	--- self and factory are `any`: a function field that names its own type, meeting a same-name method of a union
 	--- member (`Tag`/`State`), makes the solver's union check pass silently - recursion was given up to keep the class
 	--- check in children. An annotated factory stays typed; an unannotated one is `any`.
-	Apply: <U>(self: any, factory: (any) -> U) -> U,
-	Overridden: (self: Modifier, ...any) -> any,
+	read Apply: <U>(self: any, factory: (any) -> U) -> U,
+	read Overridden: (self: Modifier, ...any) -> any,
 	-- Ref: modifier-plan.md 11절
 	--- Unchecked cast: with no argument, self as is (type only); with a name, checks it exists and swaps the tag. The
 	--- checked `As<Class>()` is a method on each class type.
-	As: <T>(self: Modifier, name: string?) -> T,
+	read As: <T>(self: Modifier, name: string?) -> T,
 }
 -- Ref: 2026-09-04 H-310
 --- Arguments are a Modifier or a `{ field = value }` table; later ones override per field (`Overridden` rule) -
@@ -620,22 +630,22 @@ export type Slot<T> = {
 	read __quadSlotValue: T, -- pure phantom (like StateMarker's)
 	read Length: State<number>, -- read-only - only the bookkeeping writes it (internals cast)
 	read Offset: State<number>,
-	Add: (self: Slot<T>, element: SlotElement<T>, index: number?) -> number,
-	Remove: (self: Slot<T>, index: number) -> (),
-	Replace: (self: Slot<T>, index: number, newElement: SlotElement<T>) -> (),
-	Extract: (self: Slot<T>, index: number, newElement: SlotElement<T>?) -> SlotItem<T>,
-	ExtractAll: (self: Slot<T>) -> { SlotItem<T> },
-	Splice: (self: Slot<T>, index: number, removeCount: number, ...SlotElement<T>) -> { SlotItem<T> },
-	Clear: (self: Slot<T>) -> (),
-	Move: (self: Slot<T>, oldIndex: number, newIndex: number) -> (),
-	Swap: (self: Slot<T>, indexA: number, indexB: number) -> (),
-	Get: (self: Slot<T>, index: number) -> SlotItem<T>?,
-	IndexOf: (self: Slot<T>, element: SlotElement<T>) -> number?,
+	read Add: (self: Slot<T>, element: SlotElement<T>, index: number?) -> number,
+	read Remove: (self: Slot<T>, index: number) -> (),
+	read Replace: (self: Slot<T>, index: number, newElement: SlotElement<T>) -> (),
+	read Extract: (self: Slot<T>, index: number, newElement: SlotElement<T>?) -> SlotItem<T>,
+	read ExtractAll: (self: Slot<T>) -> { SlotItem<T> },
+	read Splice: (self: Slot<T>, index: number, removeCount: number, ...SlotElement<T>) -> { SlotItem<T> },
+	read Clear: (self: Slot<T>) -> (),
+	read Move: (self: Slot<T>, oldIndex: number, newIndex: number) -> (),
+	read Swap: (self: Slot<T>, indexA: number, indexB: number) -> (),
+	read Get: (self: Slot<T>, index: number) -> SlotItem<T>?,
+	read IndexOf: (self: Slot<T>, element: SlotElement<T>) -> number?,
 	-- Ref: 2026-10-12 Q185 round14
 	--- `fn(slot)` now when this Slot is not in the middle of an operation, otherwise right after that operation has
 	--- finished - the way to CRUD a Slot from a callback that runs inside its own insert/remove (`Quad0167`).
-	WhenIdle: (self: Slot<T>, fn: (slot: Slot<T>) -> ()) -> (),
-	List: <Item, UD>(
+	read WhenIdle: (self: Slot<T>, fn: (slot: Slot<T>) -> ()) -> (),
+	read List: <Item, UD>(
 		self: Slot<T>,
 		data: { Item } | StateMarker<{ Item }>,
 		updateFn: (
@@ -650,7 +660,7 @@ export type Slot<T> = {
 	--- identity sugar (no `updateFn`) needs `Item = T`, but as an overload arm the solver could not pick the generic arm at
 	--- all, so it is one signature and the runtime guard (`Slot: this backend cannot mount this value`) catches a non-element
 	--- State given to the sugar.
-	Single: <Item, UD>(
+	read Single: <Item, UD>(
 		self: Slot<T>,
 		state: Item? | StateMarker<Item?>,
 		updateFn: ((
@@ -661,7 +671,7 @@ export type Slot<T> = {
 	-- Ref: 2026-10-15
 	--- Build once: `fn` is called once when this Slot is first mounted, and the one value it returns (element, State,
 	--- Slot, or nil) is the content. Remounting does not call it again. More than one return value raises `Quad0272`.
-	Lazy: (self: Slot<T>, fn: () -> (SlotElement<T> | None)?) -> Slot<T>, -- None = empty content, like nil (runtime List.luau)
+	read Lazy: (self: Slot<T>, fn: () -> (SlotElement<T> | None)?) -> Slot<T>, -- None = empty content, like nil (runtime List.luau)
 }
 
 -- Ref: 2026-10-20 Q192 round15
@@ -786,20 +796,20 @@ export type Quad = {
 		Spread: (t: { [any]: any }) -> { read __quadSpread: true, Append: (self: any, other: any) -> () },
 		Mapper: (className: string) -> (key: any) -> (props: any) -> MapperDescriptor,
 	},
-	RunInit: (self: Quad, initFn: (Quad) -> any) -> (),
-	AddPlugin: <Self, P>(self: Self, pluginFn: (Self) -> P) -> Self & P,
+	read RunInit: (self: Quad, initFn: (Quad) -> any) -> (),
+	read AddPlugin: <Self, P>(self: Self, pluginFn: (Self) -> P) -> Self & P,
 	-- Ref: 2026-09-02 H-305
 	--- Backend (provider) installation only. The same type shape as AddPlugin with a different contract: one slot per
 	--- module, locked to the fn identity (the same fn again is a no-op; any other identity - another provider, or another
 	--- copy or version of the same backend - errors). The backend surface (`Elem`, ...) is typed through the returned
 	--- intersection `Self & P`, not through quad-types.
-	UseProvider: <Self, P>(self: Self, providerFn: (Self) -> P) -> Self & P,
+	read UseProvider: <Self, P>(self: Self, providerFn: (Self) -> P) -> Self & P,
 	-- Ref: 2026-10-22
 	--- For consumers that are not providers (component kits): a per-instance result cache (the first call for `key` runs
 	--- `build(q)`, later calls return that value) and a check that throws unless the game installed the named provider at
 	--- a matching version (`Backend.provider`).
-	GetOrCreate: <Self, T>(self: Self, key: any, build: (Self) -> T) -> T,
-	AssertProvider: (self: Quad, name: string, versionPattern: string) -> (),
+	read GetOrCreate: <Self, T>(self: Self, key: any, build: (Self) -> T) -> T,
+	read AssertProvider: (self: Quad, name: string, versionPattern: string) -> (),
 
 	-- Ref: H-80
 	--- Top-level values.
@@ -972,8 +982,8 @@ export type CheckedQuad<T, Pattern> = T & {
 --- the factory is a public surface third-party backends use. Depends on nothing (in particular no `None` branch -
 --- `isNone` is `v == None`).
 export type Brand = {
-	Register: (self: Brand, x: any) -> (),
-	Is: (self: Brand, x: any) -> boolean,
+	read Register: (self: Brand, x: any) -> (),
+	read Is: (self: Brand, x: any) -> boolean,
 }
 
 local function Brand(): Brand

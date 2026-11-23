@@ -1,7 +1,7 @@
 # Changelog
 
 이 파일은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/) 형식을 따르고, 버전은 [SemVer](https://semver.org/lang/ko/)입니다.
-**호환이 깨지는 변경은 메이저 버전에만 싣습니다** — 바꿀 때는 새 표면을 먼저 내고 옛 것을 Deprecated로 두었다가 다음 메이저에서 지웁니다([안정성](docs/reference/00-index.md#안정성)의 unstable 표면은 예외). 소비자가 겪는 변화만 적습니다 — 항목은 **Added / Changed / Deprecated / Removed / Fixed** 다섯으로 나누고, 호환이 깨지는 항목은 앞에 **BREAKING**을 붙이고 옮기는 법을 한 줄로 답니다. 내부 원장 번호는 쓰지 않습니다.
+**호환이 깨지는 변경은 메이저 버전에만 싣습니다**(타입을 실제 계약에 맞게 좁히는 변경은 마이너에도 실을 수 있습니다 — 레퍼런스의 [안정성](docs/reference/00-index.md#안정성)) — 바꿀 때는 새 표면을 먼저 내고 옛 것을 Deprecated로 두었다가 다음 메이저에서 지웁니다([안정성](docs/reference/00-index.md#안정성)의 unstable 표면은 예외). 소비자가 겪는 변화만 적습니다 — 항목은 **Added / Changed / Deprecated / Removed / Fixed** 다섯으로 나누고, 호환이 깨지는 항목은 앞에 **BREAKING**을 붙이고 옮기는 법을 한 줄로 답니다. 내부 원장 번호는 쓰지 않습니다.
 공개 표면이나 동작을 바꾸는 변경은 그 커밋에서 `[Unreleased]`에 한 줄을 넣고, 릴리즈 때 `scripts/check-version.py bump <version>`이 그 절을 버전 헤딩으로 자릅니다.
 이미 릴리즈된 절은 **사실 정정만** 고치고, 고친 줄 끝에 `[YYYY-MM-DD 정정]`을 붙입니다.
 
@@ -12,6 +12,8 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 ### Changed
 
 - 지원하는 luau-lsp 최소 버전을 1.70.1로 올렸습니다(Roblox Studio 스크립트 분석기와 같은 동작). 1.69.0에서만 필요했던 우회는 아직 그대로 있어 1.69.0에서도 깨지지는 않습니다.
+- 공개 타입의 메소드(`self`를 받는 필드 — `Ref`·`Source`/`State`·`Observer`/`Effect`·`Blocker`·`Slot`·`Tag`·`Modifier`·`q:RunInit` 등)가 읽기 전용(`read`) 필드가 되어, `ref.Callback = f`나 `src.Set = f`처럼 메소드를 덮어쓰는 대입이 타입 에러입니다(전에는 조용히 통과했습니다). 호출은 그대로이고, 킷 정도 크기의 strict 검사가 몇 % 빨라집니다. `q.Source` 같은 생성자·판별 함수 필드는 바뀌지 않았습니다.
+- `state:Observer(fn)` 콜백의 첫 인자(`targetState`)가 전체 `State<T>` 타입이 되어 `function(t: q.State<number>)`처럼 주석을 달 수 있습니다(전에는 타입 에러). 주석 없는 콜백은 그대로 추론됩니다.
 
 ### Added
 

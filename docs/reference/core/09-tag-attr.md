@@ -34,10 +34,10 @@ type TagNames = string | { read [number]: TagNames } | TagMarker
 
 type Tag = {
     read __quadTag: true,
-    Added: (self: Tag, names: TagNames) -> Tag,
-    Removed: (self: Tag, names: TagNames) -> Tag,
-    Contains: (self: Tag, ...string) -> boolean,
-    Apply: <U>(self: Tag, factory: (Tag) -> U) -> U,
+    read Added: (self: Tag, names: TagNames) -> Tag,
+    read Removed: (self: Tag, names: TagNames) -> Tag,
+    read Contains: (self: Tag, ...string) -> boolean,
+    read Apply: <U>(self: Tag, factory: (Tag) -> U) -> U,
 }
 ```
 
@@ -222,7 +222,7 @@ local same = q.Tag(a, b)           -- 같은 결과, 느슨한 철자
 ```luau skip
 type Attr = {
     read __quadAttr: true,
-    NameMap: (self: Attr) -> { [string]: any },
+    read NameMap: (self: Attr) -> { [string]: any },
 }
 
 type AttrConstructor = setmetatable<{

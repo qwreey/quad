@@ -141,8 +141,8 @@ Quad0018 Debounce: Apply target must be a State (got table)
 
 ```luau continue
 export type GateHandle = {
-    Flush: (self: GateHandle) -> (),
-    Cancel: (self: GateHandle) -> (),
+    read Flush: (self: GateHandle) -> (),
+    read Cancel: (self: GateHandle) -> (),
 }
 ```
 
@@ -174,9 +174,9 @@ Quad0044 Debounce: Handle is already filled - one Handle Ref per :Apply (make a 
 
 ```luau continue
 export type TimedGate = {
-    Flush: (self: TimedGate) -> (),
-    Cancel: (self: TimedGate) -> (),
-    __apply: (self: any, state: any) -> any,
+    read Flush: (self: TimedGate) -> (),
+    read Cancel: (self: TimedGate) -> (),
+    read __apply: (self: any, state: any) -> any,
 }
 ```
 

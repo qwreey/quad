@@ -243,7 +243,20 @@ local function New(): Quad
 		Operator = OperatorModule.Operator,
 	} :: Quad
 
-	function module.RunInit(self, initFn)
+	-- The methods below are `read` in the Quad type (a caller must not replace them), so they are defined through a
+	-- writable view of the same table. The view keeps each field's type, so the definitions are still checked against
+	-- Quad and their parameters stay contextually typed (an `any` cast would drop both).
+	-- Ref: 2026-11-23 Q17 research/quad-types-shape-plan.md 3
+	local moduleMethods: {
+		RunInit: typeof(module.RunInit),
+		AddPlugin: typeof(module.AddPlugin),
+		UseProvider: typeof(module.UseProvider),
+		GetOrCreate: typeof(module.GetOrCreate),
+		AssertProvider: typeof(module.AssertProvider),
+	} =
+		module :: any
+
+	function moduleMethods.RunInit(self, initFn)
 		if type(initFn) ~= "function" then
 			-- without this gate nil would die in Relate ("key must not be nil", leaf blame), a number
 			-- as "attempt to call"; the sibling entries have the same gate
@@ -278,7 +291,7 @@ local function New(): Quad
 		end
 	end
 
-	function module.AddPlugin(self, pluginFn)
+	function moduleMethods.AddPlugin(self, pluginFn)
 		if type(pluginFn) ~= "function" then -- nil would reach Relate ("key must not be nil", leaf file blamed)
 			Err.errorBeforeNearest(
 				`Quad0210 AddPlugin: plugin must be a function (got {typeof(pluginFn)})`,
@@ -328,7 +341,7 @@ local function New(): Quad
 	-- marker cannot tell copies apart and would silently let them through.
 	-- The lock lives in base so a provider author cannot forget the guard.
 	-- Ref: H-294 H-305 (d')
-	function module.UseProvider(self, providerFn)
+	function moduleMethods.UseProvider(self, providerFn)
 		if type(providerFn) ~= "function" then -- `UseProvider(nil)` would be a silent no-op (nil == nil hits the idempotent branch)
 			Err.errorBeforeNearest(
 				`Quad0212 UseProvider: provider must be a function (got {typeof(providerFn)})`,
@@ -368,7 +381,7 @@ local function New(): Quad
 	-- Ref: 2026-10-22 kit-packaging-plan.md 3.7
 	local created: { [any]: any } = {}
 	local building: { [any]: true } = {}
-	function module.GetOrCreate(self, key, build)
+	function moduleMethods.GetOrCreate(self, key, build)
 		if key == nil then
 			Err.errorBeforeNearest("Quad0282 GetOrCreate: key must not be nil", QuadTypes.ERROR_LEVEL_SURFACE)
 		end
@@ -413,7 +426,7 @@ local function New(): Quad
 	-- (name + version) instead of the provider function: the kit's copy of the provider package may be a
 	-- different copy than the one the game installed.
 	-- Ref: 2026-10-22 kit-packaging-plan.md 3.7
-	function module.AssertProvider(self, name, versionPattern)
+	function moduleMethods.AssertProvider(self, name, versionPattern)
 		if type(name) ~= "string" or type(versionPattern) ~= "string" then
 			Err.errorBeforeNearest(
 				`Quad0286 AssertProvider: name and versionPattern must be strings (got {typeof(name)}, {typeof(
