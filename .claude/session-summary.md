@@ -2566,4 +2566,4 @@ Q4(`EffectHandle` 네 진입점 의사코드 — Observer 것 재사용, `Unsubs
 - **[2026-10-12-02]** `session/2026-10-12-02-maid-gc-review.md` — maid-ignoreme.luau GC 트릭 리뷰·수정, 주석 정리, 구문 검사.
 - **[2026-10-22-02, 10-22~11-10]** `session/2026-10-22-02-official-kits-to-4-0-0-audit.md` — 공식 킷 패키징·Kit(q) 전환, 4.0.0 게시·태그·사이트 배포, quad_roblox_types 분리와 입력 마커, 전체 감사 수정(Quad0055·Quad0281·`:Single`·스니펫 게이트), Quad0023 위치·QuadMarker 도입, 메서드 read 실측.
 - **[2026-10-22-03, 10-22~11-19]** `session/2026-10-22-03-kits-session-comment-cleanup.md` — 같은 세션 a406edbc의 전체본 재들여오기(앞 여섯 절은 `2026-10-22-02-official-kits-to-4-0-0-audit.md`와 겹침); 뒤에 -O2 실패 스펙 수정, 주석 기호 기계 수정, luau-kb 설정 확인, 주석 정리 에이전트 위임.
-- **[2026-11-19-01]** `session/2026-11-19-01-comment-cleanup-merge.md` — 게시 소스·킷·테스트·scripts 주석 정리를 브랜치별 대조 후 병합·푸시, 사라진 원장 번호 12곳 복구(a406edbc 파트 2).
+- **[2026-11-19-01, 11-19~11-23]** `session/2026-11-19-01-comment-cleanup-to-stylua.md` — 게시 소스·킷·테스트·scripts 주석 정리를 브랜치별 대조 후 병합·푸시, 사라진 원장 번호 12곳 복구; 이어서 desk Q7~Q9 반영, stylua 2.5.2 도입·전체 재포맷, 상시 로드 문서 다이어트(a406edbc 파트 2).
