@@ -296,7 +296,7 @@ Roblox가 2026-02부터 Studio에 **MCP 서버를 내장**했음 — 예전처�
 
 **사용자가 M2를 세션 안 자율 구현 구간으로 확정**했다 — 규약은
 `.claude/archive/v2-initial-implementation/m2-implementation-round11-brief.md`, 요지는
-`.claude/conventions.md`의 "M2 자율 구현 규약" 항목. cron/`/schedule`은 안 쓴다
+`.claude/archive/conventions-2026-11-23.md`의 "M2 자율 구현 규약" 항목. cron/`/schedule`은 안 쓴다
 (사용자 개입 지점은 단위가 끝날 때 `-round11.md` §4 표를 배치로 회신하는 것뿐).
 아래는 해소 전 원문.
 

@@ -1,3 +1,5 @@
+status: active
+
 # 컴포넌트 경계 flatten 슈거 — 백로그 (2026-09-06, 사용자 제기)
 
 > **[2026-10-20 — 5절 `q.Spread` 구현됨, 3.4.0]** Spread의 확정 규칙은 `base/surface-plan.md` 3절이 소스. 이 문서에 남은 열린 것은 `Split`(컴포넌트 경계 flatten — 1~4절)과 Spread의 관계뿐이다.

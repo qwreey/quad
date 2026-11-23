@@ -11,7 +11,7 @@
 
 | 파일 | 무엇이 들어있나 |
 |---|---|
-| `conventions.md` | 언어/모델 관례 + **설계 원칙** + **작업 방식**(핸드오버 체크리스트, `doc-check.py`, `quad-doc-auditor`, SAFETY 준수 등 에이전트가 따라야 할 절차 전부) |
+| `conventions.md` | 매 세션 필요한 핵심 규약만(언어/모델, **설계 원칙** 둘, 결정·위임, 게이트·커밋, SAFETY)과 나머지 위치 표 — 파일별 규칙은 `rules/`, 핸드오버·감사 루프·릴리즈·메모리 큰 실행 절차는 `skills/`(**[2026-11-23]** 571줄에서 줄임, 전문은 `archive/conventions-2026-11-23.md`) |
 | `project-context.md` | 이 프로젝트가 뭔지 + 계획 문서 구조(폴더별 성격 요약 — 상세 색인은 각 폴더의 `README.md`가 소스) |
 | `todos.md` | 지금 할 일(우선순위순). 가장 자주 바뀜 |
 | `session-summary.md` | 세션별 2~4줄 요약 색인. **`@import` 안 됨(의도적)** — 이만한 분량을 매 세션 컨텍스트에 올릴 이유가 없어 온디맨드로 둠, 선행 맥락이 필요할 때 grep해서 열 것. 자동생성 전환 예정(`research/doc-include-plan.md`) |
@@ -33,8 +33,10 @@
 | `feedback/` | 실사용 피드백 — **[2026-10-05 신설]** quad를 실제로 소비해 보며 겪은 마찰(첫 소비자: 디버그 UI 킷·Material 킷). 파일 색인은 폴더 `README.md` |
 | `luau-test/` | 추론만으로 확정한 것을 실제 Luau로 부딪혀보는 독립 스파이크 — 상태의 소스는 `luau-test/STATUS.md`, 각 파일의 목적은 `luau-test/README.md` |
 | `audit/` | 스파이크를 실제로 돌린 **실측 결과** 기록(계획 아님, 부분 확인도 그대로) — 폴더 목록·각각 뭘 확인했는지는 **`audit/README.md`** |
-| `tools/` | |
-| `agents/` | **[2026-08-16 신설]** 프로젝트 서브에이전트 정의(`.claude/agents/*.md`, Claude Code 표준 위치). **[2026-09-14]** `quad-site-tester.md`(dind Chrome을 CDP로 붙여 사이트 화면·모바일 제스처·다크를 실측하는 읽기 전용 테스터 — 도구는 `docs/site/tools/browser.sh`·`probe.mjs`)가 더해졌다. `quad-doc-auditor.md` — `doc-check.py`가 못 잡는 의미론적 stale/모순(본문 문장이 뒤집힌 결정을 여전히 서술, 개수/목록 이중 소스 드리프트 등)을 신선한 맥락에서 찾는 읽기 전용 감사자. 중대 변경 커밋 전에 위임하는 게 기본 — **[2026-08-18 재설계] 한 턴에 하나씩만 돌리고(병렬 금지) 발견이 0건인 라운드가 나올 때까지 턴을 늘리는 루프**, 수정은 메인 세션이 일괄로 함(라운드 수·범위 좁히기 규칙은 여기 안 적음 — 소스는 conventions.md)이며 절차는 `.claude/conventions.md` "작업 방식" 절이 소스(**[2026-08-16]** 이 루프를 담던 `workflows/quad-handover-audit.js`는 토큰 과다·픽스 에이전트발 부정확 서술·사용자 질의 불가 때문에 폐기됨). `tools/`의 기계 점검과 짝을 이루는 의미론적 점검 계층 |
+| `tools/` | **[2026-08-13 신설, `session/2026-08-13-09-structure-and-guardrails.md`]** 코퍼스 기계 점검 — `doc-check.py`가 깨진 파일/절 참조, README 색인 누락, 날짜 없는 시한부 주장("아직 안 돌려봄" 등), 미반영 ⚠️ 배너를 한 번에 훑음. **[2026-08-16]** 절 참조는 WARN이 아니라 **ERROR** — 판정 규칙은 `rules/docs-notation.md`의 "절 인용 규약"이 소스. **중대 변경 후 커밋 전에 돌릴 것**(`python3 .claude/tools/doc-check.py`) — 수동 감사에서 나온 발견의 대부분이 이 종류였고, 실제로 문서를 쪼개다 잘못 옮긴 참조를 이게 잡아냄. ERROR는 고치고 WARN은 판단 대상.**[2026-11-19]** 옛 위임 스크립트 `agy-delegate.sh`는 하네스 `qwreey-delegate:delegate`로 옮겨 걷었다. |
+| `agents/` | **[2026-08-16 신설]** 프로젝트 서브에이전트 정의(`.claude/agents/*.md`, Claude Code 표준 위치). **[2026-09-14]** `quad-site-tester.md`(dind Chrome을 CDP로 붙여 사이트 화면·모바일 제스처·다크를 실측하는 읽기 전용 테스터 — 도구는 `docs/site/tools/browser.sh`·`probe.mjs`)가 더해졌다. `quad-doc-auditor.md` — `doc-check.py`가 못 잡는 의미론적 stale/모순(본문 문장이 뒤집힌 결정을 여전히 서술, 개수/목록 이중 소스 드리프트 등)을 신선한 맥락에서 찾는 읽기 전용 감사자. 중대 변경 커밋 전에 위임하는 게 기본 — **[2026-08-18 재설계] 한 턴에 하나씩만 돌리고(병렬 금지) 발견이 0건인 라운드가 나올 때까지 턴을 늘리는 루프**, 수정은 메인 세션이 일괄로 함(라운드 수·범위 좁히기 규칙은 여기 안 적음)이며 절차는 스킬 `skills/quad-handover-audit/SKILL.md`가 소스(**[2026-08-16]** 이 루프를 담던 `workflows/quad-handover-audit.js`는 토큰 과다·픽스 에이전트발 부정확 서술·사용자 질의 불가 때문에 폐기됨). `tools/`의 기계 점검과 짝을 이루는 의미론적 점검 계층 |
+| `rules/` | **[2026-11-23 신설, 사용자 결정 — q:doctor 상시 로드 다이어트]** 경로별 규칙(Claude Code `.claude/rules/*.md`, frontmatter `paths:`에 맞는 파일을 열 때만 실린다) — 문서 표기, 게시 소스 주석, 에러 번호, 문서 스니펫, 검사 절차, 세션 기록. 옛 `conventions.md` 해당 절을 원문 그대로 옮겼다(전문 스냅숏 `archive/conventions-2026-11-23.md`) |
+| `skills/` | **[2026-11-23 다시 둠]** 프로젝트 스킬 — `quad-handover-audit`(핸드오버·감사 루프·`/code-review`), `quad-release`(CHANGELOG·bump·태그·게시), `quad-heavy-runs`(메모리 큰 실행). 옛 `conventions.md` 절을 원문 그대로 옮겼다. 옛 `delegate-agy`는 2026-11-19 하네스로 이관돼 없다 |
 | `agent-memory/` | **[2026-08-16 신설]** 서브에이전트가 라운드를 넘겨 유지하는 영속 메모리(`agent-memory/<에이전트 이름>/MEMORY.md`가 색인). 지금은 `quad-doc-auditor/` 하나 — 코퍼스 구조, 반복되는 실패 패턴 등을 기억해 감사 라운드마다 처음부터 파악하지 않게 함. **사람이 손으로 채우는 문서가 아니라 에이전트가 스스로 쓰는 것**이지만, `.gitignore` 대상이 아니라 커밋하면 코퍼스 일부가 되고 `doc-check.py` 검사 대상에도 들어감(감사 대상이기도 하다는 뜻 — 여기 적힌 주장도 stale해질 수 있음). **[2026-08-16 확정] 커밋해서 추적함**(사용자 결정). 사용자 논거: "실 기록이고 디펜던시도 아니고, 어차피 `SAFETY.md`에 따라 구현 시점에는 컨테이너에서 개발되며 다른 프라이빗 git에 올라가고 검토 후 머징되는거라, 문제되는 메모리 있으면(환경 노출 등) 사람이 감사처리 마지막으로 함. 결국 프로젝트 사이드 기록이고 같이 올려지는게 맞는게, 개발 환경이 다수라서 필요해보임" — 즉 **개발 환경이 여러 개라 메모리가 따라다녀야 하고**, 노출 위험은 머지 전 사람 검토가 최종 방어선. 커밋하는 쪽이 정해졌으니 여기 내용도 감사 대상이다(에이전트가 자기 메모리에 stale한 결론을 남기는 일이 실제로 있었음 — 2026-08-16에 폐기된 워크플로를 살아있는 것처럼 서술한 2건이 감사로 잡힘) |
 | `session/` | 세션별 상세 로그 원문(`YYYY-MM-DD-NN-slug.md`, 시행착오 포함) — 색인은 `session-summary.md`, 폴더 규약은 **`session/README.md`** |
 | ~~`initreq/`~~ | **[2026-09-11 제거 — 사용자 지시]** 착수 때 클론해둔 참고 레포 모음이었다. 기술 결정이 끝나 더 읽을 일이 없고, 레포를 클론하는 다른 에이전트에겐 없는 폴더라 잡음이 된다는 판단. 사용자 원본 요청 둘(raw-userinput.md·req.md)도 같은 날 사용자 판단으로 지웠다(내용은 base/ 문서들에 전부 반영돼 있어 무해 — *"의미 없는듯 … 없어져도 무해해"*). 나머지는 아래 "옛 `initreq/` 경로 해석표" 절의 포인터로 푼다 |
@@ -71,7 +73,7 @@
 | `initreq/artworks/` | PA님 실 코드 — **비공개, 레포 밖**(제3자 코드라 옮기지 않았다). 조사 결론은 인용하는 쪽 `base/` 문서에 산문으로 남아 있다 |
 | `initreq/quad2-try/` | 폐기된 v2 재작성 시도 — 레포 밖(결론은 `archive/quad2-try-research-findings-rejected.md`) |
 
-인용 표기 규약은 `conventions.md`의 "레포 밖 소스는" 절이 소스 —
+인용 표기 규약은 `rules/docs-notation.md`의 "레포 밖 소스는" 절이 소스 —
 `` `<owner>/<repo>@<sha7>:<path>` `` 한 덩어리로 쓴다. 다시 읽어야 하면 스크래치 폴더에
 `git clone https://github.com/<owner>/<repo>` 뒤 그 sha로 `git checkout` 할 것(전부
 오픈소스, 내부 코드를 그대로 가져온 것은 없다).

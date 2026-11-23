@@ -1,3 +1,5 @@
+status: active
+
 # `quad-roblox-fastscroll` — 스크롤 최적화 유틸 (아이디어 메모)
 
 **상태**: research 착수 전 — 사용자 노트를 그대로 옮겨 적은 **아이디어

@@ -1,3 +1,5 @@
+status: active
+
 # `quad` 재귀 약어(recursive acronym) 브레인스토밍
 
 GNU("GNU's Not Unix")/WINE("Wine Is Not an Emulator")류로 **`Quad`가 스스로를

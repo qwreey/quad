@@ -1,3 +1,5 @@
+status: active
+
 # 아이콘 팩 계획 — Material Symbols 아틀라스 + quad로 다시 짜는 IconPack 플러그인 (2026-10-08)
 
 > **[2026-10-08 신설 — 사용자 요청, 착수 아님]** 사용자(2026-10-08): material 킷 글리프 아이콘이 잘리는 것을 보고, 옛 `qwreey/qwreey.roblox.plugins` `IconPack.Plugin`의 Material 아이콘을 쓰되 그 플러그인을 quad + material 킷으로 다시 짜고 아이콘 자원도 새로 만들어 올리자는 구상 — *"이것도 quad에서 제공하는 요소가 되고싶어 … quad 레포에 있는건 애매하긴 한듯. 어떻게 보니? 다만 문서에서는 연결해주고 싶어"*. 이 문서는 조사 사실(sonnet 조사, 출처는 각 줄)과 메인 제안, 사용자가 정할 것을 담는다. 위치·이름이 정해지면 이 문서는 그 레포로 옮긴다.

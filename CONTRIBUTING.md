@@ -58,4 +58,4 @@ end
 
 커밋 전 게이트(`doc-check.py`), 문서 작성 규약, 세션·감사 절차 등 이 저장소의
 나머지 작업 방식은 [`.claude/conventions.md`](./.claude/conventions.md)가
-정본입니다.
+정본입니다(파일별 규칙은 `.claude/rules/`, 핸드오버·릴리즈 같은 절차는 `.claude/skills/`로 나뉘어 있고 그 표가 가리킵니다).

@@ -37,3 +37,6 @@ quad-roblox-types/test/surface/_brief.luau
 
 # coderag 색인 캐시
 .coderag/
+
+# Agent worktrees (Claude Code isolation: "worktree")
+.claude/worktrees/

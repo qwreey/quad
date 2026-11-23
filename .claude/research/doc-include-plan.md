@@ -1,3 +1,5 @@
+status: active
+
 # 문서 stale 감소용 include 도구 — `doc-include.py` (가칭)
 
 **상태**: research — 2026-08-14 세션에 아이디어 확정, **[2026-08-16 갱신]**

@@ -1,3 +1,5 @@
+status: active
+
 # quad-debug — 런타임 디버깅/역추적 도구 계획
 
 **상태**: research — 착수 전, 사용자와 계속 논의 필요. 사용자가 "quad 개발이

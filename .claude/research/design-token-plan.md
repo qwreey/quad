@@ -1,3 +1,5 @@
+status: active
+
 # 디자인 토큰 — 두 킷이 따로 만든 "파생되는 값 묶음"을 base가 받칠지
 
 **[2026-10-20 신설 — 착수 아님, 사용자 결정 대기]** devplorer 보고 U9(파생 Style을 만들 길이 없어 `:: any`로 Style 표를 복제)에서 시작했다. 메인이 `style:With(overrides)`를 제안했고, 사용자가 "Modifier로 하면 안 되나"를 물었다. 그 답을 따라가다 이 패턴이 Modifier·Spread·Context·Store 어느 것과도 다르다는 것이 드러났다. 경과는 `session/2026-10-19-01-decl-3-4-decisions.md` §9 뒤.
