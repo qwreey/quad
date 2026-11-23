@@ -15,6 +15,8 @@
 - `tween/` — Tween 실측 (4행)
 - `perf/` — 성능 실측(CLI 벤치) (2행)
 
+- `docs-readability-2026-11-23/` — **[2026-11-23, desk Q15 a]** 사용자 문서 가독성 진단: sonnet 독자 셋(Roblox 개발자·React/Fusion 경험자·한국어 편집자)이 시작하기 00~04·11장과 README를 읽음 — 가장 해로운 건 독자 본문에 섞인 내부 기록, 한 단락 과밀, 정의 전 용어, 기호·굵게 과다, 곁가지 퀴즈. 유형표·지킬 것·리라이트 예는 `REPORT.md`.
+
 - `coderag-pilot-2026-11-23/` — **[2026-11-23, desk Q10]** coderag 시범: `base/`·`conventions.md`에 헤딩·프론트매터만 넣고(본문 불변 기계 확인) 전후 검색 품질 — 보류 질문 상위 3 적중 11/24 -> 17/24, conventions 0/6 -> 5/6, base는 큰 절 크기가 주로 줄었다. `####`는 coderag가 절로 안 본다. 결론과 남은 것은 `REPORT.md`.
 
 - `headless-cli-install-2026-09-21.md` — **[2026-09-21]** `how-to/06-headless-testing.md` 재작성 전 실측 — 레포 밖 스크래치에 순정 pesde 프로젝트를 만들어 레지스트리에서 `qwreey/quad_base`를 실제로 설치하고(폴백 아님), `require("../luau_packages/quad_base")`가 순정 `luau` CLI에서 그대로 풀리는지 확인. 결론: 평범한 소비자 설치는 `.pesde/` 아래도 전부 일반 파일(하드 링크)이고 심볼릭이 0개다 — `scripts/relink.sh`가 되돌리는 심볼릭은 **이 저장소 자신의 워크스페이스 멤버 간** 링크에만 해당하고 소비자 프로젝트와는 무관.
