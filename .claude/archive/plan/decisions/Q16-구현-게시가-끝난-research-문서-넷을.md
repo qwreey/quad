@@ -1,12 +1,14 @@
 ---
 format: 1
 title: 구현·게시가 끝난 research 문서 넷을 archive로 닫을까?
-description: 구현·게시가 끝난 research 문서 넷을 archive로 닫을까? 권장 a) 넷 다 닫기
-status: active
+description: 구현·게시가 끝난 research 문서 넷을 archive로 닫을까? 답 a) 넷 다 닫기
+status: archived; answered a) 넷 다 닫기
 id: Q16
 urgency: later
 recommended: a
 created: 2026-11-23T04:04:00.573Z
+answered: 2026-11-23T04:06:14.284Z
+answer: a
 ---
 
 # Q16. 구현·게시가 끝난 research 문서 넷을 archive로 닫을까?
@@ -28,3 +30,7 @@ created: 2026-11-23T04:04:00.573Z
 
 **권장 a) 넷 다 닫기**
 원문은 archive에서도 그대로 인용되고, 지금 유효한 쪽(base)과 헷갈릴 일이 줄어든다.
+
+## 답
+
+a

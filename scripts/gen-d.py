@@ -5,7 +5,7 @@
 두 단계(round14 Q5 (a) — 덤프를 재사용 가능한 형태로 남긴다):
   normalize <raw-API-Dump.json> <clientVersionUpload>
       → quad-roblox/dump/api-surface.json  (커밋되는 정규화 산출물 —
-        M7 단위 ③·④가 같은 emit()을 확장해 <Class>Modifier 타입도 여기서 생성,
+        <Class>Modifier 타입은 3.4.0부터 Surface 타입 함수가 만든다,
         Parent 제외는 여기 덤프 층)
   emit
       → quad-roblox-types/src/Surface/Data.luau      ([2026-10-20 3.4.0] 타입 함수가 읽는 데이터만 — 클래스 맵 둘,
@@ -291,8 +291,8 @@ def normalize(raw_path, version):
                     continue
                 # ReadOnly props (AbsoluteSize/AbsolutePosition/TextBounds...)
                 # are not in the WRITE surface but ARE the main OnChange targets - they go to a
-                # separate READ list that only the OnChange typing consumes (`PropTypesRead`,
-                # `<Class>OnChange`). NotScriptable는 여전히 드롭이고, Deprecated/Hidden은
+                # separate READ list that only the read surface consumes (`Surface/init.luau`'s
+                # "readmap" behind `q.OnChange` and `Out`). NotScriptable는 여전히 드롭이고, Deprecated/Hidden은
                 # legacy 정책(PROP_TAG_LEGACY/LEGACY_KEEP)이 정한다: 둘 다 이름 허용목록 -
                 # 두 팔을 따로 계산해 Deprecated와 Hidden을 같이 단 쌍둥이가 한쪽 팔을 타고 딸려오지 않게 한다
                 # Ref: 2026-09-07 2026-09-09 2026-09-21 Q19 (a) round1
@@ -318,7 +318,7 @@ def normalize(raw_path, version):
                     (read_props if read_only else props).append(entry)
             elif m["MemberType"] == "Event":
                 # event drops are noted like property drops (파일 머리 "조용한 절단 금지") -
-                # `D.Frame { DragBegin = ... }`가 왜 없는지도 추적 가능해야 한다
+                # `q.Elem.Frame { DragBegin = ... }`가 왜 없는지도 추적 가능해야 한다
                 # Ref: H-466
                 if mtags & EVENT_TAG_EXCLUDE:
                     dropped.append(f"{name}.{m['Name']} (event): tags {sorted(mtags & EVENT_TAG_EXCLUDE)}")

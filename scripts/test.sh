@@ -58,22 +58,16 @@ printf '%s\n' "$newsolver_out" | grep -v "^\[INFO\]" || true
 # (없으면 quad-types의 type function이 "syntax not supported"로 죽음),
 # --ignore로 의존 패키지 사본의 진단은 숨긴다(그쪽은 위 그룹이 원본을 봄).
 echo "=== luau-lsp analyze --definitions=scripts/roblox-defs/globalTypes.d.luau quad-roblox-types/src quad-roblox/src quad-roblox/test/spec.*.luau"
-# LuauTarjanChildLimit: 생성 `export type Declaration`/`DeclarationMapper`(31클래스 Param 인스턴스화)가
-# 기본 한도(10000)를 넘어 "Code is too complex"를 낸다 - 실측상
-# 40000이면 전 그룹 클린, 1.2s대(성능 무해). 한도 자체의 등재는 typing-limits.
-# 클래스별 `<Class>Modifier`(재귀 setter 수십 개) + `DeclarationModifier`
-# 네임스페이스가 더해져 40000으로 다시 넘침 - 160000이면 클린(실측), 시간 무해.
-# Ref: 2026-09-04 H-305 (d') M7 unit 3
-# LuauSubtypingIterationLimit: 생성 `<Class>OnChange`
-# 유니언(클래스당 수십 멤버)에 Color3/string처럼 멤버가 많은 타입의 콜백을
-# 대조하면 기본 한도에서 "Code is too complex" - 실측상 5만이면 클린, 10만으로
-# 핀(시간 무해, 1.8s대). 다른 한도 플래그 6종은 무효였다(typing-limits 8.7절).
-# Ref: 2026-09-03 M10
-# LuauTypeInferIterationLimit: 상위 클래스 Modifier 타입
-# (`GuiObjectModifier`류, 하위 `As<Class>` 메소드 수십 개)의 캐스트 자리와 그
-# 타입의 팩토리를 `Apply`에 넘기는 자리가 기본 한도(20000)에서 "too complex" -
-# 실측상 50만이면 클린, 100만으로 핀(시간 무해, 3.2s대; typing-limits 8.9절).
-# Ref: 2026-09-04 M7 unit 4
+# Limit flags, re-measured on the 3.4.0+ type-function surface (luau-lsp 1.70.1). Each flag removed alone:
+# - LuauSubtypingIterationLimit: spec.rootexports.luau (a Modifier<TextButton> assigned across As<Class>
+#   chains) fails with "Code is too complex" at the default limit.
+# - LuauTypeInferIterationLimit: spec.modifiertypes.luau (a Modifier :Apply chain) fails the same way.
+# - LuauTarjanChildLimit: no diagnostic changes here or in either kit; it was needed by the generated
+#   Declaration that 3.4.0 removed. It stays because the same flag set is copied into doc-snippets.py,
+#   surface-gate.py, the kit run.sh files and the user docs; dropping it everywhere is a separate change.
+# A limit hit can also hide real type errors instead of reporting them (typing-limits 8.28), so a new
+# "too complex" means raise the flag, not delete the case.
+# Ref: 2026-09-03 M10, 2026-09-04 H-305 M7 unit 4, 2026-11-23 desk S4
 # LuauSolverConstraintLimit는 걸지 않는다: 슬롯 유니언의 State 팔이 공변 마커 하나라(typing-limits
 # 8.11) 이 플래그 없이 클린이고 전체 시간도 4.96s -> 3.41s(실측). GuiObject 계열 10클래스의
 # Param/Modifier에 숏핸드 키 넷을 얹었을 때 `export type Declaration`(UIStroke 자리)가 "too complex"라

@@ -1,7 +1,7 @@
 --[[
 	컴포넌트 합성 관례 -`base/component-composition-plan.md`
 	"최종 결론" 절의 정식화: 컴포넌트 = 플레인 함수, 경계는 named parameter
-	`props.Modifier`/`props.Ref`(Q2 가칭 - 회신 전), 저작자가 `or None`으로 되꽂음,
+	`props.Modifier`/`props.Ref`(문서 관례의 이름, 슈거와 함께 다시 볼 자리는 research/component-flatten-sugar-plan.md 6번), 저작자가 `or None`으로 되꽂음,
 	여러 modifier는 `Modifier.Overridden`, Slot 반환 컴포넌트는 그 파라미터가 없다.
 	스파이크 `06`(nil-hole)의 정식화. CLI 심은 spec.handlers 관용구.
 	Ref: M9 round21

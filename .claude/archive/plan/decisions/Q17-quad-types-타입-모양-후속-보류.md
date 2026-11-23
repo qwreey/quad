@@ -1,12 +1,14 @@
 ---
 format: 1
 title: quad-types 타입 모양 후속(보류 계획서) 다섯 제안을 어떻게 할까?
-description: quad-types 타입 모양 후속(보류 계획서) 다섯 제안을 어떻게 할까? 권장 a) 메인 의견대로(1 메소드만·3·나머지 유지)
-status: active
+description: quad-types 타입 모양 후속(보류 계획서) 다섯 제안을 어떻게 할까? 답 a) 메인 의견대로(1 메소드만·3·나머지 유지)
+status: archived; answered a) 메인 의견대로(1 메소드만·3·나머지 유지)
 id: Q17
 urgency: later
 recommended: a
 created: 2026-11-23T04:04:11.076Z
+answered: 2026-11-23T04:06:14.284Z
+answer: a
 ---
 
 # Q17. quad-types 타입 모양 후속(보류 계획서) 다섯 제안을 어떻게 할까?
@@ -32,3 +34,7 @@ created: 2026-11-23T04:04:11.076Z
 
 **권장 a) 메인 의견대로(1 메소드만·3·나머지 유지)**
 (1)은 실제 구멍이고 비용도 줄어든다. 범위를 넓혀도 더 싸지지 않으니 처음엔 메소드 필드만.
+
+## 답
+
+a
