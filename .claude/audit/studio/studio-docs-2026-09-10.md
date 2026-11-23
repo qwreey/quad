@@ -195,7 +195,7 @@ D.Frame({ q.Attr({ Kind = kind, Step = 1 }), q.BooleanAttr("Active", active), �
 
 ### C-5. 튜토리얼 카드 렌더 확인 (`screen_capture`)
 
-`docs/getting-started/04-reacting.md`의 "지금까지의 코드" + 1절 버튼 + 2절 `:Observer`를 그대로 붙여
+`docs/getting-started/04-reacting.md`의 당시 지금까지의 코드 절(2026-11-23 개편으로 없어짐) + 1절 버튼 + 2절 `:Observer`를 그대로 붙여
 Edit 모드 `StarterGui`에 마운트했다(배치 프로퍼티는 02장 그대로 — `AnchorPoint 0.5,0.5` /
 `Position fromScale(0.5,0.5)`).
 
@@ -219,7 +219,7 @@ Edit 모드 `StarterGui`에 마운트했다(배치 프로퍼티는 02장 그대�
 `-32`는 좌우 16px씩 여백을 의도한 값이므로 `Position = UDim2.fromOffset(16, 0)`(또는 `AnchorPoint`)이
 같이 있어야 의도대로 선다. 버튼 쪽은 `Position = UDim2.new(0, 20, 1, -62)`가 있어서 정확히 중앙이다
 (폭 200 = 240−40, 좌우 20씩). 즉 **버튼에는 있는 짝 프로퍼티가 라벨에만 빠진 것**으로 보인다.
-문서 수정은 이 작업 범위 밖 — 사실만 남긴다(`docs/getting-started/04-reacting.md`의 "지금까지의 코드",
+문서 수정은 이 작업 범위 밖 — 사실만 남긴다(당시 `docs/getting-started/04-reacting.md`의 지금까지의 코드 절 — 2026-11-23 개편으로 없어짐,
 같은 라벨이 02·03장에서 이어져 온다).
 
 ---

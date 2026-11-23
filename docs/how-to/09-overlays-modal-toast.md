@@ -170,7 +170,7 @@ const screen = q.Elem "ScreenGui" {
 }
 ```
 
-중간 컴포넌트(`DeepPanel`)는 `ModalContext`를 require하지도, 그 안에 뭐가 들었는지도 모른 채 `Ctx`를 한 층 더 내려보내기만 합니다([시작하기 15 §2](../getting-started/15-context.md#2-중간-층은-모른-채-넘긴다)와 같은 모양입니다). 말단 버튼만 자기 열쇠로 가방을 엽니다.
+중간 컴포넌트(`DeepPanel`)는 `ModalContext`를 require하지도, 그 안에 뭐가 들었는지도 모른 채 `Ctx`를 한 층 더 내려보내기만 합니다([시작하기 15 §2](../getting-started/15-context.md#2-가방에-담아-넘기기--qcontext)와 같은 모양입니다). 말단 버튼만 자기 열쇠로 가방을 엽니다.
 
 ```luau
 -- 트리 몇 층 아래의 버튼 — 자기 열쇠로 가방을 연다

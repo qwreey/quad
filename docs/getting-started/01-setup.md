@@ -54,11 +54,15 @@ if not game:IsLoaded() then game.Loaded:Wait() end
 
 const q = require("@game/ReplicatedStorage/Client/UI/Quad")
 
+-- 만들 클래스마다 생성자를 파일 머리에 한 번 꺼내 둔다
+const ScreenGui = q.Elem "ScreenGui"
+const TextLabel = q.Elem "TextLabel"
+
 const playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 
-const screen = q.Elem "ScreenGui" { ResetOnSpawn = false } -- 리스폰 때 엔진이 이 화면을 지우지 않게
+const screen = ScreenGui { ResetOnSpawn = false } -- 리스폰 때 엔진이 이 화면을 지우지 않게
 
-const hello = q.Elem "TextLabel" {
+const hello = TextLabel {
     AnchorPoint = Vector2.new(0.5, 0.5),
     Position = UDim2.fromScale(0.5, 0.5),
     Size = UDim2.fromOffset(240, 40),

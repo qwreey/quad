@@ -1,55 +1,43 @@
 ---
 title: "06. 다시 위로 올려보내기 — q.Out"
-description: "인스턴스에서 상태로 거슬러 올라오는 흐름을 q.Out과 q.OnChange로 배웁니다 — 입력창에 타이핑한 값을 Source로 끌어올리고, 왕복인데도 무한히 돌지 않는 이유를 봅니다"
+description: "입력창에 타이핑한 값처럼 엔진이 바꾼 프로퍼티를 q.Out으로 Source에 다시 써 넣습니다"
 ---
 # [시작하기] 06. 다시 위로 올려보내기 — `q.Out`
 
 > **대상 독자**: [05. 이름표와 속성](./05-tag-attr.md)을 끝낸 개발자
-> **목표**: 엔진이 스스로 바꾸는 프로퍼티(입력창의 `Text`)를 다시 `Source`로 끌어올리기
+> **목표**: 입력창에 타이핑한 글자를 `Source`로 받아 오기
 
-01장부터 지금까지 값은 늘 한 방향으로만 흘렀습니다 — 원천에서 인스턴스로 **내려가는**
-방향입니다(05장의 태그·속성도 마찬가지로 내려가는 값이었습니다). 그런데 현실의 화면에는 반대
-방향도 있습니다. 사용자가 입력창에 타이핑하면, 그 값은 quad가 아니라 **엔진**이 프로퍼티에
-씁니다 — 그걸 다시 상태로 끌어올리는 길이 이 장의 주제입니다.
+지금까지 값은 `Source`에서 인스턴스로 내려가기만 했습니다. 그런데 입력창에 사용자가 타이핑하면, 그 글자는 quad가 아니라 엔진이 `Text`에 씁니다. 이 장에서는 그 글자를 다시 `Source`로 올립니다.
+
+05장 코드는 그대로 두고, `screen`에 라벨과 입력창을 하나씩 더합니다.
 
 ---
 
-## 지금까지의 코드
+## 1. 입력창 놓기
+
+이름을 담을 `name`과, 그 이름을 보여 줄 라벨, 이름을 적을 입력창(`TextBox`)을 둡니다. 라벨과 입력창 모두 `Text`에 `name`을 꽂습니다.
 
 ```luau
--- (Main.client.luau 계속 — 05장에서 더한 태그·속성 자리는 그대로 두고 여기선 생략합니다.
---  card는 02장에서 이미 screen에 붙였습니다: card.Parent = screen)
-const count = q.Source(0)
-const countText: q.State<string> = count:Compute(function(c) return `카운트: {c:Get()}` end)
-const active = q.Source(true)
+-- 파일 머리: 생성자에 TextBox를 더한다
+const TextLabel = q.Elem "TextLabel"
+const TextBox = q.Elem "TextBox"
 
-const card = q.Elem "Frame" {
-    -- …05장까지의 Tag/Attr 자리 그대로…
-
-    q.Elem "TextLabel" { Text = countText },
-    q.Elem "TextButton" { Text = "+ 1", Activated = function() count:Set(count:Get() + 1) end },
-}
-```
-
----
-
-## 1. 입력창 하나 놓기
-
-카드 옆에 이름을 적을 입력창과, 그 이름을 보여줄 라벨을 하나씩 놓습니다.
-
-```luau continue
--- … 위쪽 코드에 이어집니다
+-- … card 아래에 이어집니다
 const name = q.Source("quad")
 
-const nameLabel = q.Elem "TextLabel" {
+const nameLabel = TextLabel {
+    Position = UDim2.fromOffset(20, 20),
     Size = UDim2.fromOffset(240, 28),
     BackgroundTransparency = 1,
     TextColor3 = Color3.fromRGB(255, 255, 255),
-    Text = name:Compute(function(n: q.StateData<string>) return `{n:Get()}의 카운터` end),
+    Text = name:Compute(function(n)
+        return `{n:Get()}의 카운터`
+    end),
 }
 nameLabel.Parent = screen
 
-const nameBox = q.Elem "TextBox" {
+const nameBox = TextBox {
+    Position = UDim2.fromOffset(20, 52),
     Size = UDim2.fromOffset(240, 32),
     BackgroundColor3 = Color3.fromRGB(50, 50, 58),
     TextColor3 = Color3.fromRGB(255, 255, 255),
@@ -59,193 +47,133 @@ const nameBox = q.Elem "TextBox" {
 nameBox.Parent = screen
 ```
 
-**실행하면** 입력창에 `quad`가 채워져 뜨고, 라벨엔 `quad의 카운터`가 뜹니다. 그런데 입력창을
-지우고 다른 이름을 타이핑해도 라벨은 그대로입니다 — `name:Get()`도 여전히 `"quad"`입니다.
-`Text = name`은 03~05장에서 해 온 그대로, 값을 **내려보내기만** 합니다. 인스턴스 쪽에서 일어난
-변화는 quad가 알 길이 없습니다.
+**실행하면** 화면 왼쪽 위에 `quad의 카운터`라는 글씨와, `quad`가 적힌 입력창이 뜹니다.
+
+입력창의 글자를 지우고 다른 이름을 타이핑해 보세요. 라벨은 바뀌지 않습니다. `Text = name`은 값을 내려보내기만 해서, 엔진이 입력창에 쓴 글자는 `name`에 들어오지 않습니다.
 
 ---
 
 ## 2. `q.Out`으로 올려보내기
 
-숫자 키 자리에 한 줄을 더합니다.
+```luau skip
+    q.Out "TextBox" "Text" (name),
+```
 
-```luau continue
--- … 위쪽 코드에 이어집니다(nameBox를 이렇게 고칩니다)
-const nameBox = q.Elem "TextBox" {
-    q.Out "TextBox" "Text" (name),   -- ← 숫자 키: 엔진이 바꾼 Text를 name으로 되쓴다
+`nameBox`의 숫자 키 자리에 이 줄을 더합니다. 엔진이 `TextBox`의 `Text`를 바꾸면, 그 값을 `name`에 써 넣습니다. 클래스 이름, 프로퍼티 이름, 써 넣을 `Source`를 차례로 받습니다.
 
+`Text = name` 줄은 그대로 둡니다. `Text = name`이 내려보내고, `q.Out`이 올려보냅니다.
+
+모아 보면 이렇습니다. 올라온 값이 다시 내려가는지 보려고, `name`을 `"quad"`로 되돌리는 버튼도 하나 답니다.
+
+```luau
+-- 파일 머리
+const TextButton = q.Elem "TextButton"
+const TextBox = q.Elem "TextBox"
+
+-- … card 아래에 이어집니다(nameLabel은 1절 그대로)
+const name = q.Source("quad")
+
+const nameBox = TextBox {
+    q.Out "TextBox" "Text" (name),
+
+    Position = UDim2.fromOffset(20, 52),
     Size = UDim2.fromOffset(240, 32),
     BackgroundColor3 = Color3.fromRGB(50, 50, 58),
     TextColor3 = Color3.fromRGB(255, 255, 255),
     PlaceholderText = "이름",
-    Text = name,            -- in: 여전히 이 줄도 있습니다
+    Text = name,
 }
 nameBox.Parent = screen
-```
 
-되돌리는 버튼도 하나 답니다.
-
-```luau continue
--- (Main.client.luau 계속 — nameBox 뒤에)
-const resetButton = q.Elem "TextButton" {
+const resetButton = TextButton {
+    Position = UDim2.fromOffset(20, 92),
     Size = UDim2.fromOffset(120, 28),
     Text = "이름 되돌리기",
-    Activated = function() name:Set("quad") end,
+    Activated = function()
+        name:Set("quad")
+    end,
 }
 resetButton.Parent = screen
 ```
 
-**실행하면** 입력창에 타이핑하는 대로 `nameLabel`이 바로 따라오고, "이름 되돌리기"를 누르면
-입력창도 `quad`로 되돌아갑니다 — 양쪽 다 됩니다.
+**실행하면** 입력창에 타이핑하는 대로 라벨이 따라 바뀝니다. `이름 되돌리기`를 누르면 입력창도 `quad`로 돌아갑니다.
 
-한 줄 요약하면 **in 한 줄, out 한 줄**입니다. `Text = name`은 있던 그대로(상태 → 프로퍼티)이고,
-`q.Out "TextBox" "Text" (name)`이 반대 방향(프로퍼티 → 상태)을 담당합니다. 클래스·프로퍼티 이름·되쓸 `Source`를 차례로 받고, 프로퍼티의 타입은 그 클래스에서 정해집니다. `q.Out`도 05장의 `q.Tag`나
-[레퍼런스의 생명주기 훅](../reference/sugar/04-lifecycle-hooks.md)과 같은 부류입니다 —
-**숫자 키 자리에 놓는 값**이고, 콜백을 이름 있는 자리(문자 키)에 적는 이벤트와는 다릅니다.
-`q.Out`은 사실 `q.OnChange "TextBox" "Text" (fn)` 위에 얹은 슈거일 뿐이라, 뒤에서 직접
-`OnChange`를 쓰는 것도 봅니다.
+`name`이 입력창에 쓰고 입력창이 다시 `name`에 쓰지만, 끝없이 돌지는 않습니다. `q.Out`은 받은 값을 03장의 `:SetIfChanged`로 넣어서, `name`에 이미 든 값과 같으면 아무 일도 일어나지 않습니다.
 
-```luau continue
--- (확인용 — Observer로 name이 몇 번 emit하는지 셉니다. nameBox를 만들기 *전에* 등록해야
---  초기 바인딩의 메아리까지 볼 수 있습니다. 확인이 끝나면 이 블록은 지웁니다)
-local emits = 0
-name:Observer(function() emits += 1 end):Subscribe()
-print(emits)          --> 1   (등록 즉시 한 번)
-
--- (여기서 §2의 nameBox를 만든다) emits는 여전히 1 — 첫 바인딩의 메아리를 건너뜁니다
--- (입력창에 타이핑한다) emits == 2 — 엔진 변경이 한 번만 올라옵니다
--- (되돌리기 버튼을 누른다) emits == 3 — 추가 메아리 없이 한 번만
-```
+`q.Out`에는 `Source<T>`만 넘길 수 있습니다. `:Compute` 결과는 `:Set`이 없어서 넘기면 에러가 납니다.
 
 ---
 
-## 3. 왕복인데 왜 무한히 돌지 않나요
+## 3. 받은 값을 가공하고 싶을 때 — `q.OnChange`
 
-<details>
-<summary><strong>Source → 프로퍼티 → 신호 → Source, 이게 왜 안 도나요?</strong></summary>
+받은 값을 바꿔서 넣거나 다른 일을 하고 싶을 때는 `q.OnChange`를 씁니다. `q.Out`과 같은 자리에 놓고, 프로퍼티가 바뀔 때 부를 함수를 넘깁니다. 함수는 새 값을 받습니다.
 
-되쓴 값이 다시 프로퍼티에 쓰이고, 그게 다시 신호를 낼 것처럼 보이지만 거기서 멈춥니다. 이유는
-**엔진이 같은 값을 다시 대입해도 변경 신호를 내지 않기 때문**입니다(Studio에서 확인한
-동작입니다) — `Source`가 되쓴 값은 입력창이 이미 갖고 있는 값이라, 그 대입이 신호를 내지
-않고 고리가 끊깁니다.
+어디에 넣느냐에 따라 두 가지로 나뉩니다.
 
-그럼 `q.Out`이 "새 값이 `src:Get()`과 같으면 `:Set`을 건너뛴다"는 건 왜 있을까요? 왕복을
-끊으려는 게 아니라 **첫 바인딩의 메아리**를 막기 위해서입니다 — 숫자 키가 문자 키보다 먼저
-처리되므로 `q.Out`의 연결이 `Text = name`의 첫 쓰기보다 먼저 걸리고, 그 첫 쓰기가 이미 연결된
-콜백에 그대로 닿습니다. 값 비교가 없다면 `name`의 모든 구독자가 카드가 만들어질 때마다 한 번씩
-더 헛돕니다 — 위 확인용 블록에서 `emits`가 등록 직후와 초기 바인딩 뒤에 똑같이 `1`인 것이
-그 증거입니다.
+**올려보내기만 할 때.** 받은 값을 입력창과 상관없는 다른 소스에 넣습니다.
 
-</details>
-
----
-
-## 4. 콜백이 필요할 때
-
-값을 그대로 되쓰는 게 아니라 가공하거나 다른 상태를 같이 바꾸고 싶다면 `q.Out`이 감싸고 있는
-`q.OnChange`를 직접 씁니다.
-
-```luau continue
-const shout = q.Source("")
-
-q.Elem "TextBox" {
-    Text = name,
-    q.OnChange "TextBox" "Text" (function(v)
-        shout:Set(string.upper(v))
+```luau skip
+    q.OnChange "TextBox" "Text" (function(text)
+        shout:Set(string.upper(text))
     end),
-}
 ```
 
-콜백은 **엔진이 준 새 값 하나만** 받습니다 — 그걸로 뭘 할지는 자유입니다. 다만 그 콜백 안에서
-**같은 프로퍼티를 몰아가는 바로 그 `Source`**(`Text = name`의 `name`)에 되쓰려 한다면
-`q.Out`을 쓰세요 — 직접 손으로 하면 값 비교를 빠뜨리기 쉽고, 3절에서 본 메아리를 그대로
-다시 만들게 됩니다.
+`shout`은 입력창에 꽂혀 있지 않아서 값이 위로만 흐릅니다. 평소처럼 `:Set`으로 넣으면 됩니다.
 
----
+**내려보내면서 올려보낼 때.** 받은 값을 바꿔서, 그 입력창에 꽂힌 소스에 다시 넣습니다. 입력창에 친 글자를 숫자로 받아 두는 경우가 흔합니다.
 
-## 5. 파생 값에는 되쓸 수 없습니다
-
-<details>
-<summary><strong><code>:Compute</code> 결과를 <code>q.Out</code>에 넘기면요?</strong></summary>
-
-`q.Out`의 둘째 자리는 **쓸 수 있는 값**(`Source`)만 받습니다. `:Compute` 결과는 읽기 전용
-`State`라 `:Set`이 없습니다. `--!strict`에서는 `derived`에 `q.State<string>` 같은 주석이 있을 때 타입
-검사가 먼저 막고(아래처럼 주석 없이 받은 `:Compute` 결과는 타입이 비어 있어 검사에 걸리지 않습니다),
-타입을 지나쳐 넘기면 런타임이 거부합니다.
-
-```luau continue error=Quad0224
-const derived = name:Compute(function(n) return n:Get() end)
-q.Elem "TextBox" { q.Out "TextBox" "Text" (derived) }
--- Quad0224 Out: "Text" needs a Source to write back into (got a read-only State (a :Compute result?))
+```luau skip
+const age = q.Source(20)
+…
+    Text = age:Compute(function(a)
+        return tostring(a:Get())
+    end),
+    q.OnChange "TextBox" "Text" (function(text)
+        const n = tonumber(text)
+        if n then
+            age:SetIfChanged(n)
+        else
+            age:Set(age:Get())
+        end
+    end),
 ```
 
-</details>
+`age`는 입력창으로 내려가고, 입력창이 바뀌면 다시 `age`로 올라옵니다. 이렇게 고리가 될 때는 내려간 값이 그대로 올라오는 일이 잦습니다. 입력창이 처음 `"20"`을 받을 때도 이 함수가 불립니다. 그래서 `q.Out`처럼 `:SetIfChanged`로 넣어, 같은 값이면 아무 일도 일어나지 않게 합니다.
 
----
-
-## 6. 애니메이션되는 프로퍼티에는 걸지 마세요
-
-<details>
-<summary><strong>같은 프로퍼티에 <code>q.Tween</code>/<code>q.Animate</code>와 <code>q.Out</code>을 같이 걸면요?</strong></summary>
-
-이 장의 `name`/`nameBox`처럼 사용자가 직접 바꾸는 프로퍼티라면 문제가 없지만,
-[애니메이션이 거는 프로퍼티](./17-animation.md)에 `q.Out`을 같이 걸면 얘기가 달라집니다. 트윈은 매 프레임 값을
-바꾸는데, 그 중간값이 `q.Out`을 거쳐 되쓸 `Source`에 그대로 앉습니다. 애니메이션이 그 새 값을 다음 목표로
-받아들이면 방금 만든 트윈을 취소하고 다시 만들게 되고, 결과적으로 애니메이션이 첫 프레임에서 멈춘 것처럼
-보입니다(mock에서 엔진의 프레임 쓰기를 대입 한 번으로 흉내 내 확인 — 실기기에서 트윈 보간이 프레임마다
-변경 신호를 내는지는 아직 확인하지 않았습니다).
-
-`q.Out`은 이 장에서 본 것처럼 **사용자가 직접 바꾸는** 프로퍼티를 끌어올리는 것이고, 애니메이션이 거는
-프로퍼티는 그 대상이 아닙니다. 드래그하는 동안엔 `q.Out`으로 받고, 놓은 뒤 스냅은 애니메이션이 걸린
-**다른** `Source`로 넘기는 식으로 두 원천을 가르세요. 그 애니메이션에는 `Dedup = false`를 줍니다 — 전체 모양은
-[How-To 04의 드래그 카드](../how-to/04-network-and-input-bridge.md#끌어다-놓으면-제자리로-돌아가는-카드)에 있습니다.
-
-</details>
+숫자가 아닌 글자를 치면 넣을 값이 없습니다. 그냥 넘기면 입력창에는 친 글자가 남고 `age`와 어긋납니다. 그래서 `age:Set(age:Get())`으로 같은 값을 다시 넣습니다. `:Set`은 같은 값에도 알리므로 입력창이 `age`의 값으로 되돌아갑니다. 최대 길이로 자르기처럼 입력을 고쳐 되돌리는 경우도 같은 이유로 `:Set`을 씁니다.
 
 ---
 
 ## 이해 점검
 
 ```quiz
-# in만 있고 out이 없을 때
+# 내려보내기만 할 때
 
-`Text = name`만 있고 `q.Out`이 없을 때, 입력창에 타이핑해도 `name:Get()`이 그대로인 이유는 무엇인가요?
+`Text = name`만 있고 `q.Out`은 없는 입력창에 `Alex`를 타이핑하면 `name:Get()`은 무엇을 돌려주나요?
 
-- [ ] `q.OnChange`가 없으면 `TextBox`는 아예 타이핑을 받지 않기 때문입니다
-- [x] `Text = name`은 상태에서 프로퍼티로 내려가는 방향뿐이라, 엔진이 프로퍼티를 바꿔도 그 변화를 quad가 알 길이 없기 때문입니다
-- [ ] `name`이 `q.Source`가 아니라 `:Compute` 결과라 애초에 값을 받을 수 없기 때문입니다
+- [x] 여전히 `"quad"`입니다
+- [ ] `"Alex"`입니다
+- [ ] 에러가 납니다
 
-`Text = name`은 03~05장에서 해 온 것과 같은 내려가는 방향의 바인딩입니다. 인스턴스 쪽에서 엔진이 스스로 바꾼 값을 상태로 끌어올리려면 `q.Out`이나 `q.OnChange`처럼 반대 방향을 맡는 것을 따로 놓아야 합니다.
+`Text = name`은 `name`의 값을 입력창으로 내려보내기만 합니다. 엔진이 바꾼 값을 받아 오려면 `q.Out`을 놓아야 합니다.
 ```
 
 ```quiz
-# 왕복인데 안 도는 이유
+# q.Out에 넘기는 것
 
-`Text = name`과 `q.Out "TextBox" "Text" (name)`을 같이 놓으면 왕복 구조인데도 무한히 돌지 않는 진짜 이유는 무엇인가요?
+`q.Out "TextBox" "Text" (…)`의 괄호 안에 넣을 수 있는 것은 무엇인가요?
 
-- [ ] `q.Out`이 값을 되쓸 때 구독을 잠깐 끊어 두기 때문입니다
-- [x] 엔진이 같은 값을 다시 대입해도 변경 신호를 내지 않아, 되쓴 값이 프로퍼티에 다시 쓰여도 거기서 신호가 멈추기 때문입니다
-- [ ] `q.Out`이 되쓴 값과 새로 오는 값을 매번 깊은 비교로 걸러 신호 자체를 원천 차단하기 때문입니다
+- [x] `q.Source`로 만든 `Source<T>`
+- [ ] `:Compute`가 돌려준 값
+- [ ] 새 값을 받을 함수
 
-되쓴 값은 입력창이 이미 가진 값이고, Roblox 엔진은 같은 값 재대입에 변경 신호를 내지 않습니다. `q.Out`의 값 비교는 이 왕복을 끊는 것이 아니라, 숫자 키가 문자 키보다 먼저 처리되어 생기는 첫 바인딩의 메아리 하나만을 막기 위한 것입니다.
-```
-
-```quiz
-# :Compute 결과를 q.Out에 넘기면
-
-`q.Out "TextBox" "Text" (derived)`에서 `derived`가 `:Compute` 결과라면 어떻게 되나요?
-
-- [ ] 되쓴 값이 그 즉시 다시 파생되어 계산되므로 아무 문제 없이 동작합니다
-- [x] `:Compute` 결과는 읽기 전용 `State`라 `Set`이 없어 거부됩니다 — strict에서는 타입 검사가, 우회하면 런타임이 막습니다
-- [ ] 파생 값이라는 것을 quad가 알아서 감지해 자동으로 새 `Source`를 만들어 대신 받습니다
-
-`q.Out`의 마지막 자리는 쓸 수 있는 `Source`만 받습니다. `:Compute` 결과는 `Set`이 없는 읽기 전용 `State`라 strict 타입 검사에서부터 걸리고, 우회해서 넘기면 런타임 에러 문구가 그 사실을 그대로 알려줍니다.
+`q.Out`은 받은 값을 `:Set`으로 써 넣으므로 `Source`만 받습니다. 함수를 넘기고 싶으면 `q.OnChange`를 씁니다.
 ```
 
 ---
 
 ## 더 알고 싶다면
 
-- [레퍼런스: `q.OnChange` / `q.OnEvent` / `q.Out`](../reference/roblox/05-onchange.md) — 클래스의 읽기 표면, 초기값 발화 계약, `State`로 바꿔 끼우기
-- [02. 폼 유효성 검사와 제출 버튼 제어](../how-to/02-form-validation-pattern.md) — 입력창 여럿을 `q.Out`으로 올려 `Store`에 모으는 실제 사용
+- `q.Out`이 같은 값을 건너뛰는 이유, `:Compute` 결과를 넘겼을 때의 에러, 애니메이션되는 프로퍼티에 걸면 안 되는 이유, `q.OnEvent` — [레퍼런스: `q.OnChange` / `q.OnEvent` / `q.Out`](../reference/roblox/05-onchange.md)
+- 입력창 여럿을 `q.Out`으로 받아 한곳에 모으기, 잘라서 되쓸 때 `:Set`을 쓰는 이유 — [02. 폼 유효성 검사와 제출 버튼 제어](../how-to/02-form-validation-pattern.md)
+- `:Set`과 `:SetIfChanged` — [레퍼런스: `Source`](../reference/core/02-source.md)

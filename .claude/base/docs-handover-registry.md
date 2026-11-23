@@ -94,7 +94,7 @@ status: active
 - **`Blocker`**: 읽기를 지연시키지 않고 emit 전파만 묶는다. **`state:Apply(blocker)`로 붙여야 효력**이 있다(`On`/`Off`만으로는 아무 일도 없음).
 
 ### 4) Modifier 및 디스패치 불변식
-- **[2026-10-20 3.4.0] 생성 표기**: `q.Elem "Frame" { ... }` — 튜토리얼은 인라인, 큰 파일은 머리에서 꺼내 두기(`local Frame = q.Elem "Frame"`). 옛 규칙 "`D.Frame { ... }` 네임스페이스 유지"는 `Declaration`과 함께 사라졌다.
+- **[2026-11-23 desk Q21 a로 정정] 생성 표기**: 생성자는 파일 머리에 꺼내 두고(`const Frame = q.Elem "Frame"`) `Frame { ... }`로 쓴다 — 시작하기도 02장부터 이 모양으로 가르치고 튜토리얼 코드 전체를 그렇게 쓴다(사용자: 꺼내 두기가 실제 권장인데 *"그 방식을 시작하기에선 거의 가르치지 않고 넘어가는 모양"*). 근거는 `base/surface-plan.md`의 "꺼내 두기가 기본 권장" 줄. 그 전(2026-10-20 3.4.0)엔 "튜토리얼은 인라인, 큰 파일만 꺼내 두기"였다. 옛 규칙 "`D.Frame { ... }` 네임스페이스 유지"는 `Declaration`과 함께 사라졌다.
 - **nil-hole 방어**: 선택적 Modifier/Ref는 **숫자 키 부분**에 `props.Modifier or None` — 이유는 배열 리터럴의 `nil`이 순회를 깨기 때문(디스패치 엔진의 "구분 불가"가 아님, 정정).
   `Ref`/`PreRef`/`PostRef`/`Observer`/`Effect`/`Slot`/`Modifier`는 문자 키 값으로 올 수 없다(런타임 거부).
 - **우선순위**: ① 인라인 문자 키 최우선, ② Spread는 먼저 자리 잡은 것이 승(**[2026-10-20]** — JS 펼치기와 반대, 이유를 같이 적는다), ③ 숫자 키 자리 내 뒤쪽 Modifier 승(역방향 스캔 first-writer-wins), ④ `Modifier.Overridden(A, B)`/`A:Overridden(B)`는 B 승.

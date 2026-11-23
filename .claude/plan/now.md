@@ -1,7 +1,7 @@
 ---
 format: 1
 title: 지금 계획
-description: 책상의 지금 계획 7단계(끝 4), 하는 중 S4 주석 정리에서 나온 낡은 서술 확인
+description: 책상의 지금 계획 7단계(끝 5), 하는 중 S4 주석 정리에서 나온 낡은 서술 확인
 status: active
 ---
 
@@ -15,7 +15,8 @@ status: active
   재측정(보류 질문 11->17/24), @import 다이어트(90.6->15.4 KB), stylua 도입, audit 묶기·큰 원시 출력 지우기까지 끝
 - [~] S4 주석 정리에서 나온 낡은 서술 확인
   test.sh 한도 플래그 이유, gen-d 옛 예시·docstring, spec.component 'Q2 가칭'
-- [ ] S5 1.69.0 우회 코드 걷기 재측
+- [x] S5 1.69.0 우회 코드 걷기 재측
+  priming 별칭·게이트 걷기 병합(67d5216b), Studio P1·P2 확인
 - [ ] S6 인계 미확인 항목 대조
   인계 미확인 항목 A5~A8, B, C, D, E 대조 — F(메모리 이동)는 Q14로 끝남
 - [x] S7 quad-types 타입 모양 후속

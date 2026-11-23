@@ -331,7 +331,7 @@ local box = q.Elem "Frame" { BackgroundTransparency = size }
 
 **숏핸드([02장](/reference/roblox/02-elem/#숏핸드-키-넷))에 건 Tween의 콜백은 값 하나에 한 번**, `(숏핸드를 건 인스턴스, "UICorner"·"UIPadding" 같은 숏핸드 키, 여러분이 준 값)`으로 불립니다 — 네 숏핸드 모두 같고, 관리 자식의 프로퍼티 넷에 같은 Tween을 거는 `UIPadding`/`UIPaddingOffset`은 마지막 프로퍼티(`PaddingBottom`)가 보고할 때 부릅니다. 반면 **같은 Tween/State를 프로퍼티 둘 이상에 직접 걸면 자리마다 한 번씩**, 각자의 `prop`으로 불립니다 — 한 번만 반응하려면 `prop`으로 거르거나 [`tween:Wrapped`](#tweenwrappedwrap)로 감싸세요.
 
-**인자는 부르는 순간 읽습니다** — 엔진 트윈의 연결은 인스턴스를 클로저로 잡지 않고, 발화 때 트윈이 원래 쥔 인스턴스를 읽어 넘깁니다. 그래서 인자를 받는다고 인스턴스 수명이 늘지 않습니다(연결은 기록이 트윈을 쥐는 동안 살아 있고, Luau의 약한 키 테이블은 ephemeron이 아니라서 포획이었다면 인스턴스가 수거되지 않았을 것입니다). 받은 `inst`를 오래 쥐는 것은 여러분 클로저의 일입니다 — 오래 필요한 값은 [원천을 거쳐 프로퍼티로 흘리는 모양](/getting-started/17-animation/#끝났을-때-알기--startedcompletedcancelled)을 권합니다.
+**인자는 부르는 순간 읽습니다** — 엔진 트윈의 연결은 인스턴스를 클로저로 잡지 않고, 발화 때 트윈이 원래 쥔 인스턴스를 읽어 넘깁니다. 그래서 인자를 받는다고 인스턴스 수명이 늘지 않습니다(연결은 기록이 트윈을 쥐는 동안 살아 있고, Luau의 약한 키 테이블은 ephemeron이 아니라서 포획이었다면 인스턴스가 수거되지 않았을 것입니다). 받은 `inst`를 오래 쥐는 것은 여러분 클로저의 일입니다 — 오래 필요한 값은 [원천을 거쳐 프로퍼티로 흘리는 모양](/getting-started/17-animation/#2-끝났을-때-알기--startedcompletedcancelled)을 권합니다.
 
 ---
 

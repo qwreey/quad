@@ -10,6 +10,7 @@ import starlightMdTxt from 'starlight-md-txt';
 import starlightChangelogs, { makeChangelogsSidebarLinks } from 'starlight-changelogs';
 import starlightSidebarTopicsPlugin from 'starlight-sidebar-topics';
 import starlightImageZoom from 'starlight-image-zoom';
+import inlineLuau from './src/plugins/inline-luau.mjs';
 
 // [2026-09-11] 현재 버전 — 메인 패키지 quad-base/pesde.toml을 **설정 파일이 읽어 상수로 박는다**(vite define).
 // 컴포넌트가 import.meta.url로 읽으면 build에서는 번들 위치(dist/.prerender)가 기준이라 경로가 깨진다(사용자 실측: ENOENT …/docs/site/quad-base/pesde.toml).
@@ -41,6 +42,7 @@ export default defineConfig({
 	// [2026-09-10 사용자] 박스 문자 아스키아트가 브라우저·폰트마다 깨진다(CJK 폭) → ```mermaid 블록을 클라이언트에서 렌더(GitHub도 mermaid를 그린다). starlight보다 앞에 둬야 remark 단계에서 코드 블록을 가로챈다.
 	integrations: [
 		mermaid({ autoTheme: true }),
+		inlineLuau(), // inline code coloured as Luau on the site; the markdown source stays plain
 		starlight({
 			title: 'Quad',
 			logo: { src: './src/assets/quad-logo.svg', replacesTitle: true, alt: 'quad' },
@@ -57,6 +59,7 @@ export default defineConfig({
 				'./src/styles/starlight-mermaid-zoom.css',
 				'./src/styles/starlight-quiz-finetune.css',
 				'./src/styles/starlight-landing.css', // [2026-09-14] 랜딩 여백·FAQ summary 굵기 — 메인이 관리
+				'./src/styles/starlight-inline-luau.css',
 				'./src/styles/starlight-footnote-popover.css', // [2026-09-21] 각주 다이얼로그 — 메인이 관리
 			],
 			locales: {

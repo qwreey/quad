@@ -1,180 +1,245 @@
 ---
-title: "03. 값이 흐르게 하기 — 원천에서 프로퍼티까지"
-description: "값의 원천을 만들고, 중간에 값을 처리하는 파이프를 끼우고, 그 끝을 프로퍼티에 꽂아 화면이 값을 따라오게 만듭니다"
+title: "03. 값이 흐르게 하기"
+description: "값을 담는 Source를 프로퍼티에 꽂고, 중간에 :Compute로 값을 가공해 화면이 값을 따라오게 만듭니다"
 ---
 
 import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 > **대상 독자**: [02. 첫 화면](/getting-started/02-first-screen/)을 끝낸 개발자
-> **목표**: 값 하나를 바꿨을 때 화면이 저절로 따라오게 만들고, 그 길에 파이프를 하나 끼워 보기
+> **목표**: 값 하나를 바꿨을 때 화면이 저절로 따라오게 만들기
 
-02장의 라벨은 `Text = "카운트: 0"`으로 **한 번 찍고 끝난** 글씨입니다. 이 장에서는 그 자리를 **흐르는 값**으로 바꿉니다.
+02장의 라벨은 `Text = "카운트: 0"`으로 한 번 적고 끝난 글씨입니다. 이 장에서는 값을 바꾸면 글씨도 따라 바뀌게 합니다.
+
+이 장부터 카드의 `AnchorPoint`와 `Position` 줄은 코드에서 생략합니다. 02장 그대로 두면 됩니다.
 
 ---
 
-## 지금까지의 코드
+## 1. 값을 담는 `Source`
 
-```luau
--- (Main.client.luau 계속 — 카드를 화면 가운데 놓는 AnchorPoint/Position은
---  이 장부터 생략합니다. 02장 그대로 두면 됩니다)
-const card = q.Elem "Frame" {
-    Size = UDim2.fromOffset(240, 160),
-    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
-    UICorner = 12,
+한 줄씩 봅니다.
 
-    q.Elem "TextLabel" {
-        Position = UDim2.fromOffset(16, 0),
-        Size = UDim2.new(1, -32, 0, 48),
-        BackgroundTransparency = 1,
-        TextColor3 = Color3.fromRGB(255, 255, 255),
-        TextScaled = true,
-        Text = "카운트: 0",
-    },
-}
+```luau skip
+const label = q.Source("카운트: 0")
 ```
 
----
+`q.Source`는 값을 하나 담아 두는 소스를 만듭니다.
 
-## 1. 값의 원천 만들기
+```luau skip
+        Text = label,
+```
 
-먼저 값을 **담아 둘 자리**를 하나 만듭니다. `q.Source(...)`가 그 자리입니다.
+프로퍼티에 글자 대신 그 소스를 넣습니다. 이제 라벨의 `Text`는 소스에 든 값을 따라갑니다.
 
-`card` 위에 한 줄을 두고, 라벨의 `Text` 한 줄을 그 자리로 바꿉니다.
+```luau skip
+label:Set("카운트: 1")
+```
+
+`:Set`으로 소스의 값을 바꾸면 라벨의 글씨도 바뀝니다.
+
+모아 보면 이렇습니다.
 
 ```luau
--- … 위쪽 코드에 이어집니다
-const label = q.Source("카운트: 0")   -- ① 값의 원천
+-- 파일 머리의 생성자 줄(01·02장)
+const TextLabel = q.Elem "TextLabel"
+const Frame = q.Elem "Frame"
 
-const card = q.Elem "Frame" {
+-- … screen 줄 아래에 이어집니다
+const label = q.Source("카운트: 0")
+
+const card = Frame {
     -- …생략…
-    q.Elem "TextLabel" {
+    TextLabel {
         -- …생략…
-        Text = label,                  -- ② 리터럴 대신 원천을 그대로 꽂는다
+        Text = label,
     },
 }
 
-label:Set("카운트: 1")                 -- ③ 원천의 값을 바꾼다
+label:Set("카운트: 1")
 ```
 
-**실행하면** 화면에는 `카운트: 1`이 보입니다. 라벨을 다시 만들지도, `label.Text = ...`를 다시 대입하지도 않았는데 화면이 바뀌었습니다.
-
-프로퍼티 자리에 **값 대신 원천을 꽂으면**, 그 프로퍼티는 그때부터 원천을 따라갑니다. `:Set`을 부를 때마다 quad가 그 자리에 새 값을 씁니다.
+**실행하면** 화면에 `카운트: 1`이 보입니다. 라벨을 다시 만들거나 `Text`에 다시 대입하지 않았는데도 바뀌었습니다.
 
 ---
 
-## 2. 중간에 파이프 끼우기
+## 2. 값을 가공하는 `:Compute`
 
-그런데 우리가 세는 것은 **숫자**입니다. 원천은 숫자로 두고, 화면에 보일 글자는 그 숫자를 **처리해서** 얻는 쪽이 낫습니다. 원천과 프로퍼티 사이에 값을 처리하는 **파이프 조각**을 하나 끼웁니다.
+우리가 세려는 것은 숫자입니다. 소스에는 숫자를 담고, 화면에 보일 글자는 그 숫자로 만들어 내는 편이 낫습니다.
+
+```luau skip
+const count = q.Source(0)
+```
+
+이번에는 숫자 `0`을 담습니다.
+
+```luau skip
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
+```
+
+`:Compute`는 `count`가 바뀔 때마다 함수를 다시 불러 새 값을 만듭니다. 함수가 받는 `c`는 숫자가 아니라 `count` 자신이라서, 값은 `c:Get()`으로 꺼냅니다.
+
+```luau skip
+        Text = countText,
+```
+
+라벨에는 이렇게 만든 글자를 넣습니다.
+
+모아 보면 이렇습니다.
 
 ```luau
--- … 위쪽 코드에 이어집니다(방금 만든 label을 count/countText로 갈아 끼웁니다)
-const count = q.Source(0)                      -- ① 원천은 숫자
+-- 파일 머리의 생성자 줄(01·02장)
+const TextLabel = q.Elem "TextLabel"
+const Frame = q.Elem "Frame"
 
-const countText: q.State<string> = count:Compute(function(c)    -- ② 파이프: 숫자를 글자로 처리한다
+-- … screen 줄 아래에 이어집니다(1절의 label 대신 count와 countText를 씁니다)
+const count = q.Source(0)
+
+const countText = count:Compute(function(c)
     return `카운트: {c:Get()}`
 end)
 
-const card = q.Elem "Frame" {
+const card = Frame {
     -- …생략…
-    q.Elem "TextLabel" {
+    TextLabel {
         -- …생략…
-        Text = countText,                       -- ③ 파이프의 끝을 프로퍼티에 꽂는다
+        Text = countText,
     },
 }
 
 count:Set(7)
 ```
 
-**실행하면** 화면에 `카운트: 7`이 보입니다. `count`가 움직이면 파이프가 다시 계산되고, 그 결과가 프로퍼티까지 흘러갑니다.
+**실행하면** 화면에 `카운트: 7`이 보입니다. 값은 이렇게 흐릅니다.
 
 ```mermaid
 flowchart LR
-    A["<b>원천</b><br/><code>q.Source(0)</code><br/>값을 넣는다"] --> B["<b>파이프</b><br/><code>:Compute(fn)</code><br/>값을 처리한다"] --> C["<b>프로퍼티</b><br/><code>Text = …</code><br/>화면에 그린다"]
+    A["<code>count</code><br/>숫자를 담는다"] --> B["<code>:Compute</code><br/>글자로 바꾼다"] --> C["<code>Text</code><br/>화면에 그린다"]
 ```
-
-파이프의 콜백에서 눈여겨볼 것이 하나 있습니다. **콜백이 받는 `c`는 값이 아니라 핸들입니다** — 그래서 `c:Get()`으로 읽습니다.
-
-파이프가 도는 **시점**도 짚어 둘 만합니다. `count:Set(7)`은 값을 파이프 안으로 밀어 넣지 않습니다 — **"바뀌었다"를 알릴 뿐이고**, 숫자를 글자로 바꾸는 일은 라벨이 그 값을 읽을 때 일어납니다. 이 성질이 라이브러리 곳곳에서 어떤 모습으로 나타나는지는 [19장](/getting-started/19-laziness/)에서 한 번에 봅니다.
 
 ---
 
-## 3. 원천이 둘 이상일 때
+## 3. 다른 값도 같이 볼 때
 
-파이프는 다른 값도 같이 볼 수 있습니다. **다만 콜백 안에서 읽는 것만으로는 의존성이 잡히지 않습니다** — 볼 대상을 `:Compute`의 뒤 인자로 **명시**해야 합니다.
+`:Compute`가 다른 값도 같이 보게 하려면, 그 값을 함수 뒤에 적어 줍니다. 몇 개든 적을 수 있습니다.
 
 ```luau continue
 -- … 위쪽 코드에 이어집니다
 const suffix = q.Source("회")
+const mark = q.Source("!")
 
-const both = count:Compute(function(c, previous, s)
-    return `{c:Get()}{s:Get()}`
-end, suffix)                      -- ← suffix를 명시해야 suffix가 움직일 때도 다시 흐른다
+const both = count:Compute(function(c, previous, s, m)
+    return `{c:Get()}{s:Get()}{m:Get()}`
+end, suffix, mark)
 
-print(both:Get())  --> "7회"
+print(both:Get())  --> 7회!
 suffix:Set("번")
-print(both:Get())  --> "7번"
+print(both:Get())  --> 7번!
+mark:Set("?")
+print(both:Get())  --> 7번?
 ```
 
-**실행하면** `suffix`만 바꿨는데도 `both`가 새 값을 내놓습니다. `:Compute` 뒤에 적어 둔 것이 그 파이프가 지켜볼 목록이기 때문입니다.
+뒤에 적은 값은 적은 순서대로 함수의 셋째 자리부터 들어옵니다. 여기서는 `suffix`가 `s`로, `mark`가 `m`으로 들어옵니다. 들어오는 것은 `suffix`와 `mark` 그 자체라서, 함수 안에서 `s:Get()` 대신 `suffix:Get()`이라고 써도 같습니다. 둘째 자리 `previous`는 직전에 만든 값인데, 지금은 쓰지 않습니다.
 
-콜백의 자리는 `(self, previous, ...deps)`입니다 — 첫 자리는 `:Compute`를 부른 그 노드, 둘째 자리는 이 파이프가 직전에 내놓은 결과값, 셋째부터가 뒤에 적은 의존성들입니다. 핸들로 오는 것은 첫 자리와 의존성들이고, `previous`만은 값 그 자체라 **첫 계산에서는 `nil`입니다**.
+중요한 것은 뒤에 적는 일입니다. 함수 안에서 `suffix:Get()`을 부르기만 하고 뒤에 적지 않으면, `suffix`가 바뀌어도 `both`가 다시 계산되지 않습니다.
 
 ---
 
-## 4. 그래서 이름이 둘입니다
+## 4. 값은 언제 흐를까
 
-여기까지 만든 것에 이름을 붙입니다.
+`:Compute` 함수 안에 `print`를 넣으면 값이 언제 흘러가는지 볼 수 있습니다.
 
-- **`Source`** — 값을 **넣을 수 있는** 원천. `q.Source(v)`로 만들고 `:Set(v)`으로 씁니다.
-- **`State`** — 읽기만 되는 파이프의 끝. `:Compute`가 만들어 준 노드가 이것입니다(의존성만 더한 노드를 만드는 `:Depend`도 있지만 이 튜토리얼에서는 쓰지 않습니다). **공개 생성자가 없습니다** — `q.State(...)` 같은 것은 없습니다.
+```luau
+-- 파일 머리
+const TextLabel = q.Elem "TextLabel"
 
-둘의 관계를 정하는 규칙은 하나뿐입니다. **모든 `Source`는 그대로 `State`입니다.** `State`를 요구하는 자리(프로퍼티 자리, `:Compute`의 의존성 자리)에 `Source`를 그냥 넘기면 됩니다 — 언래핑도, 변환도 없습니다. 위 1절에서 `Text = label`이 그대로 통했던 게 그래서입니다.
+const count = q.Source(0)
+const countText = count:Compute(function(c)
+    print("계산", c:Get())
+    return `카운트: {c:Get()}`
+end)
 
-<details>
-<summary><strong><code>Source</code>와 <code>State</code>는 정확히 어떤 관계인가요?</strong></summary>
+const label = TextLabel { Text = countText }  --> 계산 0
 
-```mermaid
-flowchart TB
-    subgraph State["State&lt;T&gt; — 읽고, 파생시키고, 관측한다"]
-        direction TB
-        S1[":Get()  :Compute(fn, ...)  :Depend(...)<br/>:Apply(factory)  :Observer(fn)  :Gate(setup)"]
-        subgraph Source["Source&lt;T&gt; — 위의 전부 + 값을 넣는다"]
-            S2[":Set(v)  :Emit()  .Revision"]
-        end
-    end
+count:Set(1)           --> 계산 1
+count:Set(1)           --> 계산 1
+count:Emit()           --> 계산 1
+count:SetIfChanged(1)
+count:SetIfChanged(2)  --> 계산 2
 ```
 
-안쪽 상자가 바깥 상자에 그대로 들어 있다는 것이 위 규칙의 그림입니다 — `Source`는 `State`의 메소드를 전부 가진 채 `:Set`만 더 갖습니다. 아직 안 나온 `:Apply`는 [13장](/getting-started/13-functions/)에서 처음 쓰고 [17장](/getting-started/17-animation/)에서 애니메이션에 얹으며, `:Gate`는 [18장](/getting-started/18-blocker/)의 `Blocker`가 얹히는 자리입니다.
+`:Set`은 같은 값을 넣어도 바뀌었다고 알립니다. 그래서 두 번째 `count:Set(1)`에도 다시 계산됩니다.
 
-</details>
+`:Emit`은 값은 그대로 두고 바뀌었다고 알리기만 합니다. `count:Set(count:Get())`과 같은 일입니다.
 
-> `--!strict`로 쓸 때 파생 노드와 콜백 파라미터에 붙여야 하는 타입 주석은 [01. 컴포넌트 경계 규약과 스타일 합성](/how-to/01-component-conventions/) §6에 있습니다.
+`:SetIfChanged`는 값이 달라졌을 때만 넣고 알립니다. 이미 `1`일 때 `1`을 넣으면 아무 일도 일어나지 않습니다.
+
+---
+
+## 5. 담긴 표를 직접 고쳤을 때
+
+소스에 표를 담아 두고 그 표를 직접 고치면, 소스는 바뀐 줄 모릅니다. 고친 뒤 `:Emit`으로 알립니다.
+
+```luau
+const items = q.Source({ "사과" })
+const itemsText = items:Compute(function(s)
+    print("계산", #s:Get())
+    return table.concat(s:Get(), ", ")
+end)
+print(itemsText:Get())
+--> 계산 1
+--> 사과
+
+table.insert(items:Get(), "배")
+print(itemsText:Get())
+--> 사과
+
+items:Emit()
+print(itemsText:Get())
+--> 계산 2
+--> 사과, 배
+```
+
+`table.insert`만 했을 때는 다시 계산되지 않아 예전 글자가 그대로 나옵니다. `:Emit()`을 부르고 나서야 다시 계산됩니다.
+
+---
+
+## 6. `Source<T>`와 `State<T>`
+
+여기까지 나온 두 가지는 타입 이름으로 부릅니다. `T`는 담긴 값의 타입입니다.
+
+- `q.Source(0)`이 돌려준 `count`는 **`Source<number>`** 입니다. `:Set`으로 값을 넣을 수 있습니다.
+- `:Compute`가 돌려준 `countText`는 **`State<string>`** 입니다. 읽을 수만 있고 `:Set`이 없습니다.
+
+`T`는 보통 처음 넣은 값에서 정해집니다. 직접 정하려면 `q.Source<<number | string>>(0)`처럼 `<<…>>` 안에 적습니다.
+
+`Source<T>`도 `State<T>`의 한 종류라서, `State<T>`를 넣는 자리에는 `Source<T>`를 그대로 넣을 수 있습니다. 1절에서 `Text = label`이 된 것도 그래서입니다.
 
 ---
 
 ## 이해 점검
 
-<Quiz title={"파이프 콜백이 받는 값"}>
+<Quiz title={"같은 값을 넣을 때"}>
 
-`count:Compute(function(c) ... end)`에서 콜백이 받는 `c`는 무엇인가요?
+`count`가 이미 `1`일 때, 다음 중 `count:Compute`를 다시 계산하게 하는 것은 무엇인가요?
 
-- [ ] 이미 계산이 끝난 숫자 값 그 자체입니다
-- [x] 값을 담은 핸들이라 `c:Get()`으로 꺼내야 합니다
-- [ ] 이 파이프가 직전에 내놓은 결과값(`previous`)입니다
+- [x] `count:Set(1)`
+- [ ] `count:SetIfChanged(1)`
+- [ ] 둘 다 아무 일도 일어나지 않습니다
 
-파이프 콜백의 첫 인자는 그 파이프가 지켜보는 노드의 핸들이라 `c:Get()`으로 값을 꺼냅니다. 둘째 인자로 오는 `previous`는 이 파이프의 직전 결과값이고, 첫 인자와는 다른 것입니다.
+`:Set`은 같은 값이어도 바뀌었다고 알리고, `:SetIfChanged`는 값이 달라졌을 때만 알립니다.
 
 </Quiz>
 
-<Quiz title={"Source와 State의 관계"}>
+<Quiz title={"다른 값을 같이 볼 때"}>
 
-`Source`와 `State`의 관계로 옳은 것은 무엇인가요?
+`count:Compute`가 `suffix`가 바뀔 때도 다시 계산되게 하려면 어떻게 하나요?
 
-- [ ] `State`에도 `q.State(...)`라는 공개 생성자가 있어 값을 직접 만들 수 있습니다
-- [x] 모든 `Source`는 그대로 `State`이므로, `State`를 요구하는 자리에 `Source`를 언래핑 없이 그대로 넘길 수 있습니다
-- [ ] `Source`는 `State`와 달리 `:Compute`나 `:Depend` 같은 메소드를 갖지 않습니다
+- [ ] 함수 안에서 `suffix:Get()`을 부르면 됩니다
+- [x] `suffix`를 함수 뒤에 인자로 적습니다
+- [ ] `suffix`를 `q.Source` 대신 보통 변수로 둡니다
 
-`State`는 읽기만 되는 파생 노드라 공개 생성자가 없고(`q.State(...)` 같은 것은 없습니다), `Source`는 `State`의 메소드를 전부 가진 채 `:Set`·`:Emit`·`.Revision`만 더 갖습니다. 그래서 `State` 자리에 `Source`를 그대로 꽂을 수 있습니다.
+`:Compute`는 함수 뒤에 적은 값이 바뀔 때만 다시 계산됩니다.
 
 </Quiz>
 
@@ -182,7 +247,8 @@ flowchart TB
 
 ## 더 알고 싶다면
 
-- [레퍼런스: `Source`](/reference/core/02-source/) — `:Set`이 같은 값에도 늘 전파하는 이유, 제자리 변경을 알리는 `:Emit`
-- [레퍼런스: `State`](/reference/core/03-state/) — `:Get`의 lazy 계산, `:Compute`의 인자 검증, 구독 범위만 넓히는 `:Depend`, `:Apply`와 `:Gate`
+- `:Set`, 제자리 변경을 알리는 `:Emit` — [레퍼런스: `Source`](/reference/core/02-source/)
+- `:Get`이 실제로 계산하는 시점, `:Compute`의 인자 규칙, `:Depend` — [레퍼런스: `State`](/reference/core/03-state/), 계산 시점은 [19장](/getting-started/19-laziness/)에서도 다룹니다
+- `--!strict`에서 붙일 타입 주석 — [01. 컴포넌트 경계 규약과 스타일 합성](/how-to/01-component-conventions/)
 
 <QuizResults />

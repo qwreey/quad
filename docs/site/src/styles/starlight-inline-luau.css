@@ -1,0 +1,8 @@
+/* Inline code coloured by src/plugins/inline-luau.mjs (shiki dual themes as CSS variables). */
+.sl-markdown-content code.inline-luau span {
+	color: var(--shiki-dark);
+}
+
+:root[data-theme='light'] .sl-markdown-content code.inline-luau span {
+	color: var(--shiki-light);
+}

@@ -44,7 +44,7 @@ q.Elem "Frame" {
         return if h:Get() then Color3.fromRGB(80, 120, 240) else Color3.fromRGB(50, 50, 60)
     end),
 
-    -- [2] 문자 키: 이벤트 리스너 (엔진이 주는 인자만 받는다 — self는 안 온다)
+    -- [2] 문자 키: 이벤트 리스너 (그 이벤트가 넘기는 인자만 받는다 — self는 안 온다)
     MouseEnter = function() isHovered:Set(true) end,
     MouseLeave = function() isHovered:Set(false) end,
 
