@@ -74,6 +74,7 @@ status: active
 
 ### 환경
 
-- **`SAFETY.md`를 지킨다** — 외부 git 호스팅 push 규칙과 Studio 계정 제한. Studio는 잘 죽는다: 죽으면 살리려고 위험한 명령을 반복하지
+- **`SAFETY.md`를 지킨다** — 외부 git 호스팅 push 규칙과 Studio 계정 제한. quad-test 플레이스(Studio)는 사람이 관리하지 않고 다른 세션도
+  만지지 않아 이 레포 세션 몫이다 — 프로브 정리·실측·킷 사본 갱신을 묻지 않고 해도 된다(사용자: *"사실상 온전히 네 것이라 정리를 직접 하더라도 무방함"*). Studio는 잘 죽는다: 죽으면 살리려고 위험한 명령을 반복하지
   말고 MCP 없이 할 수 있는 일을 하거나 기다린다. 연결 방법은 `HUMAN_TODO.md` 1번(사용자가 Studio 베타 기능을 켜야 함).
 - 메모리 큰 실행(벤치·퍼저·대량 프로브)은 스킬 `quad-heavy-runs`(choom·메모리 예산). 강제 장치는 하네스 qwreey-proc-guard 훅.
