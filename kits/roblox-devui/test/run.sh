@@ -15,6 +15,8 @@ fail=0
 # Ref: 2026-10-22 kit-packaging-plan 4
 echo "=== kit surface ($KIT)"
 python3 scripts/check-kit-surface.py "$KIT" || fail=1
+echo "==== region copies (ColorModel is a copy of the material kit's)"
+python3 scripts/check-copies.py || fail=1
 echo "=== luau-lsp strict ($KIT)"
 out=$(mise exec -- luau-lsp analyze --flag:LuauSolverV2=true \
 	--flag:LuauTarjanChildLimit=160000 \

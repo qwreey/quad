@@ -1,12 +1,14 @@
 ---
 format: 1
 title: "`Ref:` 꼬리 표기를 실제로 쓴 꼴에 맞춰 규약에 보강할까?"
-description: "`Ref:` 꼬리 표기를 실제로 쓴 꼴에 맞춰 규약에 보강할까? 권장 a) 넣을 꼴을 규약에 허용으로 적기"
-status: active
+description: "`Ref:` 꼬리 표기를 실제로 쓴 꼴에 맞춰 규약에 보강할까? 답 a) 넣을 꼴을 규약에 허용으로 적기"
+status: archived; answered a) 넣을 꼴을 규약에 허용으로 적기
 id: Q7
 urgency: later
 recommended: a
 created: 2026-11-19T08:39:43.676Z
+answered: 2026-11-23T01:07:17.255Z
+answer: a
 ---
 
 # Q7. `Ref:` 꼬리 표기를 실제로 쓴 꼴에 맞춰 규약에 보강할까?
@@ -30,3 +32,7 @@ conventions의 Q188 항목(2026-11-10 꼴 표준화)에 이 넷을 허용 꼴로
 
 **권장 a) 넣을 꼴을 규약에 허용으로 적기**
 날짜만으로도 세션 기록을 찾을 수 있고, 포인터 보태기는 실제로 추적이 막힐 때 해도 된다.
+
+## 답
+
+a

@@ -1,7 +1,7 @@
 ---
 format: 1
 title: 지금 계획
-description: 책상의 지금 계획 10단계(끝 4), 하는 중 S5 주석 정리(게시 소스·킷·테스트·scripts)
+description: 책상의 지금 계획 10단계(끝 5), 다음 S6 주석 정리에서 나온 낡은 서술 확인
 status: active
 ---
 
@@ -15,8 +15,8 @@ status: active
   Q6, 182곳 wantLine, src blame 문제 없음
 - [x] S4 태깅 지점·runshim 정렬
   quadnomicon 11 정정, 큐 일련번호
-- [~] S5 주석 정리(게시 소스·킷·테스트·scripts)
-  Q5 — quad-base 테스트 에이전트만 남음
+- [x] S5 주석 정리(게시 소스·킷·테스트·scripts)
+  게시 소스·킷·테스트·scripts 전부 병합 — 지적 7000여 건 → 오탐 9건
 - [ ] S6 주석 정리에서 나온 낡은 서술 확인
   test.sh 한도 플래그 이유(생성 Declaration 없어짐 — 재측), gen-d ReadOnly 소비자·옛 D 예시·머리 docstring, spec.component 'Q2 가칭'
 - [ ] S7 1.69.0 우회 코드 걷기 재측

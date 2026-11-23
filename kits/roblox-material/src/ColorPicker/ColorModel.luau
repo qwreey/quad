@@ -50,6 +50,7 @@ original).
 
 Everything here is allocation-free except where a table is the return value.
 ]]
+-- @start-replace: kits/roblox-material/src/ColorPicker/ColorModel.luau#BODY
 
 export type HSV = { H: number, S: number, V: number }
 export type RGB = { R: number, G: number, B: number }
@@ -349,3 +350,4 @@ function ColorModel.fromColor3(color: Color3, previous: HSV?): HSV
 end
 
 return ColorModel
+-- @end-replace

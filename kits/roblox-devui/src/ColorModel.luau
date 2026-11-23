@@ -3,7 +3,9 @@
 ColorModel -- pure color math + the state model of the color picker.
 
 A COPY of kits/roblox-material/src/ColorPicker/ColorModel.luau, public in devui as `Devui.ColorModel`. devui does
-not depend on the material kit, so the file is copied rather than required; a fix in one belongs in both.
+not depend on the material kit, so the file is copied rather than required. Everything below this header is the
+region BODY of the material file: edit the material file and copy the region over; the devui kit gate
+(scripts/check-copies.py) fails on drift.
 Ref: 2026-10-21 audit/naming-devui-2026-10-21d/
 
 The core works on plain numbers only, so the whole file runs (and is tested) under the plain `luau` CLI.
@@ -54,6 +56,7 @@ original).
 
 Everything here is allocation-free except where a table is the return value.
 ]]
+-- @start-replace: kits/roblox-material/src/ColorPicker/ColorModel.luau#BODY
 
 export type HSV = { H: number, S: number, V: number }
 export type RGB = { R: number, G: number, B: number }
@@ -353,3 +356,4 @@ function ColorModel.fromColor3(color: Color3, previous: HSV?): HSV
 end
 
 return ColorModel
+-- @end-replace

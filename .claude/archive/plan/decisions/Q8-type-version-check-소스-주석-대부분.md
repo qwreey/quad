@@ -1,12 +1,14 @@
 ---
 format: 1
 title: type-version-check 소스 주석(대부분 한국어)을 영어로 옮길까?
-description: type-version-check 소스 주석(대부분 한국어)을 영어로 옮길까? 권장 a) 영어로 옮긴다
-status: active
+description: type-version-check 소스 주석(대부분 한국어)을 영어로 옮길까? 답 a) 영어로 옮긴다
+status: archived; answered a) 영어로 옮긴다
 id: Q8
 urgency: later
 recommended: a
 created: 2026-11-19T08:39:49.778Z
+answered: 2026-11-23T01:07:17.255Z
+answer: a
 ---
 
 # Q8. type-version-check 소스 주석(대부분 한국어)을 영어로 옮길까?
@@ -26,3 +28,7 @@ created: 2026-11-19T08:39:49.778Z
 
 **권장 a) 영어로 옮긴다**
 conventions가 게시 소스 주석을 영어로 두는 이유(외부 기여자)가 이 패키지에도 그대로 맞는다.
+
+## 답
+
+a

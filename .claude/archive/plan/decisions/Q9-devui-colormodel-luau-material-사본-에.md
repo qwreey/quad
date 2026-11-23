@@ -1,12 +1,14 @@
 ---
 format: 1
 title: devui `ColorModel.luau`(material 사본)에 `@copy-of` 표시 + 원본 대조 시험을 달까?
-description: devui `ColorModel.luau`(material 사본)에 `@copy-of` 표시 + 원본 대조 시험을 달까? 권장 a) 표시 + 대조 시험(킷 게이트에)
-status: active
+description: devui `ColorModel.luau`(material 사본)에 `@copy-of` 표시 + 원본 대조 시험을 달까? 답 a) 표시 + 대조 시험(킷 게이트에)
+status: archived; answered a) 표시 + 대조 시험(킷 게이트에)
 id: Q9
 urgency: later
 recommended: a
 created: 2026-11-19T08:39:57.054Z
+answered: 2026-11-23T01:07:17.255Z
+answer: a
 ---
 
 # Q9. devui `ColorModel.luau`(material 사본)에 `@copy-of` 표시 + 원본 대조 시험을 달까?
@@ -28,3 +30,7 @@ created: 2026-11-19T08:39:57.054Z
 
 **권장 a) 표시 + 대조 시험(킷 게이트에)**
 색 변환은 두 킷이 같은 결과를 내야 하는 순수 함수라 갈라지면 버그다.
+
+## 답
+
+a

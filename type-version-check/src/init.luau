@@ -1,59 +1,51 @@
 --!strict
 --[[
-	컴파일 타임 버전 패턴 매칭 -`quad`에 종속되지 않은 범용 유틸.
+	Compile-time version pattern matching - a general utility with no dependency on `quad`.
 
-	지금은 quad 워크스페이스의 멤버로 두지만 나중에 독립 저장소로 분리할
-	예정이다 - 그래서 이 파일 안에 `Quad`류 quad 전용 이름/타입을 절대 안
-	섞는다. `quad-types`의 `CheckedQuad<T, Pattern>`이 이 위에 얹히는 소비자
-	중 하나일 뿐.
+	It lives in the quad workspace for now but is meant to move to its own repository, so this file never mixes in
+	quad-only names or types. quad-types' `CheckedQuad<T, Pattern>` is just one consumer built on top of it.
 	Ref: 2026-08-19 HUMAN_TODO.md
 
-	**패턴 문법**:
-	1. **`|`로 먼저 나눈다** - 대안(OR). 하나라도 맞으면 통과. 메이저 여럿과
-	   호환되는 소비자용: `"3.2^.0^|4.0^.0^"`(3.2.0 이상의 3.x, 또는 4.x).
-	   `|`를 맨 앞에 두는 이유: 뒤에 두면 `3|4.0^.0^`의 `0^`가
-	   어느 메이저에 걸리는지 안 읽힌다. `|`가 없으면 대안 하나 - 옛 패턴은
-	   전부 그대로 문법상 유효하다.
-	2. 대안마다(그리고 actual도) SemVer 2.0.0 `<core>[-<prerelease>][+<build>]`로
-	   가른다 - **build(`+` 뒤)를 먼저 잘라 버리고**(양쪽 다 항상 무시;
-	   `3.0.0+build-7`의 `-`는 프리릴리즈 구분자가 아니다), 남은 앞부분을
-	   **첫 `-`에서만** 나눈다(프리릴리즈 식별자 안의 `-`는 문자열의 일부 -
-	   `rc-1`). 꼬리가 없으면 `nil`, 빈 꼬리(`"3.0.0-"`)는 `""`.
-	3. **프리릴리즈 꼬리의 있고 없음은 양쪽이 같아야 한다** - 꼬리 없는
-	   패턴(`"3.*.*"` 포함)은 rc 빌드를 받지 않고, 꼬리 있는 패턴은 릴리즈를
-	   받지 않는다. 프리릴리즈와 릴리즈는 섞지 않는다 - beta든 rc든 처리
-	   도구는 한 곳에 있고, 그걸 받을지는 패턴을 쓰는 쪽이 정한다. rc도 받고
-	   싶은 쪽은 `|`로 꼬리 달린 대안을 더한다(`"3.3.0|3.3.0-rc.1^"`).
-	4. core와 prerelease를 각각 `.`로 나눠 **따로** 판정한다(자리 개수가
-	   다르면 불일치). 자리마다:
-	   - `"*"` - 뭐든 통과
-	   - `"N^"` - 숫자로 N 이상. **사전식 하한**: N보다 **크면 그 구간
-	     (core 또는 prerelease)의 뒤 자리는 보지 않고 통과**, 같으면 다음
-	     자리로(`"3.3^.4^"`는 3.4.0을 받는다). 숫자가 아닌 자리엔 안 먹는다.
-	   - 그 외 - 정확히 같은 문자열(프리릴리즈의 `rc`/`beta` 같은 글자 자리가
-	     여기 해당 - 크고 작음을 따지지 않는다)
-	   core에서 넘었다고 prerelease를 건너뛰지 않는다 - rc를 적는 쪽은 앞부분이
-	   확정 버전임을 알고 적는다고 본다. 그래서 `"3.3^.0^-rc.1^"`은
-	   `3.4.0-rc.0`을 받지 않는다(구간을 가르려면 `|`).
-	Ref: 2026-09-15 (문법 재정의), 2026-09-10 (3번 항목이 좁힌 옛 규칙: 패턴에 꼬리가 없으면 actual 꼬리 무시)
+	**Pattern grammar**:
+	1. **Split on `|` first** - alternatives (OR); passing any one passes. For consumers compatible with several
+	   majors: `"3.2^.0^|4.0^.0^"` (3.x from 3.2.0, or any 4.x). `|` comes first because placing it later would
+	   leave unclear which major the `0^` of `3|4.0^.0^` applies to. Without `|` there is one alternative, so every
+	   older pattern is still valid.
+	2. Each alternative (and the actual version) splits as SemVer 2.0.0 `<core>[-<prerelease>][+<build>]`: **cut the
+	   build (after `+`) off first** (always ignored on both sides; the `-` in `3.0.0+build-7` is not a prerelease
+	   separator), then split what is left **at the first `-` only** (a `-` inside a prerelease identifier is part of
+	   the string - `rc-1`). No tail is `nil`; an empty tail (`"3.0.0-"`) is `""`.
+	3. **Both sides must agree on whether there is a prerelease tail** - a pattern without one (including
+	   `"3.*.*"`) does not accept rc builds, and a pattern with one does not accept releases. Prereleases and
+	   releases do not mix: the tool treats beta and rc alike, and whether to accept them is the pattern writer's
+	   call. A consumer that also wants rcs adds an alternative with a tail (`"3.3.0|3.3.0-rc.1^"`).
+	4. Core and prerelease are each split on `.` and judged **separately** (a different number of places is a
+	   mismatch). Per place:
+	   - `"*"` - anything passes
+	   - `"N^"` - a number of at least N. **Lexicographic floor**: when the place is **greater** than N, the rest
+	     of that section (core or prerelease) is not looked at and it passes; when equal, go on to the next place
+	     (`"3.3^.4^"` accepts 3.4.0). Has no effect on a non-numeric place.
+	   - anything else - exactly the same string (letter places of a prerelease such as `rc`/`beta` fall here - no
+	     ordering between them)
+	   Passing the floor in the core does not skip the prerelease: whoever writes an rc pattern is taken to know the
+	   core is a fixed version. So `"3.3^.0^-rc.1^"` does not accept `3.4.0-rc.0` (split ranges with `|`).
+	Ref: 2026-09-15 (grammar redefined), 2026-09-10 (rule 3 narrowed the old rule that ignored the actual tail when
+	the pattern had none)
 
-	예: `"3.*.*"`(메이저 3의 릴리즈), `"3.2^.0^"`(메이저 3 안에서 3.2.0
-	이상), `"3.2^.0^|4.0^.0^"`(두 메이저), `"3.3.0-rc.2"`(그 rc만),
-	`"3.3.0-rc.1^"`(3.3.0의 rc.1 이후 rc), `"0.0.0"`(정확히 일치, quad-types의
-	`CheckedQuad`가 지금 쓰는 방식). 깨진 입력(`""`, `"-"`, 빈 대안)에 별도
-	방어는 없다 - 자리 개수, 꼬리 유무가 어긋나 자연히 false로 떨어진다.
+	Examples: `"3.*.*"` (releases of major 3), `"3.2^.0^"` (3.2.0 or later within major 3), `"3.2^.0^|4.0^.0^"`
+	(two majors), `"3.3.0-rc.2"` (that rc only), `"3.3.0-rc.1^"` (rcs of 3.3.0 from rc.1), `"0.0.0"` (exact match).
+	Broken input (`""`, `"-"`, an empty alternative) has no special guard: the place count or tail check fails and
+	it falls to false on its own.
 
-	**판정 로직은 아래 `type function` 안에 통째로 다시 적혀 있다(중복) -
-	실측 확인된 제약**: `type function`은 같은 파일의 바깥 스코프 로컬 함수를
-	아예 참조 못 한다(`Type function cannot reference outer local 'X'`로
-	컴파일 자체가 실패함). 그래서 런타임 유틸과 `type function` 내부 구현은
-	로직이 같아도 물리적으로 별개 함수여야 한다 - 하나를 고치면 반드시 다른
-	하나도(그리고 `scripts/check-version.py`의 Python 포트도) 같이 고칠 것.
+	**The judging logic is written out again inside the `type function` below (a duplicate) - a measured
+	constraint**: a `type function` cannot reference a local function in the file's outer scope (compilation fails
+	with `Type function cannot reference outer local 'X'`). So the runtime utility and the `type function` body
+	must be physically separate functions even though the logic is the same. Fix one and fix the other too (and
+	the Python port in `scripts/check-version.py`).
 ]]
 
--- `<core>[-<prerelease>][+<build>]` - build를 **먼저** 잘라내고 남은 앞부분의 첫 `-`
--- 뒤를 프리릴리즈로 본다. 꼬리가 없으면 nil(빈 문자열이 아니다 -`"3.0.0-"`은
--- "빈 프리릴리즈가 있다"로 남는다).
+-- `<core>[-<prerelease>][+<build>]`: cut the build off **first**, then everything after the first `-` of what is
+-- left is the prerelease. No tail is nil, not an empty string (`"3.0.0-"` stays "has an empty prerelease").
 local function splitTail(version: string): (string, string?)
 	local core = version
 	local plusIndex = string.find(core, "+", 1, true)
@@ -67,7 +59,7 @@ local function splitTail(version: string): (string, string?)
 	return core, nil
 end
 
--- 한 구간(core 또는 prerelease)의 `.` 자리 판정 -`*` / 사전식 `N^` / 정확 일치
+-- Judge the `.` places of one section (core or prerelease): `*` / lexicographic `N^` / exact match
 local function matchesPlaces(actual: string, pattern: string): boolean
 	local actualParts = string.split(actual, ".")
 	local patternParts = string.split(pattern, ".")
@@ -120,23 +112,21 @@ local function matchesPattern(actual: string, pattern: string): boolean
 end
 
 --[[
-	`CheckVersion<Actual, Pattern>` -`Actual`/`Pattern` 둘 다 문자열
-	리터럴(singleton) 타입이어야 함. 판정 규칙은 위 "패턴 문법"과 완전히
-	같다. 일치하면 트리비얼한 `true` 하나만 반환하고, 불일치하면
-	`print`+`types.never`로 사람이 읽을 메시지를 낸다(`error()`는 쓰지 않음 -
-	`typing-limits.md` 6/`quad-types-plan.md` 참고, type function 안에서 `error()`를
-	쓰면 "type function 자체가 실패함"으로 판정돼 버려짐).
+	`CheckVersion<Actual, Pattern>` - both `Actual` and `Pattern` must be string literal (singleton) types. The
+	rules are exactly the "Pattern grammar" above. On a match it returns a trivial `true` only; on a mismatch it
+	prints a readable message and returns `types.never`. It does not use `error()`: luau-lsp 1.70.1 and Studio do
+	show an `error()` message, but as two diagnostics ("type function errored at runtime" plus the `never`
+	reduction), while `print` + `never` gives one clean line.
 
-	**이 type function이 반환하는 값은 절대 원본 타입을 담지 않는다** -
-	`Actual`/`Pattern`을 그대로도, 재구성해서도 반환하지 않고 트리비얼한
-	`true`만 반환한다. 소비자는 이 결과를 원본과 절대 안 섞이는 별도
-	필드로만 노출할 것 -`type function`을 거친 값에 제네릭 self
-	메소드(`AddPlugin<Self,P>`류)를 나중에 부르면 조용히 깨지는 게 실측
-	확인됐기 때문(`typing-limits.md` 6). 예시는 `quad-types`의
-	`CheckedQuad<T, Pattern>` 구현 참고.
+	**The value this type function returns never holds the original type** - it returns neither `Actual`/`Pattern`
+	nor a rebuild of them, only a trivial `true`. Consumers expose the result only in a separate field that never
+	mixes with the original: a generic self method (`AddPlugin<Self, P>` style) called later on a value that went
+	through a `type function` was measured to break silently. See quad-types' `CheckedQuad<T, Pattern>` for an
+	example.
+	Ref: typing-limits 6, quad-types-plan.md, 2026-11-19 typing-limits 0 (error() correction)
 ]]
--- selene: allow(undefined_variable) — `types`는 `type function` 블록 안에서만
--- 주입되는 특수 전역(quad-types/src/init.luau와 같은 이유의 오탐).
+-- selene: allow(undefined_variable) - `types` is a special global injected only inside a `type function` block
+-- (a false positive for the same reason as in quad-types/src/init.luau).
 export type function CheckVersion(actual: type, pattern: type): type
 	-- Probe with `tag` + `:value()`, not `pcall`: luau-lsp 1.69.0 had no `pcall` in type functions (it reported
 	-- `Unknown global 'pcall'` and skipped this function, so a wrong pattern produced no diagnostic). 1.70.1 and
@@ -154,7 +144,8 @@ export type function CheckVersion(actual: type, pattern: type): type
 		return types.never
 	end
 
-	-- splitTail/matchesPlaces/matchesAlternative/matchesPattern과 로직 동일 - 위 경고문 참고, 바깥 함수를 못 불러서 복제함
+	-- Same logic as splitTail/matchesPlaces/matchesAlternative/matchesPattern above: copied because a type
+	-- function cannot call the outer functions (see the header).
 	local function splitTail(version: string): (string, string?)
 		local core = version
 		local plusIndex = string.find(core, "+", 1, true)
