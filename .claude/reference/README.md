@@ -6,6 +6,7 @@
 
 | 문서 | 내용 |
 |---|---|
+| `docs-evidence/` (폴더) | **[2026-11-23 신설, desk Q18 c]** 사용자 문서(`docs/`)에서 걷어 낸 날짜 태그·실측 일지·결정 이력·HTML 근거 주석의 원문 — `docs/` 아래와 같은 경로의 `.md` 하나씩(`docs/README.md`만 `docs-README.md`), 항목마다 있던 절·원문·고친 뒤. 독자 본문엔 독자에게 필요한 것만 두기로 한 결정(진단 `audit/docs-readability-2026-11-23/REPORT.md`) |
 | `quad-v1-architecture.md` | v1(`qwreey/quad@f867ccb`) 내부 동작 스냅샷 — "이 문제를 안 반복하려면"의 기준선. **[2026-08-07 `base/`→`reference/` 이동]** v2의 결정 자체가 아니라 다른 문서가 인용하는 온디맨드 자료라 항상 읽을 필요는 없음 |
 | `comparison-fusion-vide.md` | Fusion/Vide 아키텍처 비교 리서치 — 설계 결정 근거 자료(전파 모델 등 일부 서술은 이후 라운드에서 뒤집혔으니 `bind-system-plan.md` 쪽을 최신으로 볼 것). **[2026-08-07 `base/`→`reference/` 이동]**, `quadnomicon` 소재 후보 |
 | `comparison-charm.md` | **[2026-08-09 신설]** littensy/charm(Roblox Zustand류) 비교 — `batch()`/`atom()`/수동 dispose Effect 3가지는 quad가 이미 기각한 패턴이라 반면교사, `None` 센티널은 독립 재확인, charm-sync의 diff/patch는 quad 미착수 네트워크 복제 영역의 첫 참고자료, 이미 확정된 `:Compute`의 `previous` 인자(`base/source-state-plan.md`)엔 정황 증거(생성 시 필수 `equals`, computed의 previous-in-getter) 제공 |

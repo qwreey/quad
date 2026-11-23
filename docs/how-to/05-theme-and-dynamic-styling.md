@@ -202,7 +202,7 @@ return ThemedButton
 ```
 
 > **글꼴은 `FontFace`로 쓰세요.** 예제가 전부 `FontFace = Font.fromEnum(...)`인 이유는 그게
-> 현행 API이기 때문입니다. **[2026-09-09]** 옛 `Font = Enum.Font.GothamBold`도 타입 표면에
+> 현행 API이기 때문입니다. 옛 `Font = Enum.Font.GothamBold`도 타입 표면에
 > 있어 타입 검사를 통과하지만, 엔진이 `Hidden`으로 표시한 레거시라 필드에 `-- @deprecated`
 > 주석이 붙어 있습니다 — quad v1 코드를 옮기는 동안에만 쓰고 새 코드에는 `FontFace`를 쓰세요.
 

@@ -147,7 +147,7 @@ end)
 
 **`old`의 Tween·State 팔은 읽기 뷰입니다([3.4.0]).** State 팔은 `Get`만 있는 뷰(`old:Get()`은 되고 `:Compute` 등은 타입에
 없음), Tween 팔은 `Value`만 있는 뷰입니다. 타입 함수가 프로퍼티마다 만드는 표면에는 전체 `State<T>`·`Tween<T>` 타입을
-넣을 수 없어서입니다([2026-10-20 실측]). 3.3의 생성 타입은 전체형이었습니다. 다른 메소드가 필요하면 `q.isState(old)`로
+넣을 수 없어서입니다. 3.3의 생성 타입은 전체형이었습니다. 다른 메소드가 필요하면 `q.isState(old)`로
 확인한 뒤 캐스트하세요.
 
 **핸들러 층 값은 필드에 들어갈 수 없습니다**
@@ -156,7 +156,7 @@ end)
 던지고(`Quad0057`), 변환 함수의 반환도 **저장된 값이 평범한 값일 때는** 그 자리에서 던집니다. 저장된 값이 `State`면
 변환이 `old:Compute(fn)`으로 들어가 lazy라 setter는 통과하고 마운트 때 드러납니다 — `Modifier`를 돌려주면 State 쪽
 가드 `Quad0181`, `Ref`를 돌려주면 quad가 막지 못하는 정의되지 않은 동작입니다(관측, 계약 아님: 프로퍼티에 `Ref` 테이블이 쓰였습니다 —
-[2026-09-27 mock 실측]).
+).
 
 ```
 Quad0057 Modifier: field "{key}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)
@@ -382,7 +382,7 @@ Themed({ Modifier = q.Modifier "TextLabel" ():TextSize(18) })         -- 타입 
 ```
 
 마커에는 메소드가 없습니다 — 받은 Modifier에 setter를 더 불러야 하는 컴포넌트는 `Modifier<C>`를 받고, 호출하는 쪽이
-`:As<Class>()`로 내려서 넘깁니다. [2026-10-20] 두 킷을 옮긴 실측에서 입력 자리에 메소드가 필요한 곳은 0곳이었습니다.
+`:As<Class>()`로 내려서 넘깁니다.
 
 **[3.4.0] 3.3과 달라진 것.** 3.3의 `Into<Class>`는 `AsTextButton` 메소드를 가진 값이면 무엇이든 받는 인터페이스였고, 클래스별
 `<Class>Modifier` 타입이 따로 있었습니다. 이제 둘 다 클래스를 인자로 받는 일반 이름(`Modifier<C>`·`ModifierInto<C>`)이고,

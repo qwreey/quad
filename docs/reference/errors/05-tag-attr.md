@@ -29,17 +29,15 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 `AttrKey: attribute "{k.Name}" is already bound by another owner` — `quad-base/src/Attr/Key.luau`
 
 - **언제**: 한 인스턴스의 같은 속성 이름을 서로 다른 두 주인이 동시에 주장할 때 — 먼저 그 이름을 차지한 쪽이 아직 자리에서 물러나지 않은 채로 다른 쪽이 같은 이름에 값을 놓으려 할 때입니다. 공개 `q.AttrKey(name)`는 이름별로 캐시돼 그 키를 붙든 동안 같은 이름에 다른 키 객체가 나오지 않으므로, 실제로 흔한 경로는 그룹 쪽입니다: 같은 이름을 가진 그룹 `q.Attr(...)` 둘을 한 인스턴스에 놓거나(`{ q.Attr({ Hp = 5 }), q.Attr({ Hp = 9 }) }`), 그룹 `q.Attr`과 `[q.AttrKey("Hp")] = …`를 함께 놓는 경우입니다. 그룹은 이름마다 자기 전용 키를 쓰기 때문에, 메시지가 `AttrKey`를 말해도 사용자가 `AttrKey`를 직접 쓰지 않았을 수 있습니다. 또 하나의 원인은 엔진이 같은 이름의 쓰기를 한 번 거부한 뒤 같은 이름을 다시 놓는 경우입니다(아래 관측).
-  <!-- 근거: 2026-09-27 실측(저장소 내부 기록) -->
 - **고치려면**: 한 인스턴스에서 한 속성 이름은 한 곳에서만 놓으세요 — 그룹 여럿이 같은 이름을 가지면 `q.Attr.Overridden(...)`으로 하나로 합쳐 놓거나(뒤 인자가 이깁니다), 먼저 것을 그 자리에서 물린 뒤에 **다음 `:Set`에서** 다시 놓으세요. 엔진이 값이나 이름을 거부했다면(아래 관측) 그 값·이름을 엔진이 받는 것으로 고치세요.
 - **관측(계약 아님)**: 이 에러가 한 번 나면 그 인스턴스의 해당 그룹은 부분만 써진 채 남고 앞선 이름들이 잠깁니다(정의되지 않은 동작). 엔진이 `SetAttribute`를 거부한 뒤(지원하지 않는 값 타입·이름 규칙)에도 같은 문구가 날 수 있습니다 — 이름이 먼저 주인에게 묶이고 그다음 엔진에 쓰기 때문이라, 값을 고쳐 다시 놓아도 "이미 다른 주인" 안내가 옵니다.
-  <!-- 근거: 2026-09-27 mock 관측(저장소 내부 기록) -->
 - **참고**: [`q.AttrKey(name)`](../core/09-tag-attr.md#qattrkeyname)
 
 ### Quad0004
 
 `{ctx}: attribute name "{name}" appears more than once` — `quad-base/src/Attr/init.luau`
 
-- **언제**: `q.Attr.Merged(...)`에 넘긴 여러 `Attr` 값이 같은 속성 이름을 중복해서 선언할 때. 내부 헬퍼 `flattenArg`가 `overwrite=false`로 `Store`나 평범한 테이블을 펼치다 같은 이름을 만나는 분기도 같은 번호이지만, [2026-11-04 기준] 공개 표면 중 그 조합에 닿는 호출은 없습니다 — `q.Attr.Merged`/`q.Attr.Overridden`은 인자를 `Attr` 값으로만 제한하고, 생성자 `q.Attr(...)`는 항상 `overwrite=true`로 부릅니다.
+- **언제**: `q.Attr.Merged(...)`에 넘긴 여러 `Attr` 값이 같은 속성 이름을 중복해서 선언할 때. 내부 헬퍼 `flattenArg`가 `overwrite=false`로 `Store`나 평범한 테이블을 펼치다 같은 이름을 만나는 분기도 같은 번호이지만, 공개 표면 중 그 조합에 닿는 호출은 없습니다 — `q.Attr.Merged`/`q.Attr.Overridden`은 인자를 `Attr` 값으로만 제한하고, 생성자 `q.Attr(...)`는 항상 `overwrite=true`로 부릅니다.
 - **고치려면**: 이름이 겹치지 않게 하거나, 겹침을 허용하려면 [`q.Attr.Overridden`](../core/09-tag-attr.md#qattroverridden)을 쓰세요.
 - **참고**: [`q.Attr.Merged(...)`](../core/09-tag-attr.md#qattrmerged)
 
@@ -105,7 +103,6 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 
 - **언제**: 같은 `Attr` 그룹 값 객체(테이블 신원 기준)를 한 인스턴스의 서로 다른 두 props 자리에 동시에 놓았을 때.
 - **고치려면**: 그 그룹은 한 자리에만 놓으세요. 자리마다 새 `q.Attr(...)`를 만들어 놓는 것은 답이 아닙니다 — 같은 이름을 두 그룹이 주장하게 돼 곧바로 `Quad0002`(다른 owner가 이미 묶음)가 납니다.
-  <!-- 근거: 2026-09-27 mock 실측(저장소 내부 기록) -->
 - **참고**: [`q.Attr(...)`](../core/09-tag-attr.md#qattr)
 
 ### Quad0199
@@ -128,7 +125,6 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 - **언제**: 이름 자리에 문자열도, `Tag`도, 리스트도 아닌 값(숫자, 불린 등)을 넘겼을 때.
 - **언제**: 이름 자리에 메타테이블이 달린 테이블을 넘겼을 때 — `State`나 `Attr` 같은 quad 값도 포함되고(`q.Tag(state)`도 이 에러입니다), `q.None`도 그렇습니다(`q.Tag(q.None)`·`tag:Added(q.None)` — `None`은 "없음" 인자가 아니라 메타테이블 있는 테이블; "없음"은 `nil`로). `q.Tag(...)`의 `__call` 인자는 타입 검사가 없어 strict도 잡지 못합니다. 문자열도, `Tag`도, 평범한 리스트도 아닙니다.
 - **고치려면**: 문자열, `Tag`, 또는 그것들의 평범한(메타테이블 없는) `{...}` 리스트를 넘기세요. `State`를 따라가는 태그가 목적이었다면 문자열로 바꾸는 건 답이 아닙니다 — `state:Compute(function(v) return q.Tag(v) end)`를 숫자 키 자리에 놓으세요.
-  <!-- 근거: 2026-09-27 mock 실측(저장소 내부 기록) -->
 - **참고**: [`q.Tag(...names)`](../core/09-tag-attr.md#qtagnames)
 
 ### Quad0202

@@ -380,7 +380,7 @@ v1에 없던 것도 챙겨두면 좋습니다 — `q.Tag`/`q.Attr`(선언적 메
 
 ## 7. strict 체크리스트
 
-v1 코드를 직역하면 아래 열아홉 가지에서 막힙니다. 진단 문구는 실제로 나오는 문자열의 머리 부분입니다(**[2026-10-20]** 3.4.0 표면에서 바뀐 여섯 줄 — 인라인 `:Compute`, 이벤트 콜백 `self`, 숫자 키 `nil`, 미리 만든 props 테이블, `Text = 42`, 맵에 없는 클래스 — 은 그날 다시 쟀습니다. 요소 표면에 닿는 나머지(`Corner` 키, `Frame`에 `Activated`, `q.Ref(nil)`, `AttrKey` 문자 키)도 그날 같은 문구를 확인했습니다).
+v1 코드를 직역하면 아래 열아홉 가지에서 막힙니다. 진단 문구는 실제로 나오는 문자열의 머리 부분입니다(3.4.0 표면에서 확인한 문구입니다).
 
 | v1 직역 모양 | 진단 | 처방 |
 |---|---|---|
@@ -406,7 +406,7 @@ v1 코드를 직역하면 아래 열아홉 가지에서 막힙니다. 진단 문
 
 > **`<<T>>` 표기**: quad는 Luau의 **명시적 타입 인자** 문법을 씁니다. 화살괄호가 **둘**입니다 — `q.Slot<<Instance>>()`, `q.OnCreated<<Frame>>(fn)`, `store:Of<<string>>("Text")`, `q.ForClasses<<{ Part: Part }>>()`, `Op.Indexed<<Color3>>("Primary")`, `q.Ref<<Frame?>>(nil)`. 하나만 쓰면 비교 연산으로 파싱돼 문법 오류가 납니다.
 
-> **[2026-09-09] `Font`는 다시 씁니다 — 다만 레거시입니다.** 타입 표면에 `Font`/`FontSize`/`TextWrap`/`Transparency`가 돌아왔습니다(엔진이 Deprecated·Hidden으로 표시한 프로퍼티를 v1 마이그레이션용으로 되살린 결정). v1 코드를 그대로 옮길 땐 `Font = Enum.Font.GothamMedium`이 타입 검사를 통과하니 먼저 컴파일을 통과시키고, **새로 쓰는 코드와 정리 단계에서는 현행 API인 `FontFace = Font.fromEnum(Enum.Font.GothamMedium)`으로 옮기세요**. ⚠️ 에디터는 이 이름이 레거시라고 경고해 주지 않습니다(자동완성에도 hover에도 표시가 없습니다 — 그 몫은 문서에 있습니다). ⚠️ 같은 인스턴스에 `Font`와 `FontFace`를 섞지 마세요 — 승자가 정해져 있지 않습니다([레퍼런스: `q.Elem`](/reference/roblox/02-elem/#문자-키--프로퍼티와-이벤트) 참고).
+> **`Font`는 다시 씁니다 — 다만 레거시입니다.** 타입 표면에 `Font`/`FontSize`/`TextWrap`/`Transparency`가 돌아왔습니다(엔진이 Deprecated·Hidden으로 표시한 프로퍼티를 v1 마이그레이션용으로 되살린 결정). v1 코드를 그대로 옮길 땐 `Font = Enum.Font.GothamMedium`이 타입 검사를 통과하니 먼저 컴파일을 통과시키고, **새로 쓰는 코드와 정리 단계에서는 현행 API인 `FontFace = Font.fromEnum(Enum.Font.GothamMedium)`으로 옮기세요**. ⚠️ 에디터는 이 이름이 레거시라고 경고해 주지 않습니다(자동완성에도 hover에도 표시가 없습니다 — 그 몫은 문서에 있습니다). ⚠️ 같은 인스턴스에 `Font`와 `FontFace`를 섞지 마세요 — 승자가 정해져 있지 않습니다([레퍼런스: `q.Elem`](/reference/roblox/02-elem/#문자-키--프로퍼티와-이벤트) 참고).
 
 ---
 

@@ -20,7 +20,6 @@ description: "UseProvider/플러그인/Brand/ModuleIdentity/미설치 op 스텁/
 `Claim: mapper descriptor was already used (descriptors are one-shot)` — `quad-base/src/Claim.luau`
 
 - **언제**: 이미 한 번 `q.Claim`에 쓰인 디스크립터(1회용)를 다시 쓰려고 할 때. 한 `q.Claim` 트리 안의 두 자리에 같은 디스크립터 값을 놓아도(`M(q.MapperRoot)({ d, d })`) 이 에러입니다.
-  <!-- 근거: 2026-09-27 실측(저장소 내부 기록) -->
 - **고치려면**: 디스크립터 값을 저장해 재사용하지 말고, 필요하면 그것을 만드는 호출을 팩토리 함수로 감싸 매번 새로 만드세요.
 - **참고**: [`q.Claim(inst, desc)`](../roblox/04-claim-mapper.md#qclaiminst-desc)
 
@@ -110,7 +109,6 @@ description: "UseProvider/플러그인/Brand/ModuleIdentity/미설치 op 스텁/
 
 - **언제**: 한 quad 모듈 인스턴스가 만든 Observer·Effect·Slot·State를 다른 인스턴스의 트리 자리(숫자 키, 프로퍼티 값, `:List`의 데이터, `Slot`의 원소 자리 등)에 놓았을 때. `{what}`은 그 값이 놓인 자리를 가리키는 이름(`"Observer"`/`"Slot"` 등)입니다.
 - **고치려면**: 값을 만든 인스턴스와 놓는 인스턴스를 같게 맞추세요. quad_base 사본이 둘 섞인 경우는 이 에러로 오지 않습니다 — 사본이 다르면 브랜드가 갈려 `isState`류가 거짓이라 `Quad0076`(빗나간 프로바이더 안내)·`Quad0240`·`Quad0142`류가 납니다.
-  <!-- 근거: 2026-09-27 기준 확인(저장소 내부 기록) -->
 - **참고**: [`q.NewModule()`](../core/01-quad-module.md#qnewmodule)
 
 ### Quad0108

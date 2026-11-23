@@ -85,8 +85,7 @@ button.Parent = script.Parent -- 붙이는 것은 props가 아니라 밖의 한 
 **왜 파일 머리에서 꺼내 두는가.** 읽기 좋은 것이 첫째 이유이고, 둘째는 타입 검사 비용입니다. 생성자 타입은 꺼내 두는
 자리에서 한 번 계산되므로, 한 모듈에 생성자 호출이 수천 개여도 검사가 버팁니다. `q.Elem "Frame" {…}`처럼 쓸 때마다
 꺼내도 동작은 같습니다. 다만 아주 큰 모듈에서는 Studio의 기본 한도(`LuauSolverConstraintLimit`)에 먼저 닿을 수 있습니다.
-같은 이유로 [`q.OnChange`·`q.OnEvent`](/reference/roblox/05-onchange/) 디스크립터도 한 모듈에 천 개를 넘기면 그 한도에 닿기 시작합니다
-([2026-10-20 실측]).
+같은 이유로 [`q.OnChange`·`q.OnEvent`](/reference/roblox/05-onchange/) 디스크립터도 한 모듈에 천 개를 넘기면 그 한도에 닿기 시작합니다.
 
 **동작 — 만들어지는 순서**
 
@@ -203,7 +202,7 @@ quad가 더하는 것은 그 위의 **값 대수**(State/Tween/None)와 숫자 �
 
 검사기의 클래스 정의가 이 넷을 이미 가지고 있으면 그대로 쓰고, 없으면 quad가 넣어 줍니다(정의마다 달라서 —
 예를 들어 VSCode 확장의 정의에는 `GuiObject.Transparency`가 없습니다).
-`Font`·`FontSize`·`TextWrap`은 세 클래스가 각자 따로 선언한 멤버입니다. 엔진이 이 이름을 쓰기 가능한 프로퍼티로 실제로 준다는 것은 `TextLabel`에서만 실측했습니다([2026-09-09]) — `TextButton`·`TextBox`에서는 미실측이라, 그 둘에서 거부되면 타입 에러가 아니라 런타임 `Quad0076`으로 드러납니다.
+`Font`·`FontSize`·`TextWrap`은 세 클래스가 각자 따로 선언한 멤버입니다. 엔진이 이 이름을 쓰기 가능한 프로퍼티로 실제로 준다는 것은 `TextLabel`에서만 실측했습니다 — `TextButton`·`TextBox`에서는 미실측이라, 그 둘에서 거부되면 타입 에러가 아니라 런타임 `Quad0076`으로 드러납니다.
 
 읽기 표면([`q.OnChange`](/reference/roblox/05-onchange/))도 위 넷을 받습니다. 다만 그 이름들로 변경 시그널이 실제로 발화하는지는 실기기 미실측입니다 — `className`은 한때 있었으나 발화하지 않아 뺐고, 같은 질문이 넷에도 걸립니다. 안전한 쪽은 새 이름(`FontFace`·`TextSize`·`TextWrapped`·`BackgroundTransparency`)으로 듣는 것입니다.
 
@@ -214,7 +213,7 @@ quad가 더하는 것은 그 위의 **값 대수**(State/Tween/None)와 숫자 �
 되살린 레거시 이름과 현행 이름(`Font`↔`FontFace`, `FontSize`↔`TextSize`, `TextWrap`↔`TextWrapped`,
 `Transparency`↔`BackgroundTransparency`)을 **한 props에 같이** 쓰면 둘은 quad에게 다른 키라 체인이
 둘이고, 어느 쪽이 마지막에 쓰이는지는 테이블 순회 순서에 달려 **정해져 있지 않습니다**(적은 순서와
-무관 — mock 확인, [2026-09-27 기준]). Tween 기록도 키마다 따로라 한쪽에 `Animate`를 걸고 다른 쪽에
+무관 — mock 확인). Tween 기록도 키마다 따로라 한쪽에 `Animate`를 걸고 다른 쪽에
 값을 쓰면 서로 취소하지 않습니다. 한 프로퍼티에는 한 이름만 쓰세요 — 이관 중이면 `Font`류로 통일하고
 끝나면 `FontFace`류로 바꾸세요. 엔진 쪽 별칭 동작은 실기기 미실측.
 :::
@@ -316,7 +315,7 @@ Frame { UICorner = 8, UIPaddingOffset = 12 }
   `PaddingLeft`/`Right`/`Top`/`Bottom`)에 같은 Tween이 걸리지만, 콜백 `Started`/`Completed`/`Cancelled`는
   값 하나에 **한 번** — 마지막 프로퍼티가 보고할 때 `(숏핸드를 건 인스턴스, 숏핸드 키, 여러분이 준 값)`으로
   불립니다. `Completed` 안에서 같은 State를 `:Set`해 다음 트윈을 잇는 관용구도 그대로 됩니다(네 변이
-  한 값으로 모입니다 — mock 확인, [2026-09-28 기준]).
+  한 값으로 모입니다 — mock 확인).
 - 값이 `nil`/`None`이 되면 그 관리 자식을 파괴합니다.
 - 관리 자식은 quad가 만든 것이고, 여러분이 직접 넣은 `UICorner` 자식은 건드리지 않습니다. 다만
   템플릿의 `UICorner`와 이 숏핸드를 같이 쓰면 둘이 생기니 하나만 쓰세요.
@@ -374,7 +373,7 @@ local floor = Part {
   다시 커져서 합치지 않는 모양을 유지합니다.
 - **맵을 검사하지 않습니다.** `{ Part: Frame }`처럼 이름과 클래스가 어긋난 맵은 그대로 믿습니다(그 생성자는 런타임에 `Part`를
   만들지만 타입은 `Frame`입니다).
-- **맵은 작게 유지하세요.** 맵이 커지면 타입 검사가 "too complex"로 다시 무너집니다([2026-10-20 실측] — 이름 130개까지는
+- **맵은 작게 유지하세요.** 맵이 커지면 타입 검사가 "too complex"로 다시 무너집니다(이름 130개까지는
   깨끗). 100개 아래로, 분야별로(월드·이펙트·사운드 등) 나눠 맵을 여러 개 두세요.
 - 타입 없는 탈출구는 따로 없습니다. 맵에 클래스를 더하는 것이 탈출구입니다.
 

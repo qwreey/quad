@@ -91,7 +91,6 @@ end
 
 :::caution
 `Children`을 전체형 `q.Slot<Instance>?`로 받으면 신 솔버가 옵셔널 자리의 타입 인자를 검사하지 않아 다른 `T`의 `Slot`도 통과합니다(Luau 쪽 한계). 위처럼 `SlotMarker<Instance>?`로 받으면 검사됩니다 — 입력 자리를 마커로 받는 이유 중 하나입니다.
-<!-- 근거: 2026-09-26 신 솔버 실측(저장소 내부 기록) -->
 :::
 
 부르는 쪽은 열림 원천과 콜백을 넘기기만 하면 됩니다.
@@ -130,9 +129,7 @@ local function openConfirmDialog()
 end
 ```
 
-`activeModal`을 다른 값으로 갈아 끼우면 **옛 인스턴스는 파괴되지 않고 트리에서 떼어지기만 합니다**([시작하기 11 §6](../getting-started/11-slot.md#6-하나만-갈아-끼우기--state를-자리에-놓기)) — 그래서 위 코드는 `:Set` 대신 [`:SetAndDispose`](../reference/core/02-source.md#sourcesetanddisposev)를 씁니다. 새 값을 앉혀 전파가 끝난 뒤 옛 값을 `q.dispose`로 파괴하므로, 닫을 때(`nil`)는 방금 닫힌 모달이, 하나가 떠 있는 동안 `openConfirmDialog`를 다시 부르면 먼저 떠 있던 모달이 정리됩니다(처음 열 때처럼 옛 값이 `nil`이면 지울 것이 없어 그냥 넘어갑니다). `:Set`만 쓰면 열 때마다 떼어진 모달이 하나씩 남습니다 — [2026-09-27 mock 실측]. 그래서 매번 새로 만드는 이 모양은 열 때마다 확실히 버릴 생각이 있을 때 씁니다.
-
-<!-- mock 실측 2026-10-01: 열기 → 다시 열기(첫 모달 파괴·새 모달이 자리에) → 확인(닫힌 모달 파괴·자리 빔), Activated 안에서 자기 모달을 파괴해도 에러 없음 -->
+`activeModal`을 다른 값으로 갈아 끼우면 **옛 인스턴스는 파괴되지 않고 트리에서 떼어지기만 합니다**([시작하기 11 §6](../getting-started/11-slot.md#6-하나만-갈아-끼우기--state를-자리에-놓기)) — 그래서 위 코드는 `:Set` 대신 [`:SetAndDispose`](../reference/core/02-source.md#sourcesetanddisposev)를 씁니다. 새 값을 앉혀 전파가 끝난 뒤 옛 값을 `q.dispose`로 파괴하므로, 닫을 때(`nil`)는 방금 닫힌 모달이, 하나가 떠 있는 동안 `openConfirmDialog`를 다시 부르면 먼저 떠 있던 모달이 정리됩니다(처음 열 때처럼 옛 값이 `nil`이면 지울 것이 없어 그냥 넘어갑니다). `:Set`만 쓰면 열 때마다 떼어진 모달이 하나씩 남습니다. 그래서 매번 새로 만드는 이 모양은 열 때마다 확실히 버릴 생각이 있을 때 씁니다.
 
 </details>
 
@@ -365,7 +362,7 @@ const layer = q.Elem "Frame" {
 return { Layer = layer, Slot = overlaySlot }
 ```
 
-앱이 이 `layer`를 자기 `ScreenGui`에 넣었다가 그 화면을 버리고(디버그 창 닫기, 리스폰 때 엔진이 지우는 화면) 다시 지으며 같은 `layer`를 또 넣으면, 레이어는 이미 옛 화면과 함께 파괴된 뒤라 그 자리에서 막힙니다 — [2026-10-20 mock 실측].
+앱이 이 `layer`를 자기 `ScreenGui`에 넣었다가 그 화면을 버리고(디버그 창 닫기, 리스폰 때 엔진이 지우는 화면) 다시 지으며 같은 `layer`를 또 넣으면, 레이어는 이미 옛 화면과 함께 파괴된 뒤라 그 자리에서 막힙니다.
 
 ```
 Quad0219 Dispatch: this Instance is not claimed by quad - build it with q.Elem or take it over with Claim first (an Instance made by another quad module instance also counts as not claimed here, and so does a destroyed one - a destroyed Instance cannot be reused)
@@ -485,11 +482,9 @@ local function buildUi(): ScreenGui
 end
 ```
 
-<!-- mock 실측 2026-10-20: require 시점 레이어를 죽은 뒤 다시 넣으면 Quad0219; get()은 화면이 죽은 뒤 새 레이어를 주고, 옛 레이어의 닫기 함수는 에러 없이 no-op, 새 레이어에서 열고 닫기 정상, 부모만 nil이 된 레이어도 죽은 것으로 판정 -->
-
 몇 가지는 이유가 덜 드러납니다.
 
-- **`q.OnDestroyed` 플래그만으로는 모자랍니다.** Roblox 기본 설정(Deferred 시그널)에서는 `Destroying` 처리기가 `Destroy()`가 돌아온 **뒤에** 돕니다([백엔드 프로바이더 규약](../reference/extend/01-backend-provider-contract.md)의 `onDestroying` 항목). 그래서 `oldGui:Destroy(); buildUi()`를 한 흐름에 하면 플래그가 아직 거짓이라 죽은 레이어를 다시 내줍니다. `Destroy()`는 부모를 그 자리에서 떼므로 "붙은 적이 있는데 지금 부모가 없다"는 즉시 보입니다 — 두 킷이 이 판정을 씁니다. 대신 **레이어를 일부러 떼었다 다시 붙이는 쓰임은 가정하지 않습니다**(떼는 순간 죽은 것으로 칩니다). [2026-10-20 기준] Deferred에서의 순서는 이 문서가 직접 실측하지 않았고 킷 소스의 판단을 옮긴 것입니다 — mock은 시그널을 동기로 배달합니다.
+- **`q.OnDestroyed` 플래그만으로는 모자랍니다.** Roblox 기본 설정(Deferred 시그널)에서는 `Destroying` 처리기가 `Destroy()`가 돌아온 **뒤에** 돕니다([백엔드 프로바이더 규약](../reference/extend/01-backend-provider-contract.md)의 `onDestroying` 항목). 그래서 `oldGui:Destroy(); buildUi()`를 한 흐름에 하면 플래그가 아직 거짓이라 죽은 레이어를 다시 내줍니다. `Destroy()`는 부모를 그 자리에서 떼므로 "붙은 적이 있는데 지금 부모가 없다"는 즉시 보입니다 — 두 킷이 이 판정을 씁니다. 대신 **레이어를 일부러 떼었다 다시 붙이는 쓰임은 가정하지 않습니다**(떼는 순간 죽은 것으로 칩니다). Deferred에서의 순서는 이 문서가 직접 실측하지 않았고 킷 소스의 판단을 옮긴 것입니다 — mock은 시그널을 동기로 배달합니다.
 - **닫기도 같은 이유로 두 가지를 봅니다.** Deferred에서는 레이어 아래 항목의 `Destroying`이 레이어 자신의 `OnDestroyed`보다 먼저 돌 수 있어, 닫기 경로가 "레이어가 죽었나" 플래그 하나에 기대면 이미 떨어져 나간 항목으로 Slot을 고치려 듭니다. 그래서 `content.Parent ~= layer.Frame`도 같이 봅니다(devui `Overlay`의 판단).
 - **`WhenIdle`로 감싼 이유** — 팝업 안의 요소(메뉴 행 등)가 자기 `OnDestroyed`에서 다른 팝업을 닫는 일이 있습니다. 그 순간 같은 Slot이 원소를 떼는 중이면 CRUD가 `Quad0167`로 거부되므로 [`slot:WhenIdle`](../reference/core/06-slot.md#slotwhenidlefn)로 미룹니다(그 연산이 끝난 직후 실행되고, 한가하면 바로 실행됩니다).
 - **레이어는 화면 하나에만 붙습니다.** Instance 하나라 두 `ScreenGui`에 동시에 넣으면 `Quad0156`입니다. 화면마다 레이어가 필요하면 `new()`로 따로 만들어 §3처럼 Context로 넘기세요 — 기본 레이어는 "넘겨받은 게 없을 때"의 대비책입니다.
@@ -573,21 +568,19 @@ local function Menu(props: { read OnDismiss: () -> () }): Frame
 end
 ```
 
-<!-- mock 실측 2026-10-20: 잡이의 Activated가 OnDismiss를 부름; 좌표 판정은 사각형 안 누름에 침묵·밖 누름에 close, 팝업 dispose 뒤 InputBegan 연결 수가 원래대로 -->
-
 `InputObject.Position`은 `AbsolutePosition`과 같은 좌표계라 그대로 비교합니다(devui가 그렇게 씁니다 — `UserInputService:GetMouseLocation()`은 상단 인셋을 빼야 같은 좌표계가 됩니다). 두 길의 차이는 이렇습니다.
 
 | | 전체 화면 잡이 | 좌표 판정 |
 |---|---|---|
 | 무엇이 위에 있는지 | 엔진의 히트 테스트가 판정합니다 | 사각형만 봅니다 — 회전·잘림·둥근 모서리, 그리고 팝업 위에 겹친 다른 UI를 모릅니다 |
 | 닫는 그 누름 | 잡이가 먹습니다 — 아래 UI에는 가지 않습니다(모달 팝업의 표준 동작). 다른 버튼을 누르려던 사용자는 한 번 더 눌러야 합니다 | 아래로 그대로 갑니다 — 한 번에 닫히고 그 버튼도 눌립니다(그 버튼이 "삭제"여도) |
-| 열기 버튼을 다시 눌러 닫기 | 잡이가 열기 버튼도 덮고 있어 그대로 닫힙니다 | 누르는 순간 닫히고, 떼는 순간 열기 버튼의 `Activated`가 다시 열 수 있습니다 — 열기 버튼 영역도 "안쪽"으로 치세요 [2026-10-20 기준 미실측] |
+| 열기 버튼을 다시 눌러 닫기 | 잡이가 열기 버튼도 덮고 있어 그대로 닫힙니다 | 누르는 순간 닫히고, 떼는 순간 열기 버튼의 `Activated`가 다시 열 수 있습니다 — 열기 버튼 영역도 "안쪽"으로 치세요(실행으로 확인하지 않은 판단입니다) |
 | 팝업 안의 빈 곳 | 평범한 `Frame`은 클릭을 막지 못해 그 누름이 잡이까지 내려가 팝업이 닫힙니다 — 아래 문단 | 사각형 안이라 문제없습니다 |
 | 드는 것 | 팝업마다 버튼 하나 | 팝업마다 전역 입력 연결 하나(열린 동안만) |
 
-**잡이를 쓰면 팝업 표면도 클릭을 막아야 합니다.** Roblox에서 GUI 클릭을 막는 것은 `GuiButton`뿐이고, 평범한 `Frame`·`CanvasGroup`은 `Active = true`여도 클릭을 아래 버튼으로 흘립니다(material 킷 Studio 실측 2026-10-08). 그래서 팝업 안의 버튼 아닌 곳을 누르면 그 누름이 잡이에 닿아 팝업이 닫힙니다. material은 표면의 **직속 자식**으로 투명 `TextButton`(`ClickSink` — `Size = UDim2.fromScale(1, 1)`, `ZIndex = 0`, `Selectable = false`, `Text = ""`)을 하나 깔아 막습니다. 표면 자신이 `UIListLayout`·`UIPadding`으로 자식을 늘어놓으면 그 버튼도 줄 하나로 끼므로, 그럴 땐 내용을 안쪽 Frame으로 한 번 감싸세요. 이 자식의 이름을 `InputSink`로 짓지 마세요 — 같은 이름의 엔진 프로퍼티(`GuiObject.InputSink`, Roblox 0.742)가 있어 `surface.InputSink`가 자식 대신 프로퍼티를 돌려줍니다(그 프로퍼티는 2026-10-08 Play 실측에서 효과가 없었다는 것이 킷의 기록입니다).
+**잡이를 쓰면 팝업 표면도 클릭을 막아야 합니다.** Roblox에서 GUI 클릭을 막는 것은 `GuiButton`뿐이고, 평범한 `Frame`·`CanvasGroup`은 `Active = true`여도 클릭을 아래 버튼으로 흘립니다. 그래서 팝업 안의 버튼 아닌 곳을 누르면 그 누름이 잡이에 닿아 팝업이 닫힙니다. material은 표면의 **직속 자식**으로 투명 `TextButton`(`ClickSink` — `Size = UDim2.fromScale(1, 1)`, `ZIndex = 0`, `Selectable = false`, `Text = ""`)을 하나 깔아 막습니다. 표면 자신이 `UIListLayout`·`UIPadding`으로 자식을 늘어놓으면 그 버튼도 줄 하나로 끼므로, 그럴 땐 내용을 안쪽 Frame으로 한 번 감싸세요. 이 자식의 이름을 `InputSink`로 짓지 마세요 — 같은 이름의 엔진 프로퍼티(`GuiObject.InputSink`, Roblox 0.742)가 있어 `surface.InputSink`가 자식 대신 프로퍼티를 돌려줍니다(그 프로퍼티는 Play에서 효과가 없었습니다).
 
-**어느 쪽이든 가리킴(hover)은 막지 못합니다.** 엔진은 `MouseEnter`/`MouseLeave`를 덮여 있는 요소에도 보냅니다 — 잡이나 버튼이 위에 있어도 아래 요소의 hover 표시가 반응합니다(devui 킷 Studio 확인 2026-10-20). devui는 이걸 "그 점에서 위에 있는 요소 목록을 위에서부터 걸어, 그 요소가 클릭을 받는 것(`GuiButton`·`TextBox`·`Active`인 `GuiObject`)보다 먼저 나오는가"로 다시 판정합니다. 목록은 `PlayerGui:GetGuiObjectsAtPosition(x, y)`가 위에서부터 줍니다 — 사각형 비교보다 정확한 세 번째 좌표 판정이지만 `PlayerGui` 아래의 `ScreenGui`에서만 됩니다(플러그인 위젯처럼 `PlayerGui`가 없는 곳에서는 devui의 hover 재판정은 엔진의 답을 그대로 두고, 창 포커스의 "누른 곳이 팝업 위인가" 판정만 팝업 사각형 목록으로 물러섭니다).
+**어느 쪽이든 가리킴(hover)은 막지 못합니다.** 엔진은 `MouseEnter`/`MouseLeave`를 덮여 있는 요소에도 보냅니다 — 잡이나 버튼이 위에 있어도 아래 요소의 hover 표시가 반응합니다. devui는 이걸 "그 점에서 위에 있는 요소 목록을 위에서부터 걸어, 그 요소가 클릭을 받는 것(`GuiButton`·`TextBox`·`Active`인 `GuiObject`)보다 먼저 나오는가"로 다시 판정합니다. 목록은 `PlayerGui:GetGuiObjectsAtPosition(x, y)`가 위에서부터 줍니다 — 사각형 비교보다 정확한 세 번째 좌표 판정이지만 `PlayerGui` 아래의 `ScreenGui`에서만 됩니다(플러그인 위젯처럼 `PlayerGui`가 없는 곳에서는 devui의 hover 재판정은 엔진의 답을 그대로 두고, 창 포커스의 "누른 곳이 팝업 위인가" 판정만 팝업 사각형 목록으로 물러섭니다).
 
 ---
 
@@ -598,7 +591,7 @@ end
 두 킷의 현재 모양은 다릅니다.
 
 - **material** — `Overlay`가 모든 오버레이가 함께 쓰는 **스택 하나와 연결 하나**를 둡니다. `DismissOnEscape`(또는 `Scrim`)로 연 항목이 열리며 스택에 오르고, Escape는 맨 위 항목만 닫습니다. 맨 위가 Escape로 닫히지 않는 모달이면 아무것도 닫지 않습니다 — 아래 것을 가립니다. 연결은 스택이 빌 때 끊깁니다. 오버레이 항목이 아닌데 Escape로 닫혀야 하는 것(내비게이션 서랍)은 `Overlay.onEscape(fn)`으로 같은 스택에 오릅니다. 엔진이 이미 처리한 Escape와 `TextBox`에 포커스가 있을 때의 Escape는 무시하고(타이핑 중에 대화상자가 닫히면 안 되므로), 게임패드 `ButtonB`는 늘 받습니다.
-- **devui** — 스택이 없습니다. `Combo`의 목록과 `Menu`의 루트 메뉴가 열릴 때마다 자기 `InputBegan` 연결을 걸고, 팝업의 `OnClose`에서 끊습니다. Escape 한 번은 콤보 목록 하나를, 또는 하위 메뉴까지 포함한 메뉴 사슬 전체를 닫습니다(사슬은 루트 하나가 듣습니다). 서로 독립된 팝업 둘이 동시에 열려 있으면 연결마다 Escape를 받으므로 함께 닫힙니다 — [2026-10-20 기준] 킷 소스를 읽은 판단이고 실행으로 확인하지는 않았습니다.
+- **devui** — 스택이 없습니다. `Combo`의 목록과 `Menu`의 루트 메뉴가 열릴 때마다 자기 `InputBegan` 연결을 걸고, 팝업의 `OnClose`에서 끊습니다. Escape 한 번은 콤보 목록 하나를, 또는 하위 메뉴까지 포함한 메뉴 사슬 전체를 닫습니다(사슬은 루트 하나가 듣습니다). 서로 독립된 팝업 둘이 동시에 열려 있으면 연결마다 Escape를 받으므로 함께 닫힙니다 — 킷 소스를 읽은 판단이고 실행으로 확인하지는 않았습니다.
 
 킷 없이 quad만으로 짜는 최소 모양은 material의 모양을 줄인 것입니다.
 
@@ -681,9 +674,7 @@ local function openConfirm()
 end
 ```
 
-`release`를 감싸지 않고 `return EscapeStack.push(…)`로 바로 돌려주면 `--!strict`에서 막힙니다 — cleanup의 타입이 `(dying: boolean) -> ()`이라 인자 없는 `() -> ()` 함수 값은 들어가지 않습니다(그 자리에 바로 쓴 `function() … end`는 문맥으로 타입이 잡혀 통과합니다; [2026-10-20 실측, luau-lsp 신 솔버]).
-
-<!-- mock 실측 2026-10-20: 둘을 올리면 연결 하나, processed·TextBox 포커스 중 Escape 무시, Escape가 위에서부터 하나씩 닫고 Effect cleanup이 스택에서 내림, 비면 연결 끊김, 빈 dismiss를 올린 항목이 아래를 가림 -->
+`release`를 감싸지 않고 `return EscapeStack.push(…)`로 바로 돌려주면 `--!strict`에서 막힙니다 — cleanup의 타입이 `(dying: boolean) -> ()`이라 인자 없는 `() -> ()` 함수 값은 들어가지 않습니다(그 자리에 바로 쓴 `function() … end`는 문맥으로 타입이 잡혀 통과합니다; luau-lsp 신 솔버 기준).
 
 - **Escape로 닫히지 않는 모달**이 아래 팝업까지 가리게 하려면 아무것도 하지 않는 함수를 올리세요 — `EscapeStack.push(function() end)`. 맨 위에 있는 동안 Escape가 그 아래로 내려가지 않습니다.
 - **닫힘 애니메이션으로 내용을 잠시 남겨 둔다면**, 그동안에도 그 항목이 스택 맨 위에 남아 다음 Escape를 먹습니다. 그럴 땐 `push`가 돌려준 함수를 받아 두었다가 **닫기 시작할 때** 직접 부르세요 — 두 번 불러도 되므로 cleanup이 나중에 다시 불러도 무해합니다(material은 닫기를 시작하는 순간 스택에서 내립니다). Deferred 시그널에서는 `Destroying`이 조금 늦게 오므로, 애니메이션이 없어도 닫는 쪽에서 먼저 내리는 편이 깔끔합니다.

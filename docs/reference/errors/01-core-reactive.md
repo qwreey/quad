@@ -102,7 +102,6 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 
 - **언제**: `opts.Handle`로 넘긴 `Ref`가 이미 다른 `:Apply` 호출의 제어 핸들로 채워져 있을 때(또는 기본값이 `nil`이 아닌 `Ref`를 애초에 줬을 때) — 하나의 `Ref`는 하나의 `:Apply`만 가리킬 수 있습니다.
 - **고치려면**: 새 `Ref`를 **새 팩토리와 함께** 만들거나(`Handle`은 팩토리 옵션이라 팩토리를 재사용하면 새 `Ref`가 붙지 않습니다), `Handle`을 빼고 팩토리의 `:Flush()`/`:Cancel()` 브로드캐스트를 쓰세요.
-  <!-- 근거: 2026-09-27 mock 실측(저장소 내부 기록) -->
 - **참고**: [제어 핸들(`GateHandle`)](../sugar/03-debounce-throttle.md#제어-핸들-gatehandle)
 
 ### Quad0045
@@ -310,7 +309,6 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 `State: State.Init(module) has not run for this quad instance` — `quad-base/src/State.luau`
 
 - **언제**: quad 모듈 인스턴스에서 `State` 서브시스템이 아직 `RunInit`으로 설치되지 않은 채로 그 설치물을 찾을 때 던지는 내부 불변조건 검사입니다. 이 검사를 부르는 곳은 `Source` 서브시스템의 설치 하나뿐이고, 그 설치가 바로 앞에서 `State`를 먼저 설치하므로 현재 공개 표면에서 이 조건에 닿는 호출은 없습니다.
-  <!-- 근거: 2026-09-27 실측(저장소 내부 기록) -->
 - **고치려면**: (문서 미정 — 현재 도달 경로가 없습니다)
 - **참고**: [`q:RunInit(initFn)`](../core/01-quad-module.md#qruninitinitfn)
 
@@ -384,7 +382,7 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 
 - **언제**: `q.Marker.toSource(m)`에 Source가 아닌 값을 넘겼을 때. `SourceMarker<T>` 자리는 파생 State를 타입에서 거부하므로, 보통은 호출자가 캐스트로 검사를 건너뛰고 `:Compute` 결과를 넘긴 경우입니다.
 - **고치려면**: 타입 문제부터 확인하세요 — 이 값은 `SourceMarker<T>` 자리에서 이미 타입 에러였을 것이므로, 검사를 건너뛴 캐스트(`:: any`)나 `any` 값을 찾으세요. 그 prop에는 `q.Source(v)`를 넘기고, 값을 보여 주기만 하는 자리라면 컴포넌트가 `StateMarker<T>`로 받아야 합니다.
-- **어느 줄을 가리키나**: 이 에러는 `q.Marker.toSource`를 부른 줄을 가리킵니다. 킷 위젯이라면 킷 파일의 줄이 나오니, 호출 스택에서 위젯을 부른 자기 줄을 찾으세요(타입이 막는 실수라 따로 막지 않습니다 — 2026-11-06 결정).
+- **어느 줄을 가리키나**: 이 에러는 `q.Marker.toSource`를 부른 줄을 가리킵니다. 킷 위젯이라면 킷 파일의 줄이 나오니, 호출 스택에서 위젯을 부른 자기 줄을 찾으세요(타입이 막는 실수라 따로 막지 않습니다).
 - **참고**: [`q.Marker.toSource(m)`](../core/03-state.md#qmarkertosourcem)
 
 ### Quad0292

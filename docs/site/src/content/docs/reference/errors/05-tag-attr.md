@@ -35,7 +35,7 @@ description: "Tag/Attr/AttrKey/타입드 Attr가 던지는 에러"
 
 `{ctx}: attribute name "{name}" appears more than once` — `quad-base/src/Attr/init.luau`
 
-- **언제**: `q.Attr.Merged(...)`에 넘긴 여러 `Attr` 값이 같은 속성 이름을 중복해서 선언할 때. 내부 헬퍼 `flattenArg`가 `overwrite=false`로 `Store`나 평범한 테이블을 펼치다 같은 이름을 만나는 분기도 같은 번호이지만, [2026-11-04 기준] 공개 표면 중 그 조합에 닿는 호출은 없습니다 — `q.Attr.Merged`/`q.Attr.Overridden`은 인자를 `Attr` 값으로만 제한하고, 생성자 `q.Attr(...)`는 항상 `overwrite=true`로 부릅니다.
+- **언제**: `q.Attr.Merged(...)`에 넘긴 여러 `Attr` 값이 같은 속성 이름을 중복해서 선언할 때. 내부 헬퍼 `flattenArg`가 `overwrite=false`로 `Store`나 평범한 테이블을 펼치다 같은 이름을 만나는 분기도 같은 번호이지만, 공개 표면 중 그 조합에 닿는 호출은 없습니다 — `q.Attr.Merged`/`q.Attr.Overridden`은 인자를 `Attr` 값으로만 제한하고, 생성자 `q.Attr(...)`는 항상 `overwrite=true`로 부릅니다.
 - **고치려면**: 이름이 겹치지 않게 하거나, 겹침을 허용하려면 [`q.Attr.Overridden`](/reference/core/09-tag-attr/#qattroverridden)을 쓰세요.
 - **참고**: [`q.Attr.Merged(...)`](/reference/core/09-tag-attr/#qattrmerged)
 

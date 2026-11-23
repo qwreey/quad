@@ -42,7 +42,6 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 
 - **언제**: `q.Bookkeeping.getOffsetAt(ownerKey, at)`으로 조회한 `at`이 등록된 마지막 위치(`N`) + 1보다 클 때 — 범위 밖 조회입니다. (같은 자리에서 중간의 어떤 위치가 등록 자체를 건너뛴 경우도 이 갈래로 잡힙니다 — 두 원인을 코드가 구분할 수 없어 메시지가 둘 다 말합니다.) `q.Bookkeeping.setOffsetSource(ownerKey, i, source)`도 내부에서 `getOffsetAt(ownerKey, i)`를 부르므로, `i` 앞 위치들이 아직 등록되지 않았으면 같은 메시지가 납니다 — 이때 메시지는 직접 부르지 않은 `getOffsetAt`을 말합니다.
 - **고치려면**: 등록된 범위(`1..N+1`) 안에서 조회하세요. 조회나 `setOffsetSource` 전에 그 앞 위치들을 **계약 순서대로**(위치마다 `setOffsetSource` → `setLength`, 또는 `setEmpty` 하나) 먼저 등록하세요 — 위치를 등록하는 것은 `setLength`/`setEmpty`뿐이고 `setOffsetSource`는 등록하지 않고 앞 위치를 조회합니다. 앞 위치를 `setLength`만으로 등록하면 이 에러 대신 `Quad0023`(그 위치의 발행 채널이 없음)이 납니다.
-  <!-- 근거: 2026-09-27 mock 실측(저장소 내부 기록) -->
 - **참고**: [`q.Bookkeeping.getOffsetAt(ownerKey, at)`](../extend/02-dispatch-handler-contract.md#qbookkeepinggetoffsetatownerkey-at)
 
 ### Quad0023
@@ -52,7 +51,6 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 - **언제**: 재계산 도중 위치 `i`의 오프셋 발행 채널(`sourceList[i]`)이 `nil`일 때 — 대표 원인은 배열 리터럴 중간에 `nil`이 낀 props(`{ a, nil, b }`)이고, 핸들러를 직접 쓰는 입장이면 `setOffsetSource`(또는 `setEmpty`) 등록을 빠뜨린 경우입니다.
 - **고치려면**: 사용자라면 그 옵셔널 자리를 `q.None`으로 채우세요. 핸들러 작성자라면 그 자리의 `setOffsetSource` 등록을 빠뜨리지 않았는지 확인하세요.
 - **관측(계약 아님)**: 이 에러가 난 뒤 그 Instance는 반쯤 지어진 채(구멍 뒤 자식까지 붙어 있음 — 메시지의 "children placed before this raise"보다 넓음) 남습니다. 같은 자식 값으로 다시 만들면 `Quad0156`, 그 Instance를 dispose한 뒤 다시 쓰면 `Quad0219`가 납니다.
-  <!-- 근거: 2026-09-27 mock 실측(저장소 내부 기록) -->
 - **참고**: [Length/Offset 부기](../extend/02-dispatch-handler-contract.md#lengthoffset-부기)
 
 ### Quad0024
@@ -76,7 +74,6 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 `Bookkeeping.getOffsetAt: position {at} needs positions 1..{at - 1} registered but {i} is not - a leaf handler skipped its position registration` — `quad-base/src/Bookkeeping.luau`
 
 - **언제**: 조회한 `at`은 등록 범위 안(`N+1` 이하)인데, 그 앞의 어떤 위치 `i`가 등록되지 않았을 때 — 어떤 leaf 핸들러가 자기 자리의 위치 등록(`setLength`/`setOffsetSource`)을 건너뛴 경우입니다. `getOffsetAt`의 if/else 두 갈래 중 하나로, 같은 조건문의 다른 갈래가 Quad0022입니다. 실제로는 배치 차단기(`drive`·Slot 내부가 켜는 것)가 켜져 재계산이 미뤄진 동안에만 이 갈래가 보입니다 — 차단기 밖에서 구멍이 생기면 `setLength`/`setEmpty` 끝의 재계산이 Quad0023/Quad0024로 먼저 던집니다.
-  <!-- 근거: 2026-09-27 실측(저장소 내부 기록) -->
 - **고치려면**: 그 자리를 담당한 핸들러가 반드시 `setLength`와 `setOffsetSource`(또는 그 둘을 한 번에 하는 `setEmpty`)를 부르게 하세요.
 - **참고**: [`q.Bookkeeping.getOffsetAt(ownerKey, at)`](../extend/02-dispatch-handler-contract.md#qbookkeepinggetoffsetatownerkey-at)
 
@@ -275,7 +272,6 @@ description: "Dispatch/Bookkeeping/Modifier/None/핸들러 계약이 던지는 �
 `Dispatch.retractFrom: no slot at index {i} - the chain array has a hole, bookkeeping is broken` — `quad-base/src/Dispatch/init.luau`
 
 - **언제**: `retractFrom`이 체인 배열을 되감다가 구멍(`nil` 슬롯)을 만났을 때 — 계약을 지키는 호출로는 나지 않는 내부 불변식 위반입니다. 다만 계약을 어긴 호출은 공개 함수 `retractFrom`을 거쳐 이 상태에 닿을 수 있습니다 — 위임 핸들러의 안쪽 retractor가 같은 `(inst, key)`에 `retractFrom`을 다시 부르는 **간접 재진입**(정의되지 않은 동작).
-  <!-- 근거: 2026-09-27 mock 실측(저장소 내부 기록) -->
 - **고치려면**: retractor 안에서 같은 자리를 다시 철거하지 마세요(재진입은 계약 밖). 그런 코드가 없는데 났다면 quad 내부 불변식 위반입니다 — 재현되면 보고해 주세요.
 - **참고**: [`q.Dispatch.retractFrom(inst, key, index)`](../extend/02-dispatch-handler-contract.md#qdispatchretractfrominst-key-index)
 

@@ -89,7 +89,7 @@ local function GoldDisplay()
 end
 ```
 
-> **글꼴은 `FontFace`가 현행 API입니다.** **[2026-09-09]** 옛 `Font = Enum.Font.GothamBold`도
+> **글꼴은 `FontFace`가 현행 API입니다.** 옛 `Font = Enum.Font.GothamBold`도
 > 타입 표면에 남겨 두어 타입 검사를 통과하지만 엔진이 `Hidden`으로 표시한 레거시입니다(필드에
 > `-- @deprecated` 주석) — v1 이식 중에만 쓰세요.
 
@@ -169,7 +169,7 @@ local card = q.Elem "Frame" {
 그 자리에 기록된 목표와 같은 값입니다. 기본값(`Dedup` 켜짐)이면 quad는 "이미 그 목표"로 보고 건너뛰는데,
 실제 프로퍼티는 드래그로 엔진이 옮겨 놓은 뒤라 카드가 제자리로 돌아오지 않습니다 — `Dedup`은 기록된 목표만
 보고 실제 프로퍼티 값은 읽지 않기 때문입니다([Tween 레퍼런스](/reference/roblox/06-tween-animate/)의
-`Dedup` 절). [2026-10-01 mock 실측 — 엔진의 드래그 쓰기를 대입 한 번으로 흉내 냄; 실기기 드래그는 미실측]
+`Dedup` 절). 이 동작은 mock에서 엔진의 드래그 쓰기를 대입 한 번으로 흉내 내 확인했고, 실기기 드래그로는 확인하지 않았습니다.
 
 ---
 

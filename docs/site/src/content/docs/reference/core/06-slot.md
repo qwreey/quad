@@ -28,7 +28,7 @@ type SlotItem<T> = T | State<T> | Slot<T>
 
 같은 값의 두 역할이라 별칭이 둘입니다. 입력 자리는 **마커 타입**이라 `T`에 공변입니다 — `Slot<Instance>`의 원소 자리에 `State<Frame>`이나 `Slot<Frame>`이 그대로 들어갑니다. 출력은 언래핑된 원래 값이라 전체형입니다.
 
-옵셔널(`?`) 자리에 놓인 `Slot<T>` 자체(위 원소 자리가 아니라 `Slot<Instance>?`처럼 `Slot`을 담는 변수·필드 타입)는 [2026-09-26 기준] 신 솔버가 `T`를 검사하지 않는다는 별개의 한계가 있습니다.
+옵셔널(`?`) 자리에 놓인 `Slot<T>` 자체(위 원소 자리가 아니라 `Slot<Instance>?`처럼 `Slot`을 담는 변수·필드 타입)는 신 솔버가 `T`를 검사하지 않는다는 별개의 한계가 있습니다.
 
 원소로 놓을 수 있는 것은 셋입니다.
 
@@ -99,7 +99,7 @@ read Length: State<number>
 
 **동작** — 이 Slot이 차지하는 **물리 원소의 총 개수**를 싣는 반응형 `State<number>`입니다 — **읽기 전용**이라 `:Set`이 없습니다(값을 채우는 것은 quad의 부기뿐입니다). 중첩 Slot은 자기 물리 잎의 수만큼 기여하므로, 원소 배열의 길이(`#`)와 항상 같지는 않습니다.
 
-**마운트 전에는 0입니다.** 채워지는 것은 부기(bookkeeping) 재계산이고, 그건 Slot이 실제로 어딘가에 놓인 뒤에 돕니다. 그래서 `:Add` 직후에 `Length:Get()`을 읽으면 아직 0일 수 있습니다. 같은 이유로 **마운트에서 내려온 뒤**(`State<Slot>` 자리에서 다른 Slot으로 갈아 끼워졌거나 `Extract`된 Slot)에는 마지막 마운트 값에 **멈춰** 있고, 그 사이의 `Add`/`Remove`/`Replace`는 다시 마운트될 때 반영됩니다([2026-09-27 mock 관측] — 원소 셋인데 `Length` 2).
+**마운트 전에는 0입니다.** 채워지는 것은 부기(bookkeeping) 재계산이고, 그건 Slot이 실제로 어딘가에 놓인 뒤에 돕니다. 그래서 `:Add` 직후에 `Length:Get()`을 읽으면 아직 0일 수 있습니다. 같은 이유로 **마운트에서 내려온 뒤**(`State<Slot>` 자리에서 다른 Slot으로 갈아 끼워졌거나 `Extract`된 Slot)에는 마지막 마운트 값에 **멈춰** 있고, 그 사이의 `Add`/`Remove`/`Replace`는 다시 마운트될 때 반영됩니다(관측 — 계약 아님; 원소 셋인데 `Length` 2).
 
 `State`이므로 `:Compute`/`:Observer`로 그대로 구독할 수 있습니다.
 
@@ -127,7 +127,7 @@ read Offset: State<number>
 `Offset`을 구독한 콜백(`:Observer`·`Effect`·`Compute`)은 **던지면 안 됩니다.** 이 값은 부모의 자리 부기가 다시 계산되는 창 안에서 `:Set`되므로, 거기서 던지면 그 부모의 부기가 영구히 멈춥니다(`Length`는 그 창 밖에서 발행되므로 이 동결은 없습니다 — 구독 콜백이 던진 뒤 다음 변경에서 다시 맞는 것은 관측일 뿐 계약이 아닙니다) — 이후 에러는 나지 않지만 형제 Slot의 자식이 옛 오프셋에 앉습니다. 던질 수 있는 일은 콜백 밖에서 끝내세요(`updateFn`과 같은 계약).
 :::
 
-**동작** — 마운트 대상 안에서 이 Slot의 첫 원소 **앞에 놓인 숫자 키 자리들의 길이 합**(0부터 센 절대 위치 — 앞에 아무것도 없으면 0, 첫 원소는 `Offset + 1`번째; 문자 키 숏핸드가 만든 관리 자식(`UICorner = 8`의 `UICorner`)은 물리 자식이지만 여기 세지 않습니다 — Roblox에서 자식의 물리 순서는 계약이 아닙니다)를 싣는 읽기 전용 `State<number>`입니다. 형제가 앞에서 길이를 바꾸면 이 값이 따라 움직입니다. 앞 형제가 **`State<Slot>` 자리의 교체**로 바뀌면(옛 Slot 철거 → 새 Slot 처리) 이 값은 두 번 통지됩니다 — 한 번은 자리가 비는 순간(0 쪽으로), 한 번은 새 Slot이 앉은 뒤 최종값으로; 같은 길이여도 그렇습니다(수동 `Replace`는 한 번도 안 통지 — [2026-09-27 mock 실측]). `Length`와 짝을 이루어 접두합을 만들고, `:List`/`:Single`의 `updateFn`이 `ctx.Offset`으로 받는 것도 이 State입니다.
+**동작** — 마운트 대상 안에서 이 Slot의 첫 원소 **앞에 놓인 숫자 키 자리들의 길이 합**(0부터 센 절대 위치 — 앞에 아무것도 없으면 0, 첫 원소는 `Offset + 1`번째; 문자 키 숏핸드가 만든 관리 자식(`UICorner = 8`의 `UICorner`)은 물리 자식이지만 여기 세지 않습니다 — Roblox에서 자식의 물리 순서는 계약이 아닙니다)를 싣는 읽기 전용 `State<number>`입니다. 형제가 앞에서 길이를 바꾸면 이 값이 따라 움직입니다. 앞 형제가 **`State<Slot>` 자리의 교체**로 바뀌면(옛 Slot 철거 → 새 Slot 처리) 이 값은 두 번 통지됩니다 — 한 번은 자리가 비는 순간(0 쪽으로), 한 번은 새 Slot이 앉은 뒤 최종값으로; 같은 길이여도 그렇습니다(수동 `Replace`는 한 번도 안 통지). `Length`와 짝을 이루어 접두합을 만들고, `:List`/`:Single`의 `updateFn`이 `ctx.Offset`으로 받는 것도 이 State입니다.
 
 **`Offset`/`Length`를 보는 콜백이 Slot을 CRUD해 그 값이 다시 바뀌는 고리**는 수렴할 때 정의된 경로입니다 — 부모의 자리 계산이 바뀐 자리부터 다시 돌아(되감기) 맞춥니다(예: 옆 Slot의 길이에 따라 헤딩·그리드 칸을 넣고 빼기). **수렴하지 않는 고리는 정의되지 않은 동작입니다** — 값마다 넣고 빼기를 뒤집는 콜백처럼 끝나지 않는 고리에 기대지 마세요. 끝나는 모양은 고리에 따라 다를 뿐 둘 다 같은 정의되지 않은 동작입니다: `Offset`을 보는 고리는 되감기라, 무한히 돌지 않도록 한 번의 자리 계산이 **1만 번 넘게 되감으면 늘 켜진 한도가 `Quad0267`로 멈추고** 그 계산을 시작한 줄(CRUD나 `:Set`)에서 던집니다([`q.debug`](/reference/core/01-quad-module/#qdebug)와 무관 — [`Effect`의 지연 재실행 한도](/reference/core/05-observer-effect/#qeffectfn-deps)와 같은 수). `Length`를 보는 고리(자기 Slot의 `Length`를 보는 콜백, 또는 두 Slot이 서로의 `Length`로 상대를 뒤집는 고리)는 되감기가 아니라 자리 계산 안에서 자리 계산이 거듭 중첩되므로 스택 오버플로로 끝납니다. 관측(계약 아님): `Quad0267`이 던진 자리는 위 caution의 창 안이라 그 부모의 부기는 멈춘 채 남습니다.
 
@@ -397,7 +397,7 @@ type SlotListOpts = { read OwnsElements: boolean? }
 |---|---|
 | `ctx.Item` | 이번 사이클의 데이터 항목. 지난 사이클에 있었는데 이번엔 사라진 키에는 `q.KeyGone`이 옵니다 |
 | `ctx.Index` | 이 Slot 안에서의 물리 위치(`Offset` 기준 1부터). 중첩 Slot이 섞여 있으면 데이터 배열의 인덱스와 다릅니다. `KeyGone` 호출에서는 `0`입니다 |
-| `ctx.Offset` | 이 Slot의 `Offset` State 자체 — 값이 아니라 핸들입니다. 여기에 `:Observer`를 만들었다면 원소의 숫자 키 자리에 묶거나 `:Subscribe()` 해야 계속 발화합니다 — 만들기만 하면 처음 한 번 돌고 그 뒤로는 불리지 않습니다([2026-09-27 mock 실측]; Observer 일반 규칙 — [핸들은 두 가지로 살아난다](/reference/core/05-observer-effect/#핸들은-두-가지로-살아난다)) |
+| `ctx.Offset` | 이 Slot의 `Offset` State 자체 — 값이 아니라 핸들입니다. 여기에 `:Observer`를 만들었다면 원소의 숫자 키 자리에 묶거나 `:Subscribe()` 해야 계속 발화합니다 — 만들기만 하면 처음 한 번 돌고 그 뒤로는 불리지 않습니다(Observer 일반 규칙 — [핸들은 두 가지로 살아난다](/reference/core/05-observer-effect/#핸들은-두-가지로-살아난다)) |
 | `ctx.Prev` | 이 키가 지난번에 만든 원소(언래핑됨). 처음이면 `nil` |
 | `ctx.UserData` | 지난 호출이 두 번째로 반환한 값. 키마다 따로 보관됩니다 |
 
@@ -410,9 +410,9 @@ type SlotListOpts = { read OwnsElements: boolean? }
 | `nil` 또는 `q.None` | 이 키를 버립니다(소유 Slot이면 파괴) |
 | `q.Detach` | 트리에서 떼되 **파괴하지 않고** 보관합니다. 다음에 `ctx.Prev`를 반환하면 그대로 다시 붙습니다(`OwnsElements = false`면 보관이 아니라 해제 — 아래 옵션 절) |
 
-두 번째 반환값은 이 키의 다음 `ctx.UserData`가 됩니다. `KeyGone` 호출에서 돌려준 두 번째 값도 그대로 이 키에 남습니다 — 같은 키가 나중에 다시 나타나면 `Prev = nil`·`UserData = <그 값>`으로 오고, 다시 오지 않는 키라면 그 값은 이 `:List`가 사는 동안 계속 붙잡혀 있습니다([2026-09-27 mock 실측]). 버리는 키에서는 두 번째 값을 돌려주지 마세요.
+두 번째 반환값은 이 키의 다음 `ctx.UserData`가 됩니다. `KeyGone` 호출에서 돌려준 두 번째 값도 그대로 이 키에 남습니다 — 같은 키가 나중에 다시 나타나면 `Prev = nil`·`UserData = <그 값>`으로 오고, 다시 오지 않는 키라면 그 값은 이 `:List`가 사는 동안 계속 붙잡혀 있습니다. 버리는 키에서는 두 번째 값을 돌려주지 마세요.
 
-`updateFn`은 항목 하나를 원소로 바꾸는 함수입니다 — 자기가 만드는 자식 Slot을 채우는 것은 되지만, **이 Slot의 조상을 CRUD하면 안 됩니다.** 첫 `updateFn`은 이 Slot이 트리에 붙는 순간(부모와 함께 마운트될 때, 또는 이미 마운트된 부모에 `Add`/`Splice`/`Replace`로 들어갈 때) 그 부모들의 마운트 작업 안에서 불리므로 그 자리에서 던집니다(아래 문구) — 바로 위 부모만이 아니라 맨 위까지의 조상 Slot 전부가 막힙니다. 조상을 바꿔야 하면 **마운트가 끝난 뒤, `updateFn` 밖에서** 하세요. 마운트 중에 동기로 발화하는 `Observer`(그 안에서 만든 `Observer`의 첫 발화, 마운트가 바꾼 `Length`/`Offset`을 보는 `Observer` 등)도 같은 창 안이라 같은 에러입니다 — 그 안에서 시작해야 하는 일이면 [`slot:WhenIdle(fn)`](#slotwhenidlefn)에 넘기세요(그 Slot의 연산이 끝난 직후에 실행됩니다). 이 창 안에서 무엇이든 던지면(위 에러 포함) **그 Slot부터 맨 위 조상 Slot까지** 이후의 CRUD가 모두 `Quad0167`로 거부됩니다 — 사용자 코드의 예외를 복구하지 않는 계약이라, 그 트리는 호스트 Instance를 `q.dispose`하고 다시 만드세요. **원소를 붙이거나 떼는 엔진 호출 안에서 동기로 불리는 신호 콜백**도 같은 규칙입니다 — Roblox에서 `SignalBehavior`가 Immediate이면 원소의 `Parent` 변경 신호(`q.OnChange "Frame" "Parent" (fn)`)가 `Add`/`Remove`/`Replace`/`Splice`나 마운트의 엔진 호출 안에서 불리는데, 그 콜백이 **그 연산이 진행 중인 Slot이나 그 조상 Slot**을 CRUD하면 같은 `Quad0167`입니다(그 연산은 끝까지 마쳐지고, 막힌 것은 콜백의 CRUD뿐; 조상까지인 것은 자식의 `Length`가 엔진 호출 뒤에 갱신되어 그 사이 조상의 자리 계산이 낡은 값을 쓰기 때문). 전에는 조용히 부기가 어긋났습니다(`Length`가 틀리거나 다른 원소가 빠짐). Deferred(새 경험의 기본)에서는 콜백이 연산 뒤에 불리므로 해당 없습니다 — 두 설정(과 테스트 mock)에서 같은 코드가 되게 하려면 그 CRUD를 [`slot:WhenIdle(fn)`](#slotwhenidlefn)에 넘기세요. 같은 부모 아래의 형제 Slot·무관한 Slot의 CRUD와, 언마운트 도중의 콜백(이미 떼어진 Slot을 봅니다)은 막지 않습니다. 또 **한 Slot의 `Length`가 자기 앞 자리의 길이에 다시 영향을 주는 고리**(길이 `State`의 Compute가 뒤 Slot의 `Length`/`Offset`을 읽는 모양)는 자기 상류를 되먹이는 고리라 정의되지 않은 동작이고, 방어하지 않습니다 — 관측(계약 아님): 지금은 수렴하면 고정점에 닿지만, 발산하면 번호 없는 스택 오버플로로 끝나고 그 Slot은 이후 CRUD에 `Quad0167`을 냅니다([2026-09-27 mock 실측]; 무한 루프 방어를 두지 않는 것은 설계 결정).
+`updateFn`은 항목 하나를 원소로 바꾸는 함수입니다 — 자기가 만드는 자식 Slot을 채우는 것은 되지만, **이 Slot의 조상을 CRUD하면 안 됩니다.** 첫 `updateFn`은 이 Slot이 트리에 붙는 순간(부모와 함께 마운트될 때, 또는 이미 마운트된 부모에 `Add`/`Splice`/`Replace`로 들어갈 때) 그 부모들의 마운트 작업 안에서 불리므로 그 자리에서 던집니다(아래 문구) — 바로 위 부모만이 아니라 맨 위까지의 조상 Slot 전부가 막힙니다. 조상을 바꿔야 하면 **마운트가 끝난 뒤, `updateFn` 밖에서** 하세요. 마운트 중에 동기로 발화하는 `Observer`(그 안에서 만든 `Observer`의 첫 발화, 마운트가 바꾼 `Length`/`Offset`을 보는 `Observer` 등)도 같은 창 안이라 같은 에러입니다 — 그 안에서 시작해야 하는 일이면 [`slot:WhenIdle(fn)`](#slotwhenidlefn)에 넘기세요(그 Slot의 연산이 끝난 직후에 실행됩니다). 이 창 안에서 무엇이든 던지면(위 에러 포함) **그 Slot부터 맨 위 조상 Slot까지** 이후의 CRUD가 모두 `Quad0167`로 거부됩니다 — 사용자 코드의 예외를 복구하지 않는 계약이라, 그 트리는 호스트 Instance를 `q.dispose`하고 다시 만드세요. **원소를 붙이거나 떼는 엔진 호출 안에서 동기로 불리는 신호 콜백**도 같은 규칙입니다 — Roblox에서 `SignalBehavior`가 Immediate이면 원소의 `Parent` 변경 신호(`q.OnChange "Frame" "Parent" (fn)`)가 `Add`/`Remove`/`Replace`/`Splice`나 마운트의 엔진 호출 안에서 불리는데, 그 콜백이 **그 연산이 진행 중인 Slot이나 그 조상 Slot**을 CRUD하면 같은 `Quad0167`입니다(그 연산은 끝까지 마쳐지고, 막힌 것은 콜백의 CRUD뿐; 조상까지인 것은 자식의 `Length`가 엔진 호출 뒤에 갱신되어 그 사이 조상의 자리 계산이 낡은 값을 쓰기 때문). 전에는 조용히 부기가 어긋났습니다(`Length`가 틀리거나 다른 원소가 빠짐). Deferred(새 경험의 기본)에서는 콜백이 연산 뒤에 불리므로 해당 없습니다 — 두 설정(과 테스트 mock)에서 같은 코드가 되게 하려면 그 CRUD를 [`slot:WhenIdle(fn)`](#slotwhenidlefn)에 넘기세요. 같은 부모 아래의 형제 Slot·무관한 Slot의 CRUD와, 언마운트 도중의 콜백(이미 떼어진 Slot을 봅니다)은 막지 않습니다. 또 **한 Slot의 `Length`가 자기 앞 자리의 길이에 다시 영향을 주는 고리**(길이 `State`의 Compute가 뒤 Slot의 `Length`/`Offset`을 읽는 모양)는 자기 상류를 되먹이는 고리라 정의되지 않은 동작이고, 방어하지 않습니다 — 관측(계약 아님): 지금은 수렴하면 고정점에 닿지만, 발산하면 번호 없는 스택 오버플로로 끝나고 그 Slot은 이후 CRUD에 `Quad0167`을 냅니다(무한 루프 방어를 두지 않는 것은 설계 결정).
 
 ```
 Quad0167 Slot: cannot mutate a Slot while it is being mounted or while one of its elements is being inserted/removed (it, or a Slot inside it, is mid-operation) - a :List/:Single updateFn, an Observer that fires during that mount, or a backend signal callback that runs synchronously inside the insert/remove (an element's parent changed) must not CRUD this Slot or an ancestor Slot; run it through slot:WhenIdle(fn) - fn runs as soon as the operation has finished (or an earlier operation on this Slot or a Slot inside it threw mid-way - then this Slot stays unusable: dispose its host Instance)
@@ -421,7 +421,7 @@ Quad0167 Slot: cannot mutate a Slot while it is being mounted or while one of it
 **동작**
 
 - `:List`는 **설치**입니다. 한 Slot에 한 번만 걸 수 있고, 수동 CRUD를 이미 쓴 Slot(빈 `Slot{}` 포함)에는 걸 수 없습니다.
-- 데이터 배열 중간의 `nil` 구멍은 **정의되지 않은 동작**입니다 — `initial`과 같은 이유로 `ipairs`가 거기서 멈추고, 구멍 뒤에 아직 있는 항목의 원소까지 `KeyGone` 경로로 **파괴**됩니다(`{"a","b","c"}` → `{"a", nil, "c"}`를 `:Set`하면 Length 1, `"c"`의 원소 파괴 — [2026-09-27 mock 관측 — 계약 아님]). 항목을 빼려면 `table.remove`로 배열을 다시 채우세요. [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜 두면 재조정이 아무것도 파괴하기 전에 멈춥니다 — `Quad0269 Slot:List: data has a nil hole at index {n} …`(평소 경로에서는 검사하지 않습니다 — 재조정마다 배열을 한 번 더 훑어야 해서).
+- 데이터 배열 중간의 `nil` 구멍은 **정의되지 않은 동작**입니다 — `initial`과 같은 이유로 `ipairs`가 거기서 멈추고, 구멍 뒤에 아직 있는 항목의 원소까지 `KeyGone` 경로로 **파괴**됩니다(`{"a","b","c"}` → `{"a", nil, "c"}`를 `:Set`하면 Length 1, `"c"`의 원소 파괴; 관측 — 계약 아님). 항목을 빼려면 `table.remove`로 배열을 다시 채우세요. [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜 두면 재조정이 아무것도 파괴하기 전에 멈춥니다 — `Quad0269 Slot:List: data has a nil hole at index {n} …`(평소 경로에서는 검사하지 않습니다 — 재조정마다 배열을 한 번 더 훑어야 해서).
   - `Quad0148 Slot: already has :List/:Single/:Lazy installed`
   - `Quad0149 Slot: cannot install :List/:Single/:Lazy on a manual Slot (one that used CRUD or was built as Slot{ ... }, even empty)`
   - 반대로 `:List`를 건 뒤의 수동 CRUD는 `Quad0166 Slot: manual CRUD is not allowed after :List/:Single/:Lazy`.
@@ -430,12 +430,12 @@ Quad0167 Slot: cannot mutate a Slot while it is being mounted or while one of it
 - `KeyGone` 호출에서는 `nil`/`q.None`(파괴)과 `q.Detach`(보관)만 반환할 수 있습니다. 새 원소를 반환하면 `Quad0147 Slot:List: KeyGone accepts only nil/None (destroy) or Detach (hold)`.
 - 인자 검증 에러: `Quad0150 Slot:List: updateFn must be a function (got {typeof(updateFn)})`, `Quad0142 Slot:List: data must be a plain array or a State of one (got {typeof(data)})`, `Quad0152 Slot:List: keyFn must be a function (got {typeof(keyFn)})`.
 - 키 비교는 Luau 테이블 키 규칙 그대로입니다 — `0`과 `-0`은 같은 키이고, `1`과 `"1"`은 다른 키입니다.
-- `keyFn`은 **안정적**이어야 합니다. 같은 항목에 사이클마다 다른 키를 돌려주면(매번 새 테이블, 난수 등) 에러는 나지 않지만 매 사이클 모든 원소가 새로 만들어지고 옛 원소는 전부 `KeyGone`으로 버려집니다([2026-09-27 mock 실측]).
-- **원소를 다른 키로 옮기는 경로는 없습니다** — 키가 곧 신원이라, 키가 바뀐 항목은 새 원소를 만들어야 합니다. 같은 사이클 안에서 다른 키(사라진 키 포함)의 원소나 그 원소를 모는 `State`를 돌려주는 것은 위 호출 순서에 따라 결과가 갈리므로 **정의되지 않은 동작**입니다. 관측(계약 아님, [2026-10-15 mock]): 지금은 사라진 키를 먼저 처리하므로, 사라진 키의 `KeyGone`이 `nil`을 돌려줘 그 원소가 파괴된 뒤라면 그 원소를 감싸던 `State`는 새 키에서 다시 쓸 수 있고, `OwnsElements = true`의 `q.Detach`로 보관 중인 원소는 여전히 이 Slot 것이라 `Quad0156`입니다(문구는 "already mounted"지만 보관 중인 원소도 여기 걸립니다); 두 키가 다 남은 채 원소를 맞바꾸면 먼저 불린 쪽이 아직 다른 키의 것을 돌려주게 되어 `Quad0156`입니다. `OwnsElements = false`에서는 `Detach`가 보관이 아니라 해제라, 떼어 둔 원소를 다른 키가 반환하면 옮겨집니다.
-- `keyFn`이 이후 사이클에서 던진 뒤의 상태도 계약이 아닙니다 — 관측으로는 게이트를 켜기 전이라 아무것도 바뀌지 않고 다음 `data:Set`에서 회복됐습니다([2026-09-27 mock 실측] — 첫 사이클이면 아래 `updateFn` 항목과 같습니다).
+- `keyFn`은 **안정적**이어야 합니다. 같은 항목에 사이클마다 다른 키를 돌려주면(매번 새 테이블, 난수 등) 에러는 나지 않지만 매 사이클 모든 원소가 새로 만들어지고 옛 원소는 전부 `KeyGone`으로 버려집니다.
+- **원소를 다른 키로 옮기는 경로는 없습니다** — 키가 곧 신원이라, 키가 바뀐 항목은 새 원소를 만들어야 합니다. 같은 사이클 안에서 다른 키(사라진 키 포함)의 원소나 그 원소를 모는 `State`를 돌려주는 것은 위 호출 순서에 따라 결과가 갈리므로 **정의되지 않은 동작**입니다. 관측(계약 아님): 지금은 사라진 키를 먼저 처리하므로, 사라진 키의 `KeyGone`이 `nil`을 돌려줘 그 원소가 파괴된 뒤라면 그 원소를 감싸던 `State`는 새 키에서 다시 쓸 수 있고, `OwnsElements = true`의 `q.Detach`로 보관 중인 원소는 여전히 이 Slot 것이라 `Quad0156`입니다(문구는 "already mounted"지만 보관 중인 원소도 여기 걸립니다); 두 키가 다 남은 채 원소를 맞바꾸면 먼저 불린 쪽이 아직 다른 키의 것을 돌려주게 되어 `Quad0156`입니다. `OwnsElements = false`에서는 `Detach`가 보관이 아니라 해제라, 떼어 둔 원소를 다른 키가 반환하면 옮겨집니다.
+- `keyFn`이 이후 사이클에서 던진 뒤의 상태도 계약이 아닙니다 — 관측으로는 게이트를 켜기 전이라 아무것도 바뀌지 않고 다음 `data:Set`에서 회복됐습니다(첫 사이클이면 아래 `updateFn` 항목과 같습니다).
 - 재조정 중 에러: `Quad0142 Slot:List: data must be a plain array (got {typeof(items)}) - a data State must hold one too`, `Quad0143 Slot:List: data must be a plain array - key "{k}" is not an array position`(배열 부분이 비어 있는데 다른 키가 있을 때 — 아이디 맵·JSON 오브젝트; 배열에 덧붙은 키까지 보는 전수 검사는 [`q.debug`](/reference/core/01-quad-module/#qdebug)일 때만이고, 꺼져 있으면 덧붙은 키는 무시됩니다), `Quad0144 Slot:List: keyFn returned nil for item #{i}`(NaN도 같은 모양으로 `returned NaN`), `Quad0145 Slot:List: duplicate key {tostring(key)}`. 인자 검증에 `Quad0153 Slot:List: opts must be a table (got {typeof(opts)})`(`:Single`도 같음)이 더해집니다.
-- `updateFn`이 이 Slot의 `data` State를 다시 `:Set` 하는 **재진입**은 정의되지 않은 동작입니다 — 첫 재조정이든 그 뒤든 같습니다. `updateFn`은 항목 하나로 원소(컴포넌트)를 만드는 자리이고, 자기가 만든 것 밖의 State를 바꾸는 곳이 아닙니다. `updateFn`이 만든 원소의 `OnChange`가 Immediate 시그널에서 초기값으로 동기 발화해 `data`를 `:Set`하는 경우도 마찬가지로 정의되지 않습니다 — 지금은 첫 재조정 안에서라면 `Observer` 첫 발화 규칙([05-observer-effect](/reference/core/05-observer-effect/))의 귀결로 그 재조정이 끝난 뒤 새 데이터로 한 번 더 재조정되는 것이 관측되지만([2026-09-30 mock 실측]), 보장하는 동작은 아닙니다.
-- `updateFn`이 도중에 던진 뒤의 상태는 정의되지 않은 동작입니다(이미 다른 곳에 마운트된 원소나 claim되지 않은 Instance를 반환해 quad가 대신 던지는 경우 포함). 아래는 관측이지 계약이 아닙니다 — 그 사이클의 배치가 닫히지 않아 **그 Slot의 `Length`가 더 이상 발행되지 않습니다** — **이후 사이클**이라면 재조정 자체는 계속 돌아 항목이 붙고 떨어지지만(**첫 사이클**, 즉 첫 재조정(`:List`를 부르는 그 호출 안, 또는 `q.Elem "Frame"{ q.Slot():List(...) }`처럼 마운트 때 처음 도는 경우)에서 던지면 데이터 구독이 살아나기 전에 던진 것이라 그 뒤의 `data:Set`이 전부 조용히 무시됩니다 — 위 재조정 중 에러 `Quad0142`~`0146`도 첫 사이클이면 같습니다 — [2026-09-27 mock 관측 — 계약 아님]; `:List`를 다시 걸 수도 없으니 그 Slot은 버리세요), 같은 부모 안의 형제 Slot이 옛 오프셋에 자식을 넣게 되고 에러는 나지 않습니다. 사용자 코드의 예외를 감싸 복구하지 않는 계약이라 [`slot:Clear`](#slotclear)와 같이 정의되지 않은 동작으로 둡니다 — 던질 수 있는 일은 `updateFn` 밖에서 끝내세요. 이 항목에는 두 경우가 더 포함됩니다 — `updateFn`이 마운트할 수 없는 값을 담은 `State`(`q.Source({})` 등)를 돌려주면 그 `State`를 감싼 자리가 먼저 들어간 뒤 `Quad0240`으로 던져, 그 자리가 이후 `KeyGone`으로도 빠지지 않고 남습니다(원시 값을 바로 돌려줬다면 넣기 전에 던집니다). 그리고 첫 사이클의 quad 자체 검사(`Quad0142`~`0146`)가 던진 뒤 그 Slot이 데이터 변경에 반응하지 않는 것도 같은 정의되지 않은 동작입니다.
+- `updateFn`이 이 Slot의 `data` State를 다시 `:Set` 하는 **재진입**은 정의되지 않은 동작입니다 — 첫 재조정이든 그 뒤든 같습니다. `updateFn`은 항목 하나로 원소(컴포넌트)를 만드는 자리이고, 자기가 만든 것 밖의 State를 바꾸는 곳이 아닙니다. `updateFn`이 만든 원소의 `OnChange`가 Immediate 시그널에서 초기값으로 동기 발화해 `data`를 `:Set`하는 경우도 마찬가지로 정의되지 않습니다 — 지금은 첫 재조정 안에서라면 `Observer` 첫 발화 규칙([05-observer-effect](/reference/core/05-observer-effect/))의 귀결로 그 재조정이 끝난 뒤 새 데이터로 한 번 더 재조정되는 것이 관측되지만, 보장하는 동작은 아닙니다.
+- `updateFn`이 도중에 던진 뒤의 상태는 정의되지 않은 동작입니다(이미 다른 곳에 마운트된 원소나 claim되지 않은 Instance를 반환해 quad가 대신 던지는 경우 포함). 아래는 관측이지 계약이 아닙니다 — 그 사이클의 배치가 닫히지 않아 **그 Slot의 `Length`가 더 이상 발행되지 않습니다** — **이후 사이클**이라면 재조정 자체는 계속 돌아 항목이 붙고 떨어지지만(**첫 사이클**, 즉 첫 재조정(`:List`를 부르는 그 호출 안, 또는 `q.Elem "Frame"{ q.Slot():List(...) }`처럼 마운트 때 처음 도는 경우)에서 던지면 데이터 구독이 살아나기 전에 던진 것이라 그 뒤의 `data:Set`이 전부 조용히 무시됩니다 — 위 재조정 중 에러 `Quad0142`~`0146`도 첫 사이클이면 같습니다; `:List`를 다시 걸 수도 없으니 그 Slot은 버리세요), 같은 부모 안의 형제 Slot이 옛 오프셋에 자식을 넣게 되고 에러는 나지 않습니다. 사용자 코드의 예외를 감싸 복구하지 않는 계약이라 [`slot:Clear`](#slotclear)와 같이 정의되지 않은 동작으로 둡니다 — 던질 수 있는 일은 `updateFn` 밖에서 끝내세요. 이 항목에는 두 경우가 더 포함됩니다 — `updateFn`이 마운트할 수 없는 값을 담은 `State`(`q.Source({})` 등)를 돌려주면 그 `State`를 감싼 자리가 먼저 들어간 뒤 `Quad0240`으로 던져, 그 자리가 이후 `KeyGone`으로도 빠지지 않고 남습니다(원시 값을 바로 돌려줬다면 넣기 전에 던집니다). 그리고 첫 사이클의 quad 자체 검사(`Quad0142`~`0146`)가 던진 뒤 그 Slot이 데이터 변경에 반응하지 않는 것도 같은 정의되지 않은 동작입니다.
 
 **`OwnsElements = false`**
 
@@ -496,7 +496,7 @@ Single: <Item, UD>(
 타입 인자는 `:List`와 같은 `<Item, UD>`입니다 — `state`가 담는 것은 **데이터**(`Item`)이고, 원소 타입 `T`와 묶이지 않습니다.
 
 :::caution[strict에서 매핑 `:Single`]
-[2026-11-10 기준, luau-lsp 1.70.1] `Source<string?>` 같은 전체형 State를 `updateFn`과 함께 넘기면 신 솔버가 `Item`을 스스로 추론하지 못합니다 — `state` 자리의 맨 값 팔(`Item?`)이 넘긴 State 자체를 `Item`으로 잡기 때문입니다. 통과하는 꼴은 하나로, 네 가지가 함께 필요합니다: 타입 인자 명시, **주석 없는** `ctx`, 반환 팩 주석, `ctx.Item` 캐스트. `ctx.Offset`을 쓰려면 주석 단 지역으로 먼저 받습니다.
+luau-lsp 1.70.1 기준 `Source<string?>` 같은 전체형 State를 `updateFn`과 함께 넘기면 신 솔버가 `Item`을 스스로 추론하지 못합니다 — `state` 자리의 맨 값 팔(`Item?`)이 넘긴 State 자체를 `Item`으로 잡기 때문입니다. 통과하는 꼴은 하나로, 네 가지가 함께 필요합니다: 타입 인자 명시, **주석 없는** `ctx`, 반환 팩 주석, `ctx.Item` 캐스트. `ctx.Offset`을 쓰려면 주석 단 지역으로 먼저 받습니다.
 
 ```luau
 local cur = q.Source<<string?>>(nil)
@@ -605,7 +605,7 @@ Detach: Detach -- { read __quadDetach: true }
 
 **동작** — `:List`/`:Single`의 `updateFn`이 반환하는 센티널입니다. "이 원소를 트리에서 떼되 파괴하지는 말고 들고 있어라"라는 뜻입니다. 다음 사이클에 같은 키가 다시 나타났을 때 `ctx.Prev`를 반환하면 **만들지 않고 그대로 다시 붙습니다**.
 
-보관은 `OwnsElements`가 켜진 Slot에서만 일어납니다 — 보관 중인 원소는 Slot이 소유하고, Slot이 파괴될 때, 그리고 **Slot이 지금 마운트된 호스트 인스턴스가 `Destroy`/`q.dispose`로 죽을 때**도 같이 파괴됩니다(보관분의 수명이 호스트에 묶이고, 언마운트 때 풀려 다시 마운트되면 새 호스트에 묶입니다 — 그 원소의 Effect cleanup은 `dying = true`; [2026-09-27 mock 관측]). `OwnsElements = false`인 Slot에서 `Detach`는 보관이 아니라 **완전한 해제**입니다: 원소는 파괴되지 않고 소유만 풀린 채 사용자 손에 남고, 같은 키가 다시 나타나도 `ctx.Prev`는 `nil`이라 새로 만들어집니다. 판정은 신원 비교(`result == q.Detach`)입니다.
+보관은 `OwnsElements`가 켜진 Slot에서만 일어납니다 — 보관 중인 원소는 Slot이 소유하고, Slot이 파괴될 때, 그리고 **Slot이 지금 마운트된 호스트 인스턴스가 `Destroy`/`q.dispose`로 죽을 때**도 같이 파괴됩니다(보관분의 수명이 호스트에 묶이고, 언마운트 때 풀려 다시 마운트되면 새 호스트에 묶입니다 — 그 원소의 Effect cleanup은 `dying = true`; 관측 — 계약 아님). `OwnsElements = false`인 Slot에서 `Detach`는 보관이 아니라 **완전한 해제**입니다: 원소는 파괴되지 않고 소유만 풀린 채 사용자 손에 남고, 같은 키가 다시 나타나도 `ctx.Prev`는 `nil`이라 새로 만들어집니다. 판정은 신원 비교(`result == q.Detach`)입니다.
 
 **예제**
 
@@ -713,5 +713,5 @@ q.dispose(temp)                -- 마운트된 적 없는 Slot은 트리째 파�
 
 - 파괴된 Slot은 되살아나지 않습니다 — 다시 쓰려 하든 원소로 넣든 마운트하든 `Quad0140`입니다.
 - **죽어 가는 호스트의 `Slot`을 그 호스트의 cleanup이나 `q.OnDestroyed` 안에서 CRUD하는 것은 정의되지 않은 동작입니다** — 그 Slot을 든 호스트 인스턴스가 죽어 가는 중(`q.dispose(host)`든 quad 밖의 파괴든)의 이야기이고, 서브트리 안 인스턴스들의 파괴 순서는 정해 두지 않았기 때문입니다([Observer·Effect](/reference/core/05-observer-effect/)). 이미 **파괴된 Slot**을 다루는 규칙은 이것과 별개입니다 — `slot:WhenIdle(fn)`은 파괴된 Slot을 한가한 것으로 치고 `fn`을 그냥 실행하며, `fn` 안의 CRUD는 평소의 파괴된 Slot 에러(`Quad0140`)를 냅니다.
-- 마운트 대상이 파괴된 Slot은 그 사실을 모릅니다(정의되지 않은 동작 — 예외는 `q.Detach`로 보관 중인 원소로, 이것만은 호스트와 함께 파괴됩니다) — 부모를 `inst:Destroy()`로 지웠든 `q.dispose(부모)`로 지웠든 같습니다(`q.dispose`는 Instance에 대해 백엔드의 파괴 op만 부릅니다) — `Add`/`Replace`/`Splice`는 계속 성공하고 새 원소는 죽은 인스턴스에 붙으며, `:List` 모드는 데이터가 바뀌어도 조용히 재조정을 멈춥니다(`updateFn`이 더는 불리지 않음 — [2026-09-27 mock 관측 — 계약 아님]). 알아채는 자리는 `q.dispose`(`… cannot be reused after its parent is destroyed`)와 뽑아낸 원소의 재사용(`… a destroyed Instance cannot be reused`)뿐입니다. 화면을 quad 밖에서 지웠다면 그 Slot도 버리세요.
+- 마운트 대상이 파괴된 Slot은 그 사실을 모릅니다(정의되지 않은 동작 — 예외는 `q.Detach`로 보관 중인 원소로, 이것만은 호스트와 함께 파괴됩니다) — 부모를 `inst:Destroy()`로 지웠든 `q.dispose(부모)`로 지웠든 같습니다(`q.dispose`는 Instance에 대해 백엔드의 파괴 op만 부릅니다) — `Add`/`Replace`/`Splice`는 계속 성공하고 새 원소는 죽은 인스턴스에 붙으며, `:List` 모드는 데이터가 바뀌어도 조용히 재조정을 멈춥니다(`updateFn`이 더는 불리지 않음; 관측 — 계약 아님). 알아채는 자리는 `q.dispose`(`… cannot be reused after its parent is destroyed`)와 뽑아낸 원소의 재사용(`… a destroyed Instance cannot be reused`)뿐입니다. 화면을 quad 밖에서 지웠다면 그 Slot도 버리세요.
 - Slot을 자기 자신이나 자기 조상에 넣는 순환은 [`q.debug`](/reference/core/01-quad-module/#qdebug)가 켜져 있으면 넣는 시점에 거부됩니다(꺼져 있으면 다음 CRUD에서 죽습니다). 인스턴스를 매개로 한 순환(이 Slot의 마운트 대상이나 그 조상을 원소로)은 거부되지 않고 정의되지 않은 동작입니다 — 위 `Slot:Add` 절.

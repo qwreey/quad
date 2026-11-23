@@ -14,7 +14,7 @@ description: "pesde와 Rojo로 Quad를 프로젝트에 깔고, 새 솔버 플래
 
 ## 1. 배포 방식 한눈에 보기
 
-Quad는 아래 세 가지 경로로 배포합니다. **[2026-11-04 기준] 제공되는 건 pesde 경로 하나입니다**(pesde 레지스트리에 `4.0.0`이 게시됨) — Wally 게시와 릴리스 페이지는 아직 없습니다.
+Quad는 아래 세 가지 경로로 배포합니다. **제공되는 건 pesde 경로 하나입니다**(pesde 레지스트리에 `4.0.0`이 게시됨) — Wally 게시와 릴리스 페이지는 아직 없습니다.
 
 | 배포 방식 | 추천 대상 | 필요한 도구 | 상태 |
 |---|---|---|---|
@@ -52,14 +52,13 @@ quad_types = { name = "qwreey/quad_types", version = "^4.0.0" }
 - **`quad_base`** — `quad_roblox`는 이걸 **개발 의존성**으로만 잡습니다(런타임에는 모듈 인스턴스를 인자로 받으므로 require하지 않습니다). 개발 의존성은 소비자에게 전파되지 않으니 직접 적어야 합니다.
 - **`quad_types`** — 타입만 든 패키지입니다. [01장](./01-setup.md)의 설정 모듈이 이걸 require해 타입을 다시 내보내는데, **직접 의존성으로 적어야** 최상위에 링커가 생겨 그 require가 풀립니다.
 
-`quad_roblox_types` / `quad_error` / `type_version_check`는 위 셋의 의존성으로 따라 들어오므로 적을 필요가 없습니다(`quad_roblox_types`는 `quad_roblox`의 타입만 담은 패키지이고, 뒤의 둘은 quad에 묶이지 않은 범용 패키지라 4.0.0부터는 각자의 번호로 올라갑니다). `^4.0.0`은 4.x 안의 갱신을 모두 받겠다는 뜻입니다 — 4.0.0부터 호환이 깨지는 변경은 메이저 버전에만 실립니다([안정성](../reference/00-index.md#안정성)). 정확한 버전으로 고정하려면 `version = "4.0.0"`처럼 쓰되, **적은 패키지를 모두 같은 버전으로** 고정하세요 — 일부만 고정하면 나머지가 새 버전으로 풀려 서로 맞지 않을 수 있습니다. 이 문서의 예제는 4.0.0 기준입니다. 3.x에서 올 때는 CHANGELOG의 4.0.0 항목을 보세요 — 3.x는 안정화 구간이라 마이너 릴리즈에서도 호환이 깨질 수 있었고, `3.3.0` 이하에는 `q.Elem`·`q.Spread`·`q.Raw`·`q.NewModule`이 없습니다(옮기는 법은 CHANGELOG의 3.4.0 항목과 `scripts/migrate-3.4.py`).
+`quad_roblox_types` / `quad_error` / `type_version_check`는 위 셋의 의존성으로 따라 들어오므로 적을 필요가 없습니다(`quad_roblox_types`는 `quad_roblox`의 타입만 담은 패키지이고, 뒤의 둘은 quad에 묶이지 않은 범용 패키지라 각자의 번호로 올라갑니다). `^4.0.0`은 4.x 안의 갱신을 모두 받겠다는 뜻입니다 — 4.0.0부터 호환이 깨지는 변경은 메이저 버전에만 실립니다([안정성](../reference/00-index.md#안정성)). 정확한 버전으로 고정하려면 `version = "4.0.0"`처럼 쓰되, **적은 패키지를 모두 같은 버전으로** 고정하세요 — 일부만 고정하면 나머지가 새 버전으로 풀려 서로 맞지 않을 수 있습니다. 이 문서의 예제는 4.0.0 기준입니다. 3.x에서 올 때는 CHANGELOG의 4.0.0 항목을 보세요 — 3.x는 안정화 구간이라 마이너 릴리즈에서도 호환이 깨질 수 있었고, `3.3.0` 이하에는 `q.Elem`·`q.Spread`·`q.Raw`·`q.NewModule`이 없습니다(옮기는 법은 CHANGELOG의 3.4.0 항목과 `scripts/migrate-3.4.py`).
 
 이름을 적을 때 주의할 것이 하나 있습니다. **저장소상 패키지 이름은 언더스코어만 씁니다** — `qwreey/quad_base`, `qwreey/quad_roblox`처럼요(폴더 이름은 `quad-base`/`quad-roblox`로 하이픈이고, 매니페스트의 `name`만 언더스코어입니다). 직접 적는 세 패키지가 같은 버전으로 게시되며 현재 버전은 `4.0.0`입니다. 저장소 루트의 `qwreey/quad`는 워크스페이스 루트일 뿐 게시 대상이 아니라(`private = true`) 이 이름으로는 설치할 수 없습니다.
 
 ### 2단계: Rojo 프로젝트 맵 연결
 
 **pesde는 설치 디렉터리를 "의존 대상 패키지 자신의 target" 이름으로 나눕니다.** 여섯 패키지 중 `quad_roblox`와 `quad_roblox_types`만 `roblox` 타깃이고, 나머지 넷은 `luau`·`roblox` 두 타깃으로 게시됩니다. 그래서 여러분의 매니페스트 `[target] environment`가 `roblox`이면 **여섯 개가 전부 `roblox_packages/` 하나에 들어옵니다**. 이 경우 `luau_packages/`는 생기지 않습니다.
-<!-- 2026-09-10: 레지스트리 게시 뒤 빈 roblox 프로젝트에 ^3.0.0을 설치해 확인 -->
 
 <details>
 <summary><strong>타깃이 <code>roblox</code>가 아니면 어떻게 되나요?</strong></summary>
@@ -71,7 +70,6 @@ quad_types = { name = "qwreey/quad_types", version = "^4.0.0" }
 pesde는 설치 디렉터리 안에 얇은 링커를 놓고 실체는 `.pesde/` 아래에 둡니다 — 직접 적은 셋만 최상위에 링커가 생기지만, 따라 들어오는 둘도 그 아래로 링크되므로 **트리에 올릴 건 `roblox_packages/` 하나**입니다(그 폴더를 통째로 매핑해야 하는 이유는 아래 매핑 지시에 있습니다).
 
 > **`roblox_sync_config_generator` 스크립트** — pesde는 roblox 타깃 프로젝트의 매니페스트에 `[scripts] roblox_sync_config_generator`가 없으면 설치 때 `not having a roblox_sync_config_generator script in the manifest might cause issues with linking` 경고를 냅니다. pesde 공식 Roblox 가이드가 안내하는 scripts 패키지를 매니페스트에 넣어 두는 걸 권장합니다.
-> <!-- 2026-09-10: 이 스크립트 없이 아래 매핑만으로 Studio 싱크가 실제로 되는지는 실기기에서 아직 확인하지 않음 -->
 
 
 이 문서의 예제들은 아래 모양을 씁니다. 디스크의 `src/client/UI/`가 게임 트리의 `ReplicatedStorage.Client.UI`가 되고, 진입점 하나가 `StarterPlayerScripts`로 갑니다.
@@ -122,7 +120,7 @@ Quad의 타입은 Luau의 **새 솔버**로만 검사됩니다. 그 플래그 �
 | `LuauSubtypingIterationLimit` | `100000` | 권장(위와 같이 넣습니다) |
 | `LuauTypeInferIterationLimit` | `1000000` | 권장(위와 같이 넣습니다) |
 
-**[2026-10-20 실측]** 3.4.0부터 생성자와 Modifier의 타입은 여러분의 검사기가 가진 Roblox 클래스 타입에서 타입 함수가 계산합니다. 그래서 한도 플래그가 없어도 대부분의 코드가 검사됩니다(이 저장소의 킷 둘, 330파일이 깨끗했습니다). 기본 한도에서 무너지는 것으로 확인된 자리는 하나입니다 — **조상 클래스 Modifier의 타입을 주석에 적고 값을 그 자리로 넘길 때**(`local m: Modifier<GuiObject> = q.Modifier "GuiObject" ()`, 파라미터 `m: Modifier<GuiButton>`)입니다. 구체 클래스(`Modifier<Frame>`)·입력 자리 마커(`ModifierInto<C>`)·주석 없는 추론은 기본 한도에서도 됩니다. 한도 플래그 셋을 넣으면 그 자리도 검사됩니다.
+3.4.0부터 생성자와 Modifier의 타입은 여러분의 검사기가 가진 Roblox 클래스 타입에서 타입 함수가 계산합니다. 그래서 한도 플래그가 없어도 대부분의 코드가 검사됩니다. 기본 한도에서 무너지는 것으로 확인된 자리는 하나입니다 — **조상 클래스 Modifier의 타입을 주석에 적고 값을 그 자리로 넘길 때**(`local m: Modifier<GuiObject> = q.Modifier "GuiObject" ()`, 파라미터 `m: Modifier<GuiButton>`)입니다. 구체 클래스(`Modifier<Frame>`)·입력 자리 마커(`ModifierInto<C>`)·주석 없는 추론은 기본 한도에서도 됩니다. 한도 플래그 셋을 넣으면 그 자리도 검사됩니다.
 
 Studio의 스크립트 분석은 플래그를 바꿀 수 없으니, Studio에서도 검사받아야 하는 코드라면 그 자리를 피하세요 — 입력 자리는 `ModifierInto<C>`로 받고, 지역 변수는 주석 없이 둡니다. 편집기와 CI에는 같은 값을 넣으세요.
 
@@ -141,7 +139,6 @@ Studio의 스크립트 분석은 플래그를 바꿀 수 없으니, Studio에서
   }
 }
 ```
-<!-- [3.4.0 전 — 생성 D 기준] 2026-09-14: 확장 1.69.0의 editors/code/package.json·src/extension.ts로 설정 키와 적용 순서를 확인(sync → enableNewSolver → override). 같은 날 사용자 실측: code-server + 확장 1.69.0(linux-x64)에서 이 블록과 똑같은 설정으로(사용자 설정 파일에 넣음) D 선언 자동완성·새 솔버 적용·에러 없음 확인. 워크스페이스 .vscode/settings.json 경로 자체는 따로 돌려 보지 않음(같은 설정 키라 결과는 같아야 함). 음성대조: override의 한도 셋을 빼면 곧바로 타입이 error-type으로 무너지고(눈에 띄는 에러 없이 조용히), 다시 넣으면 정상 — 확장이 한도를 넓게 잡아 두지 않으며 이 셋이 있어야 동작함 -->
 
 - **`enableNewSolver`가 첫 플래그(`LuauSolverV2`)를 켭니다.** 나머지 셋은 `override`에 넣습니다. `override`에 `"LuauSolverV2": "true"`를 같이 적어도 결과는 같습니다.
 - **`override`의 값은 문자열입니다** — `"160000"`처럼 따옴표로 감싸세요. 스키마가 문자열만 받습니다.

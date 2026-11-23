@@ -95,7 +95,6 @@ description: "D.*/Mapper/Claim/Property/Event/OnChange/Out/숏핸드가 던지�
 `nativeClaim: Instance is already claimed by quad` — `quad-roblox/src/LifetimeHandle.luau`
 
 - **언제**: 같은 Instance를 `nativeClaim`으로 두 번 claim할 때. 공개 경로(`q.Claim`을 두 번, `New`가 만든 인스턴스를 claim)는 `Claim`의 1패스가 `isClaimed`로 먼저 걸러 `Quad0029`를 내므로, 이 에러는 백엔드 op를 직접 부르거나 파괴된 인스턴스를 GC 전에 다시 claim하는 정의되지 않은 경로에서만 봅니다.
-  <!-- 근거: 2026-09-27 기준 확인(저장소 내부 기록) -->
 - **고치려면**: 이미 quad 소유인 Instance를 다시 claim하지 마세요.
 - **참고**: [`extend/01-backend-provider-contract`](../extend/01-backend-provider-contract.md) — "3. 판정·훅·조회 op"
 
@@ -106,7 +105,6 @@ description: "D.*/Mapper/Claim/Property/Event/OnChange/Out/숏핸드가 던지�
 `inst`가 Instance가 아니면(평범한 테이블·문자열 키) 이유 절이 `owner must be an Instance claimed by quad (got {typeof(inst)})`로 바뀝니다.
 
 - **언제**: `q.Backend.bindLifetime(inst, value)`의 `inst`가 이 백엔드의 quad 소유 요소가 아닐 때(quad 밖에서 만들어졌거나, 이미 파괴됐을 때). 직접 부르지 않아도 닿습니다 — `q.Dispatch.process`로 quad가 만들지도 `Claim`하지도 않은 Instance의 자리에 `Effect`처럼 수명에 묶이는 값을 놓거나, `q.Backend.holdLifetime`을 그런 Instance에 직접 부르면 같은 메시지가 납니다(메시지는 부르지 않은 `bindLifetime`을 말합니다). [`q.Bookkeeping.setLength`](../extend/02-dispatch-handler-contract.md#qbookkeepingsetlengthownerkey-i-len-anchor-element)에 State 길이를 넘기며 `anchor`를 생략했는데 `ownerKey`가 Slot이면 Instance가 아닌 키로 묶으려다 이 에러(`owner must be …` 꼴)가 납니다.
-  <!-- 근거: 2026-09-27 실측(저장소 내부 기록) -->
 - **고치려면**: quad가 만들었거나 `Claim`으로 넘겨받은, 아직 살아 있는 Instance에만 값을 놓거나 묶으세요 — 밖에서 만든 Instance는 먼저 `q.Claim`으로 넘겨받으세요. `setLength`라면 `ownerKey`가 Slot일 때 `anchor`에 그 Slot이 붙은 물리 Instance를 넘기세요.
 - **참고**: [`q.Backend.bindLifetime(inst, value)`](../core/10-lifetime-sentinels.md#qbackendbindlifetimeinst-value)
 

@@ -35,7 +35,7 @@ local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 
 파괴 순서에 관해 정해 둔 것은 없습니다. **서브트리 안 인스턴스들의 파괴 순서는 정하지 않습니다** — 한 인스턴스 안의 cleanup·`OnDestroyed`가 다른 인스턴스의 것보다 먼저 도는지에 기대지 마세요. 또 **죽어 가는 호스트의 `Slot`을 cleanup·`OnDestroyed` 안에서 CRUD하는 것은 정의되지 않은 동작입니다**([죽은 Slot과 마운트 규칙](/reference/core/06-slot/#죽은-slot과-마운트-규칙)).
 
-**둘을 겹칠 수는 없습니다.** 이미 한쪽으로 살아 있는 핸들을 다른 쪽으로 다시 살리려 하면 거절합니다 — 묶인 핸들에 `:Subscribe()`/`:WeakSubscribe()`를 부르면 `Observer: already bound to an Instance`(`Effect`도 주어만 바뀐 같은 문구), 반대로 구독된 핸들을 숫자 키 자리(`q.Elem "Frame" { h }`)에 놓으면 `Quad0104 bindLifetime: value is already subscribed`([2026-09-27 mock 실측] — 강한·약한 구독 둘 다).
+**둘을 겹칠 수는 없습니다.** 이미 한쪽으로 살아 있는 핸들을 다른 쪽으로 다시 살리려 하면 거절합니다 — 묶인 핸들에 `:Subscribe()`/`:WeakSubscribe()`를 부르면 `Observer: already bound to an Instance`(`Effect`도 주어만 바뀐 같은 문구), 반대로 구독된 핸들을 숫자 키 자리(`q.Elem "Frame" { h }`)에 놓으면 `Quad0104 bindLifetime: value is already subscribed`(강한·약한 구독 둘 다).
 
 ### 숫자 키 자리에 넣기
 
@@ -109,7 +109,7 @@ export type Observer = {
 - 핸들은 **먼저** 상류의 구독자 집합에 합류하고, 그다음 첫 발화를 합니다. 첫 발화 도중 대상 노드가 바뀌면 그 변경은 버려지지 않고 **보류**됩니다 — 첫 발화 안에서 콜백을 다시 돌리지 않고, 핸들이 묶이거나 구독될 때 **한 번** `emitFrom = nil`로 반영됩니다(아직 살아나지 않은 핸들에 온 변경과 같은 규칙 — 아래 항목). 첫 발화 도중 변경이 오는 길은 콜백 자신(이나 콜백이 깨운 다른 코드)이 자기 상류를 되먹이는 것뿐이고, 그건 위 단락대로 정의되지 않은 동작입니다(`q.debug`면 이것도 경고 한 줄 — 한 번 되쓰고 멈추는 clamp 모양 포함).
 - 첫 발화의 콜백이 던지면 예외는 `:Observer(...)` 호출 밖으로 나가고 핸들은 돌려받지 못합니다. 그 핸들은 상류의 구독자 집합(약한 참조)에 남아 있다가 수거되고, 그동안 변경이 와도 콜백은 돌지 않습니다.
 - 아직 살아나지 않은(구독도 바인딩도 안 된) 핸들에도 emit은 **도착합니다**. 다만 실행 자격이 없어 **보류**되고, 그 사이 몇 번이 왔든 살아나는 시점에 **정확히 한 번**, `emitFrom = nil`로 재생됩니다.
-- `Source`를 직접 관측하는 핸들은 **이미 돈 리비전으로 다시 돌지 않습니다.** 파동 도중 다른 콜백이 이 핸들을 살려(구독·바인딩) 재생이 먼저 돌았거나, 다른 콜백이 같은 `Source`를 다시 `:Set`해 안쪽 파동이 먼저 이 핸들에 닿았다면, 뒤늦게 도착하는 같은 리비전의 통지는 건너뜁니다. 이 보장은 `Source`를 직접 관측할 때뿐입니다 — 파생 State(`:Compute` 등)를 관측하는 핸들은 같은 두 경우에 같은 값으로 한 번 더 돌 수 있습니다([2026-09-30 mock 실측]; 몇 번째로 닿는지는 발화 순서처럼 정해져 있지 않습니다).
+- `Source`를 직접 관측하는 핸들은 **이미 돈 리비전으로 다시 돌지 않습니다.** 파동 도중 다른 콜백이 이 핸들을 살려(구독·바인딩) 재생이 먼저 돌았거나, 다른 콜백이 같은 `Source`를 다시 `:Set`해 안쪽 파동이 먼저 이 핸들에 닿았다면, 뒤늦게 도착하는 같은 리비전의 통지는 건너뜁니다. 이 보장은 `Source`를 직접 관측할 때뿐입니다 — 파생 State(`:Compute` 등)를 관측하는 핸들은 같은 두 경우에 같은 값으로 한 번 더 돌 수 있습니다(몇 번째로 닿는지는 발화 순서처럼 정해져 있지 않습니다).
 - 콜백은 **자기 자신을 구독하거나 묶을 수 없습니다**. 콜백 안에서 `:Subscribe()`/`:WeakSubscribe()`를 부르면
   `Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)`
   (**그 핸들 자신**의 콜백이 도는 동안 같은 핸들을 숫자 키 자리에 놓으면 `Quad0087 Observer: cannot bind an Observer from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — 콜백 안에서 **새로 만든** `Observer`를 놓는 것은 통과합니다). 해제(`:Unsubscribe()`/`:WeakUnsubscribe()`)는 콜백 안에서도 됩니다 — 해제는 콜백을 다시 부르지 않습니다.
@@ -218,7 +218,7 @@ export type Effect = {
 | 이름 | 타입 | 설명 |
 |---|---|---|
 | `fn` | `EffectFn` | 부수효과 본문. 인자로 **핸들 자신**을 받습니다(의존성 값은 넘어오지 않습니다 — 클로저로 직접 읽으세요). cleanup 함수를 돌려줄 수 있습니다. |
-| `...deps` | `State` / `Source` / `Ref` | 이것들이 움직일 때마다 `fn`이 다시 돕니다 — 한 `Set`이 서로 다른 여러 dep을 거쳐 와도 **1회**이고(다이아몬드 흡수), 게이트를 거친 사본이 나중에 풀려도 이미 통지로 받은 리비전이면 0회입니다([2026-09-27 mock 실측]). 게이트가 막고 있는 동안 만든 `Effect`는 첫 실행에서 값을 읽었더라도 그 통지는 받은 적이 없으므로, 게이트가 풀리면 한 번 더 돕니다([2026-09-30 mock 실측]). |
+| `...deps` | `State` / `Source` / `Ref` | 이것들이 움직일 때마다 `fn`이 다시 돕니다 — 한 `Set`이 서로 다른 여러 dep을 거쳐 와도 **1회**이고(다이아몬드 흡수), 게이트를 거친 사본이 나중에 풀려도 이미 통지로 받은 리비전이면 0회입니다. 게이트가 막고 있는 동안 만든 `Effect`는 첫 실행에서 값을 읽었더라도 그 통지는 받은 적이 없으므로, 게이트가 풀리면 한 번 더 돕니다. |
 
 **반환** — `Effect`. **아직 구독되지 않은 상태**입니다.
 
@@ -229,12 +229,12 @@ export type Effect = {
   - `Quad0094 Effect: fn must be a function (got {typeof(fn)})`
   - `Quad0095 Effect: dep #{i} is nil`
   - `Quad0096 Effect: dep #{i} is not a State/Source/Ref` (번호는 `...deps`에서의 자리입니다)
-- **cleanup은 함수 하나입니다.** 타입의 가변 반환 표기는 "아무것도 안 돌려줘도 된다"를 위한 것이고(단 strict에서 한 갈래는 cleanup을, 다른 갈래는 `return nil`을 하는 `fn`은 타입이 거부합니다 — `return nil :: any` 또는 빈 `return function() end`로 우회, [2026-09-27 실측]), 런타임이 소진하는 것은 **첫 번째 반환 하나**뿐입니다. 정리할 게 여럿이면 한 클로저로 묶으세요 — `return function() a() b() end`. 함수도 `nil`도 아닌 값(숫자, 연결 객체 등)을 돌려주면 그 자리에서 던지고, `fn`이 던진 것과 같이 그 `Effect`는 죽습니다 — 연결은 `return function() conn:Disconnect() end`처럼 감싸세요.
+- **cleanup은 함수 하나입니다.** 타입의 가변 반환 표기는 "아무것도 안 돌려줘도 된다"를 위한 것이고(단 strict에서 한 갈래는 cleanup을, 다른 갈래는 `return nil`을 하는 `fn`은 타입이 거부합니다 — `return nil :: any` 또는 빈 `return function() end`로 우회), 런타임이 소진하는 것은 **첫 번째 반환 하나**뿐입니다. 정리할 게 여럿이면 한 클로저로 묶으세요 — `return function() a() b() end`. 함수도 `nil`도 아닌 값(숫자, 연결 객체 등)을 돌려주면 그 자리에서 던지고, `fn`이 던진 것과 같이 그 `Effect`는 죽습니다 — 연결은 `return function() conn:Disconnect() end`처럼 감싸세요.
   - `Quad0086 Effect: fn must return a cleanup function or nothing (got {typeof(cleanup)})`
 - cleanup 안에서 의존성을 `:Set`해도 됩니다 — 바로 뒤에 도는 `fn`이 그 새 값을 읽고, 그것으로 한 사이클입니다(같은 입력으로 한 번 더 돌지 않습니다). `fn` 안에서 의존성을 `:Set`하면 한 번 더 돕니다.
 - cleanup이 도는 자리는 넷입니다 — 다음 `fn` 실행 직전, [`:Unsubscribe()`](#effectunsubscribe), 매달린 인스턴스가 파괴될 때, 그리고 인스턴스는 살아 있는데 **그 숫자 키 자리가 다른 값으로 재구동될 때**(자리를 `State<Effect?>`로 잡아 두고 갈아 끼우는 경우 — 그 자리를 떠나는 `Effect`의 cleanup이 한 번 돕니다). cleanup은 인자 하나 `dying`을 받습니다 — 셋째 자리(**인스턴스가 죽어서**)에서만 `true`이고 나머지 셋에서는 `false`입니다. 죽을 때만 해야 할 정리와 자리를 떠날 때마다 할 정리를 이걸로 가릅니다. 인자를 안 받는 `function() … end`도 그대로 됩니다.
-  - **Immediate 시그널 설정에서 파괴 파동 도중 그 자리를 갈아 끼우는 것은 정의되지 않은 동작입니다.** 같은 파괴 파동 안에서 다른 파괴 처리(형제의 cleanup이나 `OnDestroyed`)가 죽어 가는 인스턴스의 `State<Effect?>` 자리를 **다른** 값으로 `Set`하면, 떠나는 옛 값의 cleanup은 "자리를 떠남"으로 처리돼 `dying = false`를 받고, 새 값은 이미 죽어 가는 인스턴스에 막 묶여 그 파괴 통지를 놓치므로 cleanup(과 `OnDestroyed`)이 **한 번도 돌지 않습니다**([2026-09-27 mock 실측 — 관측, 계약 아님]). 기본 Deferred 설정(Roblox 기본값)에서는 파괴 처리가 돌기 전에 자리의 구독이 먼저 끊겨 이 창이 없습니다.
-- 살아나기 전의 의존성 변경은 `Observer`와 같이 **보류**됐다가 살아나는 시점에 한 번 재생됩니다. `Source`·`Ref` 의존성은 `fn`이 돌 때마다 그 리비전을 본 것으로 기록하므로, 파동 도중 되살아나 재생이 먼저 돌았다면 같은 파동의 뒤늦은 통지로 다시 돌지 않습니다 — `Observer`의 같은 항목과 같은 뜻이고, 파생 State 의존성은 이 경우 같은 값으로 한 번 더 돌 수 있다는 한계도 같습니다([2026-09-30 mock 실측]).
+  - **Immediate 시그널 설정에서 파괴 파동 도중 그 자리를 갈아 끼우는 것은 정의되지 않은 동작입니다.** 같은 파괴 파동 안에서 다른 파괴 처리(형제의 cleanup이나 `OnDestroyed`)가 죽어 가는 인스턴스의 `State<Effect?>` 자리를 **다른** 값으로 `Set`하면, 떠나는 옛 값의 cleanup은 "자리를 떠남"으로 처리돼 `dying = false`를 받고, 새 값은 이미 죽어 가는 인스턴스에 막 묶여 그 파괴 통지를 놓치므로 cleanup(과 `OnDestroyed`)이 **한 번도 돌지 않습니다**(관측 — 계약 아님). 기본 Deferred 설정(Roblox 기본값)에서는 파괴 처리가 돌기 전에 자리의 구독이 먼저 끊겨 이 창이 없습니다.
+- 살아나기 전의 의존성 변경은 `Observer`와 같이 **보류**됐다가 살아나는 시점에 한 번 재생됩니다. `Source`·`Ref` 의존성은 `fn`이 돌 때마다 그 리비전을 본 것으로 기록하므로, 파동 도중 되살아나 재생이 먼저 돌았다면 같은 파동의 뒤늦은 통지로 다시 돌지 않습니다 — `Observer`의 같은 항목과 같은 뜻이고, 파생 State 의존성은 이 경우 같은 값으로 한 번 더 돌 수 있다는 한계도 같습니다.
 - `fn`이나 cleanup 안에서 자기를 (재)구독할 수 없습니다:
   `Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one`
   (**그 핸들 자신**의 `fn`이나 cleanup이 도는 동안 같은 핸들을 숫자 키 자리에 놓으면 `Quad0087 Effect: cannot bind an Effect from inside its own fn or cleanup` — `fn`/cleanup 안에서 **새로 만든** `Effect`를 놓는 것은 통과합니다). 해제(`:Unsubscribe()`/`:WeakUnsubscribe()`)는 `fn` 안에서도 됩니다 — `fn`을 다시 부르지 않고, `fn`이 그 뒤 돌려준 cleanup은 저장되지 않고 즉시 소진됩니다(핸들이 더는 실행 자격이 없으므로).

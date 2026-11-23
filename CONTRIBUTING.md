@@ -54,6 +54,78 @@ do
 end
 ```
 
+## 문서 고치기
+
+`docs/` 아래 사용자 문서를 고칠 때의 규약입니다. 어떤 트랙에 어떤 문서가 있는지는
+[`docs/README.md`](./docs/README.md)가 안내합니다.
+
+### 문서 구성
+
+- [Diátaxis](https://diataxis.fr/)(tutorial / how-to / reference / explanation) 4분면을
+  따릅니다. **Overview**(왜 Quad인가)는 퍼널 첫 단이 아니라 시작하기 뒤에 오는
+  **다른 도구와의 비교 문서**(Docusaurus "Comparison with other tools" 방식)입니다 —
+  사이드바·랜딩 첫 액션은 시작하기입니다. how-to는 별도 트랙으로 두고, 설명 트랙은
+  `quadnomicon` 하나로 통합합니다 — "심화"와 분리하지 않습니다.
+- 각 파일의 제목이 곧 정본이라 `docs/README.md`의 요약은 한 줄로만 씁니다.
+- Overview 같은 비교 문서에는 수치나 지어낸 인용을 쓰지 않고, 예정 항목에 날짜·버전을 약속하지 않습니다.
+- 시작하기 페이지는 목표 한 줄 → (필요한 장에서는) 지금까지의 코드 → 이번에 바꾸는
+  몇 줄 → 실행하면 보이는 것 → 개념 한 문단 → 더 알고 싶다면 순서로 씁니다. 곁가지는
+  **질문 제목의 `<details>`를 그 궁금증이 생기는 문장 바로 뒤**에 둡니다. `## 다음 단계`
+  절은 두지 않습니다(사이트가 이전/다음 버튼을 답니다).
+- 시작하기(정리 장 제외)·실전 레시피 전편 끝에 `## 이해 점검` 절을 둡니다. 오버뷰에는
+  두지 않습니다 — 새 개념을 배우는 자리가 아니라 판단하는 자리라 "잘 읽었나" 검사가
+  되기 때문입니다. ```` ```quiz ```` 코드펜스(GitHub에선 코드 블록으로 보임)를
+  `docs/site/sync-docs.py`가 starlight-quiz `<Quiz>`로 펼치고 그 페이지만 `.mdx`로
+  씁니다. 문항은 그 페이지 본문만 근거로 냅니다.
+- 레퍼런스는 **타입당 1페이지**, 메소드는 `##` 절(앵커)이고, 페이지 템플릿은
+  시그니처(quad-types에서 복사) → 인자 표 → 반환 → 동작(불변식·**에러 문구 verbatim**)
+  → 예제(mock 실행·신 솔버 검사) → 관련입니다. **생성기는 없습니다** — 손으로 쓴 심볼은
+  전부 손으로 관리합니다. 빠진 심볼은 `scripts/doc-coverage.py`(test.sh 게이트)가 잡고,
+  에러 레퍼런스의 번호와 절의 정합은 `scripts/error-codes.py`(test.sh 게이트)가 지킵니다.
+
+### 스니펫 검사
+
+문서의 luau 블록은 `scripts/test.sh`가 매번 검사합니다(`scripts/doc-snippets.py`) —
+시작하기는 파싱하고 mock 백엔드 위에서 실행하며, 실전 레시피와 레퍼런스는 신 솔버
+strict로 타입 검사한 뒤 mock 위에서 실행합니다. 블록마다 펜스 정보 문자열로 표시를
+답니다.
+
+- `continue` — 같은 파일의 앞 블록에 이어 붙입니다.
+- `skip` — 생략이 든 조각입니다. 검사도 실행도 하지 않습니다.
+- `no-run` — 엔진 서비스·앞 장의 상태가 필요해 검사만 합니다.
+- `error=QuadNNNN` — 일부러 에러를 내는 예입니다. 그 번호로 던져야 통과합니다.
+
+일부러 타입 에러를 보이는 줄은 줄 끝에 `-- 타입 에러` 주석을 달고, 그 줄에 진단이
+나야 통과합니다. 표시가 없으면 검사하고, 파싱이 안 되면 실패입니다(`Name: (…) -> …`
+같은 시그니처 꼴만 자동으로 빠집니다). 표시 어휘는 `doc-check`가 닫힌 목록으로
+검사합니다.
+
+### 링크와 주석
+
+- **링크**: 문서 간 링크는 상대 경로(`../<track>/<file>.md`, 레퍼런스 하위 폴더는
+  `../../<track>/…`·`../core/…`; `docs/site/sync-docs.py`가 재귀 복사하며 사이트 경로로
+  치환)입니다. frontmatter(`title`/`description`)는 원본에 둡니다 — sync가 없으면
+  실패합니다. 저장소 내부 설계 문서·소스 파일로의 링크는 두지 않습니다(독자에게 없는
+  경로) — 소스는 필요할 때 평문 파일명으로만 언급합니다.
+- **HTML 주석의 출처 표시**: 독자 본문에는 독자에게 필요한 것만 둡니다. 날짜 태그,
+  실측 일지, 결정 이력, 근거 주석은 본문이나 HTML 주석에 쓰지 않고
+  `.claude/reference/docs-evidence/<docs 아래 같은 경로>.md`에 적습니다. 트랙 문서 안
+  HTML 주석(`<!-- … -->`)은 사이트 사본에서는 `docs/site/sync-docs.py`가 지우지만(주석만
+  있는 줄은 통째로, 줄 맨 앞에 붙은 주석은 그 부분만 — 여러 줄 주석·줄 중간 주석은
+  지워지지 않습니다) 저장소에서는 그대로 보입니다.
+
+### 사이트 미리보기
+
+사이트는 [`docs/site/`](./docs/site)의 Astro + Starlight(Zero-JS 기본, Pagefind 검색,
+Expressive Code, `ko/`·`en/` 폴더 i18n)입니다. `docs/site/sync-docs.py`가
+overview·getting-started·how-to·quadnomicon·reference·agents 여섯 트랙을 하위 폴더까지
+`docs/site/src/content/docs/<track>/`(한국어가 root 로케일)로 복사하며 상대 링크를 사이트
+경로로 치환하고 본문 첫 H1을 지웁니다(Starlight가 title로 그립니다). 복사는
+**in-place**입니다 — dev 중 감시 디렉터리가 통째로 사라지면 `astro dev`가 두 번째
+변경부터 못 보고 옛 렌더를 줍니다. 로컬 미리보기는 `docs/site/dev.sh`(`npm run dev`)입니다 —
+`docs/site/watch-docs.py`가 정본 `.md`를 폴링해 sync를 다시 돌리고 astro dev가 갱신합니다
+(`./dev.sh stop`으로 종료, 포트는 `PORT=`). `en/`은 아직 index만 있습니다.
+
 ## 그 밖의 규약
 
 커밋 전 게이트(`doc-check.py`), 문서 작성 규약, 세션·감사 절차 등 이 저장소의

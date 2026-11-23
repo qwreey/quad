@@ -380,7 +380,7 @@ description: "Source/State/Store/Blocker/Context/Operator/Debounce·Throttle/Gat
 
 - **언제**: `q.Marker.toSource(m)`에 Source가 아닌 값을 넘겼을 때. `SourceMarker<T>` 자리는 파생 State를 타입에서 거부하므로, 보통은 호출자가 캐스트로 검사를 건너뛰고 `:Compute` 결과를 넘긴 경우입니다.
 - **고치려면**: 타입 문제부터 확인하세요 — 이 값은 `SourceMarker<T>` 자리에서 이미 타입 에러였을 것이므로, 검사를 건너뛴 캐스트(`:: any`)나 `any` 값을 찾으세요. 그 prop에는 `q.Source(v)`를 넘기고, 값을 보여 주기만 하는 자리라면 컴포넌트가 `StateMarker<T>`로 받아야 합니다.
-- **어느 줄을 가리키나**: 이 에러는 `q.Marker.toSource`를 부른 줄을 가리킵니다. 킷 위젯이라면 킷 파일의 줄이 나오니, 호출 스택에서 위젯을 부른 자기 줄을 찾으세요(타입이 막는 실수라 따로 막지 않습니다 — 2026-11-06 결정).
+- **어느 줄을 가리키나**: 이 에러는 `q.Marker.toSource`를 부른 줄을 가리킵니다. 킷 위젯이라면 킷 파일의 줄이 나오니, 호출 스택에서 위젯을 부른 자기 줄을 찾으세요(타입이 막는 실수라 따로 막지 않습니다).
 - **참고**: [`q.Marker.toSource(m)`](/reference/core/03-state/#qmarkertosourcem)
 
 ### Quad0292

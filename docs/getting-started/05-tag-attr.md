@@ -48,7 +48,6 @@ const card = q.Elem "Frame" {
 ```
 
 **실행하면** 이 `Frame`이 `CollectionService`에 태그 `Card`로 잡힙니다.
-<!-- 2026-09-10 Studio 실측 -->
 
 ```luau no-run
 -- (확인용 — 화면 밖 아무 스크립트에서)
@@ -113,7 +112,6 @@ const card = q.Elem "Frame" {
 내놓는 `Tag`에도 매번 `"Card"`를 다시 적었지만, 그건 **집합을 맞추기 위한 것**일 뿐 엔진에
 새로 붙는 게 아닙니다(자리 자체가 다르니까요). 엔진 호출도 **진짜 바뀐 이름에만** 나갑니다 —
 짝수에서 홀수로 넘어가는 클릭 한 번이 만드는 것은 `removeTag:Even` 하나뿐입니다.
-<!-- 2026-09-10 Studio 실측 -->
 
 "진짜 바뀐 이름에만"을 한 번 더 짚어 둘 만합니다. 파이프가 새 `Tag`를 내놓을 때 quad가 하는 일은
 **옛 이름 집합과 새 이름 집합을 대 보는 것**입니다 — 빠진 이름만 떼고, 생긴 이름만 붙입니다.
@@ -124,7 +122,6 @@ const card = q.Elem "Frame" {
 count:Set(2)   -- 짝수 → 짝수: 집합이 {Card, Even} 그대로라 엔진 호출 0
 count:Set(3)   -- 짝수 → 홀수: 집합이 {Card}가 되어 removeTag:Even 하나
 ```
-<!-- 근거: 2026-09-21 mock 실측(저장소 내부 기록) — Set(2) 엔진 호출 0, Set(3) removeTag:Even 하나(addTag 없음), Set(5)(홀수→홀수) 0, Set(4)(홀수→짝수) addTag:Even 하나 -->
 
 <details>
 <summary><strong>바뀔 때마다 태그를 전부 떼었다 다시 붙이는 건 아닌가요?</strong></summary>
@@ -181,7 +178,6 @@ card:GetAttributes()         --> {Active = true, Kind = "counter", Count = 0}
 active:Set(false)            -- 이제 {Active = false, Kind = "counter", Count = 2}
 active:Set(q.None)           -- 이제 {Kind = "counter", Count = 2}   — Active가 사라진다
 ```
-<!-- 근거: 2026-09-10 Studio 실측(Active/Kind/None 경로) + 2026-09-21 mock 실측(저장소 내부 기록) — Count가 count:Set을 따라가는 것 확인 -->
 
 <details>
 <summary><strong><code>Attr</code> 값을 지우려면요?</strong></summary>
@@ -198,7 +194,6 @@ active:Set(q.None)           -- 이제 {Kind = "counter", Count = 2}   — Activ
 네 번째가 함정입니다(`Attr`을 내놓는 `State`로 자리를 잡아 두고 그 파이프가 다른 `Attr`을 내놓는 경우 — 2절의 `Tag`와 같은 모양이고, 원리는 [20장](./20-handlers.md)에서 봅니다). 자리에서 빠지는 `Attr`은 구독을 끊고 이름을 반납할 뿐 엔진 쪽 값에는
 손대지 않습니다. 리터럴 `nil`은 거부가 아니라 평범한 테이블이 `nil`을 담을 수 없어 항목이 조용히
 사라지는 것이고(`q.Attr({ A = nil })`은 빈 그룹), `State` 안의 `nil`은 그 문제가 없어 그대로 삭제로 흐릅니다.
-<!-- 근거: 2026-09-11 mock 실측(저장소 내부 기록) — 그룹 Attr·BooleanAttr·AttrKey 세 경로 모두 바인딩된 State가 nil을 내놓으면 속성이 삭제된다 -->
 
 </details>
 
@@ -248,7 +243,6 @@ print(#screen:QueryDescendants("[$Kind=counter]"))  --> 1   Attribute Kind가 co
 | `A > B` / `A >> B` | 직계 자식 / 자손 | `.Card >> TextLabel` |
 | `A, B` | 합집합 | `Frame, TextLabel` |
 
-<!-- 2026-09-10 Studio 실측(Studio 버전 0.738) -->
 
 </details>
 

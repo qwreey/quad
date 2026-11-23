@@ -81,7 +81,7 @@ Compute: <U>(self: StateData<T>, fn: (self: StateData<T>, previous: U?, ...any) 
 - **여러 `State` 중 하나를 고르는 계산은 고를 `State`들을 `...deps`로 넣고 `:Get()`한 값을 돌려주는 것이 정식입니다.** 그러면 한 원천의 변경이 선택과 값을 함께 바꿔도 이 노드가 한 파동을 접어 한 번만 내보냅니다. `State` 자체를 돌려주는 계산(`State<State<T>>`)도 지원되지만 의미가 다릅니다 — 바깥 노드는 안쪽 `State`를 읽지(pull) 않으므로 안쪽이 지금 파동을 받았는지 모르고, 그래서 관여하지 않는 것이 이 구조의 의도된 동작입니다. 같은 원천에서 한 번에 선택과 안쪽 값이 함께 바뀌면, 소비하는 자리에는 빠진 가지의 (그 자체로는 옳은) 새 값이 한 번 쓰였다가 새 선택으로 바뀔 수 있습니다 — 그 값이 이미 다른 곳에 마운트된 Instance면 숫자 키 자리든 Slot 원소 자리든 `Quad0156`으로 드러납니다. 고르는 계산은 대부분 값으로 접는 쪽이 낫습니다.
 - 계산 결과로 **Modifier를 돌려줄 수 없습니다**:
   `Quad0181 State: a Compute function returned a Modifier - State/Source cannot hold Modifiers`
-- 인자 검증: `Quad0187 State: Compute fn must be a function (got {typeof(fn)})` / `Quad0186 State: dep #{i + 1} is nil` / `Quad0183 State: dep #{i} is not a State/Source`. 번호는 **리시버가 1번**이라, 후행 의존성의 첫 자리가 `#2`입니다. 검사는 `nil`을 먼저 전부 보고 그다음 타입을 보므로 `a:Depend(5, nil)`은 `#2`가 아니라 `dep #3 is nil`을 냅니다(`Effect`는 자리 순서대로 한 번에 봅니다 — `q.Effect(fn, nil, 5)`는 `Quad0095 Effect: dep #1 is nil`, `q.Effect(fn, 5, nil)`은 `Quad0096 Effect: dep #1 is not a State/Source/Ref` — [2026-09-27 mock 실측]).
+- 인자 검증: `Quad0187 State: Compute fn must be a function (got {typeof(fn)})` / `Quad0186 State: dep #{i + 1} is nil` / `Quad0183 State: dep #{i} is not a State/Source`. 번호는 **리시버가 1번**이라, 후행 의존성의 첫 자리가 `#2`입니다. 검사는 `nil`을 먼저 전부 보고 그다음 타입을 보므로 `a:Depend(5, nil)`은 `#2`가 아니라 `dep #3 is nil`을 냅니다(`Effect`는 자리 순서대로 한 번에 봅니다 — `q.Effect(fn, nil, 5)`는 `Quad0095 Effect: dep #1 is nil`, `q.Effect(fn, 5, nil)`은 `Quad0096 Effect: dep #1 is not a State/Source/Ref`).
 
 **strict 캐비엇** — 반환이 `State<U>`로 온전히 추론되지 않는 자리가 있어, **파생 노드를 만드는 줄에는 결과 타입을 주석**하는 것이 이 코퍼스의 관례입니다. 또 `...deps`가 `...any`이므로 콜백 안에서 의존성 파라미터에 타입 주석을 다세요.
 
@@ -211,7 +211,7 @@ export type GateSetup = (emit: GateEmit) -> () -> ()
 - 상류에서 emit이 오면 게이트는 그 **출처를 흡수 집합에 모아 두고** `setup`이 돌려준 클로저를 부릅니다. 그 클로저가 `emit`을 어떻게 쓸지가 정책의 전부입니다.
 - `emit()` 또는 `emit(true)` — 모아둔 배치를 지금 한 번에 내려보냅니다. `emit(false)` — 모아둔 배치를 **버립니다**(전파도, 기록도 없음). 반환값은 "모아둔 게 있었는가"이며, 배치가 비어 있으면 아무 일도 하지 않고 `false`입니다.
 - 유보 중에 여러 번 온 변경은 **한 번의 통지로 합쳐집니다**. 내려가는 출처는 원래 `Source`가 아니라 게이트가 만든 배치(집합)입니다. 게이트가 여럿이면 하류가 받는 횟수는 그래프·순회 순서에 따라 달라질 수 있습니다([Blocker](/reference/sugar/06-blocker/)의 `:Off()` 절) — 횟수가 아니라 값에 기대세요.
-- 유보 중에 새로 만든 하류 `Observer`·`Effect`는 첫 실행에서 최신 값을 읽지만 유보된 통지는 받은 적이 없으므로, 게이트가 배치를 내려보낼 때 **같은 값으로 한 번 더** 돕니다(둘이 같습니다 — [2026-09-30 mock 실측]).
+- 유보 중에 새로 만든 하류 `Observer`·`Effect`는 첫 실행에서 최신 값을 읽지만 유보된 통지는 받은 적이 없으므로, 게이트가 배치를 내려보낼 때 **같은 값으로 한 번 더** 돕니다(둘이 같습니다).
 - 게이트 위에 게이트를 얹을 수 있습니다. 위쪽 게이트가 내려보낸 배치는 참조로 들고 있지 않고 풀어서 자기 집합에 합칩니다.
 - 게이트가 내려보내는 도중 하류의 `Effect`가 게이트의 상류를 `:Set`하면(자기 의존성을 되쓰는 정의된 경로) 그 변경은 새로 모이기 시작한 집합에 들어가 정책을 다시 거칩니다. 하류 `Observer`가 상류를 되먹이는 것은 정의되지 않은 동작입니다([05-observer-effect](/reference/core/05-observer-effect/#stateobserverfn)).
 - 인자 검증: `Quad0188 State: Gate setup must be a function (emit) -> onUpstreamEmit (got {typeof(setup)})` / `Quad0189 State: Gate setup must return the onUpstreamEmit function`
@@ -302,7 +302,7 @@ export type SourceMarker<T> = { read __quadState: true, read __quadStateValue: T
 - **반환**: `m` 자신(`Source<T>`).
 - **에러**: `m`이 Source가 아니면 [`Quad0291`](/reference/errors/01-core-reactive/#quad0291) — 캐스트로 타입 검사를 건너뛰고 파생 State를 넘긴 경우입니다.
 - **불변**: `StateMarker`와 달리 `SourceMarker<T>`는 `T`에 불변입니다(`__quadSourceValue`가 읽기·쓰기 팬텀). 쓰는 자리에 더 좁은 Source가 들어오면 컴포넌트가 그 Source에 맞지 않는 값을 쓸 수 있기 때문입니다 — `SourceMarker<EnumItem>`은 `Source<Enum.EasingStyle>`을 거부합니다. 넓은 자리에 넘기려면 만들 때 `q.Source<<EnumItem>>(...)`처럼 경계를 적고, 제네릭 컴포넌트의 `T`가 추론되지 않으면 `RadioButton<<Enum.EasingStyle>> { ... }`처럼 적으세요. `Source<any>`도 구체 `T`의 자리에서 거부됩니다.
-- **전체형 Source를 넘길 때**: `SourceMarker<T>` 타입의 prop은 `T`가 추론되지만, 전체형 `Source<T>` 변수를 `q.Marker.toSource(src)`에 바로 넘기면 [2026-11-08 기준, luau-lsp 1.70.1] `T` 추론이 실패합니다(`toState`·`toRef*`는 됩니다). 이미 Source를 쥐고 있으면 변환할 필요가 없으니 그대로 쓰고, 꼭 거쳐야 하면 `q.Marker.toSource<<T>>(src)`처럼 적으세요.
+- **전체형 Source를 넘길 때**: `SourceMarker<T>` 타입의 prop은 `T`가 추론되지만, 전체형 `Source<T>` 변수를 `q.Marker.toSource(src)`에 바로 넘기면 luau-lsp 1.70.1 기준 `T` 추론이 실패합니다(`toState`·`toRef*`는 됩니다). 이미 Source를 쥐고 있으면 변환할 필요가 없으니 그대로 쓰고, 꼭 거쳐야 하면 `q.Marker.toSource<<T>>(src)`처럼 적으세요.
 
 **예제**
 

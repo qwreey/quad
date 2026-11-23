@@ -29,7 +29,7 @@ NewModule: () -> Quad
 
 - **[3.4.0]** 3.3까지의 이름은 `q.New()`였습니다. 무엇을 만드는지가 이름에 드러나도록 바꿨고, 옛 이름은 없습니다.
 - **프로바이더는 들어 있지 않습니다.** `Quad.NewModule()`로 만든 인스턴스는 백엔드가 없어서 `holdLifetime`·`isInst` 같은 슬롯이 안내 스텁 상태이고, `bindLifetime`을 부르면 그 스텁에 닿습니다 — [생명주기와 센티널](/reference/core/10-lifetime-sentinels/) 참고.
-- 인스턴스는 참조를 놓으면 수거됩니다. 모듈을 키로 삼는 전역 맵이 인스턴스를 붙잡지 않습니다 — 단 그 인스턴스가 만든 Instance를 `Destroy` 하지 않은 채 참조만 놓으면 그 Instance의 체인이 모듈의 클로저를 붙들어 둘 다 남습니다("quad가 만든 Instance는 `Destroy`로만 회수" 계약의 귀결 — [2026-09-27 mock 실측]; `Destroy`하면 둘 다 수거).
+- 인스턴스는 참조를 놓으면 수거됩니다. 모듈을 키로 삼는 전역 맵이 인스턴스를 붙잡지 않습니다 — 단 그 인스턴스가 만든 Instance를 `Destroy` 하지 않은 채 참조만 놓으면 그 Instance의 체인이 모듈의 클로저를 붙들어 둘 다 남습니다("quad가 만든 Instance는 `Destroy`로만 회수" 계약의 귀결; `Destroy`하면 둘 다 수거).
 - 잎 모듈은 공유됩니다: `Quad.NewModule().Void == Quad.Void`, `Quad.NewModule().Ref == Quad.Ref`. 반면 `Quad.NewModule().Source ~= Quad.Source`입니다. 능력(프로토콜) 브랜드도 사본 단위라 공유됩니다 — `Quad.NewModule().Protocols.DispatchHint == Quad.Protocols.DispatchHint`([`q.Protocols.DispatchHint`](/reference/extend/02-dispatch-handler-contract/#qprotocolsdispatchhint)).
 - **인스턴스끼리 값을 섞지 마세요.** 한 인스턴스가 만든 Observer·Effect·Slot·State를 다른 인스턴스의 트리 자리(숫자 키, 프로퍼티 값, `:List`의 데이터, `Slot`의 원소 자리 — `Add`/생성자/`Replace`/`Extract`/`Splice`, `State`에 담아서도)에 놓거나 `q.dispose`에 넘기면 그 자리에서 `…: this value was made by another quad module instance …`를 던집니다 — 생명주기 기록이 인스턴스마다 따로라, 막지 않으면 에러 없이 그 값이 돌지 않기 때문입니다. 소비자 프로젝트에 `quad_base` **사본이 둘** 생긴 경우는 다릅니다 — 브랜드 집합이 사본마다 따로라 다른 사본의 값은 이쪽의 `isState`류가 전부 거짓이고 이 가드까지 오지 못합니다. 그때 보이는 것은 `Quad0076 … check that the provider … is initialized`(원인과 무관한 안내)·`Quad0240`·`Quad0142`·`Quad0198`류이며, 프로퍼티 자리에선 그 테이블이 날값으로 엔진까지 갑니다([술어 레퍼런스](/reference/core/11-predicates/)의 사본 경계). 사본이 둘인지 먼저 의심하세요. **팩토리도 섞지 마세요** — `A.Source(0):Apply(Bare.Debounce{…})`처럼 다른 인스턴스의 `Debounce`/`Throttle`을 쓰면 가드는 지나지만 시간 op를 팩토리를 만든 인스턴스의 `Backend`에서 읽어 `Quad0108 … setTimeout is not available`이 나거나 남의 시계로 돕니다. 공유 잎 모듈의 값(`Ref`·`Blocker` 등)은 주인 인스턴스가 없어 검사하지 않으며, 그것을 두 인스턴스에 걸쳐 쓰는 것은 정의되지 않은 동작입니다. 의존성으로만 잇는 것(`q.Effect(fn, 다른 인스턴스의 Source)`)은 생명주기가 없어 검사하지 않지만, 그쪽도 **정의되지 않은 동작**입니다 — 막지 않을 뿐 보장하지 않습니다.
 
@@ -153,7 +153,7 @@ UseProvider: <Self, P>(self: Self, providerFn: (Self) -> P) -> Self & P
   Quad0213 UseProvider: this Quad module already has a provider - a module cannot serve two backends
   ```
 
-- 프로바이더 함수는 모듈을 약한 키로 하는 테이블에 값으로 남습니다 — `AddPlugin`과 같은 이유로, `providerFn`이 그 모듈(`q`) 자체를 캡처한 인라인 클로저면 모듈이 수거되지 않습니다(Luau에는 키가 죽으면 값도 놓는 ephemeron 테이블이 없어 순환이 끊기지 않습니다 — [2026-09-27 mock 실측]은 `AddPlugin` 쪽이고, 프로바이더는 같은 저장 모양입니다). 모듈을 만들고 버리는 코드(테스트 하네스)에서는 인자로 받는 모듈만 쓰는 최상위 함수로 두세요.
+- 프로바이더 함수는 모듈을 약한 키로 하는 테이블에 값으로 남습니다 — `AddPlugin`과 같은 이유로, `providerFn`이 그 모듈(`q`) 자체를 캡처한 인라인 클로저면 모듈이 수거되지 않습니다(Luau에는 키가 죽으면 값도 놓는 ephemeron 테이블이 없어 순환이 끊기지 않습니다 — 확인한 것은 `AddPlugin` 쪽이고, 프로바이더는 같은 저장 모양입니다). 모듈을 만들고 버리는 코드(테스트 하네스)에서는 인자로 받는 모듈만 쓰는 최상위 함수로 두세요.
 - 슬롯 표시는 **성공한 뒤에** 찍습니다. `providerFn`이 도중에 던지면 슬롯은 비어 있는 채로 남아 다시 시도할 수 있습니다(표시를 먼저 찍었다면 재시도가 멱등 no-op에 삼켜져 확장이 영영 병합되지 않는 좀비가 됩니다).
 - 인자 모양은 먼저 검사합니다 — `Quad0212 UseProvider: provider must be a function (got {typeof(providerFn)})`(`UseProvider(nil)`은 전에 조용히 통과했습니다), 프로바이더가 확장 테이블을 돌려주지 않으면 `Quad0209 UseProvider: the function must return its extension table (got {typeof(extension)} - return an empty table if it adds nothing)`.
 

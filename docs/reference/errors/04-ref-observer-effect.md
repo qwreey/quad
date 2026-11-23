@@ -23,7 +23,6 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 `Observer: cannot bind an Observer from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — `quad-base/src/Observer.luau`
 
 - **언제**: **그 핸들 자신**의 `fn`이나 cleanup이 도는 동안 같은 핸들을 다시 바인딩하려 할 때 — 예: fn 안에서 자기 인스턴스를 `q.dispose`한 뒤 `q.Elem "Frame" { self }`, 또는 `:Unsubscribe()`가 부른 cleanup 안에서 `q.Elem "Frame" { self }`. fn/cleanup 안에서 **새로 만든** 핸들을 놓는 것은 에러 없이 통과합니다. `fn`(이나 cleanup)이 한 번 던졌거나 Quad0086·Quad0263으로 멈춘 `Effect`는 죽은 핸들이라([`q.Effect`](../core/05-observer-effect.md#qeffectfn-deps)의 계약), 그 뒤에는 fn 밖에서 불러도 이 에러가 납니다.
-  <!-- 근거: 2026-09-27 실측(저장소 내부 기록) -->
 - **언제**(`Observer`): **그 핸들 자신**의 콜백이 도는 동안 같은 핸들을 다시 바인딩하려 할 때. 콜백 안에서 **새로 만든** `Observer`를 놓는 것은 통과합니다.
 - **관측(계약 아님)**: 콜백이 한 번 던진 `Observer`는 지금 "실행 중" 표시가 풀리지 않은 채 남아, 그 뒤에는 콜백 밖에서 불러도 이 에러가 납니다(콜백 자체가 다음 변경에 다시 불리는 것은 계약입니다 — [`state:Observer(fn)`](../core/05-observer-effect.md#stateobserverfn)). 지금 동작에서 그 핸들을 다른 자리로 옮기려면 새 `Observer`를 만들어야 합니다.
 - **고치려면**: 자기 자신을 실행 중에 다시 놓지 마세요 — 다시 묶으려면 fn/cleanup이 끝난 뒤에. fn이 던져 죽은 `Effect`라면 그 예외의 원인을 고친 뒤 새 `Effect`를 만드세요(죽은 핸들은 다시 돌지 않습니다). 콜백이 던진 `Observer`도 먼저 그 예외의 원인을 고치세요.
@@ -36,7 +35,6 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 `Observer: cannot change subscription from inside its own fn (or after its fn threw - a throw leaves the in-run flag up)` — `quad-base/src/Observer.luau`
 
 - **언제**: `effect:Subscribe()`/`effect:WeakSubscribe()`를 그 `Effect` 자신의 `fn`이나 cleanup 실행 중에 부를 때. `fn`(이나 cleanup)이 한 번 던졌거나 Quad0086·Quad0263으로 멈춘 `Effect`는 죽은 핸들이라([`q.Effect`](../core/05-observer-effect.md#qeffectfn-deps)의 계약), 그 뒤에는 fn 밖에서 불러도 이 에러가 납니다.
-  <!-- 근거: 2026-09-27 실측(저장소 내부 기록) -->
 - **언제**: `observer:Subscribe()`/`observer:WeakSubscribe()`를 그 `Observer` 자신의 콜백 실행 중에 부를 때.
 - **관측(계약 아님)**: 콜백이 한 번 던진 `Observer`는 지금 "실행 중" 표시가 풀리지 않은 채 남아, 그 뒤에는 콜백 밖에서 불러도 이 에러가 납니다(콜백 자체가 다음 변경에 다시 불리는 것은 계약입니다 — [`state:Observer(fn)`](../core/05-observer-effect.md#stateobserverfn)). 지금 동작에서 그 핸들을 다른 자리로 옮기려면 새 `Observer`를 만들어야 합니다.
 - **고치려면**: 구독/재구독은 `fn`·cleanup·콜백 밖에서 하세요. 해제(`:Unsubscribe()`/`:WeakUnsubscribe()`)는 그 안에서도 됩니다. fn이 던져 죽은 `Effect`라면 그 예외의 원인을 고친 뒤 새 `Effect`를 만드세요(죽은 핸들은 다시 돌지 않습니다).
@@ -82,7 +80,6 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 - **언제**: `effect:Unsubscribe()`를 부를 때 그 핸들이 강하게 구독된 적이 없을 때(약한 구독뿐이거나, 자리에만 묶여 있거나, 이미 `:Unsubscribe()`로 한 번 풀린 뒤 다시 부른 경우).
 - **언제**: `observer:Unsubscribe()`를 부를 때 그 핸들이 강하게 구독된 적이 없을 때(약한 구독뿐이거나, 자리에만 묶여 있거나, 이미 한 번 풀린 뒤 다시 부른 경우).
 - **고치려면**: 약한 구독을 풀려면 `:WeakUnsubscribe()`를 쓰세요. 강한 구독을 이미 한 번 풀었다면 다시 부르지 마세요. **자리에만 묶인** 핸들(숫자 키 자리에 놓인 `Effect`/`Observer`)에는 `:WeakUnsubscribe()`가 에러 없이 통과하지만 아무것도 풀지 않습니다 — 멈추려면 그 자리를 쥔 `State`를 `Set(nil)`하거나 `q.Backend.unbindLifetime(handle)`로 수명을 푸세요.
-  <!-- 근거: 2026-09-27 mock 실측(저장소 내부 기록) -->
 - **참고**: [`effect:Unsubscribe()`](../core/05-observer-effect.md#effectunsubscribe), [`observer:Unsubscribe()`](../core/05-observer-effect.md#observerunsubscribe)
 
 ### Quad0094
@@ -114,7 +111,6 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 `Effect: Effect.Init(module) has not run for this quad instance` — `quad-base/src/Effect.luau`
 
 - **언제**: `Effect.implFor(module)`이 그 quad 모듈 인스턴스에서 아직 `Effect.Init`이 돌지 않았는데 불렸을 때 던지는 내부 조립 순서 불변식입니다. 지금은 quad 안에서 이 함수를 부르는 곳이 없어, 현재 공개 표면에서 이 조건에 닿는 호출은 없습니다.
-  <!-- 근거: 2026-09-27 실측(저장소 내부 기록) -->
 - **고치려면**: 사용자 코드가 닿는 경로가 없는 quad 내부 불변식입니다 — 재현되면 보고해 주세요.
 - **참고**: [Observer / Effect](../core/05-observer-effect.md)
 
@@ -163,7 +159,6 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 `Ref: Wait() must be called from a yieldable coroutine (pass a thread to register a waiter without yielding)` — `quad-base/src/Ref/init.luau`
 
 - **언제**: 인자 없이 `ref:Wait()`를 불렀는데 지금 코루틴이 yield할 수 없는 곳일 때 — 메타메소드(`__index` 등)나 `table.sort` 비교자 같은 C 호출 경계 안. `luau` CLI의 메인 청크는 yield할 수 있어 이 에러 없이 스크립트가 멈춥니다(관측; Roblox 스크립트 최상위가 yield할 수 있는지는 실기기 미확인).
-  <!-- 근거: 2026-09-27 mock 관측(저장소 내부 기록) -->
 - **고치려면**: yield 가능한 코루틴 안에서 부르거나, 대기시킬 `thread`를 명시적으로 넘겨 등록만 하세요.
 - **참고**: [`ref:Wait(thread?)`](../core/07-ref.md#refwaitthread)
 
