@@ -143,3 +143,15 @@
 - `q126-spike/` — **[2026-09-30 회신 단계, opus 워크트리]** 묶음 8a(Q118·Q126) 모양 스파이크 — `StateMarker<(T | None)?>`(채택)·`StateMarker<T?>`·`Set`에 None 팔(기각) 비교, 생성기·quad-types·재생성 Declaration diff 셋, 긍정 36/부정 22 프로브(`probes/`), 검사 시간 로그.
 
 - `round13-drafts-2026-09-27/spec-drafts/` — **[2026-09-27 자율 루프 E76]** 변이 공백 48 → spec 초안(`*.additions.luau` 13·`apply.py`·`run48-results.json`) — 44 죽음, `Q154` (a) 채택 시 `apply.py` 한 번; 남은 넷은 `Q156`.
+
+## 지운 큰 원시 출력 (2026-11-23, desk Q13 c)
+
+200 KB가 넘는 원시 출력과 `raw/` 폴더를 지웠다 — 생성 스크립트가 같은 기록에 있으면 그것으로 다시 만들고, 원본은 `git show 9cf14050:.claude/audit/round13/<경로>`로 꺼낸다(사용자: *"원한다면 git 히스토리로 꺼낼 수 있다면 지워도 된다"*).
+
+- `e62-perf-recheck/raw` (408 KB)
+- `e28-errors-xref/out/rows.json` (232 KB)
+- `e33-reference-signatures/source_index.json` (776 KB)
+- `e38-spec-coverage/out/fn.json` (320 KB)
+- `e50-teardown-fuzz/fuzz-raw-1-2000.txt` (204 KB)
+- `q126-spike/03-generated-Declaration.diff` (216 KB)
+- `q126-spike/shapeB-full.diff` (204 KB)

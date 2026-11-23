@@ -17,3 +17,9 @@
 - `kit-studio-2026-10-15/` — **[2026-10-15, opus 빌더 + Studio MCP]** devui 창(뒤 창 위젯 누름으로 앞으로·포커스 승계·화면 밖 잘림과 컨테이너 축소·닫힌 창의 툴팁·콤보 정리 — 호버는 엔진이 1px 이동에 풂, 사용자 말대로)과 material 메뉴 내용 맞춤 폭(MinSize + 스페이서, UIScale 아래 정수 글자 크기로 폭이 출렁여 배율 1에서만 읽음). 새 발견: 앞 창 빈 영역 누름이 뒤 창 버튼으로 통과.
 
 - `kit-studio-2026-10-16/` — **[2026-10-16, opus 빌더 + Studio MCP]** 사용자 UI Labs 확인 뒤 남은 material 지적 셋의 확인 스크린샷 — TextField placeholder가 포커스에 페이드 인·블러에 페이드 아웃(Play에서 프레임별 표본: 0.25 s 인 · 0.1 s 아웃), 내비게이션 바·레일과 드로어 스토리, Theme 스토리가 900×480 대상에서 바닥까지 스크롤(스토리를 `StoryParts.scrollPage`로). 스크린샷만, 별도 REPORT 없음. 같은 날 후속 둘도 여기 — `affix-*`는 라벨 있는 필드의 prefix/suffix가 포커스에 페이드 인·블러에 페이드 아웃(Compose `affixOpacity`, 표본 약 0.1 s 양방향), `datepicker-*`는 모달 입력 모드 필드가 킷 Outlined `TextField`로 바뀌어 라벨이 윤곽에 뜨고 날짜 형식 placeholder가 포커스에 페이드 인(표본 약 0.23 s)·오류 시 오류 문구로 바뀌는 모습. `datepicker-canon-*`(빈 상태·포커스·오류)는 정본 맞춤 뒤 — 보조 줄의 형식 힌트를 빼 오류만 보이고 필드를 Compose `InputTextFieldPadding`(좌우 24·위 10)에 두었으며, Play에서 직접 마운트해 잰 숫자가 세 상태 모두 카드 360×569·패널 360×396·필드 312×76(패널 기준 24,10)·보조 줄 312×20으로 같았다.
+
+## 지운 큰 원시 출력 (2026-11-23, desk Q13 c)
+
+200 KB가 넘는 원시 출력과 `raw/` 폴더를 지웠다 — 생성 스크립트가 같은 기록에 있으면 그것으로 다시 만들고, 원본은 `git show 9cf14050:.claude/audit/studio/<경로>`로 꺼낸다(사용자: *"원한다면 git 히스토리로 꺼낼 수 있다면 지워도 된다"*).
+
+- `kit-studio-2026-10-13/dialog-fix-long-string.jpg` (212 KB)

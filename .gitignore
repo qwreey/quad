@@ -40,3 +40,6 @@ quad-roblox-types/test/surface/_brief.luau
 
 # Agent worktrees (Claude Code isolation: "worktree")
 .claude/worktrees/
+
+# Raw measurement output stays out of git; keep the script that regenerates it.
+.claude/**/raw/

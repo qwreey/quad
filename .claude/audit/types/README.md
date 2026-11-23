@@ -17,3 +17,22 @@
 - `input-marker-asymmetry-2026-11-06/` — **[2026-11-06, opus 탐사 둘 — 스크립트만, 원시 출력 없음]** 프리미티브별 입력 자리 마커 비대칭 전수 조사(전체형 입력 자리 다섯 갈래, 합성 소비자 벤치, 8.26 구멍)와 Ref 방향별 뷰·마커 실측(`refview_probe.py` 변성 행렬, `refflow_probe.py` 흐름 46건). 결론은 `base/typing-limits.md` 8.42.
 
 - `ref-marker-h10-3-2026-11-06/` — **[2026-11-06, opus]** H10-3 재현과 규명(함수∩테이블이 never로 다뤄져 레코드가 `==` 정제·`<Self>` 풀이에서 무너짐 — `min/` 최소 재현, `old-tree.sh` 9월 트리 복원), `RefMarker` 불변 행렬, Context 흐름 비용, `q.Ref.asOut` 자리 셋 비교(명시 인스턴스화가 막혀 불가). 원시 출력은 `.luau` 프로브만 옮김. 결론은 `typing-limits.md` 8.6 2026-11-06 문단과 8.42.
+
+## 지운 큰 원시 출력 (2026-11-23, desk Q13 c)
+
+200 KB가 넘는 원시 출력과 `raw/` 폴더를 지웠다 — 생성 스크립트가 같은 기록에 있으면 그것으로 다시 만들고, 원본은 `git show 9cf14050:.claude/audit/types/<경로>`로 꺼낸다(사용자: *"원한다면 git 히스토리로 꺼낼 수 있다면 지워도 된다"*).
+
+- `decl-typefn-probe-2026-10-16/harness/compare/kit-trial/out/raw` (728 KB)
+- `decl-typefn-probe-2026-10-16/harness/compare/bigmix/control-300.luau` (376 KB)
+- `decl-typefn-probe-2026-10-16/harness/compare/bigmix/mixR-200.luau` (208 KB)
+- `decl-typefn-probe-2026-10-16/harness/compare/bigmix/plain-6000.luau` (304 KB)
+- `decl-typefn-probe-2026-10-16/harness/compare/bigmix/mix-200.luau` (216 KB)
+- `decl-typefn-probe-2026-10-16/harness/compare/bigmix/mixR-noevt-300.luau` (216 KB)
+- `decl-typefn-probe-2026-10-16/harness/compare/bigmix/mixR-300.luau` (312 KB)
+- `decl-typefn-probe-2026-10-16/harness/compare/bigmix/mix-300.luau` (320 KB)
+- `decl-typefn-probe-2026-10-16/harness/compare/bigmix/flat-6000.luau` (344 KB)
+- `decl-typefn-probe-2026-10-16/harness/compare/kit-trial/out/codemod.diff` (468 KB)
+- `decl-typefn-probe-2026-10-16/out/r2/m3-into-ident-sync.txt` (240 KB)
+- `type-shape-cost-2026-11-10/p2/real-stress-1500.luau` (816 KB)
+- `type-shape-cost-2026-11-10/p3/real-stress-1000.luau` (496 KB)
+- `type-shape-cost-2026-11-10/results/p1.txt` (420 KB)
