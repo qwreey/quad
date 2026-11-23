@@ -36,3 +36,5 @@
 - `type-shape-cost-2026-11-10/p2/real-stress-1500.luau` (816 KB)
 - `type-shape-cost-2026-11-10/p3/real-stress-1000.luau` (496 KB)
 - `type-shape-cost-2026-11-10/results/p1.txt` (420 KB)
+
+- `s5-169-workarounds-2026-11-23/` — **[2026-11-23, desk S5]** luau-lsp 1.69.0 우회 재측정: priming 별칭은 1.70.1·luau-analyze에서 없어도 됨(걷는 브랜치는 Studio 확인 대기), `tag` 검사는 pcall 판과 같아 그대로, Surface Deny 목록엔 pcall 때문에 든 항목이 없음. Studio 프로브는 `STUDIO-PROBES.md`.
