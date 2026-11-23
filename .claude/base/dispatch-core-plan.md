@@ -1,3 +1,10 @@
+---
+format: 1
+title: 디스패치 코어 — Handler 계약 / Dispatch 체인 / 재디스패치 하강 diff
+description: 핸들러 계약(isHandlable·priority·process→retractor)과 drive 순회, chains 인덱스 체인의 하강 diff 재디스패치, Length/Offset 형제 순서 부기의 정본. 핸들러를 쓰거나 Dispatch 코어를 고칠 때 연다.
+keywords: [handler contract, handler registry, re-dispatch, sibling order, prefix sum cache, reentrancy rewind]
+status: active
+---
 # 디스패치 코어 — Handler 계약 / Dispatch 체인 / 재디스패치 하강 diff
 
 > **[2026-10-20 — 3.4.0]** `drive`의 첫 선처리로 Spread 전개 `expand`(`quad-base/src/Dispatch/Spread.luau`)가 Modifier `flatten` 앞에 들어갔다 — 순서는 Spread 전개 → Modifier → PreRef → 본문(`base/surface-plan.md` 3절).
@@ -36,6 +43,8 @@ v1의 `ProcessQuadProperty`(`qwreey/quad@f867ccb:src/class.lua` 134~214행)는
 계약에서 `process`가 자기 retract 클로저를 반환하는 1-메소드 계약으로
 전환.** 계기와 근거는 아래 "Dispatch 체인" 절 참고 — 이 절은 바뀐 최종
 계약만 서술.
+
+### 필수 3종 — `isHandlable` · `priority` · `process`
 
 핸들러는 다음 3개를 제공하는 등록 가능한 객체:
 
@@ -135,6 +144,8 @@ v1의 `ProcessQuadProperty`(`qwreey/quad@f867ccb:src/class.lua` 134~214행)는
   >   이야기**다 — (A) 분기에서 클로저가 불릴 땐 아래가 그대로 살아 있고,
   >   그게 바로 "깜빡임 없이 갈아끼우기"가 성립하는 이유다.
 
+### 선택 필드 — `name` · `keyType` · `debugOnly`
+
 - **⭐ [2026-08-31 신설, `H-214` (a) 사용자 확정] 선택 필드 `name: string?` —
   진단 전용.** 위 필수 3종에 더해, 핸들러는 자기 이름을 선택적으로 실을 수
   있다. 쓰는 곳은 진단뿐 — 동률 경고 print, `Dispatch.listHandlers()`가
@@ -191,8 +202,7 @@ v1의 `ProcessQuadProperty`(`qwreey/quad@f867ccb:src/class.lua` 134~214행)는
 (`Sol-s-Studio/tbox@7d47c8a:src/schema/union.luau` 48~68행) — 에러 메시지는 즉시 문자열로 만들지 말고 매치
 실패 시에만 클로저 호출.
 
-**우선순위 동률/매치 실패 처리 — 확정(2026-08-12 열일곱 번째 세션,
-`archive/surveys/2026-08-06-pre-implementation-audit.md` 1-3/1-4 해소).**
+### 우선순위 동률/매치 실패 처리 — 확정(2026-08-12 열일곱 번째 세션, `archive/surveys/2026-08-06-pre-implementation-audit.md` 1-3/1-4 해소).
 
 - **동률(같은 `priority` 값)에 대한 tiebreak 규칙은 강제하지 않는다.**
   "등록 순서가 이긴다" 같은 규칙을 강제하면 `NoneHandler`/`StateHandler`처럼
@@ -220,6 +230,9 @@ v1의 `ProcessQuadProperty`(`qwreey/quad@f867ccb:src/class.lua` 134~214행)는
   처리되니까"). base 핸들러가 실제로 매치되는 건 "아무도 그 자리를 안
   가져간 경우"뿐이므로, 주입 op이 없는 백엔드에서의 실패도 이 자리에서
   명확한 에러 하나로 수렴함(같은 절 참고).
+
+### 매치 실패와 디버그 모드 동률 경고
+
 - **매치 실패(`isHandlable`을 만족하는 핸들러가 하나도 없음)는 조용한
   무시 없이 즉시 `error`.** 에러 메시지엔 값의 `Brand`(있으면)와
   `typeof(v)`를 함께 출력하고, "quad-roblox 등 필요한 provider가
@@ -361,6 +374,9 @@ retract 클로저를 반환하는 1-메소드 계약으로 합쳐짐 — 이 절
      tween-plan.md`, `archive/tween-special-bind-key-reversed.md`) 이
      자리의 대표 예시에서 빠짐 — `NoneHandler`(아래 절)가 지금은 이
      패턴의 남은 대표 예시.
+
+### `process`가 반환하는 retractor
+
 - **`process`가 반환하는 retractor(`(nextValue) -> ()`)** (이전 초안의
   "cleanup"/별도 `retract` 필드, 이름 변경 근거는 `base/lifecycle-pattern.md`
   참고, 별도 필드에서 반환값으로 합쳐진 경위는 위 "핸들러 계약" 절 —
@@ -440,6 +456,9 @@ retract 클로저를 반환하는 1-메소드 계약으로 합쳐짐 — 이 절
     PropertyHandler 하나뿐(2026-08-10 세션 재설계) — 트윈 취소/전환은
     PropertyHandler 내부의 3-상태 릴레이션 슬롯으로 처리(`base/tween-plan.md`,
     `archive/tween-special-bind-key-reversed.md`).
+
+### 핸들러 내부 상태 저장 · 다른 값 추적 · 무한루프 방어
+
 - **핸들러 내부 상태 저장 — 클로저로 충분한 것과 `Relate`가 필요한 것을
   구분할 것.** "이 `process` 호출이 만든 걸 나중에 정리하는" 단발성
   handoff는 이제 클로저의 업밸류 캡처만으로 충분(예: Observer 객체를
@@ -468,6 +487,8 @@ retract 클로저를 반환하는 1-메소드 계약으로 합쳐짐 — 이 절
   프로바이더가 잘못 짠 코드일테니까"). `StateHandler`의 재귀 케이스(위 절)처럼
   자연히 좁혀지는 경우가 일반적이고, 일반 사용자가 만들어낼 수 있는 상황이
   아니라고 판단해 별도 가드 없이 진행.
+
+### props 순회 순서 — 배열 파트 다음 해시 파트
 
 - **props 순회 순서는 base 디스패치 드라이버가 명시적으로 두 단계로
   고정한다 — 배열 파트(숫자 키, children/Ref류) 먼저, 해시 파트(문자열 키,
@@ -579,7 +600,8 @@ retract 클로저를 반환하는 1-메소드 계약으로 합쳐짐 — 이 절
 층위. 결론: **새 메커니즘이 아니라 위 "확정된 디스패치 모델"의
 `StateHandler` 핸들러(위 절)와 완전히 같은 모양의 핸들러 하나 추가.**
 
-**[2026-10-01 사용자 결정 — 등록 주체] `None`은 값이라 그 핸들러는 그 값을 선언한 모듈이 등록한다.** 사용자: *"None.luau 는
+### [2026-10-01 사용자 결정 — 등록 주체] `None`은 값이라 그 핸들러는 그 값을 선언한 모듈이 등록한다.
+사용자: *"None.luau 는
 Dispatch 안에 있을 이유가 없지 않나 … Void 처럼 밖에 있어도 되고, effect 나 다른것들 처럼 처리기가 등록되는게 맞지 않나 …
 StoreBind 도 마찬가지. Effect 처럼 State 정의 부분 안에 넣고 최상위에서 수행되어야 하는거 아닌가 … Dispatch 가 코어 객체들을
 아는 방향이 되지 않아야하니까."* — `H-278`("각 객체를 아는 곳은 각 객체가 선언된 곳")을 None·StoreBind까지 넓힌 것. 지금:
@@ -652,6 +674,9 @@ end
   해시 자리면 키 `k`를 원래 담당하던 핸들러(프로퍼티/이벤트/UI shorthand
   등)로. `StateHandler` 핸들러가 `realv`를 들고 재귀하면 자연히 다음 핸들러로
   좁혀지는 것과 정확히 같은 원리, 무한루프 걱정도 동일하게 없음.
+
+### `Dispatch.process`/`Handler.process` 이름 겹침 — 소유자 네임스페이싱
+
 - **`Dispatch.process`/`Handler.process` 이름 겹침 — 소유자 네임스페이싱으로
   해소, 새 이름 발명 안 함 (2026-08-07 여덟 번째 세션 후속).** 원래
   "확정된 디스패치 모델" 절은 "스캔+실행"과 "매치된 핸들러 자신의 처리
@@ -748,6 +773,9 @@ end
     이미 관리 중인 *이름*을 해시 파트 직접 쓰기가 다시 건드리는 건
     별개 문제이고, 그건 Attr 자신의 이름 claim이 즉시 error로
     잡음 — `base/attribute-plan.md` "이름 소유권" 절).
+
+### `v=nil`의 뜻과 `NoneHandler`의 retractor
+
 - **`v=nil`이 구체적으로 뭘 뜻하는지는 핸들러마다 다름, `None` 자신은
   "리셋"이 아님** — 일반 프로퍼티는 "`nil`로 셋하는 것도 그냥 셋 동작"이라
   사실상 그대로 두는 것과 다름없고, UICorner 같은 숏핸드 핸들러는 만들어둔
@@ -991,7 +1019,8 @@ Fallback Handler들도 존재하지 않아**, 위 "매치 실패는 즉시 `erro
 자리를 안 가져갔을 때"인데, 그 등록을 "누군가 자리를 가져가는 시점"에
 의존시키면 밴드가 가장 필요한 상황에서 비어 있게 된다.
 
-**`InitNamespace` 거부 원칙과 충돌하지 않는 이유**: 그 원칙이 금지한 건
+### `InitNamespace` 거부 원칙과 충돌하지 않는 이유:
+그 원칙이 금지한 건
 **라이브러리마다 사용자가 수동으로 init을 호출하게 만드는 것**과 **모듈이
 로드되면서 *남의* 상태를 건드리는 것**이다(`base/lifecycle-pattern.md`의
 "rbvm에서 그대로 가져오면 안 되는 것" 절). base가 **자기 모듈 안의 자기
@@ -1131,6 +1160,8 @@ Observer 구독)와, A가 재귀로 위임한 핸들러 B의 생명주기가 **�
 두고 서로 덮어씀**. 처음 검토했던 "Dispatch 전역 소유자맵 슬롯 하나" 안은
 이 이유로 기각됨.
 
+### 해법 — Dispatch가 `(inst,k)`별로 인덱스 배열을 소유
+
 **해법 — Dispatch가 `(inst,k)`별로 인덱스 배열을 소유, 각 슬롯엔 그
 `process` 호출을 담당한 **핸들러**와 그가 반환한 **retractor 클로저**를
 같이 저장**(핸들러를 같이 저장하는 게 하강 diff의 유일한 추가 저장분 —
@@ -1253,6 +1284,8 @@ retractor 생략의 `2`는 **[2026-08-31 `H-222` (a) 사용자 확정]** —
 (한때 표에 없는 분류를 확정처럼 적었다가 리뷰 지적으로 잠정 표시를 거친
 자리).
 
+### 래핑 핸들러와 말단 핸들러 — 재-dispatch의 철거 규칙
+
 - **래핑 핸들러는 재-dispatch 전에 아무것도 철거하지 않는다 — 그냥 아래로
   내려보낸다.** `StateHandler`/`NoneHandler`가 하는 일은 이제 한 줄:
   ```lua
@@ -1356,6 +1389,9 @@ retractor 생략의 `2`는 **[2026-08-31 `H-222` (a) 사용자 확정]** —
     남는다.** 아무도 안 지우고, 옛 값에 대한 구독/부작용이 계속 산다.
   - **해법**: `else` 자리에서
     `Dispatch.retractFrom(inst, k, index + 1)`을 직접 부른다.
+
+### 마커 값 · 이전 값 · 인덱스의 의미
+
 - **`HandlerChanged` 같은 마커 값은 두지 않음** — "핸들러가 바뀜"은 **그
   자리 retractor가 `nil`로 불린다는 사실 자체**로 이미 표현됨. 별도 마커를
   만들면 그것도 결국 "인자로 넘어오는 정체불명의 값"이 되어 옛 모델의
@@ -1404,6 +1440,9 @@ retractor 생략의 `2`는 **[2026-08-31 `H-222` (a) 사용자 확정]** —
   **위임 경로**의 누수를 닫고, retract 없이 `Destroy`로만 죽는 일반 경로는
   같은 날 `H-229`(리스트의 gchold 앵커 — 위 "Dispatch 체인" 절의 확정 문단)가
   닫았다.)
+
+### 직접 호출 · 소유권 충돌 · 순환 · 재진입
+
 - **`handler.process(inst,k,v,index)`를 `Dispatch.process`를 거치지 않고
   직접 호출하는 것은 UB — 반드시 `Dispatch.process`를 통해서만 진입할
   것.** 이유: 핸들러 비교·`chains` 저장 bookkeeping이 `Dispatch.process`
@@ -1458,6 +1497,9 @@ retractor 생략의 `2`는 **[2026-08-31 `H-222` (a) 사용자 확정]** —
   **정의된 경로다** — Slot의 `Offset`/`Length`를 보는 콜백의 CRUD가 그 값으로 다시 돌아오는 고리는 State 의존이 아니라 부기
   재계산(`recompute`)을 거치고, 부기가 Effect처럼 되감아 수렴시킨다(Set 창 되감기 `H-101`/`H-113`/`H-124` 유지). (사용자 결정 원문은 `source-state-plan.md`의 "Compute 순수성" 절 2026-10-01 문단, 규칙·예외의 정본 서술은 레퍼런스 core/05 "Observer는 최종 소비자" 문단) (같은 날
   앞서 "UB이지만 잘 돈다"로 적었던 것을 이 회신이 바로잡았다.) throw의 UB 입장은 그대로다. **[2026-10-02 사용자 결정 — Effect와 같은 한도]** 수렴하지 않는 고리를 위해 `recompute` 한 패스의 되감기는 1만 번까지 — 넘으면 `Quad0267`(아래 `recompute` 의사코드 (d)). 
+
+### `State<State<T>>` 지원과 quad-debug 쪽 부수 효과
+
 - **`State<State<T>>`는 정상 지원 대상** (2026-08-13 다섯 번째 세션
   재정정, 열네 번째 세션에 힌트까지 보강). 원래(같은 날 두 번째 세션)
   `store.key = a`(State), `a:Get() = b`(State)일 때 같은 `StoreBind`
@@ -1500,6 +1542,8 @@ retractor 생략의 `2`는 **[2026-08-31 `H-222` (a) 사용자 확정]** —
 **[2026-09-29 round13 Q88·Q89 닫힘 — 사용자 결정]** 위 판별 규칙은 유지하고 두 부류를 정리했다. (Q89) 사용자만 부르고 quad 안에서 재진입하지 않는 직접 호출 표면은 인자·모양 검사를 `errorBeforeNearest`로 — `q.Claim` 한 호출 안의 `Quad0027`~`0034` 여덟(**[2026-10-01]** `0031` 폐기로 지금은 일곱)이 `errorBefore`였어서 콜백 안에서 부르면 콜백을 깨운 `:Set` 줄이 blame됐다(`Claim`은 `resolve`/`commit`이 태그 없는 로컬이라 태그 프레임이 자기 하나뿐 — Nearest가 구조적으로 맞다). `drive`·`bindLifetime`·`getOffsetAt`처럼 태그된 핸들러 층을 여러 겹 거쳐 닿는 자리는 이 규칙 그대로 `errorBefore`. 사용자: *"통일된 라인 blame 규칙이 있다면 … 덜 헷갈릴 것 같아"* → how-to 10 "기대할 수 있는 것"의 한 문장 규칙. (Q88) quad 내부가 State를 읽다 나는 `Quad0184`·`Ref:Wait` 등록 코루틴 마운트의 `Quad0130`이 잎 파일을 가리키는 것은 코드로 쫓지 않고 how-to 10 "알려진 한계" 3으로 문서화 — 사용자: blame은 *"한 눈에 문제 위치를 볼 수 있다는 편의일 뿐"*이고 traceback이 늘 나온다. 원문은 원장 round13 §4 Q88·Q89 닫힘 문단.
 
 **0-b. [2026-09-06 신설 — 하루에 세 번 반복: `H-338`·`H-342`; 2026-10-01 바뀜] 새 브랜드 술어(`isX`)를 모듈 표면에 얹으면 그 자리에서 `module.BrandPredicates`에 등록할 것.** **[2026-10-01 사용자 결정]** 손 목록 `BRAND_PROBES`는 지웠다 — quad-base도 `q.isX`를 다는 자리에서 등록하고(`init.luau`의 `brandPredicate(...)`, `Slot/init.luau`), `brandNameOf`는 등록된 `is*` 필드만 묻는다(걸린 이름 전부·이름순). 빠뜨림은 `spec.dispatch` 2절의 "새 `q`의 `is*` 필드는 전부 등록돼 있다" 단언이 잡는다 — 손 복사 목록의 게이트 부재가 이걸로 닫혔다. 그 전의 이력(base는 손 목록, 프로바이더만 등록 집합 — 2026-09-08 Q27·2026-09-28 Q106)은 `brand-plan.md` Q27 절의 2026-10-01 역전 배너와 취소선 문장이 보존한다. **[2026-10-01]** 이제는 base·프로바이더 구분 없이 "등록" 하나다.
+
+### 체크리스트 1~9 — 클로저 · 재-dispatch · 인덱스 · 반환
 
 **1. 클로저는 early-return해도 체인에서 *소비*된다.**
 `Dispatch.retractFrom`은 저장된 retractor를 호출하고 **항상**
@@ -1648,8 +1692,8 @@ Dispatch.getOffsetAt(ownerKey, i): number      -- [2026-08-21 5라운드] 그 �
 건 아래 "`setLength` 구현" 절), `getOffsetAt`은 발행 채널(`Source`) 없이
 숫자만 필요한 쪽(물리 삽입 위치 등)이 쓰는 pull 경로.
 
-**[2026-08-11 세션] 첫 인자(`inst`)는 물리 Instance일 필요가 없음 —
-`Relate`가 weak table 기반이라 아무 테이블이나 키로 가능.** **[2026-09-27 정정 — round13 E65 실측, `H-820`]** "아무 테이블"은 지금 코드와 다르다 — `getBookkeeping`이 anchor 수명을 `bindLifetime`으로 묶으므로 owner 키는 **요소(claim된 Instance)이거나 Slot**이어야 하고, 평범한 테이블·문자열은 실 프로바이더에서 `Quad0226`(비-Instance 키면 "owner must be an Instance claimed by quad (got …)" — [2026-09-28 Q90 ⑳] 받은 타입을 괄호에 싣는다; 그 전엔 비-Instance에도 "Instance is not claimed"라고만 말했다), mock에서는 ID 없는 메시지로 거부된다(공개 레퍼런스 extend/02 "요소이거나 Slot"이 맞음). 아래 Slot 재사용 논지 자체는 그대로 유효. 이 사실을
+### [2026-08-11 세션] 첫 인자(`inst`)는 물리 Instance일 필요가 없음 — `Relate`가 weak table 기반이라 아무 테이블이나 키로 가능.
+**[2026-09-27 정정 — round13 E65 실측, `H-820`]** "아무 테이블"은 지금 코드와 다르다 — `getBookkeeping`이 anchor 수명을 `bindLifetime`으로 묶으므로 owner 키는 **요소(claim된 Instance)이거나 Slot**이어야 하고, 평범한 테이블·문자열은 실 프로바이더에서 `Quad0226`(비-Instance 키면 "owner must be an Instance claimed by quad (got …)" — [2026-09-28 Q90 ⑳] 받은 타입을 괄호에 싣는다; 그 전엔 비-Instance에도 "Instance is not claimed"라고만 말했다), mock에서는 ID 없는 메시지로 거부된다(공개 레퍼런스 extend/02 "요소이거나 Slot"이 맞음). 아래 Slot 재사용 논지 자체는 그대로 유효. 이 사실을
 재사용해 **Slot 자신을 owner 키로 써서 같은 두 함수를 한 번 더
 부르면, 최상위(Dispatch.drive의 리터럴 배열)와 중첩(Slot이 자기
 자신의 요소들에 대해)이 완전히 같은 메커니즘으로 재귀됨** — 새 함수를
@@ -1684,6 +1728,9 @@ Dispatch.getOffsetAt(ownerKey, i): number      -- [2026-08-21 5라운드] 그 �
   1회 호출(길이 자체가 바뀌는 매 순간은 이미 `slotValue.Length`가
   `State`라 알아서 전파됨, Handler가 매번 다시 부를 필요 없음). `state<Slot>`
   교체 시엔 이 Handler가 새 값으로 다시 `setLength`를 호출.
+
+### `setOffsetSource` — 위치별 순서 소스 등록
+
 - **`setOffsetSource`**: 이 위치가 자기 순서 계산에 쓸 `Source<number>`를
   **스스로 만들어서** 등록. **[2026-08-18 구현 전 QA 2라운드 후속 —
   `RC-1` 해결]** 예전엔 "Dispatch는 그냥 레지스트리에 넣어두기만 하고
@@ -1811,8 +1858,7 @@ Dispatch.getOffsetAt(ownerKey, i): number      -- [2026-08-21 5라운드] 그 �
   은 아래 *"모든 핸들러가 `k=number`일 때 처리하도록 두는"*에서 **이미 기각된
   안**이라 다시 열지 않는다. `archive/v2-initial-implementation/roadmap.md` M5 체크박스에 같은 두 줄을 적었다.
 
-**해제(그 자리가 더 이상 기여하지 않게 될 때)는 `setOffsetSource(...,None)`
-→ `setLength(...,0)` 순서로 (2026-08-13 여섯 번째 세션, 사용자 지적).**
+### 해제(그 자리가 더 이상 기여하지 않게 될 때)는 `setOffsetSource(...,None)` → `setLength(...,0)` 순서로 (2026-08-13 여섯 번째 세션, 사용자 지적).
 별도 unregister API는 없고 `0`/`None` 재등록이 곧 해제인데, **순서가
 반대면 위험함**: `setLength`가 끝에서 `gatedRecompute`를 경유해(배치
 게이팅 중이 아니면) `recompute`를 돌리므로, 먼저 부르면 그 `recompute`가
@@ -1837,8 +1883,8 @@ Dispatch.getOffsetAt(ownerKey, i): number      -- [2026-08-21 5라운드] 그 �
 `tokens`/`indexOfToken`은 폐기 — 아래 `setLength` 절)
 — `Relate(parentInst)`에 lazy 생성.
 
-**⭐ [2026-08-24 보강, 6라운드 손 트레이싱 `H-4`] 접두합 캐시 두 필드도 여기
-소속이고, 초기값을 명시한다.** `offsetCache`/`offsetCacheValidUpTo`/`offsetSetUpTo`가 이 열거에
+### ⭐ [2026-08-24 보강, 6라운드 손 트레이싱 `H-4`] 접두합 캐시 두 필드도 여기 소속이고, 초기값을 명시한다.
+`offsetCache`/`offsetCacheValidUpTo`/`offsetSetUpTo`가 이 열거에
 빠져 있어서 스펙상 존재하지 않는 필드였고, 초기값도 안 적혀 있었다.
 `bk.N`이 `nil`로 시작하는 lazy 규칙(그래서 `recompute`가 `bk.N or 0`으로
 방어한다)을 그대로 따르면 `offsetCacheValidUpTo`도 `nil`인데, `getOffsetAt`은
@@ -1891,8 +1937,8 @@ Dispatch.getOffsetAt(ownerKey, i): number      -- [2026-08-21 5라운드] 그 �
   않는다. `base/slot-plan.md`의 `materializeSlotTree`가 소스.) 이 절이
   `offsetSetUpTo`에 대해 잡아낸 것과 정확히 같은 종류의 nil 역참조다.
 
-**[신설, 2026-08-18 구현 전 QA 3라운드] `bk.N`의 수명주기 — 두 owner
-타입(물리 `inst`, Slot 자신) 모두 같은 규칙 하나로 통일.** 이전엔
+### [신설, 2026-08-18 구현 전 QA 3라운드] `bk.N`의 수명주기 — 두 owner 타입(물리 `inst`, Slot 자신) 모두 같은 규칙 하나로 통일.
+이전엔
 `bk.N`을 "`Dispatch.drive`가 최초 배열 파트 순회 시점에 이미 아는, 저작
 시점에 고정된 값"으로만 서술했는데, `base/slot-plan.md`의 "재귀
 메커니즘" 절이 같은 `recompute`/`getBookkeeping`을 **Slot 자신**을
@@ -1951,7 +1997,7 @@ Slot의 자식 개수는 생애주기 내내 바뀐다(그게 Slot의 존재 이
 자체는 안 생김 — `None`이 필요한 이유는 순회 순서 보존이 아니라 "채워짐
 여부 구별과 접근 비용" 쪽.
 
-**recompute — 매번 전체 순회, `Get` 가드로 캐스케이드만 방지**:
+### recompute — 매번 전체 순회, `Get` 가드로 캐스케이드만 방지:
 
 **✅ [해결, 2026-08-18 구현 전 QA 2라운드 후속] 아래 의사코드를 배치
 등록 중 안전하지 않게 만들던 크래시(`RC-1`)는 해결됨 — 해법은 "배치
@@ -2008,7 +2054,7 @@ mutate**하는 게 바로 그 반대 방향 쓰기. "State가 자기 Source에 `
 아니라 이미 있는 단방향 흐름 원칙을 recompute라는 구체 지점에 적용한
 것뿐, 그래서 별도 방어 로직도 필요 없음.
 
-**⭐ [2026-08-21 구현 전 QA 5라운드 G절, 사용자 확정] 이 절이 두 번 고쳐졌다.**
+### ⭐ [2026-08-21 구현 전 QA 5라운드 G절, 사용자 확정] 이 절이 두 번 고쳐졌다.
 물리 삽입 op(당시 가칭 `mountInst`, 확정 이름은 `nativeInsert`)에 삽입 위치를
 어떻게 주느냐는 질문에서 결함 둘이 드러났고,
 사용자가 제시한 방향으로 정리됐다:
@@ -2152,7 +2198,7 @@ M6)과 prefix 복원값뿐이다 — M6 손 트레이싱에서 splice와 함께 
 **앞**에서 부른다. 깨지는 건 **한 콜백에서 CRUD를 두 번** 할 때뿐이고,
 그래서 여섯 라운드의 감사와 세 번의 code-review를 통과해 살아남았다.
 
-**⭐ [2026-08-21, 2026-08-26 재작성] 캐시 무효화 — 모양은 하나, 인덱스는 넷**
+### ⭐ [2026-08-21, 2026-08-26 재작성] 캐시 무효화 — 모양은 하나, 인덱스는 넷
 
 **무효화는 두 필드를 **둘 다** 내린다** — 구조가 바뀌면 캐시도 낡고 `Set`도
 다시 해야 한다(위 "두 필드" 절). 모양은 둘 다 같고 아래 표의 인덱스가 똑같이
@@ -2208,8 +2254,8 @@ bk.offsetSetUpTo        = math.min(bk.offsetSetUpTo,        ?)
    없었다"*(`H-3`)를 닫는 것이라 같은 상태로 되돌아가 있었다. 짝은
    `base/slot-plan.md`의 `H-29` 규약 3번.
 
-**⭐⭐ [2026-08-26 확정, 8라운드 `H-119`] `recompute`를 명시 호출하는 자리는
-전부 재진입 게이트를 먼저 본다.** `H-101`의 재진입 차단은 실체가
+### ⭐⭐ [2026-08-26 확정, 8라운드 `H-119`] `recompute`를 명시 호출하는 자리는 전부 재진입 게이트를 먼저 본다.
+`H-101`의 재진입 차단은 실체가
 `gatedRecompute` 안의 두 검사(`blocker:IsOn()` / `bk.recomputeBlocker:IsOn()`)
 인데, **명시 호출 경로는 그걸 안 거친다** — `recompute` 자신은 머리에서
 `bk.recomputeBlocker:On()`만 하고(멱등 세팅) 재진입을 검사하지 않기 때문이다.
@@ -2236,7 +2282,8 @@ bk.offsetSetUpTo        = math.min(bk.offsetSetUpTo,        ?)
 호출부를 안 고쳐도 되지만 *"명시 호출은 반드시 돈다"*는 `H-19`의 표면 의미가
 바뀌고, 조기 반환 시 되감기 신호 유지 요구는 어차피 똑같다.
 
-**`recompute`도 이 캐시 위에 얹힌다** — `1..N`을 순서대로 도는 함수라 매 자리에서
+### `recompute`도 이 캐시 위에 얹힌다
+— `1..N`을 순서대로 도는 함수라 매 자리에서
 `getOffsetAt`이 한 칸씩만 이어붙이므로 전체가 O(N)이고, 별도 접두합 로직을 따로
 두지 않는다. (사용자: *"함수를 나눠야할 이유를 모르겠음. 하나로 두는게 나아보임."* —
 `recompute`는 **하나의 함수**다. **[2026-09-08 `H-483` 정정]** 다만 그 안에 "이 자리가
@@ -2372,7 +2419,7 @@ local function recompute(ownerKey, bk)
 end
 ```
 
-**⭐⭐ [2026-08-25 신설, 7라운드 `H-101`/`H-102`] 재진입과 되감기.**
+### ⭐⭐ [2026-08-25 신설, 7라운드 `H-101`/`H-102`] 재진입과 되감기.
 
 - **재진입 경로는 실재한다** — `offset:Set(abs)`가 **동기 전파**라 그
   offset을 관측하는 사용자 코드가 그 자리에서 같은 owner를 건드릴 수
@@ -2472,8 +2519,8 @@ Slot 자신이 `ownerKey`인 재귀 케이스는 `N`이 생애주기 내내 바�
 `Get() ~= sum`일 때만 `Set`해서 안 바뀐 앞쪽 위치들은 캐스케이드가 안
 일어나게 막음.
 
-**`setLength` 구현 — leaf-lifetime 경로(`bindLifetime`/`unbindLifetime`),
-`:Subscribe()` 아님(2026-08-09 여섯 번째 세션).** **[재작성, 2026-08-18
+### `setLength` 구현 — leaf-lifetime 경로(`bindLifetime`/`unbindLifetime`), `:Subscribe()` 아님(2026-08-09 여섯 번째 세션).
+**[재작성, 2026-08-18
 구현 전 QA 2라운드 후속 — `RC-1` 해결]** `setLength`는 더 이상 `recompute`를
 직접 부르지 않는다 — State든 상수든 항상 아래 `gatedRecompute` 하나를
 경유하고, 그 함수가 `blocker:IsOn()`을 확인해 배치 등록 중이면 건너뛴다
@@ -2587,8 +2634,7 @@ end
   끈 뒤 마지막에 한 번 명시적으로 부른다(그 게이트가 존재하는 이유 자체가
   등록마다 도는 걸 막는 것이다).
 
-**⭐ [2026-08-21 구현 전 QA 5라운드 `C-4`] 부기 키와 생명주기 앵커는 별개다 —
-4라운드 `D-56`의 결론을 되돌린다.**
+### ⭐ [2026-08-21 구현 전 QA 5라운드 `C-4`] 부기 키와 생명주기 앵커는 별개다 — 4라운드 `D-56`의 결론을 되돌린다.
 
 4라운드는 "`ownerKey`가 Slot일 수 있으니 **백엔드의 `bindLifetime`이 Slot을
 첫 인자로 받는 경우를 핸들링**하고, `isBoundAlive`에 세 번째 분기를 둬라"로
@@ -2716,7 +2762,8 @@ Slot 이 effect 나 다른 요소들을 소유할 수가 없다 … 실제 obser
   `:List`/Slot이 정본 소유자다. **개별 키 재발행은 이것과 무관하게 정상
   경로다** — 반응형 재발행은 `Dispatch.process(inst, k, v, 1)`로 온다.
 
-**`setOffsetSource`의 즉시 계산(2026-08-18 신설, 2026-08-21 G절에 정리)** —
+### `setOffsetSource`의 즉시 계산(2026-08-18 신설, 2026-08-21 G절에 정리)
+—
 등록되는 그 자리에서 **`Dispatch.getOffsetAt(ownerKey, i)`**(= 베이스 +
 `bk.lengthList[1..i-1]` 합)를 구해 곧바로 `:Set`한다. `source == None`이면
 **얼리 리턴** — 발행할 채널이 없으니 계산할 이유가 없고, 그 자리 숫자가
@@ -2887,7 +2934,7 @@ quad-web의 해당 Handler는 offset 변경 관측 시 아무것도 안 하는 n
 물리 인덱스에서 해야 하는지를 위해서만 부기됨. base 레벨 로직은 완전히
 동일, backend Handler의 "무엇을 하는가"만 다름.
 
-**`Slot.Length`와 `Slot.Offset`은 별개(사용자 질문으로 명시화)**:
+### `Slot.Length`와 `Slot.Offset`은 별개(사용자 질문으로 명시화):
 `Length`는 Slot이 스스로 노출하는 순수 출력값(지금 실제로 마운트된
 개수) — "n개 검색됨" 같은 UI에 그대로 써도 되고, 동시에 위 `setLength`가
 읽는 바로 그 값(하나의 State가 두 용도를 겸함). `:List`가 filter 탈락을
@@ -2989,9 +3036,8 @@ function StateHandler.process(inst, k, state, index)
 end
 ```
 
-**[정정, 2026-08-09 여섯 번째 세션] `:Subscribe()`/`:Unsubscribe()`가
-아니라 `bindLifetime`/`unbindLifetime`을 씀 — 원래 이 절이 "leaf가
-아니니 `:Subscribe()`가 유일한 선택"이라고 적어뒀던 게 틀림.** `:Subscribe()`/
+### [정정, 2026-08-09 여섯 번째 세션] `:Subscribe()`/`:Unsubscribe()`가 아니라 `bindLifetime`/`unbindLifetime`을 씀 — 원래 이 절이 "leaf가 아니니 `:Subscribe()`가 유일한 선택"이라고 적어뒀던 게 틀림.
+`:Subscribe()`/
 `:Unsubscribe()`는 **`inst`와 아예 무관한 전역/독립** Observer(모듈
 최상위에 두는 디버그 print용 등)를 위한 전역 GC 방지 테이블 전용 —
 "leaf가 아니면 `:Subscribe()`"가 아니라 "**`inst`에 안 묶이면**

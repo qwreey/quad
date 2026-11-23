@@ -1,3 +1,10 @@
+---
+format: 1
+title: Relate — inst와 임의의 값을 weak하게 엮는 범용 릴레이션 프리미티브
+description: Relate는 inst를 weak 키로 임의 값을 엮는 범용 릴레이션(SetWeak/GetWeak/SetStrong/GetStrong) — 기본은 SetWeak, 두 Relate 사이 상호 강참조 순환 위험, 쓸지 말지 체크리스트.
+keywords: [weak table, 약한 참조, ephemeron, GC leak, 메모리 누수]
+status: active
+---
 # Relate — inst와 임의의 값을 weak하게 엮는 범용 릴레이션 프리미티브
 
 **상태**: base — 2026-08-08 세션에서 신설, 확정. `base/dispatch-core-plan.md`의

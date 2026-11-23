@@ -1,3 +1,10 @@
+---
+format: 1
+title: "타입 시스템의 한계와 그 대응 — quad 전역 규약"
+description: "Luau 타입 체커가 quad 설계에 못 해주는 것과 그 우회 규약 — 재귀 제네릭, 타입 함수, 복잡도 한도, 마커 타입, 체커 버전별 실측(8.x). 새 타입·API 설계 전에 볼 것"
+keywords: [type checker limits, 타입 에러 우회, new solver, 신 솔버, covariance, complexity limit]
+status: active
+---
 # 타입 시스템의 한계와 그 대응 — quad 전역 규약
 
 > **⚠️ [2026-09-15 사실 정정 — 8.21]** 이 문서의 "구 솔버(`luau-analyze`)·신 솔버(`luau-lsp`)" / "두 솔버" 표기는 **둘 다 신 솔버**였다 — `luau-analyze` 0.734는 기본값이 신 솔버이고(`--solver=old`만 구 솔버), 진짜 구 솔버는 `read` 필드를 거부해 quad 타입을 못 읽는다. 그 표기는 "Luau 빌드 두 벌(luau 0.734 CLI / luau-lsp 1.69.0 내장 release 729)"로 읽을 것. **[같은 날 사용자 결정] 전제는 신 솔버다** — *"구솔버는 요즘 버려, 켜는게 standard 라서 신 솔버 기준으로 가면 될것 같아 … 두 솔버 모두 충족하는 타입을 만들 방법이 없고 … index/keyof 나 type function 도 신 솔버 없이 못 써"*. 구 솔버 호환은 목표가 아니다(설치 문서 3단계가 이미 `LuauSolverV2=true`를 요구).
@@ -853,6 +860,8 @@ Modifier·Source·Ref·AttrKey·Attr)이 유니언에선 무진단 통과. 런�
 `<Class>Modifier.Apply`가 `(self: X, factory: (X) -> U)`로 재귀였다 — 그래서 8.8절의
 클래스 태그 마커를 넣어도 형제 클래스 Modifier가 통과했다(`self: any`만 바꿔도
 factory 인자의 재귀만으로 샌다).
+
+### 8.9의 처방과 인접 실측
 
 **처방(사용자 확정)**:
 1. `Apply: <U>(self: any, factory: (any) -> U) -> U` — 재귀 포기. 주석 붙인

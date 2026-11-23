@@ -1,3 +1,10 @@
+---
+format: 1
+title: 컴포넌트화 (Roblox 기본 오브젝트 이외의 사용자 정의 컴포넌트)
+description: 컴포넌트 = 플레인 함수(자기 store 자동 소유 매직 폐기); Source는 store:Of(key)로 전달, 경계의 modifier·Ref는 named parameter로, 다중 루트 반환 제거, Modifier.Overridden.
+keywords: [custom component, 컴포넌트 합성, props, Compose·Fusion·Vide 비교, multi-root]
+status: active
+---
 # 컴포넌트화 (Roblox 기본 오브젝트 이외의 사용자 정의 컴포넌트)
 
 **상태**: base — 2026-08-04 세션(6차 라운드 이후) 채팅 논의로 핵심 골격 +

@@ -1,3 +1,10 @@
+---
+format: 1
+title: 이벤트 바인딩 — self 미전달, `None`/`nil`로 disconnect
+description: 이벤트 핸들러는 self(Instance)를 받지 않는다; 이벤트도 store-bind 가능하고 None/nil이면 disconnect; 문자 키 이벤트는 콜백 하나, 여럿은 q.OnEvent (3.4.0).
+keywords: [event binding, 이벤트 연결, RBXScriptSignal, Connect, disconnect sentinel]
+status: active
+---
 # 이벤트 바인딩 — self 미전달, `None`/`nil`로 disconnect
 
 > **[2026-10-20 — 3.4.0]** 문자 키 이벤트는 그대로(한 이벤트에 콜백 하나 — 손으로 쓸 때의 편의). 같은 이벤트를 여럿 거는 배열부 디스크립터 `q.OnEvent "Class" "Name" (fn)`이 생겼다(`quad-roblox/src/Handlers/OnEvent.luau`, `base/surface-plan.md`).

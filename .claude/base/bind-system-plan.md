@@ -1,3 +1,10 @@
+---
+format: 1
+title: Bind 시스템 — 인스턴스 생성·이벤트 네이밍 인체공학 + 분할 색인
+description: props 테이블이 인스턴스가 되는 인체공학(생성기 산출 D, New 커링, 값 유니언 정본, New 파이프라인 의사코드, 문자열 키 이벤트)과 디스패치·반응형·Store 분할 문서 색인. 3.4.0부터 생성 표면은 q.Elem.
+keywords: [instance creation, element factory, code generation, 코드 생성기, event naming]
+status: active
+---
 # Bind 시스템 — 인스턴스 생성·이벤트 네이밍 인체공학 + 분할 색인
 
 > **[2026-10-20 — 3.4.0 표면]** 이 문서의 인스턴스 생성 표면 `D.<Class>{…}`/`q.Declaration`/`D.New`는 지금 `q.Elem "Class" {…}`다(`base/surface-plan.md`). 생성 순서·props 테이블 규칙은 그대로.
@@ -162,8 +169,8 @@ Declaration`/`DeclarationMapper`/`DeclarationModifier`, 생성 폴더 `quad-robl
 "코드 스타일 — 네이밍 케이싱" 절. 비용 조사와 갈래 판단은
 `research/public-surface-pre-adoption-review.md` (1)번 항목.
 
-**인스턴스 생성 — 호출 모양은 PA님 코드 그대로, 타입은 생성기가 만든다
-([2026-08-18 구현 전 QA에서 후자를 정정])**: 처음 제안했던 "필드=1급 타입
+### 인스턴스 생성 — 호출 모양은 PA님 코드 그대로, 타입은 생성기가 만든다 ([2026-08-18 구현 전 QA에서 후자를 정정]):
+처음 제안했던 "필드=1급 타입
 경로, 문자열=폴백"이라는 2트랙 구상보다 실제 호출 모양은 더 단순했음
 (`DeclarativeInstance.luau:104-160`) — **제네릭 생성자 함수 하나 +
 자주 쓰는 클래스를 필드로 미리 채운 정적 테이블**(`constructor.Frame =
@@ -226,8 +233,8 @@ D.Frame = New<<Frame>> "Frame" :: (({ ...타입명시 }) -> Frame)
   커버"라는 옛 서술은 런타임에 대해서만 맞다** — 타입은 `D` 범위 안만
   정확하고 밖은 `any`다.
 
-**⭐ [2026-09-02 신설, M5 단위 ② — round14 `H-298` (a) 사용자 확정] `D`가
-찍는 값 유니언의 정본.** 생성기(`scripts/gen-d.py`)가 이 정의로 찍고, 여기가
+### ⭐ [2026-09-02 신설, M5 단위 ② — round14 `H-298` (a) 사용자 확정] `D`가 찍는 값 유니언의 정본.
+생성기(`scripts/gen-d.py`)가 이 정의로 찍고, 여기가
 소스다:
 
 - **스칼라 프로퍼티**: `(T | TweenData<T> | StateMarker<T | Tween<T>> | None)?` — **[2026-09-07 마커 — 사용자 결정]** State 팔은 공변 마커 하나(`typing-limits.md` 8.11; 옛 `State<T> | State<Tween<T>>` 둘·유니언 T의 멤버별 팔 `H-353`은 소멸). 이벤트 슬롯도 `콜백 | StateMarker<콜백> | None`. **[2026-09-06 M11 단위 ① `H-326` 정정]** 옛 `(T | State<T> | Tween<T> | None)?`엔 `State<Tween<T>>`(`Animate`/`:Compute`의 반환)가 빠져 있었고, 새 솔버 `State` 불변성 때문에 State 멤버 둘을 각각 나열한다(생성기는 타입별 별칭 `PVn`, 바깥 Tween은 데이터부 — `tween-plan.md` "타입 대수" 절). `Tween<T>`은
@@ -273,8 +280,8 @@ D.Frame = New<<Frame>> "Frame" :: (({ ...타입명시 }) -> Frame)
   `quad-roblox/dump/api-surface.json`(개수는 여기서 안 센다), 전 클래스
   실생성 가능성은 Studio 실측으로 확인.
 
-**⭐ [2026-08-27 신설, 9라운드 `H-139`] `New(name)(props)` 파이프라인 의사코드 —
-네 문서에 흩어져 있던 순서를 한 자리에.** 사용자 지시: *"실 구현 전에
+### ⭐ [2026-08-27 신설, 9라운드 `H-139`] `New(name)(props)` 파이프라인 의사코드 — 네 문서에 흩어져 있던 순서를 한 자리에.
+사용자 지시: *"실 구현 전에
 의사코드를 써보자. 그걸로 인해서 감추어졌던 설계 결함이나 폭탄이 발견된 경우가
 많아서, 커지기 전에 확인해볼 필요가 있음. 중요 계층이라서"*. 각 단계의 소스는
 주석의 문서이고 **여기는 순서만 확정**한다 — 단계 안의 규칙은 그 문서가 정본.
@@ -370,7 +377,8 @@ function Dispatch.drive(inst, flattened)   -- [2026-09-04] 첫 줄이 `flatten(f
 end
 ```
 
-**이 의사코드를 쓰면서 드러난 것**(결정은 `archive/v2-initial-implementation/pre-implementation-handtrace-round9-followup.md`의
+### 이 의사코드를 쓰면서 드러난 것
+(결정은 `archive/v2-initial-implementation/pre-implementation-handtrace-round9-followup.md`의
 `H-139` 절 — 여기선 목록만):
 - **배치를 닫는 자리** — 처음엔 *"어디에도 안 적혀 있다"*고 보고 해시 파트
   앞에서 닫는 모양으로 썼는데, **틀렸다**(감사 1라운드가 잡음):
@@ -449,8 +457,8 @@ end
     문서에 "루트는 직접 `.Parent =`, 그 아래는 절대 직접 하지 말 것"을 같이
     적을 것(`archive/surveys/2026-08-06-documentation-content-map.md` 대상).
 
-**이벤트 바인딩 — `On.EventName` 도트액세스 안 씀, PA님 방식(평범한 문자열
-키 + 런타임 리플렉션)으로 전환**: `DeclarativeInstance.luau:13-91`의
+### 이벤트 바인딩 — `On.EventName` 도트액세스 안 씀, PA님 방식(평범한 문자열 키 + 런타임 리플렉션)으로 전환:
+`DeclarativeInstance.luau:13-91`의
 `assign(instance, key, value)`가 `ReflectionService:GetPropertiesOfClass`/
 `GetEventsOfClass`로 클래스별 프로퍼티/이벤트 타입을 캐싱해두고, 키가
 `RBXScriptSignal` 타입이면 자동으로 `instance[key]:Connect(value)`로 처리함

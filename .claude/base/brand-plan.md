@@ -1,3 +1,10 @@
+---
+format: 1
+title: `Brand` — 런타임 nominal 타입 판별 통합 메커니즘
+description: Brand()로 런타임 nominal 타입 판별을 통합 — 브랜드마다 weak 집합 하나, 다중 태깅, :Register/:Is, 포함 관계는 isX 술어 합성, duck-typing 금지; 팩토리는 quad-types에.
+keywords: [nominal typing, 런타임 타입 판별, type guard, instanceof, Q161]
+status: active
+---
 # `Brand` — 런타임 nominal 타입 판별 통합 메커니즘
 
 > **[2026-08-13 아홉 번째 세션] `bind-system-plan.md`에서 분리됨.**
@@ -47,7 +54,9 @@ Store인가/Tag인가" 판별, 또는 PropertyHandler의 `process` 내부에서
 로직 0" 서술(`quad-types-plan.md`)은 이 팩토리 하나만큼 예외다. 아래 의미론(weak 집합·자기 등록·
 다중 태깅·역조회 없음·무의존)은 그대로이고, 아래 코드 블록의 `TweenBrand`는 이제 quad-roblox 것.
 
-**[2026-09-08 사용자 결정 — 프로바이더 브랜드의 계약(round3 §4 Q27)]** 프로바이더·플러그인은 자기
+### [2026-09-08 사용자 결정 — 프로바이더 브랜드의 계약(round3 §4 Q27)]
+
+프로바이더·플러그인은 자기
 브랜드 술어를 **모듈 최상위 `is<Brand>` 필드**로 설치한다(`quad.isTween`, 장래 `quad.isSpring`). 그
 필드가 곧 등록이다 **[2026-09-28 Q106 정정 — 필드는 계약 그대로이되 "무엇이 브랜드 술어인가"의 표시는 아래 배너의 `BrandPredicates` 등록이 한다]** — quad-base의 무매치 진단(`Dispatch/Diagnostics.luau` `brandNameOf` — **[2026-10-20 `H-902`]** 옛 자리 `Dispatch/init.luau`)은 모듈에서 `is*`
 함수 필드를 스캔해 ~~base 목록보다 먼저 시도하고~~(**[2026-10-01]** base 목록은 없어졌다 — 아래 2026-10-01 배너), 이름의 `is` 뒤를 브랜드 이름으로 쓴다. 별도 등록
@@ -81,7 +90,9 @@ quad 값 힌트(`Store`/`Context`/`Provider` 전용 힌트는 이름이 목록�
 정보성 있으려면 전부 보여주는게 문제는 없는것 같아."* 위 2026-09-28 code-review 뒤 결정이 base 등록을 뺀 이유("Dispatch가
 읽지 않는 넷째 목록")는 Dispatch가 이제 그 등록만 읽으므로 사라졌다 — 목록이 넷에서 하나 줄었다.
 
-**`Brand()`가 브랜드 객체 하나를 만든다.** 그 객체가 weak-key 집합 하나를
+### `Brand()`가 브랜드 객체 하나를 만든다.
+
+그 객체가 weak-key 집합 하나를
 들고, 값은 **자기가 속한 브랜드에 스스로 등록**한다.
 
 ```lua
@@ -122,14 +133,18 @@ EpochBrand:Register(source)
 직접 해당 브랜드를 가져와 등록하면 … `isXXXX`에서 각각의 구현을 넣을 필요가
 없어짐. 따라서 외부 확장도 쉬워진다."*
 
-**[2026-10-01 내부 정리 — 사용자 결정] 두 번째 능력 브랜드 `BindableBrand`**(`EpochBrand`처럼 여러 타입이 자기
+### [2026-10-01 내부 정리 — 사용자 결정] 두 번째 능력 브랜드 `BindableBrand`
+
+(`EpochBrand`처럼 여러 타입이 자기
 브랜드 옆에서 같이 등록 — 지금은 Observer/Effect). `bindLifetime`/`unbindLifetime`/`canExecute`가 타입 분기 대신
 이 멤버십 하나만 보고, 회원의 훅(`_assertBindable`/`_afterBind`/`_beforeUnbind`)과 계약 필드 `Subscribed`를 쓴다
 (`base/lifecycle-pattern.md`의 "(0.5)" 절 배너). **내부 전용이라 `isX` wrapper도 `q.` 재노출도 없다** — 아래
 "`isX` wrapper" 절의 예외이고, 쓰는 자리가 `LifetimeHandle.luau` 하나라 `:Is`를 직접 부른다. 공개 등록 표면은
 백로그(`backlog/bindable-brand-publication.md`).
 
-**[2026-10-06 round14 Q161 — 사용자 결정] 첫 공개 능력 브랜드 `q.Protocols.DispatchHint`.** 능력 브랜드는 처음부터
+### [2026-10-06 round14 Q161 — 사용자 결정] 첫 공개 능력 브랜드 `q.Protocols.DispatchHint`.
+
+능력 브랜드는 처음부터
 **집합 테이블 하나**(`module.Protocols`)로 노출하고 이번엔 안내 브랜드만 채운다 — Bindable·Epoch는 프로토콜을 계약으로
 낼 준비가 될 때 같은 테이블에 키를 더한다(키 추가는 BREAKING 아님). `BrandPredicates`는 그 테이블에 넣지 않는다(이름
 붙이기용 술어 등록부 — 종류가 다름). 멤버는 Dispatch 매치 실패 때 불리는 훅 `__dispatchHint(key) -> string?`을 갖는다
@@ -139,7 +154,9 @@ EpochBrand:Register(source)
 더 붙일 수 있는 구조가 되려면 런타임과 똑같게 [string] -> Brand? 가 되어야할듯"*). 훅 `__dispatchHint`는 여전히 타입에 싣지 않는다. 브랜드 객체 자체는 `Brand.luau`의 `DispatchHintBrand`(사본 단위)이고
 `Protocols.DispatchHint`가 그것을 가리킨다.
 
-**역조회는 없다** — "이 값이 대체 무엇인가"를 되묻는 창구는 제공하지 않는다.
+### 역조회는 없다
+
+— "이 값이 대체 무엇인가"를 되묻는 창구는 제공하지 않는다.
 코퍼스가 실제로 쓰는 건 전부 `isX` 형태의 **멤버십 질문**뿐이고, 역조회를 하는
 자리는 전수 조사에서 하나도 없었다(사용자 확인: *"확실히 의미가 없어진것 같습니다
 필요하진 않아요."*).
@@ -203,8 +220,9 @@ end
   합성으로 표현할 수가 없다(`isEpoch`가 `isSource`를 알아야 할 이유가 없고,
   `Source`가 아닌 원천도 참여해야 한다). 이게 다중 등록의 정당한 용례다.
 
-**정정 — `isSource`는 별도로 필요함, 다섯 번째 세션의 "불필요" 서술을
-뒤집음(2026-08-07 여덟 번째 세션).** 그때는 "State면 충분한 용도"만
+### 정정 — `isSource`는 별도로 필요함, 다섯 번째 세션의 "불필요" 서술을 뒤집음(2026-08-07 여덟 번째 세션).
+
+그때는 "State면 충분한 용도"만
 염두에 뒀지만, `Source`는 State보다 진짜로 더 많은 능력(`:Set`/`:Emit`)을
 가진 진짜 서브타입이라 "이 값이 (읽기 전용이 아니라) 쓰기도 되는
 원천인가"를 알아야 하는 코드는 `isState`만으론 부족함 — `isSource`를
@@ -214,9 +232,9 @@ end
 문서가 서로 모순돼 있었음). `base/modifier-plan.md`의 "`isState(x): boolean` 필요" 절에 있던 "별도 `isSource` 불필요" 서술은
 `session/2026-08-07-08-none-sentinel-dispatch-brand.md`에서 이미 정정됨.
 
-**갭 보강 — `isRef`/`isPreRef`/`isModifier`가 목록에서 빠져있던 것
-추가(2026-08-07 열 번째 세션), 이후 `isRef`/`isPreRef` 관계 자체가
-재정정됨(2026-08-09 열한 번째 세션).** 처음엔 `isRef`/`isPreRef`를
+### 갭 보강 — `isRef`/`isPreRef`/`isModifier`가 목록에서 빠져있던 것 추가(2026-08-07 열 번째 세션), 이후 `isRef`/`isPreRef` 관계 자체가 재정정됨(2026-08-09 열한 번째 세션).
+
+처음엔 `isRef`/`isPreRef`를
 `isObserver`와 같은 단순 항등으로 두고 서로 배타적인 형제 브랜드로
 취급(`isRef(preRefInstance)`가 `false`)했으나, 이건 `isState`/`isSource`
 쌍과 비일관적이었음 — `Source`가 State를 구조적으로 만족하듯,
@@ -249,8 +267,9 @@ end
 들어오면 즉시 error" 절이 필요로 해서 이번에
 같이 적음.
 
-**[정정, 2026-08-18 구현 전 QA] `Brand`는 아무 의존성도 갖지 않는다 —
-`None`을 위한 특수 분기를 두지 않는다.** 옛 서술은 판별 창구가 범용
+### [정정, 2026-08-18 구현 전 QA] `Brand`는 아무 의존성도 갖지 않는다 — `None`을 위한 특수 분기를 두지 않는다.
+
+옛 서술은 판별 창구가 범용
 introspection을 겸하려면 `None`도 빠지면 안 되므로 *"내부적으로 `x == None`을
 먼저 확인하는 특수 분기를 하나 두고"* 그 뒤에 레지스트리 조회로 폴백하며,
 `isNone`이 그 특수 분기의 구현체가 된다고 했다. 사용자 판정: *"Brand 는 None 을
@@ -268,8 +287,7 @@ isNone 대신 필요한 곳에서 v == None 하면 되는 일, 혹은 isNone 구
   효용은 `NoneBrand:Is(x)`뿐이고, 그건 `v == None`이 더 싸다. 어느 쪽이든
   `Brand` 쪽 코드는 그대로다.
 
-**duck-typing(예: `type(x) == "table" and x.Compute ~= nil`)을 쓰지 않는
-이유 — 서로 독립된 두 가지(2026-08-20 `B-4`에서 분리 명시)**:
+### duck-typing(예: `type(x) == "table" and x.Compute ~= nil`)을 쓰지 않는 이유 — 서로 독립된 두 가지(2026-08-20 `B-4`에서 분리 명시):
 
 1. **정확성: false positive.** `Peek`가 돌려주는 `T`는 Modifier 필드에 들어갈
    수 있는 **임의의 사용자 값**이다. 사용자가 우연히 `Compute`라는 필드를 가진
@@ -289,8 +307,9 @@ weak-key 레지스트리는 rbvm 네임스페이스 추적(`base/lifecycle-patte
 GC되면 엔트리도 자동으로 사라짐(살려두는 목적의 강참조 레지스트리인
 Observer의 `:Subscribe` 레지스트리와는 반대 성격).
 
-**Luau 타입 narrowing은 자동으로 안 됨 — 명시적 `::` 캐스팅 필요(사용자
-확인, Luau가 원래 그렇게 동작함).** `isX(v)`가 참이어도 Luau 컴파일러가
+### Luau 타입 narrowing은 자동으로 안 됨 — 명시적 `::` 캐스팅 필요(사용자 확인, Luau가 원래 그렇게 동작함).
+
+`isX(v)`가 참이어도 Luau 컴파일러가
 `v`의 정적 타입을 알아서 좁혀주진 않음(TypeScript의 `x is T`류 사용자
 정의 타입 가드를 Luau가 지원 안 함) — `if isState(v) then local s = v ::
 State<any> ... end`처럼 런타임 검증 뒤 명시적 캐스팅을 붙이는 게 실제

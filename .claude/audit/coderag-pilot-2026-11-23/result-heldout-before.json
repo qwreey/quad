@@ -1,0 +1,242 @@
+[
+ {
+  "q": "Context Get 없을 때",
+  "rank": null,
+  "tokens": null,
+  "top": [
+   "base/typing-limits.md:[1066, 1086]",
+   "session-summary.md:[1, 2569]",
+   "session/2026-09-08-04-sugar-implementation.md:[91, 105]"
+  ]
+ },
+ {
+  "q": "Operator 반환 모양 factory",
+  "rank": 1,
+  "tokens": 890,
+  "top": [
+   "base/operator-plan.md:[45, 89]",
+   "base/debounce-throttle-plan.md:[442, 459]",
+   "session/2026-08-12-05-operator-sugar-plan.md:[11, 36]"
+  ]
+ },
+ {
+  "q": "Ref 값 대신 콜백 이유",
+  "rank": null,
+  "tokens": null,
+  "top": [
+   "base/ref-plan.md:[523, 675]",
+   "base/source-state-plan.md:[787, 854]",
+   "base/modifier-plan.md:[290, 434]"
+  ]
+ },
+ {
+  "q": "외부 Instance Relate 키 UB",
+  "rank": 2,
+  "tokens": 1180,
+  "top": [
+   "session-summary.md:[1586, 1598]",
+   "base/relate-plan.md:[33, 60]",
+   "base/ui-shorthand-plan.md:[58, 179]"
+  ]
+ },
+ {
+  "q": "스로틀 trailing 초안 버그",
+  "rank": 1,
+  "tokens": 1665,
+  "top": [
+   "base/debounce-throttle-plan.md:[159, 215]",
+   "session/2026-08-14-08-debounce-throttle-backlog.md:[116, 156]",
+   "base/source-state-plan.md:[734, 786]"
+  ]
+ },
+ {
+  "q": "Claim 디스크립터 재사용",
+  "rank": 1,
+  "tokens": 4472,
+  "top": [
+   "base/claim-plan.md:[39, 138]",
+   "audit/round13-e48-claim-tree-fuzz/README.md:[72, 82]",
+   "audit/decl-typefn-probe-2026-10-16/REPORT.md:[57, 67]"
+  ]
+ },
+ {
+  "q": "OnChange 초기값 발화",
+  "rank": 2,
+  "tokens": 8500,
+  "top": [
+   "audit/studio-docs-2026-09-10.md:[64, 96]",
+   "base/onchange-plan.md:[1, 171]",
+   "audit/m10-events-studio-2026-09-03.md:[45, 52]"
+  ]
+ },
+ {
+  "q": "Fallback 안 Instance 회수",
+  "rank": 1,
+  "tokens": 3121,
+  "top": [
+   "base/fallback-plan.md:[132, 194]",
+   "session/2026-09-08-04-sugar-implementation.md:[57, 61]",
+   "research/public-surface-pre-adoption-review.md:[250, 265]"
+  ]
+ },
+ {
+  "q": "Tag 불변 연산 해법",
+  "rank": null,
+  "tokens": null,
+  "top": [
+   "session-summary.md:[1, 2569]",
+   "base/tag-plan.md:[32, 118]",
+   "audit/round13-e77-teardown-invariants/README.md:[24, 38]"
+  ]
+ },
+ {
+  "q": "Blocker Observer 조합 한계",
+  "rank": null,
+  "tokens": null,
+  "top": [
+   "audit/round13-e63-deps-fuzz/README.md:[38, 66]",
+   "base/source-state-plan.md:[1169, 1262]",
+   "audit/round13-e40-reactive-fuzz/README.md:[92, 99]"
+  ]
+ },
+ {
+  "q": "Store 나중에 Source 끼우기",
+  "rank": 1,
+  "tokens": 4061,
+  "top": [
+   "base/store-plan.md:[47, 151]",
+   "feedback/table-sim-2026-10-16.md:[12, 31]",
+   "base/module-lifecycle-plan.md:[35, 227]"
+  ]
+ },
+ {
+  "q": "에러 메시지 문구 분기 금지",
+  "rank": null,
+  "tokens": null,
+  "top": [
+   "base/error-id-plan.md:[72, 98]",
+   "research/public-surface-pre-adoption-review.md:[234, 249]",
+   "audit/round13-e75-error-prescriptions/scripts/subagent-brief.md:[16, 26]"
+  ]
+ },
+ {
+  "q": "에러 번호 천 자리 영역",
+  "rank": 1,
+  "tokens": 1242,
+  "top": [
+   "base/error-id-plan.md:[54, 71]",
+   "research/release-3.4.0-plan.md:[9, 19]",
+   "session/2026-09-21-03-round12-gemini-judgment.md:[61, 69]"
+  ]
+ },
+ {
+  "q": "Effect 커링 스타일 권장",
+  "rank": 2,
+  "tokens": 49534,
+  "top": [
+   "session/2026-08-07-07-state-apply-effect-subscribe.md:[5, 58]",
+   "base/effect-plan.md:[1, 1141]",
+   "session/2026-08-07-06-ref-preref-api.md:[5, 80]"
+  ]
+ },
+ {
+  "q": "Brand weak-key 집합",
+  "rank": 1,
+  "tokens": 6237,
+  "top": [
+   "base/brand-plan.md:[38, 162]",
+   "session/2026-08-21-03-epoch-brand-promotion-and-flatten.md:[60, 74]",
+   "session/2026-08-07-08-none-sentinel-dispatch-brand.md:[5, 168]"
+  ]
+ },
+ {
+  "q": "InitXxx 멱등 처리",
+  "rank": 3,
+  "tokens": 6288,
+  "top": [
+   "session/2026-08-19-01-new-initxxx-composition-relate-guard.md:[1, 115]",
+   "session-summary.md:[1489, 1507]",
+   "base/module-lifecycle-plan.md:[35, 227]"
+  ]
+ },
+ {
+  "q": "AttrKey 캐시 키 기준",
+  "rank": null,
+  "tokens": null,
+  "top": [
+   "base/attribute-plan.md:[213, 392]",
+   "base/typing-limits.md:[374, 390]",
+   "base/architecture.md:[396, 530]"
+  ]
+ },
+ {
+  "q": "Revision 올리는 주체",
+  "rank": null,
+  "tokens": null,
+  "top": [
+   "base/README.md:[1, 48]",
+   "session-summary.md:[1657, 1731]",
+   "base/effect-plan.md:[975, 1126]"
+  ]
+ },
+ {
+  "q": "메모리 실행 예산 상한",
+  "rank": null,
+  "tokens": null,
+  "top": [
+   "session/2026-10-02-01-oom-choom-memory-budget.md:[76, 82]",
+   "research/release-4.0.0-plan.md:[29, 47]",
+   "session/2026-09-26-01-autonomous-loop.md:[5, 12]"
+  ]
+ },
+ {
+  "q": "test.sh ALL PASS 세기",
+  "rank": null,
+  "tokens": null,
+  "top": [
+   "session/2026-08-28-03-m2-unit1-common-base.md:[16, 26]",
+   "session/2026-11-19-01-comment-cleanup-merge.md:[101, 112]",
+   "audit/naming-arritem-2026-10-16/gemini.md:[1, 260]"
+  ]
+ },
+ {
+  "q": "주석 Ref 꼬리 형식",
+  "rank": null,
+  "tokens": null,
+  "top": [
+   "audit/round13-e28-errors-xref/apply-log.md:[1, 54]",
+   "qa-request/code-quality-review-round15.md:[451, 535]",
+   "session/2026-11-19-01-comment-cleanup-merge.md:[120, 126]"
+  ]
+ },
+ {
+  "q": "감사자 병렬 호출 금지",
+  "rank": null,
+  "tokens": null,
+  "top": [
+   "session/2026-08-18-01-pre-implementation-qa-applied.md:[151, 171]",
+   "session/2026-09-08-03-cumulative-audit.md:[78, 93]",
+   "session/2026-08-13-10-corpus-audit-parallel-agents.md:[88, 96]"
+  ]
+ },
+ {
+  "q": "CHANGELOG Unreleased 한 줄",
+  "rank": null,
+  "tokens": null,
+  "top": [
+   "audit/round13-e80-changelog-fixed/README.md:[181, 201]",
+   "session/2026-09-28-01-round13-batch-reply.md:[131, 135]",
+   "audit/gemini-core-2026-10-15/AGY_REPORT.md:[208, 259]"
+  ]
+ },
+ {
+  "q": "doc-snippets 표시 어휘",
+  "rank": null,
+  "tokens": null,
+  "top": [
+   "research/public-surface-pre-adoption-review.md:[284, 301]",
+   "audit/naming-marker-helper-2026-11-06/codex-gpt-6-luna.md:[1, 9]",
+   "base/README.md:[1, 48]"
+  ]
+ }
+]

@@ -1,0 +1,222 @@
+[
+ {
+  "q": "type function pcall",
+  "rank": 1,
+  "tokens": 2323,
+  "top": [
+   "base/typing-limits.md:[1124, 1133]",
+   "session-summary.md:[1586, 1598]",
+   "audit/decl-typefn-probe-2026-10-16/REPORT.md:[138, 172]"
+  ]
+ },
+ {
+  "q": "QuadMarker 사본 대입",
+  "rank": 1,
+  "tokens": 1094,
+  "top": [
+   "base/typing-limits.md:[1394, 1400]",
+   "session/2026-10-22-02-official-kits-to-4-0-0-audit.md:[526, 534]",
+   "research/kit-packaging-plan.md:[77, 92]"
+  ]
+ },
+ {
+  "q": "Ref 마커 공변 반공변",
+  "rank": 2,
+  "tokens": 2203,
+  "top": [
+   "session/2026-11-08-01-input-markers-ref-full-audit.md:[10, 19]",
+   "base/typing-limits.md:[1358, 1393]",
+   "base/ref-plan.md:[1, 1302]"
+  ]
+ },
+ {
+  "q": "SourceMarker 불변 쓰기 자리",
+  "rank": null,
+  "tokens": null,
+  "top": [
+   "base/typing-limits.md:[1358, 1393]",
+   "research/public-surface-pre-adoption-review.md:[117, 132]",
+   "session/2026-11-08-01-full-audit-reports/base-roblox-report.md:[21, 30]"
+  ]
+ },
+ {
+  "q": "Slot CRUD API",
+  "rank": 1,
+  "tokens": 23230,
+  "top": [
+   "base/slot-plan.md:[793, 1176]",
+   "session/2026-08-12-15-slot-in-slot-relate-scope-tag-splice-additions.md:[1, 66]",
+   "audit/doc-cleanup-2026-10-15/gemini-b.md:[135, 154]"
+  ]
+ },
+ {
+  "q": "offset 캐시 두 필드",
+  "rank": 1,
+  "tokens": 2394,
+  "top": [
+   "base/dispatch-core-plan.md:[1886, 1939]",
+   "audit/round14-principle-audit/followup-2026-10-02.md:[262, 279]",
+   "base/state-epoch-plan.md:[606, 623]"
+  ]
+ },
+ {
+  "q": "Debounce Handle Flush Cancel",
+  "rank": 1,
+  "tokens": 1355,
+  "top": [
+   "base/debounce-throttle-plan.md:[10, 29]",
+   "audit/round14-principle-audit/reactive-core.md:[5, 7]",
+   "audit/round14-principle-audit/followup-2026-10-02.md:[92, 126]"
+  ]
+ },
+ {
+  "q": "킷 버전 올리기 bump-kit",
+  "rank": 1,
+  "tokens": 2457,
+  "top": [
+   "conventions.md:[356, 364]",
+   "research/kit-packaging-plan.md:[77, 92]",
+   "session/2026-11-08-01-full-audit-reports/kits-report.md:[97, 110]"
+  ]
+ },
+ {
+  "q": "메모리 예산 OOM choom",
+  "rank": 2,
+  "tokens": 1907,
+  "top": [
+   "session/2026-10-02-01-oom-choom-memory-budget.md:[1, 82]",
+   "conventions.md:[410, 420]",
+   "research/release-4.0.0-plan.md:[29, 47]"
+  ]
+ },
+ {
+  "q": "감사자 병렬 금지",
+  "rank": 1,
+  "tokens": 2892,
+  "top": [
+   "conventions.md:[293, 355]",
+   "session/2026-09-08-03-cumulative-audit.md:[5, 23]",
+   "session/2026-09-17-02-round11-defect-hunt.md:[12, 18]"
+  ]
+ },
+ {
+  "q": "세션 기록 자동 요약 작은 에이전트",
+  "rank": 1,
+  "tokens": 1514,
+  "top": [
+   "conventions.md:[215, 234]",
+   "session/2026-10-22-03-kits-session-comment-cleanup.md:[573, 588]",
+   "session-summary.md:[1, 2569]"
+  ]
+ },
+ {
+  "q": "새 raise QuadNNNN 번호",
+  "rank": 1,
+  "tokens": 1806,
+  "top": [
+   "conventions.md:[365, 369]",
+   "base/error-id-plan.md:[1, 121]",
+   "qa-request/post-implementation-review-round13.md:[117, 409]"
+  ]
+ },
+ {
+  "q": "test.sh 판정 exit code",
+  "rank": 1,
+  "tokens": 2447,
+  "top": [
+   "conventions.md:[370, 387]",
+   "audit/round14-reflect-review-2026-10-06/code-review.md:[1, 10]",
+   "base/typing-limits.md:[1246, 1253]"
+  ]
+ },
+ {
+  "q": "Effect cleanup dying",
+  "rank": 1,
+  "tokens": 5573,
+  "top": [
+   "base/effect-plan.md:[723, 862]",
+   "audit/round13-e63-deps-fuzz/README.md:[38, 66]",
+   "audit/round13-e50-teardown-fuzz/README.md:[1, 51]"
+  ]
+ },
+ {
+  "q": "Context Provider 불변 키",
+  "rank": null,
+  "tokens": null,
+  "top": [
+   "session/2026-10-22-02-official-kits-to-4-0-0-audit.md:[350, 357]",
+   "session/2026-10-22-03-kits-session-comment-cleanup.md:[350, 357]",
+   "base/context-plan.md:[14, 27]"
+  ]
+ },
+ {
+  "q": "Tween 패키지 경계",
+  "rank": 1,
+  "tokens": 2147,
+  "top": [
+   "base/tween-plan.md:[468, 506]",
+   "base/architecture.md:[530, 560]",
+   "base/debounce-throttle-plan.md:[646, 659]"
+  ]
+ },
+ {
+  "q": "Modifier Peek 저장된 값",
+  "rank": 1,
+  "tokens": 3009,
+  "top": [
+   "base/modifier-plan.md:[188, 244]",
+   "research/public-surface-pre-adoption-review.md:[169, 194]",
+   "session/2026-08-07-05-override-peek-isstate.md:[5, 126]"
+  ]
+ },
+ {
+  "q": "선언 순서 비균일 재귀 에러 타입",
+  "rank": 1,
+  "tokens": 3279,
+  "top": [
+   "base/typing-limits.md:[1144, 1164]",
+   "research/luau-upstream-order-leak-report.md:[5, 19]",
+   "audit/type-recursive-issue-try-callback/REPORT.md:[297, 323]"
+  ]
+ },
+ {
+  "q": "Claim mapper 기존 트리",
+  "rank": 1,
+  "tokens": 26206,
+  "top": [
+   "base/claim-plan.md:[1, 423]",
+   "session/2026-08-28-02-claim-promotion.md:[76, 128]",
+   "audit/round13-e48-claim-tree-fuzz/README.md:[1, 90]"
+  ]
+ },
+ {
+  "q": "문서 스니펫 게이트 펜스 표시",
+  "rank": 1,
+  "tokens": 2447,
+  "top": [
+   "conventions.md:[370, 387]",
+   "session/2026-11-08-01-full-audit-reports/doc-snippet-prototype-report.md:[78, 119]",
+   "qa-request/post-implementation-review-round16.md:[76, 88]"
+  ]
+ },
+ {
+  "q": "입력 자리 마커 출력 자리 전체형",
+  "rank": 1,
+  "tokens": 4235,
+  "top": [
+   "base/typing-limits.md:[963, 1014]",
+   "session/2026-09-07-02-state-marker-covariance.md:[17, 31]",
+   "session/2026-11-08-01-input-markers-ref-full-audit.md:[20, 29]"
+  ]
+ },
+ {
+  "q": "하나가 두 일을 하지 않는가",
+  "rank": 1,
+  "tokens": 1004,
+  "top": [
+   "conventions.md:[72, 94]",
+   "base/blocker-plan.md:[244, 276]",
+   "research/public-surface-pre-adoption-review.md:[69, 84]"
+  ]
+ }
+]

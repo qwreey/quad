@@ -1,3 +1,10 @@
+---
+format: 1
+title: `quad-types` — 구현 없는 `Quad` 타입 계약 + 컴파일 타임 버전 체크
+description: quad-types는 구현 없는 Quad 타입 계약 패키지(dev-dependency로 둘 때의 소비자 require 크래시 회피); type-version-check와 CheckedQuad<T, Pattern> 컴파일 타임 버전 체크, AddPlugin 체이닝.
+keywords: [type contract, 타입 전용 패키지, version check, 버전 검사, type function]
+status: active
+---
 # `quad-types` — 구현 없는 `Quad` 타입 계약 + 컴파일 타임 버전 체크
 
 **상태**: base — 2026-08-19 세션에 신설·구현·검증까지 완료. 워크스페이스

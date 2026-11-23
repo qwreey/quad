@@ -1,3 +1,10 @@
+---
+format: 1
+title: `Context` — 명시적 값 컨테이너 (2026-09-08 신설·구현)
+description: Context()/Context.Provider는 props로 직접 내려주는 명시적 값 컨테이너(순수 슈거) — 기각된 암묵 맥락(React Context식)과 다름; 불변 확장은 만들지 않음, 2026-09-08 구현.
+keywords: [dependency injection, 의존성 주입, provide/inject, prop drilling, 값 전달]
+status: active
+---
 # `Context` — 명시적 값 컨테이너 (2026-09-08 신설·구현)
 
 **상태**: base — 사용자 방향 확정 + 같은 날 구현(`quad-base/src/Context.luau`, 스펙 `spec.context`). 발단은 문서화

@@ -1,3 +1,10 @@
+---
+format: 1
+title: Ref / PreRef / PostRef — 지연 없는 확정 값 박스
+description: Ref 정본 — 범용 값 박스(`.Value`·`:Set`·`:Callback`·`:Wait`·`:WeakCallback`·`:Unwrap`), retract 때 nil, `.Revision`(Epoch), PreRef 호이스팅·PostRef 발화 시점. Ref 동작을 물을 때 연다
+keywords: [useRef, instance reference, 인스턴스 참조, 생성 직후 콜백, lifecycle timing, 발화 순서]
+status: active
+---
 # Ref / PreRef / PostRef — 지연 없는 확정 값 박스
 
 > **[2026-11-06 — 입력 마커·뷰]** 반공변 팬텀 `__quadRefAccepts`는 `__quadRefIn`으로 이름이 바뀌고 공변 팬텀 `__quadRefOut: () -> T`가 더해졌다. 입력 자리는 `RefMarker`/`RefOutMarker`/`RefInMarker`, 본문은 `q.Marker.toRef`/`toRefOut`/`toRefIn`(뷰 `RefOut`/`RefIn`), `Unwrap`의 수신자는 `self: any` — 근거와 실측은 `typing-limits.md` 8.42. 아래 본문의 `__quadRefAccepts`는 옛 이름이다.
@@ -91,6 +98,9 @@ Instance를 직접 받으므로 — `base/dispatch-core-plan.md` "확정된 디�
   `ref.Value?.()`처럼 호출하는 함수를 Ref에 담아 넘기는 패턴 — React의
   imperative handle과 동일한 이유(비싼 연산이라 온디맨드가 맞음, 값이
   최신인지 아닌지도 애매해짐).
+
+### `Ref` API 모양 — `.Value`·`:Set`·`:Callback`·`:Wait`
+
 - **API 모양**: `.Value`(읽기 전용 필드) + `:Set(value) -> Ref<T>`(쓰기) +
   `:Callback(fn) -> Ref<T>`(콜백 등록, 복수 허용) + `:Wait(thread?) -> Ref<T>`
   (coroutine 컨텍스트에서 사용 — 렌더 함수 바디 안에서 `return` 위에 바로
@@ -433,6 +443,9 @@ Instance를 직접 받으므로 — `base/dispatch-core-plan.md` "확정된 디�
     `(false, "cannot resume dead coroutine")`를 돌려주므로, `:Set`이 그 실패를
     `error`로 올린다 — 위 `:Set` 블록) — 이건 다른 UB 케이스들과 같은 결로
     라이브러리가 방어하지 않고 호출부 책임으로 둠.
+
+### `Ref`의 시그니처·재설정·lazy 규칙
+
 - **제네릭 시그니처(2026-08-07 확정): `Ref<T>(T) -> Ref<T>` — 단일 타입
   파라미터.** **⭐ [2026-08-28 `H-168`, 사용자 확정 — 시그니처 유지] 무인자 `Ref()`는
   `--!strict`에서 타입 에러다**(*"Function expects 1 argument"*, M2 첫 단위 실측). 이
@@ -542,6 +555,8 @@ flatten될 자리는 의미도 없다. 살아남는 것은 **Store/State 값**�
 `refB`로 넘어갔다는 걸 모르는 코드가 `refA.Value`를 계속 유효하다고 믿는
 조용한 버그가 남음 — `PreRef` 재사용 버그(위 절)와 같은 클래스의 문제.
 
+### `Ref` retract 메커니즘
+
 **메커니즘 — retractor가 매번 불린다는 전제 위에서 언바인딩 전담
 (2026-08-12 열한 번째 세션 정정, 2026-08-13 다섯 번째/열네 번째 세션에
 서술 갱신).** 이전 `process`가 반환한 클로저는 store 값이 바뀔
@@ -640,6 +655,8 @@ function RefLeafHandler.process(inst, k, v, index)
 end
 ```
 
+### `Ref` retract 세부 규칙
+
 - **retractor가 언바인딩 전담, `process`는 바인딩 전담** — 겹치는 diff
   로직이 없음. `nextValue == v`(같은 Ref 객체가 스스로 재발행된
   spurious한 경우)만 둘 다 스킵해 콜백이 `nil`→`inst`로 헛되이 두 번 안
@@ -723,7 +740,8 @@ Frame의 children 배열에 각각 리터럴로 놓으면 — `Ref`는 항상 ch
 옵션 문법을 유지할 이유가 없어짐. **(아래 `PreRef`는 이 위치-의존 규칙의
 예외 — 위치 영향을 아예 안 받고 호이스팅됨, 해당 절 참고.)**
 
-**단, "프로퍼티/이벤트 세팅보다도 먼저"는 위치만으론 못 푼다.** 배열
+### 단, "프로퍼티/이벤트 세팅보다도 먼저"는 위치만으론 못 푼다.
+배열
 파트가 해시 파트보다 항상 먼저 처리된다는 보장은 **그 인스턴스의 최초
 props 테이블에 리터럴로 존재하는 항목에 한정**됨 — Modifier를 거쳐
 flatten된 값은 해시 파트(프로퍼티 키)로 존재하게 되고, Store를 거쳐
@@ -736,8 +754,8 @@ flatten된 값은 해시 파트(프로퍼티 키)로 존재하게 되고, Store�
 부작용으로 동기적으로 발화**할 수 있음 — 이때 이벤트 핸들러가 아직 안
 채워진 self-ref를 읽으면 터짐.
 
-**⚠️ [조건 명시, 2026-08-24 6라운드 손 트레이싱 `H-42`] 그 "동기 발화"는
-`Workspace.SignalBehavior`에 조건부다.** 코퍼스 90개+ 문서 어디에도 이 설정이
+### ⚠️ [조건 명시, 2026-08-24 6라운드 손 트레이싱 `H-42`] 그 "동기 발화"는 `Workspace.SignalBehavior`에 조건부다.
+코퍼스 90개+ 문서 어디에도 이 설정이
 한 번도 등장하지 않은 채 무조건 사실처럼 서술돼 있었다.
 
 - `Enum.SignalBehavior`는 `Default`/`Immediate`/`Deferred`. **`Immediate`**에선
@@ -762,6 +780,8 @@ flatten된 값은 해시 파트(프로퍼티 키)로 존재하게 되고, Store�
 - 참고: `base/dispatch-core-plan.md`의 *"프레임 경계는 여전히 안 낀다(yield
   금지)"*는 **quad 자신의 코드가 yield 안 한다**는 얘기라 이 축과 다르다 —
   반박이 아니다.
+
+### `PreRef` 분리와 배치 제약
 
 **해결**: 이 케이스만 별도 타입 `PreRef`로 분리.
 - **구현은 `Ref` 그대로 재사용**(같은 `.Value`/`:Set()`/`:Callback()`/
@@ -788,6 +808,9 @@ flatten된 값은 해시 파트(프로퍼티 키)로 존재하게 되고, Store�
     없음 — `State<Modifier>`를 막기로 한 것(`modifier-plan.md` 7번,
     2026-08-09 세션부터 `isModifier` 기반 명시적 error)과 정확히 같은
     원칙의 재적용.
+
+### `PreRef` 호이스팅
+
 - **`PreRef`는 배열 안 위치의 영향을 안 받는다 — 호이스팅.** 일반
   `Ref`와 달리, 같은 인스턴스의 배열 파트 안에서 다른
   children/`Ref`보다 뒤에 적었어도 그것들보다 먼저 fire됨(자바스크립트
@@ -1059,6 +1082,9 @@ flatten된 값은 해시 파트(프로퍼티 키)로 존재하게 되고, Store�
       자체는 요소 타입으로 `Ref`/`PreRef`를 이미 금지하고 있어(위
       "요소 타입 제약" 절, `slot-plan.md`) 이 관용구가 실제로 문제되는
       자리는 `updateFn` 안에서 호출하는 컴포넌트 함수 내부뿐임.)
+
+### `PreRef`의 나머지 규칙
+
 - **일반 `Ref`도 값으로서는 Store 값 어디로든 전달될 수 있음**(**[2026-09-04
   한정, `H-316`]** 옛 문장의 "Modifier 필드"는 뺐다 — `modifier-plan.md` 4절이
   Ref 계열의 Modifier 필드 진입을 즉시 error로 확정) — Store를 통해 나중에 도착하는 Ref는 그냥 도착한 그 순간
@@ -1129,6 +1155,8 @@ flatten된 값은 해시 파트(프로퍼티 키)로 존재하게 되고, Store�
   index 순서 계약의 귀결) — `PostRef`의 `postRefList`도 그 index 순서
   스윕이 만드는 목록이라 push 순서 = 배열 순서.
 
+### `PostRef` 보장 범위
+
 **보장 범위 — 무엇이 끝나 있고 무엇이 안 끝나 있는가(중요)**
 
 `PostRef`가 fire될 때 **끝나 있는 것**:
@@ -1163,7 +1191,7 @@ flatten된 값은 해시 파트(프로퍼티 키)로 존재하게 되고, Store�
   `Slot:Add`/`:List`로 나중에 추가되는 요소는 정의상 이 `drive` 밖의
   사건이라 당연히 포함 안 됨.
 
-**메커니즘 — pre-pass 한 스윕으로 `PreRef`/`PostRef` 둘 다 처리**
+### 메커니즘 — pre-pass 한 스윕으로 `PreRef`/`PostRef` 둘 다 처리
 
 새 전체 순회를 추가하지 않는 게 핵심(사용자 제안). `Dispatch.drive`의
 기존 pre-pass가 이미 배열 파트를 index 순서로 한 번 훑고 있으므로:

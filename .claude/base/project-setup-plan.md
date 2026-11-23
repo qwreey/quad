@@ -1,3 +1,10 @@
+---
+format: 1
+title: 프로젝트 셋업 — pesde 워크스페이스, `.luaurc`, require 구조
+description: pesde 워크스페이스·mise 툴체인, init.luau 안 require는 @self 필수, 워크스페이스 심볼릭 링크 함정(CLI 테스트는 복사로 relink), .luaurc alias는 편집기 전용, pesde.lock 커밋.
+keywords: [workspace setup, 개발 환경, symlink, relink.sh, rojo, toolchain]
+status: active
+---
 # 프로젝트 셋업 — pesde 워크스페이스, `.luaurc`, require 구조
 
 **상태**: base — `architecture.md`의 "구현 착수: 소스 트리 구조 확정" 절이
@@ -204,7 +211,9 @@ quad-roblox/roblox_packages/
     └── pesde.lock -> ...                          (symlink)
 ```
 
-**⚠️ 문제**: Luau의 standalone require-by-string 구현은 **심볼릭 링크를
+### ⚠️ 문제:
+
+Luau의 standalone require-by-string 구현은 **심볼릭 링크를
 안 따라간다** — 의도된 설계다(Luau RFC 검색 결과: "보안 상의 이유로
 symlink는 일반 파일처럼 취급되고 따라가지 않는다", 추후 `.luaurc`에
 opt-in 토글이 추가될 수 있다고만 언급됨, 아직 없음). 직접 재현:
@@ -215,7 +224,9 @@ local v = require("./linked")
 -- error requiring module "./linked": could not resolve child component "linked"
 ```
 
-**실무 영향**: `quad-roblox`가 실제로 `quad_base`를 쓰게 되면(M5+),
+### 실무 영향:
+
+`quad-roblox`가 실제로 `quad_base`를 쓰게 되면(M5+),
 표준 경로(`require(".../roblox_packages/quad_base")`)는 **`luau` CLI로
 직접 못 돌린다** — `could not resolve child component`로 즉시 깨짐.
 **[2026-09-02 해소 확인]** M5가 실제로 quad_base를 쓰는 자리는 **dev-dep
@@ -223,8 +234,9 @@ local v = require("./linked")
 luau_packages/quad_base`)는 기존 `relink.sh`가 중첩까지 실복사로 바꿔
 스위트가 `luau` CLI에서 정상으로 돈다(2026-09-02 전 스위트 exit 0 실측 — 파일 수는 `scripts/test.sh` glob이 소스).
 
-**[2026-08-19 후속 세션, 확인 완료] Rojo/Studio는 이 문제와 무관함 —
-`rojo`를 같은 방식으로 `/code/.local/bin`에 설치해 직접 검증.** `quad-roblox/`
+### [2026-08-19 후속 세션, 확인 완료] Rojo/Studio는 이 문제와 무관함 — `rojo`를 같은 방식으로 `/code/.local/bin`에 설치해 직접 검증.
+
+`quad-roblox/`
 아래 `src`+`roblox_packages`를 매핑하는 임시 project.json으로
 `rojo sourcemap`을 돌려보니, symlink를 정확히 따라가 실제 파일까지
 해소함을 확인:
@@ -245,7 +257,8 @@ luau_packages/quad_base`)는 기존 `relink.sh`가 중첩까지 실복사로 바
 `rojo build`/`sourcemap` 레벨에서 이미 심볼릭 링크 순회가 확인됐으므로
 Studio도 같은 파일시스템 계층을 쓰는 이상 다르게 동작할 이유가 없다.
 
-**우회가 필요한 범위는 M0/M1식 CLI 스파이크/mock 테스트로 좁혀짐**:
+### 우회가 필요한 범위는 M0/M1식 CLI 스파이크/mock 테스트로 좁혀짐:
+
 패키지 링크 디렉토리(**[2026-08-31 이후]** `luau_packages/`)를 거치지 말고
 실제 형제 패키지 경로를 직접 가리킬
 것 — 예: `quad-roblox/src`에서 검증용 스크립트를 짤 때
@@ -254,8 +267,9 @@ Studio도 같은 파일시스템 계층을 쓰는 이상 다르게 동작할 이
 Rojo/Studio가 실제로 소비하는 게 그 경로이고 위에서 확인했듯 문제없이
 동작한다.
 
-**[2026-08-19 셋째 후속 세션] 이 함정이 이제 `quad-base` 자기 자신의
-프로덕션 진입점에도 실제로 닥침** — `quad-types` 워크스페이스 패키지가
+### [2026-08-19 셋째 후속 세션] 이 함정이 이제 `quad-base` 자기 자신의 프로덕션 진입점에도 실제로 닥침
+
+— `quad-types` 워크스페이스 패키지가
 신설되며 `quad-base/src/init.luau`가 `require("./roblox_packages/quad_types")`를
 쓰게 됐는데(`quad-types-plan.md` 참고), 이건 M0/M1 스파이크가 아니라
 **실제 출하 소스**라 위 "우회는 스파이크에만"이라는 구분이 더 이상
@@ -317,8 +331,9 @@ default.project.json --output sourcemap.json` 재생성 추가(사용자: *"rojo
 sourcemap … --output 도 relink에서 실행되도록 … 안 그럼 ide에서
 타입에러남"*) — rojo가 없으면 조용히 건너뛴다.
 
-**[2026-08-19 같은 날 넷째 후속 세션, ⚠️ 2026-08-31 정정] 의존 대상의
-`target`에 따라 링크 디렉토리 이름이 달라진다** — (**`H-234`로 예시의
+### [2026-08-19 같은 날 넷째 후속 세션, ⚠️ 2026-08-31 정정] 의존 대상의 `target`에 따라 링크 디렉토리 이름이 달라진다
+
+— (**`H-234`로 예시의
 target 배치는 옛 것이 됐다** — 지금은 quad-base·quad-types도 `luau`라 내부
 링크가 전부 `luau_packages/` 하나다, 위 `H-234` 문단이 소스. 아래는 당시
 사실.) `quad-types`(당시 target `roblox`)가

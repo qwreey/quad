@@ -1,3 +1,10 @@
+---
+format: 1
+title: Tween / 애니메이션 플러깅 (전부 확정 — `base/`로 승격)
+description: Tween 정본 — `Tween<T>` 값 래퍼를 PropertyHandler가 소비, (inst,k) 기록의 상태 분기, `Animate` 콤비네이터, `Info`·Override(Cancel/Finish), `:Mapped`, Started/Completed/Cancelled 콜백. 트윈 동작을 물을 때 연다
+keywords: [animation, 애니메이션, transition, 전환 효과, interpolation, 보간]
+status: active
+---
 # Tween / 애니메이션 플러깅 (전부 확정 — `base/`로 승격)
 
 > **[2026-10-20 — 3.4.0 표면]** 아래 quad-types `FieldOut<X>`와 "생성 D가 재별칭", `DeclarationMapper`는 3.3까지의 것이다. 지금은 quad-types `ModifierFieldOut<X>`와 quad-roblox `ModifierFieldOut<T> = T | TweenView<T> | StateView<T | TweenView<T>> | None`(`quad-roblox-types/src/types.luau`, 읽기 뷰인 이유는 `typing-limits.md` 8.39).
@@ -155,6 +162,8 @@ plain 값이 오면 Cancel과 같다). Studio 6/6(`audit/m11-unit2-studio-2026-0
   쓰이는, lerp 가능한 원시값(테이블 aliasing 걱정 없음)이라 그대로 저장해도
   안전.
 
+### 3-상태 저장의 분기
+
 **분기**:
 
 1. **`prev == nil`(첫 세팅)** — `realv`가 `Tween<T>`든 plain이든 무관하게
@@ -270,6 +279,8 @@ State를 거부한다 — 아래 "`Tween{...}`의 모든 필드는 plain 값만 
 리터럴(비-State) 옵션을 그 자리에서 검증한다 — Compute 안의 lazy `Tween(opts)`가 검증하면 사용자 줄이 스택에 없어
 `Animate.luau`를 blame했다; State 옵션은 실행마다 검증한다. 검증 본문은 `Tween.luau`의 `validateFields` 하나 — **[2026-09-08 `H-502`]** State 옵션 쪽은 Compute 안에서 nearest가 `Animate.luau` 자신이라(`H-464` 잔여, 2차 감사 I-1) `Animate`가 `validateFields(opts, errorBefore)`로 최외곽(사용자의 Get/Set 줄) blame으로 먼저 검증하고, 뒤의 `Tween(opts)`는 통과한다.
 
+### `Animate`의 동기와 모양
+
 **동기**: `Tween{Value=..., Style=..., ...}`을 매번 손으로 `:Compute` 안에서
 조립하는 건, 값(`Value`)만 바뀔 뿐 옵션(`Style`/`Time`/`Override`...)은
 거의 고정인 흔한 케이스에서 번거로움. `Animate`는 이 흔한 케이스만 감싸는
@@ -337,7 +348,8 @@ end
 `isState(v) and v:Get() or v` 식은 `v:Get()`이 falsy일 때 조용히
 `v`(State 객체 자신)로 새는 버그가 됨.
 
-**`CanAnimate: State<boolean> | boolean | nil`** — 애니메이션 자체를 켜고
+### `CanAnimate: State<boolean> | boolean | nil`
+— 애니메이션 자체를 켜고
 끄는 필드, **생략(`nil`)이면 기본 `true`**(항상 애니메이션). `false`로
 resolve되면 `Tween{...}`으로 안 감싸고 `self:Get()`을 그대로 반환 —
 reduceMotion류 접근성 우회가 이 필드 하나로 바로 표현됨:
@@ -360,6 +372,8 @@ State여도..." 절과 같은 이유.
 같은 PascalCase(Roblox 프로퍼티/`Tween` opts 관례를 그대로 따름)라 여기선
 `CanAnimate`로 통일 — 이 필드 하나만 다른 케이싱을 쓸 특별한 이유가
 없다고 판단(확정은 아님, 다음 세션에 뒤집혀도 비용 낮음).
+
+### `Animate`가 `:Apply` 팩토리인 이유
 
 **왜 `:Apply`로 정정됐는가(2026-08-12 세션 후속 논의)**: 처음엔 `Animate(info)`가
 `:Compute(fn)`의 콜백 시그니처(`fn(self, previous?, ...deps)`)와 모양이
@@ -407,7 +421,7 @@ Position = mySource:Apply(Animate{Style = Enum.EasingStyle.Bounce, Time = 0.3})
 애니메이션을 수행하는 경우는 없다" — 실사용 요구와 정확히 일치하는
 동작이라 별도 트리거 배선이 오히려 불필요한 복잡도였을 것.
 
-**구 `useTween`(reduceMotion 우회) 스케치는 `CanAnimate` 필드로 대체됨**
+### 구 `useTween`(reduceMotion 우회) 스케치는 `CanAnimate` 필드로 대체됨
 (위 "`CanAnimate`" 절) — 흔한 단순 토글은 그걸로 충분. 이전에 검토했던
 전용 2-인자 시그니처(`Animate(cond, opts)`)는 안 씀 — `Animate(info)`는
 조건 인자를 별도로 안 가지는 단일 진입점 유지. `CanAnimate`로 못 담는
@@ -703,6 +717,8 @@ process될 때 위 "3-상태 저장"의 `prev`가 `{Tween, Value}` 테이블 분
 > 배너). 새 ID `Quad0256`~`0258`. 콜백 타입: 생성자 옵션은 `TweenCallback<T>`, 저장된 Tween·핸들·셋은 `TweenCallback<any>`(`T`를
 > 반대 극성에 두면 `Tween<T>`가 불변이 되어 D 슬롯 유니언·`Mapped` 추론이 깨짐).
 
+### 콜백 셋의 계기·모양·발화 자리
+
 **계기**: `research/docs-review-2026-09-14.md` 1-5(문서 어디에도 "트윈 완료 신호가 없다"는 말이 없다) — 사용자: *"흔한 요소이고 breaking 없이
 추가해줄 수 있는 부분임 … Tween 안에 OnCancelled 나 OnCompleted 를 넣고 … OnStarted 를 두어 OnCancelled 가 먼저 나고, OnStarted 가
 난 다음, OnCompleted 가 나서 Dialog 의 Visible 을 트윈에 맞게 처리하는 방법이 가능한가 보고싶음"*, 실측 세 가지를 먼저 요구(연결 자동
@@ -732,11 +748,15 @@ process될 때 위 "3-상태 저장"의 `prev`가 `{Tween, Value}` 테이블 분
 돌려주고, Property 핸들러는 `Info` 없는 `Time == 0`을 **엔진 트윈 없는 스냅**으로 처리해 `Started`·`Completed`를 동기로 부른다(콜백이
 없으면 전처럼 plain 값). 기각한 (b) "Animate가 Compute 안에서 직접 부름"은 프로퍼티가 써지기 전에 완료를 알리는 꼴.
 
+### 콜백 셋의 철거
+
 **철거** — ~~`stopRunning(rec)`: 연결 `Disconnect` → `Done`이 아니면 `Cancel` + `Cancelled`.~~ **[2026-09-28 round13 묶음 1]** `settle(rec)`: 연결 `Disconnect` → `Done`이 아니면 `Cancel`(콜백은 부르지 않고 돌려준다) → retractor가 기록을 고친 뒤 `Cancelled`(철거는 통지 대기 창이어도 늘 `Cancelled` — Q99 c, 시체면 무발화 — Q82). ~~파괴된 인스턴스에서 트윈이 끝까지 돌아
 `Completed`를 내는 엔진 동작(사실 5·6)은 연결이 먼저 끊겨 콜백에 닿지 않는다.~~ **[2026-09-21 round12 `H-593` 정정]** 그 문장은 철거가
 retractor를 거칠 때만 참이다 — **파괴 경로(`Destroy`/`q.dispose`/Slot 트리 파괴)는 프로퍼티 체인의 retractor를 돌리지 않는다**(Dispatch·
 Bookkeeping 어디에도 `Destroying` 훅이 없다, GS 19 "`Destroy()`할 때도 이 되돌리기가 도나요?" 그대로). 그래서 콜백을 실은 트윈은 파괴된
 인스턴스 위에서 끝까지 돌고 엔진은 `Completed` 통지를 그대로 보낸다(`Cancelled`는 안 온다). **[같은 날 저녁 Q71 닫힘 — 사용자 결정, `H-594`] 되돌리지 않고 무시한다**: `Completed` 연결이 `Backend.isClaimed(tween.Instance)`가 거짓이면 콜백을 안 부른다 — 사용자: *"isClaimed 를 통해서 완료 이후 inst 가 gcconn 이 disconnected 상태라면 무시할 수 있다고 봐. claim 이 안 돌면 tween 자체를 못 굴려서, 판정대상으로 쓸 수 있어. 되돌리지는 않지만, 무시할 수는 있는것 같음. defer 이여도 gcconn 판정 자체는 싱크로 돌거야"*. 근거 셋이 다 기실측이다: `Destroy`는 gcconn을 동기로 끊고(`H-548`·`H-574`), 프로퍼티 핸들러는 claim된 인스턴스에서만 돌며, 인스턴스는 `tween.Instance`로 읽어 클로저가 `inst`를 새로 잡지 않는다(엔진 트윈이 어차피 쥔다). 스펙 11 마지막 케이스(mock `Destroy` → `simulateCompleted` 무발화·무취소). 실기기 배선 확인은 여전히 rojo 재기동 뒤 사람 몫. **GC(사용자 후속 우려 *"두 클로저를 nil로 필드를 지워? … gc가 순환되지 않아서 inst/callback 이 gc되지 않는 문제가 없어?"*)**: 정착 자리 넷(자연 완료 핸들러·`stopRunning` 두 갈래·`H-594` 무시 갈래) 전부 `rec.Cb = nil`·`rec.Conn = nil`·`Disconnect`라 콜백과 포획은 정착 즉시 놓이고, 순환(레코드 ↔ 연결 클로저)은 연결이 끊기면 루트를 잃어 수거된다 — mock 프로브 다섯 경로 × 콜백 유무에서 콜백이 있어도 생존 집합이 같았다(`audit/tween-completed-2026-09-21/REPORT.md` 끝 절, `gc-probe.luau`). 잔여 하나(같은 날 밤 sonnet Studio 실측 `audit/tween-completed-2026-09-21/infinite-tween-probe.md`): 엔진은 트윈의 Lua 핸들을 붙잡지 않으므로 사슬을 살리는 건 콜백 연결뿐이다 — 콜백이 있으면 통지가 올 때까지(유한이면 `Time` 상한), 없으면 인스턴스 수거와 함께 끝. `RepeatCount = -1`은 파괴로 안 끊기고(`Parent = nil`도 동일) 핸들이 수거되면 더는 취소할 수 없어 엔진 작업이 영원히 남는다 — 레퍼런스 캐비엇 한 줄(파괴 전에 끊을 것).
+
+### 콜백 셋 후속 판정과 검토 반영
 
 **[2026-09-21 round12(Gemini 합본) 판정 — `archive/post-implementation-review/post-implementation-review-round12.md` 머리 배너가 소스]** (1) **`H-589`** 콜백 안
 **[2026-09-28 — 이 문장의 순서 서술·UB 판정은 round13 이전 원문이다. 지금은 콜백이 슬롯 쓰기 **뒤**에 불리고(모으고→쓰고→부른다) Property 층 재진입은 UB가 아니다 — 위 절 머리 배너 (2)가 정본; **[2026-10-04 round14 Q163 정정]** 단 정의되는 것은 `Completed`로 다음 트윈을 잇는 것뿐이고 `Started`·`Cancelled` 안 되쓰기는 다시 정의되지 않음(관측만 — 배너 (2)의 정정); 아래 원문에서 유효한 것은 G-27 기각과 (3)(4)의 포인터뿐]** 같은 자리 재진입: `Started`·`Cancelled` 안에서 같은 프로퍼티에 묶인 State를 `:Set`하면 branch 3의 `Cancelled`가 이 호출의 슬롯 쓰기

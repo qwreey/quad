@@ -1,3 +1,10 @@
+---
+format: 1
+title: Attr — 단일 키(`AttrKey`)와 그룹(`Attr(...)`) 두 프리미티브
+description: Attr 확정 설계 — 단일 키 AttrKey(name)와 그룹 Attr(...); 이름 소유권은 그룹 전용 키 + AttrKeyHandler 이름 claim, 알고리즘은 quad-base, 백엔드는 setAttr만 주입.
+keywords: [Attribute, SetAttribute, 속성 바인드, 0-Z, attribute ownership]
+status: active
+---
 # Attr — 단일 키(`AttrKey`)와 그룹(`Attr(...)`) 두 프리미티브
 
 > **[2026-10-20 — 3.4.0 표면]** 이 문서의 `D.Frame {…}`·`Declaration`(관례 별칭 `D`)·`<Class>Param<E>`는 지금 `q.Elem "Frame" {…}`·`Props<C>`다(`base/surface-plan.md`). Attr 의미론은 그대로.
@@ -212,13 +219,17 @@ end
 
 ### 이름 소유권 — 그룹 전용 키 + 이름 claim (2026-08-12 열 번째 세션 신설, 2026-08-13 열네 번째 세션 확정 = `question.md` 0-Z)
 
-**문제**: 같은 attribute 이름을 **서로 다른 두 자리가 동시에 관리**할 수
+### 문제:
+
+같은 attribute 이름을 **서로 다른 두 자리가 동시에 관리**할 수
 있음 — 해시파트 직접 쓰기 `[AttrKey "name"] = value` vs 배열파트
 `Attr(store)`, 또는 서로 다른 두 `Attr(...)` 그룹. Modifier
 필드는 정적이라 override로 이미 해소되지만(같은 해시 키는 한 Modifier
 안에 하나뿐), 그룹의 이름 집합은 런타임에 동적이라 그 해소망 밖에 있음.
 
-**왜 Dispatch가 대신 잡아줄 수 없는가**: 옛 모델에선 그룹이 공개
+### 왜 Dispatch가 대신 잡아줄 수 없는가:
+
+옛 모델에선 그룹이 공개
 `AttrKey(name)`(이름별 weak 캐시라 항상 같은 객체)으로 위임했고,
 같은 `(inst,k)` 인덱스 1을 두 소유자가 노리면 `Dispatch.process`의 점유
 체크가 error를 냈음. **하강 diff 재디스패치에선 이게 성립하지 않음** —
@@ -228,7 +239,7 @@ end
 **B의 바인딩을 대신 철거**함(교차 오염) — 예전의 "조용한 last-write-wins"가
 그대로 돌아옴.
 
-**확정된 해법(2026-08-13 열네 번째 세션) — 두 조각**:
+### 확정된 해법(2026-08-13 열네 번째 세션) — 두 조각:
 
 1. **그룹은 이름마다 자기 전용 키를 쓴다(비공개 `GetKey`)**. 그룹 값
    객체별·이름별로 메모이즈된 `AttrKey`를 만들어 그걸로 위임 →
@@ -239,7 +250,8 @@ end
    `(inst, name) → 지금 그 이름을 잡고 있는 키 객체`를 `Relate` 하나로
    들고, 다른 키 객체가 같은 이름에 들어오면 **즉시 error**.
 
-**왜 이 조합인가 — 대안 (a)(그룹 안에 이름별 claimant `Relate`)로는 부족**:
+### 왜 이 조합인가 — 대안 (a)(그룹 안에 이름별 claimant `Relate`)로는 부족:
+
 (a)는 그룹↔그룹은 잡지만 **그룹↔직접 쓰기를 못 잡음**. 직접 쓰기는 그룹
 코드를 아예 안 지나가서 그룹 쪽 레지스트리에 등록될 자리가 없고, 두
 경로가 실제로 만나는 유일한 지점인 `AttrKeyHandler`에서는 공개 키를
@@ -278,6 +290,8 @@ function AttrKeyHandler.process(inst, k, v, index)
     end
 end
 ```
+
+### 같은 그룹·같은 이름을 여러 자리에 놓을 때
 
 - **⚠️ [열린 항목, 2026-08-18 구현 전 QA] 같은 그룹 객체를 두 위치에 놓는
   경우(`Frame { a, a }`)는 이 claim으로 안 잡힌다 — 위치별 claim이 따로
@@ -364,6 +378,9 @@ end
     그걸 만들면 위 인용의 "예외들"이 정확히 그것이다).
   - **저작 지침**: 이름을 다른 자리로 옮기려면 **놓는 쪽을 먼저 커밋**할 것.
     한 프레임 안에서 동시에 하지 말 것.
+
+### 해제 순서·`GetKey` 비공개·에러 메시지·`Tag`와의 대조
+
 - **해제 → 재클레임 순서는 `Dispatch`가 보장함.** 같은 핸들러 재프로세스는
   `slot.retractor(v)` → `h.process(...)` 순서이고, 핸들러가 바뀌는 경우는
   `retractFrom` → `process` 순서(`base/dispatch-core-plan.md` "Dispatch
@@ -494,7 +511,9 @@ Dispatch 재진입 없이 직접 `SetAttribute`+수동 per-field StoreBind 구�
 `AttrKey(name)`+점유 체크 → **비공개 `GetKey`(그룹 값 객체별·이름별
 메모이즈) + 이름 claim**) — 경위와 근거는 위 "이름 소유권" 절.
 
-**그룹의 `process`** — 다른 모든 핸들러와 똑같은 4-인자 계약
+### 그룹의 `process`
+
+— 다른 모든 핸들러와 똑같은 4-인자 계약
 `process(inst, k, v, index)`를 따름(`k`는 이 그룹 값이 놓인 array-part
 위치, `index`는 그 `(inst,k)` 체인 안에서의 재귀 깊이 — **둘은 완전히
 다른 것이라 헷갈리지 말 것**. 2026-08-13 감사 전까지 이 자리 시그니처가
@@ -568,6 +587,8 @@ function AttrGroupHandler.process(inst, k, v, index)
 end
 ```
 
+### 부분 실패·메모이즈·재등록 규칙
+
 - **[부분 실패 경로, 2026-08-14 리뷰에서 명시화] 순회 도중 소유권 충돌
   error가 나면, 그 전에 이미 등록된 이름들은 이 사이클의 클로저가 만들어지지
   못해 즉시 회수되지 않는다.** `error`가 `process` 밖으로 전파되므로 `return
@@ -617,6 +638,9 @@ end
   절 "하드 경계" 문단)과 어긋나고, `source`가
   `State`/`Source`면 `StateHandler`(**[2026-10-01]** 최상위 모듈, 등록은 `State.luau`)가 알아서 언랩+구독까지 다
   해줌(그룹 Handler가 따로 구독 관리 안 함)이라 굳이 비교할 이유가 없음.
+
+### 클로저와 구독 해제
+
 - **[확정, 2026-08-12 세션 후속, 사용자 결정] 클로저는 `setAttr`를
   절대 안 부름 — Attr는 오직 명시적 `None`/`nil`로만 지워진다.**
   그룹에서 이름이 조용히 빠지든, 그룹 바인딩 자체가 통째로 사라지든

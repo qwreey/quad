@@ -1,3 +1,10 @@
+---
+format: 1
+title: 컴포넌트 순수성이 아니라 "이식성" 문제 (재정의됨)
+description: 컴포넌트의 문제는 순수성이 아니라 이식성 — vdom이 없어 컴포넌트는 한 번만 실행되므로 입력받은 store만 다루는 함수가 좋은 컴포넌트, 진짜 부작용은 바깥에 둔다.
+keywords: [portability, pure function, 순수 함수, side effect, 부작용]
+status: active
+---
 # 컴포넌트 순수성이 아니라 "이식성" 문제 (재정의됨)
 
 **상태**: base — 확정됨(2026-08-04 세션에 `research/`에서 승격). 남은 건

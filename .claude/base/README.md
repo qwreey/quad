@@ -1,3 +1,11 @@
+---
+format: 1
+title: `base/` — 결정된 것, 프로젝트 전체 컨텍스트
+description: base/ 폴더 색인 — 확정 설계 문서마다 내용 요약 한 행; 어떤 결정이 어느 문서에 확정됐는지 찾을 때 연다(입문은 architecture.md).
+keywords: [index, 색인, settled design, 확정 설계, design docs]
+kind: index
+status: active
+---
 # `base/` — 결정된 것, 프로젝트 전체 컨텍스트
 
 > **[2026-09-08 분리 — round7 Q39 사용자 결정]** 루트 `.claude/README.md`가 폴더마다 수천~수만 자의 행을 쥐고 있어(한 셀 17,005자) 폴더별 `README.md`로 나눴다(사용자: *"README.md 를 분리해 각 폴더 내에 두어 폴더가 뭐하는지 설명하는건 괜찮은것 같아"*). **이 파일이 `base/`의 기준과 파일 색인의 소스**이고 루트 README는 폴더 한 줄씩만 쥔다. `doc-check.py`의 색인 검사는 루트 + 이 파일을 함께 본다.

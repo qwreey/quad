@@ -1,3 +1,10 @@
+---
+format: 1
+title: 클래스 먼저 표면 — `q.Elem`·`Modifier`·`Spread`·`Mapper`·`OnChange`·`OnEvent`·`Out`·`ForClasses` (3.4.0)
+description: 3.4.0 클래스 먼저 공개 표면 — 생성 Declaration(D.Frame)을 q.Elem "Frame" {…}·Props<C>로 대체, 타입 원천은 사용자 검사기, Spread, 런타임 배치; 논쟁 원문은 research 문서들.
+keywords: [public API, 공개 API, element constructor, 요소 생성, Declaration 대체]
+status: active
+---
 # 클래스 먼저 표면 — `q.Elem`·`Modifier`·`Spread`·`Mapper`·`OnChange`·`OnEvent`·`Out`·`ForClasses` (3.4.0)
 
 > **[2026-10-20 신설 — research에서 승격]** 3.3까지의 생성 `Declaration`(`D.Frame {…}`, 생성 파일 `quad-roblox/src/Declaration/`)을

@@ -1,3 +1,10 @@
+---
+format: 1
+title: Slot — 뮤터블 자식 배열, 엄격한 단일 마운트 소유권 (base로 승격됨)
+description: Slot 정본 — 인덱스 기준 CRUD, `:List`/`:Single`/`:Lazy` 키 재조정, Detach·KeyGone, OwnsElements, Slot-in-Slot Length/Offset, flat teardown, dispose. Slot 동작·소유권을 물을 때 연다
+keywords: [dynamic children, 동적 자식 목록, keyed reconciliation, 리스트 렌더링, mount ownership, 마운트 소유권]
+status: active
+---
 # Slot — 뮤터블 자식 배열, 엄격한 단일 마운트 소유권 (base로 승격됨)
 
 > **[2026-10-20 — 3.4.0 표면]** 이 문서의 `D.InstSlot`·`D.Frame{ s }` 같은 생성 표기는 지금 `q.Elem "Frame" { s }` 꼴이다(`base/surface-plan.md`). Slot 의미론은 그대로.
@@ -86,6 +93,8 @@ isInst       (value): boolean                                    -- [2026-08-24 
 base는 여전히 `T`가 뭔지 모른다 — **아는 건 백엔드고 base는 주입된 술어만
 부른다.** quad-roblox의 구현은 `typeof(value) == "Instance"` 한 줄이다.
 
+### native op 인자와 이름 규칙
+
 - **`offset`은 전부 0-based 절대 offset**(`Dispatch.getOffsetAt`이 주는 그 값).
   Roblox 백엔드는 이 인자를 그냥 무시한다 — `LayoutOrder`가 물리 순서와
   분리돼 있으므로.
@@ -135,6 +144,9 @@ base는 여전히 `T`가 뭔지 모른다 — **아는 건 백엔드고 base는 
 - **`nativeInsert`를 흡수하지 않은 이유**: `nativeExtract(target, offset, {}, elements)`로
   표현은 되지만, **최빈 경로**(리스트 최초 채우기·단건 `Add`)가 "0개를 빼는 extract"라는
   모양이 되고 `DocumentFragment`류 일괄 삽입 최적화도 그 안에 숨는다.
+
+### native op 기본 구현(조합 폴백)과 전제
+
 - **기본 구현(조합 폴백) — 미주입이 에러가 아니다.** **[2026-09-07 회신 4차 — 사용자 확정]** **이 약속은 철회 — 지금 코드의 사실은 "여섯 전부 필수, 미주입이면 안내 스텁 에러"**(`LifetimeHandle.luau` 스텁, `H-373`/`H-376`; in-tree 백엔드 둘은 여섯을 전부 심는다). 조합 기본 구현 자체는 **백로그**(ROADMAP) — 사용자: *"잠정적으로 볼 땐, 있는게 맞다이고, 지금 필요하지 않고 없어도 치명적이지 않을 뿐임"*. 아래 조합 공식은 그때의 설계 재료로 남긴다. `addTag`/`setAttr`가
   "미주입이면 명확한 에러"인 것과 갈린다: 이쪽은 조합으로 항상 정의되기 때문이다.
   `nativeRemove` = `nativeExtract` + `nativeDispose` 반복, `nativeMove` =
@@ -445,6 +457,8 @@ tables" 항목).** 즉 이 회피는 "혹시 몰라서"가 아니라 **Luau에�
 하나로만 두고, `kSlotMap`/`slotOwner`는 전부 `SetWeak`(순수 조회용,
 아무것도 안 붙잡음)로 낮춤**:
 
+### `slotOwner`를 `elementOwner`로 일반화
+
 **[일반화, 2026-08-12 열여섯 번째 세션] `slotOwner`는 top-level Dispatch
 마운트만 보고 있어서, Slot-in-Slot으로 nested `Add`되는 경로(아래 "요소
 소유권 — `elementOwner`" 절)와 서로 다른 레지스트리라 어느 한쪽이 이미
@@ -555,12 +569,13 @@ function SlotHandler.process(inst, k, slotValue, index)
 end
 ```
 
-**언마운트된 Slot은 그대로 재사용 가능** — `_elements`와 그 안의 소유권이
+### 언마운트된 Slot은 그대로 재사용 가능
+— `_elements`와 그 안의 소유권이
 전부 보존되므로(아래 `unmountSlotTree` 참고), `slot`을 들고 있던 코드가
 다른 곳에 다시 넣으면 `attachSlot`이 새 물리 부모로 다시 flush함. 아무도
 안 들고 있으면 그냥 GC. 지금 확실히 죽이려면 `dispose`(아래 절).
 
-**⭐ [2026-08-27 신설, 9라운드 Q2] 파괴된 Slot은 재사용 불가 — `slot._destroyed`.**
+### ⭐ [2026-08-27 신설, 9라운드 Q2] 파괴된 Slot은 재사용 불가 — `slot._destroyed`.
 지금까지 파괴 쪽 계약이 어디에도 없었다. `destroySlotTree`는 **`_elements`를
 안 비운다**(요소만 `nativeDispose`) — 파괴된 Slot은 죽은 Instance를 든 좀비이고,
 `_mounted`를 `false`로 되돌려놓으므로 *"마운트된 Slot의 재마운트는 즉시 throw"*
@@ -587,8 +602,8 @@ end
   대한 공동 소멸자인 네이밍. 자신이 삭제되고 그 여부는 `destroy` 가 맞아보이고,
   `dispose` 는 슈거로써 `destroy` 와 별도의 맥락에서 해석해야해."*
 
-**[전면 정정, 2026-08-13 감사] `claimOwner`를 nested/top-level 두 함수로
-쪼개고, top-level은 `(inst, k)`까지 본다.** 원래는 하나의 `claimOwner`가
+### [전면 정정, 2026-08-13 감사] `claimOwner`를 nested/top-level 두 함수로 쪼개고, top-level은 `(inst, k)`까지 본다.
+원래는 하나의 `claimOwner`가
 "같은 ownerKey면 `false` 반환(no-op)"을 양쪽에 공유했는데, 그 분기가
 **두 개의 서로 다른 상황을 구분 못 해서** 양쪽 경로에 각각 버그를
 만들고 있었음:
@@ -689,7 +704,7 @@ releaseOwner(element, self)
 releaseOwner(element, slot)
 ```
 
-**[2026-08-13 감사] `claimOwner`는 반환값이 없음 — 성공 아니면 error다.**
+### [2026-08-13 감사] `claimOwner`는 반환값이 없음 — 성공 아니면 error다.
 예전 버전은 "이미 같은 owner면 `false` 반환"이었고 `rawAdd` 호출부는 그
 반환값을 아예 안 봐서, `local a = Slot{}; Slot { a, a }`가 조용히 통과했음
 (위 "Slot과 Store 바인드의 관계" 절의 전면 정정 참고). nested 경로엔
@@ -702,7 +717,8 @@ top-level만 `claimOwnerAt`으로 spurious 재발행을 구분함.
 `Detach` 재마운트 하나가 예외로 생겼다 — 바로 위 ⚠️ 문단이 소스.
 `claimOwner`가 반환값 없이 error만 낸다는 이 항목의 결론 자체는 그대로다.)
 
-**[2026-08-13 감사] 소유권 반납은 GC에 맡기면 안 됨** — `rawUnmount`/
+### [2026-08-13 감사] 소유권 반납은 GC에 맡기면 안 됨
+— `rawUnmount`/
 `rawExtract`처럼 **요소를 살려서 내보내는** 경로에 한해 그렇다(**[표현 정밀화,
 2026-08-21]** 여기 `rawRemove`를 같이 적었었는데 그건 파괴 경로다 —
 `rawRemove`의 `releaseOwner`는 아래 재정정 기준으로 보면 불필요하지만 요소가
@@ -812,6 +828,8 @@ Slot의 좀비 배열이 조용히 자란다(아래 "파괴된 Slot은 재사용
 축약이다 — 타입 표면을 표에 맞춰 `T?`로 되돌리지 말 것. **[2026-09-07 마커 — 사용자 결정]** 그 유니언은 역할별로 둘이다 — 입력(`Add`/`Replace`/`Splice`/`IndexOf`/생성자)은 `SlotElement<T> = T | StateMarker<T> | SlotMarker<T>`(공변 — `Slot<Frame>`·`State<Frame>`이 `Slot<Instance>`에 든다), 출력(`Get`/`Extract`/`ExtractAll`/`Splice` 반환·`prev`)은 전체형 `SlotItem<T> = T | State<T> | Slot<T>`(`typing-limits.md` 8.11).
 | `IndexOf` | `Slot:IndexOf(element): number?` | O(1) / O(n) | element의 현재 인덱스 역조회(멤버 아니면 `nil`) — 레퍼런스만 있고 인덱스가 없을 때 다른 CRUD와 연결하는 다리. **[2026-09-08 `H-481`]** raw 요소는 `bk.indexOfElement` 역맵으로 O(1); State 요소는 슈가 래퍼가 키라 역맵에 없어 언랩 선형 폴백(O(n)) |
 
+### CRUD 연산별 설계 근거
+
 - **`Add`가 삽입된 인덱스를 반환하는 이유(2026-08-10 세션 확정)** —
   `index`를 생략(끝에 추가)하면 호출부가 실제 위치를 모르는데, 그걸
   알아내는 유일한 방법이 `IndexOf(element)`(O(n))뿐이었음 — `Add`는
@@ -895,6 +913,9 @@ Slot의 좀비 배열이 조용히 자란다(아래 "파괴된 Slot은 재사용
   필요해짐 — element 레퍼런스만 갖고 있는 호출부가 인덱스 기반 CRUD를
   쓰려면 `IndexOf`가 유일한 다리. `Get`은 대칭성/일반적인 컬렉션 API
   완결성을 위해 같이 열어둠(필수까진 아니지만 비용이 거의 없어 열어둠).
+
+### CRUD 에러 조건과 반환값
+
 - **에러 조건 — 전부 즉시 `error()`, no-op 없음**(기존 "재마운트 시 throw"와
   같은 fail-fast 톤):
   - **[2026-09-08 `H-500`]** element가 **이 Slot 자신이거나 이 Slot의 조상**이면 에러(`s:Add(s)`,
@@ -942,6 +963,9 @@ Slot의 좀비 배열이 조용히 자란다(아래 "파괴된 Slot은 재사용
 - **`Move`/`Swap`은 반환값 없음(void)** — 내부 재배치만 수행, 멤버십
   weak-set을 안 건드림(요소가 Slot을 떠난 적이 없으므로) — 그래서 `Add`/
   `Remove`/`Extract`보다 저렴함.
+
+### CRUD mutate 연산 래퍼와 순환
+
 - **공개 CRUD 중 실제로 mutate하는 것(`Add`/`Remove`/`Replace`/`Extract`/
   `ExtractAll`/`Splice`/`Clear`/`Move`/`Swap`)은 "가드 확인 + `raw*` 위임"의
   얇은 wrapper** — `self._listed`(`:List`가 설치돼 있으면 수동 CRUD 금지)만
@@ -992,6 +1016,9 @@ Slot의 좀비 배열이 조용히 자란다(아래 "파괴된 Slot은 재사용
   없는게 맞아보여"]** `wrapElement` 자리의 걷기는 뺐다 — 그 줄은 마운트 전 CRUD 사전 패스이기도 해서, debug에서 원소 State의
   Compute fn을 앞당겨 돌렸다(mock: 꺼짐 0회/켜짐 1회). State 원소의 사슬은 이제 그 래퍼의 identity `:Single`이 값을 어차피 읽는
   때(마운트·값 변경 — 재조정 깊이, outermost blame)에만 검사된다. 마운트 전 Slot의 `Add` 줄은 더 이상 `Quad0070`을 내지 않는다.
+
+### CRUD 재진입성
+
 - **재진입성**(Observer/store-bind 재실행 콜백 안에서 `Add`/`Clear`를
   다시 호출) — 별도 가드 불필요 — **[2026-09-17 사용자 결정 — round10 Q52 (a)] 예외 하나는 가드로 막는다**: `materializeSlotTree`의 마운트 walk 도중 중첩 `:List`의 `updateFn`(또는 그 안의 recompute가 띄운 Observer)이 **조상** Slot을 CRUD하면 walk가 깨졌다(`bindLifetime: already bound`, 부기 영구 파손 — 탐사 A 실행 재현). 이제 walk 중인 Slot은 `_materializing` 플래그를 들고 있고(walk 스택의 조상 전부; 형제는 아님 — **[같은 날 code-review]** 이미 마운트된 부모에 `rawAdd`/`rawReplace`/`rawSplice`로 Slot이 붙는 `attachSlot` 창에서도 그 부모가 플래그를 든다(save/restore) — 런타임 `Add`로 들어온 `:List`의 첫 `updateFn`이 새 부모를 CRUD하면 배열이 캡처된 position 밑에서 밀려 Length가 영구히 모자랐다; **[2026-10-01 round13 Q74 (a)]** 부모만이 아니라 **owner 사슬 전체**(첫 비-Slot owner까지의 Slot 조상 전부)가 든다 — 아래 3′ 문단 뒤의 Q74 닫힘 문단), 공개 CRUD 아홉과 `:List`/`:Single` 설치는 `assertMutable`/`checkListInstall`에서 `Slot: cannot mutate a Slot while it is being mounted …`로 던진다(Nearest — updateFn의 그 줄). 사용자: *"compute 든 slot 이든 순수성 제약을 크게 풀어줄 이유가 없어서, 계약 상 조상 건들이기 등은 던져도 될것 같아. 정상 사용에서 문제가 생기지 않는지만 봐줘"* — 정상 사용(updateFn이 자기 자식 Slot을 만들어 CRUD, 이미 마운트된 형제 CRUD, 마운트 뒤 Observer CRUD)은 `spec.slot` 32가 그대로임을 확인. 스냅샷 walk(b)는 "스냅샷 뒤 들어온 원소를 따로 마운트"하는 복잡성이라 기각. Observer 안(마운트 walk 밖)은 이 항목 원래 서술대로 가드 없음. CRUD는 평범한 동기 테이블 뮤테이션 +
   Dispatch 호출일 뿐이라 "일반적 무한루프는 방어 안 함, provider 버그로
@@ -1063,6 +1090,9 @@ Slot의 좀비 배열이 조용히 자란다(아래 "파괴된 Slot은 재사용
   스택 오버플로로 던져 사슬을 동결시키던 상호작용은 Q113 (a)(위 Q42 문단 뒤)가 그 Set을 먼저 `Quad0070`으로 거부해 닫는다
   (**[2026-10-06 round14 Q173]** `q.debug`일 때 — 꺼 두면 그 Set은 다시 창 안 스택 오버플로·사슬 동결, 입력 자체가 UB);
   State를 거친 Slot 순환(I1/cycle-outer)은 Q111 UB 안이다. `spec.slot` "round13 Q74 (a) + Q113 (a)" 절.
+
+### `Slot(initial?)` 생성자
+
 - **`Slot(initial?: {T})` 생성자 — [정정, 2026-08-11 세션] "인자 없는
   빈 생성자로 확정"을 뒤집고 초기 배열을 받는 옵션 생성자를 다시 엶.**
   단, 새 마운트 로직이 아니라 **순수하게 `:Add`를 반복 호출하는
@@ -1160,7 +1190,8 @@ diff해서 변경분만 생성/갱신/언마운트한다(**[정정, 2026-08-13 4
 Slot():List(data, updateFn, keyFn?) -> Slot  -- self
 ```
 
-**파라미터 순서 정정, `keyFn` 선택 인자화 (같은 세션 후속).** 원래
+### 파라미터 순서 정정, `keyFn` 선택 인자화 (같은 세션 후속).
+원래
 `(data, keyFn, updateFn)`이었는데, 실사용 대부분(사용자 추정 80%)이
 "item 자체의 정체성 추적 없이 그냥 순번을 key로 써도 충분한" 단순 목록
 (재정렬·중간 삽입/삭제로 인한 identity 보존이 필요 없는 경우)이라
@@ -1199,7 +1230,8 @@ slot:List(data, updateFn, function(item) return item.id end)
 fail-fast 톤으로 그 자리에서 막음 — `keyFn` 작성자(주로 위 `item.id`
 관용구를 안 쓰고 실수로 안 유일한 필드를 쓴 경우)에게 즉시 신호를 줌.
 
-**이름 정정 — `renderFn` → `updateFn` (같은 세션 후속).** 아래 서술하는
+### 이름 정정 — `renderFn` → `updateFn` (같은 세션 후속).
+아래 서술하는
 호출 계약이 "새 key가 나타났을 때 1회 렌더"에서 "매 사이클 재호출되어
 갱신 여부를 스스로 판단"으로 바뀌면서, "render"보다 "update"가 실제
 역할을 더 정확히 반영한다고 판단해 이름도 같이 바꿈.
@@ -1217,6 +1249,8 @@ fail-fast 톤으로 그 자리에서 막음 — `keyFn` 작성자(주로 위 `it
 >    당겨짐) — 순서/레이아웃(`LayoutOrder` 등) 계산 전용, **식별 목적으로
 >    쓰면 안 됨**(그건 `key`의 역할). 상세는 아래 `updateFn` 파라미터
 >    설명 참고.
+
+### `:List` 인자 명세
 
 - `data: {[K]:V} | State<{[K]:V}> | Source<{[K]:V}>` — plain이면 최초
   1회 배치만 하고 이후 추적 안 함(다시는 안 바뀌므로), State/Source면
@@ -1886,8 +1920,8 @@ function activateList(self, physicalTarget)
 end
 ```
 
-**[정정, 2026-08-11 세션] `pos`(압축 위치)와 raw 루프 인덱스 `i`를
-분리한 이유 — 이전 의사코드의 실제 버그.** 원래 `rawAdd(self, result, i)`처럼
+### [정정, 2026-08-11 세션] `pos`(압축 위치)와 raw 루프 인덱스 `i`를 분리한 이유 — 이전 의사코드의 실제 버그.
+원래 `rawAdd(self, result, i)`처럼
 raw `i`를 그대로 위치 인자로 썼는데, 앞쪽 item이 filter로 마운트 안 되면
 실제 Slot 안 마운트된 개수는 `i`보다 항상 적어짐 — 그 상태로 `rawAdd`를
 `i` 위치에 부르면 `Add`의 "범위 밖 index는 clamp 없이 error"(위 "CRUD API
@@ -1916,6 +1950,8 @@ raw `i`를 그대로 위치 인자로 썼는데, 앞쪽 item이 filter로 마운
 여전히 단일 forward pass(**[2026-08-24 `H-31`] 다만 중복 키 검사만은
 선행 패스로 분리됐다** — `keyFn`만 도는 패스라 `updateFn` 호출은 여전히
 한 번뿐이다).
+
+### `:List` 구현 세부 규칙
 
 - **`data:Observer(fn)`**: 새 구독 프리미티브 아님 — 2026-08-07 여섯 번째
   세션에 이미 "등록 즉시 1회 실행" 확정된 그 메소드를 그대로 씀.
@@ -2004,7 +2040,7 @@ return Detach
 주체가 `slot._detached`로 바뀌면서 다음 사이클에 그 요소가 **`prev`로 그대로
 전달**된다 — 그냥 `return prev`하면 재마운트된다. 바로 아래 절.
 
-#### ⭐ Detach된 요소는 `slot._detached`가 보유한다 — `userdata`가 아님 (2026-08-21 확정)
+### ⭐ Detach된 요소는 `slot._detached`가 보유한다 — `userdata`가 아님 (2026-08-21 확정)
 
 **[전면 정정]** 옛 서술은 *"보존 주체는 `userdata`"* 였다 — `updateFn`이
 `return Detach, { old = prev }`처럼 자기 `ud`에 담아 붙잡고, 다음 사이클에
@@ -2086,7 +2122,7 @@ end
 if prev then return prev, ud end
 ```
 
-#### `KeyGone` — 키가 데이터에서 사라질 때 처분을 묻는다 (2026-08-21 신설)
+### `KeyGone` — 키가 데이터에서 사라질 때 처분을 묻는다 (2026-08-21 신설)
 
 **옛 갭**: 소멸 루프가 `mounted[key]`/`userdata[key]`를 조용히 지웠는데,
 `Detach`로 홀드 중이던 요소는 `mounted[key]`가 이미 `nil`이라 파괴 대상이
@@ -2190,6 +2226,8 @@ Slot:Single(state, updateFn?, opts?)
 | `updateFn`이 `Detach` 반환 | `_detached`가 보유(소유권 유지) | **언마운트 + 소유권 반납**(`_detached`에 안 들어감, 다음 `prev`는 `nil`) — **[2026-08-21 5라운드 `DE-13`]** |
 | owner가 죽음(`destroySlotTree`/`dispose`) | **파괴**(재귀) | **언마운트만** |
 | `Slot:Add(state)` sugar | — | **이걸로 설치됨** |
+
+### `Owned`의 세부 규칙
 
 - **`Detach`와는 직교하는 축이다** — `Detach`는 "지금은 안 쓰지만 **내 것**"
   (사이클마다 달라지는 판단), `Owned = false`는 "**애초에 내 것이 아님**"
@@ -2733,6 +2771,8 @@ local function attachSlot(slot, physicalTarget, ownerKey, position, mount)
 end
 ```
 
+### `attachSlot`을 쪼갠 이유
+
 **왜 쪼갰나 — 이득 넷**(상세와 기각된 대안은
 `reference/slot-attach-decomposition.md`):
 
@@ -2754,7 +2794,7 @@ end
    `mountSlotTree`가 부기를 안 건드리는 순수 walk라, 일괄 삽입이 유리한
    백엔드(웹 `DocumentFragment` 등)가 **이 함수 하나만** 갈아끼울 수 있다.
 
-**⚠️ 바뀌는 관측 가능한 동작 하나 — 물리 마운트가 "부기 완료 후 일괄"이 된다.**
+### ⚠️ 바뀌는 관측 가능한 동작 하나 — 물리 마운트가 "부기 완료 후 일괄"이 된다.
 `Parent` 대입 **순서 자체는 동일**(둘 다 깊이 우선 같은 순서)하지만, 옛
 코드는 부기와 물리가 인터리브됐고 지금은 부기가 전부 끝난 뒤 물리가 몰린다.
 `Parent` 대입은 `ChildAdded`/`DescendantAdded`를 **동기 발화**시키므로 사용자
@@ -2775,8 +2815,7 @@ end
 attachSlot(slotValue, inst, inst, k)   -- ownerKey = 물리 inst 자신
 ```
 
-**이미 마운트된 outer에 nested Slot을 나중에 `Add`하는 경우(런타임에
-카테고리 추가):**
+### 이미 마운트된 outer에 nested Slot을 나중에 `Add`하는 경우(런타임에 카테고리 추가):
 ```lua
 -- rawAdd 안, element가 Slot일 때
 -- **[2026-08-24 정정, `H-2`]** 옛 서술은 *"self가 아직 마운트 전이면
@@ -3365,8 +3404,8 @@ function rawRemove(self, index)
 end
 ```
 
-**⭐ [2026-08-24 6라운드 손 트레이싱 `H-1`/`H-5`/`H-3`] `spliceArraysUp`/
-`spliceArraysDown`이 해야 하는 일 — 아래 목록이 소스다**(**[2026-08-27, 9라운드
+### ⭐ [2026-08-24 6라운드 손 트레이싱 `H-1`/`H-5`/`H-3`] `spliceArraysUp`/`spliceArraysDown`이 해야 하는 일 — 아래 목록이 소스다
+(**[2026-08-27, 9라운드
 `H-132`]** 한때 "셋 늘었다"고 세어뒀는데 그 뒤 항목이 늘고 줄어 개수가 어긋났다 —
 세지 않는다).
 
@@ -3443,6 +3482,8 @@ end
   조회하므로(위 첫 항목) 이 요구는 통째로 사라진다 — `H-102`의 결론(*"클로저에
   박힌 인덱스가 낡는다 → 캡처 말고 조회"*)은 그대로이고, 조회 대상만 원래
   사용자 지시(요소 → 인덱스)로 돌아왔다.
+
+### `spliceArraysDown`이 밀어야 하는 배열 목록
 
 **[신설, 2026-08-18 구현 전 QA 3라운드] `spliceArraysDown`이 밀어야 하는
 배열 목록(아래)에 빠진 게 있었고, `bk.N`도 같이 줄여야 한다는 것 자체가
@@ -3588,8 +3629,8 @@ function Slot:Add(element, index)
 end
 ```
 
-**⭐ [2026-08-24 `H-30`/`H-31`] 여러 요소를 받는 CRUD는 검증을 선행 패스로
-분리한다.** `Splice`의 확정 문장 *"검증은 실제 mutate 전에 전부 먼저 통과해야
+### ⭐ [2026-08-24 `H-30`/`H-31`] 여러 요소를 받는 CRUD는 검증을 선행 패스로 분리한다.
+`Splice`의 확정 문장 *"검증은 실제 mutate 전에 전부 먼저 통과해야
 함(일부만 적용된 채 중간에 에러나는 반쪽 상태 방지)"*을 지키는 코드 경로가
 없었다 — "이미 마운트됨" 판정을 실제로 하는 곳은 `rawAdd` 안의 `claimOwner`
 하나뿐이고 그건 **요소를 삽입하기 직전에 요소마다** 돈다. 그래서
@@ -3713,7 +3754,8 @@ end
   래퍼가 요소로서 떠나는 자리(`leaveAsElement`)에서 quad가 소유권을 직접
   놓는다 — 위 "`Owned` 옵션" 절의 `H6-12` 항목이 소스.
 
-**`:Single`의 `updateFn`을 선택 인자로 완화 — 기본값은 identity.** 이
+### `:Single`의 `updateFn`을 선택 인자로 완화 — 기본값은 identity.
+이
 sugar가 성립하려면 `:Single(state)`(updateFn 생략)이 유효해야 함 —
 `Slot:Single(state, updateFn?, opts?)`, 생략 시 `function(item) return item end`
 (**[2026-08-26 표기 정정, 8라운드 `H-123`]** 3번째 `opts`(= `Owned`)는 `H-22`
@@ -3894,7 +3936,7 @@ destroying"*). 시체 요소를 다른 Slot에 다시 넣는 반대 방향도 �
 것과 정확히 같은 문제 — quad는 그 값이 이미 죽었다는 걸 모른 채 언마운트
 경로를 탐. 순서는 항상 **`Set`(언마운트) → 그 다음 정리**.
 
-#### `dispose(value)` — quad가 관리 중인 값을 안전하게 지우는 유일한 경로 (신설, 사용자 제안, **2026-08-14 열 번째 세션에 시그니처/범위 확정 — `question.md` 0-B 해소**)
+### `dispose(value)` — quad가 관리 중인 값을 안전하게 지우는 유일한 경로 (신설, 사용자 제안, **2026-08-14 열 번째 세션에 시그니처/범위 확정 — `question.md` 0-B 해소**)
 
 위 UB를 "조심하세요"로만 두지 않기 위해, **base 레벨 탑레벨 유틸
 `dispose(value: Slot | Instance): ()`** 를 제공:
@@ -3925,6 +3967,8 @@ destroying"*). 시체 요소를 다른 Slot에 다시 넣는 반대 방향도 �
   거꾸로 읽으면 되므로 **새 부기가 필요 없음**. 사용자 지적: "이미 두
   곳에 넣는 게 에러나도록 하기로 했으니, 어디 마운트되었냐가 따져지고,
   그래서 이미 가능한 일".
+
+### `dispose`의 대상 범위
 
 **범위 — `Slot` + 엔진 객체(Instance)만, `Observer`/`Effect`는 명시적으로
 제외**(2026-08-14 열 번째 세션, 사용자 확정):
@@ -4000,7 +4044,7 @@ quad-roblox는 `inst:Destroy()`로 구현. 웹 등 다른 백엔드는 자기 �
 엔진 자체 `:Destroy()` 메소드와 동명이라 사용자가 "그냥 `:Destroy()`
 부르는 거 아님?"으로 착각할 위험이 있어 기각 — `dispose` 유지.
 
-**[백로그 후보, 2026-08-18 구현 전 QA] `SetAndDispose` 류 편의 콤비네이터.**
+### [백로그 후보, 2026-08-18 구현 전 QA] `SetAndDispose` 류 편의 콤비네이터.
 위 "`Set`(언마운트) → 그 다음 정리" 순서 요구 때문에 호출부가 매번
 **`Get()`으로 이전 값을 미리 잡아두고 → `Set(new)` → 잡아둔 옛 값을
 `dispose`** 하는 3단계를 손으로 써야 해서 편의성이 떨어진다는 사용자 지적:
@@ -4044,7 +4088,7 @@ state 가 안전히 성립 못해서, Apply 라는 이름을 그대로 쓰지는
   태그 프레임이 되어 `Source.luau`를 blame한다(음성 대조로 확인). spec: `spec.source.luau` 8절,
   `quad-roblox/test/spec.handlers.luau` 12절 (7).
 
-#### 구현상 바뀌어야 하는 것
+### 구현상 바뀌어야 하는 것
 
 **[반영 완료, 2026-08-13 감사 후속]** 비파괴 경로를 `unmountSlotTree`로
 신설하고(아래 "파괴" 절), 이걸 쓰는 자리를 둘로 못박음:
@@ -4089,8 +4133,8 @@ state 가 안전히 성립 못해서, Apply 라는 이름을 그대로 쓰지는
 즉 **해제 = 0/`None`으로 재등록**이고 별도 unregister 함수가 없어도 됨 —
 앞서 "이게 실제 작업량"이라고 적었던 판단은 과했음.
 
-**⚠️ 순서가 중요함 — `setOffsetSource`를 먼저, `setLength`를 나중에
-(2026-08-13 여섯 번째 세션, 사용자 지적).** 마운트할 때와 달리 **해제할
+### ⚠️ 순서가 중요함 — `setOffsetSource`를 먼저, `setLength`를 나중에 (2026-08-13 여섯 번째 세션, 사용자 지적).
+마운트할 때와 달리 **해제할
 때는 이 순서를 반드시 지켜야 함**:
 
 - `Dispatch.setLength`는 끝에서 `gatedRecompute`를 경유해(배치 게이팅

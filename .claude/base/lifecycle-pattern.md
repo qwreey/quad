@@ -1,3 +1,10 @@
+---
+format: 1
+title: "라이프사이클 패턴 — rbvm의 `Connected` + GC 관용구 채택"
+description: "Instance 수명은 Destroying 훅과 GC 관계(gcconn/gchold)로만 관측하고 정리는 GC에 맡긴다 — bindLifetime·unbindLifetime·canBound·canExecute 계약과 retract 이름"
+keywords: [lifetime binding, 생명주기, garbage collection, 수명 관리, Destroy, memory leak]
+status: active
+---
 # 라이프사이클 패턴 — rbvm의 `Connected` + GC 관용구 채택
 
 > **[2026-10-20 — 3.4.0 표면]** 본문의 "Declaration 안에서"는 지금 `q.Elem` 생성자 테이블 안을 뜻한다.
@@ -269,7 +276,7 @@ base는 이 두 함수의 **인터페이스만**(타입 시그니처) 갖고, qu
 `Relate` 프리미티브 위에 얹힘(2026-08-08 세션, gchold를 `perInstanceState`
 직접 조작 대신 `Relate`로 구현).
 
-#### (0) gcconn/gchold는 **Instance 생성 시점**에 만든다 — `bindLifetime`이 아니라
+### (0) gcconn/gchold는 **Instance 생성 시점**에 만든다 — `bindLifetime`이 아니라
 
 **[2026-08-14 다섯 번째 세션 확정, 옛 lazy 생성에서 전환]** 예전 스케치는
 `bindLifetime` 첫 호출에서 gcconn을 lazy 생성했는데, 이건 **`inst`를 키로
@@ -320,7 +327,7 @@ InstData:SetWeak(inst, "gcconn", gcconn)
   생기므로(예: `dispatch-core-plan.md`의 `StateHandler.process`), 이번
   변경은 "아무것도 안 걸린 Instance"까지 같은 규칙으로 통일한 것뿐.
 
-#### (0.5) `bindLifetime`의 확장 계약 — 모르는 타입이면 순수 GC 릴레이션 (2026-08-31, `H-229` 사용자 확정)
+### (0.5) `bindLifetime`의 확장 계약 — 모르는 타입이면 순수 GC 릴레이션 (2026-08-31, `H-229` 사용자 확정)
 
 **`bindLifetime(inst, value)`는 `value`가 어떤 알려진 타입과도 일치하지
 않으면(평범한 테이블/클로저) 단순히 GC 릴레이션만 한다** — gchold 강참조 +
@@ -352,7 +359,7 @@ gcconn 참조 복사, 타입별 후처리(`Observer:_catchUp`/`Effect:_bindDestr
 대칭으로 같은 검사를 한다(묶일 수 없는 값을 푸는 것은 nil(`H-474`)처럼 부르는 쪽의 실수). 이것만으로 gcconn 자리 덮기(R5)와
 원시값 충돌(P2)·NaN VM 에러가 닫힌다. 센티널 키 이동((b) — `gchold[1]` → 예약 키)은 하지 않았다(사용자 결정 범위 밖).
 
-#### (1) `bindLifetime` / `unbindLifetime` / `canBound` / `canExecute`
+### (1) `bindLifetime` / `unbindLifetime` / `canBound` / `canExecute`
 
 ```lua
 -- quad-roblox 실 구현 스케치. [2026-08-28] 아래 `function bindLifetime(...)` 등은
@@ -530,7 +537,7 @@ function canExecute(value)
 end
 ```
 
-#### (1-2) ⭐ [2026-09-18 round11 Q59, 사용자 결정] 넷은 quad-base가 조립하고, 백엔드는 hold op 넷만 심는다
+### (1-2) ⭐ [2026-09-18 round11 Q59, 사용자 결정] 넷은 quad-base가 조립하고, 백엔드는 hold op 넷만 심는다
 
 위 (1) 스케치는 **한 함수의 논리**로는 그대로 유효하지만, **누가 그 코드를 가지는가**가
 바뀌었다. 구현 뒤 실코드를 보니 quad-roblox와 mock이 `bindLifetime` 본문 40줄을 글자까지
@@ -578,7 +585,7 @@ unbindLifetime(v): nil·원시값 게이트 → _beforeUnbind? → Backend.relea
 먼저라 "already bound"가 난다(둘 다 프로그램 오류, 정상 프로그램은 무관). 프로바이더 계약
 BREAKING(창 안) — quad-roblox·mock 둘 다 고쳤고, 스펙은 `spec.lifetime` 1·1a·1b.
 
-#### (1-1) ✅ [역전됨, 2026-08-21 구현 전 QA 5라운드 `C-4`] 첫 인자는 **항상 물리 Instance**다
+### (1-1) ✅ [역전됨, 2026-08-21 구현 전 QA 5라운드 `C-4`] 첫 인자는 **항상 물리 Instance**다
 
 여기 있던 절(4라운드 `D-56`)은 *"`Dispatch.setLength`의 `ownerKey`가 Slot일 수
 있으니 백엔드의 `bindLifetime`이 비-Instance 첫 인자를 핸들링하고,
@@ -609,7 +616,7 @@ BREAKING(창 안) — quad-roblox·mock 둘 다 고쳤고, 스펙은 `spec.lifet
 받아야 한다"는 잘못된 귀결까지 끌고 왔음(상세는
 `archive/canexecute-inst-arg-reversed.md`).
 
-#### (2) 전역 경로 — `:Subscribe()`/`:Unsubscribe()`
+### (2) 전역 경로 — `:Subscribe()`/`:Unsubscribe()`
 
 `inst`에 안 묶이는(모듈 최상위 디버그 print류) Observer/Effect 전용. 상세
 규칙과 경고는 `base/source-state-plan.md`의 "`:Subscribe()`/`:Unsubscribe()`"
@@ -719,6 +726,8 @@ function Observer:Unsubscribe()
 end
 ```
 
+### 진입점마다 게이트 한 번 — `.Subscribed` 필드와 레지스트리
+
 - **각 진입점이 자기 게이트를 정확히 한 번 돈다** — **[2026-08-28 `H-149`]**
   한때 "`Subscribe`가 `WeakSubscribe`에 위임하므로 검사가 중복되지 않는다"였는데
   위임을 풀었다(위 주석). 중복되는 세 줄은 같은 타입 안이라 dot 호출 로컬
@@ -787,7 +796,9 @@ leaf냐"를 가르는 판별자. **[2026-10-01 내부 정리]** 그 읽기는 �
 | `:WeakUnsubscribe()` | `false` | — | 제거 |
 | `:Unsubscribe()` | `false` | 제거 | 제거 |
 
-**Observer 인스턴스 필드 목록 (2026-08-28 명문화)** — `fn`(콜백, `fn(targetState, self,
+### Observer 인스턴스 필드 목록 (2026-08-28 명문화)
+
+— `fn`(콜백, `fn(targetState, self,
 emitFrom)`), `_state`(리시버 State — `_hold`로 강참조, `source-state-plan.md`),
 **`.Subscribed`**(공개 플래그, 위 표), **`_rerunRequired`**(**[2026-08-28 10라운드
 `H-159`]** 묶이기 전에 온 emit을 자기 `_receive`가 홀드 — `bindLifetime`/`Subscribe`/
@@ -807,7 +818,7 @@ emitFrom)`), `_state`(리시버 State — `_hold`로 강참조, `source-state-pl
 강한 테이블만 비우고 `WeakUnsubscribe`에 위임하지 않으면(또는 필드만
 내리면) 그게 반쪽짜리 해제다.
 
-#### (3) `canBound` vs `canExecute` — 문맥이 달라 다시 갈라짐
+### (3) `canBound` vs `canExecute` — 문맥이 달라 다시 갈라짐
 
 **[2026-08-14 열한 번째 세션, 다섯 번째 세션의 "canBound 폐기" 결정을
 부분적으로 되짚음]** 원래 폐기 서사·오염 경로 추적은
@@ -861,7 +872,7 @@ Destroy됐거나 `unbindLifetime`된 `value`는 `canBound`가 **참**이라
 게이트를 통과함(다시 다른 `inst`에 걸 수 있음). 살아있는 바인딩만 막는
 게 이 게이트의 의도.
 
-#### (4) 실제 호출부 — Observer의 `_receive`가 `canExecute`로 게이팅한다
+### (4) 실제 호출부 — Observer의 `_receive`가 `canExecute`로 게이팅한다
 
 `canExecute`가 "어디서 불리는가"는 지금까지 어느 문서에도 코드로 없었음(위
 정정 배너 참고). 확정된 위치는 **`Observer:_receive(from)`**(**[2026-08-28]** State의

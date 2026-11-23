@@ -1,4 +1,13 @@
+---
+format: 1
+title: Debounce / Throttle — 시간 기반 전파 게이트
+description: Debounce·Throttle은 Blocker 자리의 emit-gate(값이 아니라 전파를 지연) — 구현 하나에 Reset 한 비트, :Apply로 붙이고 Ref 핸들로 Flush/Cancel, 주입 op setTimeout/clearTimeout. 시간 게이트를 쓰거나 고칠 때.
+keywords: [rate limit, 디바운스, 스로틀, trailing edge, leading edge, virtual clock]
+status: active
+---
 # Debounce / Throttle — 시간 기반 전파 게이트
+
+## 구현 완료 — 코드 위치와 구현하면서 정한 것
 
 > **⭐ [2026-09-08 구현 완료 — 사용자 결정 "간단히 만들어 놓고 다듬기"(문서화보다 먼저)]** 코드는
 > `quad-base/src/Debounce.luau`(`Debounce`/`Throttle` 둘 다 — 구현은 하나, `reset` 한 비트), 주입 op 스텁은
@@ -17,6 +26,8 @@
 > `archive/post-implementation-review/post-implementation-review-round9.md`) 반영 `H-509`~`H-516`; (h)~(j)는 같은 날 사용자 회신으로 닫힘 — (h) flush 중
 > `Cancel`은 UB(*"flush 중 cancel 자체가 의미가 안 맞아서"*), (i) 재진입 leading 이중 통과는 그대로(스펙 10절이 계약), (j) 같은
 > `Handle` Ref로 두 번 `:Apply`는 **에러**(`Debounce.luau` `__apply`, 스펙 7c).
+
+## 문서 상태와 리뷰 라운드 경과
 
 **상태**: base — **[2026-08-19 세션, 전부 해소되어 `research/`에서 승격]**
 12절 "사용자 판단 대기"에 남아있던 마지막 항목(이름/의미론/제어 핸들/
@@ -86,6 +97,8 @@
 문서에도 포인터를 남겨둠).
 
 ---
+
+## 구현 뒤 배너 — Time 읽기와 상태 변경 순서
 
 > **[2026-10-02 round14 사용자 결정 — 아래 Q55 (b) 배너를 되돌림]** Time 진입 캐시(`h._time`)를 걷었다 — 다시 창을 열 때마다(`openWindow`: 신호 경로·`commitIdle`의 trailing 재개방·`Flush`) 읽는다. 사용자: *"반쪽만 잡힌 throw 회복 로직 … 드러내는게 맞는것 같아"* — 캐시는 타이머 경로가 던지는 자리 둘 중 Time 읽기 하나만 막았고(하류 콜백이 던지면 같은 "Blocker On·타이머 없음"이 남는다 — 아래 E12 정정), 그 대가로 신호 없이 바꾼 Time이 다시 여는 창에 한 신호 늦게 반영됐다. 그래서 `Flush`의 nil 가드(첫 읽기가 던진 게이트의 재개방 생략)도 같이 사라졌다. 타이머 콜백·`Flush` 안의 Time 읽기가 던지면 그 뒤 상태는 예외 안전성 계약대로 정하지 않는다(관측: 배치는 이미 나갔고 Blocker On·창 없음이 다음 신호까지 — 그 신호가 보류됐다가 창 끝에 나가며 회복). `MaxTime`은 그대로 신호 진입에서 상태를 바꾸기 전에 읽는다(`H-509` 순서 — 캐시가 아니다). 같은 회신이 flush 중 `Cancel`을 round9 (h) UB로 되돌렸다(아래 `H-570` 문단). 원문 `session/2026-09-28-01-round13-batch-reply.md`의 2026-10-02 새벽 사용자 회신 항목 (3)(4), 설명 `audit/round14-principle-audit/followup-2026-10-02.md` 3·4절.
 >
@@ -689,7 +702,7 @@ clearTimeout(handle: Timeout): ()
   다른 것(예: 10절의 `Sample`, 백엔드 중립 테스트 하네스)이 생기면 같은
   배선을 재사용. 그래서 이름도 `Debounce`에 안 묶고 일반적으로 둠.
 
-#### `Timeout` 핸들의 타입 — **전용 `Timeout` 타입으로 확정 (2026-08-14 사용자 결정)**
+### `Timeout` 핸들의 타입 — **전용 `Timeout` 타입으로 확정 (2026-08-14 사용자 결정)**
 
 **[정정]** 에이전트가 `any`를 권했다가 사용자 반론으로 뒤집힘. 뒤집힌
 이유가 명확해서 그대로 기록:
@@ -757,7 +770,7 @@ end
 사용자가 값 종류를 판별하는 용도인데, `Timeout`은 사용자 표면에 안 나오는
 배관임. 마커 필드 하나로 `clearTimeout`이 자체 검사하는 걸로 충분.
 
-#### 취소를 제공하지 않는 엔진 (사용자 제기, 답 있음)
+### 취소를 제공하지 않는 엔진 (사용자 제기, 답 있음)
 
 **"엔진이 cancel을 안 주면?"에 대한 답은 "그래도 구현 가능"** — 프로바이더가
 함수를 래핑하고 유효 플래그를 밖에서 뒤집으면 됨:
@@ -781,7 +794,7 @@ function clearTimeout(timeout: Timeout) timeout._native() end
 일도 안 하는** 형태라, 8절의 "대기 타이머가 게이트를 붙잡는다"는 성질은
 그대로 남음(여전히 유계라 문제는 아님).
 
-#### `os.clock()`은 주입 대상이 아님 (2026-08-14, 사용자 정보로 정정)
+### `os.clock()`은 주입 대상이 아님 (2026-08-14, 사용자 정보로 정정)
 
 초안은 "시계가 필요해지면 `now()`를 세 번째 주입 op로 추가"라고 적어뒀는데,
 **그럴 필요가 없음** — 사용자 지적대로 `os.clock()`은 Luau **표준
@@ -818,7 +831,7 @@ function clearTimeout(timeout: Timeout) timeout._native() end
 없음** — 순수 내부 최적화라 나중에 전환해도 안전함. **지금은 단순한
 쪽으로 가고, 실측에서 문제가 드러나면 그때 전환**을 권함.
 
-#### `MaxTime`을 타이머 2개가 아니라 1개로 (사용자 제기)
+### `MaxTime`을 타이머 2개가 아니라 1개로 (사용자 제기)
 
 사용자가 짚은 두 갈래 — (a) 버스트 시작 시각을 `os.clock()`으로 잡아두고
 계산, (b) 시작할 때 "리셋되는 타이머"와 "MaxTime 타이머" 둘을 걸기 —
@@ -930,7 +943,8 @@ function clearTimeout(timeout: Timeout) timeout._native() end
   (사용자가 명시적으로 커밋을 요청해도 반응이 없다). `:Cancel()`만이
   `pending = false`를 무조건 하므로 유일한 탈출구다.
 
-**해소는 위 재작성에 흡수된다** — `pending`을 없애고 **`emit()`의 반환값**으로
+### 해소는 위 재작성에 흡수된다
+— `pending`을 없애고 **`emit()`의 반환값**으로
 "보류분이 있는가"를 읽으면(**[2026-08-28 정정, 10라운드 `H-156`]** 여기 한때
 "`HasBlockedEmit`을 쓰면"이라 적혀 있었는데 그건 7라운드 `H-86`이 뒤집은 통로다)
 "보류분이 있는가"와 "그걸 어떻게 풀 것인가"가 분리되어 이 결함이 구조적으로
@@ -1069,7 +1083,8 @@ function Debounce(opts: DebounceOptions) return makeGate(true,  opts) end
 function Throttle(opts: ThrottleOptions) return makeGate(false, opts) end
 ```
 
-**사용자가 짚은 시나리오 검증** (`Throttle{Time = 1}`, 0.0과 0.1에 입력):
+### 사용자가 짚은 시나리오 검증
+(`Throttle{Time = 1}`, 0.0과 0.1에 입력):
 
 ```
 0.0  window == nil → leading 통과 ●        openWindow → 마감 1.0

@@ -1,3 +1,10 @@
+---
+format: 1
+title: quad-v2 전체 아키텍처 (현재 상태 요약)
+description: quad v2 확정 결정 요약 — DOMless·pluggable 백엔드, quad-base/quad-roblox 패키지 경계와 소스 트리, error level·메시지 계약, debug 층, 네이밍·Luau 문법 관례. 설계는 여기서 먼저 시작.
+keywords: [architecture overview, 설계 개요, source tree, 패키지 구조, error contract, naming convention]
+status: active
+---
 # quad-v2 전체 아키텍처 (현재 상태 요약)
 
 > **✅ [2026-08-13 열네 번째 세션] 재디스패치 모델(0-A)/Attr 이름
@@ -24,6 +31,8 @@ quad는 이제 "스크립트"가 아니라 **라이브러리**다. DOMless Roblo
 우선.
 
 ## 확정된 결정
+
+### 결정 1~7 — 렌더 방식·Class·팩토리·특수 키·Tag·스타일
 
 1. **DOMless 유지, 하지만 pluggable 하게.** 가상 DOM 없이 즉시 Roblox Instance를
    만드는 기존 방식은 유지. 대신 key/value 바인드 디스패치, 렌더 백엔드를
@@ -79,6 +88,9 @@ quad는 이제 "스크립트"가 아니라 **라이브러리**다. DOMless Roblo
      수 없음). 값은 immutable — 체이닝 메소드(`:FontSize(...)`류)는 항상
      `table.clone` 후 반환, 원본 mutate 금지(형제 서브트리 오염/재렌더 드리프트
      방지, 비용은 무시 가능한 수준으로 확인됨).
+
+### 결정 8~12 — 특수 이벤트·미구현 기능·멀티 타겟
+
 8. **특수 이벤트는 특수 플러깅으로.** `PropertyChangedSignal`, `PropertyChangedEvent ""`
    같은 것들은 일반 이벤트 바인드가 아니라 pluggable 바인드 핸들러 중 하나로
    구현(`base/dispatch-core-plan.md`).
@@ -100,6 +112,9 @@ quad는 이제 "스크립트"가 아니라 **라이브러리**다. DOMless Roblo
     정확한 패키지 이름, 아래 "구현 착수" 절 참고) — base가 가상돔 없이도
     프로바이더 패턴으로 백엔드를 받는 인터페이스만 정의하고, 실제 Roblox 구현은
     `quad-roblox`가 담당.
+
+### 결정 13~14 — 모듈 싱글톤과 pluggable 초기화
+
 13. **모듈은 기본 싱글톤, `New()`는 추가 인스턴스가 필요할 때만.**
     **[재정정, 2026-08-19 — 이전 정정(`New()`→`Quad()` 전면 치환)이
     부정확했음, `/code-review high` 이후 사용자가 직접 바로잡음]** `New`와
@@ -202,8 +217,9 @@ quad는 이제 "스크립트"가 아니라 **라이브러리**다. DOMless Roblo
 아래가 다음 세션에서 실제로 만들 구조. 지금은 문서 확정까지만, 실제
 폴더/`wally.toml`/`project.json` 스캐폴딩은 다음 세션.
 
-**패키징 방식(모노레포, RbxUtil 선례 채택) — [2026-08-19 정정] 패키지
-매니저를 wally에서 pesde로 전환.** 원래는 wally 툴링 불안정(설치된 패키지의
+### 패키징 방식(모노레포, RbxUtil 선례 채택) — [2026-08-19 정정] 패키지 매니저를 wally에서 pesde로 전환.
+
+원래는 wally 툴링 불안정(설치된 패키지의
 타입 정보 단절·`luau-lsp` 심볼릭 링크 해석 문제)을 이유로 "최종적으론 독립
 패키지로 쪼개고 싶지만 당장은 모놀리식"으로 타협했었는데, **사용자 결정
 (2026-08-19): pesde로 간다** — dev-dependency를 1급으로 지원하는 등 wally보다
@@ -261,7 +277,9 @@ pesde는 "패키지 안에 `default.project.json`을 두지 말 것"이 컨벤�
 Rojo `project.json`의 트리 매핑 규칙만 유지하면 되고, require는 그 시점에
 한 번 기계적으로 바꾸는 정도로 감수.
 
-**패키지 경계**: `quad-base`는 다른 렌더 백엔드(GTK 등, 항목 12 참고)에서도
+### 패키지 경계:
+
+`quad-base`는 다른 렌더 백엔드(GTK 등, 항목 12 참고)에서도
 재사용 가능해야 한다는 전제 — Store/State/Source 온톨로지+전파뿐 아니라
 **pluggable 디스패치 엔진 자체도 "인터페이스"로 base가 소유**한다(엔진마다
 큰 구현을 중복하지 않기 위함 — rbvm이 relation을 하나로 통합하려 했던 것과
@@ -275,6 +293,8 @@ Rojo `project.json`의 트리 매핑 규칙만 유지하면 되고, require는 �
 자체가 로직이라 그대로 백엔드 소속 — 상세 기준과 op 시그니처는
 `base/dispatch-core-plan.md`의 "base가 소유하는 핸들러와 주입되는 엔진
 op" 절.
+
+### 소스 트리
 
 ```
 quad/
@@ -386,6 +406,8 @@ quad/
         └── init.luau
 ```
 
+### `Dispatch/` 폴더의 규칙
+
 **⭐ [2026-09-07 명문화 — `archive/surveys/2026-09-07-source-layout-plan.md` 5절, 사용자 4절 (a) 채택] `Dispatch/` 폴더의 규칙: 핸들러는 그 값 타입을 소유하는 모듈 안에 산다(`H-278`). `Dispatch/` 아래엔 코어(`init`·`Handler` 타입)와 `drive`의 자기 단계(`Modifier` — flatten과 ProcessedModifier/`Ref` pre-pass)만 둔다** (**[2026-10-01 사용자 결정]** 옛 목록의 `None`/`StoreBind` 언랩은 빠졌다 — 둘 다 값의 핸들러라 최상위 모듈의 Init이 등록한다. 사용자: *"Dispatch 가 코어 객체들을 아는 방향이 되지 않아야하니까"*; Dispatch에 남는 자기 말단은 `NilHandler`와 `Processed*` 셋) — 값 모듈이 `Dispatch/init`을 require하므로(`H-278` 자기 등록) 그 반대 방향은 구조적으로 불가하고, `Dispatch/init`은 값 모듈(자기 핸들러를 등록하는 Tag/Attr/Ref/Slot/Observer/Effect)을 절대 require하지 않는다 — `Dispatch/Modifier`는 drive의 단계(flatten)라 이 규칙의 대상이 아니고 `Dispatch/init`이 require한다. 사용자가 이상하다고 본 옛 `Dispatch/Slot.luau`가 유일한 혼종(파일은 Dispatch 아래, 등록자는 Slot)이었고 `Slot/Handler.luau`로 갔다; ~~`StoreBind`는 값 모듈이 아니라 디스패치 자체의 언랩 단계라 남는다~~ **[2026-10-01 역전]** `StoreBind`(**[2026-10-02 Q175]** 지금 이름 `StateHandler`)는 State 값의 핸들러로 최상위로 나가 `State.luau`의 Init이 등록한다(None도 같이 — 위 괄호). 폴더 접기는 공짜다 — `init.luau` 안에서 `./`는 부모 폴더, `@self/`는 자기 폴더라 바깥 require가 안 바뀐다(`X.luau`와 `X/`를 동시에 두지 말 것). 대분류 폴더(`Util/`·`Reactive/`)는 보류 — 사용자: *"다른 부분은 보기 힘들어져 아플 때 처리하는게 나아보임"*.
 
 existing-instance-bind는 **[2026-08-14 세션] 기각되어 `archive/`로
@@ -397,6 +419,8 @@ existing-instance-bind는 **[2026-08-14 세션] 기각되어 `archive/`로
 
 quad가 던지는 error 자리는 약 29곳이고(`base/` 전수), **쓰기 전에 정해두면
 한 번에 맞고 나중에 바꾸면 전수를 다시 훑어야 한다.**
+
+### `level` 이분
 
 - **⭐ `level` 이분** — *즉시 error*가 quad의 주 방어선인데, 지금까지 **한
   군데도 `level` 인자가 없어** 전부 quad 내부 줄을 가리켰다. 사용자는 자기
@@ -452,6 +476,9 @@ quad가 던지는 error 자리는 약 29곳이고(`base/` 전수), **쓰기 전�
   `error(msg, 3)` 리터럴(2026-09-08 실측 11개 문서 46곳 — `slot-plan.md` 14곳이 최다)은 이 이관 **전** 표기다 — 뜻은 위 2행·3행(`errorBeforeNearest(msg, SURFACE)`,
   도착지 = 사용자 호출부)으로 읽고, 코드가 정본이다. 일괄 치환하지 않는다(그 문서를 만질 때
   같이 고친다 — `conventions.md`의 세션 ID 표기 규약과 같은 처리).
+
+### 메시지 언어와 모양
+
 - **⭐ 메시지는 영어로 통일한다**(**사용자 확정**, 2026-08-25). 지금
   코퍼스는 영어 6 / 한국어 약 23으로 이미 갈려 있고, 공개 표면인데
   정해진 적이 없었다. `.claude/conventions.md`의 *"사용자가 보게 될 것은
@@ -499,6 +526,9 @@ quad가 던지는 error 자리는 약 29곳이고(`base/` 전수), **쓰기 전�
   2026-09-28 사용자 회신으로 배치 정규화와 위 예외 문장이 들어갔다(`qa-request/post-implementation-review-round13.md`
   §4 Q90 닫힘 문단). 남은 하위 항목은 다른 문항과 같이 간다 — 음수·NaN에서 정보 없는 꼬리(`0039`·`0041`·`0216`)는
   Q100, `0138`의 내부 이름 주어는 보류, 주체·힌트 어긋남 여섯과 판단 목록은 Q117, `0123`은 Q137(**[2026-11-04]** 4.0.0에서 `Quad0018`로 합쳐짐).
+
+### `__tostring`·워커 한계·태그 경유
+
 - **[2026-09-08 사용자 결정, Gemini 자문 권고 1] 값 프리미티브에 `__tostring`.** `print(v)`가
   `table: 0x…` 대신 상태를 보인다 — `Source(42)`·`State(84)`/`State(?)`(캐시 무효·미계산 —
   **print는 절대 compute를 돌리지 않는다**)·`Gate(…)`·`Store{Health, Name}`·`Slot(len=3, mounted)`·
@@ -587,6 +617,8 @@ quad가 던지는 error 자리는 약 29곳이고(`base/` 전수), **쓰기 전�
 debug 는 치명적 부분 아니면 기본적으로 계속 실행은 시켜주자. 후행 동작에서 생기는 문제들도 많을텐데, 그것도
 개발자가 봐야할 부분이고 앞에서 부터 막히는건 애매하거든. 치명적이면 멈출 수 있지만."*
 
+### debug 층의 정의·모양·방향
+
 - **무엇이 debug 층인가** — 평소 경로에 검사 비용을 더하는 blame(**[2026-10-02 정정]** 옛 문장은 "또는 조이는
   변경(돌던 코드를 에러로 깨는 것)이 되는 blame"을 함께 들었는데, 아래 2026-10-01 사용자 결정 — 받은 인자를 보는 싼
   입구 검사(`Quad0259`·`0253`/`0254`·`0255` 류)는 조이는 변경이어도 평소 경로 — 과 어긋났다. 조이는 변경인지는 층을
@@ -595,6 +627,9 @@ debug 는 치명적 부분 아니면 기본적으로 계속 실행은 시켜주�
 - **모양** — `print` 한 줄(주어: 이유 형태, `architecture.md`의 "메시지 모양" 규약), 실행은 그대로 계속.
   에러는 치명적인 경우(계속 돌면 상태가 망가지는 것)에만. 기존 사례(`Dispatch` 동률 경고, `AddPlugin` 덮어쓰기)와 같은 층.
 - **넓히는 방향** — 지금까지 blame하지 않던 것도 이 층에 천천히 추가할 수 있다(비파괴 — 경고는 동작을 안 바꾼다).
+
+### 범위·코드 배치·읽는 자리 (2026-10-01 사용자 결정)
+
 - **[2026-10-01 사용자 결정] 범위 — debug 층은 "비싼·깊은 검사"의 자리다, 입구 검사가 아니라.** 사용자: *"debug 같은
   경우는 비싼 검사, 깊으니 검사를 말하는거였음. 입구 검사 까지는 내릴 필요는 없고 예를 들어 조상 검사 그건 debug
   모드에서 비싸더라도, 유저가 보기에, 버그를 잡기에 좋은 도구일수도 있음 … 다만 코드가 더러워져서 그걸 유의하고

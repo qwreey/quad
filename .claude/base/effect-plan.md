@@ -1,3 +1,10 @@
+---
+format: 1
+title: "Effect — 설치 + 확정 정리, `state` 있으면 Observer를 감싸 재실행도 지원"
+description: "Effect(fn, ...deps)는 설치 때 1회 돌고 돌려준 cleanup을 파괴·재실행·Unsubscribe 때 정확히 1회 부른다 — Destroying 바인딩의 주인, rawRerun, 구독 진입점 의사코드"
+keywords: [useEffect, side effect, 부수효과, teardown, 정리 함수, mount effect]
+status: active
+---
 # Effect — 설치 + 확정 정리, `state` 있으면 Observer를 감싸 재실행도 지원
 
 > **[2026-09-15 표기 변경 — 공개 표면 (31) 사용자 결정]** 핸들 타입 이름 `EffectHandle` → **`Effect`**, 마커 `EffectHandleMarker` → `EffectMarker`(생성자·타입 이름 일치 규칙, 사용자: *"취향보단 일관성 문제"*). 본문의 `EffectHandle`(의사코드의 클래스 이름 포함)은 그 전 이름이다.
@@ -296,6 +303,8 @@ end
   버려지는 `Effect`는 UB**다 — cleanup이 안 불린다. `Observer`와 달리
   `Effect`는 "죽기 전에 처리해주겠다"가 계약이라 성격이 다르다.
 
+### 의사코드 (계속) — `bindLifetime`이 부르는 두 훅
+
 ```lua
 -- ⭐ [2026-08-31 `H-184`, 사용자 확정] `bindLifetime`이 부기를 커밋하기 **전에**
 --   이 훅을 먼저 묻는다 — 가드가 거부해도 반쯤 묶인 핸들(묶였는데 `Destroying`
@@ -437,8 +446,8 @@ end
 
 **[2026-09-18 round11 Q63 (b), 사용자 결정] `H-147`의 `isRunning` 게이트는 이제 `Subscribe`/`WeakSubscribe`(과 `_assertBindable`)에만 있다 — `Unsubscribe`/`WeakUnsubscribe`는 통과한다.** 던진 `fn`이 `_running`을 세워둔 채 죽으면(pcall 없음 — 플래그를 되돌릴 자리가 없다) 네 진입점이 다 막혀 강한 `Subscribed` 킵이 그 핸들과 상류를 모듈 수명 동안 붙들었다(탐사 B″ 3). 해제는 fn을 부르지 않고(죽은 핸들의 `_cleanup`은 `rawRerun`이 fn 전에 이미 소진해 nil) 안전한 방향의 전이라 `H-147`이 막으려던 "fn 안에서 자기를 구독해 재진입"을 열지 않는다. 부수: fn 안에서 자기를 해제하고 cleanup을 돌려주면 `rawRerun` 꼬리가 즉시 소진한다(Q68 (b) — 실행 자격 없는 핸들에 cleanup을 저장하지 않음). 원문 `session/2026-09-18-01-round11-batch-reply.md`.
 
-**⭐ [2026-08-25 신설, 7라운드 `H-60`; 2026-08-28 10라운드 `H-147`로 재정의]
-`rawRerun(self, force)` 본체 + 공개 `EffectHandle:Rerun()`.**
+### ⭐ [2026-08-25 신설, 7라운드 `H-60`; 2026-08-28 10라운드 `H-147`로 재정의] `rawRerun(self, force)` 본체 + 공개 `EffectHandle:Rerun()`.
+
 지금까지 호출부만 다섯 곳이고 정의가 없었다. **[2026-08-28]** 사용자 지적으로
 둘로 갈랐다 — *"처음부터 rerun 이 're'-run 인데도 초기 실행까지 담당하고 있잖아
 … rawRerun(force: boolean) 을 만들어 생성 시점과 실행 시점에서 이를 명시하는게
@@ -522,6 +531,8 @@ end
   `EffectHandle:Subscribe()` 절). **원샷**은 소유자가 밖에서 `Unsubscribe`하거나
   나중에 `Once`류 슈가로 — 코어엔 없다. `H-143`은 소멸.
 
+### `rawRerun`의 재진입 — 지연 재실행
+
 - **재진입은 지연 재실행**이다. **사용자 판단**: *"Effect 의 실행 안에서
   뭔가 수행되어 rerun 해야할 상황이 발생하면, 지연해 두었다 나중에 재실행
   하는건 어떤지(실행이 끝나고 나서). 실제로 Effect 안에서 state 등을 바꾸는
@@ -554,8 +565,9 @@ end
   다시 돌면 `Quad0263`으로 멈춘다(늘 켜진 한도 — `q.debug`와 무관, 루프 지역 카운터 하나; 멈춘 `Effect`는 `fn`이 던진 것과
   같이 죽는다). 그 전까지의 지연 재실행은 정의된 동작이다. 근거는 `architecture.md`의 "debug 층" 절 2026-10-01 정정 문단.
 
-**⭐ [2026-08-25 신설, 7라운드 `H-65`] 재바인드는 재설치, 재사용은 팩토리
-패턴.** 파괴로 cleanup이 소진된 `Effect`를 다시 바인드하면 위 (2)의
+### ⭐ [2026-08-25 신설, 7라운드 `H-65`] 재바인드는 재설치, 재사용은 팩토리 패턴.
+
+파괴로 cleanup이 소진된 `Effect`를 다시 바인드하면 위 (2)의
 `_rerunRequired`가 참이라(**[2026-08-28 `H-159`]** 옛 `not _installed`) **재설치**된다. 죽음을 표시하는 별도 부기는
 만들지 않는다 — **사용자 지적**: *"파괴 클린업은 결국 inst.Destroying 에
 이벤트 바인딩인데 이 바인딩도 파괴 이후 자동 삭제된다 … gchold 나 gcconn 도
@@ -708,8 +720,9 @@ quad의 반응형 그래프/cleanup 인체공학만 재사용하는 경우)로 �
 **확정**: `EffectHandle`에도 `:Subscribe()`/`:Unsubscribe()` 추가, 둘 다
 `self` 반환(Observer와 동일한 fluent 대칭).
 
-**⭐ [2026-08-27 확정, 9라운드 `H-127` → 같은 날 (b)로 정정] 의사코드 — 네
-진입점은 `EffectHandle` 자기 것**(Observer와 같은 레지스트리·같은 `canBound`
+### ⭐ [2026-08-27 확정, 9라운드 `H-127` → 같은 날 (b)로 정정] 의사코드 — 네 진입점은 `EffectHandle` 자기 것
+
+(Observer와 같은 레지스트리·같은 `canBound`
 게이트를 쓰되 함수 본문은 공유하지 않는다 — 아래 블록 머리 주석), **`Unsubscribe`는
 게이트를 *통과한 뒤* cleanup을 덧붙인다.** 아래 산문(번호 목록)은 이 블록을 풀어
 쓴 것이고, **순서는 이 블록이 정본**이다.
@@ -847,6 +860,8 @@ end
   핸들의 `:Unsubscribe()`가 cleanup을 건드리지 않고 error, `:Subscribe()`
   후 `:Unsubscribe()`는 cleanup 1회 — 전부 기대대로.
 
+### 산문 — `:Subscribe()` 등록과 짝 해제
+
 - **`:Subscribe()`** — Observer가 쓰는 것과 같은 강참조 레지스트리에
   **핸들 자신**을 등록 — 새 메커니즘 아님, 기존 레지스트리 재사용. 이후
   로컬 변수로 참조를 안 들고 있어도 계속 살아있음(Observer와 동일 관용구).
@@ -925,6 +940,9 @@ end
       이 요구는 성립하지 않는다 — **그대로 구현하면 `nil`을 순회한다.**
     - **[2026-08-21 기준]** 남은 건 **구현 시 회귀 확인**뿐이고, 설계상 열린
       항목이 아니다.
+
+### `:Subscribe()`한 핸들의 `:Unsubscribe()` — cleanup 덧붙임
+
 - **`:Subscribe()`한 핸들에서는 `:Unsubscribe()`가 Observer와 같은 게이트·레지스트리
   조작을 한 뒤 cleanup 하나를 덧붙인다 — Effect 계층에서 의미가 확장됨.** Observer의
   `:Unsubscribe()`는 "미래 재실행만
@@ -1027,6 +1045,9 @@ Effect의 의존성이 될 방법이 아예 없다.** 사용자 제기: *"Effect
     `H-147`]** 단 **구독 표면 넷은 `fn` 안에서 error** — 2026-08-27에 `H-143`으로
     "`fn` 안 `Unsubscribe`(원샷)"를 잠깐 지원 대상으로 뒀으나 하루 만에 뒤집었다
     (위 `Rerun` 정의의 (A)).
+
+### 최초 1회 실행과 한 파동 1회
+
 - **최소 1회는 실행된다 — React `useEffect`와 동일.** 아직 안 채워진 `Ref`가
   섞여 있어도 그대로 돈다(사용자: *"최초 1회에서 어차피 if 로 확인해내게
   될것이므로 괜찮음"*). "전부 채워질 때까지 대기"는 안 한다.

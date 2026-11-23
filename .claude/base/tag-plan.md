@@ -1,3 +1,10 @@
+---
+format: 1
+title: Tag — array-part 값 객체, 참조 카운트는 base / 엔진 호출은 주입 op
+description: Tag는 children 배열 자리의 immutable 값(Added/Removed clone 체이닝, for-in 순회)이고 TagHandler가 이름별 참조 카운트로 주입 op addTag/removeTag를 부른다; 밖에서 붙인 태그는 세지 않는다.
+keywords: [CollectionService, reference counting, tag toggle, 상호배타 스타일 상태]
+status: active
+---
 # Tag — array-part 값 객체, 참조 카운트는 base / 엔진 호출은 주입 op
 
 > **[2026-09-27 표기 배너 — round13 E39 발견 `H-776`]** 이름 순회 `tag:Names()`는 **[2026-09-15 공개 표면 (26) 사용자 결정]**으로 제거되고 `__iter`(`for name in tag do`)가 대신한다(`quad-base/src/Tag.luau` 182~185, 헤더 주석 "was `tag:Names()`"). 이 문서 본문의 `tag:Names()`(52행 등)는 그 전 이름이다 — 배너가 없어 현재형으로 읽혔던 유일한 개명.
@@ -161,9 +168,8 @@ identity로 홀더를 추적하면 같은 객체를 두 위치(`k1`, `k2`)에 �
 같은 이름을 겹칠 수 있다"는 이 절의 원래 취지 자체가 **위치 기준
 집합**이어야 성립하므로, 홀더를 `k`로 바꾸는 게 원 의도와도 더 맞음:
 
-**[정정, 2026-08-13 다섯 번째 세션] `process`가 자기 retract 클로저를
-반환하는 계약으로 전환되며 `kTagMap`(위치별 마지막 Tag)이 완전히
-불필요해짐** — `retract`가 필요로 했던 "이 위치에 걸려 있던 Tag가
+### [정정, 2026-08-13 다섯 번째 세션] `process`가 자기 retract 클로저를 반환하는 계약으로 전환되며 `kTagMap`(위치별 마지막 Tag)이 완전히 불필요해짐
+— `retract`가 필요로 했던 "이 위치에 걸려 있던 Tag가
 뭐였는가"는 이제 그 `process` 호출이 반환하는 클로저가 `v`를 upvalue로
 직접 캡처하므로, 별도 저장소에서 다시 조회할 이유가 없음(위
 `base/dispatch-core-plan.md` "핸들러 내부 상태 저장" 절 — 단발성 handoff는

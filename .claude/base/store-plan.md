@@ -1,3 +1,10 @@
+---
+format: 1
+title: Store — 이름 붙은 Source 모음, 그 이상 아님
+description: Store 정본 — 이름 붙은 Source 모음(명시적 초기화, 부작용 허용), 쓰기는 `store.key:Set(v)`, `store.key` 레코드 필드 타이핑(타입 함수 불필요), Store 중첩, Modifier 금지, 의존성은 `:With`/`:Compute`
+keywords: [state container, 상태 저장소, reactive record, 반응형 레코드, keyed sources]
+status: active
+---
 # Store — 이름 붙은 Source 모음, 그 이상 아님
 
 > **📄 [2026-08-14 신설] `bind-system-plan.md` 3단계 분할 + store-semantics.md
@@ -314,8 +321,8 @@ type Store<T> = T & {
 --       `Of(name)`과 생성자가 런타임 예약 이름 가드로 `error(…, 2)`한다(위).
 ```
 
-**⭐⭐ [2026-08-26 확정, 8라운드 `H-112`] 예약 키 진단 타입 함수는 `T`가 아니라
-`keyof<T>`를 받는다.** 2026-08-25엔 *"`T`를 검증만 하고 그대로 통과시키는
+### ⭐⭐ [2026-08-26 확정, 8라운드 `H-112`] 예약 키 진단 타입 함수는 `T`가 아니라 `keyof<T>`를 받는다.
+2026-08-25엔 *"`T`를 검증만 하고 그대로 통과시키는
 작은 `type function`"*으로 확정돼 있었는데, **그 배선은 실사용 `T`에서 아예
 돌지 않는다**(실측 재현):
 

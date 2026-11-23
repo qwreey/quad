@@ -1,3 +1,10 @@
+---
+format: 1
+title: UI 편의 숏핸드 (UICorner/UIPadding/UIScale) — 인라인 적용
+description: UICorner·UIPadding·UIScale 숏핸드 키는 기존 pluggable Handler가 자식 인스턴스를 관리; Tween은 자식 프로퍼티를 Dispatch.process로 다시 흘려 공짜, quad-roblox 코어 소속.
+keywords: [shorthand, 단축 표기, corner radius, padding, H-138]
+status: active
+---
 # UI 편의 숏핸드 (UICorner/UIPadding/UIScale) — 인라인 적용
 
 > **[2026-10-20 — 3.4.0 표면]** 생성 `Declaration`은 지워졌다. 이 문서의 `quad.Declaration.New(class)`는 지금 `quad.Elem(class)`(`quad-roblox/src/Handlers/InstanceShorthand.luau`), `<Class>Param`·`<Class>Modifier`·`FrameModifier`류 타입과 "생성 D" 서술은 3.3까지의 것 — 지금 표면은 `base/surface-plan.md`.
@@ -188,7 +195,7 @@ ref 저장보단 비쌈. spring 등으로 움직일 수도 있다 생각하면 �
 이제는 숏핸드가 **자식 프로퍼티 세팅을 자기 손으로 하지 않고 Dispatch에
 되돌려주기만 하면** Tween이 저절로 따라옴.
 
-**메커니즘 — 인스턴스 관리 후 `process`로 위임**:
+### 메커니즘 — 인스턴스 관리 후 `process`로 위임:
 
 ```lua
 -- 개념 스케치. Handler 계약은 base/dispatch-core-plan.md가 정본
@@ -239,7 +246,8 @@ end
   State 레이어를 먼저 다 풀어내므로 이 Handler가 실제로 보는 `v`는
   `number` 아니면 `Tween<number>` 둘 중 하나.
 
-**한 가지 진짜로 필요한 부품 — `wrap`을 Tween 위로 들어올리기.**
+### 한 가지 진짜로 필요한 부품 — `wrap`을 Tween 위로 들어올리기.
+
 **[승격, 2026-08-20 구현 전 QA 4라운드 `UI-8`] 아래 로컬 헬퍼 `mapTweenValue`는
 `Tween` 자신의 공개 메소드 `:Mapped(fn)`으로 올라갔다**(이름은 2026-08-21 5라운드 `TW-2`에서 확정) —
 `base/tween-plan.md`의 "`Tween<T>:Mapped(fn)`" 절이 소스. 이 문서에 로컬 헬퍼로
@@ -283,13 +291,16 @@ end
   quad-base에서 이동 — `tween-plan.md` "패키지 경계" 절) — 핸들러는 설치 시점에
   모듈의 `isTween`을 읽는다(Tween 설치가 먼저, `RobloxFactory.luau`).
 
-**캐비엇 — 자식이 새로 만들어진 사이클에서는 트윈이 안 걸린다(의도된 동작).**
+### 캐비엇 — 자식이 새로 만들어진 사이클에서는 트윈이 안 걸린다(의도된 동작).
+
 PropertyHandler의 "첫 세팅은 애니메이션 없이 즉시"(`prev == nil`) 규칙이
 `(child, prop)` 기준이므로, `UICorner`가 `nil`↔숫자를 오가며 자식이 파괴/
 재생성되면 그 직후 첫 값은 트윈 없이 스냅됨. 이건 버그가 아니라 그 규칙이
 막으려는 것(기본값에서 목표값으로 날아오는 진입 애니메이션)과 정확히 같은
 상황 — 계속 애니메이션되길 원하면 자식이 살아있도록 `nil`로 내리지 말고
 값만 바꿀 것.
+
+### 자식을 버릴 때의 `retractFrom` 호출
 
 **[정정, 2026-08-20 구현 전 QA 4라운드 `UI-11`, ⚠️ 2026-08-31 `H-218` 부분
 역전] 자식을 파괴할 때 `Dispatch.retractFrom(child, prop, 1)`을 "정석으로

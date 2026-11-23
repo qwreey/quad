@@ -1,3 +1,10 @@
+---
+format: 1
+title: 에러 식별자(에러 ID) — 번호 공간을 어떻게 나누고, 어디에 붙이고, 무엇을 약속할지
+description: 에러 ID는 평평한 순번 QuadNNNN을 메시지 맨 앞에; docs/reference/errors/가 레지스트리, 재사용 금지 계약, 번호는 실수 단위(error-code: shared); 2026-09-22 확정·롤아웃.
+keywords: [error code, 에러 번호, error catalog, diagnostic id, 에러 코드 레지스트리]
+status: active
+---
 # 에러 식별자(에러 ID) — 번호 공간을 어떻게 나누고, 어디에 붙이고, 무엇을 약속할지
 
 **상태**: base — **[2026-09-22 사용자 결정, 같은 날 착수]** 7절 문항 다섯 전부 권고대로 확정(연구 원문은 아래 그대로 — 갈래 서술은

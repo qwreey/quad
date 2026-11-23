@@ -1,3 +1,10 @@
+---
+format: 1
+title: `docs/` 검토 지침과 핸드오버 원장
+description: docs/ 사용자 문서를 검토·작성하는 에이전트 지침(코드가 진실, 예제는 mock에서 실행하고 신 솔버로 검사), 2026-09-09 검토 기록, 설계자 핵심 결정 핸드오버 원장.
+keywords: [documentation review, 문서 검토, docs writer, handover registry, 사용자 문서]
+status: active
+---
 # `docs/` 검토 지침과 핸드오버 원장
 
 이 문서는 옛 `docs/README.md` §3~§5를 2026-09-11에 옮긴 것(공개 랜딩에 내부 원장이 있었음 — 열린 탐사 발견). 공개 색인은 `docs/README.md`.

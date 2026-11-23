@@ -1,3 +1,10 @@
+---
+format: 1
+title: Modifier 설계 (정적 merge, immutable 체이닝)
+description: Modifier는 핸들러가 아닌 정적 merge 값 — flatten 제자리 병합, 배열은 나중 것이·인라인 키는 무조건 우선, None으로 지우기, immutable clone 체이닝·이중 setter, :Apply·Overridden·:Peek, 클래스 태그와 As 캐스트.
+keywords: [merge precedence, 병합 우선순위, style preset, ModifierInto, q.Raw.Modifier]
+status: active
+---
 # Modifier 설계 (정적 merge, immutable 체이닝)
 
 > **[2026-10-20 — 3.4.0 표면]** 무타입 base 생성자 `q.Modifier(...)`는 `q.Raw.Modifier(...)`로, 클래스별 `D.Modifier.<Class>()`는 `q.Modifier "Class" ()`(타입 함수 표면)로 바뀌었다. 11절의 `Into<Class>` 인터페이스는 입력 자리 마커 `ModifierInto<C>`로 물러났다(`base/surface-plan.md` 2절). 타입드 요소가 무타입 Modifier(`true` 태그)를 받던 팔도 걷혔다(같은 문서 3절). 값 런타임·병합 규칙·예약 메소드는 그대로.
@@ -65,7 +72,7 @@ cascade 문제가 그대로 오는데, 이건 이미 확정된 "Store 바인드 
 `setOffsetSource(None)`/`setLength(0)`을 등록한다. **새 규칙이 하나도 안
 늘어난다.**
 
-**그리고 flatten은 새 테이블을 만들지 않는다 — 입력을 제자리에서 뮤테이션한다**
+### 그리고 flatten은 새 테이블을 만들지 않는다 — 입력을 제자리에서 뮤테이션한다
 (사용자 판정: *"flatten은 클론을 할 필요도 없음. derive 에 들어갈 것 자체가
 그 자체로 소비되는 테이블이라 그 이후 사용하는 경우가 존재하지 않고, 새
 테이블을 만드는 비용 자체를 지불할 필요가 없음"*). props 테이블 리터럴은
@@ -357,8 +364,8 @@ Compute를 합치고 싶다"는 동기였는데, 이미 두 가지로 다 커버
 체인이 단계마다 만들고 버리던 할당이 사라진다. `H-250`(테이블 경유가 아닌 함수는
 태그 안 함)과 `error(..., 2)` blame은 그대로.
 
-**런타임은 클래스별 코드 없이 base에 딱 하나만 있으면 됨(2026-08-06 후속
-세션, 핵심 통찰).** `mod:FontSize(14)`는 `mod.FontSize(mod, 14)`로 풀리는
+### 런타임은 클래스별 코드 없이 base에 딱 하나만 있으면 됨(2026-08-06 후속 세션, 핵심 통찰).
+`mod:FontSize(14)`는 `mod.FontSize(mod, 14)`로 풀리는
 문법 설탕이고, `mod.FontSize`는 `FontSize`가 **self의 리터럴 키로 절대 안
 박히므로**(아래 ⚠️ — 이게 설계상 필수 조건이지 우연이 아님) 항상
 `__index(self, key)`가 잡음 — 그러니 `__index`가 **어떤 key가 오든** 그
@@ -680,8 +687,7 @@ Modifier가 들고 있는 모든 필드는 항상 "그 시점에 이미 완전�
 `Apply`, 독립적으로 이미 만들어진 modifier "값" 두 개 이상을 한 슬롯에
 밀어넣어야 하는 경우(주로 컴포넌트 경계)는 `Overridden`.
 
-**9-1. 판단 기준을 "이질적/동질적"이 아니라 "계산 의존성 유무"로 명시할 것,
-`Apply`를 mutable로 바꾸는 방안은 기각 (2026-08-07 다섯 번째 세션 후속)**
+### 9-1. 판단 기준을 "이질적/동질적"이 아니라 "계산 의존성 유무"로 명시할 것, `Apply`를 mutable로 바꾸는 방안은 기각 (2026-08-07 다섯 번째 세션 후속)
 
 **동기**: `Apply` 체이닝이 호출마다 clone을 만들기 때문에, 항목 수천 개짜리
 리스트 UI처럼 무거운 Modifier를 대량으로 재생성하는 상황에서 이 clone
@@ -897,7 +903,8 @@ error" 규칙에 안 걸림(`Tween<T>`는 `process`/`retract`를 가진 dispatch
 컴포넌트 클래스명을 엔진 클래스명과 겹치지 않게 짓는 것이 저자 몫). 레지스트리는
 모듈 수준이라 quad 두 벌 공존 시 Brand/None처럼 사본마다 갈린다(기존 계약).
 
-**검사형 하강 `mod:As<Class>()`** — 런타임: 대상이 미등록이면 error, 현재 태그가
+### 검사형 하강 `mod:As<Class>()`
+— 런타임: 대상이 미등록이면 error, 현재 태그가
 `true`(무타입)이거나 대상 자신이거나 대상의 **조상**(모든 부모 경로의 합집합 —
 인터페이스 쪽 경로도 인정)이면 태그를 바꾼 클론을 돌려주고, 아니면 error(형제·
 상향 모두). 타입: 클래스별 타입이 **자기 하위

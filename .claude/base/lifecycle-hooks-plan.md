@@ -1,3 +1,10 @@
+---
+format: 1
+title: 생명주기 훅 슈가 — `OnCreated` / `OnRendered` / `OnDestroyed`
+description: OnCreated·OnRendered·OnDestroyed는 PreRef·PostRef·Effect 위의 순수 팩토리 슈가(2026-09-08 구현) — 다중 등록, PostRef의 경계는 '자기 아래' 완성, 이름 컨벤션.
+keywords: [lifecycle hooks, 생명주기 콜백, mount callback, unmount, OnDisposed]
+status: active
+---
 # 생명주기 훅 슈가 — `OnCreated` / `OnRendered` / `OnDestroyed`
 
 > **⭐ [2026-09-08 구현 완료]** `quad-base/src/LifecycleHooks.luau`(인스턴스별 `Init` — `Effect`가 인스턴스별이라),
@@ -279,9 +286,9 @@ construction에 재사용**하는 것("이미 한 번 fire된 PreRef 객체를 �
 `OnDestroyed`와 달리 **진짜로 공짜가 아님** — 그래서 처음엔 채택을
 보류했고, 아래 스케치로 비용이 충분히 작다는 게 드러난 뒤 채택됨.
 
-**`PostRef` 스케치(사용자 제안, 2026-08-14, 두 번째 세션에 `ProcessedPreRef`
-선례 반영해 갱신, 같은 세션 후속 제안으로 다시 갱신 — "후행 스캔" 초안
-폐기)** — 완전히 새로운 메커니즘을 발명할 필요는 없어 보임. **핵심 통찰
+### `PostRef` 스케치(사용자 제안, 2026-08-14, 두 번째 세션에 `ProcessedPreRef` 선례 반영해 갱신, 같은 세션 후속 제안으로 다시 갱신 — "후행 스캔" 초안 폐기)
+
+— 완전히 새로운 메커니즘을 발명할 필요는 없어 보임. **핵심 통찰
 (사용자 제안): `PreRef`의 pre-pass가 이미 배열 파트 전체를 index 순서로
 한 번 훑고 있으니, 같은 스윕에서 `isPostRef(v)`도 같이 잡아내면 되고
 `PostRef` 전용 후행 재순회(두 번째 전체 `for`)는 아예 필요 없음.**
@@ -323,7 +330,9 @@ construction에 재사용**하는 것("이미 한 번 fire된 PreRef 객체를 �
   초안보다 훨씬 저렴. `OnRendered(fn)`은 `PostRef():Callback(guard(fn))`을
   반환하는 팩토리로, 위 `OnCreated`와 완전히 같은 패턴이 됨.
 
-**스코프 — 해소됨(2026-08-14 아홉 번째 세션).** 원래 이 자리엔 "렌더
+### 스코프 — 해소됨(2026-08-14 아홉 번째 세션).
+
+원래 이 자리엔 "렌더
 완료"가 (a) 이 인스턴스 자신의 프로퍼티/이벤트 세팅만인지 (b) 자식
 서브트리 전체 완료까지인지가 **불명확**하다고 적혀 있었고, "(a) 메커니즘은
 (b)를 못 준다"고 판단했었음 — **그 판단이 틀렸다는 게 사용자 지적으로
@@ -333,7 +342,9 @@ construction에 재사용**하는 것("이미 한 번 fire된 PreRef 객체를 �
 서브트리가 이미 전부 완성돼 있음**. 즉 (a) 메커니즘이 사실상 (b) 스코프를
 공짜로 줌.
 
-**단, 진짜 경계는 (a)/(b)가 아니라 "자기 아래 vs 자기 위"였음** —
+### 단, 진짜 경계는 (a)/(b)가 아니라 "자기 아래 vs 자기 위"였음
+
+—
 `PostRef`는 자기 서브트리 완성은 보장하지만 **이 인스턴스가 부모에 붙는
 것보다는 여전히 먼저** 불림. 이 캐비엇의 정본 서술은 `base/ref-plan.md`의
 "`PostRef`" 절 "보장 범위" 항목.
@@ -366,7 +377,9 @@ construction에 재사용**하는 것("이미 한 번 fire된 PreRef 객체를 �
   ①이 공짜로 따라온다 — (a)/(b)는 애초에 갈리는 지점이 아니었고, 실제로
   갈리는 건 ①②(자기 아래)와 ⑤(자기 위)였다.
 
-**착수 시점 선택지 — (a) 확정.** 원래 (a)/(b)/(c) 셋을 열어뒀었고
+### 착수 시점 선택지 — (a) 확정.
+
+원래 (a)/(b)/(c) 셋을 열어뒀었고
 ((b)는 일반 `Ref`로 근사, (c)는 계속 스코프 아웃), 사용자가 **(a)**
 (위 `PostRef` 스케치대로 두 패스 뒤 `postRefList` 소비)를 선택함.
 

@@ -1,3 +1,10 @@
+---
+format: 1
+title: 모듈 라이프사이클 — Handler 패턴, bind/store는 누가 구현하는가 (base로 승격됨)
+description: New()는 InitXxx 팩토리 체이닝, 멱등 가드는 RunInit 하나, 백엔드 설치는 UseProvider, 소비자 표면은 GetOrCreate·AssertProvider; 넘버 바인드·Bind·Store 책임 소재와 Quad.debug.
+keywords: [module init, 모듈 초기화, singleton, provider, H-174]
+status: active
+---
 # 모듈 라이프사이클 — Handler 패턴, bind/store는 누가 구현하는가 (base로 승격됨)
 
 > **[2026-10-20 — 3.4.0 표면]** 아래 `RobloxExtension = { D: D }`·`q.Declaration`은 3.3까지의 모양이다. 지금 `RobloxExtension`은 표면 여덟(`Elem`·`Modifier`·`Spread`·`Mapper`·`OnChange`·`OnEvent`·`Out`·`ForClasses`)과 `Animate`·`Tween`·`isTween`(`quad-roblox/src/init.luau`), `Self & P` 교집합으로 풀 타입이 실리는 이득은 그대로다.
@@ -52,13 +59,17 @@ RBVM처럼 `init namespace` 하나하나 부르는 방식은 별로(`base/lifecy
 quad-base 자기 자신에도 적용한 구체화. 논의 원문은
 `session/2026-08-19-01-new-initxxx-composition-relate-guard.md`.
 
-**사용자 제안 원문 요지**(2026-08-19): *"생성형식 자체는 비싱글톤이고,
+### 사용자 제안 원문 요지
+
+(2026-08-19): *"생성형식 자체는 비싱글톤이고,
 Dispatch 같은것도 `Init(module)` 을 받는 함수로써 ... `module.Dispatch = ...`
 형식들로 구현되고 ... 재익스포트식으로 구현하겠다는 이야기였음. 처음부터
 `InitModuleName` 식으로 구현하여 팩토리를 쌓아 모듈을 리턴하는 방식으로,
 quad v1 의 방식을 가져와봄직 하다."*
 
-**형태**(각 서브시스템 파일이 `Init` 함수를 export하고, 타입도 재익스포트):
+### 형태
+
+(각 서브시스템 파일이 `Init` 함수를 export하고, 타입도 재익스포트):
 
 ```lua
 -- Dispatch/init.luau
@@ -89,19 +100,23 @@ return New()
 13번이 이미 확정해둔 것과 정확히 같은 형태 — 별도 결정이 아니라 그 결정이
 실제로 어떻게 코드로 나오는지를 구체화한 것뿐.
 
-**타입 재익스포트는 실측 확인됨**(2026-08-19, 사용자: "그거 타입 익스포트
+### 타입 재익스포트는 실측 확인됨
+
+(2026-08-19, 사용자: "그거 타입 익스포트
 잘 됨") — `type Dispatch = InitDispatch.Dispatch` 형태로 서브모듈의
 export 타입을 최상위에서 그대로 재노출하는 게 Luau에서 문제없이 동작한다.
 `base/typing-limits.md`가 우려하는 "명시 바인딩 필요" 케이스와는 다른
 자리라는 뜻 — 거긴 재귀 제네릭이 자기를 다른 타입 인자로 반환하는 게
 문제였고, 여긴 단순 alias라 그 한계에 안 걸린다.
 
-**순서 의존성은 각 `InitXxx`를 `require`처럼 멱등하게 만들어서 해소한다**
+### 순서 의존성은 각 `InitXxx`를 `require`처럼 멱등하게 만들어서 해소한다
+
 (2026-08-19, 사용자 제안) — 서브시스템 간 호출 순서를 최상위 `New()`가
 직접 관리할 필요가 없다.
 
-**[2026-08-19 같은 날 후속 정정] 멱등 가드는 `RunInit` 하나로 통합됨 —
-파일마다 `Relate()`/`INITED` 센티널을 따로 두지 않는다.** 원래는 각
+### [2026-08-19 같은 날 후속 정정] 멱등 가드는 `RunInit` 하나로 통합됨 — 파일마다 `Relate()`/`INITED` 센티널을 따로 두지 않는다.
+
+원래는 각
 `InitXxx` 파일이 자기 톱레벨에 `local relate = Relate()`를 두고 파일
 전용 센티널 키(`INITED`)로 "이 `module`에 이미 Init됐는가"를 기록하는
 보일러플레이트를 파일마다 반복했는데, **사용자 지적**: 그 반복 자체가
@@ -140,6 +155,8 @@ local function Init(module)
 end
 return Init
 ```
+
+### 의존성·GC·설치 가드와의 관계
 
 - **의존성을 갖는 `InitXxx`도 패턴이 그대로 유지된다** — 자기 의존성을
   `module:RunInit(InitLifetime)`처럼 부르기만 하면 되고, `RunInit` 자체가

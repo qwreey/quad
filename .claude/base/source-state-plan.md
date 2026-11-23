@@ -1,3 +1,10 @@
+---
+format: 1
+title: "Source / State — 반응형 코어 (값의 원천과 그 위의 캐시 레이어)"
+description: "Source는 값의 원천, State는 그 위의 읽기 전용 캐시 — push-invalidate/pull-recompute 전파 루프, :Depend/:Compute 파생, :Emit, Observer 구독, 이중 바인딩 금지"
+keywords: [reactive core, 반응형 상태, signal, derived state, computed, memo]
+status: active
+---
 # Source / State — 반응형 코어 (값의 원천과 그 위의 캐시 레이어)
 
 > **[2026-10-20 — 3.4.0 표면]** 본문의 "생성 D 슬롯"·`D.<Class>` 표기는 지금 `q.Elem` 표면(`base/surface-plan.md`)의 같은 자리를 뜻한다.
@@ -355,6 +362,8 @@ function State:Observer(fn)
     return o
 end
 ```
+
+### 전파 루프의 세부 — `fn` 시그니처·구독자 집합·예외 안전성
 
 - **⭐⭐ [2026-08-26 확정, 8라운드 `H-109`/`H-110`] Observer `fn`의 시그니처는
   `fn(targetState, self, emitFrom)` 세 자리다.** 여기 한때
@@ -1321,6 +1330,9 @@ retract/Destroy되면 자동으로 정리됨.
   두는 것만으로 최초 적용까지 공짜로 됨(별도의 "설치 시 1회 적용" 코드를
   따로 안 짜도 됨). `state:Observer()`(인자 없는 "항상 관측" 유틸)도
   이 규칙을 그대로 따름 — 호출 즉시 한 번 관측이 트리거됨.
+
+### `fn` 시그니처·값을 안 싣는 계약·판별자
+
 - **⭐ [2026-08-21 확정, 2026-08-26 자리 하나 추가] `fn`의 시그니처는
   `fn(targetState, self, emitFrom: (Epoch | EpochSet)?)`이다.** 사용자:
   *"Compute 와 유사하게 나올 수
@@ -1439,6 +1451,8 @@ base가 값싸게 제공하는 것뿐. (**이 가드가 없던 이전엔** 확�
 가드는 동작을 바꾸는 게 아니라 에러 메시지를 명확하게 하고, 미래에
 override할 자리를 구조적으로 열어두는 것.)
 
+### base가 제공하는 나머지 항목
+
 이어서, base가 제공하는 나머지 항목:
 
 - **콜백 실행은 기존 `canExecute` predicate로 게이팅**(Slot 생존 확인과
@@ -1528,8 +1542,9 @@ state를 옵저빙해서 나온 결과로 slot에 `clear`/`add` 같은 연산을
 `bindLifetime`(`base/lifecycle-pattern.md`)으로 명명됨 — 별도 메커니즘
 두 개가 아니라 같은 것의 명명 전/후 표현.
 
-**⭐⭐ [2026-08-25 신설, 7라운드 `H-58`/`H-59`] `:WeakSubscribe()` /
-`:WeakUnsubscribe()` — 약하게 등록하는 짝.** `Weak` 쪽이 **프리미티브**이고
+### ⭐⭐ [2026-08-25 신설, 7라운드 `H-58`/`H-59`] `:WeakSubscribe()` / `:WeakUnsubscribe()` — 약하게 등록하는 짝.
+
+`Weak` 쪽이 **프리미티브**이고
 평범한 `:Subscribe()`는 그 위에 "GC 안 되도록 킵" 하나를 더 얹은 것이다
 (**사용자 확정**: *"동작 자체는 Weak 아닌것과 동일하게 가고, 가드도 동일하나
 단순히 gc 안 되도록 킵 해주는 부분만 제거된 함수가 됩니다"*). 즉
@@ -1576,6 +1591,8 @@ state를 옵저빙해서 나온 결과로 slot에 `clear`/`add` 같은 연산을
   "확정 구조" 절). "등록처는 약하게, 살려두는 책임은 잡고 있는 쪽" 원칙과 `WeakSubscribe`의 공개 계약은 그대로이고,
   이 예시들은 도입 당시의 근거로 남는다.
 - `Ref` 쪽의 짝은 `ref:WeakCallback(fn)`이다(`base/ref-plan.md`).
+
+### 명시적 `:Subscribe()`/`:Unsubscribe()` 지원 — 해결과 의사코드
 
 **해결**: 명시적 `:Subscribe()`/`:Unsubscribe()`를 추가로 지원. 이건 새
 설계가 아니라 PA님 코드 교차검증(아래 라이프사이클 절)에서 이미 예고해둔
@@ -1753,6 +1770,8 @@ end
 - **죽은 바인딩의 재사용은 허용** — `inst`가 Destroy됐거나
   `unbindLifetime`된 값은 `canBound`가 **참**이라 게이트를 통과함(다른
   `inst`에 다시 걸 수 있음). 게이트가 막는 건 **살아있는** 이중 바인딩뿐.
+
+### 옛 서술 정정 — `canBound`의 내부 플래그
 
 **[정정, 2026-08-14 다섯 번째 세션] 옛 서술 — "`canBound`의 내부 플래그는
 `canExecute`가 이미 보는 `.Subscribed` 필드 그 자체이고, `bindLifetime`도

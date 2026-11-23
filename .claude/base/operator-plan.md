@@ -1,3 +1,10 @@
+---
+format: 1
+title: Operator 콤비네이터 — Sum/Product/Not/비트연산 등 (구현됨)
+description: Operator.* 콤비네이터(Sum/Product/Not/비트 연산 등)는 새 프리미티브가 아니라 :Apply(factory) 위의 순수 함수 — 2026-09-08 구현, 이름 Operator와 포함 범위 확정.
+keywords: [operators, 연산자, combinator, derived state, 파생 값]
+status: active
+---
 # Operator 콤비네이터 — Sum/Product/Not/비트연산 등 (구현됨)
 
 > **[2026-10-16 이동 — 사용자 결정]** `research/`에서 `base/`로 옮겼다(옛 `base/operator-plan.md`) — 슈거가 이미 구현돼 문서에도 있고 기반이라서. 아직 안 넣은 후보(분기 `IfElse`·비교, 컬렉션 계열, Attr unset, 중첩 State 평탄화, 중첩 결합 flatten 최적화)와 옛 "우선순위" 절은 `backlog/additional-operator-sugar.md`로 떼어 냈다.

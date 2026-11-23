@@ -1,3 +1,10 @@
+---
+format: 1
+title: `Fallback`/`Traceback` — 컴포넌트 에러 격리 유틸
+description: Fallback/Traceback은 pcall·xpcall 위의 컴포넌트 에러 격리 유틸(새 프리미티브 아님, err: any) — 실패 전에 만들어진 부분 트리는 회수되지 않는다(H-26 미해결).
+keywords: [error boundary, 에러 바운더리, exception isolation, 예외 격리, H-26]
+status: active
+---
 # `Fallback`/`Traceback` — 컴포넌트 에러 격리 유틸
 
 > **⭐ [2026-09-08 구현 완료]** `quad-base/src/Fallback.luau`(의존 없는 잎, `init.luau` 리터럴 재export), 스펙

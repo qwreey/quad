@@ -1,3 +1,10 @@
+---
+format: 1
+title: "State 재계산/전파 판정 — `Epoch` 비교와 `EpochMap` 컴포지션 (2026-08-21 확정)"
+description: "State가 다시 계산하고 하류로 전파할지는 emit 도착이 아니라 리비전 비교로 정한다 — Epoch 인터페이스, EpochMap 부기, value/emit 두 맵, 재진입 세대 스탬프"
+keywords: [revision, 리비전 비교, glitch-free, 다이아몬드 의존성, dedup, 중복 재계산]
+status: active
+---
 # State 재계산/전파 판정 — `Epoch` 비교와 `EpochMap` 컴포지션 (2026-08-21 확정)
 
 **상태**: **확정.** 사용자 제안으로 시작해 같은 날 여러 라운드에 걸쳐 다듬은 뒤

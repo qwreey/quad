@@ -1,3 +1,10 @@
+---
+format: 1
+title: 이미 있는 트리를 quad가 소유하기 — `Claim` + `D.Mapper`
+description: 이미 있는 Instance 트리를 Claim(inst, Mapper 디스크립터)으로 한 번 입양해 quad가 소유 — 직계 자식 전부 매핑 계약, 해석 패스 뒤 claim·drive, 루트 Parent만 밖에서 설정. 지금 표면은 q.Mapper·q.MapperRoot.
+keywords: [adopt existing instances, 기존 인스턴스 입양, Studio-made UI, root mount]
+status: active
+---
 # 이미 있는 트리를 quad가 소유하기 — `Claim` + `D.Mapper`
 
 > **[2026-10-20 — 3.4.0 표면]** 이 문서의 `D.Mapper.<Class>(key)(props)`·`D.Mapper.Root`·`q.newMapperClass`는 지금 `q.Mapper "Class" (key) {…}`·`q.MapperRoot`·`q.Raw.Mapper`다(`base/surface-plan.md`). Claim 본체·계약(한 번만 claim, 직계 자식 전부 매핑, 해석 패스)은 그대로. 옛 이름이 든 본문은 그 시점 서술로 읽을 것.
@@ -82,6 +89,8 @@ local cloned = Claim(template:Clone(), M.Frame(M.Root) {   -- 루트는 이름 �
   { [number]: E, …필드 }`, `D.Frame`은 `E` = children 원소 유니언(생성 별칭 `<Class>Elem` — Instance·Slot·
   State…), `D.Mapper.Frame`은 거기에 `| MapperDescriptor`. `base/bind-system-plan.md`의
   `D` 생성기 절엔 포인터만 — 생성기 구현(`archive/v2-initial-implementation/roadmap.md` M5 `D/init.luau`)이 이 문서를 본다.
+
+### `Claim(inst, descriptor) -> inst`가 최상위이고 타입 인자를 받지 않는다
 
 - **`Claim(inst, descriptor) -> inst`가 최상위이고 타입 인자를 받지 않는다.**
   사용자: *"Claim 자체는 타입을 받는건 말이 안되어보임. New 와는 완전 다른
@@ -284,7 +293,7 @@ derive 를 걸어야해. 이건 derive 에선 구현하지 않고, 그 위의 �
 8. **매핑된 정적 자식의 `Parent` 대입 — 같은 핸들러, 재대입 감수.** 사용자:
    *"5-8 확인완료."* 근거는 §4.
 
-**[2026-08-28 후속 — 승격 뒤 `/code-review high`가 낸 문항 넷(옛 §10 A~D)의 답]**
+### [2026-08-28 후속 — 승격 뒤 `/code-review high`가 낸 문항 넷(옛 §10 A~D)의 답]
 
 9. **gcconn/gchold 셋업 자리 — 프로바이더 op `nativeClaim(inst)`, (0) 경로는 거기에만.**
    사용자: *"nativeClaim 을 만들고 gchold/gcconn 경로를 여기에 전부 두면 되지 않을까
@@ -382,6 +391,9 @@ derive 를 걸어야해. 이건 derive 에선 구현하지 않고, 그 위의 �
 판정 / C(`PlayerGui` own-all) → §7-11 claim 대상이 아님 / D(`<Class>Param` 배열 파트)
 → §7-12 원소 타입 파라미터. 당시 갈래·권고 원문은 `session/2026-08-28-02-claim-promotion.md`
 끝 절. 이 절 번호를 가리키던 바깥 문서들은 그 절로 가리키게 고쳤다.
+
+### 이어진 결정 16~19 — 해석 패스 · 레지스트리 · 자식 해석 · `q.dispose` · 두 패스
+
 17. **[2026-09-18 사용자 결정 — round11 Q64 (b)] `Claim`의 해석 패스(1패스)가 트리의 모든 인스턴스에 `isClaimed`를 묻는다** — 참이면 `Claim: {inst} is already claimed by quad - …`로 아무것도 claim하기 전에 거부. 전엔 이미 quad 소유인 **자식**(템플릿에 꽂아 둔 위젯, 먼저 Claim한 자식)이 1패스를 통과해 `commit`의 `nativeClaim`에서 프로바이더 leaf 문구로 죽으며 루트와 앞선 형제가 claim된 채 남았고 그 루트는 영영 Claim 불가였다(round11 code-review). 메인 권고는 "문서로 두기 (a)"였으나 사용자: *"이미 있는 개념을 조합해서, 심지어 이름이 isClaimed 라서 isClaimed -> false 여야 Claim 가능한다도 맞는 수순이지. … Claim 된게 또 Claim 되는 부분은 derive 가 두번 돌아서 Bk 의 깨짐을 가능하게 하는 경로일텐데, 사용자 실수 부분인데 조용하게 된다면 문제 … mock 변경이 온다 하면, 그정돈 감당 가능한 trade-off"* — blast 실측: mock의 "claim됐다"가 두 뜻(`isClaimed`=살아 있는 mock 전부 / 이중 claim=gchold 유무)으로 갈라져 있던 것을 `Data.claimed` 하나로 통일(`Instance.new`=태어날 때 claim, `Instance.foreign` 신설)하니 갈라진 스펙은 `spec.lifetime` 9의 세 줄뿐이었다(quad-roblox 스펙은 실 `LifetimeHandle`의 gchold 판정이라 무관). 루트의 이중 claim도 이제 이 게이트가 인스턴스 이름을 실어 먼저 잡는다(`nativeClaim`의 §7-10 검사는 그 뒤 방어선으로 그대로). 스펙 `spec.claim` 16. 원문 `session/2026-09-18-01-round11-batch-reply.md`.
 16. **[2026-09-17 사용자 결정 — round10 Q48 (a)] 정적 자식·숏핸드 관리 자식도 Slot과 같은 `elementOwner` 레지스트리에 자리를 등록한다 — 레지스트리는 하나.** 14번의 `isClaimed` 축만으로는 "한 값은 한 자리" 불변식(`slot-plan.md` "핵심 제약: 소유권 귀속과 단일 마운트")이 Slot 경로에만 걸려 있었다 — 같은 Instance를 `D.Frame { c }` 둘에 놓으면 둘째가 조용히 가져가고 첫째의 retractor(`c.Parent = nil`)가 둘째 트리를 뜯었고, `{ c, c }`·`slot:Add(정적 자식)`·`q.dispose(정적 자식)`도 통과했다(round10 §4 Q48, 탐사 C 실행 재현; G-6: 숏핸드 관리 자식 `_quad_round` 등은 `q.dispose`가 조용히 파괴한 뒤 다음 발행이 시체에 써졌다). 사용자: *"처음부터 막으려고 했던 표면인데, 안 막혀있는 부분. 권고가 맞고, 다만 elementOwner 는 공유적으로 둘 다 대칭으로 들어간다 보는데, 두 곳에 놓을 이유가 있나 모르겠음"* — 레지스트리를 둘로 나누지 않는다. 구현: `Slot/init.luau`가 `claimOwnerAt`/`releaseOwner`를 `module.Bookkeeping`에 공개(SURFACE 태그, `QuadTypes.Bookkeeping`에 두 필드); `Handlers/InstanceChild.luau`는 `process` 머리(부기·물리 부착 전)에 `claimOwnerAt(v, inst, k)`, retractor 끝에 `releaseOwner(v, inst)`(SlotHandler와 같은 순서; `H-154` dedup 경로는 자리를 쥔 채 재`process`되므로 `false`를 받고 부착을 건너뛴다); `Handlers/InstanceShorthand.luau`는 관리 자식 생성 때 `claimOwnerAt(child, inst, childName)`, 파괴 직전 `releaseOwner`. 메시지 접두는 이제 어느 자리에서든 나므로 `Slot:` → `Bookkeeping.claimOwnerAt:`. BREAKING은 사용자 판단으로 허용: *"처음부터 오류를 내야했던 부분을 안 내던걸 막은거라 … 멀쩡한 소비자에는 큰 차이가 안 나"*. 스펙 `spec.handlers` 12·`spec.shorthand` 8. 자리에 앉은 값에 대한 `dispose` 거부는 기존 `elementOwner` 역조회가 그대로 덮는다(`slot-plan.md`의 dispose 절 — "새 부기가 필요 없음").
 
@@ -391,7 +403,8 @@ derive 를 걸어야해. 이건 derive 에선 구현하지 않고, 그 위의 �
 
 19. **[2026-09-17 round11 `H-539`] `Claim`은 두 패스다 — 해석(검증)이 끝난 뒤에야 claim·drive.** **[같은 날 21번·code-review 정정 — 이 항목의 "계획 순서대로 nativeClaim"은 루트부터로 바뀌었고, "남는 비원자성은 drive 단계뿐"은 "drive 단계 + 자식이 이미 claim된 경우"다(Q64).]** round10 §5가 이월한 잔여("부재 raise가 `nativeClaim`/`_fired` 뒤라 고친 재시도가 already claimed")를 탐사 E′가 가짜 프로바이더로 재현했다: `nativeClaim(root)`이 자식 조회보다 먼저 무조건 커밋돼, 자식 부재·클래스 불일치(15·17번)·디스크립터 재사용 어느 실패에서도 루트와 앞선 형제가 claim된 채 남고 같은 루트로 고쳐 재시도하면 `nativeClaim: Instance is already claimed by quad`가 진짜 원인을 가렸다 — `H-425`/`H-471`이 props 게이트에 세운 원칙("디스크립터는 그대로 남아 재시도가 진짜 원인을 보고한다")과 어긋난다. 처방은 새 메커니즘이 아니라 `slot-plan.md`의 선행 패스 원칙(`H-30`/`H-31` — 여러 요소를 받는 연산은 mutate 전에 검증을 전부 통과)을 Claim에 적용한 것: 1패스 `resolve`가 `_fired`·`seen`(같은 디스크립터가 한 트리의 두 자리)·props 테이블·`nativeFindChild`를 트리 전체에 걸쳐 검사만 하고 `{ inst, desc, children }` 계획을 자식 먼저(bottom-up) 쌓는다, 2패스 `commit`이 계획 순서대로 `nativeClaim` → `_fired = true` → 배열 슬롯을 해석된 Instance로 교체 → `drive`. §4의 "claim은 그 inst의 drive 앞"(②가 ③④에 앞선다)은 그대로다 — 바뀐 것은 "루트 claim이 자식 조회에 앞선다"는 순서뿐이고 그건 §4가 요구한 적 없다. 남는 비원자성은 drive 단계(핸들러 throw)뿐 — Declaration 중간 throw의 일반 UB로 레퍼런스 roblox/04에 적었다. 스펙 `spec.claim` 12.
 
-**[2026-10-01 round13 Q84·Q85 닫힘 — 1패스는 순수 매핑 패스]** Q84는 문서 한 줄(루트 클래스 무대조 —
+### [2026-10-01 round13 Q84·Q85 닫힘 — 1패스는 순수 매핑 패스]
+Q84는 문서 한 줄(루트 클래스 무대조 —
 roblox/04). Q85는 같은 날 두 번 갈렸다: 처음엔 "싼 검사"로 1패스가 모든 숫자 키의 도메인을 보게
 넓혔다가(`Quad0031`), 사용자가 **round11 `H-560`(디스크립터 자리의 배열 키 도메인 검사)까지 함께 철회**했다 —
 1패스 `resolve`는 디스크립터를 찾아 실제 Instance로 해석하고 `New`와 같은 drive 순서로 계획을 쌓는

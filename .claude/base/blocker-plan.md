@@ -1,3 +1,10 @@
+---
+format: 1
+title: Blocker — 여러 Source를 한꺼번에 바꿔도 파생값 재계산이 한 번만 되게
+description: Blocker는 여러 Source 일괄 변경 중 emit 전파를 막아 두었다 한 번에 풀어 재계산을 한 번으로; state:Apply(blocker)는 state:Gate 위, 상태 필드 Blocking, onunblock 핸들 보관, 재진입 미지원.
+keywords: [batch update, 일괄 갱신, transaction, H-158, H-63]
+status: active
+---
 # Blocker — 여러 Source를 한꺼번에 바꿔도 파생값 재계산이 한 번만 되게
 
 **[2026-09-15 개명 — 사용자 결정, 공개 표면 (27)] 상태 필드는 `Blocking` 하나다** — 아래 본문의 `IsBlocked` 필드와 `:IsOn()` 메소드는 개명 전 표기 그대로 둔다(같은 값을 읽는 길이 둘이던 것을 필드 하나로). 사용자: *"되었던 과거 상태와, 지금도 blocking 중 은 완전 다른거라 blocking 으로 두는거 동의해. 다른 표면이랑 형태가 다른 이름인건 맞지만, 의도가 분명"* — `Is` 접두는 `q.isX` 판별 함수와 겹쳐 뗐고, `Enabled`는 흐름이 켜졌다로 뒤집혀 읽혀 기각, 과거분사 `Blocked`는 "막아 낸 적이 있다"로 읽혀 기각(독립 조사 둘 — `research/public-surface-pre-adoption-review.md` (27)).
@@ -116,8 +123,9 @@ gated state의 동작:
 `blocker.IsBlocked`를 보고 `emit()`을 부를지 `HasBlockedEmit`만 세울지
 정한다. `Debounce`/`Throttle`도 같은 자리에 다른 정책으로 들어간다.
 
-**⭐⭐ [2026-08-25 신설, 7라운드 `H-63`] onunblock 핸들 보관 — 세 자리를
-정한다.** 지금까지 *"blocker의 weak 배열"*이라고만 적혀 있었고 셋이
+### ⭐⭐ [2026-08-25 신설, 7라운드 `H-63`] onunblock 핸들 보관 — 세 자리를 정한다.
+
+지금까지 *"blocker의 weak 배열"*이라고만 적혀 있었고 셋이
 비어 있었다.
 
 1. **자료구조는 weak-키 해시맵 셋** `{[handle] = true}`(`__mode = "k"`)이다.
@@ -149,8 +157,9 @@ gated state의 동작:
      `Off`의 "IsBlocked = false 먼저" 주석은 **여는 방향** 재진입만 다루는
      별개 항목이다.
 
-**⭐ [2026-08-24 신설, 6라운드 손 트레이싱 `H-33`/`H-49`] 그 정책을 값으로
-꺼내는 표면 `blocker:Policy(emit)`을 추가한다** — 표면이 하나 늘고,
+### ⭐ [2026-08-24 신설, 6라운드 손 트레이싱 `H-33`/`H-49`] 그 정책을 값으로 꺼내는 표면 `blocker:Policy(emit)`을 추가한다
+
+— 표면이 하나 늘고,
 `Blocker()` 생성자와 배선(`state:Apply(blocker)` — 옛 `state:Block`)은 그대로다.
 
 - **왜 필요한가**: `Debounce`/`Throttle`이 "언제 통과시킬지"를 정하면서

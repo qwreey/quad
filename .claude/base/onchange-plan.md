@@ -1,3 +1,10 @@
+---
+format: 1
+title: `OnChange(name, fn)` — 배열부 디스크립터로 `GetPropertyChangedSignal` 바인딩
+description: OnChange(name, fn)는 배열부 디스크립터로 GetPropertyChangedSignal 바인딩 — 생성기가 이름 검증 타입까지 제공(무주석 콜백 추론은 안 됨), 위로 흐르는 값은 Out(name, src).
+keywords: [property changed, 프로퍼티 변경 감지, Changed event, upward flow, 값 끌어올리기]
+status: active
+---
 # `OnChange(name, fn)` — 배열부 디스크립터로 `GetPropertyChangedSignal` 바인딩
 
 > **[2026-10-20 — 3.4.0 표면]** 공개 꼴이 클래스 먼저 커리 `q.OnChange "Class" "Name" (fn)`·`q.Out "Class" "Name" (src)`로 바뀌었고, 짝인 이벤트 디스크립터 `q.OnEvent "Class" "Name" (fn)`이 생겼다(`base/surface-plan.md`). 이름 집합은 생성 `PropTypesRead` 대신 그 클래스의 읽기 표면. 디스크립터 런타임·초기값 발화 계약은 그대로.
