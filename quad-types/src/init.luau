@@ -964,7 +964,7 @@ export type Quad = {
 	Usage:
 	```lua
 	local checked: QuadTypes.CheckedQuad<typeof(injectedQuad), "4.*.*"> = injectedQuad :: any
-	local _ = checked.__versionCheck -- pins the diagnostic to this line (the annotation alone already evaluates the check - measured with luau-analyze 0.734 and luau-lsp 1.69.0 alike)
+	local _ = checked.__versionCheck -- pins the diagnostic to this line (the annotation alone already evaluates the check - measured with luau-analyze 0.734 and luau-lsp 1.70.1 alike)
 	-- from here `checked` has exactly injectedQuad's type (unchanged) - AddPlugin chaining and later generic
 	-- operations all work
 	```

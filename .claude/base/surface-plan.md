@@ -42,9 +42,12 @@ status: active
   — 클래스 맵 둘, 정의 클래스 기준 DenyIn·DenyWriteIn, 되살린 레거시 Inject, 숏핸드 — **[2026-11-05]** 런타임 `Superclass` 표는 따로 `quad-roblox/src/Surface/Superclass.luau`로 생성된다(타입 패키지 분리).
 - **체커 차이는 흡수하지 않고 문서화한다**(사용자 2026-10-19: `p: Part`도 체커마다 다른 것 — 사용자가 인지할 부분). 예: 레포 핀 defs엔
   `UIShadow.ShowBehindParent`가 없다(material `Elevation.luau`가 생성 뒤 `:: any`로 씀).
-- **위험 하나**(**[2026-11-19 정정]** pcall이 없던 것은 luau-lsp 1.69.0 — 1.70.1·Studio엔 있다, 최소 버전 1.70.1(desk Q3); Deny 대신 pcall로 잡을지는 따로 재 본다 — `typing-limits.md` 8.18 배너): 타입 함수엔 pcall이 없어 멤버 하나가 `parameters()`에서 죽으면 그 클래스 표면 전체가 `never`. 그런 멤버는
-  `gen-d.py`에서 Deny하고, 게이트 `scripts/surface-gate.py`가 레포 핀 defs로 모든 클래스 표면이 비지 않는지와 음성 고정물
-  (`quad-roblox-types/test/surface/cases.luau`)을 본다.
+- **위험 하나**: `Build` 안에서 에러가 나면(멤버 하나의 `parameters()`·`properties()`가 죽는 등) 표면 전체가 `never`다.
+  **[2026-11-23 재측정]** 그런 호출은 전부 `tag` 검사 뒤에 있고, 레포 핀 defs에는 그런 멤버가 없다 — `Data.luau`의 DenyIn·DenyWriteIn을
+  통째로 비워도 47개 클래스 표면이 전부 선다(luau-lsp 1.69.0·1.70.1 같은 결과). 그러니 Deny 표는 이 위험의 우회가 아니라 정책(덤프 태그·보안·
+  ReadOnly·Parent)이고, "pcall이 없어서 Deny한 멤버"는 처음부터 없었다. `Build`를 pcall로 감싸 멤버 단위로 건너뛰게 할지는(1.70.1·Studio엔
+  pcall이 있다 — desk Q3) 메커니즘 변경이라 사용자 몫으로 남는다. 게이트 `scripts/surface-gate.py`가 레포 핀 defs로 모든 클래스 표면이
+  비지 않는지와 음성 고정물(`quad-roblox-types/test/surface/cases.luau`)을 본다.
 - **공개 타입 이름**(quad-roblox 루트): `Props<C>`·`PropsHashPart<C>`·`PropsArrayItem<C>`·`MapperProps<C>`·`ElemCtor<C>`·
   `PropertyMap<C>`·`Modifier<C>`·`ModifierInto<C>`·`Spread<C>`·`SpreadInto<C>`·`OnChangeDescriptor<K>`·`OnEventDescriptor<K>`·
   `ModifierField<T>`·`ModifierFieldOut<T>`, 값 층(`Tween<T>` 등), `RobloxExtension`. 비노출: 읽기 쪽 프로퍼티 맵(체커의

@@ -6,8 +6,8 @@
    (a type checker that gave up — "too complex" — would pass the OK lines silently, so NEG lines are the proof that
    the surface is alive).
 2. Class surfaces: a throwaway `quad-roblox-types/test/surface/_brief.luau` (written from `Surface/Data.luau`'s ModClassMap,
-   removed after) prints one `[BRIEF]` line per class; a class whose write surface came out empty (a type function
-   cannot pcall — one bad member makes the class `never`) fails.
+   removed after) prints one `[BRIEF]` line per class; a class whose write surface came out empty (an error inside
+   `Build` makes the surface `never` - `Build` does not catch with pcall) fails.
 """
 import re
 import subprocess

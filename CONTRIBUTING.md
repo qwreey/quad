@@ -34,7 +34,7 @@
   봅니다.
 - 그다음 `quad-base/test/smoke.*.luau`, `quad-base/test/spec.*.luau`,
   `quad-roblox/test/spec.*.luau`를 하나씩 실행하고, 마지막으로 게이트 다섯이 돕니다 —
-  타입 표면(`scripts/type-surface-check.py` — 마커·프라이밍), 클래스 먼저 표면
+  타입 표면(`scripts/type-surface-check.py` — 입력 자리 마커), 클래스 먼저 표면
   (`scripts/surface-gate.py` — 음성 고정물과 모든 클래스 표면이 비지 않는가), 에러 ID
   (`scripts/error-codes.py check` — 모든 raise 자리에 `QuadNNNN`과 문서 절), 문서
   커버리지(`scripts/doc-coverage.py`), 버전 정합성(`scripts/check-version.py`).
