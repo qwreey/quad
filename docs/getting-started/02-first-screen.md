@@ -139,13 +139,13 @@ card.Parent = screen
 ```quiz
 # Parent 붙이기
 
-카드를 `screen` 아래에 붙이려면 어떻게 하나요?
+quad로 만든 인스턴스를 부모 아래에 붙이려면 어떻게 하나요?
 
-- [ ] 중괄호 안에 `Parent = screen`을 적습니다
-- [x] 만든 뒤에 `card.Parent = screen`으로 붙입니다
-- [ ] `Frame`에 `screen`을 두 번째 인자로 넘깁니다
+- [ ] 중괄호 안에 `Parent = parent`를 적습니다
+- [x] 만든 뒤에 `inst.Parent = parent`로 대입합니다
+- [ ] 생성자에 부모를 두 번째 인자로 넘깁니다
 
-`Parent`는 중괄호 안에 쓸 수 없어서, 만든 뒤 따로 대입합니다.
+`Parent`는 중괄호 안에 쓸 수 없어서(적으면 에러가 납니다) 만든 뒤 따로 대입합니다. 생성자는 중괄호 테이블 하나만 받습니다.
 ```
 
 ---

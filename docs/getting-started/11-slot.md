@@ -9,7 +9,7 @@ description: "숫자 키의 한 자리를 Slot으로 잡아 두고 자식을 넣
 
 지금까지 자식은 만들 때 한 번 적었습니다. 이 장에서는 화면을 만든 뒤에 자식을 넣고 뺍니다.
 
-예제는 카운터와 별개인 작은 상자로 합니다. 카운터로는 12장에서 돌아갑니다.
+예제는 카운터와 별개인 작은 프레임 `box`로 합니다. 카운터로는 12장에서 돌아갑니다.
 
 ---
 
@@ -60,7 +60,7 @@ print(#box:GetChildren())   --> 2
   <img src="../assets/slot-card.svg" alt="Frame의 숫자 키 자리에 놓인 items Slot — Slot이 든 원소 둘이 Frame의 실제 자식이 된다">
 </picture>
 
-**실행하면** 상자 안에 라벨 둘이 생기고 `2`가 찍힙니다. `box`의 숫자 키 자리는 `items` 하나지만 자식은 둘입니다.
+**실행하면** `box` 안에 라벨 둘이 생기고 `2`가 찍힙니다. `box`의 숫자 키 자리는 `items` 하나지만 자식은 둘입니다.
 
 ---
 
@@ -145,9 +145,7 @@ print(slotB.Offset:Get(), slotB.Length:Get())   --> 4  1
 
 **실행하면** `slotA`는 길이만 늘고, 뒤에 있는 `slotB`의 `Offset`이 3에서 4로 따라 밀립니다.
 
----
-
-## 4. `Slot` 안에 `Slot`
+### 3-1. `Slot` 안에 `Slot`
 
 `Slot`의 원소로 다른 `Slot`을 넣을 수 있습니다. 바깥 `Slot`의 한 자리를 안쪽 `Slot`의 원소 전부가 차지합니다.
 
@@ -191,9 +189,7 @@ print(innerB.Offset:Get(), innerB.Length:Get())  --> 4  1
 
 Roblox에서는 자식의 순서가 화면에 보이는 순서를 정하지 않습니다. 보이는 순서는 `LayoutOrder`로 정하고, 그 값을 `Offset`으로 계산하는 것이 다음 절입니다.
 
----
-
-## 5. 전체에서 몇 번째인지가 필요할 때
+### 3-2. 전체에서 몇 번째인지가 필요할 때
 
 ```luau skip
     LayoutOrder = innerB.Offset:Compute(function(o)
@@ -205,10 +201,10 @@ Roblox에서는 자식의 순서가 화면에 보이는 순서를 정하지 않�
 
 `+ 2`는 이 원소가 `innerB` 안에서 둘째라는 뜻입니다. 거기에 `innerB` 앞의 자식 수를 더하면 부모 전체에서의 순번이 됩니다.
 
-모아 보면 이렇습니다. 4절 코드에 이어서 `innerB`에 둘째 원소를 넣습니다.
+모아 보면 이렇습니다. 3-1절 코드에 이어서 `innerB`에 둘째 원소를 넣습니다.
 
 ```luau continue
--- … 4절 코드에 이어집니다(Inner4를 넣은 뒤라 innerB.Offset은 4입니다)
+-- … 3-1절 코드에 이어집니다(Inner4를 넣은 뒤라 innerB.Offset은 4입니다)
 const second = TextLabel {
     Text = "Inner3-2",
     LayoutOrder = innerB.Offset:Compute(function(o)
@@ -228,7 +224,7 @@ print(second.LayoutOrder)   --> 7
 
 ---
 
-## 6. 하나만 갈아 끼우기 — State를 자리에 놓기
+## 4. 하나만 갈아 끼우기 — State를 자리에 놓기
 
 바뀌는 자식이 하나뿐이라면 `Slot`을 만들지 않고, 그 자리에 `State`를 놓습니다. 지금 보여 줄 화면 하나, 지금 뜬 툴팁 하나 같은 경우입니다.
 
@@ -285,7 +281,7 @@ print(#host:GetChildren())   --> 1
 
 ---
 
-## 7. 데이터로 넣고 빼기
+## 5. 데이터로 넣고 빼기
 
 화면에 보일 것이 데이터 배열 하나에서 나온다면, `:Add`/`:Remove`를 손으로 부르는 일은 늘 같습니다. 늘어난 항목만 만들고, 빠진 항목만 지우고, 남은 항목은 그대로 둡니다.
 

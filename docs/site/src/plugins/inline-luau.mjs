@@ -39,10 +39,31 @@ function textOf(node) {
 	return node.children[0].value;
 }
 
-function luauTokens(text) {
+// A bare method name such as `:SetIfChanged` has no receiver, so the grammar does not see a method call and
+// leaves it plain. It is highlighted as `x:SetIfChanged()` and the added `x` and `()` tokens are dropped again.
+const BARE_METHOD = /^:[A-Za-z_]\w*$/;
+const RECEIVER = 'x';
+const CALL = '()';
+
+function tokenText(node) {
+	return node.children?.length === 1 && node.children[0].type === 'text' ? node.children[0].value : null;
+}
+
+function highlightLine(text) {
 	// shiki wraps the tokens in <pre><code><span class="line">; keep only the token spans
 	const root = highlighter.codeToHast(text, { lang: 'luau', themes: THEMES, defaultColor: false });
-	const tokens = root.children[0]?.children?.[0]?.children?.[0]?.children;
+	return root.children[0]?.children?.[0]?.children?.[0]?.children ?? null;
+}
+
+function bareMethodTokens(text) {
+	const tokens = highlightLine(RECEIVER + text + CALL);
+	if (!tokens || tokens.length < 3) return null;
+	if (tokenText(tokens[0]) !== RECEIVER || tokenText(tokens[tokens.length - 1]) !== CALL) return null;
+	return tokens.slice(1, -1);
+}
+
+function luauTokens(text) {
+	const tokens = (BARE_METHOD.test(text) && bareMethodTokens(text)) || highlightLine(text);
 	return tokens ? darkenLightColors(tokens) : null;
 }
 

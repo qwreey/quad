@@ -10,7 +10,7 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 03장에서는 `count:Set(7)`처럼 코드로 값을 바꿨습니다. 이 장에서는 그 자리를 버튼 클릭으로 바꿉니다.
 
-03장 2절의 `count:Set(7)`과 3절에서 확인용으로 만든 `suffix`, `both` 줄은 지우고 시작합니다. `count`와 `countText`는 그대로 씁니다.
+03장 2절의 `count:Set(7)`과 2-1절에서 확인용으로 만든 `suffix`, `both` 줄은 지우고 시작합니다. `count`와 `countText`는 그대로 씁니다.
 
 ---
 
@@ -91,15 +91,15 @@ card.Parent = screen
 
 </Quiz>
 
-<Quiz title={"글씨가 바뀌는 이유"}>
+<Quiz title={"이벤트에서 화면 바꾸기"}>
 
-버튼을 누르면 라벨 글씨가 바뀌는 이유는 무엇인가요?
+버튼을 누를 때 라벨 글씨가 바뀌게 하려면, 이벤트 함수에서 무엇을 하나요?
 
-- [ ] `Activated` 함수가 라벨의 `Text`에 새 글자를 대입하기 때문입니다
-- [x] 함수가 `count`를 바꾸고, `Text`에 꽂힌 `countText`가 그 값을 따라가기 때문입니다
-- [ ] 버튼을 누를 때마다 quad가 카드를 새로 만들기 때문입니다
+- [ ] 바뀐 글자를 함수에서 돌려줍니다
+- [x] 라벨의 `Text`가 따라가는 `Source<T>`를 `:Set`합니다
+- [ ] 라벨의 `Text`에 꽂은 `:Compute` 결과를 `:Set`합니다
 
-버튼은 `count`만 바꿉니다. 글씨는 03장에서 꽂아 둔 `:Compute`가 따라 바꿉니다.
+이벤트 함수는 `Source<T>`만 바꾸고, 글씨는 그 값을 따라가는 `State<T>`가 바꿉니다. 이벤트 함수가 돌려준 값은 쓰이지 않고, `:Compute`가 돌려준 `State<T>`에는 `:Set`이 없습니다.
 
 </Quiz>
 

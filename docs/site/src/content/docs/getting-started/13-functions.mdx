@@ -26,7 +26,7 @@ local function highlightColor(state, threshold)
 end
 ```
 
-08장 3절의 "10 이상이면 노랑" 규칙을 함수로 옮겼습니다. 기준이 될 `State<number>`와 문턱 값을 받아, `:Compute`가 만든 `State<Color3>`를 돌려줍니다. `Counter.luau`의 생성자 줄 아래에 둡니다.
+03장 `countColor`의 "10 이상이면 노랑" 규칙을 함수로 옮겼습니다. 기준이 될 `State<number>`와 문턱 값을 받아, `:Compute`가 만든 `State<Color3>`를 돌려줍니다. `Counter.luau`의 생성자 줄 아래에 둡니다.
 
 ```luau skip
             BackgroundColor3 = highlightColor(count, 10),
@@ -216,25 +216,25 @@ React의 Hook처럼 "맨 위에서, 늘 같은 순서로" 부를 필요가 없�
 
 <Quiz title={"컴포넌트 안의 값에 바깥에서 무언가 걸기"}>
 
-`Counter` 안에서 만든 `count`가 바뀔 때, 부르는 쪽에서 로그를 남기고 싶습니다. 이 장의 방법은 무엇인가요?
+컴포넌트 안에서 만든 `Source<T>`가 바뀔 때, 부르는 쪽에서 로그를 남기고 싶습니다. 어떻게 하나요?
 
-- [ ] 부르는 쪽이 `Counter`가 돌려준 `Frame`에서 `count`를 꺼내 `:Observer`를 겁니다
-- [x] 부르는 쪽이 `Watch`로 함수를 넘기고, `Counter`가 그 함수에 `count`를 건네 돌려받은 값을 숫자 키 자리에 놓습니다
-- [ ] `Counter`가 `count`를 전역 변수에 넣어 두고, 부르는 쪽이 그것을 읽습니다
+- [ ] 컴포넌트가 돌려준 인스턴스에서 그 `Source<T>`를 꺼내 `:Observer`를 겁니다
+- [x] 부르는 쪽이 props로 함수를 넘기고, 컴포넌트가 그 함수에 `Source<T>`를 건네 돌려받은 `Observer`를 숫자 키 자리에 놓습니다
+- [ ] 부르는 쪽에서 같은 이름으로 `q.Source`를 만들면 컴포넌트 안의 것과 이어집니다
 
-`Counter`가 돌려주는 것은 `Frame`이라 `count`는 그 안에 없습니다. 함수를 넘기면 `Counter`가 자기 `count`를 건네고, 돌려받은 `Observer`를 자기 자리에 놓습니다.
+컴포넌트가 돌려주는 것은 인스턴스라 그 안의 `Source<T>`를 꺼낼 길이 없고, 이름이 같다고 이어지지도 않습니다. 함수를 넘기면 컴포넌트가 자기 `Source<T>`를 건네고, 돌려받은 `Observer`를 자기 자리에 놓아 살려 둡니다.
 
 </Quiz>
 
-<Quiz title={"인자를 받는 연산 넘기기"}>
+<Quiz title={":Apply가 하는 일"}>
 
-`count:Apply(q.Operator.Sum)`처럼 `Sum`을 부르지 않고 넘기면 어떻게 되나요?
+`state:Apply(f)`는 무엇을 하나요?
 
-- [ ] 0을 더한 `State<number>`가 나옵니다
-- [ ] 그 줄에서 에러가 납니다
-- [x] 에러 없이 `State<number>` 대신 함수가 돌아옵니다
+- [x] `f(state)`를 한 번 불러 그 결과를 돌려줍니다
+- [ ] `f`로 계산한 값을 `state`에 다시 넣습니다
+- [ ] `state`가 바뀔 때마다 `f`를 다시 불러 새 값을 만듭니다
 
-`Sum`은 더할 수를 받아야 계산이 됩니다. `q.Operator.Sum(10)`처럼 불러서 넘깁니다.
+`:Apply`는 `f`에 `state`를 넘겨 한 번 부르는 것이 전부이고, `state`는 그대로입니다. 값을 따라 바뀌는 것은 `f`가 돌려준 `State<T>`입니다.
 
 </Quiz>
 

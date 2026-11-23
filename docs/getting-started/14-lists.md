@@ -176,9 +176,7 @@ local nextId = 0 -- 보드가 여럿이어도 Id가 겹치지 않게 파일에 �
 
 `:List`는 원소를 넣기만 하고 화면에 보이는 순서는 정하지 않습니다. 이 예제는 항목을 뒤에 붙이기만 해서 `UIListLayout`에 맡겼습니다. 항목이 배열 중간에 끼어들 수 있다면 `LayoutOrder`를 직접 채웁니다.
 
----
-
-## 4. 이미 있는 항목의 값이 바뀔 때
+### 3-1. 이미 있는 항목의 값이 바뀔 때
 
 `ctx.Prev`를 돌려주는 갈래는 원소를 다시 만들지 않습니다. 그래서 지금 `CounterBoard`는 `rows`에서 어떤 항목의 `Label`을 바꿔도 화면이 그대로입니다.
 
@@ -248,9 +246,9 @@ print(box:GetChildren()[1] == first)   --> true
 
 ---
 
-## 5. 원소가 하나뿐일 때 — `:Single`
+## 4. 원소가 하나뿐일 때 — `:Single`
 
-11장 6절에서는 자식 하나를 갈아 끼울 때 `State<T>`를 자리에 놓았고, 그 자리에서는 `Offset`을 받을 수 없었습니다. `Offset`이 필요하면 `:Single`을 겁니다.
+11장 4절에서는 자식 하나를 갈아 끼울 때 `State<T>`를 자리에 놓았고, 그 자리에서는 `Offset`을 받을 수 없었습니다. `Offset`이 필요하면 `:Single`을 겁니다.
 
 ```luau skip
 const single = q.Slot():Single(cur, function(ctx)
@@ -300,7 +298,7 @@ print(single:Get(1).LayoutOrder)   --> 5
 
 **실행하면** `4`와 `5`가 찍힙니다(`single:Get(1)`은 이 `Slot<T>`의 첫 원소입니다). `single` 앞에는 `머리`와 `top`의 둘이 있어 `Offset`이 3이고, `top`이 하나 늘자 4로 밀립니다.
 
-11장 6절처럼 자리에 놓은 `State<T>`는 옛 원소를 떼기만 했지만, `:Single`은 새 원소로 바꿀 때 옛 원소를 파괴합니다.
+11장 4절처럼 자리에 놓은 `State<T>`는 옛 원소를 떼기만 했지만, `:Single`은 새 원소로 바꿀 때 옛 원소를 파괴합니다.
 
 ---
 

@@ -80,10 +80,22 @@ end)
 `:Compute`는 `count`가 바뀔 때마다 함수를 다시 불러 새 값을 만듭니다. 함수가 받는 `c`는 숫자가 아니라 `count` 자신이라서, 값은 `c:Get()`으로 꺼냅니다.
 
 ```luau skip
-        Text = countText,
+const countColor = count:Compute(function(c)
+    -- 꺼내 돌려주기만 하지 않고 if 같은 처리도 할 수 있다
+    return if c:Get() >= 10
+        then Color3.fromRGB(255, 190, 0)
+        else Color3.fromRGB(255, 255, 255)
+end)
 ```
 
-라벨에는 이렇게 만든 글자를 넣습니다.
+글자색도 같은 방법으로 만듭니다. 카운트가 10 이상이면 노란색, 아니면 흰색입니다.
+
+```luau skip
+        Text = countText,
+        TextColor3 = countColor,
+```
+
+라벨에는 이렇게 만든 글자와 색을 넣습니다.
 
 모아 보면 이렇습니다.
 
@@ -99,27 +111,32 @@ const countText = count:Compute(function(c)
     return `카운트: {c:Get()}`
 end)
 
+const countColor = count:Compute(function(c)
+    return if c:Get() >= 10
+        then Color3.fromRGB(255, 190, 0)
+        else Color3.fromRGB(255, 255, 255)
+end)
+
 const card = Frame {
     -- …생략…
     TextLabel {
         -- …생략…
         Text = countText,
+        TextColor3 = countColor,
     },
 }
 
 count:Set(7)
 ```
 
-**실행하면** 화면에 `카운트: 7`이 보입니다. 값은 이렇게 흐릅니다.
+**실행하면** 화면에 흰 글씨로 `카운트: 7`이 보입니다. `count:Set(12)`로 바꿔 보면 노란 글씨가 됩니다. 값은 이렇게 흐릅니다.
 
 ```mermaid
 flowchart LR
     A["<code>count</code><br/>숫자를 담는다"] --> B["<code>:Compute</code><br/>글자로 바꾼다"] --> C["<code>Text</code><br/>화면에 그린다"]
 ```
 
----
-
-## 3. 다른 값도 같이 볼 때
+### 2-1. 다른 값도 같이 볼 때
 
 `:Compute`가 다른 값도 같이 보게 하려면, 그 값을 함수 뒤에 적어 줍니다. 몇 개든 적을 수 있습니다.
 
@@ -145,7 +162,7 @@ print(both:Get())  --> 7번?
 
 ---
 
-## 4. 값은 언제 흐를까
+## 3. 값은 언제 흐를까
 
 `:Compute` 함수 안에 `print`를 넣으면 값이 언제 흘러가는지 볼 수 있습니다.
 
@@ -174,9 +191,7 @@ count:SetIfChanged(2)  --> 계산 2
 
 `:SetIfChanged`는 값이 달라졌을 때만 넣고 알립니다. 이미 `1`일 때 `1`을 넣으면 아무 일도 일어나지 않습니다.
 
----
-
-## 5. 담긴 표를 직접 고쳤을 때
+### 3-1. 담긴 표를 직접 고쳤을 때
 
 소스에 표를 담아 두고 그 표를 직접 고치면, 소스는 바뀐 줄 모릅니다. 고친 뒤 `:Emit`으로 알립니다.
 
@@ -204,7 +219,7 @@ print(itemsText:Get())
 
 ---
 
-## 6. `Source<T>`와 `State<T>`
+## 4. `Source<T>`와 `State<T>`
 
 여기까지 나온 두 가지는 타입 이름으로 부릅니다. `T`는 담긴 값의 타입입니다.
 

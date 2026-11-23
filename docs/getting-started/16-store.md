@@ -1,13 +1,13 @@
 ---
 title: "16. 설정값 여럿을 한 곳에 담기 — q.Store"
-description: "이름 붙은 Source 여럿을 q.Store 하나로 묶어 15장의 가방에 싣고, 진입점에서 바꾼 값이 이미 뜬 카운터까지 퍼지게 합니다"
+description: "이름 붙은 Source 여럿을 q.Store 하나로 묶어 15장의 Context에 싣고, 진입점에서 바꾼 값이 이미 뜬 카운터까지 퍼지게 합니다"
 ---
 # [시작하기] 16. 설정값 여럿을 한 곳에 담기 — `q.Store`
 
 > **대상 독자**: [15. 층을 건너 값 넘기기](./15-context.md)를 끝낸 개발자
 > **목표**: 카운터가 한 번에 오르는 폭을 진입점에서 바꾸면, 이미 뜬 카운터까지 따라가게 만들기
 
-15장의 가방은 카운터를 만들 때 한 번 읽혔습니다. 실행 중에 바뀌는 값을 내리려면 가방에 `Source<T>`를 담습니다. 이 장에서는 그런 `Source<T>` 여럿을 `q.Store`로 묶어, 카운터의 보폭을 진입점에서 바꿉니다.
+15장의 `Context`는 카운터를 만들 때 한 번 읽혔습니다. 실행 중에 바뀌는 값을 내리려면 `Context`에 `Source<T>`를 담습니다. 이 장에서는 그런 `Source<T>` 여럿을 `q.Store`로 묶어, 카운터의 보폭을 진입점에서 바꿉니다.
 
 15장 코드에 이어서 고칩니다.
 
@@ -49,9 +49,9 @@ print(settings.Step:Get())   --> 3
 
 ---
 
-## 2. 가방에 실어 보내기
+## 2. `Context`에 실어 보내기
 
-`src/client/UI/Settings.luau`를 만들고 아래를 넣습니다. `Theme`과 같은 모양의 열쇠 모듈입니다.
+`src/client/UI/Settings.luau`를 만들고 아래를 넣습니다. `Theme`과 같은 모양의 `Provider<T>` 모듈입니다.
 
 ```luau
 -- 새 파일: ReplicatedStorage/Client/UI/Settings
@@ -68,9 +68,9 @@ const ctx = q.Context()
     :Set(Settings.Provider, settings)
 ```
 
-진입점에서 가방을 만드는 줄에 `:Set`을 하나 이어 붙입니다. `:Set`이 가방을 돌려주므로 이어서 담을 수 있습니다.
+진입점에서 `Context`를 만드는 줄에 `:Set`을 하나 이어 붙입니다. `:Set`이 같은 `Context`를 돌려주므로 이어서 담을 수 있습니다.
 
-`CounterBoard`는 이번에도 그대로입니다. 설정이 더 늘어도 `settings`에 이름만 더하면 되고, 열쇠와 넘기는 길은 그대로입니다.
+`CounterBoard`는 이번에도 그대로입니다. 설정이 더 늘어도 `settings`에 이름만 더하면 되고, `Provider<T>`와 넘기는 길은 그대로입니다.
 
 ---
 
@@ -80,7 +80,7 @@ const ctx = q.Context()
     const settings = props.Ctx:Get(Settings.Provider)
 ```
 
-`Counter`에서 같은 가방을 `Settings` 열쇠로 한 번 더 엽니다. 파일 머리에는 `const Settings = require("./Settings")`를 더합니다.
+`Counter`에서 같은 `Context`를 `Settings`로 한 번 더 꺼냅니다. 파일 머리에는 `const Settings = require("./Settings")`를 더합니다.
 
 ```luau skip
             Text = settings.Step:Compute(function(s)
@@ -135,7 +135,7 @@ stepButton.Parent = screen
 
 **실행하면** 카운터 아래에 `보폭: 1` 버튼이 뜹니다. 누를 때마다 2, 3, 4, 5, 다시 1로 바뀌고, 이미 뜬 카운터들의 버튼 글자도 `+ 2`, `+ 3`으로 따라 바뀝니다. 카운터를 누르면 그만큼 오릅니다.
 
-15장의 `Accent`는 만들 때 한 번 읽는 색이라 이미 뜬 카운터에 닿지 않았습니다. 이번에는 가방에 담긴 것이 `Source<number>`라서, 이미 뜬 카운터도 바뀐 값을 받습니다.
+15장의 `Accent`는 만들 때 한 번 읽는 색이라 이미 뜬 카운터에 닿지 않았습니다. 이번에는 `Context`에 담긴 것이 `Source<number>`라서, 이미 뜬 카운터도 바뀐 값을 받습니다.
 
 `Store<T>`도 `Source<T>`처럼 따로 정리할 것이 없습니다. 아무도 붙잡지 않게 되면 다른 테이블처럼 사라집니다.
 
@@ -156,15 +156,15 @@ stepButton.Parent = screen
 ```
 
 ```quiz
-# 이미 뜬 카운터까지 바뀌는 이유
+# 실행 중에 바뀌는 값 내려보내기
 
-진입점에서 `settings.Step`을 바꾸면 이미 뜬 카운터의 버튼 글자까지 바뀝니다. 15장의 `Accent`와 무엇이 다른가요?
+`Context`로 내려보낸 값이 실행 중에 바뀌면, 이미 만든 컴포넌트까지 따라가게 하고 싶습니다. `Context`에 무엇을 담나요?
 
-- [ ] `Store<T>`는 가방을 다시 읽으라고 모든 컴포넌트에 알립니다
-- [x] 가방에 담긴 것이 `Source<number>`라서, 카운터가 그 `Source<number>`를 계속 따라갑니다
-- [ ] `Settings` 열쇠는 `Theme` 열쇠와 달리 `:Get`이 값을 계속 새로 읽습니다
+- [ ] 보통 값을 담고, 바꿀 때마다 같은 `Provider<T>`에 다시 `:Set`합니다
+- [x] `Source<T>`(여럿이면 묶은 `Store<T>`)를 담고, 컴포넌트는 꺼낸 `Source<T>`를 프로퍼티나 `:Compute`에 잇습니다
+- [ ] 보통 값을 담고, 컴포넌트에서 `:Get` 대신 `:Peek`으로 꺼냅니다
 
-`:Get`은 두 경우 모두 한 번만 읽습니다. 다만 이번에 읽어 간 것은 `Source<number>`라서, 그 뒤에 바뀐 값도 따라옵니다.
+`:Get`과 `:Peek`은 담긴 것을 한 번 돌려줄 뿐이라, 보통 값은 읽어 간 뒤에 바꿔도 닿지 않습니다. 읽어 간 것이 `Source<T>`면 그 뒤에 바뀐 값도 따라옵니다.
 ```
 
 ---

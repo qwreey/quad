@@ -406,7 +406,7 @@ Wait: <Self>(self: Self, thread: thread?) -> Self
 **동작**
 
 - **`:Wait(thread)`는 그 Ref가 다음에 `:Set`될 때 등록된 코루틴을 한 번 resume합니다** — 정의는 이것뿐입니다(인자 없는 `:Wait()`는 지금 코루틴을 등록하고 yield하는 같은 일). 한 코루틴을 여러 Ref에 거는 조율(먼저 오는 쪽 기다리기, 시간 제한 등)은 quad가 정의하지 않습니다 — 코루틴 조율 도구의 몫입니다. 등록한 코루틴이 `:Set` 전에 끝났거나 닫혔으면 그 등록은 건너뜁니다([`ref:Set`](#refsetvalue)).
-- **항상 다음 `:Set`을 기다립니다.** 이미 값이 차 있어도 기다립니다 — `Ref<T?>`에서는 `nil`도 정당한 값이라 "차 있는가"를 여기서 판정할 수 없기 때문입니다. 미리 확인하고 싶으면 `if ref.Value then … else ref:Wait().Value end` 관용구를 쓰세요.
+- **항상 다음 `:Set`을 기다립니다.** 이미 값이 차 있어도 기다립니다 — `Ref<T?>`에서는 `nil`도 정당한 값이라 "차 있는가"를 여기서 판정할 수 없기 때문입니다. 값이 찰 때까지 기다리려면 `while not ref.Value do ref:Wait() end` 관용구를 쓰세요.
 - 인자 없이 부르려면 yield 가능한 코루틴 안이어야 합니다.
   - `Quad0134 Ref: Wait() must be called from a yieldable coroutine (pass a thread to register a waiter without yielding)`
 - 명시적 `thread`를 주면 등록만 합니다 — 코루틴은 자기 자신만 멈출 수 있지 남의 코루틴을 대신 멈출 수 없기 때문입니다.

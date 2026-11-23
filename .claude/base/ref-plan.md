@@ -121,6 +121,9 @@ Instance를 직접 받으므로 — `base/dispatch-core-plan.md` "확정된 디�
     then ref.Value
     else ref:Wait().Value
   ```
+  **[2026-11-23 사용자 정정]** `:Wait()`은 `:Set(nil)`에도 깨어나므로 위 모양은 `nil`을 받을 수 있다 — 정직한 모양은
+  `while not ref.Value do ref:Wait() end`(사용자: *"Set(nil) 이 되어도 발화하는데 그래서 정직한 모양은 while문 안에
+  넣는것이긴 함"*). 튜토리얼·레퍼런스·how-to의 관용구를 이 모양으로 바꿨다.
   - **콜백 시그니처는 `fn(value, ref)`다** — 두 번째 인자로 그 `Ref`
     자신(= `Epoch`)이 온다(**[2026-08-26 확정, 8라운드 `H-107`]** — 근거와
     의사코드는 아래 `:Set(value)`의 순서 절). 사용자 콜백은 두 번째 인자를

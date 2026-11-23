@@ -28,7 +28,7 @@ export type State<T> = QuadTypes.State<T>
 export type Source<T> = QuadTypes.Source<T>
 export type Slot<T> = QuadTypes.Slot<T>
 export type StateData<T> = QuadTypes.StateData<T>
-export type Provider<T> = QuadTypes.Provider<T> -- Context에서 쓰는 열쇠 타입(15장)
+export type Provider<T> = QuadTypes.Provider<T> -- Context에 값을 담고 꺼낼 때 쓰는 타입(15장)
 export type Context = QuadTypes.Context
 export type Ref<T> = QuadTypes.Ref<T>
 export type Observer = QuadTypes.Observer
@@ -87,13 +87,13 @@ screen.Parent = playerGui
 
 <Quiz title={"설정 모듈을 따로 두는 이유"}>
 
-이 장은 왜 `UseProvider` 줄을 진입점이 아니라 설정 모듈 `Quad` 안에 두나요?
+`Quad:UseProvider(QuadRoblox)`를 화면 코드마다 쓰지 않고 설정 모듈 한 곳에 두는 이유는 무엇인가요?
 
 - [ ] `quad_base`는 이름이 `Quad`인 모듈 안에서만 require할 수 있기 때문입니다
-- [x] 준비를 한 곳에서 한 번만 하고, 화면 코드는 그 모듈에서 `q`를 받아 쓰게 하려는 것입니다
+- [x] 준비는 한 곳에서 한 번만 하고, 화면 코드는 그 모듈이 돌려준 `q`를 받아 쓰면 되기 때문입니다
 - [ ] `UseProvider`는 클라이언트 진입점에서 부르면 에러가 나기 때문입니다
 
-화면 코드는 모두 설정 모듈이 돌려준 `q`를 씁니다. 그래서 준비하는 줄은 그 모듈 한 곳에만 있으면 됩니다.
+설정 모듈이 준비를 마친 `q`를 돌려주므로, 화면 코드는 그 모듈을 require하기만 하면 됩니다. 모듈 이름이나 `UseProvider`를 부르는 자리에 걸린 제한은 없습니다.
 
 </Quiz>
 

@@ -171,8 +171,8 @@ end
 -- yield here; `:Set` consumes the key and resumes it with the Ref itself, so
 -- `ref:Wait().Value` reads the fresh value. ALWAYS waits for the NEXT `:Set`,
 -- filled or not (`nil` is a legitimate value in `Ref<<T?>>`, so "filled" is
--- not decidable here; the `if ref.Value then ... else ref:Wait().Value` idiom
--- does the pre-check).
+-- not decidable here; wait for a filled value with
+-- `while not ref.Value do ref:Wait() end`, since `:Set(nil)` also wakes).
 -- An explicit thread: register only and return at once - a coroutine can
 -- only suspend itself, never someone else's already-suspended thread.
 -- Dedup is free (set semantics).

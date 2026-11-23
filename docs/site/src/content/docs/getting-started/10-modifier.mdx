@@ -5,7 +5,7 @@ description: "프로퍼티 묶음을 Modifier 값 하나로 빼서 숫자 키 �
 
 import { Quiz, QuizResults } from 'starlight-quiz/components';
 
-> **대상 독자**: [09. 생성만 보고 싶다면](/getting-started/09-lifecycle-hooks/)을 끝낸 개발자
+> **대상 독자**: [09. 생명주기](/getting-started/09-lifecycle-hooks/)를 끝낸 개발자
 > **목표**: 반복되는 프로퍼티 묶음을 값 하나로 빼서 여러 곳에 놓기
 
 카드의 색과 테두리를 다른 화면에서도 똑같이 쓰고 싶습니다. 이 장에서는 프로퍼티 몇 개를 `Modifier`라는 값 하나로 묶어 인스턴스에 놓습니다.
@@ -62,9 +62,7 @@ card.Parent = screen
 
 **실행하면** 카드는 앞 장과 같은 색으로 보입니다. 달라진 것은 그 스타일이 이제 값이라서, 다른 `Frame`에도 같은 것을 놓을 수 있다는 점입니다.
 
----
-
-## 2. 필드에 값 흘리기
+### 1-1. 필드에 값 흘리기
 
 ```luau skip
     BackgroundColor3 = hot:Compute(function(h)
@@ -105,9 +103,7 @@ hot:Set(true)
 
 **실행하면** `hot:Set(true)`에서 카드 배경이 빨갛게 바뀝니다. 확인이 끝나면 `hot:Set(true)` 줄은 지웁니다.
 
----
-
-## 3. 조금 바꾼 묶음 — setter
+### 1-2. 조금 바꾼 묶음 — setter
 
 ```luau skip
 const WideCardStyle = CardStyle:Size(UDim2.fromOffset(320, 160))
@@ -119,7 +115,7 @@ const WideCardStyle = CardStyle:Size(UDim2.fromOffset(320, 160))
 
 ---
 
-## 4. 스타일 모듈 하나에 모으기
+## 2. 스타일 모듈 하나에 모으기
 
 ```luau skip
 local function accent(color)
@@ -159,7 +155,7 @@ return {
 
 쓰는 쪽은 이 모듈을 require해서 `Styles.Card`와 `Styles.Accent(색)`을 숫자 키 자리에 놓습니다.
 
-`accent`에 색 대신 `Source`를 넘기면, 2절처럼 그 값을 따라가는 묶음이 됩니다. 따로 돌려 보는 예입니다.
+`accent`에 색 대신 `Source`를 넘기면, 1-1절처럼 그 값을 따라가는 묶음이 됩니다. 따로 돌려 보는 예입니다.
 
 ```luau
 -- 새 예시: 별도 스크립트

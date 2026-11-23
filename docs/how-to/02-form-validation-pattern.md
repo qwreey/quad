@@ -302,7 +302,7 @@ local screen = q.Elem "ScreenGui" {
   한 번 불리므로(숫자 키 자리에 놓기 전에 이미 1회), 아직 제출이 없는 상태를
   `nil`로 걸러내야 합니다. 제출 버튼을 누르면 그때 2회째가 오고, 그 시점의
   `Submitted`에 방금 적힌 payload가 들어 있습니다.
-- **관측도 화면과 함께 죽습니다.** `q.dispose(screen)`(quad가 관리하는 값을 확인하며 파괴하는 정본 경로 — 시작하기 10)으로 화면을 내린 뒤에 `Submitted`를 바꿔도
+- **관측도 화면과 함께 죽습니다.** `q.dispose(screen)`(quad가 관리하는 값을 확인하며 파괴하는 정본 경로 — [시작하기 21](../getting-started/21-wrap-up.md))으로 화면을 내린 뒤에 `Submitted`를 바꿔도
   콜백은 더 불리지 않습니다. 화면보다 오래 사는 소비자가
   필요하면 숫자 키 자리 대신 `observer:Subscribe()`로 전역 구독을 잡으세요 —
   대신 그 수명은 직접 책임집니다([레퍼런스: `Observer`](../reference/core/05-observer-effect.md)).
@@ -433,12 +433,17 @@ end
 q.Elem "TextBox" {
     Text = store.Username,
     q.OnChange "TextBox" "Text" (function(text: string)
-        store.Username:Set(clip(text, MAX)) -- SetIfChanged가 아니라 Set
+        local clipped = clip(text, MAX)
+        if clipped == text then
+            store.Username:SetIfChanged(text)
+        else
+            store.Username:Set(clipped) -- 고쳤으면 같은 값이어도 알려 입력창을 되돌린다
+        end
     end),
 }
 ```
 
-`:SetIfChanged`(그리고 같은 값을 건너뛰는 `q.Out`)로는 이 경우가 막히지 않습니다. 원본이 이미 열두 글자일 때 열세 번째 글자를 치면, 잘린 값이 원본과 **같아서** 아무 일도 일어나지 않습니다. 그러면 입력창에는 넘친 글자가 그대로 남습니다 — 프로퍼티 바인딩은 원본이 새로 발행할 때만 입력창을 다시 쓰기 때문입니다. `:Set`은 같은 값도 전파하므로([`source:Set(v)`](../reference/core/02-source.md#sourcesetv)), `Text = store.Username` 바인딩이 입력창을 잘린 값으로 되돌립니다. 대가는 원본을 보는 소비자가 넘친 키 하나마다 같은 값을 한 번 더 받는다는 것입니다.
+`:SetIfChanged`(그리고 같은 값을 건너뛰는 `q.Out`)로는 이 경우가 막히지 않습니다. 원본이 이미 열두 글자일 때 열세 번째 글자를 치면, 잘린 값이 원본과 **같아서** 아무 일도 일어나지 않습니다. 그러면 입력창에는 넘친 글자가 그대로 남습니다 — 프로퍼티 바인딩은 원본이 새로 발행할 때만 입력창을 다시 쓰기 때문입니다. 그래서 고쳤을 때는 `:Set`으로 넣습니다. `:Set`은 같은 값도 전파하므로([`source:Set(v)`](../reference/core/02-source.md#sourcesetv)), `Text = store.Username` 바인딩이 입력창을 잘린 값으로 되돌립니다. 되돌린 값은 다시 이 콜백으로 올라오는데, 이번엔 고칠 것이 없어 `:SetIfChanged`에서 멈춥니다. 고칠 것이 없는 입력까지 늘 `:Set`으로 넣으면, 내려간 값이 다시 올라올 때마다 원본을 보는 소비자가 같은 값을 한 번 더 받습니다.
 
 이 `:Set`도 이벤트 핸들러(엔진 → 원본 방향) 안의 쓰기라 정상 경로입니다 — 위 `FocusLost`와 같은 자리입니다.
 
@@ -461,7 +466,7 @@ q.Elem "TextBox" {
 5. **여러 필드를 묶을 땐 후행 의존성.** `stateA:Compute(fn, stateB)` 한 줄이면
    중간 노드 없이 하나로 모입니다.
 6. **`:Compute` 콜백은 순수하게.** 계산 중에 다른 상태를 `:Set`하지 마세요.
-7. **잘라서 되쓰는 자리(최대 길이)는 `:Set`.** 잘린 값이 원본과 같을 때도 입력창을 되돌려야 하므로 같은 값을 건너뛰는 `:SetIfChanged`·`q.Out`으로는 안 됩니다(§6 길이 제한).
+7. **잘라서 되쓰는 자리(최대 길이)는 실제로 잘랐을 때만 `:Set`.** 잘린 값이 원본과 같을 때도 입력창을 되돌려야 하므로 같은 값을 건너뛰는 `:SetIfChanged`·`q.Out`으로는 안 됩니다. 자를 것이 없는 입력은 `:SetIfChanged`로 넣어 되돌아온 값에서 고리를 끊습니다(§6 길이 제한).
 8. **입력 다듬기는 원본을 두고 파생으로.** 입력창은 원본 `Source`와 양방향으로 두고, 다듬은 값은 `:Compute`로 따로 만들어 판정·제출이 읽게 하세요. 입력창 표시까지 다듬으려면 `FocusLost` 같은 확정 시점 이벤트에서 한 번 `:Set`합니다.
 
 ---

@@ -16,11 +16,11 @@ description: "시작하기에서 만든 것을 장마다 한 줄로 되짚고, �
 - [02](./02-first-screen.md) 생성자를 파일 머리에 꺼내 두고 카드를 만들었습니다. 문자 키는 프로퍼티, 숫자 키는 자식입니다.
 - [03](./03-flowing-values.md) `Source<T>`를 프로퍼티에 꽂고, `:Compute`로 가공한 `State<T>`를 만들었습니다. `:Set`·`:SetIfChanged`·`:Emit`이 언제 다시 계산하게 하는지도 봤습니다.
 - [04](./04-reacting.md) 버튼의 이벤트를 문자 키에 적어, 누를 때마다 카운트를 올렸습니다.
-- [05](./05-tag-attr.md) `q.Tag`와 `q.Attr`를 숫자 키 자리에 놓아 이름표와 속성을 달고, 그것으로 카드를 찾았습니다.
-- [06](./06-flowing-back.md) 입력창처럼 엔진이 바꾼 프로퍼티를 `q.Out`으로 소스에 받아 오고, 받은 값을 고쳐 넣을 때는 `q.OnChange`를 썼습니다.
-- [07](./07-ref.md) 만들어진 인스턴스를 `Ref<T>`로 받고, 채워질 때를 `:Callback`·`:Wait`로 알았습니다. `q.PreRef`·`q.PostRef`는 채워지는 때가 다릅니다.
-- [08](./08-observer-effect.md) 값이 바뀔 때 화면 밖의 일을 `:Observer`와 `q.Effect`로 했습니다. 화면 안쪽은 값으로 적습니다.
-- [09](./09-lifecycle-hooks.md) `q.OnCreated`·`q.OnRendered`·`q.OnDestroyed`로 만들어질 때, 다 그려졌을 때, 없어질 때를 한 번씩 잡았습니다.
+- [05](./05-tag-attr.md) `q.Tag`와 `q.Attr`를 숫자 키 자리에 놓아 태그와 Attribute를 달고, 값을 따라 바뀌게 했습니다.
+- [06](./06-flowing-back.md) 입력창처럼 엔진이 바꾼 프로퍼티를 `q.OnChange`로 받아 소스에 넣고, 그대로 넣을 때는 줄임 `q.Out`을 썼습니다.
+- [07](./07-ref.md) 만들어진 인스턴스를 `Ref<T>`로 받고, 채워질 때를 `:Callback`·`:Wait`로 알았습니다.
+- [08](./08-observer-effect.md) 값이 바뀔 때 화면 밖의 일을 `:Observer`와 `q.Effect`로 했습니다. 화면 안쪽은 03장처럼 `:Compute`로 적습니다.
+- [09](./09-lifecycle-hooks.md) 만들어질 때, 다 만들어졌을 때, 없어질 때를 `q.PreRef`·`q.PostRef`·`Effect`의 뒤처리로 잡고, 같은 일을 `q.OnCreated`·`q.OnRendered`·`q.OnDestroyed` 한 줄로 줄였습니다.
 - [10](./10-modifier.md) 프로퍼티 묶음을 `Modifier`로 빼서 숫자 키 자리에 놓고, 스타일 모듈 하나에 모았습니다.
 - [11](./11-slot.md) `Slot<T>`로 자식이 들어갈 자리를 잡아 넣고 뺐습니다. 자식 하나만 갈아 끼울 때는 그 자리에 `State<T>`를 놓았습니다.
 - [12](./12-components.md) 카운터를 props를 받는 함수, 곧 컴포넌트로 묶고, 소스와 자식을 밖에서 받았습니다.
@@ -53,7 +53,7 @@ q.dispose(screen)
 <details>
 <summary><strong><code>inst:Destroy()</code>와 뭐가 다른가요?</strong></summary>
 
-정리되는 것은 같습니다. 다른 점은 `q.dispose`가 아직 쓰이는 원소를 막아 준다는 것입니다. `Slot<T>`에 들어 있거나 숫자 키 자리에 놓여 있는 원소를 넘기면, 파괴하지 않고 `Quad0179` 에러를 냅니다. 먼저 그 자리에서 빼고 넘깁니다(11장 6절의 `:SetAndDispose`가 그 두 단계를 한 번에 합니다). `Destroy()`는 이 확인 없이 지웁니다.
+정리되는 것은 같습니다. 다른 점은 `q.dispose`가 아직 쓰이는 원소를 막아 준다는 것입니다. `Slot<T>`에 들어 있거나 숫자 키 자리에 놓여 있는 원소를 넘기면, 파괴하지 않고 `Quad0179` 에러를 냅니다. 먼저 그 자리에서 빼고 넘깁니다(11장 4절의 `:SetAndDispose`가 그 두 단계를 한 번에 합니다). `Destroy()`는 이 확인 없이 지웁니다.
 
 어디에도 놓이지 않은 맨 위 인스턴스는 둘 중 무엇을 써도 같지만, `q.dispose`로 통일해 두면 나중에 실수를 에러로 잡습니다.
 

@@ -1,6 +1,6 @@
 ---
 title: "08. 관측하기 — Observer와 Effect"
-description: "값이 바뀔 때 화면 밖에서 무언가 하는 Observer와 Effect를 숫자 키 자리에 달고, 화면 안쪽은 값으로 적는다는 경계를 잡습니다"
+description: "값이 바뀔 때 화면 밖에서 무언가 하는 Observer와 Effect를 숫자 키 자리에 달고, 둘이 되먹임을 다루는 방식의 차이를 봅니다"
 ---
 
 import { Quiz, QuizResults } from 'starlight-quiz/components';
@@ -52,6 +52,8 @@ card.Parent = screen
 
 숫자 키 자리에 놓지 않으면 만들 때 한 번만 불리고 그 뒤로는 조용합니다. 인스턴스와 상관없이 계속 받고 싶다면 `:Subscribe()`를 부릅니다.
 
+`fn`은 받은 값을 바깥(다른 소스, 화면 밖, 로그)으로 내보내는 데 씁니다. `fn` 안에서 관측하는 `count`나 그 상류를 다시 `:Set`하면 어떻게 될지 정해져 있지 않습니다. 자기 값을 되먹여야 한다면 아래 `Effect`를 씁니다.
+
 ---
 
 ## 2. 뒤처리가 필요할 때 — `q.Effect`
@@ -67,7 +69,7 @@ card.Parent = screen
     end, count),
 ```
 
-`q.Effect(fn, …)`는 `fn` 뒤에 적은 값이 바뀔 때마다 `fn`을 다시 부릅니다. 뒤에는 값을 여럿 적을 수 있고, 그중 하나만 바뀌어도 다시 돕니다.
+`q.Effect(fn, …)`는 처음에 `fn`을 한 번 부르고, 그 뒤로는 `fn` 뒤에 적은 값이 바뀔 때마다 다시 부릅니다. 뒤에는 `Source<T>`, `State<T>`, 07장의 `Ref<T>`를 여럿 섞어 적을 수 있고, 그중 하나만 바뀌어도 다시 돕니다.
 
 `fn`은 값을 인자로 받지 않습니다. 함수 안에서 `count:Get()`으로 직접 읽습니다.
 
@@ -110,90 +112,45 @@ card:Destroy()
 
 값이 1로 바뀌자 0일 때의 뒤처리가 먼저 돌고 새로 실행됩니다. 카드를 파괴하면 마지막 뒤처리가 돌고, 그 뒤로는 `count`가 바뀌어도 조용합니다. 확인이 끝나면 `count:Set(1)`과 `card:Destroy()` 줄은 지웁니다.
 
----
+`Observer`와 달리 `Effect`는 `fn` 안에서 자기가 보는 값을 `:Set`해도 됩니다. 실행 중에 바뀐 것은 그 실행이 끝날 때까지 기다렸다가 한 번 더 돕니다.
 
-## 3. 화면 안쪽은 값으로
-
-"카운트가 10 이상이면 버튼을 노랗게"처럼 화면 안쪽을 바꾸는 일은 `Effect`가 아니라 03장처럼 `:Compute`로 합니다. 버튼의 `BackgroundColor3`에 `:Compute` 결과를 꽂습니다.
-
-```luau
--- 파일 머리
-const Frame = q.Elem "Frame"
-const TextButton = q.Elem "TextButton"
-
--- … screen 줄 아래에 이어집니다
-const count = q.Source(0)
-
-const card = Frame {
-    -- …생략…
-    TextButton {
-        -- …buttonRef와 Activated는 07장 그대로…
-        BackgroundColor3 = count:Compute(function(c)
-            return if c:Get() >= 10
-                then Color3.fromRGB(255, 190, 0)
-                else Color3.fromRGB(0, 162, 255)
-        end),
-    },
-}
-card.Parent = screen
+```mermaid
+sequenceDiagram
+    participant C as count
+    participant E as Effect fn
+    C->>E: 바뀜, fn 실행
+    E->>C: fn 안에서 count:Set
+    Note over E: 실행 중에 온 변화는 기다린다
+    E-->>E: fn 끝
+    C->>E: 기다리던 변화로 한 번 더 실행
 ```
 
-**실행하면** 버튼이 파란색으로 시작해서, 카운트가 10이 되면 노란색으로 바뀝니다.
+값이 자리를 잡아 더 바뀌지 않으면 거기서 멈춥니다. 매번 `:Set`해서 끝나지 않으면 에러가 납니다.
 
-같은 일을 `Effect` 안에서 `inst.BackgroundColor3 = …`로 쓰면, 조건이 풀렸을 때 원래 색으로 되돌리는 일까지 직접 써야 합니다. 그 프로퍼티에 이미 값이 꽂혀 있으면 둘이 서로 덮어쓰기도 합니다. 계속 바뀌는 값은 프로퍼티에 꽂고, `Observer`와 `Effect`는 화면 밖의 일에 씁니다. 07장에서 클릭할 때 투명도를 바꾼 것처럼 한 번 일으키는 동작은 손으로 써도 됩니다.
+### 2-1. 의존성 없이 — 살아 있는 동안 붙여 두기
 
----
+뒤에 아무것도 적지 않으면 `fn`은 처음 한 번만 돕니다. 인스턴스가 살아 있는 동안만 무언가를 붙여 두고, 파괴될 때 뒤처리에서 뗍니다.
 
-## 4. `Ref`도 같이 보기
+```luau skip
+    q.Effect(function()
+        const conn = RunService.Heartbeat:Connect(function(dt)
+            …
+        end)
+        return function()
+            conn:Disconnect()
+        end
+    end),
+```
 
-`Effect`의 뒤에는 07장의 `Ref`도 적을 수 있습니다. 상자가 채워질 때도 `fn`이 다시 돕니다.
+### 2-2. `Ref<T>`와 함께 — 인스턴스가 준비되면
 
-카운트가 10 이상인 동안 게임패드 선택(`GuiService.SelectedObject`)을 이 버튼에 두어 봅니다. 선택을 걸었으면 조건이 풀릴 때 풀어 줘야 하므로 뒤처리가 필요한 일입니다.
+뒤에 `Ref<T>`를 적으면 인스턴스가 담길 때도 `fn`이 돕니다. 인스턴스가 준비됐고 조건도 맞을 때만 엔진 쪽에 무언가를 걸었다가 푸는 일에 씁니다.
 
 ```luau skip
     q.Effect(function()
         const inst = buttonRef.Value
         if inst and isBig:Get() then
             GuiService.SelectedObject = inst
-            return function()
-                …
-            end
-        end
-        return nil
-    end, isBig, buttonRef),
-```
-
-`isBig`(카운트가 10 이상인가)과 `buttonRef`를 둘 다 뒤에 적었습니다. 둘 중 하나가 바뀌면 다시 돕니다. `count` 대신 `isBig`을 적은 것은, 이 일이 신경 쓰는 것이 숫자가 아니라 "10을 넘었는가"이기 때문입니다.
-
-모아 보면 이렇습니다.
-
-```luau
--- 파일 머리
-const Frame = q.Elem "Frame"
-const TextButton = q.Elem "TextButton"
-
--- … screen 줄 아래에 이어집니다
-const GuiService = game:GetService("GuiService")
-
-const count = q.Source(0)
-const buttonRef = q.Ref<<TextButton?>>(nil)
-const isBig = count:Compute(function(c)
-    return c:Get() >= 10
-end)
-
-const card = Frame {
-    -- …생략…
-    TextButton {
-        buttonRef,
-        -- …3절의 BackgroundColor3와 07장의 Activated는 그대로…
-        Text = "+ 1",
-    },
-
-    q.Effect(function()
-        const inst = buttonRef.Value
-        if inst and isBig:Get() then
-            GuiService.SelectedObject = inst
-
             return function()
                 if GuiService.SelectedObject == inst then
                     GuiService.SelectedObject = nil
@@ -202,13 +159,9 @@ const card = Frame {
         end
         return nil
     end, isBig, buttonRef),
-}
-card.Parent = screen
 ```
 
-**실행하면** 카운트가 10이 되는 순간 게임패드 선택이 이 버튼으로 옮겨 오고, 10 아래로 내려가면 뒤처리가 돌아 선택이 풀립니다. 카드를 파괴해도 뒤처리가 돌아, 사라진 버튼이 선택된 채로 남지 않습니다. 마우스로만 확인한다면 선택 표시가 잘 보이지 않을 수 있으니, 선택을 거는 줄과 뒤처리 안에 `print`를 넣어 보세요.
-
-이 버튼은 `PlayerGui` 아래에 있어야 합니다. 밖에 있으면 엔진이 `SelectedObject` 대입을 거부해 `fn`이 에러를 내고, 그 `Effect`는 멈춥니다.
+카운트가 10 이상(`isBig`)인 동안 게임패드 선택을 이 버튼에 두고, 10 아래로 내려가거나 카드가 파괴되면 뒤처리에서 풉니다. 버튼이 `PlayerGui` 아래에 없으면 엔진이 이 대입을 거부해 `Effect`가 멈춥니다.
 
 ---
 
@@ -226,15 +179,15 @@ card.Parent = screen
 
 </Quiz>
 
-<Quiz title={"화면 안쪽을 바꾸는 길"}>
+<Quiz title={"Effect의 뒤처리가 도는 때"}>
 
-"카운트가 10 이상이면 버튼을 노랗게"는 어떻게 쓰나요?
+숫자 키 자리에 놓은 `q.Effect(fn, src)`에서, `fn`이 돌려준 뒤처리 함수는 언제 불리나요?
 
-- [ ] `Effect` 안에서 버튼의 `BackgroundColor3`에 직접 대입합니다
-- [x] `BackgroundColor3`에 `:Compute` 결과를 꽂습니다
-- [ ] `Observer`에서 조건을 보고 색을 바꾸고, 조건이 풀리면 되돌립니다
+- [ ] `src`가 바뀌어 `fn`이 새로 돈 다음에 불립니다
+- [x] `fn`이 다시 돌기 직전과, 매달린 인스턴스가 파괴될 때 불립니다
+- [ ] 매달린 인스턴스가 파괴될 때 한 번만 불립니다
 
-화면에 보이는 것은 프로퍼티에 값을 꽂아 적습니다. `Observer`와 `Effect`는 화면 밖의 일에 씁니다.
+값이 바뀌면 지난번 뒤처리가 먼저 돌고 나서 `fn`이 새로 돕니다. 인스턴스가 파괴될 때는 마지막 뒤처리가 한 번 돕니다.
 
 </Quiz>
 
@@ -243,7 +196,7 @@ card.Parent = screen
 ## 더 알고 싶다면
 
 - `:Subscribe`/`:WeakSubscribe` 같은 구독 방법, 숫자 키 자리에 놓기 전에 바뀐 값이 어떻게 되는지, 뒤처리가 도는 자리 전부 — [레퍼런스: `Observer` / `Effect`](/reference/core/05-observer-effect/)
-- 만들어질 때, 다 그려졌을 때, 없어질 때 한 번씩 부르는 훅 — [09장](/getting-started/09-lifecycle-hooks/)
+- 만들어질 때, 다 만들어졌을 때, 없어질 때 한 번씩 부르는 훅 — [09장](/getting-started/09-lifecycle-hooks/)
 - `Effect`의 뒤처리로 엔진 연결을 끊기 — [04. RemoteEvent와 엔진 입력을 상태로 브릿징하기](/how-to/04-network-and-input-bridge/)
 
 <QuizResults />
