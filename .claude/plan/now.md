@@ -1,7 +1,7 @@
 ---
 format: 1
 title: 지금 계획
-description: 책상의 지금 계획 7단계(끝 3), 하는 중 S4 주석 정리에서 나온 낡은 서술 확인
+description: 책상의 지금 계획 7단계(끝 4), 하는 중 S4 주석 정리에서 나온 낡은 서술 확인
 status: active
 ---
 
@@ -17,6 +17,6 @@ status: active
   test.sh 한도 플래그 이유, gen-d 옛 예시·docstring, spec.component 'Q2 가칭'
 - [ ] S5 1.69.0 우회 코드 걷기 재측
 - [ ] S6 인계 미확인 항목 대조
-  A5~A8, B, C, D, E, F
-- [ ] S7 quad-types 타입 모양 후속
-  research/quad-types-shape-plan.md
+  인계 미확인 항목 A5~A8, B, C, D, E 대조 — F(메모리 이동)는 Q14로 끝남
+- [x] S7 quad-types 타입 모양 후속
+  Q17 a 구현·병합(c88e55c2), 4절(8.43 조건 좁히기·곁가지 발견)은 계획서에 열어 둠
