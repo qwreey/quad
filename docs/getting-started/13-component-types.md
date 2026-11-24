@@ -19,16 +19,18 @@ export type SourceMarker<T> = QuadTypes.SourceMarker<T>
 export type SlotMarker<T> = QuadTypes.SlotMarker<T>
 export type SlotElement<T> = QuadTypes.SlotElement<T>
 export type RefInMarker<T> = QuadTypes.RefInMarker<T>
+export type RefOutMarker<T> = QuadTypes.RefOutMarker<T>
+export type RefMarker<T> = QuadTypes.RefMarker<T>
 export type ModifierInto<C> = QuadRobloxModule.ModifierInto<C>
 ```
 
-01장의 설정 모듈이 `State<T>`를 다시 내보내 `q.State<number>`처럼 적게 했듯이, 컴포넌트에 쓸 타입 여섯을 더합니다. 하나하나는 아래에서 봅니다.
+01장의 설정 모듈이 `State<T>`를 다시 내보내 `q.State<number>`처럼 적게 했듯이, 컴포넌트에 쓸 마커 타입 여덟을 더합니다. 하나하나는 아래에서 봅니다.
 
 `ModifierInto<C>`는 quad_roblox 패키지가 내보내므로, 그 패키지를 통째로 받아 둡니다.
 
 ```luau
 --!strict
--- 새 파일: ReplicatedStorage/Client/UI/Quad — 01장의 설정 모듈에 타입 여섯을 더한 것
+-- 새 파일: ReplicatedStorage/Client/UI/Quad — 01장의 설정 모듈에 마커 타입 여덟을 더한 것
 const Quad = require("@game/ReplicatedStorage/roblox_packages/quad_base")
 const QuadRobloxModule = require("@game/ReplicatedStorage/roblox_packages/quad_roblox")
 const QuadTypes = require("@game/ReplicatedStorage/roblox_packages/quad_types")
@@ -49,6 +51,8 @@ export type SourceMarker<T> = QuadTypes.SourceMarker<T>
 export type SlotMarker<T> = QuadTypes.SlotMarker<T>
 export type SlotElement<T> = QuadTypes.SlotElement<T>
 export type RefInMarker<T> = QuadTypes.RefInMarker<T>
+export type RefOutMarker<T> = QuadTypes.RefOutMarker<T>
+export type RefMarker<T> = QuadTypes.RefMarker<T>
 export type ModifierInto<C> = QuadRobloxModule.ModifierInto<C>
 
 return Quad:UseProvider(QuadRobloxModule.QuadRoblox)
@@ -72,16 +76,24 @@ props는 테이블 타입으로 적고, 돌려주는 값의 타입도 적습니�
 
 Children은 원소를 받는 자리라 `q.SlotElement<Instance>`로 적었습니다. 인스턴스, 슬롯, 그 둘을 담은 `State<T>` 원소 셋을 모두 받습니다.
 
-`Slot<T>`나 `State<T>`는 T에 불변이라, `Slot<Instance>` 자리에 `Slot<TextLabel>`이 들어가지 않습니다. 넘겨받기만 하는 자리는 T에 공변인 마커 타입으로 받습니다. 마커에는 메서드가 없습니다.
+quad의 타입은 둘로 나뉩니다. 메서드가 있는 전체형과, 메서드 없이 자리에 놓기만 하는 마커입니다. 둘은 T가 다른 값을 받는 규칙이 다릅니다.
 
-| 넘겨받는 것 | 타입 |
-|---|---|
-| 원소 | `q.SlotElement<Instance>` |
-| 슬롯만 | `q.SlotMarker<Instance>` |
-| 읽기만 하는 State | `q.StateMarker<T>` |
-| `:Set`까지 하는 소스 | `q.SourceMarker<T>` |
-| Modifier | `q.ModifierInto<TextButton>` |
-| Ref | `q.RefInMarker<TextButton?>` |
+- **불변**: T가 정확히 같아야 합니다. `Slot<Instance>` 자리에 `Slot<TextLabel>`은 들어가지 않습니다.
+- **공변**: T가 더 좁은 것도 받습니다. `SlotMarker<Instance>` 자리에 `Slot<TextLabel>`이 들어갑니다.
+- **반공변**: T가 더 넓은 것도 받습니다. `RefInMarker<Frame?>` 자리에 `Ref<GuiObject?>`가 들어갑니다.
+
+| 전체형 | 마커 | 마커를 쓰는 자리 |
+|---|---|---|
+| `State<T>` - 불변 | `StateMarker<T>` - 공변 | 읽기만 하는 State |
+| `Source<T>` - 불변 | `SourceMarker<T>` - 불변 | `:Set`까지 하는 소스(파생 State는 받지 않습니다) |
+| `Slot<T>` - 불변 | `SlotMarker<T>` - 공변 | 슬롯만 받는 자리 |
+|  | `SlotElement<T>` - 공변 | 원소를 받는 자리 |
+| `Ref<T>` - 불변 | `RefInMarker<T>` - 반공변 | 받은 Ref를 숫자 키 자리에 놓아, quad가 인스턴스를 넣어 주는 자리 |
+|  | `RefOutMarker<T>` - 공변 | Ref를 읽기만 하는 자리 |
+|  | `RefMarker<T>` - 불변 | 읽고 `:Set`도 하는 자리 |
+| `Modifier<C>` - 불변 | `ModifierInto<C>` - 반공변 | 받은 Modifier를 놓는 자리(C나 그 조상 클래스의 Modifier를 받습니다) |
+
+전체형도 T가 정확히 맞으면 그대로 props 타입으로 씁니다. 마커로 받으면 더 넓게 받는 대신 메서드가 없어서, 메서드가 필요하면 3절의 `q.Marker`로 돌려받습니다.
 
 `--!strict`에서는 `:Compute`에 넘기는 함수의 인자에도 `q.StateData<T>`를 적습니다.
 
@@ -147,7 +159,7 @@ end
     const checked = q.Marker.toSource(props.Value)
 ```
 
-마커에는 `:Get`이나 `:Set` 같은 메서드가 없습니다. 프로퍼티나 자리에 그대로 꽂을 때는 그대로 쓰고, 메서드가 필요하면 `q.Marker.toSource`나 `q.Marker.toState`로 돌려받습니다. 같은 값이 돌아오고, 타입만 메서드가 있는 쪽으로 바뀝니다.
+마커에는 `:Get`이나 `:Set` 같은 메서드가 없습니다. 프로퍼티나 자리에 그대로 꽂을 때는 그대로 쓰고, 메서드가 필요하면 `q.Marker.toSource`나 `q.Marker.toState`로 돌려받습니다. Ref 마커는 `q.Marker.toRefIn`, `toRefOut`, `toRef`입니다. 같은 값이 돌아오고, 타입만 메서드가 있는 쪽으로 바뀝니다.
 
 ```luau
 --!strict
