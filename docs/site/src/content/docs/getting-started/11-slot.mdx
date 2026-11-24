@@ -23,7 +23,15 @@ const items = q.Slot {
 }
 ```
 
-`q.Slot`은 자식 여럿이 들어갈 자리를 만듭니다. 중괄호 안에 처음 들어갈 원소를 적습니다.
+`q.Slot`은 원소 여럿이 들어갈 자리를 만듭니다. 중괄호 안에 들어갈 원소를 적습니다.
+
+원소로 올 수 있는 것은 셋입니다.
+
+- 인스턴스
+- 다른 슬롯([4절](#4-슬롯-안에-슬롯))
+- 인스턴스나 슬롯을 담은 `State<T>`([7절](#7-하나만-갈아-끼우기--state를-자리에-놓기))
+
+이 장은 인스턴스부터 봅니다.
 
 ```luau skip
 const box = Frame {
@@ -32,7 +40,7 @@ const box = Frame {
 }
 ```
 
-슬롯을 숫자 키 자리에 놓으면, 그 자리를 슬롯이 든 원소들이 차지합니다.
+슬롯을 숫자 키 자리에 놓으면, 원소들이 그 인스턴스의 자식으로 들어갑니다.
 
 모아 보면 이렇습니다.
 
@@ -96,7 +104,7 @@ print(#box:GetChildren())   --> 0
 
 **실행하면** box를 다시 만들지 않았는데도 자식이 늘고 줄어듭니다.
 
-슬롯은 자기가 든 원소의 주인이라서, 뺄 때 파괴합니다. 원소를 살린 채 꺼내려면 `items:Extract(1)`을 씁니다. 한 원소는 한 자리에만 들어갈 수 있으니, 다른 슬롯으로 옮길 때도 먼저 이렇게 꺼냅니다.
+슬롯은 넣은 원소를 소유하므로, 뺄 때 함께 파괴합니다. 원소를 살린 채 꺼내려면 `items:Extract(1)`을 씁니다. 한 원소는 한 자리에만 들어갈 수 있으니, 다른 슬롯으로 옮길 때도 먼저 이렇게 꺼냅니다.
 
 ---
 
@@ -104,8 +112,8 @@ print(#box:GetChildren())   --> 0
 
 슬롯은 자기가 부모 안 어디에 있는지를 값 둘로 알려 줍니다.
 
-- `slot.Length`는 이 슬롯이 차지한 자식의 수입니다.
-- `slot.Offset`은 이 슬롯 앞에 놓인 자식의 수입니다. 그래서 이 슬롯의 첫 원소는 부모 안에서 `Offset + 1`번째입니다.
+- `slot.Length: State<number>`는 이 슬롯이 차지한 자식의 수입니다.
+- `slot.Offset: State<number>`는 부모의 숫자 키 자리에서 이 슬롯 앞에 놓인 자식의 수입니다. 그래서 이 슬롯의 첫 원소는 Offset + 1번째 자리입니다.
 
 한 부모에 슬롯을 둘 놓고 찍어 봅니다.
 
@@ -130,7 +138,7 @@ print(slotB.Offset:Get(), slotB.Length:Get())   --> 3  1
 <img class="light-only" src="/assets/slot-panel.svg" alt="panel 안의 고정 자식 하나와 slotA·slotB — slotA는 Offset 1 Length 2, slotB는 Offset 3 Length 1" />
 <img class="dark-only" src="/assets/slot-panel-dark.svg" alt="panel 안의 고정 자식 하나와 slotA·slotB — slotA는 Offset 1 Length 2, slotB는 Offset 3 Length 1" />
 
-slotA 앞에는 머리 라벨 하나가 있어 Offset이 1입니다. slotB 앞에는 그 하나에 slotA의 둘이 더해져 3입니다.
+slotA 앞에는 머리 라벨 하나가 있어 Offset이 1입니다. slotB 앞에는 머리 라벨 하나와 slotA의 자식 둘이 있어 3입니다.
 
 ```luau continue
 -- … 위 코드에 이어집니다
@@ -142,14 +150,12 @@ print(slotB.Offset:Get(), slotB.Length:Get())   --> 4  1
 
 **실행하면** slotA는 길이만 늘고, 뒤에 있는 slotB의 Offset이 3에서 4로 따라 밀립니다.
 
-### 3-1. 슬롯 안에 슬롯
+## 4. 슬롯 안에 슬롯
 
-슬롯에는 다른 슬롯도 원소로 넣을 수 있습니다. 안쪽 슬롯은 슬롯 그대로 바깥 슬롯의 원소가 되고, 바깥 슬롯 안에서 자기 Length만큼 자리를 차지합니다.
+슬롯에는 다른 슬롯도 넣을 수 있습니다. 폴더 안에 폴더를 넣듯이, 슬롯은 재귀적으로 정의됩니다. 그래서 슬롯의 한 칸에는 자식이 여러 개 담길 수도, 하나도 없을 수도 있습니다.
 
-슬롯은 이렇게 재귀적입니다. 원소는 인스턴스이거나 다시 슬롯이고, Offset과 Length도 같은 규칙으로 정해집니다.
-
-- Length는 원소들이 차지하는 자리를 더한 값입니다. 인스턴스는 한 자리, 슬롯은 그 슬롯의 Length만큼입니다.
-- Offset은 얼마나 깊이 있든, 부모 인스턴스 안에서 그 앞에 놓인 자리 수입니다.
+- 슬롯의 Length는 원소들이 차지하는 자리 수의 합입니다. 인스턴스는 한 자리, 안쪽 슬롯은 그 슬롯의 Length만큼입니다.
+- 슬롯의 Offset은 깊이와 상관없이 늘 부모 인스턴스를 기준으로, 그 앞에 놓인 자리 수입니다.
 
 물론 순환하는 슬롯은 정의되지 않습니다.
 
@@ -177,7 +183,9 @@ print(innerB.Offset:Get(), innerB.Length:Get())                      --> 3  1
 <img class="light-only" src="/assets/slot-host.svg" alt="host 안의 outer Slot(Offset 0 Length 4) — 그 안에 innerA(Offset 0 Length 2), Outer, innerB(Offset 3 Length 1). innerB의 Offset 3은 위에 놓인 Inner1·Inner2·Outer의 길이 합" />
 <img class="dark-only" src="/assets/slot-host-dark.svg" alt="host 안의 outer Slot(Offset 0 Length 4) — 그 안에 innerA(Offset 0 Length 2), Outer, innerB(Offset 3 Length 1). innerB의 Offset 3은 위에 놓인 Inner1·Inner2·Outer의 길이 합" />
 
-그림으로 보면 위 규칙 그대로입니다. outer의 Length 4는 innerA의 2, Outer 하나, innerB의 1을 더한 값이고, innerB의 Offset 3은 host 안에서 그 앞에 놓인 Inner1, Inner2, Outer의 수입니다.
+*슬롯은 camelCase, 인스턴스는 PascalCase*
+
+outer의 원소는 셋이지만 Length는 4입니다. innerA가 두 자리, Outer가 한 자리, innerB가 한 자리를 차지하기 때문입니다. innerB의 Offset 3은 host 안에서 그 앞에 놓인 Inner1, Inner2, Outer의 수입니다.
 
 ```luau continue
 -- … 위 코드에 이어집니다
@@ -189,46 +197,122 @@ print(innerB.Offset:Get(), innerB.Length:Get())  --> 4  1
 
 **실행하면** innerA에 하나를 넣었을 뿐인데 outer의 Length가 5로 늘고, innerB의 Offset도 4로 밀립니다. Inner4는 innerA의 끝, 곧 Outer 앞에 들어갔기 때문입니다.
 
-Roblox에서는 자식의 순서가 화면에 보이는 순서를 정하지 않습니다. 보이는 순서는 `LayoutOrder`로 정하고, 그 값을 Offset으로 계산하는 것이 다음 절입니다.
+Roblox에서 화면에 보이는 순서는 자식의 순서가 아니라 `LayoutOrder`가 정합니다. 다음 절에서는 이 값을 Offset으로 계산합니다.
 
-### 3-2. 전체에서 몇 번째인지가 필요할 때
+## 5. 부모 인스턴스에서 몇째 자식인지 구하기
 
-```luau skip
-    LayoutOrder = innerB.Offset:Compute(function(o)
-        return o:Get() + 2
-    end),
-```
+LayoutOrder로 줄을 세우려면 원소가 부모 인스턴스에서 몇째 자식인지 알아야 합니다.
 
-Offset과 Length는 `State<T>`라서 `:Compute`로 이어 쓸 수 있습니다. 다만 값을 채우는 것은 quad라서 `:Set`은 없습니다.
-
-`+ 2`는 이 원소가 innerB 안에서 둘째라는 뜻입니다. 거기에 innerB 앞의 자식 수를 더하면 부모 전체에서의 순번이 됩니다.
-
-모아 보면 이렇습니다. 3-1절 코드에 이어서 innerB에 둘째 원소를 넣습니다.
+원소 하나만 담은 슬롯으로 감싸면 쉽습니다. 감싼 슬롯의 Offset이 그 원소 앞에 놓인 자식 수가 되므로, 자리는 Offset + 1입니다.
 
 ```luau continue
--- … 3-1절 코드에 이어집니다(Inner4를 넣은 뒤라 innerB.Offset은 4입니다)
-const second = TextLabel {
+-- … 4절 코드에 이어집니다
+const wrap = q.Slot {}
+const item = TextLabel {
     Text = "Inner3-2",
-    LayoutOrder = innerB.Offset:Compute(function(o)
-        return o:Get() + 2
+    LayoutOrder = wrap.Offset:Compute(function(o)
+        return o:Get() + 1
     end),
 }
-innerB:Add(second)
-print(second.LayoutOrder)   --> 6
+wrap:Add(item)
+innerB:Add(wrap)
+print(item.LayoutOrder)   --> 6
 
 innerA:Add(TextLabel { Text = "Inner5" })
-print(second.LayoutOrder)   --> 7
+print(item.LayoutOrder)   --> 7
+
+innerB:Add(TextLabel { Text = "맨 앞" }, 1)
+print(item.LayoutOrder)   --> 8
 ```
 
-**실행하면** 새 원소의 LayoutOrder가 6으로 놓이고, 앞의 innerA가 늘자 7로 따라갑니다.
+**실행하면** 6으로 놓이고, 앞의 innerA가 늘거나 innerB 맨 앞에 원소가 끼어들 때마다 따라갑니다.
 
-손으로 `:Add`할 때는 넣는 쪽이 슬롯 안의 순번을 압니다. 데이터로 목록을 만들 때는 quad가 그 순번을 넘겨줍니다([14장](/getting-started/14-lists/)).
+그 원소 앞에 몇 자리가 놓이는지 셀 수 있다면 감싸지 않아도 됩니다. 앞에 놓이는 것이 슬롯 head 하나라면, 앞의 자리 수는 innerB.Offset + head.Length입니다. 둘 다 `:Compute`의 의존성으로 받습니다.
+
+```luau continue
+-- … 위 코드에 이어집니다
+const head = q.Slot {}
+const tail = TextLabel {
+    Text = "Inner3-3",
+    LayoutOrder = innerB.Offset:Compute(function(o, previous, len)
+        return o:Get() + len:Get() + 1
+    end, head.Length),
+}
+innerB:Add(head, 1)
+innerB:Add(tail, 2)
+print(tail.LayoutOrder)   --> 6
+
+head:Add(TextLabel { Text = "H1" })
+print(tail.LayoutOrder)   --> 7
+
+head:Remove(1)
+print(tail.LayoutOrder)   --> 6
+```
+
+**실행하면** head에 넣고 뺄 때마다 tail의 LayoutOrder가 따라갑니다.
 
 ---
 
-## 4. 하나만 갈아 끼우기 — State를 자리에 놓기
+## 6. 안전하게 파괴하기 — `q.dispose`
 
-바뀌는 자식이 하나뿐이라면 슬롯을 만들지 않고, 그 자리에 `State<T>`를 놓습니다. 지금 보여 줄 화면 하나, 지금 뜬 툴팁 하나 같은 경우입니다.
+슬롯에 든 인스턴스를 `Destroy()`로 직접 지우면 슬롯은 그것을 모릅니다.
+
+```luau
+-- 새 예시: 별도 스크립트
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+
+const first = TextLabel { Text = "첫째" }
+const items = q.Slot { first, TextLabel { Text = "둘째" } }
+const box = Frame { items }
+
+first:Destroy()
+print(#box:GetChildren(), items.Length:Get())   --> 1  2
+```
+
+**실행하면** 자식은 하나인데 슬롯은 여전히 둘이라고 셉니다. 이 뒤로 슬롯은 고장 납니다.
+
+그래서 파괴는 `q.dispose`로 합니다. 슬롯이든 인스턴스든 받고, 아직 자리에 들어 있어 파괴하면 안 되는 값이면 에러를 냅니다. 조용히 고장 나는 대신 그 줄에서 멈추니 찾기 쉽습니다.
+
+```luau error=Quad0179
+-- 새 예시: 별도 스크립트
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+
+const items = q.Slot { TextLabel { Text = "첫째" } }
+const box = Frame { items }
+
+q.dispose(items)   --> Quad0179: 아직 box의 자리에 들어 있다
+```
+
+먼저 자리에서 빼고 파괴합니다.
+
+```luau
+-- 새 예시: 별도 스크립트
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+
+const items = q.Slot { TextLabel { Text = "첫째" } }
+const box = Frame { items }
+
+const taken = items:Extract(1)
+q.dispose(taken)
+print(#box:GetChildren(), items.Length:Get())   --> 0  0
+```
+
+슬롯을 넘기면 안에 든 원소까지 통째로 파괴됩니다.
+
+```luau continue
+-- … 위 코드에 이어집니다
+const spare = q.Slot { TextLabel { Text = "A" }, TextLabel { Text = "B" } }
+q.dispose(spare)
+```
+
+---
+
+## 7. 하나만 갈아 끼우기 — State를 자리에 놓기
+
+바뀌는 원소가 하나뿐이라면 슬롯을 만들지 않고, 그 자리에 `State<T>`를 놓습니다. 지금 보여 줄 화면 하나, 지금 뜬 툴팁 하나 같은 경우입니다.
 
 ```luau skip
 const cur = q.Source<<Instance?>>(nil)
@@ -243,7 +327,7 @@ const host = Frame {
 }
 ```
 
-숫자 키 자리에 놓으면, 그 자리는 `cur`에 든 인스턴스 하나가 됩니다. cur가 비어 있으면 그 자리도 비어 있습니다.
+숫자 키 자리에 cur를 놓으면, cur에 든 인스턴스 하나가 그 자리에 들어갑니다. cur가 비어 있으면 아무것도 들어가지 않습니다.
 
 모아 보면 이렇습니다.
 
@@ -253,41 +337,51 @@ const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"
 
 const cur = q.Source<<Instance?>>(nil)
+const after = q.Slot { TextLabel { Text = "뒤" } }
 
 const host = Frame {
     TextLabel { Text = "머리" },
     cur,
+    after,
 }
 
-print(#host:GetChildren())   --> 1
+print(#host:GetChildren(), after.Offset:Get())   --> 2  1
 
 const a = TextLabel { Text = "A" }
 cur:Set(a)
-print(#host:GetChildren(), host:GetChildren()[2].Text)   --> 2  A
+print(#host:GetChildren(), after.Offset:Get())   --> 3  2
 
 const b = TextLabel { Text = "B" }
 cur:Set(b)
-print(#host:GetChildren(), host:GetChildren()[2].Text)   --> 2  B
+print(#host:GetChildren(), b.Parent == host, a.Parent)   --> 3  true  nil
 
 cur:Set(nil)
-print(#host:GetChildren())   --> 1
+print(#host:GetChildren(), after.Offset:Get())   --> 2  1
 ```
 
-**실행하면** 그 자리가 cur를 따라 A, B로 갈아 끼워지고, 마지막에 다시 빕니다.
+**실행하면** cur를 바꿀 때마다 그 자리의 자식이 A에서 B로 바뀌고, nil을 넣으면 비워집니다. 비어 있을 때는 자리를 차지하지 않아서, 뒤에 놓인 after의 Offset이 1로 돌아옵니다.
 
-슬롯과 다른 점이 하나 있습니다. 갈아 끼운 옛 원소는 파괴되지 않고 트리에서 떼어지기만 합니다. 위에서 b로 갈아 끼운 뒤의 a는 Parent가 nil인 채 살아 있고, `cur:Set(a)`를 다시 하면 그대로 돌아옵니다.
+슬롯과 다른 점이 하나 있습니다. 갈아 끼울 때 빠진 원소는 파괴되지 않고 트리에서 떼어지기만 합니다. 위에서 b로 갈아 끼운 뒤의 a는 Parent가 nil인 채 살아 있고, `cur:Set(a)`를 다시 하면 그대로 돌아옵니다.
 
-그래서 떼어진 옛 원소는 여러분이 버려야 합니다. 더 쓰지 않을 거라면 `q.dispose(a)`로 파괴합니다. 갈아 끼우면서 바로 버리려면 `cur:SetAndDispose(b)`를 씁니다.
+그래서 떼어 낸 원소는 직접 정리해야 합니다. 더 쓰지 않을 거라면 `q.dispose(a)`로 파괴합니다. 갈아 끼우면서 바로 버리려면 `cur:SetAndDispose(b)`를 씁니다.
 
-이 자리에서는 Offset을 받을 수 없습니다. LayoutOrder처럼 Offset이 필요하면 [14장](/getting-started/14-lists/)의 `:Single`을 씁니다.
+cur는 슬롯의 원소로도 놓을 수 있습니다.
 
----
+```luau skip
+const items = q.Slot { TextLabel { Text = "머리" }, cur }
+```
 
-## 5. 데이터로 넣고 빼기
+cur에 담는 것은 슬롯이어도 됩니다. 4절처럼 그 슬롯이 그 자리에 들어가고, 그 안에 넣고 빼는 것이 그대로 반영됩니다.
 
-화면에 보일 것이 데이터 배열 하나에서 나온다면, 손으로 넣고 빼는 일은 늘 같습니다. 늘어난 항목만 만들고, 빠진 항목만 지우고, 남은 항목은 그대로 둡니다.
+```luau continue
+-- … 위 코드에 이어집니다
+const pair = q.Slot { TextLabel { Text = "P1" }, TextLabel { Text = "P2" } }
+cur:Set(pair)
+print(#host:GetChildren())   --> 4
 
-그 일을 quad가 대신하는 것이 슬롯의 `:List`이고, [14. 목록 만들기](/getting-started/14-lists/)에서 다룹니다.
+pair:Add(TextLabel { Text = "P3" })
+print(#host:GetChildren())   --> 5
+```
 
 ---
 

@@ -38,7 +38,7 @@ const open = q.Source(false)
 이 값을 화면에 잇는 데는 두 갈래가 있습니다.
 
 - **인스턴스를 유지한 채 `Visible`만 토글**([실전 레시피 04](./04-network-and-input-bridge.md) §3에서 이미 본 패턴입니다). 다시 열 때 인스턴스를 새로 만들 필요가 없어 열고 닫기가 잦은 경우에 쌉니다.
-- **열릴 때만 만들기** — [시작하기 11 §4](../getting-started/11-slot.md#4-하나만-갈아-끼우기--state를-자리에-놓기)의 조건부 자식 관용구(`State<Instance?>`를 숫자 키 자리에 놓기)로, 콘텐츠가 무겁고 좀처럼 안 열리는 오버레이에 맞습니다.
+- **열릴 때만 만들기** — [시작하기 11 §7](../getting-started/11-slot.md#7-하나만-갈아-끼우기--state를-자리에-놓기)의 조건부 자식 관용구(`State<Instance?>`를 숫자 키 자리에 놓기)로, 콘텐츠가 무겁고 좀처럼 안 열리는 오버레이에 맞습니다.
 
 어느 쪽이든 열림 자체를 나타내는 값은 `open` 하나입니다. 이 장에서는 첫 번째(`Visible` 유지)를 기본으로 삼아 `Modal` 컴포넌트를 만듭니다 — 확인/취소 버튼을 누르면 `open:Set(false)` 뒤 그 결과를 바깥에 알리는 콜백을 부릅니다. [실전 레시피 01](./01-component-conventions.md)의 경계 규약대로 자식은 `Slot`으로 받고, 숫자 키 자리는 `or None`으로 nil-hole을 막습니다.
 
@@ -129,7 +129,7 @@ local function openConfirmDialog()
 end
 ```
 
-`activeModal`을 다른 값으로 갈아 끼우면 **옛 인스턴스는 파괴되지 않고 트리에서 떼어지기만 합니다**([시작하기 11 §4](../getting-started/11-slot.md#4-하나만-갈아-끼우기--state를-자리에-놓기)) — 그래서 위 코드는 `:Set` 대신 [`:SetAndDispose`](../reference/core/02-source.md#sourcesetanddisposev)를 씁니다. 새 값을 앉혀 전파가 끝난 뒤 옛 값을 `q.dispose`로 파괴하므로, 닫을 때(`nil`)는 방금 닫힌 모달이, 하나가 떠 있는 동안 `openConfirmDialog`를 다시 부르면 먼저 떠 있던 모달이 정리됩니다(처음 열 때처럼 옛 값이 `nil`이면 지울 것이 없어 그냥 넘어갑니다). `:Set`만 쓰면 열 때마다 떼어진 모달이 하나씩 남습니다. 그래서 매번 새로 만드는 이 모양은 열 때마다 확실히 버릴 생각이 있을 때 씁니다.
+`activeModal`을 다른 값으로 갈아 끼우면 **옛 인스턴스는 파괴되지 않고 트리에서 떼어지기만 합니다**([시작하기 11 §7](../getting-started/11-slot.md#7-하나만-갈아-끼우기--state를-자리에-놓기)) — 그래서 위 코드는 `:Set` 대신 [`:SetAndDispose`](../reference/core/02-source.md#sourcesetanddisposev)를 씁니다. 새 값을 앉혀 전파가 끝난 뒤 옛 값을 `q.dispose`로 파괴하므로, 닫을 때(`nil`)는 방금 닫힌 모달이, 하나가 떠 있는 동안 `openConfirmDialog`를 다시 부르면 먼저 떠 있던 모달이 정리됩니다(처음 열 때처럼 옛 값이 `nil`이면 지울 것이 없어 그냥 넘어갑니다). `:Set`만 쓰면 열 때마다 떼어진 모달이 하나씩 남습니다. 그래서 매번 새로 만드는 이 모양은 열 때마다 확실히 버릴 생각이 있을 때 씁니다.
 
 </details>
 

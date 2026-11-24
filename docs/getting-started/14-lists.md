@@ -248,7 +248,7 @@ print(box:GetChildren()[1] == first)   --> true
 
 ## 4. 원소가 하나뿐일 때 — `:Single`
 
-11장 4절에서는 자식 하나를 갈아 끼울 때 `State<T>`를 자리에 놓았고, 그 자리에서는 Offset을 받을 수 없었습니다. Offset이 필요하면 `:Single`을 겁니다.
+11장 7절처럼 자리에 놓은 `State<T>`에는 Offset이 없습니다. Offset이 필요하면 `:Single`을 겁니다.
 
 ```luau skip
 const single = q.Slot():Single(cur, function(ctx)
@@ -298,7 +298,7 @@ print(single:Get(1).LayoutOrder)   --> 5
 
 **실행하면** 4와 5가 찍힙니다(`single:Get(1)`은 이 슬롯의 첫 원소입니다). single 앞에는 머리 라벨과 top의 둘이 있어 Offset이 3이고, top이 하나 늘자 4로 밀립니다.
 
-11장 4절처럼 자리에 놓은 `State<T>`는 옛 원소를 떼기만 했지만, `:Single`은 새 원소로 바꿀 때 옛 원소를 파괴합니다.
+11장 7절처럼 자리에 놓은 `State<T>`는 옛 원소를 떼기만 했지만, `:Single`은 새 원소로 바꿀 때 옛 원소를 파괴합니다.
 
 ---
 
