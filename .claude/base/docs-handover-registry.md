@@ -104,7 +104,7 @@ status: active
 ### 5) 인스턴스 바인딩 및 Ref 생명주기
 - **`PreRef`**: 속성·자식 처리 전 1회 발화. 이벤트 콜백 안에서는 `ref:Unwrap()`(비어 있으면 에러)으로 non-nil을 얻는다. 타입은 `QuadTypes.Ref<Frame?>`처럼 nil을 넓힌다.
 - **`PostRef`/`OnRendered`**: 자기 속성·자식 처리 뒤 1회 발화. **부모에 붙었는지는 보장하지 않는다**(`AbsoluteSize` 읽기 예제 금지).
-- **`Ref:Wait()`**: `coroutine.yield` + `:Set`이 `coroutine.resume` — **항상 다음 `:Set`을 기다린다.** 찰 때까지 기다리는 관용구는 `while not ref.Value do ref:Wait() end`(**[2026-11-23 사용자 정정]** `:Set(nil)`에도 깨어나므로 옛 `if ref.Value then … else ref:Wait().Value`는 `nil`을 받을 수 있다).
+- **`Ref:Wait()`**: `coroutine.yield` + `:Set`이 `coroutine.resume` — **항상 다음 `:Set`을 기다린다.** 찰 때까지 기다리는 것은 `ref:UnwrapWait()`(desk Q23, 2026-11-24 — 풀어 쓰면 `while not ref.Value do ref:Wait() end`)(**[2026-11-23 사용자 정정]** `:Set(nil)`에도 깨어나므로 옛 `if ref.Value then … else ref:Wait().Value`는 `nil`을 받을 수 있다).
 - **Ref 보관 금지**: Modifier 필드에 Ref를 넣으면 즉시 에러(이유: 쓸모 있는 use case가 없어 조용한 UB 대신 막음).
 - 훅 타입 인자: `q.OnCreated<<Frame>>(fn)` 명시 형태만 통과(`typing-limits.md` 8.16).
 

@@ -33,3 +33,5 @@
 - `table-review-2026-10-16/` — **[2026-10-16, Gemini 체계 검토 + sonnet 찬반 토론]** Declaration 이름표 초안 검토 — Elem은 토론이 "값·타입 이름을 갈라도 되나"로 좁혀짐, Gemini `Ctor`·`ModifierInto`·`Spread<C>`·`PropertyMap`과 빠진 축 다섯.
 
 - `marker-helper-2026-11-06/` — **[2026-11-06, codex gpt-6-luna·Gemini 이름 검토]** marker → State 도우미 이름(`q.toState`/`q.Marker.toState`/`q.fromMarker`/`q.asState`) — 둘 다 `asState` 권고, 메인이 생태계 안 충돌을 확인, 사용자가 `q.Marker.toState`로 결정(README가 소스).
+
+- `ref-wait-unwrap-2026-11-24/` — **[2026-11-24, sonnet 찬반 토론 1라운드]** Ref 대기 슈거(차 있으면 즉시, 비면 찰 때까지) 이름 — `WaitUnwrap`은 `:Wait` 접두와 문서의 `ref:Wait():Unwrap()` 합성처럼 읽혀 반대로 오해됨(두 쪽 인정), P `UnwrapWait`·Q `WaitForValue`(Roblox `WaitForChild` 관례), 사용자가 `UnwrapWait`로 결정(quad-base는 엔진 성향이 없어야 함, Unwrap된 값임을 스스로 말함). 합성은 `synthesis.md`.

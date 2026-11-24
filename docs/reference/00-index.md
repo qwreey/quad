@@ -153,6 +153,7 @@ quad가 만든 인스턴스를 손에 쥐는 세 종류의 참조와, 채워질 
 | `ref:Uncallback(fn)` | [core/07](./core/07-ref.md) |
 | `ref:Wait(thread?)` | [core/07](./core/07-ref.md) |
 | `ref:Unwrap()` | [core/07](./core/07-ref.md) |
+| `ref:UnwrapWait()` | [core/07](./core/07-ref.md) |
 
 ## Modifier
 

@@ -187,6 +187,10 @@ export type Ref<T> = {
 	--- self-referencing method; with it, a Ref built inline in an optional parameter typed `RefOut<T>?` was rejected even
 	--- for the same T (solver quirk).
 	read Unwrap: (self: any) -> StripNil<T>,
+	-- Ref: desk Q23
+	--- `:Unwrap()` that waits instead of raising: the current value at once if not nil, else yields until a non-nil value
+	--- is `:Set` (a `:Set(nil)` wake keeps waiting). Unlike `:Wait()` it looks at the current value first.
+	read UnwrapWait: (self: any) -> StripNil<T>,
 }
 -- Ref: H-300 ref-plan.md
 --- `PreRef`/`PostRef`: a `Ref` at run time, nominal through a marker field (present on the value too). They differ only in
@@ -216,6 +220,7 @@ export type RefOut<T> = {
 	read Uncallback: (self: any, fn: (value: T, ref: any) -> ()) -> any,
 	read Wait: (self: any, thread: thread?) -> any,
 	read Unwrap: (self: any) -> StripNil<T>,
+	read UnwrapWait: (self: any) -> StripNil<T>,
 }
 export type RefIn<T> = {
 	read __quadRefIn: (T) -> (),

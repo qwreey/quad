@@ -1,7 +1,7 @@
 --!strict
 --[[
 	Ref - general value box: `.Value` / `.Revision` / `:Set` / `:Callback` /
-	`:WeakCallback` / `:Uncallback` / `:Wait(thread?)` / `:Unwrap()` + `isRef`,
+	`:WeakCallback` / `:Uncallback` / `:Wait(thread?)` / `:Unwrap()` / `:UnwrapWait()` + `isRef`,
 	and `EpochBrand` membership. `PreRef`/`PostRef` live in their own files
 	(same runtime, brand + `_fired`); the dispatch handlers are at the bottom.
 	Ref: H-128 ROADMAP.md M2, M8 unit 1
@@ -193,7 +193,7 @@ function RefImpl.Wait<T>(self: Ref<T>, thread: thread?): Ref<T>
 		-- "attempt to yield across metamethod/C-call boundary" with quad blamed
 		-- (review finding) - say what the caller did wrong instead
 		Err.errorBeforeNearest(
-			"Quad0134 Ref: Wait() must be called from a yieldable coroutine (pass a thread to register a waiter without yielding)",
+			"Quad0134 Ref: Wait() must be called from a yieldable coroutine (pass a thread to register a waiter without yielding)", -- error-code: shared
 			SURFACE
 		)
 	end
@@ -230,6 +230,27 @@ function RefImpl.Unwrap<T>(self: Ref<T>): any
 	return value
 end
 
+-- `:UnwrapWait()`: `:Unwrap()` that waits instead of raising. Unlike `:Wait()` it
+-- looks at the current value first: filled -> returned at once (no yield, so this
+-- also works outside a coroutine); empty -> wait for the next `:Set`, and again
+-- while it stays nil (`:Set(nil)`, e.g. a slot retract, also wakes waiters).
+-- Ref: desk Q23 (name by debate, audit/naming/ref-wait-unwrap-2026-11-24)
+function RefImpl.UnwrapWait<T>(self: Ref<T>): any
+	local value = self.Value
+	while value == nil do
+		if not coroutine.isyieldable() then
+			Err.errorBeforeNearest(
+				"Quad0134 Ref:UnwrapWait: the Ref is empty and this is not a yieldable coroutine - call it from one (task.spawn) or check .Value first", -- error-code: shared
+				SURFACE
+			)
+		end
+		self.Callbacks[coroutine.running()] = true
+		coroutine.yield() -- resumed by `:Set`; loop re-reads `.Value`
+		value = self.Value
+	end
+	return value
+end
+
 local function Ref<T>(default: T): Ref<T>
 	local self = setmetatable({
 		Value = default,
@@ -252,6 +273,7 @@ Err.setFuncLevel(
 	RefImpl.Uncallback,
 	RefImpl.Wait,
 	RefImpl.Unwrap,
+	RefImpl.UnwrapWait,
 	Ref
 )
 

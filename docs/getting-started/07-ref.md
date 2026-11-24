@@ -141,6 +141,17 @@ end)
 
 **실행하면** `buttonRef`가 이미 차 있으므로 곧바로 `버튼 준비됨: TextButton`이 찍힙니다.
 
+이 모양은 `:UnwrapWait()` 한 줄로 줄여 쓸 수 있습니다.
+
+```luau skip
+task.spawn(function()
+    const button = buttonRef:UnwrapWait()
+    print("버튼 준비됨:", button.ClassName)
+end)
+```
+
+`:UnwrapWait()`은 2절의 `:Unwrap()`처럼 값을 꺼내되, 비어 있으면 에러 대신 찰 때까지 기다립니다. `:Wait()`과 달리 지금 값부터 봐서, 이미 차 있으면 기다리지 않습니다.
+
 `Ref`는 인스턴스마다 새로 만듭니다. 살아 있는 인스턴스를 담은 `Ref`를 다른 자리에 또 놓으면 에러가 납니다. 담긴 인스턴스를 `Destroy()`해도 `Ref<T>`는 저절로 비워지지 않고 그 인스턴스를 계속 가리킵니다.
 
 ---

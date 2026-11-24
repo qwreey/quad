@@ -88,11 +88,8 @@ q.Elem "Frame" { props.Modifier or q.None, props.Ref or q.None, Size = UDim2.new
 - **해결책**: 채워졌는지를 먼저 직접 확인합니다.
 
 ```luau skip
--- ✅ 이미 있으면 즉시, 없으면 찰 때까지 대기(:Set(nil)에도 깨어나므로 다시 확인)
-while not myRef.Value do
-    myRef:Wait()
-end
-local inst = myRef.Value
+-- ✅ 이미 있으면 즉시, 없으면 찰 때까지 대기(:Set(nil)에 깨어나도 계속 기다린다)
+local inst = myRef:UnwrapWait()
 ```
 
 값이 있어야만 진행되는 자리에서는 `:Unwrap()`이 더 짧습니다. 비어 있으면
@@ -249,7 +246,7 @@ s2:List(items, function(ctx) return q.Elem "TextLabel" { Text = ctx.Item :: stri
 |---|---|
 | **선택적 값 전달** | `props.Modifier or q.None` — 숫자 키 자리의 `nil`은 구멍이다 |
 | **핸들러 층 값 자리** | `Ref`/`PreRef`/`PostRef`/`Observer`/`Effect`/`Slot`/`Modifier`/`Spread`는 숫자 키 자리 |
-| **Ref 대기** | `while not ref.Value do ref:Wait() end`, 또는 `ref:Unwrap()` |
+| **Ref 대기** | `ref:UnwrapWait()`(찰 때까지), 또는 `ref:Unwrap()`(차 있다고 확신할 때) |
 | **프로퍼티 감시** | `q.OnChange "Class" "PropertyName" (function(v) ... end)` — 숫자 키 자리 |
 | **어트리뷰트 삭제** | `q.Attr { MyKey = q.None }` — 그룹에서 이름을 빼는 것만으로는 지워지지 않는다 |
 | **부모 붙이기** | `Parent`는 props가 아니다 — 만든 뒤 밖에서 `inst.Parent = ...` |

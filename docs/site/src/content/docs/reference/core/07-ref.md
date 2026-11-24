@@ -7,7 +7,7 @@ description: 값 상자 프리미티브 — Ref/PreRef/PostRef, 콜백 등록, :
 
 `Ref`가 실제로 빛나는 자리는 **컴포넌트가 만든 실물 인스턴스를 밖으로 꺼내오는 통로**입니다. props의 숫자 키 자리에 `Ref`를 놓으면 quad가 그 자리에 만들어진 인스턴스를 `:Set` 해줍니다. 언제 채워지느냐가 셋을 가릅니다 — [`q.PreRef`](#qprereftdefault)는 숫자 키 위치와 무관하게 **가장 먼저**, [`q.Ref`](#qreftdefault)는 **자기 숫자 키 자리가 처리될 때**(형제 자식들과 같은 순서 위에서), [`q.PostRef`](#qpostreftdefault)는 숫자 키와 문자 키가 **전부 끝난 뒤** 채워집니다.
 
-이 페이지의 심볼: [`q.Ref`](#qreftdefault) · [`q.PreRef`](#qprereftdefault) · [`q.PostRef`](#qpostreftdefault) · [`ref.Value`](#refvalue) · [`ref.Revision`](#refrevision) · [`ref.Callbacks`](#refcallbacks) · [`ref.WeakCallbacks`](#refweakcallbacks) · [`ref:Set`](#refsetvalue) · [`ref:Callback`](#refcallbackfn) · [`ref:WeakCallback`](#refweakcallbackfn) · [`ref:Uncallback`](#refuncallbackfn) · [`ref:Wait`](#refwaitthread) · [`ref:Unwrap`](#refunwrap)
+이 페이지의 심볼: [`q.Ref`](#qreftdefault) · [`q.PreRef`](#qprereftdefault) · [`q.PostRef`](#qpostreftdefault) · [`ref.Value`](#refvalue) · [`ref.Revision`](#refrevision) · [`ref.Callbacks`](#refcallbacks) · [`ref.WeakCallbacks`](#refweakcallbacks) · [`ref:Set`](#refsetvalue) · [`ref:Callback`](#refcallbackfn) · [`ref:WeakCallback`](#refweakcallbackfn) · [`ref:Uncallback`](#refuncallbackfn) · [`ref:Wait`](#refwaitthread) · [`ref:Unwrap`](#refunwrap) · [`ref:UnwrapWait`](#refunwrapwait)
 
 이 페이지의 모든 예제는 아래 프롤로그를 전제합니다.
 
@@ -404,7 +404,7 @@ Wait: <Self>(self: Self, thread: thread?) -> Self
 **동작**
 
 - **`:Wait(thread)`는 그 Ref가 다음에 `:Set`될 때 등록된 코루틴을 한 번 resume합니다** — 정의는 이것뿐입니다(인자 없는 `:Wait()`는 지금 코루틴을 등록하고 yield하는 같은 일). 한 코루틴을 여러 Ref에 거는 조율(먼저 오는 쪽 기다리기, 시간 제한 등)은 quad가 정의하지 않습니다 — 코루틴 조율 도구의 몫입니다. 등록한 코루틴이 `:Set` 전에 끝났거나 닫혔으면 그 등록은 건너뜁니다([`ref:Set`](#refsetvalue)).
-- **항상 다음 `:Set`을 기다립니다.** 이미 값이 차 있어도 기다립니다 — `Ref<T?>`에서는 `nil`도 정당한 값이라 "차 있는가"를 여기서 판정할 수 없기 때문입니다. 값이 찰 때까지 기다리려면 `while not ref.Value do ref:Wait() end` 관용구를 쓰세요.
+- **항상 다음 `:Set`을 기다립니다.** 이미 값이 차 있어도 기다립니다 — `Ref<T?>`에서는 `nil`도 정당한 값이라 "차 있는가"를 여기서 판정할 수 없기 때문입니다. 값이 찰 때까지 기다리려면 [`ref:UnwrapWait()`](#refunwrapwait)(또는 `while not ref.Value do ref:Wait() end`) 관용구를 쓰세요.
 - 인자 없이 부르려면 yield 가능한 코루틴 안이어야 합니다.
   - `Quad0134 Ref: Wait() must be called from a yieldable coroutine (pass a thread to register a waiter without yielding)`
 - 명시적 `thread`를 주면 등록만 합니다 — 코루틴은 자기 자신만 멈출 수 있지 남의 코루틴을 대신 멈출 수 없기 때문입니다.
@@ -461,3 +461,35 @@ local button = q.Elem "TextButton" {
 ```
 
 **관련** — [디버깅과 문제 해결](/how-to/10-debugging-and-troubleshooting/)
+
+---
+
+## `ref:UnwrapWait()`
+
+**시그니처**
+
+```luau
+UnwrapWait: (self: any) -> StripNil<T>
+```
+
+**반환** — `nil`이 아닌 담긴 값. 타입은 `:Unwrap()`과 같이 `nil`만 벗겨집니다.
+
+**동작** — `:Unwrap()`의 기다리는 판입니다.
+
+- 지금 값이 `nil`이 아니면 그 값을 즉시 돌려줍니다. yield하지 않으므로 코루틴 밖에서도 됩니다.
+- 비어 있으면 다음 `:Set`을 기다리고, 그 값이 또 `nil`이면(`:Set(nil)` — 숫자 키 자리가 철거될 때 등) 다시 기다립니다. `nil`이 아닌 값이 담기면 그 값을 돌려줍니다.
+- [`ref:Wait()`](#refwaitthread)과 다른 점: `:Wait()`은 지금 값을 보지 않고 늘 다음 `:Set`을 기다리며 `self`를 돌려줍니다. `ref:Wait():Unwrap()`은 `:Set(nil)`에 깨어나면 던지지만, `:UnwrapWait()`은 계속 기다립니다.
+- 비어 있는데 yield할 수 없는 곳에서 부르면 호출한 줄을 blame하며 던집니다.
+  - `Quad0134 Ref:UnwrapWait: the Ref is empty and this is not a yieldable coroutine - call it from one (task.spawn) or check .Value first`
+
+`Ref`/`PreRef`/`PostRef` 셋 다 같은 동작입니다.
+
+**예제**
+
+```luau
+local btnRef = q.Ref<<TextButton?>>(nil)
+task.spawn(function()
+    local button = btnRef:UnwrapWait() -- 차 있으면 즉시, 아니면 찰 때까지
+    button.BackgroundTransparency = 0.5
+end)
+```

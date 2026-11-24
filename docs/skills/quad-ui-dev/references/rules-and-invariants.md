@@ -16,7 +16,7 @@ have no ID yet — flagged inline; treat them as a source gap, not a doc error.
 | Error message substring | Root cause in agent code | Fix |
 | :--- | :--- | :--- |
 | `Quad0203 Tag: names must be strings, Tags, or a plain {...} list of those - a name list cannot have nil holes` | A `nil` gap in a name list: `{ "Tag1", nil, "Tag2" }` | Filter the list before passing it. `q.None` is **not** a substitute — it is rejected as "a table with a metatable" |
-| `Quad0134 Ref: Wait() must be called from a yieldable coroutine` | `ref:Wait()` on a non-yieldable thread | Call it inside `task.spawn`, or pass a thread to register a waiter without yielding |
+| `Quad0134 Ref: Wait() must be called from a yieldable coroutine` | `ref:Wait()`, or `ref:UnwrapWait()` on an empty Ref, on a non-yieldable thread | Call it inside `task.spawn`, or pass a thread to register a waiter without yielding |
 | `Quad0135 Ref:Unwrap: the Ref is empty (Value is nil) - not filled yet, or never placed` | `:Unwrap()` before the Ref was filled, or the Ref was never put in an array part | Place the `PreRef` in the children array; unwrap only after the instance exists |
 | `Quad0029 Claim: <instance> is already claimed by quad - an Instance quad made (q.Elem) or already Claimed cannot be claimed again (…)` | `q.Claim` on the same Instance twice, or on something `q.Elem` produced | Claim only unmanaged instances |
 | `Quad0226 bindLifetime: this Instance is not claimed by quad` | A foreign Instance (never created by `q.Elem` nor claimed), or an already-destroyed one | `q.Claim(inst, descriptor)` first; never reuse a destroyed Instance |

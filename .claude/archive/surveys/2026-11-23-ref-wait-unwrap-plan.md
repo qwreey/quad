@@ -4,7 +4,7 @@ title: Ref 대기 슈거 — WaitUnwrap
 description: "ref:Wait()이 :Set(nil)에도 깨어나 '찰 때까지 기다리기'가 while 루프가 되는 문제와, 사용자가 제안한 ref:WaitUnwrap()(nil이 아니면 즉시, nil이면 찰 때까지) 슈거 — 의미론 차이, 타입, 구현 스케치, 열린 결정"
 keywords: [Ref, Wait, WaitUnwrap, Unwrap, 대기, 슈거, nil, desk Q23]
 kind: plan
-status: active
+status: landed in quad-base/src/Ref/init.luau; 이름은 UnwrapWait(desk Q23, 토론 audit/naming/ref-wait-unwrap-2026-11-24)
 ---
 
 # Ref 대기 슈거 — `WaitUnwrap` (2026-11-23)

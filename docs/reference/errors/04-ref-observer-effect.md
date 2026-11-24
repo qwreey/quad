@@ -158,9 +158,11 @@ description: "Ref/PreRef/PostRef/Observer/Effect/생명주기 훅이 던지는 �
 
 `Ref: Wait() must be called from a yieldable coroutine (pass a thread to register a waiter without yielding)` — `quad-base/src/Ref/init.luau`
 
-- **언제**: 인자 없이 `ref:Wait()`를 불렀는데 지금 코루틴이 yield할 수 없는 곳일 때 — 메타메소드(`__index` 등)나 `table.sort` 비교자 같은 C 호출 경계 안. `luau` CLI의 메인 청크는 yield할 수 있어 이 에러 없이 스크립트가 멈춥니다(관측; Roblox 스크립트 최상위가 yield할 수 있는지는 실기기 미확인).
+`Ref:UnwrapWait: the Ref is empty and this is not a yieldable coroutine - call it from one (task.spawn) or check .Value first` — 같은 파일(같은 실수라 번호를 같이 씁니다)
+
+- **언제**: 인자 없이 `ref:Wait()`를 불렀거나, 비어 있는 `Ref`에 `ref:UnwrapWait()`를 불렀는데 지금 코루틴이 yield할 수 없는 곳일 때 — 메타메소드(`__index` 등)나 `table.sort` 비교자 같은 C 호출 경계 안. `luau` CLI의 메인 청크는 yield할 수 있어 이 에러 없이 스크립트가 멈춥니다(관측; Roblox 스크립트 최상위가 yield할 수 있는지는 실기기 미확인). `ref:UnwrapWait()`는 이미 차 있으면 yield하지 않으므로 이 에러가 나지 않습니다.
 - **고치려면**: yield 가능한 코루틴 안에서 부르거나, 대기시킬 `thread`를 명시적으로 넘겨 등록만 하세요.
-- **참고**: [`ref:Wait(thread?)`](../core/07-ref.md#refwaitthread)
+- **참고**: [`ref:Wait(thread?)`](../core/07-ref.md#refwaitthread) · [`ref:UnwrapWait()`](../core/07-ref.md#refunwrapwait)
 
 ### Quad0135
 

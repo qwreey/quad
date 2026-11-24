@@ -19,6 +19,7 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 
 ### Added
 
+- `ref:UnwrapWait()` — `:Unwrap()`의 기다리는 판입니다. 값이 차 있으면 즉시 돌려주고, 비어 있으면 `nil`이 아닌 값이 담길 때까지 기다립니다(`:Set(nil)`에 깨어나도 계속 기다림). `:Wait()`과 달리 지금 값부터 봅니다. 반환 타입은 `:Unwrap()`과 같은 `StripNil<T>`입니다. 문서가 권하던 `if ref.Value then … else ref:Wait().Value end`는 `:Set(nil)`에 깨어나면 `nil`을 받을 수 있어 이 메서드로 바꿨습니다.
 - `QuadTypes.QuadMarker` — 라이브러리 진입점이 게임의 `q`를 받는 자리의 타입(`read` 필드 하나). 전체 `q` 타입으로 받으면 게임과 라이브러리가 다른 `quad_types` 사본에서 타입을 얻을 때 같은 타입인데도 대입이 실패합니다. 모든 모듈 인스턴스가 그 브랜드를 런타임 필드로도 가집니다.
 - `SourceMarker<T>` 타입과 `q.Marker.toSource(m)` — 컴포넌트가 쓰는(`:Set`) 입력 자리를 메소드 없는 마커로 받습니다. `Source<T>`에 브랜드 필드 `__quadSource`가 생겨 파생 State는 이 자리에서 타입 에러입니다. 쓰는 자리라 `T`에 불변입니다 — 더 좁은 Source(`SourceMarker<EnumItem>`에 `Source<Enum.EasingStyle>`)와 `Source<any>`는 거부되니, 넓은 경계는 `q.Source<<EnumItem>>(...)`로 적으세요.
 - `q.Marker.toState(m)` — props가 `StateMarker<T>`로 받은 값을 메소드가 있는 `State<T>`로 돌려줍니다(같은 값). `(v :: any) :: q.State<T>` 캐스트와 달리 `T`를 그대로 검사하고, State가 아닌 값이면 `Quad0290`을 던집니다.

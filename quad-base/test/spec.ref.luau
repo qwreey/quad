@@ -436,6 +436,48 @@ end
 
 print()
 print(
+	"=== UW. :UnwrapWait() (desk Q23) — 차 있으면 즉시, 비어 있으면 nil 아닌 값이 올 때까지(Set(nil)엔 계속 기다림) ==="
+)
+do
+	-- filled: returned at once, no coroutine needed
+	local filled = Quad.Ref(7 :: number?)
+	local n: number = filled:UnwrapWait() -- `number?` -> `number` (strict: this line IS the type assertion)
+	assert(n == 7, "filled -> at once")
+
+	-- empty: waits through a Set(nil) and returns the first non-nil value
+	local r = Quad.Ref(nil :: string?)
+	local got: string? = nil
+	local co = coroutine.create(function()
+		got = r:UnwrapWait()
+	end)
+	coroutine.resume(co)
+	assert(coroutine.status(co) == "suspended" and got == nil, "empty -> waits")
+	r:Set(nil)
+	assert(coroutine.status(co) == "suspended" and got == nil, "Set(nil) wakes but keeps waiting")
+	r:Set("x")
+	assert(coroutine.status(co) == "dead" and got == "x", "first non-nil value is returned")
+
+	-- empty outside a yieldable coroutine: Quad0134 at the caller's line
+	local empty = Quad.Ref(nil :: number?)
+	local ok, err = pcall(function()
+		local cmp = function()
+			return empty:UnwrapWait()
+		end
+		table.sort({ 2, 1 }, function(_a, _b)
+			cmp()
+			return false
+		end)
+	end)
+	assert(not ok and string.find(tostring(err), "Quad0134 Ref:UnwrapWait", 1, true), tostring(err))
+	assert(
+		string.find(tostring(err), "spec.ref.luau", 1, true) and not string.find(tostring(err), "/src/", 1, true),
+		"blames the caller, not Ref/init.luau: " .. tostring(err)
+	)
+	print("PASS")
+end
+
+print()
+print(
 	"=== 17. round11 H-569 (2026-09-17) — 철거의 Set(nil)에 깨어난 대기자가 던져도 dedup 기록은 이미 지워져 같은 Ref를 되꽂으면 채워진다 [관측 — 계약 아님: 던진 뒤의 상태, 2026-10-02 사용자] ==="
 )
 -- Observation, not contract (the architecture exception-safety contract): what the
