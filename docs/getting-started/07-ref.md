@@ -2,14 +2,14 @@
 title: "07. 인스턴스를 손에 쥐기 — Ref"
 description: "만들어진 인스턴스를 Ref에 받아 쓰고, 차 있다고 확신할 때는 :Unwrap()으로, 값이 담길 때는 :Callback과 :Wait로 받습니다"
 ---
-# [시작하기] 07. 인스턴스를 손에 쥐기 — `Ref`
+# [시작하기] 07. 인스턴스를 손에 쥐기 — Ref
 
 > **대상 독자**: [06. 다시 위로 올려보내기](./06-flowing-back.md)를 끝낸 개발자
 > **목표**: 카드 안의 버튼을 변수로 받아 직접 만져 보기
 
-카드 안의 버튼은 `card`의 자식으로 만들어져서, 그 버튼을 가리키는 변수가 없습니다. 크기를 재거나 버튼을 직접 만지려면 버튼 자신이 필요합니다. 이 장에서는 그 버튼을 `Ref<T>`에 받아 옵니다.
+카드 안의 버튼은 카드의 자식으로 만들어져서, 그 버튼을 가리키는 변수가 없습니다. 크기를 재거나 버튼을 직접 만지려면 버튼 자신이 필요합니다. 이 장에서는 그 버튼을 `Ref<T>`에 받아 옵니다.
 
-04장의 `card`에 이어서 버튼을 고칩니다.
+04장의 카드에 이어서 버튼을 고칩니다.
 
 ---
 
@@ -19,7 +19,9 @@ description: "만들어진 인스턴스를 Ref에 받아 쓰고, 차 있다고 �
 const buttonRef = q.Ref<<TextButton?>>(nil)
 ```
 
-`q.Ref`는 값 하나를 담는 `Ref<T>`를 만듭니다. 담는 값은 무엇이든 될 수 있는데, 숫자 키 자리에 놓으면 quad가 그 자리에 만들어진 인스턴스를 넣어 줍니다. `<<TextButton?>>`은 담길 타입입니다. 처음에는 비어 있으니 `?`를 붙입니다. 타입을 빼고 `q.Ref(nil)`로 쓰면 `nil`만 담는 `Ref`가 되어 `--!strict`에서 막힙니다.
+`q.Ref`는 값 하나를 담는 `Ref<T>`를 만듭니다. 담는 값은 무엇이든 될 수 있는데, 숫자 키 자리에 놓으면 quad가 그 자리에 만들어진 인스턴스를 넣어 줍니다.
+
+`<<TextButton?>>`은 담길 타입이고, 처음에는 비어 있으니 `?`를 붙입니다. 타입을 빼고 `q.Ref(nil)`로 쓰면 nil만 담는 `Ref<nil>`이 되어 `--!strict`에서 막힙니다.
 
 ```luau skip
     TextButton {
@@ -28,7 +30,7 @@ const buttonRef = q.Ref<<TextButton?>>(nil)
     },
 ```
 
-`buttonRef`를 버튼의 숫자 키 자리에 놓습니다. 버튼이 만들어지면 quad가 그 버튼을 `buttonRef`에 넣습니다.
+`buttonRef`를 버튼의 숫자 키 자리에 놓습니다. 버튼이 만들어지면 quad가 그 버튼을 buttonRef에 넣습니다.
 
 ```luau skip
 print(buttonRef.Value.ClassName)
@@ -65,7 +67,9 @@ print(buttonRef.Value.ClassName)  --> TextButton
 
 **실행하면** 출력 창에 `TextButton`이 찍힙니다.
 
-`buttonRef`는 그 숫자 키 자리가 처리될 때 채워집니다. `card`가 다 만들어진 뒤에는 이미 차 있고, 그 앞에서는 비어 있습니다.
+`buttonRef`는 그 숫자 키 자리가 처리될 때 채워집니다. 카드가 다 만들어진 뒤에는 이미 차 있고, 그 앞에서는 비어 있습니다.
+
+`Ref<T>`는 인스턴스마다 새로 만듭니다. 살아 있는 인스턴스를 담은 채로 다른 자리에 또 놓으면 에러가 납니다.
 
 ---
 
@@ -89,19 +93,32 @@ print(buttonRef.Value.ClassName)  --> TextButton
 
 ---
 
-## 3. 채워질 때 알기 — `:Callback`과 `:Wait`
+## 3. 바뀔 때 알기 — `:Callback`과 `:Wait`
 
-`Ref<T>`를 만드는 코드와 채우는 코드가 떨어져 있으면, 언제 차는지 알아야 할 때가 있습니다.
+`Ref<T>`를 만드는 코드와 채우는 코드가 떨어져 있으면, 값이 언제 바뀌는지 알아야 할 때가 있습니다.
 
 ```luau skip
 buttonRef:Callback(function(inst)
-    print("buttonRef:", if inst then inst.ClassName else "nil")
+    print("Callback:", if inst then inst.ClassName else "nil")
 end)
 ```
 
-`:Callback`은 `Ref<T>`에 값이 담길 때 부를 함수를 등록합니다. 등록하는 그 자리에서 지금 값으로 한 번 바로 불리고, 그 뒤로 채워질 때마다 다시 불립니다.
+`:Callback`은 등록하는 그 자리에서 지금 값으로 한 번 불리고, 그 뒤로 값이 바뀔 때마다 다시 불립니다.
 
-모아 보면 이렇습니다. `:Callback`은 카드를 만들기 전에 등록합니다.
+```luau skip
+task.spawn(function()
+    buttonRef:Wait()
+    print("Wait:", if buttonRef.Value then buttonRef.Value.ClassName else "nil")
+end)
+```
+
+`:Wait()`은 다음에 값이 바뀔 때까지 그 줄에서 기다립니다. 멈출 수 있는 코루틴 안에서 불러야 해서 `task.spawn`으로 감쌌습니다.
+
+둘 다 값이 `:Set`될 때 불립니다. quad가 인스턴스를 넣는 것도 `:Set`이고, `buttonRef:Set(…)`으로 직접 넣을 때도 똑같이 불립니다.
+
+다만 담긴 인스턴스가 파괴되어도 nil이 되지는 않습니다. 인스턴스가 없어질 때 할 일은 [09장](./09-lifecycle-hooks.md)에서 다룹니다.
+
+모아 보면 이렇습니다. 둘 다 카드를 만들기 전에 걸어 둡니다.
 
 ```luau
 -- 파일 머리
@@ -112,7 +129,12 @@ const TextButton = q.Elem "TextButton"
 const buttonRef = q.Ref<<TextButton?>>(nil)
 
 buttonRef:Callback(function(inst)
-    print("buttonRef:", if inst then inst.ClassName else "nil")
+    print("Callback:", if inst then inst.ClassName else "nil")
+end)
+
+task.spawn(function()
+    buttonRef:Wait()
+    print("Wait:", if buttonRef.Value then buttonRef.Value.ClassName else "nil")
 end)
 
 const card = Frame {
@@ -126,33 +148,33 @@ const card = Frame {
 card.Parent = screen
 ```
 
-**실행하면** `buttonRef: nil`이 먼저 찍히고, 카드가 만들어지면서 `buttonRef: TextButton`이 찍힙니다.
+**실행하면** 이렇게 찍힙니다.
 
-```luau continue
-task.spawn(function()
-    while not buttonRef.Value do
-        buttonRef:Wait()
-    end
-    print("버튼 준비됨:", buttonRef.Value.ClassName)
-end)
+```
+Callback: nil
+Callback: TextButton
+Wait: TextButton
 ```
 
-기다렸다가 그 줄에서 이어 쓰고 싶다면 `:Wait()`을 씁니다. `:Wait()`은 다음 `:Set` 한 번을 기다립니다(quad가 인스턴스를 넣는 것도 `:Set`입니다). 이미 차 있어도 다음 것을 기다리고, `:Set(nil)`로 비워질 때도 깨어나므로 `while`로 다시 확인합니다. `:Wait()`은 멈출 수 있는 코루틴 안에서 불러야 해서 `task.spawn`으로 감쌌습니다.
+첫 줄은 `:Callback`을 거는 자리에서 지금 값(nil)으로 불린 것입니다. 카드가 만들어지며 버튼이 들어가자 둘이 함께 불립니다. 이 둘의 순서는 정해져 있지 않습니다.
 
-**실행하면** `buttonRef`가 이미 차 있으므로 곧바로 `버튼 준비됨: TextButton`이 찍힙니다.
+### 3-1. 준비될 때 받기 — `:UnwrapWait()`
 
-이 모양은 `:UnwrapWait()` 한 줄로 줄여 쓸 수 있습니다.
+nil이 아닌 값이 들어올 때까지 기다리고 싶을 때가 많습니다. `:Wait()`은 nil로 바뀔 때도 깨어나고, 이미 차 있어도 다음 변화를 기다리므로 그대로는 맞지 않습니다. 이때는 `:UnwrapWait()`을 씁니다.
 
 ```luau skip
 task.spawn(function()
     const button = buttonRef:UnwrapWait()
-    print("버튼 준비됨:", button.ClassName)
+
+    -- 위 한 줄은 아래와 같습니다
+    while not buttonRef.Value do
+        buttonRef:Wait()
+    end
+    const button = buttonRef.Value
 end)
 ```
 
-`:UnwrapWait()`은 2절의 `:Unwrap()`처럼 값을 꺼내되, 비어 있으면 에러 대신 찰 때까지 기다립니다. `:Wait()`과 달리 지금 값부터 봐서, 이미 차 있으면 기다리지 않습니다.
-
-`Ref`는 인스턴스마다 새로 만듭니다. 살아 있는 인스턴스를 담은 `Ref`를 다른 자리에 또 놓으면 에러가 납니다. 담긴 인스턴스를 `Destroy()`해도 `Ref<T>`는 저절로 비워지지 않고 그 인스턴스를 계속 가리킵니다.
+지금 값부터 봐서 이미 차 있으면 기다리지 않고, 비어 있으면 nil이 아닌 값이 들어올 때까지 기다립니다. 돌려받는 값은 2절의 `:Unwrap()`처럼 nil이 벗겨진 값입니다.
 
 ---
 
@@ -176,10 +198,10 @@ end)
 비어 있는 `Ref<T>`에 `:Callback(fn)`을 등록한 뒤, 그 `Ref<T>`를 숫자 키 자리에 놓아 인스턴스를 하나 만들면 `fn`은 몇 번 불리나요?
 
 - [ ] 한 번 — 인스턴스가 담길 때만 불립니다
-- [x] 두 번 — 등록할 때 지금 값(`nil`)으로 한 번, 인스턴스가 담길 때 한 번
+- [x] 두 번 — 등록할 때 지금 값(nil)으로 한 번, 인스턴스가 담길 때 한 번
 - [ ] 0번 — 인스턴스를 만든 뒤에 등록해야 불립니다
 
-`:Callback`은 등록하는 자리에서 지금 값으로 한 번 바로 불리고, 그 뒤 채워질 때마다 다시 불립니다. 그래서 `fn` 안에서 `nil`을 먼저 거릅니다.
+`:Callback`은 등록하는 자리에서 지금 값으로 한 번 바로 불리고, 그 뒤 채워질 때마다 다시 불립니다. 그래서 함수 안에서 nil을 먼저 거릅니다.
 ```
 
 ---

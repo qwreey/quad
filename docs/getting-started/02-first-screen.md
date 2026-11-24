@@ -9,7 +9,7 @@ description: "q.Elem으로 꺼낸 생성자로 어두운 카드 하나를 만들
 
 이 장부터 17장까지는 예제 하나를 조금씩 키웁니다. 마지막에는 누를 때마다 숫자와 색이 바뀌는 카운터가 됩니다.
 
-01장의 진입점 `Main.client.luau`에서 `hello` 라벨 부분만 지우고 시작합니다. 나머지 줄은 그대로 쓰고, 이 장부터는 코드에 다시 적지 않습니다.
+01장의 진입점 `Main.client.luau`에서 hello 라벨 부분만 지우고 시작합니다. 나머지 줄은 그대로 쓰고, 이 장부터는 코드에 다시 적지 않습니다.
 
 ---
 
@@ -21,7 +21,7 @@ description: "q.Elem으로 꺼낸 생성자로 어두운 카드 하나를 만들
 const Frame = q.Elem "Frame"
 ```
 
-`q.Elem "Frame"`은 `Frame`을 만드는 함수를 돌려줍니다. 01장의 `ScreenGui`, `TextLabel`처럼 파일 머리에 한 번 꺼내 두고 계속 씁니다. 이렇게 꺼내 두면 파일이 길어져도 타입 검사가 한도에 걸리지 않습니다.
+`q.Elem "Frame"`은 Frame을 만드는 함수를 돌려줍니다. 01장의 ScreenGui, TextLabel처럼 파일 머리에 한 번 꺼내 두고 계속 씁니다. 이렇게 꺼내 두면 파일이 길어져도 타입 검사가 한도에 걸리지 않습니다.
 
 ```luau skip
 const card = Frame {
@@ -29,7 +29,7 @@ const card = Frame {
 }
 ```
 
-그 함수에 중괄호로 내용을 넘기면, 그 순간 진짜 `Frame`이 만들어져 `card`에 담깁니다.
+그 함수에 중괄호로 내용을 넘기면, 그 순간 진짜 Frame이 만들어져 `card`에 담깁니다.
 
 ```luau skip
     Size = UDim2.fromOffset(240, 160),
@@ -37,7 +37,7 @@ const card = Frame {
     …
 ```
 
-중괄호 안의 `이름 = 값`은 그 인스턴스의 프로퍼티입니다. Roblox Studio 속성 창에서 고치던 그 값들입니다. `Frame`에 어떤 프로퍼티가 있는지는 [Roblox 레퍼런스](https://create.roblox.com/docs/reference/engine/classes/Frame)에 있습니다.
+중괄호 안의 `이름 = 값`은 그 인스턴스의 프로퍼티입니다. Roblox Studio 속성 창에서 고치던 그 값들입니다. Frame에 어떤 프로퍼티가 있는지는 [Roblox 레퍼런스](https://create.roblox.com/docs/reference/engine/classes/Frame)에 있습니다.
 
 ```luau skip
     UICorner = 12,
@@ -90,7 +90,7 @@ const card = Frame {
 
 이 둘을 앞으로 이렇게 부릅니다. `이름 = 값`처럼 이름이 붙은 자리는 **문자 키**, 이름 없이 순서대로 놓인 자리는 **숫자 키**입니다. 숫자 키 자리에는 뒤 장에서 자식 말고 다른 것들도 들어갑니다.
 
-방금 만든 `card`를 이렇게 고칩니다.
+방금 만든 카드를 이렇게 고칩니다.
 
 ```luau
 -- 파일 머리
@@ -129,9 +129,9 @@ card.Parent = screen
 
 `Frame { … }` 안에 이름 없이 `TextLabel { … }`을 놓으면 어떻게 되나요?
 
-- [x] 그 라벨이 `Frame`의 자식이 됩니다
+- [x] 그 라벨이 Frame의 자식이 됩니다
 - [ ] 이름이 없어서 무시되고, 라벨은 만들어지지 않습니다
-- [ ] 라벨이 `Frame`과 나란히, `screen`의 자식이 됩니다
+- [ ] 라벨이 Frame과 나란히, screen의 자식이 됩니다
 
 이름 없이 놓은 원소(숫자 키)는 그 인스턴스의 자식이 됩니다.
 ```

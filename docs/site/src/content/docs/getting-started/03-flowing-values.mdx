@@ -10,7 +10,7 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 02장의 라벨은 `Text = "카운트: 0"`으로 한 번 적고 끝난 글씨입니다. 이 장에서는 값을 바꾸면 글씨도 따라 바뀌게 합니다.
 
-이 장부터 카드의 `AnchorPoint`와 `Position` 줄은 코드에서 생략합니다. 02장 그대로 두면 됩니다.
+이 장부터 카드의 AnchorPoint와 Position 줄은 코드에서 생략합니다. 02장 그대로 두면 됩니다.
 
 ---
 
@@ -28,7 +28,7 @@ const label = q.Source("카운트: 0")
         Text = label,
 ```
 
-프로퍼티에 글자 대신 그 소스를 넣습니다. 이제 라벨의 `Text`는 소스에 든 값을 따라갑니다.
+프로퍼티에 글자 대신 그 소스를 넣습니다. 이제 라벨의 Text는 소스에 든 값을 따라갑니다.
 
 ```luau skip
 label:Set("카운트: 1")
@@ -57,7 +57,7 @@ const card = Frame {
 label:Set("카운트: 1")
 ```
 
-**실행하면** 화면에 `카운트: 1`이 보입니다. 라벨을 다시 만들거나 `Text`에 다시 대입하지 않았는데도 바뀌었습니다.
+**실행하면** 화면에 `카운트: 1`이 보입니다. 라벨을 다시 만들거나 Text에 다시 대입하지 않았는데도 바뀌었습니다.
 
 ---
 
@@ -69,7 +69,7 @@ label:Set("카운트: 1")
 const count = q.Source(0)
 ```
 
-이번에는 숫자 `0`을 담습니다.
+이번에는 숫자 0을 담습니다.
 
 ```luau skip
 const countText = count:Compute(function(c)
@@ -77,7 +77,9 @@ const countText = count:Compute(function(c)
 end)
 ```
 
-`:Compute`는 `count`가 바뀔 때마다 함수를 다시 불러 새 값을 만듭니다. 함수가 받는 `c`는 숫자가 아니라 `count` 자신이라서, 값은 `c:Get()`으로 꺼냅니다.
+`:Compute`는 `count`가 바뀔 때마다 함수를 다시 불러 새 값을 만듭니다.
+
+함수가 받는 `c`는 숫자가 아니라 `count` 자신이라서, 값은 `c:Get()`으로 꺼냅니다.
 
 ```luau skip
 const countColor = count:Compute(function(c)
@@ -156,15 +158,17 @@ mark:Set("?")
 print(both:Get())  --> 7번?
 ```
 
-뒤에 적은 값은 적은 순서대로 함수의 셋째 자리부터 들어옵니다. 여기서는 `suffix`가 `s`로, `mark`가 `m`으로 들어옵니다. 들어오는 것은 `suffix`와 `mark` 그 자체라서, 함수 안에서 `s:Get()` 대신 `suffix:Get()`이라고 써도 같습니다. 둘째 자리 `previous`는 직전에 만든 값인데, 지금은 쓰지 않습니다.
+뒤에 적은 값은 적은 순서대로 함수의 셋째 자리부터 들어옵니다. 여기서는 `suffix`가 `s`로, `mark`가 `m`으로 들어옵니다.
 
-중요한 것은 뒤에 적는 일입니다. 함수 안에서 `suffix:Get()`을 부르기만 하고 뒤에 적지 않으면, `suffix`가 바뀌어도 `both`가 다시 계산되지 않습니다.
+들어오는 것은 두 소스 그 자체라서, 함수 안에서 `s:Get()` 대신 `suffix:Get()`이라고 써도 같습니다. 둘째 자리 previous는 직전에 만든 값인데, 지금은 쓰지 않습니다.
+
+중요한 것은 뒤에 적는 일입니다. 함수 안에서 `suffix:Get()`을 부르기만 하고 뒤에 적지 않으면, suffix가 바뀌어도 both가 다시 계산되지 않습니다.
 
 ---
 
 ## 3. 값은 언제 흐를까
 
-`:Compute` 함수 안에 `print`를 넣으면 값이 언제 흘러가는지 볼 수 있습니다.
+`:Compute` 함수 안에 print를 넣으면 값이 언제 흘러가는지 볼 수 있습니다.
 
 ```luau
 -- 파일 머리
@@ -189,7 +193,7 @@ count:SetIfChanged(2)  --> 계산 2
 
 `:Emit`은 값은 그대로 두고 바뀌었다고 알리기만 합니다. `count:Set(count:Get())`과 같은 일입니다.
 
-`:SetIfChanged`는 값이 달라졌을 때만 넣고 알립니다. 이미 `1`일 때 `1`을 넣으면 아무 일도 일어나지 않습니다.
+`:SetIfChanged`는 값이 달라졌을 때만 넣고 알립니다. 이미 1일 때 1을 넣으면 아무 일도 일어나지 않습니다.
 
 ### 3-1. 담긴 표를 직접 고쳤을 때
 
@@ -215,7 +219,7 @@ print(itemsText:Get())
 --> 사과, 배
 ```
 
-`table.insert`만 했을 때는 다시 계산되지 않아 예전 글자가 그대로 나옵니다. `:Emit()`을 부르고 나서야 다시 계산됩니다.
+표만 고쳤을 때는 다시 계산되지 않아 예전 글자가 그대로 나옵니다. `:Emit()`을 부르고 나서야 다시 계산됩니다.
 
 ---
 
@@ -223,12 +227,12 @@ print(itemsText:Get())
 
 여기까지 나온 두 가지는 타입 이름으로 부릅니다. `T`는 담긴 값의 타입입니다.
 
-- `q.Source(0)`이 돌려준 `count`는 **`Source<number>`** 입니다. `:Set`으로 값을 넣을 수 있습니다.
-- `:Compute`가 돌려준 `countText`는 **`State<string>`** 입니다. 읽을 수만 있고 `:Set`이 없습니다.
+- `q.Source(0)`이 돌려준 count는 **`Source<number>`** 입니다. `:Set`으로 값을 넣을 수 있습니다.
+- `:Compute`가 돌려준 countText는 **`State<string>`** 입니다. 읽을 수만 있고 `:Set`이 없습니다.
 
 `T`는 보통 처음 넣은 값에서 정해집니다. 직접 정하려면 `q.Source<<number | string>>(0)`처럼 `<<…>>` 안에 적습니다.
 
-`Source<T>`도 `State<T>`의 한 종류라서, `State<T>`를 넣는 자리에는 `Source<T>`를 그대로 넣을 수 있습니다. 1절에서 `Text = label`이 된 것도 그래서입니다.
+`Source<T>`도 `State<T>`의 한 종류라서, `State<T>`를 넣는 자리에는 소스도 그대로 넣을 수 있습니다. 1절에서 `Text = label`이 된 것도 그래서입니다.
 
 ---
 
@@ -236,7 +240,7 @@ print(itemsText:Get())
 
 <Quiz title={"같은 값을 넣을 때"}>
 
-`count`가 이미 `1`일 때, 다음 중 `count:Compute`를 다시 계산하게 하는 것은 무엇인가요?
+count가 이미 1일 때, 다음 중 `count:Compute`를 다시 계산하게 하는 것은 무엇인가요?
 
 - [x] `count:Set(1)`
 - [ ] `count:SetIfChanged(1)`
@@ -252,9 +256,9 @@ print(itemsText:Get())
 
 - [ ] 함수 안에서 `suffix:Get()`을 부르면 됩니다
 - [x] `suffix`를 함수 뒤에 인자로 적습니다
-- [ ] `suffix`를 `q.Source` 대신 보통 변수로 둡니다
+- [ ] suffix를 `q.Source` 대신 보통 변수로 둡니다
 
-`:Compute`는 함수 뒤에 적은 값이 바뀔 때만 다시 계산됩니다.
+`:Compute`는 원래 값(count)과 함수 뒤에 적은 값이 바뀔 때 다시 계산됩니다. 함수 안에서 읽기만 한 값은 지켜보지 않습니다.
 
 </Quiz>
 

@@ -8,9 +8,9 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 > **대상 독자**: [07. 인스턴스를 손에 쥐기](/getting-started/07-ref/)를 끝낸 개발자
 > **목표**: 값이 바뀔 때 로그를 찍고, 뒤처리가 필요한 일까지 붙여 보기
 
-지금까지 값이 닿는 곳은 프로퍼티뿐이었습니다. 그런데 값이 바뀔 때 로그를 찍거나, 소리를 내거나, 서버로 보내야 할 때가 있습니다. 이렇게 화면 밖으로 나가는 일에는 `Observer`와 `Effect`를 씁니다.
+지금까지 값이 닿는 곳은 프로퍼티뿐이었습니다. 그런데 값이 바뀔 때 로그를 찍거나, 소리를 내거나, 서버로 보내야 할 때가 있습니다. 이렇게 화면 밖으로 나가는 일에는 옵저버와 이펙트를 씁니다.
 
-07장 코드에 이어서 `card`를 고칩니다.
+07장 코드에 이어서 카드를 고칩니다.
 
 ---
 
@@ -22,9 +22,11 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
         end),
 ```
 
-`count:Observer(fn)`은 `count`가 바뀔 때마다 `fn`을 부릅니다. `fn`이 받는 `target`은 `count` 자신이라서, `:Compute`처럼 `target:Get()`으로 값을 읽습니다.
+`:Observer`는 그 `State<T>` 하나를 지켜보는 옵저버를 만듭니다. 옵저버는 넘긴 함수를 만들 때 한 번 부르고, 그 뒤로는 값이 바뀔 때마다 다시 부릅니다.
 
-이 줄을 라벨의 숫자 키 자리에 놓습니다. 그러면 그 라벨이 살아 있는 동안 관측하고, 라벨이 `Destroy()`되면 멈춥니다.
+함수가 받는 `target`은 `count` 자신이라서, 값은 `target:Get()`으로 읽습니다.
+
+이 줄을 라벨의 숫자 키 자리에 놓습니다. 그러면 그 라벨이 살아 있는 동안 관측하고, 라벨이 파괴되면 멈춥니다.
 
 모아 보면 이렇습니다.
 
@@ -52,7 +54,7 @@ card.Parent = screen
 
 숫자 키 자리에 놓지 않으면 만들 때 한 번만 불리고 그 뒤로는 조용합니다. 인스턴스와 상관없이 계속 받고 싶다면 `:Subscribe()`를 부릅니다.
 
-`fn`은 받은 값을 바깥(다른 소스, 화면 밖, 로그)으로 내보내는 데 씁니다. `fn` 안에서 관측하는 `count`나 그 상류를 다시 `:Set`하면 어떻게 될지 정해져 있지 않습니다. 자기 값을 되먹여야 한다면 아래 `Effect`를 씁니다.
+옵저버는 받은 값을 바깥(다른 소스, 화면 밖, 로그)으로 내보내는 데 씁니다. 옵저버 안에서는 자신이 지켜보는 값이나, 그 값이 의존하는 값을 `:Set`하면 안 됩니다. 정의되지 않은 동작이라 상태가 꼬일 수 있습니다.
 
 ---
 
@@ -69,13 +71,13 @@ card.Parent = screen
     end, count),
 ```
 
-`q.Effect(fn, …)`는 처음에 `fn`을 한 번 부르고, 그 뒤로는 `fn` 뒤에 적은 값이 바뀔 때마다 다시 부릅니다. 뒤에는 `Source<T>`, `State<T>`, 07장의 `Ref<T>`를 여럿 섞어 적을 수 있고, 그중 하나만 바뀌어도 다시 돕니다.
+`q.Effect`는 넘긴 함수를 처음에 한 번 부르고, 그 뒤로는 함수 뒤에 적은 값이 바뀔 때마다 다시 부릅니다. 뒤에는 `Source<T>`, `State<T>`, `Ref<T>`를 여럿 섞어 적을 수 있고, 그중 하나만 바뀌어도 다시 돕니다.
 
-`fn`은 값을 인자로 받지 않습니다. 함수 안에서 `count:Get()`으로 직접 읽습니다.
+함수는 값을 인자로 받지 않습니다. 안에서 `count:Get()`으로 직접 읽습니다.
 
-`fn`이 함수를 돌려주면, 그 함수가 뒤처리(cleanup)입니다. 다음에 `fn`이 다시 돌기 직전과, 매달린 인스턴스가 파괴될 때 한 번씩 불립니다.
+함수가 또 다른 함수를 돌려주면, 그것이 뒤처리(cleanup)입니다. 다음에 다시 돌기 직전과, 매달린 인스턴스가 파괴될 때 한 번씩 불립니다.
 
-모아 보면 이렇습니다. `Observer`처럼 숫자 키 자리에 놓아야 계속 돕니다.
+모아 보면 이렇습니다. 옵저버처럼 숫자 키 자리에 놓아야 계속 돕니다.
 
 ```luau
 -- 파일 머리
@@ -110,26 +112,34 @@ card:Destroy()
 정리: 1
 ```
 
-값이 1로 바뀌자 0일 때의 뒤처리가 먼저 돌고 새로 실행됩니다. 카드를 파괴하면 마지막 뒤처리가 돌고, 그 뒤로는 `count`가 바뀌어도 조용합니다. 확인이 끝나면 `count:Set(1)`과 `card:Destroy()` 줄은 지웁니다.
+값이 1로 바뀌자 0일 때의 뒤처리가 먼저 돌고 새로 실행됩니다. 카드를 파괴하면 마지막 뒤처리가 돌고, 그 뒤로는 count가 바뀌어도 조용합니다. 확인이 끝나면 `count:Set(1)`과 `card:Destroy()` 줄은 지웁니다.
 
-`Observer`와 달리 `Effect`는 `fn` 안에서 자기가 보는 값을 `:Set`해도 됩니다. 실행 중에 바뀐 것은 그 실행이 끝날 때까지 기다렸다가 한 번 더 돕니다.
+옵저버와 달리 이펙트는 함수나 뒤처리 안에서 자기가 지켜보는 값을 `:Set`해도 됩니다. 넣는 즉시 다시 실행해 달라는 요청이 가지만, 지금 하던 일이 끝날 때까지 기다렸다가 다시 돕니다.
 
-```mermaid
-sequenceDiagram
-    participant C as count
-    participant E as Effect fn
-    C->>E: 바뀜, fn 실행
-    E->>C: fn 안에서 count:Set
-    Note over E: 실행 중에 온 변화는 기다린다
-    E-->>E: fn 끝
-    C->>E: 기다리던 변화로 한 번 더 실행
+```luau skip
+    q.Effect(function()
+        const n = count:Get()
+        if n == 0 then
+            count:Set(1)
+        end
+        return function()
+            if n == 0 then
+                count:Set(2)
+            end
+        end
+    end, count),
 ```
 
-값이 자리를 잡아 더 바뀌지 않으면 거기서 멈춥니다. 매번 `:Set`해서 끝나지 않으면 에러가 납니다.
+<img class="light-only" src="/assets/effect-feedback.svg" alt="count가 0으로 바뀌어 Effect가 fn을 실행한다. fn 안의 count:Set(1)이 곧바로 Effect에 재실행 요청을 내고, Effect는 fn이 끝날 때까지 기다린다. 이어 뒤처리가 실행되며 count:Set(2)가 또 재실행 요청을 낸다. 뒤처리가 끝나면 fn이 count 2로 한 번만 다시 실행된다" />
+<img class="dark-only" src="/assets/effect-feedback-dark.svg" alt="count가 0으로 바뀌어 Effect가 fn을 실행한다. fn 안의 count:Set(1)이 곧바로 Effect에 재실행 요청을 내고, Effect는 fn이 끝날 때까지 기다린다. 이어 뒤처리가 실행되며 count:Set(2)가 또 재실행 요청을 낸다. 뒤처리가 끝나면 fn이 count 2로 한 번만 다시 실행된다" />
+
+함수에서 한 번, 뒤처리에서 한 번 값을 넣었지만 다시 도는 것은 한 번이고, 그때 읽는 값은 마지막으로 넣은 2입니다. 두 번 하든 세 번 하든 기다리는 요청은 하나로 합쳐집니다.
+
+예제의 `if n == 0`처럼, 되먹일 때는 언젠가 멈추는 조건을 둡니다. 다시 돌 때마다 값을 넣어 끝나지 않으면 에러가 납니다.
 
 ### 2-1. 의존성 없이 — 살아 있는 동안 붙여 두기
 
-뒤에 아무것도 적지 않으면 `fn`은 처음 한 번만 돕니다. 인스턴스가 살아 있는 동안만 무언가를 붙여 두고, 파괴될 때 뒤처리에서 뗍니다.
+뒤에 아무것도 적지 않으면 함수는 처음 한 번만 돕니다. 인스턴스가 살아 있는 동안만 무언가를 붙여 두고, 파괴될 때 뒤처리에서 뗍니다.
 
 ```luau skip
     q.Effect(function()
@@ -144,7 +154,7 @@ sequenceDiagram
 
 ### 2-2. `Ref<T>`와 함께 — 인스턴스가 준비되면
 
-뒤에 `Ref<T>`를 적으면 인스턴스가 담길 때도 `fn`이 돕니다. 인스턴스가 준비됐고 조건도 맞을 때만 엔진 쪽에 무언가를 걸었다가 푸는 일에 씁니다.
+뒤에 `Ref<T>`를 적으면 인스턴스가 담길 때도 다시 돕니다. 인스턴스가 준비됐고 조건도 맞을 때만 엔진 쪽에 무언가를 걸었다가 푸는 일에 씁니다.
 
 ```luau skip
     q.Effect(function()
@@ -161,7 +171,7 @@ sequenceDiagram
     end, isBig, buttonRef),
 ```
 
-카운트가 10 이상(`isBig`)인 동안 게임패드 선택을 이 버튼에 두고, 10 아래로 내려가거나 카드가 파괴되면 뒤처리에서 풉니다. 버튼이 `PlayerGui` 아래에 없으면 엔진이 이 대입을 거부해 `Effect`가 멈춥니다.
+카운트가 10 이상인 동안 게임패드 선택을 이 버튼에 두고, 10 아래로 내려가거나 카드가 파괴되면 뒤처리에서 풉니다. 버튼이 PlayerGui 아래에 없으면 엔진이 이 대입을 거부해 이펙트가 멈춥니다.
 
 ---
 
@@ -195,8 +205,8 @@ sequenceDiagram
 
 ## 더 알고 싶다면
 
-- `:Subscribe`/`:WeakSubscribe` 같은 구독 방법, 숫자 키 자리에 놓기 전에 바뀐 값이 어떻게 되는지, 뒤처리가 도는 자리 전부 — [레퍼런스: `Observer` / `Effect`](/reference/core/05-observer-effect/)
+- `:Subscribe`/`:WeakSubscribe` 같은 구독 방법, 숫자 키 자리에 놓기 전에 바뀐 값이 어떻게 되는지, 뒤처리가 도는 자리 전부 — [레퍼런스: Observer / Effect](/reference/core/05-observer-effect/)
 - 만들어질 때, 다 만들어졌을 때, 없어질 때 한 번씩 부르는 훅 — [09장](/getting-started/09-lifecycle-hooks/)
-- `Effect`의 뒤처리로 엔진 연결을 끊기 — [04. RemoteEvent와 엔진 입력을 상태로 브릿징하기](/how-to/04-network-and-input-bridge/)
+- 이펙트의 뒤처리로 엔진 연결을 끊기 — [04. RemoteEvent와 엔진 입력을 상태로 브릿징하기](/how-to/04-network-and-input-bridge/)
 
 <QuizResults />
