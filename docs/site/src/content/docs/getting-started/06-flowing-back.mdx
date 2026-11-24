@@ -10,8 +10,6 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 지금까지 값은 소스에서 인스턴스로 내려가기만 했습니다. 그런데 입력창에 사용자가 타이핑하면, 그 글자는 quad가 아니라 엔진이 Text에 씁니다. 이 장에서는 그 글자를 다시 소스로 올립니다.
 
-05장 코드는 그대로 두고, `screen`에 라벨과 입력창을 하나씩 더합니다.
-
 ---
 
 ## 1. 입력창 놓기
@@ -19,11 +17,11 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 이름을 담을 `name`과, 그 이름을 보여 줄 라벨, 이름을 적을 입력창(TextBox)을 둡니다. 라벨과 입력창 모두 Text에 name을 꽂습니다.
 
 ```luau
--- 파일 머리: 생성자에 TextBox를 더한다
+-- 파일 머리
 const TextLabel = q.Elem "TextLabel"
 const TextBox = q.Elem "TextBox"
 
--- … card 아래에 이어집니다
+-- … screen 줄 아래에 이어집니다
 const name = q.Source("quad")
 
 const nameLabel = TextLabel {
@@ -50,7 +48,7 @@ nameBox.Parent = screen
 
 **실행하면** 화면 왼쪽 위에 `quad의 카운터`라는 글씨와, `quad`가 적힌 입력창이 뜹니다.
 
-입력창의 글자를 지우고 다른 이름을 타이핑해 보세요. 라벨은 바뀌지 않습니다. `Text = name`은 값을 내려보내기만 해서, 엔진이 입력창에 쓴 글자는 name에 들어오지 않습니다.
+입력창에 다른 이름을 타이핑해도 라벨은 바뀌지 않습니다. `Text = name`은 값을 내려보내기만 해서, 엔진이 입력창에 쓴 글자는 name에 들어오지 않습니다.
 
 ---
 
@@ -64,19 +62,31 @@ nameBox.Parent = screen
     end),
 ```
 
-입력창의 숫자 키 자리에 이 줄을 더합니다. 클래스 이름, 프로퍼티 이름, 부를 함수를 차례로 받고, 함수는 새 값을 받습니다. 여기서는 새 글자를 name에 넣습니다.
+입력창의 숫자 키 자리에 놓습니다. 클래스 이름, 프로퍼티 이름, 함수를 차례로 받고, 함수는 새 값을 받습니다.
 
-`Text = name` 줄은 그대로 둡니다. 그 줄이 내려보내고, `q.OnChange`가 올려보냅니다. 엔진에서 올라온 값을 소스에 넣을 때는 `:SetIfChanged`를 기본으로 씁니다. 그 이유는 2-1절에서 봅니다.
+`Text = name`이 내려보내고, `q.OnChange`가 올려보냅니다. 엔진에서 올라온 값을 소스에 넣을 때는 `:SetIfChanged`를 기본으로 씁니다.
 
-모아 보면 이렇습니다. 밖에서 바꾼 값도 입력창까지 내려가는지 보려고, name을 "quad"로 되돌리는 버튼도 하나 답니다.
+모아 보면 이렇습니다.
 
 ```luau
 -- 파일 머리
+const TextLabel = q.Elem "TextLabel"
 const TextButton = q.Elem "TextButton"
 const TextBox = q.Elem "TextBox"
 
--- … card 아래에 이어집니다(nameLabel은 1절 그대로)
+-- … screen 줄 아래에 이어집니다
 const name = q.Source("quad")
+
+const nameLabel = TextLabel {
+    Position = UDim2.fromOffset(20, 20),
+    Size = UDim2.fromOffset(240, 28),
+    BackgroundTransparency = 1,
+    TextColor3 = Color3.fromRGB(255, 255, 255),
+    Text = name:Compute(function(n)
+        return `{n:Get()}의 카운터`
+    end),
+}
+nameLabel.Parent = screen
 
 const nameBox = TextBox {
     q.OnChange "TextBox" "Text" (function(text)
@@ -105,7 +115,7 @@ resetButton.Parent = screen
 
 **실행하면** 입력창에 타이핑하는 대로 라벨이 따라 바뀝니다. 이름 되돌리기 버튼을 누르면 입력창도 quad로 돌아갑니다.
 
-엔진이 계산하는 프로퍼티도 같은 모양입니다. 카드의 실제 너비를 소스에 받아 두려면 이렇게 씁니다.
+엔진이 계산하는 프로퍼티도 같은 모양입니다. 프레임의 실제 너비를 소스에 받아 두려면 이렇게 씁니다.
 
 ```luau skip
 const width = q.Source(0)
@@ -177,7 +187,7 @@ flowchart LR
     end),
 ```
 
-`q.Out`은 이 모양을 줄인 것일 뿐입니다. 그래서 `q.Out "Frame" "AbsoluteSize" (size)`처럼 어느 프로퍼티에나 똑같이 씁니다.
+`q.Out`은 이 모양을 줄인 것이라, `q.Out "Frame" "AbsoluteSize" (size)`처럼 다른 프로퍼티에도 같은 모양으로 씁니다.
 
 `q.Out`에는 `Source<T>`만 넘길 수 있습니다. `:Compute` 결과는 `:Set`이 없어서 넘기면 에러가 납니다.
 

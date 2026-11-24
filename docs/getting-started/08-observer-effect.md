@@ -7,9 +7,7 @@ description: "값이 바뀔 때 화면 밖에서 무언가 하는 Observer와 Ef
 > **대상 독자**: [07. 인스턴스를 손에 쥐기](./07-ref.md)를 끝낸 개발자
 > **목표**: 값이 바뀔 때 로그를 찍고, 뒤처리가 필요한 일까지 붙여 보기
 
-지금까지 값이 닿는 곳은 프로퍼티뿐이었습니다. 그런데 값이 바뀔 때 로그를 찍거나, 소리를 내거나, 서버로 보내야 할 때가 있습니다. 이렇게 화면 밖으로 나가는 일에는 옵저버와 이펙트를 씁니다.
-
-07장 코드에 이어서 카드를 고칩니다.
+지금까지 값이 닿는 곳은 인스턴스뿐이었습니다. 그런데 값이 바뀔 때 로그를 찍거나, 소리를 내거나, 서버로 보내야 할 때가 있습니다. 이렇게 화면 밖으로 나가는 일에는 옵저버와 이펙트를 씁니다.
 
 ---
 
@@ -25,25 +23,49 @@ description: "값이 바뀔 때 화면 밖에서 무언가 하는 Observer와 Ef
 
 함수가 받는 `target`은 `count` 자신이라서, 값은 `target:Get()`으로 읽습니다.
 
-이 줄을 라벨의 숫자 키 자리에 놓습니다. 그러면 그 라벨이 살아 있는 동안 관측하고, 라벨이 파괴되면 멈춥니다.
+라벨의 숫자 키 자리에 놓으면, 라벨이 살아 있는 동안 관측하고 라벨이 파괴되면 멈춥니다.
 
 모아 보면 이렇습니다.
 
 ```luau
 -- 파일 머리
-const TextLabel = q.Elem "TextLabel"
 const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
 
--- … screen 줄 아래에 이어집니다(countText와 버튼은 07장 그대로)
+-- … screen 줄 아래에 이어집니다
 const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
 
 const card = Frame {
-    -- …생략…
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+    UICorner = 12,
+
     TextLabel {
-        -- …생략…
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
+
         count:Observer(function(target)
             print("카운트:", target:Get())
         end),
+    },
+
+    TextButton {
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
+        Text = "+ 1",
+
+        Activated = function()
+            count:Set(count:Get() + 1)
+        end,
     },
 }
 card.Parent = screen
@@ -81,12 +103,16 @@ card.Parent = screen
 ```luau
 -- 파일 머리
 const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
 
--- … screen 줄 아래에 이어집니다(라벨과 버튼은 07장 그대로)
+-- … screen 줄 아래에 이어집니다
 const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
 
 const card = Frame {
-    -- …생략…
     q.Effect(function()
         const n = count:Get()
         print("이펙트:", n)
@@ -95,23 +121,41 @@ const card = Frame {
             print("정리:", n)
         end
     end, count),
+
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+    UICorner = 12,
+
+    TextLabel {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
+    },
+
+    TextButton {
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
+        Text = "+ 1",
+
+        Activated = function()
+            count:Set(count:Get() + 1)
+        end,
+    },
 }
 card.Parent = screen
-
-count:Set(1)
-card:Destroy()
 ```
 
-**실행하면** 이렇게 찍힙니다.
+**실행하면** 이렇게 찍힙니다. 아래 두 줄은 버튼을 한 번 눌렀을 때입니다.
 
 ```
 이펙트: 0
 정리: 0
 이펙트: 1
-정리: 1
 ```
-
-값이 1로 바뀌자 0일 때의 뒤처리가 먼저 돌고 새로 실행됩니다. 카드를 파괴하면 마지막 뒤처리가 돌고, 그 뒤로는 count가 바뀌어도 조용합니다. 확인이 끝나면 `count:Set(1)`과 `card:Destroy()` 줄은 지웁니다.
 
 옵저버와 달리 이펙트는 함수나 뒤처리 안에서 자기가 지켜보는 값을 `:Set`해도 됩니다. 넣는 즉시 다시 실행해 달라는 요청이 가지만, 지금 하던 일이 끝날 때까지 기다렸다가 다시 돕니다.
 
@@ -173,7 +217,7 @@ card:Destroy()
     end, isBig, buttonRef),
 ```
 
-카운트가 10 이상인 동안 게임패드 선택을 이 버튼에 두고, 10 아래로 내려가거나 카드가 파괴되면 뒤처리에서 풉니다. 버튼이 PlayerGui 아래에 없으면 엔진이 이 대입을 거부해 이펙트가 멈춥니다.
+isBig이 참인 동안 게임패드 선택을 이 버튼에 두고, 거짓이 되거나 카드가 파괴되면 뒤처리에서 풉니다. 버튼이 PlayerGui 아래에 없으면 엔진이 이 대입을 거부해 이펙트가 멈춥니다.
 
 ---
 

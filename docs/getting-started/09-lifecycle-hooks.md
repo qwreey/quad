@@ -7,11 +7,7 @@ description: "채워지는 때가 다른 Ref인 PreRef와 PostRef, 08장 Effect�
 > **대상 독자**: [08. 관측하기](./08-observer-effect.md)를 끝낸 개발자
 > **목표**: 카드가 만들어질 때, 다 만들어졌을 때, 없어질 때 한 번씩 로그를 찍기
 
-07장의 `Ref<T>`는 자기 숫자 키 자리가 처리될 때 채워졌습니다. 인스턴스 하나가 만들어지는 동안 그보다 먼저 채워지는 것과, 다 끝난 뒤에 채워지는 것도 있습니다. 여기에 08장 이펙트의 뒤처리를 더하면 인스턴스가 만들어질 때, 다 만들어졌을 때, 없어질 때를 잡을 수 있습니다.
-
-시점마다 그 도구를 먼저 보고, 같은 일을 한 줄로 적는 훅을 이어서 봅니다.
-
-08장 코드에 이어서 카드를 고칩니다.
+인스턴스 하나가 만들어지는 동안 `q.Ref`보다 먼저 채워지는 `Ref<T>`와, 다 끝난 뒤에 채워지는 `Ref<T>`가 있습니다. 여기에 08장 이펙트의 뒤처리를 더하면 인스턴스가 만들어질 때, 다 만들어졌을 때, 없어질 때를 잡을 수 있습니다.
 
 ---
 
@@ -32,6 +28,10 @@ const TextLabel = q.Elem "TextLabel"
 const TextButton = q.Elem "TextButton"
 
 -- … screen 줄 아래에 이어집니다
+const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
 const cardRef = q.Ref<<Frame?>>(nil)
 const cardPre = q.PreRef<<Frame?>>(nil)
 
@@ -47,18 +47,30 @@ cardPre:Callback(function(inst)
 end)
 
 const card = Frame {
-    -- …프로퍼티 생략…
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
     UICorner = 12,
 
-    -- …05~08장에서 붙인 숫자 키 그대로…
     TextLabel {
-        -- …생략…
-        Text = "카운트: 0",
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
     },
+
     TextButton {
-        -- …생략…
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
         Text = "+ 1",
+
+        Activated = function()
+            count:Set(count:Get() + 1)
+        end,
     },
+
     cardRef,
     cardPre,
 }
@@ -91,9 +103,9 @@ Ref: 자식 2 개
     end),
 ```
 
-`q.OnCreated`는 이 모양을 줄인 것일 뿐입니다. `:Callback`은 그 `Ref<T>`를 그대로 돌려주므로, 이 훅이 돌려주는 것도 그 PreRef이고 숫자 키 자리에 그대로 놓습니다.
+`q.OnCreated`는 이 모양을 줄인 것입니다. `:Callback`이 그 `Ref<T>`를 돌려주므로, 훅이 돌려주는 것도 PreRef이고 숫자 키 자리에 놓습니다.
 
-등록할 때 nil로 한 번 불리는 것은 안에서 걸러 주므로 함수가 받는 값은 늘 인스턴스이고, 그래서 타입 인자에도 `?`가 없습니다.
+등록할 때의 nil은 안에서 걸러 주므로 함수는 인스턴스만 받고, 타입 인자에도 `?`가 없습니다.
 
 ---
 
@@ -105,7 +117,7 @@ const cardPost = q.PostRef<<Frame?>>(nil)
 
 `q.PostRef`는 그 인스턴스의 자식과 프로퍼티가 전부 처리된 뒤에 채워집니다. 이것도 숫자 키 자리의 어디에 놓아도 같습니다.
 
-1절의 카드에 더해 봅니다. 이번에는 부모도 찍습니다.
+이번에는 부모도 찍습니다.
 
 ```luau
 -- 파일 머리
@@ -114,11 +126,12 @@ const TextLabel = q.Elem "TextLabel"
 const TextButton = q.Elem "TextButton"
 
 -- … screen 줄 아래에 이어집니다
-const cardRef = q.Ref<<Frame?>>(nil)
-const cardPre = q.PreRef<<Frame?>>(nil)
+const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
 const cardPost = q.PostRef<<Frame?>>(nil)
 
--- …cardRef와 cardPre의 :Callback은 1절 그대로…
 cardPost:Callback(function(inst)
     if inst then
         print("PostRef: 자식", #inst:GetChildren(), "개, 부모", inst.Parent)
@@ -126,26 +139,36 @@ cardPost:Callback(function(inst)
 end)
 
 const card = Frame {
-    -- …프로퍼티 생략…
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
     UICorner = 12,
 
-    -- …05~08장에서 붙인 숫자 키 그대로…
     TextLabel {
-        -- …생략…
-        Text = "카운트: 0",
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
     },
+
     TextButton {
-        -- …생략…
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
         Text = "+ 1",
+
+        Activated = function()
+            count:Set(count:Get() + 1)
+        end,
     },
-    cardRef,
-    cardPre,
+
     cardPost,
 }
 card.Parent = screen
 ```
 
-**실행하면** 1절의 두 줄 뒤에 이 줄이 찍힙니다.
+**실행하면** 이렇게 찍힙니다.
 
 ```
 PostRef: 자식 3 개, 부모 nil
@@ -153,9 +176,9 @@ PostRef: 자식 3 개, 부모 nil
 
 `cardPost`는 문자 키까지 끝난 뒤에 채워지므로 UICorner가 만든 자식까지 셋을 봅니다. 부모는 아직 nil입니다. `card.Parent = screen`은 카드가 다 만들어진 뒤에야 돌기 때문입니다.
 
-다른 방법으로 받은 인스턴스는 이때 이미 부모가 있을 수도 있어서, `PostRef`가 채워질 때 부모에 붙어 있는지는 정해져 있지 않습니다. AbsoluteSize처럼 화면에 올라가야 정해지는 값은 여기서 읽지 않습니다.
+다만 `PostRef`가 보장하는 것은 자기 아래가 다 만들어졌다는 것까지이고, 부모에 붙어 있는지는 정해져 있지 않습니다. AbsoluteSize처럼 화면에 올라가야 정해지는 값은 여기서 읽지 않습니다.
 
-`PreRef`와 `PostRef`는 한 번 채워지면 끝이라, 다른 인스턴스에 다시 놓으면 에러가 납니다. 확인이 끝나면 이 셋과 `:Callback` 줄은 지웁니다. 아래에서 같은 일을 훅으로 다시 적습니다.
+`PreRef`와 `PostRef`는 한 번 채워지면 끝이라, 다른 인스턴스에 다시 놓으면 에러가 납니다.
 
 ### 2-1. 한 줄로 — `q.OnRendered`
 
@@ -172,7 +195,7 @@ PostRef: 자식 3 개, 부모 nil
     end),
 ```
 
-`q.OnCreated`와 같은 모양으로 `PostRef`를 줄인 것입니다. 그래서 PostRef와 같은 주의가 붙습니다. 함수가 불릴 때 카드가 부모에 붙어 있는지는 정해져 있지 않습니다.
+`q.OnCreated`와 같은 모양으로 `PostRef`를 줄인 것이라, 함수가 불릴 때 부모에 붙어 있는지는 여기서도 정해져 있지 않습니다.
 
 ---
 
@@ -186,7 +209,7 @@ PostRef: 자식 3 개, 부모 nil
     end),
 ```
 
-08장의 `q.Effect`인데, 함수 뒤에 아무 값도 적지 않았습니다. 그러면 함수는 만들 때 한 번 돌고 다시 돌지 않으므로, 뒤처리는 매달린 인스턴스가 파괴될 때 한 번만 돕니다. 08장과 같이 숫자 키 자리에 놓아야 카드에 매달립니다.
+08장 2-1절처럼 뒤에 아무것도 적지 않은 이펙트라, 뒤처리는 매달린 인스턴스가 파괴될 때 한 번만 돕니다.
 
 ### 3-1. 한 줄로 — `q.OnDestroyed`
 
@@ -205,9 +228,7 @@ PostRef: 자식 3 개, 부모 nil
     end),
 ```
 
-`q.OnDestroyed`도 이펙트를 줄인 것일 뿐입니다. 뒤처리가 받는 `dying`은 매달린 인스턴스가 파괴되어 돌 때만 true이고, 이펙트가 다시 돌기 직전 같은 다른 때에는 false입니다.
-
-이 훅은 그중 파괴될 때만 넘긴 함수를 부릅니다. 그 함수는 인스턴스를 받지 않으므로 타입 인자도 없습니다.
+`q.OnDestroyed`도 이펙트를 줄인 것입니다. 뒤처리가 받는 `dying`은 매달린 인스턴스가 파괴되어 돌 때만 true이고, 이 훅은 그때만 함수를 부릅니다. 함수가 인스턴스를 받지 않으므로 타입 인자도 없습니다.
 
 세 훅을 모아 보면 이렇습니다.
 
@@ -218,11 +239,12 @@ const TextLabel = q.Elem "TextLabel"
 const TextButton = q.Elem "TextButton"
 
 -- … screen 줄 아래에 이어집니다
-const card = Frame {
-    -- …프로퍼티 생략…
-    UICorner = 12,
+const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
 
-    -- …05~08장에서 붙인 숫자 키 그대로…
+const card = Frame {
     q.OnCreated<<Frame>>(function(inst)
         print("만들어짐:", inst.ClassName)
     end),
@@ -233,13 +255,28 @@ const card = Frame {
         print("없어짐")
     end),
 
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+    UICorner = 12,
+
     TextLabel {
-        -- …생략…
-        Text = "카운트: 0",
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
     },
+
     TextButton {
-        -- …생략…
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
         Text = "+ 1",
+
+        Activated = function()
+            count:Set(count:Get() + 1)
+        end,
     },
 }
 card.Parent = screen
@@ -247,15 +284,13 @@ card.Parent = screen
 card:Destroy()
 ```
 
-**실행하면** 이렇게 찍힙니다. 08장에서 단 옵저버와 이펙트의 줄도 사이사이 함께 찍힙니다.
+**실행하면** 이렇게 찍힙니다.
 
 ```
 만들어짐: Frame
 다 만들어짐: 자식 3 개
 없어짐
 ```
-
-확인이 끝나면 `card:Destroy()` 줄은 지웁니다.
 
 ---
 

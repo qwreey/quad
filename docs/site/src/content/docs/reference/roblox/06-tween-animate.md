@@ -321,7 +321,7 @@ local box = q.Elem "Frame" { BackgroundTransparency = size }
 
 그래서 교체 순서는 항상 **이전 `Cancelled`(이미 `Completed`를 받았으면 없음) → 새 `Started` → (나중에) 새 `Completed`**입니다. 엔진의 취소 통지는 미뤄져서(다음 yield) 동기 교체에서는 새 트윈이 시작된 **뒤에** 도착하고, 이미 끝난 트윈에 `Cancel`을 해도 한 번 더 납니다 — quad는 그 통지를 쓰지 않고 자기 `Cancel` 호출 자리에서 직접 부르며, `Completed` 연결은 한 번 불린 뒤 스스로 끊습니다. 같은 목표라 건너뛴 `Tween`(`Dedup`)은 아무것도 부르지 않습니다.
 
-**인스턴스가 먼저 파괴되면** — 파괴는 자리별 되돌리기를 거치지 않으므로([20장](/getting-started/20-handlers/)) 돌던 트윈은 끊기지 않고 파괴된 인스턴스 위에서 끝까지 돕니다. `Cancelled`는 오지 않고, 그 뒤 엔진이 보내는 완료 통지는 인스턴스가 더는 quad의 것이 아니므로 **무시됩니다** — `Completed`도 불리지 않습니다. 파괴된 인스턴스의 자리를 직접 되돌려도(`q.Dispatch.retractFrom`) 콜백은 불리지 않습니다(트윈은 끊깁니다). 새 값으로 교체하거나 자리를 철거할 때만 `Cancelled`입니다. 콜백과 그 클로저가 잡은 값은 트윈이 끝나거나 끊기는 순간 놓입니다 — 다만 **끝나지 않는 트윈**(`RepeatCount = -1`)은 파괴로는 끊기지 않으니, 파괴 전에 값을 바꾸거나 자리를 철거해 끊으세요.
+**인스턴스가 먼저 파괴되면** — 파괴는 자리별 되돌리기를 거치지 않으므로([21장](/getting-started/21-handlers/)) 돌던 트윈은 끊기지 않고 파괴된 인스턴스 위에서 끝까지 돕니다. `Cancelled`는 오지 않고, 그 뒤 엔진이 보내는 완료 통지는 인스턴스가 더는 quad의 것이 아니므로 **무시됩니다** — `Completed`도 불리지 않습니다. 파괴된 인스턴스의 자리를 직접 되돌려도(`q.Dispatch.retractFrom`) 콜백은 불리지 않습니다(트윈은 끊깁니다). 새 값으로 교체하거나 자리를 철거할 때만 `Cancelled`입니다. 콜백과 그 클로저가 잡은 값은 트윈이 끝나거나 끊기는 순간 놓입니다 — 다만 **끝나지 않는 트윈**(`RepeatCount = -1`)은 파괴로는 끊기지 않으니, 파괴 전에 값을 바꾸거나 자리를 철거해 끊으세요.
 
 **다음 트윈을 잇는 자리는 `Completed`입니다.** `Completed` 안에서 같은 자리에 묶인 State를 `:Set`해 다음 트윈을 잇는 것은 정의된 동작이고, 스냅(첫 세팅, `CanAnimate = false`, `Info` 없는 `Time = 0`)이어도 같습니다 — 스냅의 `Completed`는 그 자리에서 동기로 불리지만 기록을 마친 뒤라 그 쓰기가 마지막으로 남습니다. **다른 콜백(`Started`·`Cancelled`) 안에서 같은 자리를 되쓰는 것은 정의되지 않은 동작입니다.** 관측(계약 아님): 새 값으로 교체하는 중에는 일관되게 보이지만(트윈 하나, 목표는 안쪽 값), 자리를 철거하는 중의 `Cancelled`에서 되쓰면 State와 화면이 갈리는 것이 관측됐습니다.
 
@@ -331,12 +331,12 @@ local box = q.Elem "Frame" { BackgroundTransparency = size }
 
 **숏핸드([02장](/reference/roblox/02-elem/#숏핸드-키-넷))에 건 Tween의 콜백은 값 하나에 한 번**, `(숏핸드를 건 인스턴스, "UICorner"·"UIPadding" 같은 숏핸드 키, 여러분이 준 값)`으로 불립니다 — 네 숏핸드 모두 같고, 관리 자식의 프로퍼티 넷에 같은 Tween을 거는 `UIPadding`/`UIPaddingOffset`은 마지막 프로퍼티(`PaddingBottom`)가 보고할 때 부릅니다. 반면 **같은 Tween/State를 프로퍼티 둘 이상에 직접 걸면 자리마다 한 번씩**, 각자의 `prop`으로 불립니다 — 한 번만 반응하려면 `prop`으로 거르거나 [`tween:Wrapped`](#tweenwrappedwrap)로 감싸세요.
 
-**인자는 부르는 순간 읽습니다** — 엔진 트윈의 연결은 인스턴스를 클로저로 잡지 않고, 발화 때 트윈이 원래 쥔 인스턴스를 읽어 넘깁니다. 그래서 인자를 받는다고 인스턴스 수명이 늘지 않습니다(연결은 기록이 트윈을 쥐는 동안 살아 있고, Luau의 약한 키 테이블은 ephemeron이 아니라서 포획이었다면 인스턴스가 수거되지 않았을 것입니다). 받은 `inst`를 오래 쥐는 것은 여러분 클로저의 일입니다 — 오래 필요한 값은 [원천을 거쳐 프로퍼티로 흘리는 모양](/getting-started/17-animation/#1-1-끝났을-때-알기--startedcompletedcancelled)을 권합니다.
+**인자는 부르는 순간 읽습니다** — 엔진 트윈의 연결은 인스턴스를 클로저로 잡지 않고, 발화 때 트윈이 원래 쥔 인스턴스를 읽어 넘깁니다. 그래서 인자를 받는다고 인스턴스 수명이 늘지 않습니다(연결은 기록이 트윈을 쥐는 동안 살아 있고, Luau의 약한 키 테이블은 ephemeron이 아니라서 포획이었다면 인스턴스가 수거되지 않았을 것입니다). 받은 `inst`를 오래 쥐는 것은 여러분 클로저의 일입니다 — 오래 필요한 값은 [원천을 거쳐 프로퍼티로 흘리는 모양](/getting-started/18-animation/#1-1-끝났을-때-알기--startedcompletedcancelled)을 권합니다.
 
 ---
 
 **관련**
 
 - [q.Elem — 문자 키](/reference/roblox/02-elem/#문자-키--프로퍼티와-이벤트) — Tween 팔이 있는 프로퍼티
-- [17. 움직이게 하기 — `Tween`과 `Animate`](/getting-started/17-animation/)
+- [17. 움직이게 하기 — `Tween`과 `Animate`](/getting-started/18-animation/)
 - [05. 디자인 토큰과 테마 전환](/how-to/05-theme-and-dynamic-styling/)

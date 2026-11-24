@@ -18,14 +18,14 @@ description: "React·Vue·Solid·Svelte 같은 웹 프레임워크의 개념을 
 | `createMemo`/`useMemo`(다이아몬드에서도 한 번만 계산) | `:Compute(fn, ...deps)` — 읽을 때(pull) 계산되는 파생 값, 의존성은 인자로 명시 | [시작하기 03](../getting-started/03-flowing-values.md) · [레퍼런스 State](../reference/core/03-state.md) |
 | `createEffect`/`useEffect` | `q.Effect(fn, ...deps)`(+ 단일 State엔 `state:Observer(fn)`) | [시작하기 08](../getting-started/08-observer-effect.md) · [레퍼런스 Observer·Effect](../reference/core/05-observer-effect.md) |
 | JSX가 VNode를 만들고 나중에 실제 DOM과 diff | `q.Elem "Frame" { … }`을 부르는 그 자리에서 진짜 `Instance`가 만들어짐 — 비교할 이전 트리도, diff 단계도 없음 | [왜 Quad인가](./01-why-quad.md) · [시작하기 02](../getting-started/02-first-screen.md) |
-| key 붙은 리스트 재조정(`.map(item => <Card key=… />)`) | `slot:List(data, updateFn, keyFn)` — 키가 같은 항목은 재사용, 사라진 키만 파괴 | [시작하기 14](../getting-started/14-lists.md) · [레퍼런스 Slot](../reference/core/06-slot.md) |
+| key 붙은 리스트 재조정(`.map(item => <Card key=… />)`) | `slot:List(data, updateFn, keyFn)` — 키가 같은 항목은 재사용, 사라진 키만 파괴 | [시작하기 15](../getting-started/15-lists.md) · [레퍼런스 Slot](../reference/core/06-slot.md) |
 | `ref`/`useRef`/콜백 ref | `Ref`/`PreRef`/`PostRef` — 발화 시점이 셋으로 갈림(자식·프로퍼티 처리 전/그 순서대로/전부 끝난 뒤) | [시작하기 07](../getting-started/07-ref.md) · [시작하기 09](../getting-started/09-lifecycle-hooks.md) · [레퍼런스 Ref](../reference/core/07-ref.md) |
-| Context API(`createContext`/`useContext`, 트리를 거슬러 조회) | `q.Context`/`Provider` — 명시적으로 아래로 넘기는 가방, 위로 조회하지 않음 | [시작하기 15](../getting-started/15-context.md) · [레퍼런스 Context](../reference/sugar/01-context.md) |
+| Context API(`createContext`/`useContext`, 트리를 거슬러 조회) | `q.Context`/`Provider` — 명시적으로 아래로 넘기는 가방, 위로 조회하지 않음 | [시작하기 16](../getting-started/16-context.md) · [레퍼런스 Context](../reference/sugar/01-context.md) |
 | 양방향 바인딩(`v-model`, 제어 컴포넌트) | `Text = src`(in 한 줄) + `q.Out "TextBox" "Text" (src)`(out 한 줄) — 각각 따로 적는 명시적 두 줄 | [시작하기 06](../getting-started/06-flowing-back.md) · [레퍼런스 OnChange](../reference/roblox/05-onchange.md) |
 | `onChange` 핸들러 | `q.OnChange "Class" "Name" (fn)` | [레퍼런스 OnChange](../reference/roblox/05-onchange.md) |
 | 에러 바운더리(`<ErrorBoundary>`, `error.tsx`) | `q.Fallback(base, onError)` / `q.Traceback(base, onError)` | [레퍼런스 Fallback·Traceback](../reference/sugar/05-fallback-traceback.md) |
 | debounce/throttle 훅 | `state:Apply(q.Debounce{ Time = … })` / `q.Throttle{ Time = … }` | [레퍼런스 Debounce·Throttle](../reference/sugar/03-debounce-throttle.md) |
-| 배치/트랜잭션(`batch()`, `unstable_batchedUpdates`) | `q.Blocker` — 여러 값을 바꾸는 동안 통지를 모았다가 한 번에 | [시작하기 18](../getting-started/18-blocker.md) · [레퍼런스 Blocker](../reference/sugar/06-blocker.md) |
+| 배치/트랜잭션(`batch()`, `unstable_batchedUpdates`) | `q.Blocker` — 여러 값을 바꾸는 동안 통지를 모았다가 한 번에 | [시작하기 19](../getting-started/19-blocker.md) · [레퍼런스 Blocker](../reference/sugar/06-blocker.md) |
 | 포탈(`createPortal`) | 별도 프리미티브 없음 — 비파괴 언마운트 덕에 `Slot`이 들고 있던 원소를 다른 자리로 그냥 옮기면 됨 | [Quadnomicon Vol. 5](../quadnomicon/05-non-destructive-portal-and-ownership.md) |
 | Suspense/`Resource`(비동기 로딩 경계) | 없음 | 아래 3절 |
 | Exit animation(`AnimatePresence`류 — 사라지는 애니메이션이 끝날 때까지 언마운트를 미룸) | 없음(백로그 아이디어) | 아래 3절 |
@@ -42,7 +42,7 @@ quad는 SolidJS나 TC39 Signals 제안과 같은 계열입니다 — 컴포넌�
 
 다만 웹의 Signals와 한 군데는 갈립니다 — **의존성을 암묵적으로 추적하지 않습니다.** 콜백 안에서 어떤 State를 그냥 읽는 것만으로는 의존성이 되지 않고, `:Compute(fn, ...deps)`나 `:Depend(...)`에 명시적으로 적은 것만 구독됩니다. Roblox/Luau 환경은 코루틴과 태스크 스케줄러가 흔해서, 계산 도중 yield가 일어나면 "지금 뭘 추적 중인가"를 기억하는 전역 상태가 오염되기 쉽습니다 — quad는 그 전역 상태 자체를 두지 않는 쪽을 택했고, 대신 의존성을 호출부 한 줄에서 정적으로 읽을 수 있게 됩니다.
 
-그리고 **누가 읽지 않으면 계산도 일어나지 않습니다.** `:Compute`로 만든 파생 값을 아무도 `:Get()`하지 않으면(직접적으로든, 프로퍼티에 물려서든) 그 함수는 한 번도 실행되지 않습니다 — 이 pull 트리거 지점(정확히 언제 값을 "읽는가")이 프레임워크마다 조금씩 다른데, quad는 화면 프로퍼티에 실제로 값이 쓰이는 순간이 그 자리입니다. 자세한 내용은 [19. 값은 언제 흐르나](../getting-started/19-laziness.md)에 정리돼 있습니다.
+그리고 **누가 읽지 않으면 계산도 일어나지 않습니다.** `:Compute`로 만든 파생 값을 아무도 `:Get()`하지 않으면(직접적으로든, 프로퍼티에 물려서든) 그 함수는 한 번도 실행되지 않습니다 — 이 pull 트리거 지점(정확히 언제 값을 "읽는가")이 프레임워크마다 조금씩 다른데, quad는 화면 프로퍼티에 실제로 값이 쓰이는 순간이 그 자리입니다. 자세한 내용은 [20. 값은 언제 흐르나](../getting-started/20-laziness.md)에 정리돼 있습니다.
 
 ---
 
@@ -51,7 +51,7 @@ quad는 SolidJS나 TC39 Signals 제안과 같은 계열입니다 — 컴포넌�
 **없는 것**
 
 - **컴포넌트 재실행 모델이 없습니다.** 컴포넌트는 한 번만 실행되는 셋업 함수라 "이번 렌더에서 뭐가 바뀌었나"를 따질 일 자체가 없습니다.
-- **Hook 규칙이 없습니다.** 같은 이유로 최상단·조건문 밖·같은 순서 같은 제약이 없습니다 — [시작하기 13](../getting-started/13-functions.md).
+- **Hook 규칙이 없습니다.** 같은 이유로 최상단·조건문 밖·같은 순서 같은 제약이 없습니다 — [시작하기 14](../getting-started/14-functions.md).
 - **가상 DOM diffing이 없습니다.** 1절 표대로 실제 Instance가 그 자리에서 만들어집니다.
 - **자동 양방향 바인딩이 없습니다.** `v-model` 같은 마법은 일부러 두지 않았습니다 — `Text = src` + `q.Out "TextBox" "Text" (src)` 두 줄을 항상 명시적으로 적습니다.
 - **Suspense/`Resource`류가 없습니다.** 비동기 로딩을 선언적으로 막아주는 경계가 없고, 로딩 상태는 직접 `Source<boolean>`으로 다룹니다.

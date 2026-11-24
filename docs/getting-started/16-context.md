@@ -1,15 +1,13 @@
 ---
-title: "15. 층을 건너 값 넘기기 — q.Context"
+title: "16. 층을 건너 값 넘기기 — q.Context"
 description: "값을 Context 하나에 담아 넘기고, 중간 컴포넌트는 안을 모른 채 건네기만 하게 합니다"
 ---
-# [시작하기] 15. 층을 건너 값 넘기기 — q.Context
+# [시작하기] 16. 층을 건너 값 넘기기 — q.Context
 
-> **대상 독자**: [14. 목록 만들기](./14-lists.md)를 끝낸 개발자
+> **대상 독자**: [15. 목록 만들기](./15-lists.md)를 끝낸 개발자
 > **목표**: 진입점에서 정한 강조 색을, CounterBoard가 모르는 채로 Counter까지 내려보내기
 
-이제 화면은 진입점, CounterBoard, Counter 세 층입니다. 진입점에서 정한 강조 색을 Counter가 쓰게 하려면, props로는 쓰지도 않는 CounterBoard까지 그 색을 받아 넘겨야 합니다. 이 장에서는 값을 `Context` 하나에 담아, 중간 층은 그것만 넘기게 합니다.
-
-14장 코드에 이어서 고칩니다.
+진입점이 CounterBoard를 띄우고, CounterBoard가 Counter를 띄운다고 해 봅시다. 진입점에서 정한 강조 색을 Counter가 쓰게 하려면, 그 색을 쓰지도 않는 CounterBoard까지 props로 받아 넘겨야 합니다. 이 장에서는 값을 `Context` 하나에 담아, 중간 층은 그것만 넘기게 합니다.
 
 ---
 
@@ -26,7 +24,7 @@ return {
 }
 ```
 
-`q.Context.Provider`는 `Context`에 값을 담고 꺼낼 때 쓰는 `Provider<T>`를 만듭니다. T는 그것으로 담고 꺼낼 값의 타입입니다. 이름은 에러 메시지에 찍히는 용도이고, 같은 이름으로 두 번 만들어도 서로 다른 `Provider<T>`입니다.
+`q.Context.Provider`는 `Context`에 값을 담고 꺼낼 때 쓰는 `Provider<T>`를 만듭니다. T는 담고 꺼낼 값의 타입입니다. 이름은 에러 메시지에 찍힐 뿐이라, 같은 이름으로 두 번 만들어도 서로 다른 `Provider<T>`입니다.
 
 담는 쪽과 꺼내는 쪽이 같은 `Provider<T>`를 써야 하므로, 둘 다 require할 수 있는 모듈에 둡니다.
 
@@ -43,22 +41,16 @@ const ctx = q.Context():Set(Theme.Provider, {
 `q.Context()`는 빈 `Context`를 만듭니다. `:Set(provider, 값)`은 그 `Provider<T>`로 값을 담고 같은 Context를 돌려주므로, ctx가 곧 값이 담긴 Context입니다.
 
 ```luau skip
-const board = CounterBoard { Rows = rows, Ctx = ctx }
+const board = CounterBoard { Ctx = ctx }
 ```
 
 진입점은 ctx를 `Ctx` prop으로 보드에 넘깁니다.
 
 ```luau skip
-        return Counter {
-            Label = ctx.Item.Label,
-            Start = ctx.Item.Start,
-            Ctx = props.Ctx,
-        }
+        Counter { Label = "왼쪽", Start = 0, Ctx = props.Ctx },
 ```
 
-CounterBoard의 updateFn에서 카운터를 만드는 줄을 이렇게 고칩니다. 받은 `Context`를 열어 보지 않고 Counter에 그대로 건넵니다. `ctx.Item`의 ctx는 14장의 updateFn이 받는 값이고, Context는 `props.Ctx`입니다.
-
-CounterBoard는 Theme을 require하지도 않습니다. `Context`에 무엇이 늘어도 이 파일은 그대로입니다.
+CounterBoard는 받은 `Context`를 열어 보지 않고 Counter에 그대로 건넵니다. Theme을 require하지도 않아서, Context에 무엇이 늘어도 이 파일은 그대로입니다.
 
 ---
 
@@ -74,12 +66,13 @@ Counter는 자기가 쓸 `Provider<T>`로 값을 꺼냅니다. `:Get`은 그 `Pr
             BackgroundColor3 = theme.Accent,
 ```
 
-버튼의 BackgroundColor3를 13장의 `highlightColor(count, 10)` 대신 `Context`에서 온 색으로 바꿉니다.
+꺼낸 색은 버튼의 BackgroundColor3에 씁니다.
 
-모아 보면 이렇습니다. `Counter.luau`에서는 Theme을 require하고, 쓰지 않게 된 highlightColor를 지웁니다.
+모아 보면 이렇습니다.
 
+<!-- tabs: Counter.luau, CounterBoard.luau, Main.client.luau -->
 ```luau
--- (Counter.luau — 15장에서 고친 전체)
+-- 새 파일: ReplicatedStorage/Client/UI/Counter
 const q = require("./Quad")
 const Theme = require("./Theme")
 
@@ -121,33 +114,50 @@ return function(props)
                 count:Set(count:Get() + 1)
             end,
         },
-
-        props.Children or q.None,
-        if props.Watch then props.Watch(count) else q.None,
     }
 end
 ```
 
-진입점에서는 `Context`를 만들어 보드에 넘깁니다.
+```luau
+-- 새 파일: ReplicatedStorage/Client/UI/CounterBoard
+const q = require("./Quad")
+const Counter = require("./Counter")
 
-```luau no-run
--- 파일 머리
+const Frame = q.Elem "Frame"
+const UIListLayout = q.Elem "UIListLayout"
+
+return function(props)
+    return Frame {
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(420, 120),
+        BackgroundTransparency = 1,
+
+        UIListLayout {
+            FillDirection = Enum.FillDirection.Horizontal,
+            Padding = UDim.new(0, 12),
+        },
+
+        Counter { Label = "왼쪽", Start = 0, Ctx = props.Ctx },
+        Counter { Label = "오른쪽", Start = 10, Ctx = props.Ctx },
+    }
+end
+```
+
+```luau
+-- 파일 머리: 01장의 줄 아래에 CounterBoard와 Theme을 둔다
 const CounterBoard = require("@game/ReplicatedStorage/Client/UI/CounterBoard")
 const Theme = require("@game/ReplicatedStorage/Client/UI/Theme")
 
 -- … screen 줄 아래에 이어집니다
-const rows = q.Source({
-    { Id = "a", Label = "왼쪽", Start = 0 },
-    { Id = "b", Label = "오른쪽", Start = 10 },
-})
-
 const ctx = q.Context():Set(Theme.Provider, {
     Accent = Color3.fromRGB(0, 162, 255),
 })
 
-const board = CounterBoard { Rows = rows, Ctx = ctx }
+const board = CounterBoard { Ctx = ctx }
 board.Parent = screen
 ```
+<!-- /tabs -->
 
 **실행하면** 카운터 버튼이 모두 Context에 담은 파란색으로 칠해집니다. `Accent`를 다른 색으로 바꿔 다시 실행하면 버튼 색도 바뀝니다. 그동안 CounterBoard는 손대지 않았습니다.
 
@@ -155,17 +165,11 @@ board.Parent = screen
 
 ## 4. 알아 둘 것
 
-`Context`는 손으로 넘깁니다. React의 Context처럼 트리를 거슬러 올라가 찾아 주지 않습니다. 줄어드는 것은 중간 층이 알아야 할 이름이지, 넘기는 일 자체가 아닙니다. 넘기기를 빠뜨려 props.Ctx가 nil이면 꺼내는 줄에서 Luau 에러(`attempt to index nil with 'Get'`)가 납니다.
+`Context`는 손으로 넘깁니다. React의 Context처럼 트리를 거슬러 올라가 찾아 주지 않습니다. 줄어드는 것은 중간 층이 알아야 할 이름이지, 넘기는 일 자체가 아닙니다.
 
-담기지 않은 `Provider<T>`로 `:Get`하면 에러가 납니다.
+담기지 않은 `Provider<T>`로 `:Get`하면 에러(`Quad0038`)가 납니다. 없을 수도 있는 값은 `:Peek`으로 꺼냅니다. 값이 없으면 nil을 돌려줍니다.
 
-```
-Quad0038 Context:Get: no value for Provider(Locale) - the creator of this Context did not :Set it (use :Peek to test)
-```
-
-없을 수도 있는 값은 `:Peek`으로 꺼냅니다. 값이 없으면 nil을 돌려줍니다.
-
-`:Get`은 그 순간 담긴 값을 한 번 돌려줄 뿐입니다. 카운터를 만든 뒤에 Context에 다른 색을 넣어도, 이미 만든 카운터는 그대로입니다. 실행 중에 바뀌는 값을 내리는 법은 16장에서 봅니다.
+`:Get`은 그 순간 담긴 값을 한 번 돌려줄 뿐입니다. 카운터를 만든 뒤에 Context에 다른 색을 넣어도, 이미 만든 카운터는 그대로입니다.
 
 ---
 

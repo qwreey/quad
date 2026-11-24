@@ -1,15 +1,13 @@
 ---
-title: "14. 목록 만들기 — Slot:List"
+title: "15. 목록 만들기 — Slot:List"
 description: "데이터 배열에 Slot:List를 걸어 항목마다 컴포넌트를 만들고, 남은 항목은 그대로 두고 빠진 항목은 지웁니다"
 ---
-# [시작하기] 14. 목록 만들기 — Slot:List
+# [시작하기] 15. 목록 만들기 — Slot:List
 
-> **대상 독자**: [13. 함수로 묶기](./13-functions.md)를 끝낸 개발자
+> **대상 독자**: [14. 함수로 묶기](./14-functions.md)를 끝낸 개발자
 > **목표**: 카운터를 데이터 개수만큼 그리고, 데이터가 바뀌면 필요한 것만 만들고 지우기
 
-12장에서는 카운터 둘을 손으로 적었습니다. 개수가 데이터에 따라 바뀐다면 손으로 적을 수 없습니다. 이 장에서는 데이터 배열 하나에 맞춰 카운터를 만들고 지웁니다.
-
-13장 코드에 이어서, 진입점의 row를 목록으로 바꿉니다.
+지금까지는 카운터를 손으로 하나씩 적었습니다. 개수가 데이터에 따라 바뀐다면 손으로 적을 수 없습니다. 이 장에서는 데이터 배열 하나에 맞춰 카운터를 만들고 지웁니다.
 
 ---
 
@@ -34,7 +32,7 @@ const rows = q.Source({
     const list = q.Slot()
 ```
 
-원소 없이 빈 `Slot<T>`를 만듭니다. 이 슬롯은 손으로 채우지 않고 데이터에 맞춰 채웁니다. 손으로 넣고 빼는 슬롯과는 섞어 쓸 수 없어서, `q.Slot {}`처럼 빈 중괄호로 만들어도 `:List`를 걸 수 없습니다.
+인자 없이 빈 `Slot<T>`를 만듭니다. 이 슬롯은 손으로 넣고 빼지 않고 데이터에 맞춰 채웁니다. `q.Slot {}`처럼 중괄호로 만든 슬롯에는 비어 있어도 `:List`를 걸 수 없습니다.
 
 ```luau skip
     list:List(props.Rows, function(ctx)
@@ -44,7 +42,7 @@ const rows = q.Source({
     end)
 ```
 
-`:List`는 데이터와 함수 둘을 받습니다. 가운데 함수(`updateFn`)는 항목마다 불려 그 자리에 둘 원소를 돌려주고, 마지막 함수(`keyFn`)는 항목의 Id를 꺼냅니다. 데이터가 바뀔 때마다 다시 돕니다.
+`:List`는 데이터와 함수 둘을 받습니다. 가운데 함수(`updateFn`)는 데이터가 바뀔 때마다 항목별로 불려 그 자리에 둘 원소를 돌려주고, 마지막 함수(`keyFn`)는 항목의 Id를 꺼냅니다.
 
 updateFn이 받는 `ctx`에는 이번 항목(`ctx.Item`)과, 그 Id로 지난번에 만든 원소(`ctx.Prev`)가 들어 있습니다.
 
@@ -70,7 +68,75 @@ updateFn이 받는 `ctx`에는 이번 항목(`ctx.Item`)과, 그 Id로 지난번
 
 처음 보는 Id면 카운터를 새로 만듭니다.
 
+---
+
+## 3. 데이터를 바꾸면 필요한 것만 바뀝니다
+
+카운터를 하나씩 더하는 버튼을 보드에 답니다.
+
+```luau skip
+        TextButton {
+            Size = UDim2.fromOffset(120, 40),
+            Text = "+ 카운터",
+            Activated = function()
+                nextId += 1
+                table.insert(props.Rows:Get(), { Id = `new{nextId}`, Label = "새 카운터", Start = 0 })
+                props.Rows:Emit()
+            end,
+        },
+```
+
+누르면 rows의 배열에 항목을 하나 더하고 `:Emit()`으로 알립니다.
+
+Id는 파일 머리에 둔 nextId를 늘려 만듭니다. 배열 길이로 만들면 항목을 지운 뒤 같은 Id가 다시 생겨 `Quad0145 Slot:List: duplicate key`로 막힙니다.
+
 모아 보면 이렇습니다.
+
+<!-- tabs: Counter.luau, CounterBoard.luau, Main.client.luau -->
+```luau
+-- 새 파일: ReplicatedStorage/Client/UI/Counter
+const q = require("./Quad")
+
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
+
+return function(props)
+    const count = q.Source(props.Start or 0)
+
+    const countText = count:Compute(function(c)
+        return `{props.Label}: {c:Get()}`
+    end)
+
+    return Frame {
+        Size = UDim2.fromOffset(200, 120),
+        BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+        UICorner = 12,
+
+        TextLabel {
+            Position = UDim2.fromOffset(12, 0),
+            Size = UDim2.new(1, -24, 0, 48),
+            BackgroundTransparency = 1,
+            TextColor3 = Color3.fromRGB(255, 255, 255),
+            TextScaled = true,
+            Text = countText,
+        },
+
+        TextButton {
+            Size = UDim2.new(1, -24, 0, 40),
+            Position = UDim2.new(0, 12, 1, -52),
+            BackgroundColor3 = Color3.fromRGB(0, 162, 255),
+            TextColor3 = Color3.fromRGB(255, 255, 255),
+            Text = "+ 1",
+            UICorner = 8,
+
+            Activated = function()
+                count:Set(count:Get() + 1)
+            end,
+        },
+    }
+end
+```
 
 ```luau
 -- 새 파일: ReplicatedStorage/Client/UI/CounterBoard
@@ -78,7 +144,10 @@ const q = require("./Quad")
 const Counter = require("./Counter")
 
 const Frame = q.Elem "Frame"
+const TextButton = q.Elem "TextButton"
 const UIListLayout = q.Elem "UIListLayout"
+
+local nextId = 0 -- 보드가 여럿이어도 Id가 겹치지 않게 파일에 하나만 둔다
 
 return function(props)
     const list = q.Slot()
@@ -107,14 +176,22 @@ return function(props)
         },
 
         list,
+
+        TextButton {
+            Size = UDim2.fromOffset(120, 40),
+            Text = "+ 카운터",
+            Activated = function()
+                nextId += 1
+                table.insert(props.Rows:Get(), { Id = `new{nextId}`, Label = "새 카운터", Start = 0 })
+                props.Rows:Emit()
+            end,
+        },
     }
 end
 ```
 
-진입점에서는 12장의 row와 Counter require 줄을 지우고, 그 자리에 보드를 놓습니다. 13장에서 넘긴 Watch와 Children도 row와 함께 빠집니다.
-
 ```luau
--- 파일 머리
+-- 파일 머리: 01장의 줄 아래에 CounterBoard를 둔다
 const CounterBoard = require("@game/ReplicatedStorage/Client/UI/CounterBoard")
 
 -- … screen 줄 아래에 이어집니다
@@ -126,44 +203,9 @@ const rows = q.Source({
 const board = CounterBoard { Rows = rows }
 board.Parent = screen
 ```
+<!-- /tabs -->
 
-**실행하면** 12장처럼 카운터 둘이 나란히 뜹니다. 다만 이제 개수를 정하는 것은 rows입니다.
-
----
-
-## 3. 데이터를 바꾸면 필요한 것만 바뀝니다
-
-카운터를 하나씩 더하는 버튼을 보드에 답니다.
-
-```luau skip
--- 파일 머리
-const TextButton = q.Elem "TextButton"
-local nextId = 0 -- 보드가 여럿이어도 Id가 겹치지 않게 파일에 하나만 둔다
-```
-
-```luau skip
-        list,
-
-        TextButton {
-            Size = UDim2.fromOffset(120, 40),
-            Text = "+ 카운터",
-            Activated = function()
-                nextId += 1
-                table.insert(props.Rows:Get(), { Id = `new{nextId}`, Label = "새 카운터", Start = 0 })
-                props.Rows:Emit()
-            end,
-        },
-```
-
-list 다음 자리에 버튼을 더합니다. 누르면 rows의 배열에 항목을 하나 더하고 `:Emit()`으로 알립니다.
-
-Id는 늘어나기만 하는 nextId로 만듭니다. 배열 길이로 만들면 항목을 지운 뒤 같은 Id가 다시 생겨 `Quad0145 Slot:List: duplicate key`로 막힙니다.
-
-**실행하면** 누를 때마다 카운터가 하나씩 늘어납니다. 눈여겨볼 것은 일어나지 않는 일입니다.
-
-- 있던 a, b 카운터는 다시 만들어지지 않습니다. `ctx.Prev`를 그대로 돌려줬기 때문이고, 올려 둔 카운트도 그대로 남습니다.
-- `Counter { … }`는 새 Id 하나에만 불립니다.
-- 배열에서 항목을 빼면 그 Id에 q.KeyGone이 와서 그 카운터가 파괴됩니다.
+**실행하면** 카운터 둘이 나란히 뜨고, "+ 카운터"를 누를 때마다 카운터가 하나씩 늘어납니다. 있던 카운터는 다시 만들어지지 않아, 올려 둔 카운트가 그대로 남습니다.
 
 updateFn이 돌려줄 수 있는 것은 넷입니다.
 
@@ -197,8 +239,6 @@ ctx.Prev를 돌려주는 갈래는 원소를 다시 만들지 않습니다. 그�
 ```
 
 이미 있는 원소면 그 소스에 새 라벨을 넣고, 원소와 소스를 그대로 돌려줍니다. 두 번째 값을 빼먹으면 다음 호출에서 ctx.UserData가 nil로 옵니다.
-
-빠진 Id에서는 두 번째 값을 돌려주지 않습니다. 돌려주면 그 값이 목록이 사는 동안 계속 붙잡혀 있습니다.
 
 모아 보면 이렇습니다. 라벨만 있는 작은 목록으로, 라벨 하나를 바꾸고 항목 하나를 더해 봅니다.
 
@@ -258,9 +298,9 @@ end)
 
 `:Single`은 원소가 많아야 하나인 `:List`입니다. 배열 대신 값 하나를 담은 `State<T>`를 받습니다. updateFn이 받는 ctx도, 돌려줄 수 있는 것(위 표)도 목록 때와 같습니다. 값이 비면 ctx.Item으로 q.KeyGone이 옵니다.
 
-`ctx.Offset`은 11장의 Offset입니다. 이 슬롯 앞에 놓인 자식의 수를 담은 `State<number>`입니다.
+`ctx.Offset`은 이 슬롯의 Offset입니다.
 
-모아 보면 이렇습니다. 앞에 자식이 늘면 LayoutOrder가 따라 밀리는지 봅니다.
+모아 보면 이렇습니다. 앞에 원소가 늘면 LayoutOrder가 따라 밀리는지 봅니다.
 
 ```luau
 -- 새 예시: 별도 스크립트
@@ -296,7 +336,7 @@ top:Add(TextLabel { Text = "T3" })
 print(single:Get(1).LayoutOrder)   --> 5
 ```
 
-**실행하면** 4와 5가 찍힙니다(`single:Get(1)`은 이 슬롯의 첫 원소입니다). single 앞에는 머리 라벨과 top의 둘이 있어 Offset이 3이고, top이 하나 늘자 4로 밀립니다.
+**실행하면** 4와 5가 찍힙니다(`single:Get(1)`은 이 슬롯의 첫 원소입니다). top이 하나 늘자 Offset이 따라 밀렸습니다.
 
 11장 7절처럼 자리에 놓은 `State<T>`는 옛 원소를 떼기만 했지만, `:Single`은 새 원소로 바꿀 때 옛 원소를 파괴합니다.
 

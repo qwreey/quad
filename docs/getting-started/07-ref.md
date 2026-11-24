@@ -9,8 +9,6 @@ description: "만들어진 인스턴스를 Ref에 받아 쓰고, 차 있다고 �
 
 카드 안의 버튼은 카드의 자식으로 만들어져서, 그 버튼을 가리키는 변수가 없습니다. 크기를 재거나 버튼을 직접 만지려면 버튼 자신이 필요합니다. 이 장에서는 그 버튼을 `Ref<T>`에 받아 옵니다.
 
-04장의 카드에 이어서 버튼을 고칩니다.
-
 ---
 
 ## 1. `Ref<T>` 놓기 — `q.Ref`
@@ -21,7 +19,7 @@ const buttonRef = q.Ref<<TextButton?>>(nil)
 
 `q.Ref`는 값 하나를 담는 `Ref<T>`를 만듭니다. 담는 값은 무엇이든 될 수 있는데, 숫자 키 자리에 놓으면 quad가 그 자리에 만들어진 인스턴스를 넣어 줍니다.
 
-`<<TextButton?>>`은 담길 타입이고, 처음에는 비어 있으니 `?`를 붙입니다. 타입을 빼고 `q.Ref(nil)`로 쓰면 nil만 담는 `Ref<nil>`이 되어 `--!strict`에서 막힙니다.
+`<<TextButton?>>`은 담길 타입이고, 처음에는 비어 있으니 `?`를 붙입니다.
 
 ```luau skip
     TextButton {
@@ -30,7 +28,7 @@ const buttonRef = q.Ref<<TextButton?>>(nil)
     },
 ```
 
-`buttonRef`를 버튼의 숫자 키 자리에 놓습니다. 버튼이 만들어지면 quad가 그 버튼을 buttonRef에 넣습니다.
+버튼의 숫자 키 자리에 놓습니다.
 
 ```luau skip
 print(buttonRef.Value.ClassName)
@@ -43,18 +41,37 @@ print(buttonRef.Value.ClassName)
 ```luau
 -- 파일 머리
 const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
 const TextButton = q.Elem "TextButton"
 
--- … screen 줄 아래에 이어집니다(count와 countText는 04장 그대로)
+-- … screen 줄 아래에 이어집니다
 const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
 const buttonRef = q.Ref<<TextButton?>>(nil)
 
 const card = Frame {
-    -- …프로퍼티와 라벨은 생략…
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+    UICorner = 12,
+
+    TextLabel {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
+    },
+
     TextButton {
         buttonRef,
-        -- …프로퍼티 생략…
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
         Text = "+ 1",
+
         Activated = function()
             count:Set(count:Get() + 1)
         end,
@@ -85,7 +102,7 @@ print(buttonRef.Value.ClassName)  --> TextButton
         end,
 ```
 
-클릭은 버튼이 다 만들어진 뒤에 일어나므로, 이 함수가 돌 때 `buttonRef`는 늘 차 있습니다. `:Unwrap()`은 담긴 값을 그대로 돌려주면서 "여기서는 반드시 차 있다"를 코드에 적습니다. 정말 비어 있으면 그 줄에서 에러가 납니다.
+클릭은 버튼이 다 만들어진 뒤에 일어나므로, 이 함수가 돌 때 `buttonRef`는 이미 차 있습니다. `:Unwrap()`은 담긴 값을 그대로 돌려주면서 "여기서는 반드시 차 있다"를 코드에 적습니다. 정말 비어 있으면 그 줄에서 에러가 납니다.
 
 확신이 없는 자리에서는 `if buttonRef.Value then`으로 먼저 확인합니다.
 
@@ -116,16 +133,21 @@ end)
 
 둘 다 값이 `:Set`될 때 불립니다. quad가 인스턴스를 넣는 것도 `:Set`이고, `buttonRef:Set(…)`으로 직접 넣을 때도 똑같이 불립니다.
 
-다만 담긴 인스턴스가 파괴되어도 nil이 되지는 않습니다. 인스턴스가 없어질 때 할 일은 [09장](./09-lifecycle-hooks.md)에서 다룹니다.
+담긴 인스턴스가 파괴되어도 `Ref<T>`의 값은 nil로 바뀌지 않아서, 그때는 불리지 않습니다.
 
 모아 보면 이렇습니다. 둘 다 카드를 만들기 전에 걸어 둡니다.
 
 ```luau
 -- 파일 머리
 const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
 const TextButton = q.Elem "TextButton"
 
 -- … screen 줄 아래에 이어집니다
+const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
 const buttonRef = q.Ref<<TextButton?>>(nil)
 
 buttonRef:Callback(function(inst)
@@ -138,11 +160,29 @@ task.spawn(function()
 end)
 
 const card = Frame {
-    -- …생략…
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+    UICorner = 12,
+
+    TextLabel {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
+    },
+
     TextButton {
         buttonRef,
-        -- …2절 그대로…
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
         Text = "+ 1",
+
+        Activated = function()
+            count:Set(count:Get() + 1)
+        end,
     },
 }
 card.Parent = screen
@@ -156,11 +196,11 @@ Callback: TextButton
 Wait: TextButton
 ```
 
-첫 줄은 `:Callback`을 거는 자리에서 지금 값(nil)으로 불린 것입니다. 카드가 만들어지며 버튼이 들어가자 둘이 함께 불립니다. 이 둘의 순서는 정해져 있지 않습니다.
+카드가 만들어지며 버튼이 들어가자 둘이 함께 불립니다. 이 둘의 순서는 정해져 있지 않습니다.
 
 ### 3-1. 준비될 때 받기 — `:UnwrapWait()`
 
-nil이 아닌 값이 들어올 때까지 기다리고 싶을 때가 많습니다. `:Wait()`은 nil로 바뀔 때도 깨어나고, 이미 차 있어도 다음 변화를 기다리므로 그대로는 맞지 않습니다. 이때는 `:UnwrapWait()`을 씁니다.
+이미 차 있으면 바로 받고, 비어 있으면 찰 때까지 기다리려면 `:UnwrapWait()`을 씁니다. `:Wait()`은 이미 차 있어도 다음 변화를 기다리고, nil로 바뀔 때도 깨어나서 이 일에는 맞지 않습니다.
 
 ```luau skip
 task.spawn(function()
@@ -174,7 +214,7 @@ task.spawn(function()
 end)
 ```
 
-지금 값부터 봐서 이미 차 있으면 기다리지 않고, 비어 있으면 nil이 아닌 값이 들어올 때까지 기다립니다. 돌려받는 값은 2절의 `:Unwrap()`처럼 nil이 벗겨진 값입니다.
+돌려받는 값은 2절의 `:Unwrap()`처럼 nil이 벗겨진 값입니다.
 
 ---
 

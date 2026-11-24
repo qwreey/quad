@@ -7,9 +7,7 @@ description: "q.Elem으로 꺼낸 생성자로 어두운 카드 하나를 만들
 > **대상 독자**: [01. 프레임워크 설정하기](./01-setup.md)를 끝낸 개발자
 > **목표**: 화면에 카드 하나를 띄우고, 그 안에 글씨를 한 줄 넣기
 
-이 장부터 17장까지는 예제 하나를 조금씩 키웁니다. 마지막에는 누를 때마다 숫자와 색이 바뀌는 카운터가 됩니다.
-
-01장의 진입점 `Main.client.luau`에서 hello 라벨 부분만 지우고 시작합니다. 나머지 줄은 그대로 쓰고, 이 장부터는 코드에 다시 적지 않습니다.
+이 장부터 예제는 01장 진입점의 screen 줄 아래, hello 라벨 자리에 들어갑니다. 장마다 그 장에 필요한 만큼만 새로 씁니다.
 
 ---
 
@@ -21,7 +19,7 @@ description: "q.Elem으로 꺼낸 생성자로 어두운 카드 하나를 만들
 const Frame = q.Elem "Frame"
 ```
 
-`q.Elem "Frame"`은 Frame을 만드는 함수를 돌려줍니다. 01장의 ScreenGui, TextLabel처럼 파일 머리에 한 번 꺼내 두고 계속 씁니다. 이렇게 꺼내 두면 파일이 길어져도 타입 검사가 한도에 걸리지 않습니다.
+`q.Elem "Frame"`은 Frame을 만드는 함수를 돌려줍니다. 01장처럼 파일 머리에 한 번 꺼내 두고 씁니다.
 
 ```luau skip
 const card = Frame {
@@ -55,9 +53,7 @@ card.Parent = screen
 모아 보면 이렇습니다.
 
 ```luau
--- 파일 머리: 생성자에 Frame을 더한다
-const ScreenGui = q.Elem "ScreenGui"
-const TextLabel = q.Elem "TextLabel"
+-- 파일 머리
 const Frame = q.Elem "Frame"
 
 -- … screen 줄 아래에 이어집니다
@@ -77,7 +73,7 @@ card.Parent = screen
 
 ## 2. 글씨 넣기
 
-카드 안에 라벨을 넣습니다. 생성자는 01장에서 꺼내 둔 `TextLabel`을 씁니다.
+카드 안에 라벨을 넣습니다.
 
 ```luau skip
 const card = Frame {
@@ -86,17 +82,16 @@ const card = Frame {
 }
 ```
 
-이름 없이 놓은 원소는 그 인스턴스의 자식이 됩니다. 자식을 넣는 키가 따로 있지 않습니다.
+중괄호 안에 이름 없이 놓은 인스턴스는 card의 자식이 됩니다. 자식을 넣는 키가 따로 있지 않습니다.
 
-이 둘을 앞으로 이렇게 부릅니다. `이름 = 값`처럼 이름이 붙은 자리는 **문자 키**, 이름 없이 순서대로 놓인 자리는 **숫자 키**입니다. 숫자 키 자리에는 뒤 장에서 자식 말고 다른 것들도 들어갑니다.
+이 둘을 앞으로 이렇게 부릅니다. `이름 = 값`처럼 이름이 붙은 자리는 **문자 키**, 이름 없이 순서대로 놓인 자리는 **숫자 키**입니다.
 
-방금 만든 카드를 이렇게 고칩니다.
+모아 보면 이렇습니다.
 
 ```luau
 -- 파일 머리
-const ScreenGui = q.Elem "ScreenGui"
-const TextLabel = q.Elem "TextLabel"
 const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
 
 -- … screen 줄 아래에 이어집니다
 const card = Frame {
@@ -133,7 +128,7 @@ card.Parent = screen
 - [ ] 이름이 없어서 무시되고, 라벨은 만들어지지 않습니다
 - [ ] 라벨이 Frame과 나란히, screen의 자식이 됩니다
 
-이름 없이 놓은 원소(숫자 키)는 그 인스턴스의 자식이 됩니다.
+이름 없이 놓은 인스턴스(숫자 키)는 그 Frame의 자식이 됩니다.
 ```
 
 ```quiz
@@ -152,4 +147,4 @@ quad로 만든 인스턴스를 부모 아래에 붙이려면 어떻게 하나요
 
 ## 더 알고 싶다면
 
-- 문자 키·숫자 키에 올 수 있는 것 전부, 줄임 키(`UICorner`, `UIPadding` 등), `Parent`를 안에 쓸 수 없는 이유, 생성자를 꺼내 두는 이유 — [레퍼런스: `q.Elem`](../reference/roblox/02-elem.md)
+- 문자 키·숫자 키에 올 수 있는 것 전부, 줄임 키(UICorner, UIPadding 등), Parent를 안에 쓸 수 없는 이유, 생성자를 꺼내 두는 이유 — [레퍼런스: `q.Elem`](../reference/roblox/02-elem.md)

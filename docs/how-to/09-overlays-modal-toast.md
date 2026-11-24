@@ -137,7 +137,7 @@ end
 
 ## 3. 트리거는 깊고, 오버레이는 뿌리
 
-`open`을 만드는 곳(화면 뿌리)과 그걸 켜야 하는 곳(트리 몇 층 아래의 버튼)이 서로 멉니다. `props`로 한 층씩 내리면 중간 컴포넌트들이 자기가 쓰지도 않는 값을 계속 받아 넘겨야 하므로, [시작하기 15](../getting-started/15-context.md)의 `q.Context`로 열쇠 하나만 아래로 흘립니다.
+`open`을 만드는 곳(화면 뿌리)과 그걸 켜야 하는 곳(트리 몇 층 아래의 버튼)이 서로 멉니다. `props`로 한 층씩 내리면 중간 컴포넌트들이 자기가 쓰지도 않는 값을 계속 받아 넘겨야 하므로, [시작하기 16](../getting-started/16-context.md)의 `q.Context`로 열쇠 하나만 아래로 흘립니다.
 
 ```luau
 -- 새 파일: ReplicatedStorage/Client/UI/ModalContext
@@ -170,7 +170,7 @@ const screen = q.Elem "ScreenGui" {
 }
 ```
 
-중간 컴포넌트(`DeepPanel`)는 `ModalContext`를 require하지도, 그 안에 뭐가 들었는지도 모른 채 `Ctx`를 한 층 더 내려보내기만 합니다([시작하기 15 §2](../getting-started/15-context.md#2-context에-담아-넘기기--qcontext)와 같은 모양입니다). 말단 버튼만 자기 열쇠로 가방을 엽니다.
+중간 컴포넌트(`DeepPanel`)는 `ModalContext`를 require하지도, 그 안에 뭐가 들었는지도 모른 채 `Ctx`를 한 층 더 내려보내기만 합니다([시작하기 16 §2](../getting-started/16-context.md#2-context에-담아-넘기기--qcontext)와 같은 모양입니다). 말단 버튼만 자기 열쇠로 가방을 엽니다.
 
 ```luau
 -- 트리 몇 층 아래의 버튼 — 자기 열쇠로 가방을 연다
@@ -196,7 +196,7 @@ end
 
 ## 4. 토스트
 
-토스트는 모달과 달리 **여러 개가 동시에 떠 있을 수 있고**, 각자 시간이 지나면 스스로 사라집니다. 데이터가 배열이라는 점에서 [시작하기 14](../getting-started/14-lists.md)의 `Slot:List`가 그대로 맞습니다 — 항목마다 변하지 않는 신원(`Id`)이 필요하다는 규칙도 같습니다.
+토스트는 모달과 달리 **여러 개가 동시에 떠 있을 수 있고**, 각자 시간이 지나면 스스로 사라집니다. 데이터가 배열이라는 점에서 [시작하기 15](../getting-started/15-lists.md)의 `Slot:List`가 그대로 맞습니다 — 항목마다 변하지 않는 신원(`Id`)이 필요하다는 규칙도 같습니다.
 
 ```luau
 type Toast = { Id: number, Text: string }
@@ -227,7 +227,7 @@ local function pushToast(text: string)
     nextToastId += 1
     const id = nextToastId
 
-    -- 시작하기 14 §3처럼 제자리에서 고치지 않고 새 배열을 만들어 :Set 합니다
+    -- 시작하기 15 §3처럼 제자리에서 고치지 않고 새 배열을 만들어 :Set 합니다
     const next = table.clone(toasts:Get())
     table.insert(next, { Id = id, Text = text })
     toasts:Set(next)
@@ -249,11 +249,11 @@ const toastHost = q.Elem "Frame" {
 }
 ```
 
-> `updateFn`의 반환 타입 주석 `): (any, nil)`을 빼지 마세요 — 첫 리턴(`return nil, ctx.UserData`)이 `nil`을 먼저 내놓으면 그 뒤 `q.Elem "TextLabel" {...}`을 돌려주는 리턴까지 `nil`로 굳어 strict에서 막힙니다. **strict에서는 반환 타입 주석을 붙이세요 — how-to 08 §7 13행**([시작하기 14](../getting-started/14-lists.md)는 nonstrict 장이라 이 주석 없이도 통과합니다).
+> `updateFn`의 반환 타입 주석 `): (any, nil)`을 빼지 마세요 — 첫 리턴(`return nil, ctx.UserData`)이 `nil`을 먼저 내놓으면 그 뒤 `q.Elem "TextLabel" {...}`을 돌려주는 리턴까지 `nil`로 굳어 strict에서 막힙니다. **strict에서는 반환 타입 주석을 붙이세요 — how-to 08 §7 13행**([시작하기 15](../getting-started/15-lists.md)는 nonstrict 장이라 이 주석 없이도 통과합니다).
 
 `toastList`는 **처음 앉은 호스트에 묶입니다.** 모듈 스코프에 두었으니 화면을 다시 지을 때 `toastHost`가 파괴되면(엔진이 지우는 경우도 포함) 그 Slot은 그 사실을 모릅니다 — `:List`는 조용히 재조정을 멈추고, 보류 중이던 `task.delay`의 `toasts:Set`은 에러 없이 흘러가며, 새 호스트에 다시 앉히면 `Quad0156 … cannot be reused after its parent is destroyed`로 막힙니다([Slot 레퍼런스](../reference/core/06-slot.md)의 "quad 밖에서 파괴된" 캐비엇). 화면을 다시 짓는 앱이면 `toastList`도 화면과 함께 새로 만들거나, 호스트를 파괴하지 말고 숨기세요.
 
-`Id`를 늘어나기만 하는 카운터로 둔 것은 [시작하기 14 §3](../getting-started/14-lists.md#3-데이터를-바꾸면-필요한-것만-바뀝니다)의 경고와 같은 이유입니다 — 배열 길이나 시각처럼 되풀이될 수 있는 값을 신원으로 쓰면 같은 `Id`가 다시 생겨 `Quad0145 Slot:List: duplicate key`로 막힙니다.
+`Id`를 늘어나기만 하는 카운터로 둔 것은 [시작하기 15 §3](../getting-started/15-lists.md#3-데이터를-바꾸면-필요한-것만-바뀝니다)의 경고와 같은 이유입니다 — 배열 길이나 시각처럼 되풀이될 수 있는 값을 신원으로 쓰면 같은 `Id`가 다시 생겨 `Quad0145 Slot:List: duplicate key`로 막힙니다.
 
 ---
 
@@ -762,8 +762,8 @@ quad가 만든 Instance도 엔진 Instance라 부모와 함께 파괴됩니다. 
 ## 관련
 
 - [시작하기 11. 자식이 들어갈 자리 — Slot](../getting-started/11-slot.md) — 조건부 자식 관용구와 `Offset`/`Length`
-- [시작하기 14. 목록 만들기 — Slot:List](../getting-started/14-lists.md) — `updateFn` 계약, 신원(`Id`), 배열 교체
-- [시작하기 15. 층을 건너 값 넘기기 — q.Context](../getting-started/15-context.md) — 가방과 열쇠, 중간 층이 모른 채 넘기는 이유
+- [시작하기 15. 목록 만들기 — Slot:List](../getting-started/15-lists.md) — `updateFn` 계약, 신원(`Id`), 배열 교체
+- [시작하기 16. 층을 건너 값 넘기기 — q.Context](../getting-started/16-context.md) — 가방과 열쇠, 중간 층이 모른 채 넘기는 이유
 - [레퍼런스: Slot](../reference/core/06-slot.md) — `:List`/`:Single`의 전체 계약
 - [레퍼런스: Context / Provider](../reference/sugar/01-context.md) — 타입을 붙이는 두 방법, 가방의 수명
 - [레퍼런스: Fallback / Traceback](../reference/sugar/05-fallback-traceback.md) — `err: any` 계약, 회수되지 않는 부분 트리

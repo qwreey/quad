@@ -1,15 +1,13 @@
 ---
-title: "16. 설정값 여럿을 한 곳에 담기 — q.Store"
-description: "이름 붙은 Source 여럿을 q.Store 하나로 묶어 15장의 Context에 싣고, 진입점에서 바꾼 값이 이미 뜬 카운터까지 퍼지게 합니다"
+title: "17. 설정값 여럿을 한 곳에 담기 — q.Store"
+description: "이름 붙은 Source 여럿을 q.Store 하나로 묶어 16장의 Context에 싣고, 진입점에서 바꾼 값이 이미 뜬 카운터까지 퍼지게 합니다"
 ---
-# [시작하기] 16. 설정값 여럿을 한 곳에 담기 — q.Store
+# [시작하기] 17. 설정값 여럿을 한 곳에 담기 — q.Store
 
-> **대상 독자**: [15. 층을 건너 값 넘기기](./15-context.md)를 끝낸 개발자
+> **대상 독자**: [16. 층을 건너 값 넘기기](./16-context.md)를 끝낸 개발자
 > **목표**: 카운터가 한 번에 오르는 폭을 진입점에서 바꾸면, 이미 뜬 카운터까지 따라가게 만들기
 
-15장의 `Context`는 카운터를 만들 때 한 번 읽혔습니다. 실행 중에 바뀌는 값을 내리려면 Context에 `Source<T>`를 담습니다. 이 장에서는 그런 소스 여럿을 `q.Store`로 묶어, 카운터의 보폭을 진입점에서 바꿉니다.
-
-15장 코드에 이어서 고칩니다.
+16장의 `Context`는 카운터를 만들 때 한 번 읽혔습니다. 실행 중에 바뀌는 값을 내리려면 Context에 `Source<T>`를 담습니다. 이 장에서는 그런 소스 여럿을 `q.Store`로 묶어, 카운터의 보폭을 진입점에서 바꿉니다.
 
 ---
 
@@ -21,7 +19,7 @@ const settings = q.Store({
 })
 ```
 
-`q.Store`는 소스 여럿에 이름을 붙여 한 테이블로 묶습니다. 돌려준 settings는 `Store<T>`이고, T는 넣은 테이블의 모양입니다. 여기서는 `{ Step: Source<number> }`입니다.
+`q.Store`는 소스 여럿에 이름을 붙여 한 테이블로 묶습니다. 돌려준 settings는 `Store<T>`이고, T는 넣은 테이블의 모양입니다.
 
 값은 모두 `Source<T>`여야 합니다. `Step = 1`처럼 넣으면 그 자리에서 에러가 납니다.
 
@@ -51,7 +49,7 @@ print(settings.Step:Get())   --> 3
 
 ## 2. `Context`에 실어 보내기
 
-`src/client/UI/Settings.luau`를 만들고 아래를 넣습니다. Theme과 같은 모양의 `Provider<T>` 모듈입니다.
+`src/client/UI/Settings.luau`를 만들고 아래를 넣습니다.
 
 ```luau
 -- 새 파일: ReplicatedStorage/Client/UI/Settings
@@ -63,14 +61,10 @@ return {
 ```
 
 ```luau skip
-const ctx = q.Context()
-    :Set(Theme.Provider, { Accent = Color3.fromRGB(0, 162, 255) })
-    :Set(Settings.Provider, settings)
+const ctx = q.Context():Set(Settings.Provider, settings)
 ```
 
-진입점에서 Context를 만드는 줄에 `:Set`을 하나 이어 붙입니다. 이것이 같은 Context를 돌려주므로 이어서 담을 수 있습니다.
-
-CounterBoard는 이번에도 그대로입니다. 설정이 더 늘어도 settings에 이름만 더하면 되고, `Provider<T>`와 넘기는 길은 그대로입니다.
+진입점은 `Store<T>`를 다른 값처럼 Context에 담아 보드에 넘깁니다. 설정이 늘어도 settings에 이름만 더하면 되고, `Provider<T>`와 CounterBoard는 그대로입니다.
 
 ---
 
@@ -80,7 +74,7 @@ CounterBoard는 이번에도 그대로입니다. 설정이 더 늘어도 setting
     const settings = props.Ctx:Get(Settings.Provider)
 ```
 
-Counter에서 같은 Context를 Settings로 한 번 더 꺼냅니다. 파일 머리에는 `const Settings = require("./Settings")`를 더합니다.
+Counter는 Settings로 settings를 꺼냅니다.
 
 ```luau skip
             Text = settings.Step:Compute(function(s)
@@ -91,32 +85,100 @@ Counter에서 같은 Context를 Settings로 한 번 더 꺼냅니다. 파일 머
             end,
 ```
 
-버튼의 `Text`와 `Activated`를 이렇게 고칩니다. 글자는 Step을 따라 바뀌고, 누를 때는 그 순간의 Step만큼 더합니다.
+버튼 글자는 Step을 따라 바뀌고, 누를 때는 그 순간의 Step만큼 더합니다.
 
-진입점에는 보폭을 바꾸는 버튼을 하나 답니다. 모아 보면 진입점은 이렇습니다.
+진입점에는 보폭을 바꾸는 버튼을 답니다. 모아 보면 이렇습니다.
 
-```luau no-run
--- 파일 머리
+<!-- tabs: Counter.luau, CounterBoard.luau, Main.client.luau -->
+```luau
+-- 새 파일: ReplicatedStorage/Client/UI/Counter
+const q = require("./Quad")
+const Settings = require("./Settings")
+
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
+
+return function(props)
+    const settings = props.Ctx:Get(Settings.Provider)
+    const count = q.Source(props.Start or 0)
+
+    const countText = count:Compute(function(c)
+        return `{props.Label}: {c:Get()}`
+    end)
+
+    return Frame {
+        Size = UDim2.fromOffset(200, 120),
+        BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+        UICorner = 12,
+
+        TextLabel {
+            Position = UDim2.fromOffset(12, 0),
+            Size = UDim2.new(1, -24, 0, 48),
+            BackgroundTransparency = 1,
+            TextColor3 = Color3.fromRGB(255, 255, 255),
+            TextScaled = true,
+            Text = countText,
+        },
+
+        TextButton {
+            Size = UDim2.new(1, -24, 0, 40),
+            Position = UDim2.new(0, 12, 1, -52),
+            BackgroundColor3 = Color3.fromRGB(0, 162, 255),
+            TextColor3 = Color3.fromRGB(255, 255, 255),
+            Text = settings.Step:Compute(function(s)
+                return `+ {s:Get()}`
+            end),
+            UICorner = 8,
+
+            Activated = function()
+                count:Set(count:Get() + settings.Step:Get())
+            end,
+        },
+    }
+end
+```
+
+```luau
+-- 새 파일: ReplicatedStorage/Client/UI/CounterBoard
+const q = require("./Quad")
+const Counter = require("./Counter")
+
+const Frame = q.Elem "Frame"
+const UIListLayout = q.Elem "UIListLayout"
+
+return function(props)
+    return Frame {
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(420, 120),
+        BackgroundTransparency = 1,
+
+        UIListLayout {
+            FillDirection = Enum.FillDirection.Horizontal,
+            Padding = UDim.new(0, 12),
+        },
+
+        Counter { Label = "왼쪽", Start = 0, Ctx = props.Ctx },
+        Counter { Label = "오른쪽", Start = 10, Ctx = props.Ctx },
+    }
+end
+```
+
+```luau
+-- 파일 머리: 01장의 줄 아래에 생성자와 CounterBoard, Settings를 둔다
 const TextButton = q.Elem "TextButton"
 const CounterBoard = require("@game/ReplicatedStorage/Client/UI/CounterBoard")
-const Theme = require("@game/ReplicatedStorage/Client/UI/Theme")
 const Settings = require("@game/ReplicatedStorage/Client/UI/Settings")
 
 -- … screen 줄 아래에 이어집니다
-const rows = q.Source({
-    { Id = "a", Label = "왼쪽", Start = 0 },
-    { Id = "b", Label = "오른쪽", Start = 10 },
-})
-
 const settings = q.Store({
     Step = q.Source(1),
 })
 
-const ctx = q.Context()
-    :Set(Theme.Provider, { Accent = Color3.fromRGB(0, 162, 255) })
-    :Set(Settings.Provider, settings)
+const ctx = q.Context():Set(Settings.Provider, settings)
 
-const board = CounterBoard { Rows = rows, Ctx = ctx }
+const board = CounterBoard { Ctx = ctx }
 board.Parent = screen
 
 const stepButton = TextButton {
@@ -132,12 +194,11 @@ const stepButton = TextButton {
 }
 stepButton.Parent = screen
 ```
+<!-- /tabs -->
 
 **실행하면** 카운터 아래에 "보폭: 1" 버튼이 뜹니다. 누를 때마다 2, 3, 4, 5, 다시 1로 바뀌고, 이미 뜬 카운터들의 버튼 글자도 "+ 2", "+ 3"으로 따라 바뀝니다. 카운터를 누르면 그만큼 오릅니다.
 
-15장의 Accent는 만들 때 한 번 읽는 색이라 이미 뜬 카운터에 닿지 않았습니다. 이번에는 Context에 담긴 것이 `Source<number>`라서, 이미 뜬 카운터도 바뀐 값을 받습니다.
-
-`Store<T>`도 `Source<T>`처럼 따로 정리할 것이 없습니다. 아무도 붙잡지 않게 되면 다른 테이블처럼 사라집니다.
+16장의 Accent와 달리 이번에 Context에 담긴 것은 `Source<number>`라서, 이미 뜬 카운터도 바뀐 값을 받습니다.
 
 ---
 

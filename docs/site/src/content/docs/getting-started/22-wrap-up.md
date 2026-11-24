@@ -1,8 +1,8 @@
 ---
-title: "21. 정리 — 여기서부터 어디로"
+title: "22. 정리 — 여기서부터 어디로"
 description: "시작하기에서 만든 것을 장마다 한 줄로 되짚고, 화면을 내리는 법과 다음에 읽을 문서를 고릅니다"
 ---
-> **대상 독자**: [20. 자리에 놓인 값은 누가 처리하나](/getting-started/20-handlers/)까지 읽은 개발자
+> **대상 독자**: [21. 자리에 놓인 값은 누가 처리하나](/getting-started/21-handlers/)까지 읽은 개발자
 > **목표**: 만든 것을 되짚고, 다음에 읽을 곳 고르기
 
 ---
@@ -22,14 +22,15 @@ description: "시작하기에서 만든 것을 장마다 한 줄로 되짚고, �
 - [10](/getting-started/10-modifier/) 프로퍼티 묶음을 `Modifier`로 빼서 숫자 키 자리에 놓고, setter로 조금 바꾼 묶음을 만들었습니다.
 - [11](/getting-started/11-slot/) `Slot<T>`로 자식이 들어갈 자리를 잡아 넣고 뺐습니다. 자식 하나만 갈아 끼울 때는 그 자리에 `State<T>`를 놓았습니다.
 - [12](/getting-started/12-components/) 카운터를 props를 받는 함수, 곧 컴포넌트로 묶고, 소스와 자식을 밖에서 받았습니다.
-- [13](/getting-started/13-functions/) `State<T>`를 돌려주는 함수와 컴포넌트에 넘기는 함수로 반복을 줄였습니다. `:Apply`로 `q.Operator` 계산과 스타일 함수를 붙였습니다.
-- [14](/getting-started/14-lists/) `Slot:List`로 데이터 배열에 맞춰 카운터를 만들고 지웠습니다. 원소가 하나뿐이면 `:Single`입니다.
-- [15](/getting-started/15-context/) `Context`에 값을 담아, 중간 컴포넌트가 몰라도 아래까지 넘겼습니다.
-- [16](/getting-started/16-store/) `q.Store`로 소스 여럿을 묶어 Context에 싣고, 이미 뜬 카운터까지 보폭이 바뀌게 했습니다.
-- [17](/getting-started/17-animation/) `q.Tween`과 `q.Animate`로 색이 부드럽게 넘어가게 하고, 끝났을 때를 콜백으로 알았습니다.
-- [18](/getting-started/18-blocker/) `q.Blocker`로 값 여럿을 바꾸는 동안 알림을 붙잡아 두었다가 한 번에 보냈습니다.
-- [19](/getting-started/19-laziness/) 계산은 누군가 값을 읽을 때 일어난다는 것과, 앞 장의 자리들이 언제 도는지를 봤습니다.
-- [20](/getting-started/20-handlers/) 자리마다 핸들러 하나가 값을 맡고, `State<T>`는 한 겹 벗겨 아래로 넘긴다는 것을 봤습니다.
+- [13](/getting-started/13-component-types/) `--!strict`에서 컴포넌트에 타입을 붙이고, 넘겨받는 자리는 마커로 받았습니다.
+- [14](/getting-started/14-functions/) `State<T>`를 돌려주는 함수와 컴포넌트에 넘기는 함수로 반복을 줄였습니다. `:Apply`로 `q.Operator` 계산과 스타일 함수를 붙였습니다.
+- [15](/getting-started/15-lists/) `Slot:List`로 데이터 배열에 맞춰 카운터를 만들고 지웠습니다. 원소가 하나뿐이면 `:Single`입니다.
+- [16](/getting-started/16-context/) `Context`에 값을 담아, 중간 컴포넌트가 몰라도 아래까지 넘겼습니다.
+- [17](/getting-started/17-store/) `q.Store`로 소스 여럿을 묶어 Context에 싣고, 이미 뜬 카운터까지 보폭이 바뀌게 했습니다.
+- [18](/getting-started/18-animation/) `q.Tween`과 `q.Animate`로 색이 부드럽게 넘어가게 하고, 끝났을 때를 콜백으로 알았습니다.
+- [19](/getting-started/19-blocker/) `q.Blocker`로 값 여럿을 바꾸는 동안 알림을 붙잡아 두었다가 한 번에 보냈습니다.
+- [20](/getting-started/20-laziness/) 계산은 누군가 값을 읽을 때 일어난다는 것과, 앞 장의 자리들이 언제 도는지를 봤습니다.
+- [21](/getting-started/21-handlers/) 자리마다 핸들러 하나가 값을 맡고, `State<T>`는 한 겹 벗겨 아래로 넘긴다는 것을 봤습니다.
 
 ---
 
@@ -51,7 +52,7 @@ q.dispose(screen)
 <details>
 <summary><strong><code>inst:Destroy()</code>와 뭐가 다른가요?</strong></summary>
 
-정리되는 것은 같습니다. 다른 점은 `q.dispose`가 아직 쓰이는 원소를 막아 준다는 것입니다. 슬롯에 들어 있거나 숫자 키 자리에 놓여 있는 원소를 넘기면, 파괴하지 않고 Quad0179 에러를 냅니다. 먼저 그 자리에서 빼고 넘깁니다(11장 4절의 `:SetAndDispose`가 그 두 단계를 한 번에 합니다). Destroy()는 이 확인 없이 지웁니다.
+정리되는 것은 같습니다. 다른 점은 `q.dispose`가 아직 쓰이는 원소를 막아 준다는 것입니다. 슬롯에 들어 있거나 숫자 키 자리에 놓여 있는 원소를 넘기면, 파괴하지 않고 Quad0179 에러를 냅니다. 먼저 그 자리에서 빼고 넘깁니다(11장 7절의 `:SetAndDispose`가 그 두 단계를 한 번에 합니다). Destroy()는 이 확인 없이 지웁니다.
 
 어디에도 놓이지 않은 맨 위 인스턴스는 둘 중 무엇을 써도 같지만, q.dispose로 통일해 두면 나중에 실수를 에러로 잡습니다.
 

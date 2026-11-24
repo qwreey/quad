@@ -10,8 +10,6 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 카드의 색과 테두리를 다른 화면에서도 똑같이 쓰고 싶습니다. 이 장에서는 프로퍼티 몇 개를 `Modifier`라는 값 하나로 묶어 인스턴스에 놓습니다.
 
-09장 코드에 이어서 카드를 고칩니다.
-
 ---
 
 ## 1. 묶음 만들기 — `q.Modifier`
@@ -32,7 +30,7 @@ const card = Frame {
 }
 ```
 
-묶음을 숫자 키 자리에 놓으면, 그 안의 프로퍼티가 카드에 적힙니다. 카드의 문자 키에 있던 `BackgroundColor3` 줄은 지웁니다.
+묶음을 숫자 키 자리에 놓으면, 그 안의 프로퍼티가 카드에 적힙니다.
 
 같은 프로퍼티를 문자 키에도 적으면 문자 키가 이깁니다. Modifier를 여럿 놓으면 겹치는 필드는 뒤에 놓은 것이 이깁니다.
 
@@ -41,8 +39,15 @@ const card = Frame {
 ```luau
 -- 파일 머리
 const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
 
 -- … screen 줄 아래에 이어집니다
+const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
+
 const CardStyle = q.Modifier "Frame" {
     BackgroundColor3 = Color3.fromRGB(35, 35, 42),
     BorderSizePixel = 0,
@@ -50,17 +55,34 @@ const CardStyle = q.Modifier "Frame" {
 
 const card = Frame {
     CardStyle,
-    -- …05~09장에서 붙인 숫자 키 그대로…
 
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
     Size = UDim2.fromOffset(240, 160),
     UICorner = 12,
 
-    -- …라벨과 버튼 그대로…
+    TextLabel {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
+    },
+
+    TextButton {
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
+        Text = "+ 1",
+
+        Activated = function()
+            count:Set(count:Get() + 1)
+        end,
+    },
 }
 card.Parent = screen
 ```
 
-**실행하면** 카드는 앞 장과 같은 색으로 보입니다. 달라진 것은 그 스타일이 이제 값이라서, 다른 Frame에도 같은 것을 놓을 수 있다는 점입니다.
+**실행하면** 어두운 카드가 뜹니다. 색과 테두리는 이제 CardStyle이라는 값에 있어서, 다른 Frame에도 같은 것을 놓을 수 있습니다.
 
 ### 1-1. 필드에 값 흘리기
 
@@ -77,8 +99,14 @@ Modifier의 필드에도 03장처럼 `State<T>`를 넣을 수 있습니다. 그�
 ```luau
 -- 파일 머리
 const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
 
--- … screen 줄 아래에 이어집니다(1절의 CardStyle을 이렇게 바꿉니다)
+-- … screen 줄 아래에 이어집니다
+const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
 const hot = q.Source(false)
 
 const CardStyle = q.Modifier "Frame" {
@@ -92,16 +120,36 @@ const CardStyle = q.Modifier "Frame" {
 
 const card = Frame {
     CardStyle,
-    -- …나머지는 1절 그대로…
+
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
     Size = UDim2.fromOffset(240, 160),
     UICorner = 12,
+
+    TextLabel {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
+    },
+
+    TextButton {
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
+        Text = "+ 1",
+
+        Activated = function()
+            count:Set(count:Get() + 1)
+        end,
+    },
 }
 card.Parent = screen
 
 hot:Set(true)
 ```
 
-**실행하면** 마지막 줄에서 카드 배경이 빨갛게 바뀝니다. 확인이 끝나면 `hot:Set(true)` 줄은 지웁니다.
+**실행하면** 마지막 줄에서 카드 배경이 빨갛게 바뀝니다.
 
 테마처럼 바뀌는 것은 이렇게 필드의 값으로 둡니다. Modifier를 통째로 소스에 담아 갈아 끼우려 하면 에러(`Quad0181`)가 납니다.
 
@@ -111,11 +159,7 @@ hot:Set(true)
 const WideCardStyle = CardStyle:Size(UDim2.fromOffset(320, 160))
 ```
 
-필드 이름을 메서드처럼 부르면, 그 필드만 바꾼 새 Modifier를 돌려줍니다. 위 줄은 CardStyle에 Size를 더한 묶음을 만듭니다.
-
-CardStyle은 바뀌지 않습니다. Modifier는 한 번 만들면 그대로라서, 기본 스타일 하나에서 여러 변형을 갈라 만들어도 서로 섞이지 않습니다. 이렇게 덮어쓰는 일을 함수로 묶어 여러 스타일에 덧입히는 방법은 [13장](/getting-started/13-functions/)에서 봅니다.
-
----
+필드 이름을 메서드처럼 부르면, 그 필드만 바꾼 새 Modifier를 돌려줍니다. CardStyle은 바뀌지 않아서, 기본 스타일 하나에서 여러 변형을 갈라 만들어도 서로 섞이지 않습니다.
 
 ---
 

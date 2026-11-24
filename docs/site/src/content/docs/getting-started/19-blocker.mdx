@@ -1,10 +1,11 @@
 ---
-title: "18. 흐름을 잠시 막기 — Blocker"
+title: "19. 흐름을 잠시 막기 — Blocker"
 description: "값 여럿을 한 번에 바꿀 때 중간 값이 화면에 새지 않도록, q.Blocker로 알림을 붙잡아 뒀다가 한 번에 보냅니다"
 ---
-# [시작하기] 18. 흐름을 잠시 막기 — Blocker
 
-> **대상 독자**: [17. 움직이게 하기](./17-animation.md)를 끝낸 개발자
+import { Quiz, QuizResults } from 'starlight-quiz/components';
+
+> **대상 독자**: [18. 움직이게 하기](/getting-started/18-animation/)를 끝낸 개발자
 > **목표**: 값 여럿을 한 번에 바꿀 때 중간 값이 화면에 새지 않게 막기
 
 지금까지는 값을 하나씩 바꿨습니다. 이 장에서는 둘을 같이 바꿔야 할 때 생기는 일을 보고 막습니다.
@@ -66,7 +67,7 @@ const blocker = q.Blocker()
 end, unit):Apply(blocker)
 ```
 
-계산 뒤에 `:Apply(blocker)`를 붙입니다. 13장에서는 여기에 함수를 넘겼는데, `Blocker`도 넘길 수 있습니다. 돌려받은 것은 Blocker가 붙은 새 `State<string>`이고, 라벨에는 이것을 꽂아야 합니다.
+계산 뒤에 `:Apply(blocker)`를 붙입니다. 14장에서는 여기에 함수를 넘겼는데, `Blocker`도 넘길 수 있습니다. 돌려받은 것은 Blocker가 붙은 새 `State<string>`이고, 라벨에는 이것을 꽂아야 합니다.
 
 ```luau skip
     blocker:On()
@@ -144,8 +145,7 @@ print(label.Text)  --> 200 포인트
 
 ## 이해 점검
 
-```quiz
-# Blocker가 붙는 곳
+<Quiz title={"Blocker가 붙는 곳"}>
 
 `state:Apply(blocker)`를 불렀지만 프로퍼티에는 원래의 state를 꽂았습니다. `blocker:On()` 뒤에 값을 바꾸면 어떻게 되나요?
 
@@ -154,10 +154,10 @@ print(label.Text)  --> 200 포인트
 - [ ] 그 스크립트의 모든 `Source<T>`가 한꺼번에 막힙니다
 
 `:Apply(blocker)`는 state를 바꾸지 않고, Blocker가 붙은 새 `State<T>`를 돌려줍니다. 프로퍼티가 그것을 보고 있어야 알림이 붙잡힙니다.
-```
 
-```quiz
-# 막는 동안의 값
+</Quiz>
+
+<Quiz title={"막는 동안의 값"}>
 
 `Blocker`가 켜진 동안 소스에 값을 넣고, Blocker가 붙은 `State<T>`를 `:Get()`하면 어떻게 되나요?
 
@@ -166,13 +166,16 @@ print(label.Text)  --> 200 포인트
 - [ ] `:Get()`을 부르는 순간 붙잡혀 있던 알림이 나가 프로퍼티도 바뀝니다
 
 `Blocker`는 알림만 붙잡고 값은 막지 않습니다. 프로퍼티는 `:Off()` 때 바뀝니다.
-```
+
+</Quiz>
 
 ---
 
 ## 더 알고 싶다면
 
-- 붙잡은 알림을 버리고 푸는 `:OffWithoutEmit()`, 한 Blocker를 여러 곳에 붙일 때 — [레퍼런스: Blocker](../reference/sugar/06-blocker.md)
-- Blocker 아래에 있는 게이트와 직접 짜는 법 — [레퍼런스: `state:Gate(setup)`](../reference/core/03-state.md#stategatesetup)
-- "멎고 0.2초 뒤에 한 번" 같은 시간으로 막기 — [레퍼런스: Debounce / Throttle](../reference/sugar/03-debounce-throttle.md)
-- 스크롤 이벤트가 몰릴 때 Blocker로 접는 예 — [03. `Slot:List`로 긴 목록 다루기](../how-to/03-long-lists-and-windowing.md)
+- 붙잡은 알림을 버리고 푸는 `:OffWithoutEmit()`, 한 Blocker를 여러 곳에 붙일 때 — [레퍼런스: Blocker](/reference/sugar/06-blocker/)
+- Blocker 아래에 있는 게이트와 직접 짜는 법 — [레퍼런스: `state:Gate(setup)`](/reference/core/03-state/#stategatesetup)
+- "멎고 0.2초 뒤에 한 번" 같은 시간으로 막기 — [레퍼런스: Debounce / Throttle](/reference/sugar/03-debounce-throttle/)
+- 스크롤 이벤트가 몰릴 때 Blocker로 접는 예 — [03. `Slot:List`로 긴 목록 다루기](/how-to/03-long-lists-and-windowing/)
+
+<QuizResults />

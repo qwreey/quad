@@ -1,14 +1,13 @@
 ---
-title: "19. 값은 언제 흐르나 — 게으름 한 번에 보기"
+title: "20. 값은 언제 흐르나 — 게으름 한 번에 보기"
 description: "03장의 print 실험을 이어, 계산은 누군가 읽을 때 일어난다는 것과 Observer·Effect·Slot:List·Animate·Blocker가 언제 도는지를 한자리에서 봅니다"
 ---
+# [시작하기] 20. 값은 언제 흐르나 — 게으름 한 번에 보기
 
-import { Quiz, QuizResults } from 'starlight-quiz/components';
-
-> **대상 독자**: [18. 흐름을 잠시 막기](/getting-started/18-blocker/)를 끝낸 개발자
+> **대상 독자**: [19. 흐름을 잠시 막기](./19-blocker.md)를 끝낸 개발자
 > **목표**: "이 코드는 언제 도나"를 한 가지 원리로 설명하기
 
-[03장 3절](/getting-started/03-flowing-values/#3-값은-언제-흐를까)에서 `:Compute` 안에 print를 넣어 언제 다시 계산되는지 봤습니다. 그때는 그렇게 만든 `State<T>`가 늘 라벨에 꽂혀 있었습니다. 이 장에서는 아무 데도 꽂지 않은 것부터 같은 방법으로 봅니다. 새로 배우는 API는 없습니다.
+[03장 3절](./03-flowing-values.md#3-값은-언제-흐를까)에서 `:Compute` 안에 print를 넣어 언제 다시 계산되는지 봤습니다. 그때는 그렇게 만든 `State<T>`가 늘 라벨에 꽂혀 있었습니다. 이 장에서는 아무 데도 꽂지 않은 것부터 같은 방법으로 봅니다. 새로 배우는 API는 없습니다.
 
 이 장의 예제도 따로 돌려 보는 짧은 스크립트입니다.
 
@@ -116,13 +115,14 @@ observer:Subscribe()  --> 관측 60
 
 `:Compute`의 함수가 언제 몇 번 도는지는 읽는 쪽이 정합니다. 그래서 그 함수 안에서 다른 소스를 `:Set`하거나 바깥 상태를 고치면, 그 일이 언제 일어날지 알 수 없습니다. 계산 함수는 값을 읽어 새 값을 돌려주기만 하고, 바깥을 건드리는 일은 옵저버나 이펙트에 둡니다.
 
-여기까지면 화면을 만들기에 충분합니다. 다음 20장은 남이 쓴 코드를 읽을 때 도움이 되는 원리 하나를 봅니다.
+여기까지면 화면을 만들기에 충분합니다. 다음 21장은 남이 쓴 코드를 읽을 때 도움이 되는 원리 하나를 봅니다.
 
 ---
 
 ## 이해 점검
 
-<Quiz title={"아무도 읽지 않는 State"}>
+```quiz
+# 아무도 읽지 않는 State
 
 `:Compute`로 `State<T>`를 만들어 두고 아무 데도 꽂지 않은 채 소스에 두 번 값을 넣으면, 계산 함수는 몇 번 도나요?
 
@@ -131,10 +131,10 @@ observer:Subscribe()  --> 관측 60
 - [x] 한 번도 돌지 않습니다
 
 계산은 누군가 값을 읽을 때 일어납니다. `:Get()`으로 읽거나 프로퍼티에 꽂아야 비로소 한 번 돕니다.
+```
 
-</Quiz>
-
-<Quiz title={"알림이 두 길로 올 때"}>
+```quiz
+# 알림이 두 길로 올 때
 
 프로퍼티에 꽂힌 `State<T>` 하나가 소스를 직접 보면서, 그 소스에서 `:Compute`로 만든 다른 `State<T>`도 함께 봅니다. 소스에 값을 한 번 넣으면 앞의 `State<T>`의 계산 함수는 몇 번 도나요?
 
@@ -143,15 +143,12 @@ observer:Subscribe()  --> 관측 60
 - [ ] 한 번도 돌지 않습니다. 거쳐 오는 `State<T>`가 먼저 바뀌어야 합니다
 
 알림은 두 길로 오지만 계산은 값을 읽을 때 한 번입니다. 그 한 번에 거쳐 오는 `State<T>`도 새로 계산됩니다.
-
-</Quiz>
+```
 
 ---
 
 ## 더 알고 싶다면
 
-- `:Get`이 언제 계산하는지, 계산 함수 안에서 하면 안 되는 일 — [레퍼런스: State](/reference/core/03-state/)
-- 옵저버와 이펙트가 살아나는 두 길, 미뤘다가 다시 도는 규칙 — [레퍼런스: Observer / Effect](/reference/core/05-observer-effect/)
-- 바뀐 것을 어떻게 빨리 알아내는지, 안쪽 구조 — [Quadnomicon Vol. 1](/quadnomicon/01-revision-and-epochmap/)
-
-<QuizResults />
+- `:Get`이 언제 계산하는지, 계산 함수 안에서 하면 안 되는 일 — [레퍼런스: State](../reference/core/03-state.md)
+- 옵저버와 이펙트가 살아나는 두 길, 미뤘다가 다시 도는 규칙 — [레퍼런스: Observer / Effect](../reference/core/05-observer-effect.md)
+- 바뀐 것을 어떻게 빨리 알아내는지, 안쪽 구조 — [Quadnomicon Vol. 1](../quadnomicon/01-revision-and-epochmap.md)

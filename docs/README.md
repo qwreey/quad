@@ -24,7 +24,7 @@
 | 트랙 | 대상 독자 | 톤 | 핵심 목적 |
 |---|---|---|---|
 | **Overview** | 이미 Fusion·Vide·react-lua를 쓰며 "넘어올 값이 있나"를 판단하려는 엔지니어, quad v1 사용자 | 솔직, 대가를 같이 적음, 예정된 것은 예정으로 | 도구별 "잘하는 것 → 겪는 문제 → Quad의 풀이 → 넘어올/안 넘어올 이유", 차이표, 설계 선택과 대가, 없는 것의 이유(일부러/계획/한계); v1에서 무엇이 왜 달라졌고 어떤 틀로 옮기나 |
-| **Getting Started** | Quad를 처음 접하는 Roblox 개발자 | 친절, 선형, 최소 | 설치·설정부터 목록·애니메이션까지 카운터 하나를 키우며 완주 |
+| **Getting Started** | Quad를 처음 접하는 Roblox 개발자 | 친절, 선형, 최소 | 설치·설정부터 목록·애니메이션까지, 장마다 같은 카운터를 그 장에 필요한 만큼 새로 짜며 완주 |
 | **How-To Guides** | 실제 프로덕트에 도입하는 엔지니어 | 간결, 해결책 중심 | 컴포넌트 경계 규약, 폼 검증, 긴 목록, 외부 시그널, 테마, 헤드리스 테스트, `Claim`, v1 이관, 오버레이(모달·토스트·바깥 누름·Escape), 부록인 디버깅, 그리고 quad 위에 라이브러리 얹기 |
 | **API Reference** | 일상 사용자·프레임워크 확장자 | 엄밀한 시그니처·에러 문구 | 타입당 1페이지 심볼 룩업(core/sugar/roblox/extend), `q.Elem`은 표면만·Roblox 문서로 유도 |
 | **The Quadnomicon** | 프레임워크 설계자, 아키텍트 | 분석적, 한계를 숨기지 않음 | Revision/EpochMap, Slot 부분합 트리, 메모리 토폴로지, 마커 타입, 디스패치 엔진 등 내부 설계 |
@@ -40,7 +40,7 @@
 - [`03-from-the-web.md`](./overview/03-from-the-web.md) — 웹에서 오셨다면: React·Vue·Solid·Svelte 등 웹 프레임워크 경험이 있는 개발자를 위한 진입 페이지(내부론이 아니라 개념 대응표) — Signals/VDOM/키 리스트/ref/Context/양방향 바인딩/에러 바운더리/debounce·batch/포탈 등 웹 개념 열넷을 quad 대응 개념과 링크로 한 줄씩 대응시킨 표, quad 반응성이 SolidJS류 fine-grained와 같은 갈래이되 암묵적 추적을 거부한다는 짧은 설명, 없는 것(Suspense·exit animation 등)과 다른 관례(숫자 키/문자 키)를 정리. 랜딩 "React를 쓰다 오셨다면" 절이 이 페이지로 링크한다.
 
 ### Getting Started (시작하기) — 22편(선형 튜토리얼)
-각 장은 목표 한 줄 → (필요한 장에서는) 지금까지의 코드 → 이번에 바꾸는 몇 줄 → 실행하면 보이는 것 → 개념 한 문단 → 더 알고 싶다면 순서다. 곁가지는 질문 제목의 `<details>`로 접어 그 궁금증이 생기는 문장 바로 뒤에 두었고, 정리 장을 뺀 각 장 끝에 `## 이해 점검` 문항이 있다.
+각 장은 목표 한 줄 → 새로 나오는 줄 → 모아 보면(혼자 도는 전체 블록, 파일이 둘이면 코드 탭) → 실행하면 보이는 것 → 개념 한 문단 → 더 알고 싶다면 순서다. 곁가지는 질문 제목의 `<details>`로 접어 그 궁금증이 생기는 문장 바로 뒤에 두었고, 정리 장을 뺀 각 장 끝에 `## 이해 점검` 문항이 있다.
 - [`00-installation.md`](./getting-started/00-installation.md) — 까는 것만: 배포 경로 표(**pesde만 제공**), pesde 의존성 **셋**(`quad_types`도 직접 — 01의 타입 재수출이 그 링커를 쓴다), Rojo 매핑(rojo sourcemap으로 검증), 타입 검사 플래그(새 솔버 필수·한도 셋 권장). Wally·`.rbxm`은 `<details>` 하나로 접었다.
 - [`01-setup.md`](./getting-started/01-setup.md) — 프레임워크 설정하기: 설정 모듈 `ReplicatedStorage/Client/UI/Quad`(문자열 `@game/…` require + 타입 재수출 + `UseProvider`)와 진입점 `StarterPlayerScripts/Main`(첫 `ScreenGui`·확인용 라벨). quad-base/quad-roblox가 왜 나뉘는지가 여기서 나온다.
 - [`02-first-screen.md`](./getting-started/02-first-screen.md) — 첫 화면: `q.Elem "Frame"` 카드 + 라벨 자식. 문자 키=프로퍼티, 숫자 키=자식, `Parent`는 밖에서, 숏핸드 `UICorner`.
@@ -53,22 +53,23 @@
 - [`09-lifecycle-hooks.md`](./getting-started/09-lifecycle-hooks.md) — 생명주기: 만들어질 때(`q.PreRef`), 다 만들어졌을 때(`q.PostRef`, 부모는 보장하지 않음), 없어질 때(의존 없는 `q.Effect`의 뒤처리)를 `Ref`와 나란히 찍어 보고, 시점마다 그것을 줄인 훅 `q.OnCreated`/`q.OnRendered`/`q.OnDestroyed`의 런타임 모양을 보인다.
 - [`10-modifier.md`](./getting-started/10-modifier.md) — 스타일을 값으로: 숫자 키 자리에 `q.Modifier "Frame" {…}`(문자 키가 이김), 필드에 State가 흐른다, setter는 새 값을 돌려준다(불변), Modifier를 통째로 소스에 담지 않는다(`Quad0181`).
 - [`11-slot.md`](./getting-started/11-slot.md) — 자식이 들어갈 자리: `Slot`을 숫자 키 자리에, CRUD(빼면 파괴, 살리려면 `:Extract`), `Offset`/`Length`를 print로 확인, Slot in Slot, `Offset`으로 `LayoutOrder` 계산, 자리 하나를 `State`로 갈아 끼우기(옛 원소는 떼어질 뿐 — `q.dispose`/`:SetAndDispose`). `:List`는 암시만.
-- [`12-components.md`](./getting-started/12-components.md) — 컴포넌트로 쪼개기: 평범한 함수·props·둘 나란히(돌려주는 것은 11장의 원소 — 인스턴스·슬롯·State; 슬롯을 돌려주면 다른 슬롯에도 들어간다), 상태는 안에서 만들거나 밖에서 받은 원천을 되돌려 쓰고(체크박스), 자식은 11의 `Slot`을 `props.Children or q.None`으로 받는다.
-- [`13-functions.md`](./getting-started/13-functions.md) — 함수로 묶기: `State<T>`를 돌려주는 함수(`highlightColor`), 컴포넌트에 함수를 넘겨 안쪽 상태에 `Observer`를 거는 `props.Watch`, `:Apply`로 `q.Operator` 계산(인자 있는 연산은 불러서 넘긴다)과 Modifier에 스타일 함수 덧입히기, Hook 규칙이 없는 이유 한 문장.
-- [`14-lists.md`](./getting-started/14-lists.md) — 목록 만들기: 인자 없는 `q.Slot()`에 `:List`(데이터·`updateFn`·`keyFn`)를 걸어 `CounterBoard`가 항목마다 `Counter`를 만든다. 추가 버튼(`:Emit`, 늘어나기만 하는 `Id`), 반환 넷 표, 바뀌는 값은 `userdata`의 `Source`로, `Offset`이 필요할 때 `:Single`.
-- [`15-context.md`](./getting-started/15-context.md) — 층을 건너 값 넘기기: `Provider<T>` 모듈(`q.Context.Provider`), `q.Context():Set`으로 담아 `Ctx` prop으로 넘기고 `CounterBoard`는 모른 채 건넨다, 말단은 `:Get`(없으면 에러, `:Peek`은 `nil`). 트리 조회 없음, 만든 뒤 바꾼 값은 이미 뜬 카운터에 닿지 않는다.
-- [`16-store.md`](./getting-started/16-store.md) — 설정값 여럿을 한 곳에 담기: `q.Store`는 이름 붙은 `Source` 묶음(`settings.Step`은 넣은 그 `Source`), 15장의 `Context`에 `Provider<T>` 하나를 더 `:Set`해 싣고 `CounterBoard`는 그대로, 보폭 버튼으로 바꾼 값이 이미 뜬 카운터까지 퍼진다.
-- [`17-animation.md`](./getting-started/17-animation.md) — 움직이게 하기(바텀업): §1 `:Compute` 안에서 `q.Tween`을 직접 만들어 값마다 시간을 다르게, §1-1 `Started`/`Completed`/`Cancelled`로 끝났을 때 알기(소스를 거쳐 버튼 글자로, 16장의 보폭 글자 유지), §2 옵션이 늘 같으면 `:Apply(q.Animate { … })`. 끝에 17장 `Counter.luau` 전체.
-- [`18-blocker.md`](./getting-started/18-blocker.md) — 흐름을 잠시 막기(따로 돌리는 스크립트): 값 둘을 같이 바꾸면 중간 값이 한 번 쓰이는 것을 03장의 `print`로 보고, `q.Blocker`를 `:Compute` 뒤에 붙여 `:On()`/`:Off()`로 알림을 한 번에. 막는 동안에도 값은 최신, 일시정지는 `Blocker`를 따로.
-- [`19-laziness.md`](./getting-started/19-laziness.md) — 값은 언제 흐르나: 03장 3절의 `print` 실험을 이어, 읽는 쪽이 없으면 계산하지 않음·두 길로 알림이 와도 계산은 한 번·`Observer`/`Effect`는 스스로 돌고 살아나기 전 변경은 한 번, 앞 장의 자리(`Slot:List`·`Animate` 옵션·`Blocker`)를 한 표로. 그래서 계산 함수는 바깥을 고치지 않는다.
-- [`20-handlers.md`](./getting-started/20-handlers.md) — 자리에 놓인 값은 누가 처리하나(핸들러 맛보기): 자리마다 첫 승낙 핸들러가 맡는다(`q.Dispatch.listHandlers`/`getHandler`), `State<T>`는 한 겹 벗겨 아래로(`State<X>`가 되는가 = `X`가 되는가), 갈아 끼우면 앞의 것이 물러난다(`Effect` 뒤처리 한 번, 표 하나). 남의 코드를 읽을 수 있는 정도가 목표.
-- [`21-wrap-up.md`](./getting-started/21-wrap-up.md) — 정리: 00~20장 한 줄 요약, 화면을 내릴 때(`q.dispose`), 다음 읽을 곳, v1 콜아웃 `<details>`.
+- [`12-components.md`](./getting-started/12-components.md) — 컴포넌트로 쪼개기: 평범한 함수·props·둘 나란히(돌려주는 것은 11장의 원소; 슬롯을 돌려주면 다른 슬롯에도 들어간다), 상태는 안에서 만들거나 밖에서 받은 원천을 되돌려 쓰고(체크박스), 자식은 11의 `Slot`을 `props.Children or q.None`으로 받는다.
+- [`13-component-types.md`](./getting-started/13-component-types.md) — 컴포넌트에 타입 붙이기(`--!strict`): 설정 모듈에 마커 타입 재수출(`StateMarker`·`SourceMarker`·`SlotMarker`·`SlotElement`·`RefInMarker`·`ModifierInto`), props·반환 타입, 넘겨받는 자리는 마커로(전체형 `Slot<T>`는 T가 같아야 함), 메서드가 필요하면 `q.Marker.toSource`/`toState`.
+- [`14-functions.md`](./getting-started/14-functions.md) — 함수로 묶기: `State<T>`를 돌려주는 함수(`highlightColor`), 컴포넌트에 함수를 넘겨 안쪽 상태에 `Observer`를 거는 `props.Watch`, `:Apply`로 `q.Operator` 계산(인자 있는 연산은 불러서 넘긴다)과 Modifier에 스타일 함수 덧입히기, Hook 규칙이 없는 이유 한 문장.
+- [`15-lists.md`](./getting-started/15-lists.md) — 목록 만들기: 인자 없는 `q.Slot()`에 `:List`(데이터·`updateFn`·`keyFn`)를 걸어 `CounterBoard`가 항목마다 `Counter`를 만든다. 추가 버튼(`:Emit`, 늘어나기만 하는 `Id`), 반환 넷 표, 바뀌는 값은 `userdata`의 `Source`로, `Offset`이 필요할 때 `:Single`.
+- [`16-context.md`](./getting-started/16-context.md) — 층을 건너 값 넘기기: `Provider<T>` 모듈(`q.Context.Provider`), `q.Context():Set`으로 담아 `Ctx` prop으로 넘기고 `CounterBoard`는 모른 채 건넨다, 말단은 `:Get`(없으면 에러, `:Peek`은 `nil`). 트리 조회 없음, 만든 뒤 바꾼 값은 이미 뜬 카운터에 닿지 않는다.
+- [`17-store.md`](./getting-started/17-store.md) — 설정값 여럿을 한 곳에 담기: `q.Store`는 이름 붙은 `Source` 묶음(`settings.Step`은 넣은 그 `Source`), `Store<T>`를 `Context`에 담아 넘기고 `CounterBoard`는 그대로, 보폭 버튼으로 바꾼 값이 이미 뜬 카운터까지 퍼진다.
+- [`18-animation.md`](./getting-started/18-animation.md) — 움직이게 하기(바텀업): §1 `:Compute` 안에서 `q.Tween`을 직접 만들어 값마다 시간을 다르게, §1-1 `Started`/`Completed`/`Cancelled`로 끝났을 때 알기(소스를 거쳐 버튼 글자로), §2 옵션이 늘 같으면 `:Apply(q.Animate { … })`. 끝에 18장 `Counter.luau` 전체.
+- [`19-blocker.md`](./getting-started/19-blocker.md) — 흐름을 잠시 막기(따로 돌리는 스크립트): 값 둘을 같이 바꾸면 중간 값이 한 번 쓰이는 것을 03장의 `print`로 보고, `q.Blocker`를 `:Compute` 뒤에 붙여 `:On()`/`:Off()`로 알림을 한 번에. 막는 동안에도 값은 최신, 일시정지는 `Blocker`를 따로.
+- [`20-laziness.md`](./getting-started/20-laziness.md) — 값은 언제 흐르나: 03장 3절의 `print` 실험을 이어, 읽는 쪽이 없으면 계산하지 않음·두 길로 알림이 와도 계산은 한 번·`Observer`/`Effect`는 스스로 돌고 살아나기 전 변경은 한 번, 앞 장의 자리(`Slot:List`·`Animate` 옵션·`Blocker`)를 한 표로. 그래서 계산 함수는 바깥을 고치지 않는다.
+- [`21-handlers.md`](./getting-started/21-handlers.md) — 자리에 놓인 값은 누가 처리하나(핸들러 맛보기): 자리마다 첫 승낙 핸들러가 맡는다(`q.Dispatch.listHandlers`/`getHandler`), `State<T>`는 한 겹 벗겨 아래로(`State<X>`가 되는가 = `X`가 되는가), 갈아 끼우면 앞의 것이 물러난다(`Effect` 뒤처리 한 번, 표 하나). 남의 코드를 읽을 수 있는 정도가 목표.
+- [`22-wrap-up.md`](./getting-started/22-wrap-up.md) — 정리: 00~21장 한 줄 요약, 화면을 내릴 때(`q.dispose`), 다음 읽을 곳, v1 콜아웃 `<details>`.
 
 ### How-To Guides (실전 레시피) — 11편
 컴포넌트 경계 규약이 첫 장이다. 디버깅(10)은 순서 없는 부록이고, 11은 부록 뒤에 온다.
 - [`01-component-conventions.md`](./how-to/01-component-conventions.md) — 컴포넌트 경계 규약과 스타일 합성: props 두 부분의 규칙 넷, `props.X or None`(nil-hole), 우선순위 불변식 셋, 안쪽 요소에 꽂을 자리 `Spread`(먼저가 이김)와 Store·Context·Modifier·Spread·토큰 고르기, 자식은 `Slot`으로 받기, `Tag`/`Attr`, Hook 규칙 없는 팩토리와 `--!strict` 주석 안내, 체크리스트.
 - [`02-form-validation-pattern.md`](./how-to/02-form-validation-pattern.md) — 값을 밖에서 받는 체크박스로 시작해, 폼 상태를 테이블 하나로 묶어 컴포넌트에 주입하고, 후행 의존성 `:Compute`로 실시간 검증·버튼 제어, 제출 결과는 바깥이 관측, 입력 다듬기(원본은 입력창과 양방향·다듬은 값은 파생·표시 정리는 `FocusLost`).
-- [`03-long-lists-and-windowing.md`](./how-to/03-long-lists-and-windowing.md) — 긴 목록: 기본 계약은 [시작하기 14](./getting-started/14-lists.md)로 보내고, `LayoutOrder`/`Position` 바인딩·윈도잉·`Throttle`·"안 해주는 것"만 다룬다.
+- [`03-long-lists-and-windowing.md`](./how-to/03-long-lists-and-windowing.md) — 긴 목록: 기본 계약은 [시작하기 15](./getting-started/15-lists.md)로 보내고, `LayoutOrder`/`Position` 바인딩·윈도잉·`Throttle`·"안 해주는 것"만 다룬다.
 - [`04-network-and-input-bridge.md`](./how-to/04-network-and-input-bridge.md) — `RemoteEvent`·`UserInputService`를 `Source:Set`으로 격리, `Effect` cleanup과 생명주기 훅.
 - [`05-theme-and-dynamic-styling.md`](./how-to/05-theme-and-dynamic-styling.md) — 디자인 토큰, `state:Apply(q.Animate{...})`, `Modifier.Overridden`, 명시적 `q.Context`로 계층 건너 전달.
 - [`06-headless-testing.md`](./how-to/06-headless-testing.md) — 반응형 그래프(`Source`/`Compute`/`Store`/`Blocker`)는 평범한 `luau` CLI에서 실측된 require 경로로 그대로 검증됩니다. 프로바이더 주입·`Observer`/`Effect`의 생명주기 결합·`Slot` 조립은 공개 `quad-mock`이 아직 없어 자기 프로바이더가 필요합니다. 이 저장소 자체의 테스트는 `CONTRIBUTING.md`.

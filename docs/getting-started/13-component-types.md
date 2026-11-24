@@ -1,0 +1,217 @@
+---
+title: "13. 컴포넌트에 타입 붙이기"
+description: "--!strict에서 컴포넌트의 props와 돌려주는 값에 타입을 붙이고, 넘겨받는 자리는 마커 타입으로 받습니다"
+---
+# [시작하기] 13. 컴포넌트에 타입 붙이기
+
+> **대상 독자**: [12. 컴포넌트로 쪼개기](./12-components.md)를 끝낸 개발자
+> **목표**: `--!strict`에서 Counter와 Checkbox에 타입 붙이기
+
+지금까지 예제는 타입을 적지 않았습니다. 컴포넌트를 여러 곳에서 부르기 시작하면, props를 잘못 넘기는 실수를 타입 검사로 잡는 편이 좋습니다.
+
+---
+
+## 1. 설정 모듈에서 타입 꺼내기
+
+```luau skip
+export type StateMarker<T> = QuadTypes.StateMarker<T>
+export type SourceMarker<T> = QuadTypes.SourceMarker<T>
+export type SlotMarker<T> = QuadTypes.SlotMarker<T>
+export type SlotElement<T> = QuadTypes.SlotElement<T>
+export type RefInMarker<T> = QuadTypes.RefInMarker<T>
+export type ModifierInto<C> = QuadRobloxModule.ModifierInto<C>
+```
+
+01장의 설정 모듈이 `State<T>`를 다시 내보내 `q.State<number>`처럼 적게 했듯이, 컴포넌트에 쓸 타입 여섯을 더합니다. 하나하나는 아래에서 봅니다.
+
+`ModifierInto<C>`는 quad_roblox 패키지가 내보내므로, 그 패키지를 통째로 받아 둡니다.
+
+```luau
+--!strict
+-- 새 파일: ReplicatedStorage/Client/UI/Quad — 01장의 설정 모듈에 타입 여섯을 더한 것
+const Quad = require("@game/ReplicatedStorage/roblox_packages/quad_base")
+const QuadRobloxModule = require("@game/ReplicatedStorage/roblox_packages/quad_roblox")
+const QuadTypes = require("@game/ReplicatedStorage/roblox_packages/quad_types")
+
+export type State<T> = QuadTypes.State<T>
+export type Source<T> = QuadTypes.Source<T>
+export type Slot<T> = QuadTypes.Slot<T>
+export type StateData<T> = QuadTypes.StateData<T>
+export type Provider<T> = QuadTypes.Provider<T>
+export type Context = QuadTypes.Context
+export type Ref<T> = QuadTypes.Ref<T>
+export type Observer = QuadTypes.Observer
+export type Effect = QuadTypes.Effect
+
+-- 컴포넌트가 넘겨받는 자리의 타입
+export type StateMarker<T> = QuadTypes.StateMarker<T>
+export type SourceMarker<T> = QuadTypes.SourceMarker<T>
+export type SlotMarker<T> = QuadTypes.SlotMarker<T>
+export type SlotElement<T> = QuadTypes.SlotElement<T>
+export type RefInMarker<T> = QuadTypes.RefInMarker<T>
+export type ModifierInto<C> = QuadRobloxModule.ModifierInto<C>
+
+return Quad:UseProvider(QuadRobloxModule.QuadRoblox)
+```
+
+---
+
+## 2. props에 타입 붙이기
+
+```luau skip
+type CounterProps = {
+    read Label: string,
+    read Start: number?,
+    read Children: q.SlotMarker<Instance>?,
+}
+
+return function(props: CounterProps): Frame
+```
+
+props는 테이블 타입으로 적고, 돌려주는 값의 타입도 적습니다.
+
+Children에는 `q.Slot<Instance>`가 아니라 `q.SlotMarker<Instance>`를 적었습니다. `Slot<Instance>` 자리는 T가 정확히 같은 슬롯만 받아서, 부르는 쪽이 넘기는 `q.Slot { TextLabel {…} }`(`Slot<TextLabel>`)은 타입 에러가 납니다. 넘겨받아 자리에 놓기만 하는 prop은 이렇게 마커 타입으로 받습니다. 마커는 메서드가 없는 대신 더 좁은 타입도 받습니다.
+
+| 넘겨받는 것 | 타입 |
+|---|---|
+| 슬롯 | `q.SlotMarker<Instance>` |
+| 원소 하나 | `q.SlotElement<Instance>` |
+| 읽기만 하는 State | `q.StateMarker<T>` |
+| `:Set`까지 하는 소스 | `q.SourceMarker<T>` |
+| Modifier | `q.ModifierInto<TextButton>` |
+| Ref | `q.RefInMarker<TextButton?>` |
+
+`--!strict`에서는 `:Compute`에 넘기는 함수의 인자에도 `q.StateData<T>`를 적습니다.
+
+```luau
+--!strict
+-- 새 파일: ReplicatedStorage/Client/UI/Counter
+const q = require("./Quad")
+
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
+
+type CounterProps = {
+    read Label: string,
+    read Start: number?,
+    read Children: q.SlotMarker<Instance>?,
+}
+
+return function(props: CounterProps): Frame
+    const count = q.Source(props.Start or 0)
+
+    const countText = count:Compute(function(c: q.StateData<number>): string
+        return `{props.Label}: {c:Get()}`
+    end)
+
+    return Frame {
+        Size = UDim2.fromOffset(200, 120),
+        BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+        UICorner = 12,
+
+        TextLabel {
+            Position = UDim2.fromOffset(12, 0),
+            Size = UDim2.new(1, -24, 0, 48),
+            BackgroundTransparency = 1,
+            TextColor3 = Color3.fromRGB(255, 255, 255),
+            TextScaled = true,
+            Text = countText,
+        },
+
+        TextButton {
+            Size = UDim2.new(1, -24, 0, 40),
+            Position = UDim2.new(0, 12, 1, -52),
+            BackgroundColor3 = Color3.fromRGB(0, 162, 255),
+            TextColor3 = Color3.fromRGB(255, 255, 255),
+            Text = "+ 1",
+            UICorner = 8,
+
+            Activated = function()
+                count:Set(count:Get() + 1)
+            end,
+        },
+
+        props.Children or q.None,
+    }
+end
+```
+
+---
+
+## 3. 넘겨받은 값에 메서드 쓰기 — `q.Marker`
+
+```luau skip
+    const checked = q.Marker.toSource(props.Value)
+```
+
+마커에는 `:Get`이나 `:Set` 같은 메서드가 없습니다. 프로퍼티나 자리에 그대로 꽂을 때는 그대로 쓰고, 메서드가 필요하면 `q.Marker.toSource`나 `q.Marker.toState`로 돌려받습니다. 같은 값이 돌아오고, 타입만 메서드가 있는 쪽으로 바뀝니다.
+
+```luau
+--!strict
+-- 새 파일: ReplicatedStorage/Client/UI/Checkbox
+const q = require("./Quad")
+
+const TextButton = q.Elem "TextButton"
+
+type CheckboxProps = {
+    read Label: string,
+    read Value: q.SourceMarker<boolean>,
+}
+
+return function(props: CheckboxProps): TextButton
+    const checked = q.Marker.toSource(props.Value)
+
+    return TextButton {
+        Size = UDim2.new(1, 0, 0, 32),
+        BackgroundTransparency = 1,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        Text = checked:Compute(function(c: q.StateData<boolean>): string
+            return `{if c:Get() then "☑" else "☐"} {props.Label}`
+        end),
+
+        Activated = function()
+            checked:Set(not checked:Get())
+        end,
+    }
+end
+```
+
+부르는 쪽은 12장과 같습니다. `q.Source(false)`를 그대로 넘기면 됩니다.
+
+---
+
+## 이해 점검
+
+```quiz
+# 넘겨받아 자리에 놓기만 하는 슬롯
+
+부르는 쪽이 넘긴 슬롯을 숫자 키 자리에 놓기만 하는 prop에는 어떤 타입을 적나요?
+
+- [ ] `q.Slot<Instance>`
+- [x] `q.SlotMarker<Instance>`
+- [ ] `Instance`
+
+`Slot<Instance>` 자리는 T가 정확히 같은 슬롯만 받아서 `Slot<TextLabel>`을 넘기면 타입 에러가 납니다. 마커는 더 좁은 타입도 받습니다.
+```
+
+```quiz
+# 마커로 받은 소스에 값 넣기
+
+`q.SourceMarker<boolean>`으로 받은 값에 `:Set`을 하려면 어떻게 하나요?
+
+- [ ] 마커에 바로 `:Set`을 부릅니다
+- [x] `q.Marker.toSource`로 돌려받아 `:Set`을 부릅니다
+- [ ] `q.Source`로 새 소스를 만들어 감쌉니다
+
+마커에는 메서드가 없습니다. `q.Marker.toSource`가 같은 소스를 메서드가 있는 타입으로 돌려줍니다. 새 소스를 만들면 부르는 쪽의 소스와 이어지지 않습니다.
+```
+
+---
+
+## 더 알고 싶다면
+
+- 리터럴과 State를 둘 다 받는 prop, 제네릭 컴포넌트의 타입, 옵셔널 자리에서 전체형 타입이 검사되지 않는 한계 — [01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md)
+- `q.Marker.toState` / `q.Marker.toSource` — [레퍼런스: State](../reference/core/03-state.md#qmarkertostatem)
+- 원소 타입 `SlotElement<T>` — [레퍼런스: Slot](../reference/core/06-slot.md)

@@ -23,8 +23,20 @@ end
 
 quad에서 컴포넌트는 props 테이블을 받아 원소를 돌려주는 함수입니다. 바뀌어야 할 값은 props에서 받고, 상태는 함수 안에서 만듭니다.
 
-`src/client/UI/Counter.luau`를 만들고, 카운터를 그리로 옮깁니다. 옮기는 것은 카운트, 라벨, 버튼뿐입니다. 05~10장에서 카드에 붙인 태그, 속성, Ref, 관측, 이펙트, 훅, Modifier는 가져가지 않습니다. 버튼 색은 색 하나로 둡니다([13장](./13-functions.md)에서 `:Compute`로 바꿉니다).
+`src/client/UI/Counter.luau`를 새로 만듭니다. 앞 장들의 카운터와 같은 모양인데, 이름과 시작 값을 props에서 받습니다.
 
+
+```luau skip
+const Counter = require("@game/ReplicatedStorage/Client/UI/Counter")
+…
+    Counter { Label = "왼쪽", Start = 0 },
+```
+
+진입점에서는 모듈을 require해 받고, `Frame { … }`처럼 부릅니다.
+
+진입점의 screen 아래는 새로 씁니다. 카운터 둘을 나란히 놓습니다. 모아 보면 이렇습니다.
+
+<!-- tabs: Counter.luau, Main.client.luau -->
 ```luau
 -- 새 파일: ReplicatedStorage/Client/UI/Counter
 const q = require("./Quad")     -- 같은 폴더의 설정 모듈
@@ -70,22 +82,6 @@ return function(props)
 end
 ```
 
-이제 진입점에서 이 모듈을 부릅니다.
-
-```luau skip
-const Counter = require("@game/ReplicatedStorage/Client/UI/Counter")
-```
-
-진입점은 모듈을 require해서 받습니다.
-
-```luau skip
-    Counter { Label = "왼쪽", Start = 0 },
-```
-
-부르는 모양은 `Frame { … }`과 같습니다. 숫자 키 자리에 놓았으니, 돌려받은 프레임이 그 자리의 자식이 됩니다.
-
-진입점에서는 02~10장에서 screen에 붙인 card와 06장의 이름 UI를 지우고, 그 자리에 카운터 둘을 놓습니다. 모아 보면 이렇습니다.
-
 ```luau
 -- 파일 머리: 01장의 줄 아래에 생성자와 Counter를 둔다
 const Frame = q.Elem "Frame"
@@ -109,12 +105,13 @@ const row = Frame {
 }
 row.Parent = screen
 ```
+<!-- /tabs -->
 
 **실행하면** 카운터 두 개가 나란히 뜨고, 각자 따로 셉니다.
 
 Counter를 부를 때마다 함수가 한 번 돌고, 그때 만든 count가 그 카운터의 상태가 됩니다. 함수가 다시 도는 일은 없습니다. 화면이 바뀌는 것은 지금까지처럼 값이 흐르기 때문입니다.
 
-### 1-1. 슬롯이나 State를 돌려주는 컴포넌트
+### 1-1. 슬롯을 돌려주는 컴포넌트
 
 형제 여럿을 돌려주고 싶을 때는 감싸는 Frame을 만드는 대신 슬롯을 돌려줍니다. 슬롯은 재귀적이라, 그 반환값을 다른 슬롯에 넣어도 됩니다.
 
@@ -138,19 +135,11 @@ list:Add(Pair { A = "3", B = "4" })
 print(#host:GetChildren(), list.Length:Get())   --> 4  4
 ```
 
-있다가 없다가 하는 것은 인스턴스를 담은 `State<T>`를 돌려줍니다. 11장 7절의 자리에 놓이는 것과 같습니다.
-
-```luau skip
-return props.Show:Compute(function(s)
-    return if s:Get() then TextLabel { Text = "힌트" } else q.None
-end)
-```
-
 ---
 
 ## 2. 상태를 밖에서 받기
 
-체크박스는 켜졌는지를 자기보다 그것을 놓은 쪽이 알아야 합니다. 이럴 때는 부르는 쪽이 소스를 만들어 넘기고, 컴포넌트는 그것을 읽어 그리고 눌리면 `:Set`합니다.
+체크박스는 켜졌는지를 자기보다 그것을 놓은 쪽이 알아야 합니다. 이럴 때는 부르는 쪽이 소스를 만들어 넘기고, 컴포넌트는 그것을 읽어 반영하고, 눌리면 `:Set`합니다.
 
 ```luau skip
     const checked = props.Value
@@ -158,8 +147,9 @@ end)
 
 컴포넌트는 소스를 만들지 않고, 받은 것을 그대로 씁니다.
 
-`src/client/UI/Checkbox.luau`를 만들고 아래를 넣습니다.
+`src/client/UI/Checkbox.luau`를 새로 만듭니다. 부르는 쪽은 소스를 만들어 넘기고, 같은 소스로 자기 라벨도 그립니다.
 
+<!-- tabs: Checkbox.luau, Main.client.luau -->
 ```luau
 -- 새 파일: ReplicatedStorage/Client/UI/Checkbox
 const q = require("./Quad")
@@ -184,8 +174,6 @@ return function(props)
     }
 end
 ```
-
-부르는 쪽은 소스를 만들어 넘기고, 같은 소스로 자기 라벨도 그립니다.
 
 ```luau
 -- 파일 머리
@@ -220,6 +208,7 @@ const panel = Frame {
 }
 panel.Parent = screen
 ```
+<!-- /tabs -->
 
 **실행하면** 체크박스를 누를 때마다 글자 앞의 ☐와 ☑가 바뀌고, 아래 라벨도 꺼짐과 켜짐으로 따라 바뀝니다.
 
@@ -255,15 +244,48 @@ Counter가 돌려주는 프레임의 마지막 자리에 이 줄을 더합니다
     },
 ```
 
-부르는 쪽은 넣을 것을 `q.Slot`으로 싸서 넘깁니다. `Children`이라는 이름은 이 문서가 따르는 관례입니다.
+부르는 쪽은 넣을 것을 `q.Slot`으로 싸서 넘깁니다. props 이름은 정하기 나름이라, 자식 자리가 둘이면 LeftChildren, RightChildren처럼 둘을 받아도 됩니다.
 
 **실행하면** 오른쪽 카운터 안에만 라벨이 하나 더 붙습니다.
 
-Children을 넘기지 않은 왼쪽 카운터에서는 `props.Children`이 비어 있어 `q.None`이 그 자리에 들어갑니다. 이것은 자리를 채우되 아무것도 만들지 않는 값입니다.
+Children을 넘기지 않은 왼쪽 카운터에서는 `props.Children`이 비어 있어 `q.None`이 그 자리에 들어갑니다. `q.None`은 4절에서 봅니다.
 
-`or q.None`은 빼면 안 됩니다. 숫자 키 자리는 1번부터 빈틈없이 이어져야 하는데, 값이 nil이면 그 자리가 구멍이 됩니다. 지금은 마지막 자리라 우연히 넘어가지만, 뒤에 원소를 하나라도 더 붙이는 순간 에러가 납니다.
+---
 
-조건에 따라 넣고 빼는 자식도 같은 값으로 씁니다. `(showBadge and Badge) or q.None`처럼 적습니다. 뒤의 or q.None이 없으면 showBadge가 거짓일 때 false가 그 자리에 남아 에러가 납니다. 바깥에서 받은 Modifier나 Ref를 꽂을 때도 `props.Modifier or q.None`처럼 같은 모양입니다.
+## 4. 비어 있을 수 있는 자리 — `q.None`
+
+`q.None`은 자리만 채우고 아무 일도 하지 않는 값입니다.
+
+중괄호 안에 이름 없이 적은 값은 차례로 1번, 2번… 자리가 됩니다. 그중 하나가 nil이면 그 번호가 비어 에러가 납니다.
+
+```luau skip
+const box = Frame {
+    props.Badge,       --> Quad0023: 1번 자리가 nil입니다
+    TextLabel { Text = "본문" },
+}
+```
+
+없을 수도 있는 값에는 `or q.None`을 붙입니다. 자식이든 태그든 Modifier든 같습니다.
+
+```luau
+-- 새 예시: 별도 스크립트
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+
+local function Card(props)
+    return Frame {
+        props.Tag or q.None,
+        props.Modifier or q.None,
+        props.Badge or q.None,
+        if props.Pinned then TextLabel { Text = "고정" } else q.None,
+
+        TextLabel { Text = "본문" },
+    }
+end
+
+const card = Card {}
+print(#card:GetChildren())   --> 1
+```
 
 ---
 
@@ -288,9 +310,9 @@ Children을 넘기지 않은 왼쪽 카운터에서는 `props.Children`이 비�
 
 - [ ] `q.None`이 빈 Frame을 하나 만들어 크기를 지켜 주기 때문입니다
 - [ ] `props.Children`이 없으면 그 자리에 빈 슬롯이 자동으로 생기기 때문입니다
-- [x] 값이 nil이면 그 자리가 구멍이 되어, 뒤에 원소가 더 붙으면 에러가 나기 때문입니다
+- [x] 값이 nil이면 그 번호의 자리가 비어 에러가 나기 때문입니다
 
-`q.None`은 아무것도 만들지 않고 자리만 채웁니다. 그래서 없을 수도 있는 값을 숫자 키 자리에 꽂을 때는 `or q.None`을 붙입니다.
+`q.None`은 아무 일도 하지 않고 자리만 채웁니다. 그래서 없을 수도 있는 값에는 `or q.None`을 붙입니다.
 ```
 
 ---

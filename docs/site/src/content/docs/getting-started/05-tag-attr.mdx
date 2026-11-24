@@ -10,8 +10,6 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 지금까지 숫자 키 자리에는 자식만 넣었습니다. 이 장에서는 인스턴스 자신에 붙는 표시 둘을 넣습니다. CollectionService의 태그와 인스턴스의 Attribute입니다.
 
-04장 코드에 이어서 카드를 고칩니다.
-
 ---
 
 ## 1. 태그 붙이기 — `q.Tag`
@@ -20,7 +18,7 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
     q.Tag("MyUI", "Card"),
 ```
 
-카드의 숫자 키 자리에 이 줄을 놓으면 태그 MyUI와 Card가 붙습니다. 자식과 같은 자리지만 자식이 생기지는 않습니다.
+카드의 숫자 키 자리에 이 줄을 놓으면 태그 MyUI와 Card가 붙습니다.
 
 태그는 이름의 집합입니다. 이름이 있거나 없거나뿐이고, 순서나 개수는 없습니다. 같은 이름을 두 번 적어도 하나입니다. `q.Tag()`는 빈 집합입니다.
 
@@ -34,16 +32,21 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
     end),
 ```
 
-태그 자리에 `State<T>`를 놓으면, 그것이 내놓는 태그가 붙습니다. 짝수가 아니면 빈 태그 `q.Tag()`를 내놓아 아무 태그도 붙이지 않습니다.
+숫자 키 자리에 태그를 내놓는 `State<T>`를 놓으면, 그 태그가 붙고 값을 따라 바뀝니다.
 
 모아 보면 이렇습니다.
 
 ```luau
 -- 파일 머리
 const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
 
--- … screen 줄 아래에 이어집니다(countText는 04장 그대로)
+-- … screen 줄 아래에 이어집니다
 const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
 
 const card = Frame {
     q.Tag("MyUI", "Card"),
@@ -51,7 +54,29 @@ const card = Frame {
         return if c:Get() % 2 == 0 then q.Tag("Even") else q.Tag()
     end),
 
-    -- …프로퍼티와 라벨·버튼은 04장 그대로…
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+    UICorner = 12,
+
+    TextLabel {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
+    },
+
+    TextButton {
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
+        Text = "+ 1",
+
+        Activated = function()
+            count:Set(count:Get() + 1)
+        end,
+    },
 }
 card.Parent = screen
 ```
@@ -106,14 +131,17 @@ Attribute를 지우려면 그 값을 `q.None`으로 바꿉니다.
 ```luau
 -- 파일 머리
 const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
 
--- … screen 줄 아래에 이어집니다(countText는 04장 그대로)
+-- … screen 줄 아래에 이어집니다
 const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
 const active = q.Source(true)
 
 const card = Frame {
-    q.Tag("MyUI", "Card"),
-    -- …1-1절의 짝수 태그 그대로…
     q.Attr {
         Kind = "counter",
         Count = count,
@@ -121,7 +149,29 @@ const card = Frame {
         Pinned = false,
     },
 
-    -- …프로퍼티와 라벨·버튼은 04장 그대로…
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+    UICorner = 12,
+
+    TextLabel {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
+    },
+
+    TextButton {
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
+        Text = "+ 1",
+
+        Activated = function()
+            count:Set(count:Get() + 1)
+        end,
+    },
 }
 card.Parent = screen
 
@@ -133,7 +183,7 @@ active:Set(q.None)
 print(card:GetAttribute("Active"))  --> nil
 ```
 
-**실행하면** 카드에 Kind, Count, Active, Pinned 네 Attribute가 심깁니다. Studio 속성 창 아래쪽 **Attributes** 칸에서 볼 수 있습니다. Count는 버튼을 누를 때마다 따라 오르고, `active:Set(q.None)` 뒤에는 Active가 사라집니다. 확인이 끝나면 `print`와 `:Set` 줄은 지웁니다.
+**실행하면** 카드에 Kind, Count, Active, Pinned 네 Attribute가 심기고, `active:Set(q.None)` 뒤에는 Active가 사라집니다. Count는 버튼을 누를 때마다 따라 오릅니다. Studio 속성 창 아래쪽 **Attributes** 칸에서 볼 수 있습니다.
 
 ### 2-1. 합치기
 
@@ -161,27 +211,25 @@ const box = Frame {
 }
 ```
 
-붙인 태그와 Attribute는 Roblox 기능 그대로라서, 스타일시트(StyleRule)의 선택자나 QueryDescendants 같은 Roblox 함수로 고를 수 있습니다. 자세한 것은 아래 Roblox 문서에 있습니다. quad 코드 안에서 만든 인스턴스를 잡아 쓸 때는 [07장](/getting-started/07-ref/)의 `Ref<T>`를 씁니다.
-
 ---
 
 ## 이해 점검
 
 <Quiz title={"값에 따라 바뀌는 태그"}>
 
-카드에 붙는 태그를 값에 따라 바꾸려면 어떻게 하나요?
+인스턴스에 붙는 태그를 값에 따라 바꾸려면 어떻게 하나요?
 
-- [x] 태그를 내놓는 `State<T>`를 태그 자리에 놓습니다
+- [x] 태그를 내놓는 `State<T>`를 숫자 키 자리에 놓습니다
 - [ ] `q.Tag(state)`처럼 `State<T>`를 `q.Tag`에 바로 넘깁니다
 - [ ] 태그는 만들 때 한 번 정해지므로 바꿀 수 없습니다
 
-태그 자리에 놓은 `State<T>`가 새 태그를 내놓으면 붙은 태그도 따라 바뀝니다. `q.Tag`는 문자열이나 `Tag`만 받아서, `State<T>`를 넘기면 에러가 납니다.
+숫자 키 자리에 놓은 `State<T>`가 새 태그를 내놓으면 붙은 태그도 따라 바뀝니다. `q.Tag`의 이름 자리에는 `State<T>`가 올 수 없어서, 넘기면 에러가 납니다.
 
 </Quiz>
 
 <Quiz title={"Attribute 지우기"}>
 
-`Active = active`로 심은 Attribute를 카드에서 지우려면 어떻게 하나요?
+`Active = active`로 심은 Attribute를 지우려면 어떻게 하나요?
 
 - [x] `active:Set(q.None)`
 - [ ] `active:Set(false)`

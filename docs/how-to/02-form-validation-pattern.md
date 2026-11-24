@@ -18,7 +18,7 @@ description: "값을 밖에서 받는 체크박스에서 시작해, 폼 상태�
 3. 모든 필드가 유효할 때만 제출 버튼을 활성화하고 색을 바꾼다.
 4. **제출 결과는 폼이 아니라 바깥이 처리한다** — 서버로 보내는 것도, 다음 화면으로 넘기는 것도 폼의 일이 아닙니다.
 
-`q.Store`는 [시작하기 16](../getting-started/16-store.md)에서 봤습니다 — 이름 붙은 `Source`들을 한 테이블에 담는 묶음이고, 전체 표면은 [레퍼런스: `Store`](../reference/core/04-store.md)에 있습니다.
+`q.Store`는 [시작하기 17](../getting-started/17-store.md)에서 봤습니다 — 이름 붙은 `Source`들을 한 테이블에 담는 묶음이고, 전체 표면은 [레퍼런스: `Store`](../reference/core/04-store.md)에 있습니다.
 
 `Store`에 원본 입력값을 모으고 `:Compute`로 판정을 파생시키면 앞의 셋이 전부
 선언으로 끝나고, 그 묶음을 **컴포넌트 밖에서 만들어 props로 넣으면** 넷째도
@@ -302,7 +302,7 @@ local screen = q.Elem "ScreenGui" {
   한 번 불리므로(숫자 키 자리에 놓기 전에 이미 1회), 아직 제출이 없는 상태를
   `nil`로 걸러내야 합니다. 제출 버튼을 누르면 그때 2회째가 오고, 그 시점의
   `Submitted`에 방금 적힌 payload가 들어 있습니다.
-- **관측도 화면과 함께 죽습니다.** `q.dispose(screen)`(quad가 관리하는 값을 확인하며 파괴하는 정본 경로 — [시작하기 21](../getting-started/21-wrap-up.md))으로 화면을 내린 뒤에 `Submitted`를 바꿔도
+- **관측도 화면과 함께 죽습니다.** `q.dispose(screen)`(quad가 관리하는 값을 확인하며 파괴하는 정본 경로 — [시작하기 22](../getting-started/22-wrap-up.md))으로 화면을 내린 뒤에 `Submitted`를 바꿔도
   콜백은 더 불리지 않습니다. 화면보다 오래 사는 소비자가
   필요하면 숫자 키 자리 대신 `observer:Subscribe()`로 전역 구독을 잡으세요 —
   대신 그 수명은 직접 책임집니다([레퍼런스: `Observer`](../reference/core/05-observer-effect.md)).

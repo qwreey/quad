@@ -214,6 +214,37 @@ def expand_quizzes(text):
         return f'<Quiz{attr}>\n\n{inner}\n\n</Quiz>'
     return QUIZ_FENCE.sub(rep, text), count
 
+TABS_BLOCK = re.compile(r'^<!--\s*tabs:\s*(.*?)\s*-->\n(.*?)\n<!--\s*/tabs\s*-->[ \t]*$', re.M | re.S)
+TABS_FENCE = re.compile(r'^```[^\n]*\n.*?\n```[ \t]*$', re.M | re.S)
+TABS_IMPORT = "import { Tabs, TabItem } from '@astrojs/starlight/components';"
+
+def expand_tabs(text):
+    """`<!-- tabs: A, B -->` ~ `<!-- /tabs -->` 사이의 코드 펜스를 Starlight `<Tabs>`로 편다 — 펜스 하나가 탭 하나,
+    라벨은 여는 주석에 적은 순서대로. 정본(GitHub)에서는 주석이 숨고 펜스가 차례로 보인다. 펜스 수와 라벨 수가
+    다르면 정본 실수라 멈춘다. 반환값 (변환된 텍스트, 블록 개수) — 개수가 0보다 크면 호출자가 import를 끼운다.
+    여는/닫는 태그 안쪽에 빈 줄을 두는 이유는 `expand_quizzes`와 같다(MDX가 자식을 마크다운으로 파싱하게)."""
+    count = 0
+    def rep(m):
+        nonlocal count
+        count += 1
+        labels = [l.strip() for l in m.group(1).split(',') if l.strip()]
+        fences = TABS_FENCE.findall(m.group(2))
+        if len(fences) != len(labels):
+            sys.exit(f"tabs: {len(labels)} labels but {len(fences)} code fences: {m.group(1)!r}")
+        items = '\n\n'.join(f'<TabItem label={json.dumps(l, ensure_ascii=False)}>\n\n{f}\n\n</TabItem>' for l, f in zip(labels, fences))
+        return f'<Tabs>\n\n{items}\n\n</Tabs>'
+    return TABS_BLOCK.sub(rep, text), count
+
+def insert_import(text, line):
+    """frontmatter 바로 뒤에 import 한 줄을 끼운다(`insert_quiz_import`와 같은 자리)."""
+    lines = text.split('\n')
+    i = 1
+    while i < len(lines) and lines[i].strip() != '---':
+        i += 1
+    i += 1
+    lines[i:i] = ['', line, '']
+    return '\n'.join(lines)
+
 def insert_quiz_import(text):
     """frontmatter(첫 줄 `---` ~ 닫는 `---`) 바로 뒤에 퀴즈 컴포넌트 import를 끼운다. 호출 시점엔 텍스트가 이미
     `---\\n`으로 시작함이 보장돼 있다(main()의 frontmatter 체크)."""
@@ -232,10 +263,13 @@ def transform(src_path, text):
     `<QuizResults />`를 붙인 뒤 (출력, True)를 반환 — 호출자가 사본 확장자를 `.mdx`로 바꾼다."""
     out = strip_h1(convert(src_path, text))
     out, quiz_count = expand_quizzes(out)
+    out, tabs_count = expand_tabs(out)
     out = rewrite_assets(alerts_to_asides(self_close_void_tags(escape_code_tag_braces(strip_html_comments(out)))))
     if quiz_count:
         out = insert_quiz_import(out).rstrip('\n') + '\n\n<QuizResults />\n'
-    return out, bool(quiz_count)
+    if tabs_count:
+        out = insert_import(out, TABS_IMPORT)
+    return out, bool(quiz_count or tabs_count)
 
 def strip_h1(text):
     lines = text.split('\n')
