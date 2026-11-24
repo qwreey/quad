@@ -17,10 +17,12 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 ## 1. 태그 붙이기 — `q.Tag`
 
 ```luau skip
-    q.Tag("Card"),
+    q.Tag("MyUI", "Card"),
 ```
 
-카드의 숫자 키 자리에 이 줄을 놓으면 태그 `Card`가 붙습니다. 자식과 같은 자리지만 자식이 생기지는 않습니다.
+카드의 숫자 키 자리에 이 줄을 놓으면 태그 MyUI와 Card가 붙습니다. 자식과 같은 자리지만 자식이 생기지는 않습니다.
+
+태그는 이름의 집합입니다. 이름이 있거나 없거나뿐이고, 순서나 개수는 없습니다. 같은 이름을 두 번 적어도 하나입니다. `q.Tag()`는 빈 집합입니다.
 
 ### 1-1. 값에서 나오는 태그
 
@@ -44,7 +46,7 @@ const Frame = q.Elem "Frame"
 const count = q.Source(0)
 
 const card = Frame {
-    q.Tag("Card"),
+    q.Tag("MyUI", "Card"),
     count:Compute(function(c)
         return if c:Get() % 2 == 0 then q.Tag("Even") else q.Tag()
     end),
@@ -54,9 +56,29 @@ const card = Frame {
 card.Parent = screen
 ```
 
-**실행하면** 처음엔 카드에 `Card`와 `Even`이 붙어 있습니다. 버튼을 누를 때마다 Even이 떨어졌다 붙었다 하고, Card는 계속 붙어 있습니다.
+**실행하면** 처음엔 카드에 MyUI, Card, Even이 붙어 있습니다. 버튼을 누를 때마다 Even이 떨어졌다 붙었다 하고, 나머지 둘은 계속 붙어 있습니다.
 
 Studio 탐색기에서 카드를 고르면 속성 창 아래쪽 **Tags** 칸에서 볼 수 있습니다.
+
+### 1-2. 합치기
+
+`q.Tag`의 이름 자리에는 다른 태그도 올 수 있습니다. 집합이 펴져서 하나가 됩니다.
+
+```luau
+const base = q.Tag("MyUI", "Card")
+const even = q.Tag(base, "Even")
+print(even:Contains("MyUI"), even:Contains("Even"))   --> true  true
+```
+
+그래서 1-1절의 태그는 이렇게도 씁니다. 한 자리에서 집합 전체를 내놓는 모양입니다.
+
+```luau skip
+    count:Compute(function(c)
+        return q.Tag(base, if c:Get() % 2 == 0 then q.Tag("Even") else q.Tag())
+    end),
+```
+
+태그만 받는 `q.Tag.Merged(a, b)`도 있습니다. 문자열을 섞으면 에러라, 태그끼리만 합친다는 것을 분명히 할 때 씁니다.
 
 ---
 
@@ -90,7 +112,7 @@ const count = q.Source(0)
 const active = q.Source(true)
 
 const card = Frame {
-    q.Tag("Card"),
+    q.Tag("MyUI", "Card"),
     -- …1-1절의 짝수 태그 그대로…
     q.Attr {
         Kind = "counter",
@@ -112,6 +134,32 @@ print(card:GetAttribute("Active"))  --> nil
 ```
 
 **실행하면** 카드에 Kind, Count, Active, Pinned 네 Attribute가 심깁니다. Studio 속성 창 아래쪽 **Attributes** 칸에서 볼 수 있습니다. Count는 버튼을 누를 때마다 따라 오르고, `active:Set(q.None)` 뒤에는 Active가 사라집니다. 확인이 끝나면 `print`와 `:Set` 줄은 지웁니다.
+
+### 2-1. 합치기
+
+`q.Attr`에도 테이블이나 다른 Attr을 여럿 넘길 수 있습니다. 이름이 겹치면 뒤의 것이 이깁니다.
+
+```luau
+-- 새 예시: 별도 스크립트
+const Frame = q.Elem "Frame"
+
+const base = q.Attr { Kind = "counter", Pinned = false }
+const box = Frame {
+    q.Attr(base, { Pinned = true }),
+}
+print(box:GetAttribute("Pinned"))   --> true
+```
+
+겹치면 에러를 내고 싶을 때는 `q.Attr.Merged(a, b)`를 씁니다.
+
+태그와 다른 점이 하나 있습니다. 같은 이름의 태그는 여러 자리에서 붙여도 되지만, 같은 이름의 Attribute를 한 인스턴스의 두 자리에서 심으면 에러가 납니다. 한 Attribute의 주인은 하나입니다.
+
+```luau skip
+const box = Frame {
+    q.Attr { Pinned = true },
+    q.Attr { Pinned = true },   --> Quad0002: 이미 다른 주인이 심은 이름
+}
+```
 
 붙인 태그와 Attribute는 Roblox 기능 그대로라서, 스타일시트(StyleRule)의 선택자나 QueryDescendants 같은 Roblox 함수로 고를 수 있습니다. 자세한 것은 아래 Roblox 문서에 있습니다. quad 코드 안에서 만든 인스턴스를 잡아 쓸 때는 [07장](/getting-started/07-ref/)의 `Ref<T>`를 씁니다.
 

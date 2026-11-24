@@ -46,7 +46,7 @@
 - [`02-first-screen.md`](./getting-started/02-first-screen.md) — 첫 화면: `q.Elem "Frame"` 카드 + 라벨 자식. 문자 키=프로퍼티, 숫자 키=자식, `Parent`는 밖에서, 숏핸드 `UICorner`.
 - [`03-flowing-values.md`](./getting-started/03-flowing-values.md) — 값이 흐르게 하기: 원천(`q.Source`) → 프로퍼티에 그대로 꽂기 → 중간에 값을 **처리하는** 파이프(`:Compute`) → `Source`/`State` 이름 붙이기. 게으름은 암시 한 문단만(본문은 19편).
 - [`04-reacting.md`](./getting-started/04-reacting.md) — 반응하기(이벤트만): `TextButton`의 `Activated`를 문자 키에 적어 `count:Set`. 관측은 08로 넘긴다.
-- [`05-tag-attr.md`](./getting-started/05-tag-attr.md) — 반응형 태그와 Attribute: 숫자 키 자리의 `q.Tag`(State에서 나오는 태그 포함)와 `q.Attr`(값 자리의 State, `q.None`으로 지우기). 태그로 고르는 선택자와 스타일시트는 Roblox 문서로.
+- [`05-tag-attr.md`](./getting-started/05-tag-attr.md) — 반응형 태그와 Attribute: 숫자 키 자리의 `q.Tag`(이름 집합, State에서 나오는 태그, 태그끼리 합치기)와 `q.Attr`(값 자리의 State, `q.None`으로 지우기, 합치면 뒤가 이김, 한 이름은 한 자리). 태그로 고르는 선택자와 스타일시트는 Roblox 문서로.
 - [`06-flowing-back.md`](./getting-started/06-flowing-back.md) — 다시 위로 올려보내기: `q.OnChange`로 바뀐 프로퍼티(입력창 `Text`, `AbsoluteSize` 등)를 받아 `:SetIfChanged`로 소스에 넣고(왕복 고리 다이어그램), 그대로 넣을 때는 줄임 `q.Out`.
 - [`07-ref.md`](./getting-started/07-ref.md) — 인스턴스를 손에 쥐기: `q.Ref`, `:Unwrap`, 바뀔 때 받는 `:Callback`/`:Wait`, 준비될 때 받는 `:UnwrapWait()`, 인스턴스마다 새로 만드는 이유. `PreRef`/`PostRef`는 09로.
 - [`08-observer-effect.md`](./getting-started/08-observer-effect.md) — 관측하기: `:Observer`(숫자 키 자리에 놓아야 계속 받는다)와 `q.Effect`(의존 여럿·cleanup, 실행 중 바뀌면 끝난 뒤 한 번 더 — Observer의 되먹임은 정의 안 됨), §2-1 의존성 없이 살아 있는 동안 붙여 두기, §2-2 `Ref<T>`와 함께(게임패드 선택).
