@@ -63,7 +63,7 @@ q.dispose(screen)
 ## 다음에 읽을 곳
 
 - **[실전 레시피](/how-to/01-component-conventions/)** — 첫 장은 재사용할 컴포넌트를 만들 때의 경계 규약입니다. 폼 검증, 긴 목록, 외부 신호 연결, 테마, 헤드리스 테스트, Studio 템플릿 Claim, v1 이관, 부록 [에러 읽는 법](/how-to/10-debugging-and-troubleshooting/)이 이어집니다.
-- **[API 레퍼런스](/reference/00-index/)** — 타입당 한 페이지입니다. 시그니처·인자·에러 문구를 찾을 때 봅니다. 시작하기에 나오지 않은 것 중에서는, 컴포넌트 하나가 에러를 내도 화면 조립이 멈추지 않게 하는 [Fallback / Traceback](/reference/sugar/05-fallback-traceback/)을 먼저 볼 만합니다.
+- **[API 레퍼런스](/reference/00-index/)** — 타입당 한 페이지입니다. 시그니처·인자·에러 문구를 찾을 때 봅니다. 시작하기에 나오지 않은 것으로는, 컴포넌트 하나의 에러가 화면 조립을 멈추지 않게 하는 [Fallback / Traceback](/reference/sugar/05-fallback-traceback/)이 있습니다.
 - **[The Quadnomicon](/quadnomicon/01-revision-and-epochmap/)** — 위의 동작이 안에서 어떻게 구현돼 있는지. 처음 읽을 문서는 아닙니다.
 - **[왜 Quad인가](/overview/01-why-quad/)** — 이 설계가 무엇을 포기하고 무엇을 얻었는지, 다른 도구와 무엇이 다른지.
 

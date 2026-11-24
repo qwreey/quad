@@ -128,7 +128,7 @@ Studio의 스크립트 분석은 플래그를 바꿀 수 없으니, Studio에서
 
 #### VS Code — Luau Language Server 확장
 
-대부분은 VS Code에서 JohnnyMorganz의 **Luau Language Server** 확장(`johnnymorganz.luau-lsp`)을 쓸 것입니다. **luau-lsp 1.70.1 이상**을 쓰세요 — quad의 타입은 이 버전과 Roblox Studio 스크립트 분석기의 동작을 기준으로 검사합니다. 확장을 설치한 뒤, 프로젝트 루트의 `.vscode/settings.json`에 아래를 넣습니다.
+VS Code에서는 JohnnyMorganz의 **Luau Language Server** 확장(`johnnymorganz.luau-lsp`)으로 검사합니다. **luau-lsp 1.70.1 이상**을 쓰세요 — quad의 타입은 이 버전과 Roblox Studio 스크립트 분석기의 동작을 기준으로 검사합니다. 확장을 설치한 뒤, 프로젝트 루트의 `.vscode/settings.json`에 아래를 넣습니다.
 
 ```json
 {
@@ -144,7 +144,7 @@ Studio의 스크립트 분석은 플래그를 바꿀 수 없으니, Studio에서
 
 - **`enableNewSolver`가 첫 플래그(`LuauSolverV2`)를 켭니다.** 나머지 셋은 `override`에 넣습니다. 거기에 `"LuauSolverV2": "true"`를 같이 적어도 결과는 같습니다.
 - **`override`의 값은 문자열입니다** — `"160000"`처럼 따옴표로 감싸세요. 스키마가 문자열만 받습니다.
-- **사용자 설정이 아니라 워크스페이스 설정(`.vscode/settings.json`)에 두는 걸 권합니다.** 저장소에 같이 커밋하면 팀원 모두 같은 값으로 검사하고, Quad를 안 쓰는 다른 프로젝트의 검사는 바뀌지 않습니다.
+- **사용자 설정이 아니라 워크스페이스 설정(`.vscode/settings.json`)에 둡니다.** 저장소에 같이 커밋하면 팀원 모두 같은 값으로 검사하고, Quad를 안 쓰는 다른 프로젝트의 검사는 바뀌지 않습니다.
 - **`--definitions`에 해당하는 설정은 따로 필요 없습니다.** 확장이 Roblox 타입 정의를 알아서 내려받습니다(`luau-lsp.types.roblox`, 기본 켜짐). Rojo가 `PATH`에 있으면 `default.project.json`으로 sourcemap도 자동 생성하므로(`luau-lsp.sourcemap.autogenerate`, 기본 켜짐) 2단계에서 만든 매핑을 그대로 따라 require를 풉니다.
 - **확장은 기본으로 Roblox가 공개한 Luau 플래그를 받아와 적용합니다**(`luau-lsp.fflags.sync`). `override`가 그 뒤에 적용되므로 위 값이 이깁니다.
 - 설정을 바꾸면 확장이 언어 서버를 다시 띄우라는 알림을 냅니다. 알림에서 다시 띄우거나 VS Code 창을 다시 로드하세요(명령 팔레트 → `Developer: Reload Window`).

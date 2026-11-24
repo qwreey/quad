@@ -7,7 +7,7 @@ description: "--!strict에서 컴포넌트의 props와 돌려주는 값에 타�
 > **대상 독자**: [12. 컴포넌트로 쪼개기](./12-components.md)를 끝낸 개발자
 > **목표**: `--!strict`에서 Counter와 Checkbox에 타입 붙이기
 
-지금까지 예제는 타입을 적지 않았습니다. 컴포넌트를 여러 곳에서 부르기 시작하면, props를 잘못 넘기는 실수를 타입 검사로 잡는 편이 좋습니다.
+지금까지 예제는 타입을 적지 않았습니다. 타입을 적지 않으면 props를 잘못 넘겨도 타입 검사로 잡히지 않습니다. 이번에는 타입을 붙여 그런 실수를 잡을 수 있게 만듭니다.
 
 ---
 
@@ -62,7 +62,7 @@ return Quad:UseProvider(QuadRobloxModule.QuadRoblox)
 type CounterProps = {
     read Label: string,
     read Start: number?,
-    read Children: q.SlotMarker<Instance>?,
+    read Children: q.SlotElement<Instance>?,
 }
 
 return function(props: CounterProps): Frame
@@ -70,12 +70,14 @@ return function(props: CounterProps): Frame
 
 props는 테이블 타입으로 적고, 돌려주는 값의 타입도 적습니다.
 
-Children에는 `q.Slot<Instance>`가 아니라 `q.SlotMarker<Instance>`를 적었습니다. `Slot<Instance>` 자리는 T가 정확히 같은 슬롯만 받아서, 부르는 쪽이 넘기는 `q.Slot { TextLabel {…} }`(`Slot<TextLabel>`)은 타입 에러가 납니다. 넘겨받아 자리에 놓기만 하는 prop은 이렇게 마커 타입으로 받습니다. 마커는 메서드가 없는 대신 더 좁은 타입도 받습니다.
+Children은 원소를 받는 자리라 `q.SlotElement<Instance>`로 적었습니다. 인스턴스, 슬롯, 그 둘을 담은 `State<T>` 원소 셋을 모두 받습니다.
+
+`Slot<T>`나 `State<T>`는 T에 불변이라, `Slot<Instance>` 자리에 `Slot<TextLabel>`이 들어가지 않습니다. 넘겨받기만 하는 자리는 T에 공변인 마커 타입으로 받습니다. 마커에는 메서드가 없습니다.
 
 | 넘겨받는 것 | 타입 |
 |---|---|
-| 슬롯 | `q.SlotMarker<Instance>` |
-| 원소 하나 | `q.SlotElement<Instance>` |
+| 원소 | `q.SlotElement<Instance>` |
+| 슬롯만 | `q.SlotMarker<Instance>` |
 | 읽기만 하는 State | `q.StateMarker<T>` |
 | `:Set`까지 하는 소스 | `q.SourceMarker<T>` |
 | Modifier | `q.ModifierInto<TextButton>` |
@@ -95,7 +97,7 @@ const TextButton = q.Elem "TextButton"
 type CounterProps = {
     read Label: string,
     read Start: number?,
-    read Children: q.SlotMarker<Instance>?,
+    read Children: q.SlotElement<Instance>?,
 }
 
 return function(props: CounterProps): Frame
@@ -185,15 +187,15 @@ end
 ## 이해 점검
 
 ```quiz
-# 넘겨받아 자리에 놓기만 하는 슬롯
+# 슬롯을 넘겨받는 자리
 
-부르는 쪽이 넘긴 슬롯을 숫자 키 자리에 놓기만 하는 prop에는 어떤 타입을 적나요?
+부르는 쪽이 `Slot<TextLabel>`을 넘길 prop을 `q.Slot<Instance>`로 적으면 어떻게 되나요?
 
-- [ ] `q.Slot<Instance>`
-- [x] `q.SlotMarker<Instance>`
-- [ ] `Instance`
+- [ ] 그대로 들어갑니다
+- [x] 타입 에러가 납니다. `Slot<T>`는 T에 불변입니다
+- [ ] 실행할 때 에러가 납니다
 
-`Slot<Instance>` 자리는 T가 정확히 같은 슬롯만 받아서 `Slot<TextLabel>`을 넘기면 타입 에러가 납니다. 마커는 더 좁은 타입도 받습니다.
+`Slot<T>`는 T에 불변이라 `Slot<TextLabel>`이 `Slot<Instance>` 자리에 들어가지 않습니다. 넘겨받는 자리는 T에 공변인 마커(`q.SlotMarker<Instance>`, 원소면 `q.SlotElement<Instance>`)로 받습니다.
 ```
 
 ```quiz
