@@ -1,13 +1,15 @@
 ---
 format: 1
 title: "devui: 닫힌 탭의 최소 크기를 묶음의 크기 하한에서 뺄까요?"
-description: "devui: 닫힌 탭의 최소 크기를 묶음의 크기 하한에서 뺄까요? 권장 a) 열린 창만 치고, 다시 열 때 묶음을 그 창의 최소 크기까지 키운다"
-status: active
+description: "devui: 닫힌 탭의 최소 크기를 묶음의 크기 하한에서 뺄까요? 답 a) 열린 창만 치고, 다시 열 때 묶음을 그 창의 최소 크기까지 키운다"
+status: archived; answered a) 열린 창만 치고, 다시 열 때 묶음을 그 창의 최소 크기까지 키운다
 id: Q25
 urgency: soon
 blocks: devplorer의 Explorer 묶음 크기 조절
 recommended: a
 created: 2026-11-30T06:40:27.882Z
+answered: 2026-11-30T08:19:51.900Z
+answer: a
 ---
 
 # Q25. devui: 닫힌 탭의 최소 크기를 묶음의 크기 하한에서 뺄까요?
@@ -42,3 +44,7 @@ devplorer가 올린 결함이에요(`~/Projects/devplorer/.claude/feedback/devui
 
 **권장 a) 열린 창만 치고, 다시 열 때 묶음을 그 창의 최소 크기까지 키운다**
 NoResize, NoCollapse와 기준이 같아지고, 최소 크기라는 약속도 깨지지 않아요. 탭을 열 때 커지는 건 그 창이 요구한 크기라 납득하기 쉬워요.
+
+## 답
+
+a

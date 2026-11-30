@@ -1,13 +1,15 @@
 ---
 format: 1
 title: "devui: 창이 다른 창과 탭으로 묶이지 않게 하는 선택을 어떤 모양으로 줄까요?"
-description: "devui: 창이 다른 창과 탭으로 묶이지 않게 하는 선택을 어떤 모양으로 줄까요? 권장 a) 새 옵션 NoGroup을 둔다"
-status: active
+description: "devui: 창이 다른 창과 탭으로 묶이지 않게 하는 선택을 어떤 모양으로 줄까요? 답 a) 새 옵션 NoGroup을 둔다"
+status: archived; answered a) 새 옵션 NoGroup을 둔다
 id: Q27
 urgency: soon
 blocks: devplorer 명령 팔레트 창
 recommended: a
 created: 2026-11-30T06:40:43.931Z
+answered: 2026-11-30T08:19:51.900Z
+answer: a
 ---
 
 # Q27. devui: 창이 다른 창과 탭으로 묶이지 않게 하는 선택을 어떤 모양으로 줄까요?
@@ -37,3 +39,7 @@ devplorer가 올린 요청이에요(피드백 파일의 "[2026-11-30] 창이 탭
 
 **권장 a) 새 옵션 NoGroup을 둔다**
 있던 동작을 바꾸지 않아요. 붙기는 막고 탭 묶기는 허용하려는 창이 있을 수 있어서, 둘을 따로 두는 쪽이 안전해요.
+
+## 답
+
+a

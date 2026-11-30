@@ -8,6 +8,12 @@
 
 _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다. 비어 있으면 게시된 최신 버전이 곧 현재 상태입니다._
 
+### Added
+
+- `Window`의 `NoGroup: boolean?` — 참이면 그 창은 탭 묶음과 분할에 들지 않습니다. 끌어 놓아도 묶이지 않고, 다른 창도 그 창에 묶이지 않으며, 배치 가져오기도 같은 규칙입니다. 옮기기와 가장자리 붙이기는 그대로입니다(`NoDock`의 뜻은 바뀌지 않음).
+- `Window`의 `OnOutsidePress: (() -> ())?`와 `ConsumeOutsidePress: boolean?` — 창이 포커스를 가진 동안 창 바깥이 눌리면 `OnOutsidePress`가 불립니다(닫을지는 쓰는 쪽이 정함). `ConsumeOutsidePress = true`면 창 바로 아래에 투명한 막을 깔아 그 누름 한 번을 먹고(다른 창과 게임에 닿지 않음) 창의 포커스를 풉니다. 기본은 먹지 않습니다.
+- `OpenDialog`·`OpenConfirm`의 `CloseOnEscape: boolean?`(기본 참) — 거짓이면 Escape를 듣지 않습니다. 게임에서 Escape가 Roblox 메뉴도 여는 자리에, 닫기·취소 단추가 따로 있는 대화 상자용입니다. 띄운 창이 닫히면 같이 닫히는 것은 그대로입니다.
+
 ### Changed
 
 - 진입 함수 `require(<킷>/src)(q)`가 `q`를 `QuadMarker`로 받습니다 — 게임의 `q`가 킷과 다른 `quad_types` 사본에서 타입을 얻어도 strict에서 타입 에러가 나지 않습니다. q가 아닌 값을 넘기면 `Devui: pass the game's q …` 에러가 그 호출 줄을 짚습니다(quad 4.1.0 이상).
@@ -25,6 +31,8 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 - `MenuButton`·`PopupPanel`의 기본 이름이 인라인이라 넘긴 `Modifier`의 `:Name(...)`이 지던 것 — 이제 넘긴 이름이 이깁니다(다른 위젯과 같음).
 - `VirtualTable`에서 너비 없는 열이 둘 이상일 때의 에러가 다른 위젯처럼 호출한 줄을 가리킵니다. `Tooltip`의 사용 에러 머리가 공개 이름 `Devui.Tooltip:`입니다.
 - 터치로 누른 채 손가락이 이웃 요소로 들어가면 그 요소의 `Interaction.drag`가 끌기를 새로 시작하던 것(`OnBegin`이 불림) — 엔진은 이때 같은 터치를 그 요소의 `InputBegan`으로 상태 Change로 다시 보냅니다. 이제 `UserInputState`가 Begin인 입력만 누름으로 봅니다. `Interaction.pointerDown`, `Interaction.hover`의 `Pressed`, 창 관리자의 누르면 앞으로 올리기도 같습니다.
+- 창 탭 묶음(분할 칸 포함)의 최소 크기가 닫힌 탭의 `MinSize`까지 쳐서 묶음이 그만큼 줄지 않던 것 — 이제 열린 창만 칩니다(`NoResize`·`NoCollapse`와 같은 기준). 닫힌 탭을 다시 열 때 묶음이 그 창의 최소 크기보다 작으면 그만큼 커집니다(떠 있으면 크기, 붙어 있으면 패널 너비). 배치 가져오기가 연 창은 키우지 않습니다.
+- `MenuBar`가 창보다 넓으면 창 밖으로 그려지던 것 — 이제 메뉴바 끝에서 잘립니다. 잘린 제목은 보이지 않고 눌리지 않습니다(메뉴가 열린 동안 다른 제목을 눌러 바꾸는 것도 포함). 열린 메뉴 팝업은 Overlay 층에 그려져 잘리지 않습니다.
 
 ---
 

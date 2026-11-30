@@ -17,7 +17,8 @@
 	focus switches and draw windows over popups). The window that was focused last is `Focused` (its title bar draws in
 	the "active" colour). A window releases its slot when it is destroyed (Window does it), so ranks stay compact.
 	Supports up to 333 live windows below the default Overlay layer (the windows of a tab group or a split keep a chunk
-	each - headers TABS, SPLITS). A drag's drop preview sits one value above the dragged (raised, so top) window's chunk
+	each - headers TABS, SPLITS; an outside-press sheet takes one chunk while it is laid - header OUTSIDE PRESS). A
+	drag's drop preview sits one value above the dragged (raised, so top) window's chunk
 	or its unit's tabs and splitters [Window/Decoration.luau headers "DOCKED", "TABS"].
 
 	USAGE
@@ -118,10 +119,12 @@
 	  joins its group (made when it is a plain window: its rectangle, edge and Collapsed become the group's) - the
 	  four 20% bands around the centre split instead (header SPLITS). Eligible:
 	  the same manager and the same container (the surface roots' parent), both with a title bar (NoTitleBar never joins
-	  nor is joined), the target open and expanded (an icon is no target; a dragged icon never joins), the dragged one
-	  movable. NoDock does not stop joining (it is edge docking only). The window on top
-	  under the pointer decides: when it cannot be joined (a NoTitleBar window, an icon, a hand-made root) it covers
-	  what is beneath and nothing joins. The joined window is selected and the group raised and focused.
+	  nor is joined), neither NoGroup (a NoGroup window keeps its title bar and moves, docks and is docked beside as
+	  usual, but never joins nor is joined - a held edge refuses it too), the target open and expanded (an icon is no
+	  target; a dragged icon never joins), the dragged one movable. NoDock does not stop joining (it is edge docking
+	  only). The window on top
+	  under the pointer decides: when it cannot be joined (a NoTitleBar or NoGroup window, an icon, a hand-made root) it
+	  covers what is beneath and nothing joins. The joined window is selected and the group raised and focused.
 	- The rectangle is the group's: while grouped nothing writes a window's Position / Size Sources, which keep the
 	  rectangle it had before it joined (its KEPT rectangle; a window grouped by a load gets it from the layout's
 	  `Windows[key].Position` / `Size`, or has none). Moving / resizing / docking the group changes only the group.
@@ -131,7 +134,10 @@
 	  docked by a drag takes its drawn window's drop width and then every window follows, and a window leaving a docked
 	  group keeps the group's width. An import that docks a group stores the width that fits the container. Flags: a NoMove window stops the group's drag,
 	  an OPEN NoResize window hides its grip, an OPEN NoCollapse window hides its collapse arrow; the resize floor is the
-	  largest MinSize per axis.
+	  largest MinSize per axis of the OPEN windows (a closed tab does not hold the group up), and a window opened again
+	  grows the group to the floor where it is smaller (floating: its Size per axis, the top-left kept; docked: the
+	  panel width, in the dock width range of Window/Decoration.luau header "DOCKED") - not when an import opens it
+	  (the layout's rectangle stands).
 	- Closing a tab hides it and keeps its slot (the window stays a member; the layout keeps it with `Open = false`); the
 	  selection moves to the next open tab, else the previous one; a group whose windows are all closed is hidden.
 	  `Open:Set(true)` brings the window back at its slot, selected, the group raised and focused; `Focused:Set(true)`
@@ -150,8 +156,8 @@
 	  one and the node keeps two or more tabs (a node the keyless windows leave with one tab is a plain window). A layout's node of several tabs makes a group of the windows it names (each named window first leaves its
 	  group); a pending key joins its group at its saved slot when its window registers, and an open one cannot bring
 	  its group onto an edge another open window / group holds (the group floats - the same rule as one window). The
-	  joining rules hold there too: a named NoTitleBar window, or one whose surface root sits (or is later put) in
-	  another container than the group's, is placed as a plain window as if alone in its node (its own rectangle, else
+	  joining rules hold there too: a named NoTitleBar or NoGroup window, or one whose surface root sits (or is later
+	  put) in another container than the group's, is placed as a plain window as if alone in its node (its own rectangle, else
 	  the node's) and leaves the group; with fewer than two windows left there is no group. An import opens windows
 	  without selecting or focusing them (header STACKING).
 	Ref: 2026-10-21 research/devui-docking-plan.md 8 (stage 3)
@@ -176,7 +182,7 @@
 	  rectangle: the pointer keeps its share of the unit's width and its height in the pressed leaf's row, that leaf's
 	  top taken where it sits in the floating rectangle).
 	- Splitters: one per split (the `WindowSplitter` of its second side's first visible leaf); dragging it sets Ratio,
-	  kept so neither side goes below its floor - a leaf's floor is its windows' largest MinSize (a folded one: its row
+	  kept so neither side goes below its floor - a leaf's floor is its open windows' largest MinSize (a folded one: its row
 	  along the fold); along a split's axis its floor is the sum of its sides', across it the larger. The unit's resize
 	  floor is its tree's. Floors that cannot both fit in a split give way: both sides may
 	  then shrink to the plain floor (2 x FrameHeight), so the seam always moves; a docked split panel whose tree floor
@@ -238,7 +244,9 @@
 	the top; the first object inside a hooked window root OR inside one of its decoration instances focuses that
 	window, and an object that TAKES THE CLICK before that (a button, a text box or an Active object outside every
 	window: an open popup's row or click-outside catcher, a HUD button of another ScreenGui) means the press is not the
-	window's - nothing changes. Objects that take no input (a tooltip, a transparent layer) are passed through, as the
+	window's - nothing changes (except on the focused window's outside-press sheet: it drops that window's focus -
+	header OUTSIDE PRESS).
+	Objects that take no input (a tooltip, a transparent layer) are passed through, as the
 	engine passes the press. A window that is hidden or detached from the tree is never in that list.
 	Without a PlayerGui (a story host renders into a plugin widget) it falls back to rectangles: an open popup that
 	takes input (the internal PopupHits registry) changes nothing, else the highest-rank window on screen whose root
@@ -257,6 +265,30 @@
 	when a layout import opens it (header STACKING: an import moves nothing to the front). A window
 	that is open from the start does not steal the focus (the line above).
 	Ref: 2026-10-15 session/2026-10-15-01-release-recheck-kits-list-lazy.md
+
+	OUTSIDE PRESS (a temporary window - a command palette - that closes, or does something else, when the user presses
+	elsewhere; the app decides what). `OnOutsidePress` is called when a global press (PRESS TO FRONT: mouse button 1 /
+	touch) goes outside the window that had the focus before it: to another window (not one of its own unit - a tab
+	group or split is one window here, as for FOCUS SUCCESSION), to nothing (the game world, an empty spot) or to
+	something else that takes the click (another ScreenGui's button). A press on an open popup (the internal PopupHits
+	registry: a list or menu the window opened, a popup's click-outside catcher) is not outside. The press itself is
+	routed as before: another window takes it and the focus, an empty spot leaves the focus where it was.
+	`ConsumeOutsidePress = true`: while that window has the focus (open, its root placed) the manager lays ONE
+	transparent sheet (Window/OutsideCatcher.luau, `WindowOutsideCatcher`, a TextButton over its container and well past
+	it) right under the window's lump: `order` keeps its places, but the rank right under the lump is left to the sheet
+	(every window from there up ranks one higher, so the sheet's ZIndex shares no value with a window part - the
+	engine's order of equal-ZIndex siblings is not documented; 332 windows while a sheet is laid). The windows below
+	it, their widgets and the game world never see a press there (the engine stops it at the sheet, gameProcessed
+	true); hover looks under it stop too (the Pointer rule). A press on the sheet focuses nothing: the window loses the
+	focus (so the sheet is lifted and only ONE press is eaten), then `OnOutsidePress` is called. The sheet stays until
+	that press ends (at most 5 s), so its release does not land on a button below either. While it waits for that
+	release the ranks have closed again, so the sheet's ZIndex equals the owner's surface (the one exception to the
+	rule above; not measured in Studio). A right / middle press on the
+	sheet (the global press ignores them) counts the same, so a sheet never makes a dead click. Not covered: a window
+	above the lump (one registered later, on top unfocused), windows and HUD of other containers / ScreenGuis, popups
+	(the Overlay layer is above every window). Without a PlayerGui (a story host) the rectangles judge: a hit on a window
+	under the sheet in its container, or on nothing, is a press on the sheet.
+	Ref: 2026-11-30 devplorer feedback/devui.md (the press-eating window)
 ]]
 
 local GlobalInput = require("../GlobalInput")
@@ -270,6 +302,7 @@ local UtilM = require("../Util")
 local CompositorM = require("./Compositor")
 local DecorationM = require("./Decoration")
 local LayoutM = require("./Layout")
+local OutsideCatcherM = require("./OutsideCatcher")
 
 type State<T> = Quad.State<T>
 type Source<T> = Quad.Source<T>
@@ -298,7 +331,7 @@ export type Manager = {
 }
 type Entry = {
 	Id: number,
-	Rank: Source<number>, -- 1..n, bottom first
+	Rank: Source<number>, -- 1..n, bottom first (one higher from an outside-press sheet up - header OUTSIDE PRESS)
 	Root: GuiObject?,
 	Open: State<boolean>?, -- the surface's open state (decorated windows only; nil = the root's Visible decides)
 	Deco: DecorationM.Decoration?,
@@ -393,6 +426,8 @@ type SplitDrag = {
 -- the press the strip rule asks about (header DOCK): the window the last global press went to and whether its unit
 -- had the focus before that press focused it
 type PressRecord = { Entry: Entry, WasFocused: boolean }
+-- where a global press went (header OUTSIDE PRESS)
+type PressRoute = "Window" | "Popup" | "Sheet" | "Other" | "None"
 
 -- stylua: ignore start
 local function build(q: Quad.Q)
@@ -401,6 +436,7 @@ local Util = UtilM(q)
 local Compositor = CompositorM(q)
 local Decoration = DecorationM(q)
 local Layout = LayoutM(q)
+local OutsideCatcher = OutsideCatcherM(q)
 
 -- ZIndex values per window (decoration frame, surface, resize grip): see the header
 local SPAN = 3
@@ -547,8 +583,15 @@ end
 function Manager.new(): Manager
 	local nextId = 0
 	local focusedId: Source<number> = q.Source(0)
-	-- live windows, bottom first; Rank = position
+	-- live windows, bottom first; Rank = position (one more from an outside-press sheet up - header OUTSIDE PRESS)
 	local order: { Entry } = {}
+	-- the sheet under the focused window that asks for ConsumeOutsidePress (header OUTSIDE PRESS), and the place in
+	-- `order` whose rank it takes (the windows from there up rank one higher; nil = no sheet laid)
+	local ateOutside: () -> ()
+	local catcher = OutsideCatcher.new(function()
+		ateOutside()
+	end)
+	local sheetAt: number? = nil
 	-- entries whose root is hooked (the global press listener is open while this is > 0)
 	local hooked = 0
 	local offPress: (() -> ())? = nil
@@ -669,7 +712,7 @@ function Manager.new(): Manager
 		return if leaf ~= nil then leaf.Unit else nil
 	end
 
-	-- the resize floor of one window (header TABS: a leaf's is the largest of its windows' per axis)
+	-- the resize floor of one window (header TABS: a leaf's is the largest of its OPEN windows' per axis)
 	local function floorOf(e: Entry): Vector2
 		local h = e.Hints :: DecorationM.Hints
 		local min = h.MinSize
@@ -680,11 +723,13 @@ function Manager.new(): Manager
 		return Vector2.new(fh, fh)
 	end
 
+	-- (a closed tab does not floor its group, the rule NoResize and NoCollapse follow; opening it grows the unit -
+	-- growToFloor)
 	local function leafFloor(leaf: Leaf): Vector2
 		local x, y = 0, 0
 		for _, m in leaf.Members do
 			local e = m.Entry
-			if e ~= nil then
+			if e ~= nil and isOpenWindow(e) then
 				local f = floorOf(e)
 				x, y = math.max(x, f.X), math.max(y, f.Y)
 			end
@@ -1271,6 +1316,23 @@ function Manager.new(): Manager
 		end
 	end
 
+	-- a window of `u` opened again: the unit grows to its floor where it is smaller (header TABS - the floor counts open
+	-- windows only, so a closed tab may have been resized past). Floating: the Size per axis, the top-left kept; docked:
+	-- the panel width, in the dock width range of `by`'s decoration (the panel's height is the container's)
+	local function growToFloor(u: Unit, by: Entry)
+		local floor = unitFloor(u)
+		if u.Side == nil then
+			local size = u.Size
+			u.Size = Vector2.new(math.max(size.X, floor.X), math.max(size.Y, floor.Y))
+			return
+		end
+		if u.Width >= floor.X then
+			return
+		end
+		local deco = by.Deco
+		setUnitSide(u, u.Side, if deco ~= nil then deco.FitDockWidth(floor.X) else floor.X)
+	end
+
 	-- the open window (or unit) docked on `side` other than `except` and its unit (header DOCK: one per edge)
 	local function occupant(side: Side, except: Entry?): Entry?
 		local exceptUnit = unitOf(except)
@@ -1444,7 +1506,8 @@ function Manager.new(): Manager
 		h.Open:SetIfChanged(state.Open)
 	end
 
-	-- a window of a layout node (or a pending tab) that cannot be a tab (header TABS: NoTitleBar, another container)
+	-- a window of a layout node (or a pending tab) that cannot be a tab (header TABS: NoTitleBar, NoGroup, another
+	-- container)
 	-- is placed as if alone in its node: its own rectangle when it has one, else the node's, and the node's edge
 	local function plainState(st: WindowState, position: { number }?, size: { number }?, collapsed: boolean, side: Side?, width: number?): WindowState
 		local out = Layout.copyState(st)
@@ -1459,7 +1522,7 @@ function Manager.new(): Manager
 	-- `e` may be a tab of a unit whose windows sit in `container` (nil = not known yet)
 	local function groupable(e: Entry, container: Instance?): boolean
 		local h, root = e.Hints, e.Root
-		if h == nil or h.NoTitleBar then
+		if h == nil or h.NoTitleBar or h.NoGroup then
 			return false
 		end
 		local parent = if root ~= nil then root.Parent else nil
@@ -1731,17 +1794,70 @@ function Manager.new(): Manager
 		known = out
 	end
 
+	-- the focused window when it has its sheet (header OUTSIDE PRESS): it asks for one, is open and placed
+	local function sheetOwner(): Entry?
+		local id = focusedId:Get()
+		if id == 0 then
+			return nil
+		end
+		for _, e in order do
+			if e.Id == id then
+				local h, root = e.Hints, e.Root
+				local placed = root ~= nil and root.Parent ~= nil
+				return if h ~= nil and h.ConsumeOutsidePress and h.Open:Get() and placed then e else nil
+			end
+		end
+		return nil
+	end
+
+	-- rank every window by its place in `order`; with a sheet, the rank right under its owner's lump is the sheet's
+	-- (header OUTSIDE PRESS). Returns whether the sheet's place changed (the ranks above it moved)
+	local function rankAll(): boolean
+		local owner = sheetOwner()
+		local at: number? = nil
+		if owner ~= nil then
+			local u = unitOf(owner)
+			for i, e in order do
+				if e == owner or (u ~= nil and unitOf(e) == u) then
+					at = i
+					break
+				end
+			end
+		end
+		for i, entry in order do
+			entry.Rank:SetIfChanged(if at ~= nil and i >= at then i + 1 else i)
+		end
+
+		-- lay or lift the sheet (the middle of the free rank's chunk: no ZIndex shared with a window part)
+		local moved = at ~= sheetAt
+		sheetAt = at
+		if owner ~= nil and at ~= nil then
+			catcher:Place(((owner.Root :: GuiObject).Parent) :: Instance, (at - 1) * SPAN + 2)
+		else
+			catcher:Lift()
+		end
+		return moved
+	end
+
 	local function renumber()
 		gatherOrder()
-		for i, entry in order do
-			entry.Rank:SetIfChanged(i)
-		end
+		rankAll()
 		-- (the tabs' and splitters' ZIndex is the unit's top rank)
 		for u in units do
 			pushView(u)
 		end
 		-- what is on top under a still pointer may have changed (hover looks re-judge)
 		Pointer.invalidate()
+	end
+
+	-- the focus or the focused window's placement changed: its sheet follows (header OUTSIDE PRESS)
+	local function syncSheet()
+		if rankAll() then
+			for u in units do
+				pushView(u)
+			end
+			Pointer.invalidate()
+		end
 	end
 
 
@@ -1905,6 +2021,7 @@ function Manager.new(): Manager
 			refresh()
 		end
 		focusedId:SetIfChanged(entry.Id) -- (a focused window that was only covered: the rank changed, the focus did not)
+		syncSheet()
 	end
 
 	-- still open (header FOCUS SUCCESSION)
@@ -1932,6 +2049,7 @@ function Manager.new(): Manager
 			end
 		end
 		focusedId:Set(0)
+		syncSheet()
 	end
 
 	-- the window `inst` is (its surface root) or a decoration part of
@@ -1983,12 +2101,11 @@ function Manager.new(): Manager
 		focus(target, keepSmall)
 	end
 
-	local function onPress(input: InputObject)
-		if not isPrimaryDown(input) then
-			return
-		end
-		lastPress = nil
-		local x, y = input.Position.X, input.Position.Y
+	-- where a press went: "Window" (a window took it and is focused now), "Popup" (an open popup's part), "Sheet" (the
+	-- focused window's sheet - header OUTSIDE PRESS), "Other" (something else that takes the click: another
+	-- ScreenGui's button) or "None" (nothing: the game world, an empty spot). With "Window" the window pressed (its
+	-- leaf's drawn one)
+	local function route(x: number, y: number): (PressRoute, Entry?)
 		local list = nil
 		for i = #order, 1, -1 do
 			local root = order[i].Root
@@ -1999,22 +2116,31 @@ function Manager.new(): Manager
 				end
 			end
 		end
+
+		-- the engine's list, topmost first
 		if list ~= nil then
 			for _, o in list do
+				if catcher:Is(o) then
+					return "Sheet", nil
+				end
 				local entry, hit = windowOf(o)
 				if entry ~= nil then
 					pressed(entry, hit ~= nil and KEEPS_SMALL[hit.Name] == true)
-					return
+					return "Window", faceOf(entry)
 				elseif Pointer.takesClick(o) then
-					return -- the press went to something that is not a window (a popup, another ScreenGui's button)
+					-- the press went to something that is not a window (a popup, another ScreenGui's button)
+					return if PopupHits.covers(x, y) then "Popup" else "Other", nil
 				end
 			end
-			return
+			return "None", nil
 		end
+
 		-- no PlayerGui (a story host): rectangles
 		if PopupHits.covers(x, y) then
-			return
+			return "Popup", nil
 		end
+		local owner = if sheetAt ~= nil then sheetOwner() else nil
+		local sheetIn = if owner ~= nil then (owner.Root :: GuiObject).Parent else nil
 		for i = #order, 1, -1 do
 			local entry = order[i]
 			local root = entry.Root
@@ -2028,6 +2154,10 @@ function Manager.new(): Manager
 							break
 						end
 					end
+				end
+				-- (a window under the sheet, in its container, is covered by it)
+				if hit and sheetIn ~= nil and i < (sheetAt :: number) and root.Parent == sheetIn then
+					return "Sheet", nil
 				end
 				if hit then
 					-- a unit's splitters and handles lie over its surfaces' edges, above all of them: one under the point
@@ -2044,10 +2174,57 @@ function Manager.new(): Manager
 						end
 					end
 					pressed(entry, keep)
-					return
+					return "Window", faceOf(entry)
 				end
 			end
 		end
+		return if sheetIn ~= nil then "Sheet" else "None", nil
+	end
+
+	-- the focused window's sheet ate a press (header OUTSIDE PRESS): the focus goes (the sheet is lifted, so only
+	-- this press is eaten), then the window hears of it
+	ateOutside = function()
+		local owner = sheetOwner()
+		if owner == nil then
+			return
+		end
+		focusedId:Set(0)
+		syncSheet()
+		local h = owner.Hints :: DecorationM.Hints
+		local callback = h.OnOutsidePress
+		if callback ~= nil then
+			callback()
+		end
+	end
+
+	local function onPress(input: InputObject)
+		if not isPrimaryDown(input) then
+			return
+		end
+		lastPress = nil
+		local before = focusedEntry()
+		local x, y = input.Position.X, input.Position.Y
+		local went, target = route(x, y)
+
+		-- the sheet keeps this press until it ends (its release must not land below either)
+		if went == "Sheet" then
+			catcher:Hold(input)
+			ateOutside()
+			return
+		end
+
+		-- a press outside the window that had the focus (header OUTSIDE PRESS: its own unit and a popup count as
+		-- inside)
+		local h = if before ~= nil then before.Hints else nil
+		local callback: (() -> ())? = if h ~= nil then h.OnOutsidePress else nil
+		if callback == nil or went == "Popup" then
+			return
+		end
+		local u = unitOf(before)
+		if went == "Window" and (target == before or (u ~= nil and unitOf(target) == u)) then
+			return
+		end
+		callback()
 	end
 
 	local function hook(delta: number)
@@ -2089,11 +2266,11 @@ function Manager.new(): Manager
 
 	-- -- joining and splitting (headers TABS, SPLITS) --------------------------------------------------------------
 
-	-- `e` may be joined by a drag from `container`: a decorated window with a title bar there, open, expanded (a
-	-- folded leaf of a split counts: only a collapsed panel or an icon does not), its leaf's drawn one
+	-- `e` may be joined by a drag from `container`: a decorated window with a title bar there, not NoGroup, open,
+	-- expanded (a folded leaf of a split counts: only a collapsed panel or an icon does not), its leaf's drawn one
 	local function joinable(e: Entry, container: Instance): boolean
 		local h, deco, root = e.Hints, e.Deco, e.Root
-		if h == nil or deco == nil or root == nil or h.NoTitleBar or root.Parent ~= container then
+		if h == nil or deco == nil or root == nil or h.NoTitleBar or h.NoGroup or root.Parent ~= container then
 			return false
 		end
 		if not h.Open:Get() then
@@ -2211,7 +2388,8 @@ function Manager.new(): Manager
 	local function dropAt(entry: Entry, x: number, y: number): DecorationM.Drop?
 		local root = entry.Root
 		local container = if root ~= nil then root.Parent else nil
-		if container == nil then
+		local h = entry.Hints
+		if container == nil or (h ~= nil and h.NoGroup) then
 			return nil
 		end
 		local own = unitOf(entry)
@@ -2265,7 +2443,8 @@ function Manager.new(): Manager
 		local root = entry.Root
 		local container = if root ~= nil then root.Parent else nil
 		local holder = occupant(side, entry)
-		if holder == nil or container == nil then
+		local h = entry.Hints
+		if holder == nil or container == nil or (h ~= nil and h.NoGroup) then
 			return nil
 		end
 		local target = faceOf(holder)
@@ -2845,7 +3024,8 @@ function Manager.new(): Manager
 		Register = function(_self: Manager): Slot
 			nextId += 1
 			local id = nextId
-			local rank: Source<number> = q.Source(#order + 1)
+			-- (on top: above a sheet when one is laid - header OUTSIDE PRESS)
+			local rank: Source<number> = q.Source(#order + 1 + (if sheetAt ~= nil then 1 else 0))
 			local entry: Entry = {
 				Id = id,
 				Rank = rank,
@@ -2901,6 +3081,7 @@ function Manager.new(): Manager
 					deco.SetParent(root.Parent)
 					leaveIfElsewhere(entry) -- a tab put in another container than its group's is no tab (header TABS)
 					settle(entry) -- moved to another container: a docked window walls that one now, a floating one meets its strips
+					syncSheet() -- a focused window's sheet goes where it went (header OUTSIDE PRESS)
 				end)
 			end
 
@@ -2938,6 +3119,7 @@ function Manager.new(): Manager
 				Blur = function(_slot: Slot)
 					if focusedId:Get() == id then
 						focusedId:Set(0)
+						syncSheet()
 					end
 				end,
 				Release = function(_slot: Slot)
@@ -3042,7 +3224,7 @@ function Manager.new(): Manager
 						if waiting ~= nil then
 							pending[key] = nil
 							local g = pendingLeaf[key]
-							if g ~= nil and hints.NoTitleBar then
+							if g ~= nil and (hints.NoTitleBar or hints.NoGroup) then
 								-- a window that cannot be a tab (header TABS) is placed as if alone in its node, and
 								-- its tab is dropped
 								local u = g.Unit
@@ -3302,6 +3484,10 @@ function Manager.new(): Manager
 							local at = u.Side
 							if at ~= nil and occupant(at, entry) ~= nil then
 								setUnitSide(u, nil, nil)
+							end
+							-- (an import places the unit as the layout says)
+							if importing == 0 then
+								growToFloor(u, entry)
 							end
 						elseif g.Selected == m then
 							local i = table.find(g.Members, m) :: number

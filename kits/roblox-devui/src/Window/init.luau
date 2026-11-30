@@ -19,8 +19,13 @@
 			NoTitleBar / NoResize / NoMove / NoClose / NoCollapse: boolean?,   -- static flags
 			NoDock: boolean?,                   -- static: dragging the title bar to a screen edge does not dock it (a layout may;
 			                                    -- it still joins tab groups)
+			NoGroup: boolean?,                  -- static: never in a tab group or split - a drag of it joins nothing, a drag
+			                                    -- onto it joins nothing, a layout places it plainly (it may still dock)
 			OnCloseRequest: (() -> ())?,        -- given: the close button only calls it and leaves Open alone - the app decides
 			                                    -- (ask in a dialog, then `Open:Set(false)`, destroy, `ForgetWindow`); nil: it closes
+			OnOutsidePress: (() -> ())?,        -- called when a press lands outside the window while it has the focus (see
+			                                    -- OUTSIDE PRESS); closing it, or not, is the app's call
+			ConsumeOutsidePress: boolean?,      -- static: true = that press is eaten (it reaches no other window nor the game)
 			MinSize: Vector2?,                  -- resize floor (default 2 x frame height square)
 			Icon: string?,                      -- the collapsed icon's image (default: the title's first letter)
 			Key: string?,                       -- the window's identity in its manager (unique; saved in the layout)
@@ -67,8 +72,8 @@
 	along the strip to reorder, drag it out of the strip to take the window out (it floats at its own size under the
 	pointer and the drag goes on). While grouped, `Position` / `Size` keep the window's own rectangle from before it
 	joined (the group's rectangle is the manager's); closing a tab hides it and keeps its slot (`Open:Set(true)` brings
-	it back there, selected); `Collapsed` is the whole group's (the selected window's icon). NoTitleBar windows never
-	group; NoDock does not stop grouping. Rules in Window/Manager header "TABS" and Window/Decoration.luau "TABS".
+	it back there, selected); `Collapsed` is the whole group's (the selected window's icon). NoTitleBar and NoGroup
+	windows never group (a NoGroup window keeps its title bar and moves as usual); NoDock does not stop grouping. Rules in Window/Manager header "TABS" and Window/Decoration.luau "TABS".
 	Ref: 2026-10-21 research/devui-docking-plan.md 8 (stage 3)
 
 	SPLITS: release over the 20% band along one side of another window (or
@@ -115,6 +120,13 @@
 	press on the window's empty area stops at an invisible full-cover `ClickSink` button in the decoration frame, right
 	under the surface, instead of falling through to a widget of a window beneath. Staying on screen while dragging and
 	when the container shrinks: Window/Decoration.luau header "STAYING ON SCREEN".
+
+	OUTSIDE PRESS: `OnOutsidePress` is called when a press lands outside the window while it has the focus (another
+	window, an empty spot, the game world; not a popup it opened, not its own tab group or split) - closing it or not
+	is the app's call. The press goes on as usual unless `ConsumeOutsidePress = true`: then a transparent sheet lies
+	right under the focused window and eats that one press (it reaches no other window and not the game), the window
+	loses the focus and the next press goes through. Rules in Window/Manager header "OUTSIDE PRESS".
+	Ref: 2026-11-30 devplorer feedback/devui.md (the press-eating window)
 ]]
 
 local Quad = require("./Quad")
@@ -150,7 +162,10 @@ export type WindowProps = {
 	read NoClose: boolean?,
 	read NoCollapse: boolean?,
 	read NoDock: boolean?,
+	read NoGroup: boolean?,
 	read OnCloseRequest: (() -> ())?,
+	read OnOutsidePress: (() -> ())?,
+	read ConsumeOutsidePress: boolean?,
 	read MinSize: Vector2?,
 	read Icon: string?,
 	read Key: string?,
@@ -191,6 +206,10 @@ local function Window(props: WindowProps): Frame
 	if onCloseRequest ~= nil and type(onCloseRequest) ~= "function" then
 		Util.fail("Window", `OnCloseRequest must be a function, got {typeof(onCloseRequest)}`)
 	end
+	local onOutsidePress = props.OnOutsidePress
+	if onOutsidePress ~= nil and type(onOutsidePress) ~= "function" then
+		Util.fail("Window", `OnOutsidePress must be a function, got {typeof(onOutsidePress)}`)
+	end
 	local style = props.Style or Style.default
 	local manager = props.Manager or Manager.default
 	local slot = manager:Register()
@@ -214,7 +233,10 @@ local function Window(props: WindowProps): Frame
 		NoClose = props.NoClose == true,
 		NoCollapse = props.NoCollapse == true,
 		NoDock = props.NoDock == true,
+		NoGroup = props.NoGroup == true,
 		OnCloseRequest = onCloseRequest,
+		OnOutsidePress = props.OnOutsidePress,
+		ConsumeOutsidePress = props.ConsumeOutsidePress == true,
 		MinSize = props.MinSize,
 		Icon = props.Icon,
 		Key = props.Key,

@@ -2,7 +2,8 @@
 --[[
 	Menus (Iris: MenuBar / Menu / MenuItem / MenuToggle).
 
-		MenuBar    { Children: Slot<Instance>?, Style?, Modifier: ModifierInto<Frame>? }       a horizontal bar (MenubarBg)
+		MenuBar    { Children: Slot<Instance>?, Style?, Modifier: ModifierInto<Frame>? }       a horizontal bar (MenubarBg),
+		           clipped at its edge (see CLIPPING)
 		Menu       { Text, Children: (scope: MenuScope) -> Slot<Instance>, Scope: MenuScope?, Disabled?, Overlay?, Style? }
 		MenuItem   { Text, OnClick: () -> (), Shortcut: string?, Disabled?, Scope: MenuScope?, KeepOpen: boolean?, Hooks: { any }?, Style? }
 		MenuToggle { Text, Value: Source<boolean>? | Checked: State<boolean>? + OnToggle?, Shortcut?, Disabled?, Scope?, KeepOpen?, Hooks?, Style? }
@@ -60,6 +61,12 @@
 	`Children` is made fresh for every open. If the overlay layer dies while a menu is open, the Overlay closes the popup
 	(`OnClose` runs, so the Escape listener is dropped). Hiding the bar item or an ancestor of it (closing the window the
 	menu bar is in) closes the open chain too (watched only while a root menu is open).
+
+	CLIPPING: `MenuBar` clips its children (ClipsDescendants), so on a window narrower than the bar the titles past the
+	edge are cut off - not drawn outside the window, and not pressable (the press-to-switch above checks the bar's own
+	rectangle too). The open popups are drawn in the Overlay layer, not under the bar, so the clip never cuts them. A
+	`>>` menu that gathers the hidden titles is not built (for now the bar only clips, as Dear ImGui's does).
+	Ref: 2026-11-30 Q26
 ]]
 
 local Quad = require("./Quad")
@@ -198,6 +205,16 @@ local function pressSwitch(bar: Instance, current: Instance, input: InputObject)
 		return
 	end
 	local x, y = input.Position.X, input.Position.Y
+
+	-- a clipping bar hides the titles past its edge (Devui.MenuBar), and a hidden title is not pressed
+	if Visibility.isGuiObject(bar) and (bar :: GuiObject).ClipsDescendants then
+		local b = bar :: GuiObject
+		local p, s = b.AbsolutePosition, b.AbsoluteSize
+		if x < p.X or y < p.Y or x >= p.X + s.X or y >= p.Y + s.Y then
+			return
+		end
+	end
+
 	for _, child in bar:GetChildren() do
 		local openIt = openTitle[child]
 		if openIt ~= nil and child ~= current and Visibility.isShown(child) then
@@ -234,6 +251,8 @@ function Menu.MenuBar(props: MenuBarProps): Frame
 		BackgroundColor3 = style.Color.MenubarBg,
 		BackgroundTransparency = style.Transparency.MenubarBg,
 		BorderSizePixel = 0,
+		-- titles past the bar's edge are cut off rather than drawn outside the window (header CLIPPING)
+		ClipsDescendants = true,
 		UIListLayout({
 			FillDirection = Enum.FillDirection.Horizontal,
 			SortOrder = Enum.SortOrder.LayoutOrder,

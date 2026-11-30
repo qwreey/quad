@@ -157,6 +157,53 @@ H.section(
 	end
 )
 
+H.section("OpenDialog CloseOnEscape = false: Escape is not listened for; hiding the window still closes it", function()
+	local o = Overlay.new()
+	local win = Frame({ Name = "Window" })
+	local base = #(UIS.InputBegan :: any).connections
+
+	-- opened from a window: no Escape listener, the window closing still closes it
+	local d = Devui.OpenDialog({ Title = "Busy", Window = win, CloseOnEscape = false, Overlay = o })
+	assert(#(UIS.InputBegan :: any).connections == base, "no Escape listener")
+	escape()
+	assert(d.IsOpen:Get(), "Escape leaves it open")
+	win.Visible = false
+	H.fire(win, "AncestryChanged", win, nil)
+	assert(not d.IsOpen:Get(), "hiding the window closes it")
+
+	-- no window: nothing but the caller closes it
+	local free = Devui.OpenDialog({ Title = "Find", Modal = "None", CloseOnEscape = false, Overlay = o })
+	escape()
+	assert(free.IsOpen:Get(), "Escape leaves a window-less dialog open")
+	free:Close()
+	assert(o.Count:Get() == 0 and #(UIS.InputBegan :: any).connections == base)
+
+	q.dispose(win)
+	q.dispose(o.Layer)
+	H.assertNoDebugOutput("close on escape off")
+end)
+
+H.section("OpenConfirm CloseOnEscape = false: Escape gives no answer; the cancel button still answers false", function()
+	local o = Overlay.new()
+	local results: { boolean } = {}
+	local d = Devui.OpenConfirm({
+		Title = "Run",
+		Text = "Run the action?",
+		Modal = "Global",
+		CloseOnEscape = false,
+		Overlay = o,
+		OnResult = function(ok)
+			table.insert(results, ok)
+		end,
+	})
+	escape()
+	assert(d.IsOpen:Get() and #results == 0, "Escape is not a cancel")
+	click(H.find(o.Layer, "CancelButton"))
+	assert(not d.IsOpen:Get() and #results == 1 and results[1] == false, "cancel answers false")
+	q.dispose(o.Layer)
+	H.assertNoDebugOutput("confirm close on escape off")
+end)
+
 H.section(
 	"OpenCopyDialog: read-only box focused with all selected; text put back; focus taken back; one at a time; Close",
 	function()

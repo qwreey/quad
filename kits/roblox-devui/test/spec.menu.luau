@@ -203,6 +203,7 @@ H.section(
 		H.fire(edit, "MouseEnter", 0, 0)
 		assert(o.Count:Get() == 0, "closed again: hovering opens nothing")
 		-- a press (touch: no hover) on another title while one is open switches at once - the catcher does not eat it
+		H.setAbs(bar, 0, 0, 300, 19)
 		H.setAbs(file, 0, 0, 40, 19)
 		H.setAbs(edit, 40, 0, 40, 19)
 		click(file)
@@ -220,6 +221,41 @@ H.section(
 		q.dispose(bar)
 		q.dispose(o.Layer)
 		H.assertNoDebugOutput("hover switch")
+	end
+)
+
+H.section(
+	"a bar wider than its window is clipped: titles past the edge take no press, the open popup is not under the bar",
+	function()
+		local o = Overlay.new()
+		local bar = build(o)
+		assert((bar :: any).ClipsDescendants == true, "the bar clips its titles")
+		local file, edit = titles(bar)[1], titles(bar)[2]
+		-- a 60 px window: File fits, Edit lies past the bar's right edge (hidden by the clip)
+		H.setAbs(bar, 0, 0, 60, 19)
+		H.setAbs(file, 0, 0, 40, 19)
+		H.setAbs(edit, 60, 0, 40, 19)
+
+		click(file)
+		get(o.Layer, "PopupHolder")
+		assert(
+			H.find(bar, "PopupHolder") == nil,
+			"the popup is drawn in the overlay layer, so the bar's clip leaves it whole"
+		)
+
+		UIS.InputBegan:Fire(
+			H.input({ UserInputType = Enum.UserInputType.Touch, Position = Vector3.new(70, 10, 0) }),
+			false
+		)
+		assert(
+			o.Count:Get() == 1 and rowText(byName(o.Layer, "MenuItem")[1]) == "Open",
+			"a press where the clipped Edit would be does not switch to it"
+		)
+
+		escape()
+		q.dispose(bar)
+		q.dispose(o.Layer)
+		H.assertNoDebugOutput("clipped bar")
 	end
 )
 

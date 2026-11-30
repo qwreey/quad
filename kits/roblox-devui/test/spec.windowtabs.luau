@@ -738,6 +738,105 @@ H.section(
 	end
 )
 
+H.section("a closed tab's MinSize leaves the group's floor; opening it again grows the group to its floor", function()
+	local container = newContainer(1000, 700)
+	local m = Devui.WindowManager.new()
+	local ob = q.Source(true)
+	local a = Devui.Window({
+		Title = "A",
+		Key = "a",
+		Manager = m,
+		Position = q.Source(UDim2.fromOffset(100, 100)),
+		Size = q.Source(Vector2.new(300, 200)),
+		MinSize = Vector2.new(120, 60),
+	})
+	local b = Devui.Window({
+		Title = "B",
+		Key = "b",
+		Manager = m,
+		Open = ob,
+		Position = q.Source(UDim2.fromOffset(500, 300)),
+		MinSize = Vector2.new(260, 180),
+	})
+	a.Parent = container
+	b.Parent = container
+	lay(container, { a, b })
+	dragTitle(b, 510, 310, { { 200, 150 } })
+	ob:Set(false)
+	assert(frameOf(a).Visible, "A draws the group")
+
+	-- the grip floors at the open window's MinSize only
+	local grip = part(a, "WindowResizeGrip")
+	H.fire(grip, "InputBegan", mouse(M1, 390, 290))
+	moveTo(-1000, -1000)
+	release(-1000, -1000)
+	assert(frameOf(a).Size == UDim2.fromOffset(120, 60), `closed B does not floor the group ({frameOf(a).Size})`)
+
+	-- B opened again: the group grows to its floor, keeping its top-left
+	ob:Set(true)
+	assert(frameOf(b).Visible, "B draws the group")
+	assert(frameOf(b).Size == UDim2.fromOffset(260, 180), `grown to B's MinSize ({frameOf(b).Size})`)
+	assert(frameOf(b).Position == UDim2.fromOffset(100, 100), "the top-left stays")
+
+	-- a group already larger than the floor is left as it is
+	ob:Set(false)
+	local grip2 = part(a, "WindowResizeGrip")
+	relay()
+	local g = grip2.AbsolutePosition
+	H.fire(grip2, "InputBegan", mouse(M1, g.X, g.Y))
+	moveTo(g.X + 200, g.Y + 200)
+	release(g.X + 200, g.Y + 200)
+	local before = frameOf(a).Size
+	assert(before.X.Offset > 260 and before.Y.Offset > 180, `A grew past B's floor ({before})`)
+	ob:Set(true)
+	assert(frameOf(b).Size == before, "not shrunk or grown")
+	for _, w in { a, b } do
+		q.dispose(w)
+	end
+	q.dispose(container)
+
+	-- docked: the panel width grows to the opened window's MinSize.X (the dock width range)
+	local narrow = newContainer(400, 600)
+	local m2 = Devui.WindowManager.new()
+	local od = q.Source(false)
+	local c = Devui.Window({ Title = "C", Key = "c", Manager = m2, MinSize = Vector2.new(80, 40) })
+	local d = Devui.Window({ Title = "D", Key = "d", Manager = m2, Open = od, MinSize = Vector2.new(150, 40) })
+	local oe = q.Source(false)
+	local e = Devui.Window({ Title = "E", Key = "e", Manager = m2, Open = oe, MinSize = Vector2.new(300, 40) })
+	for _, w in { c, d, e } do
+		w.Parent = narrow
+	end
+	m2:ImportLayout({
+		Version = 1,
+		Windows = {
+			c = { Kind = "c", Open = true },
+			d = { Kind = "d", Open = false },
+			e = { Kind = "e", Open = false },
+		},
+		Floating = {},
+		Left = {
+			Width = 100,
+			Collapsed = false,
+			Node = { Tabs = { "c", "d", "e" }, Selected = "c" },
+			Position = { 0, 10, 0, 10 },
+			Size = { 200, 150 },
+		},
+	})
+	assert((m2:ExportLayout().Left :: any).Width == 100, "the import's width stands")
+	od:Set(true)
+	local opened = (m2:ExportLayout().Left :: any).Width
+	assert(opened == 150, `grown to D's MinSize.X ({opened})`)
+	oe:Set(true)
+	local fitted = (m2:ExportLayout().Left :: any).Width
+	-- (the dock width range: MinSize.X wins over half the container, as for the width handle)
+	assert(fitted == 300, `E's MinSize.X past half the container ({fitted})`)
+	for _, w in { c, d, e } do
+		q.dispose(w)
+	end
+	q.dispose(narrow)
+	H.assertNoDebugOutput("closed floor")
+end)
+
 H.section("a held edge joins its group; a docked group's strip dragged off the edge floats the whole group", function()
 	local container = newContainer(1000, 700)
 	local m = Devui.WindowManager.new()
@@ -1379,6 +1478,100 @@ H.section(
 		H.assertNoDebugOutput("import eligibility")
 	end
 )
+
+H.section("NoGroup: a drag neither joins nor splits it, it is no target, a held edge refuses it", function()
+	local container = newContainer(1000, 700)
+	local m = Devui.WindowManager.new()
+	local a, b = pair(m, container, { NoGroup = true })
+	local function apart(why: string)
+		assert(tabOf(a).Visible == false and tabOf(b).Visible == false, `{why}: no tabs`)
+		assert(frameOf(a).Visible and frameOf(b).Visible, `{why}: both draw their own frame`)
+		assert(#m:ExportLayout().Floating == 2, `{why}: two plain windows`)
+	end
+
+	-- the NoGroup window dragged: over A's title row, centre and a band
+	dragTitle(b, 510, 310, { { 300, 250 }, { 200, 108 } }, true)
+	assert(previewOf(b) == nil, "no preview over A's title row")
+	moveTo(250, 200)
+	assert(previewOf(b) == nil, "no preview over A's centre")
+	moveTo(110, 200)
+	assert(previewOf(b) == nil, "no preview over A's left band")
+	release(110, 200)
+	apart("B dropped on A")
+
+	-- A dragged onto the NoGroup window: it is no target and covers what is under it
+	lay(container, { a, b })
+	local fb = frameOf(b)
+	local bx, by = fb.AbsolutePosition.X, fb.AbsolutePosition.Y
+	local bw, bh = fb.AbsoluteSize.X, fb.AbsoluteSize.Y
+	dragTitle(a, 150, 110, { { bx + bw / 2, by + 8 } }, true)
+	assert(previewOf(a) == nil, "no preview over B's title row")
+	moveTo(bx + bw / 2, by + bh / 2)
+	assert(previewOf(a) == nil, "no preview over B's centre")
+	moveTo(bx + 4, by + bh / 2)
+	assert(previewOf(a) == nil, "no preview over B's band")
+	release(bx + 4, by + bh / 2)
+	apart("A dropped on B")
+
+	-- an edge held by A: dragging B there neither joins A's panel nor docks
+	lay(container, { a, b })
+	local fa = frameOf(a)
+	dragTitle(a, fa.AbsolutePosition.X + 50, fa.AbsolutePosition.Y + 10, { { 3, 110 } })
+	assert((m:ExportWindow("a") :: WindowState).Dock == "Left", "A docked left")
+	lay(container, { a, b })
+	fb = frameOf(b)
+	dragTitle(b, fb.AbsolutePosition.X + 50, fb.AbsolutePosition.Y + 10, { { 5, 300 } }, true)
+	assert(previewOf(b) == nil, "no preview at the held edge")
+	release(5, 300)
+	assert(tabOf(a).Visible == false and (m:ExportWindow("b") :: WindowState).Dock == nil, "B stays floating, alone")
+	for _, w in { a, b } do
+		q.dispose(w)
+	end
+	q.dispose(container)
+
+	-- a layout cannot make a tab of it, live or pending
+	local screen = newContainer(1000, 700)
+	local m2 = Devui.WindowManager.new()
+	local c = Devui.Window({ Title = "C", Key = "c", Manager = m2 })
+	local g = Devui.Window({ Title = "G", Key = "g", Manager = m2, NoGroup = true })
+	local d = Devui.Window({ Title = "D", Key = "d", Manager = m2 })
+	for _, w in { c, g, d } do
+		w.Parent = screen
+	end
+	m2:ImportLayout({
+		Version = 1,
+		Windows = windowsOf({ "c", "g", "d" }),
+		Floating = { floatNode({ "c", "g", "d" }, 100, 300) },
+	})
+	local tabsOf = {}
+	for _, node in m2:ExportLayout().Floating do
+		table.insert(tabsOf, table.concat((node.Node :: any).Tabs, ","))
+	end
+	table.sort(tabsOf)
+	assert(table.concat(tabsOf, " ") == "c,d g", table.concat(tabsOf, " "))
+	assert(frameOf(g).Position == UDim2.fromOffset(100, 50), "G plain at the node's rectangle")
+	m2:ImportLayout({
+		Version = 1,
+		Windows = windowsOf({ "p", "r" }),
+		Floating = { floatNode({ "p", "r" }, 300, 250) },
+	})
+	local p = Devui.Window({ Title = "P", Key = "p", Manager = m2 })
+	local r = Devui.Window({ Title = "R", Key = "r", Manager = m2, NoGroup = true })
+	p.Parent = screen
+	r.Parent = screen
+	local counts = {}
+	for _, node in m2:ExportLayout().Floating do
+		local gn: any = node.Node
+		counts[gn.Tabs[1]] = #gn.Tabs
+	end
+	assert(counts.p == 1 and counts.r == 1, "the pending NoGroup tab is placed plainly")
+	assert(frameOf(r).Position == UDim2.fromOffset(300, 50), "R at its node's rectangle")
+	for _, w in { c, g, d, p, r } do
+		q.dispose(w)
+	end
+	q.dispose(screen)
+	H.assertNoDebugOutput("NoGroup")
+end)
 
 H.section(
 	"dock widths: a floating group leaves each window its own; a docked group's width is shared; an import stores the fitted width",

@@ -90,8 +90,9 @@
 	goes on as a title-bar drag (it may dock or join elsewhere; NoMove: the tab only reorders).
 	Joining: during a title-bar drag (a window, or a group by the strip's empty area) or a dragged-out tab the pointer
 	is judged over the topmost OTHER window under it (`Control.DropAt`): only a window or group the manager's
-	eligibility rules let it join is judged - anything else on top (a NoTitleBar window, an icon, a window of another
-	container is not in the walk) covers what is beneath and nothing happens. On a joinable one:
+	eligibility rules let it join is judged - anything else on top (a NoTitleBar or NoGroup window, an icon, a window of
+	another container is not in the walk) covers what is beneath and nothing happens; a NoGroup window dragged judges
+	nothing. On a joinable one:
 	its title-bar / strip row -> joins as a tab where the pointer is among the tabs (`InsertAt`); else its centre
 	(x and y in [0.2, 0.8] of its outer rectangle) -> joins as the last tab; the four 20% bands split it (SPLITS).
 	The row wins over the top band. A
@@ -177,7 +178,12 @@ export type Hints = {
 	NoClose: boolean,
 	NoCollapse: boolean,
 	NoDock: boolean, -- not docked by a drag (a layout may still dock it)
+	NoGroup: boolean, -- never a tab of a unit: a drag of it or onto it joins nothing, a layout places it plainly
 	OnCloseRequest: (() -> ())?, -- the close button asks the app instead of closing
+	-- a press outside the window while it has the focus (Window/Manager.luau header "OUTSIDE PRESS"); the
+	-- manager reads both, the decoration neither
+	OnOutsidePress: (() -> ())?,
+	ConsumeOutsidePress: boolean,
 	MinSize: Vector2?,
 	Icon: string?,
 	Key: string?, -- the window's identity in its manager (saved in the layout); nil = left out of the layout
@@ -258,7 +264,7 @@ export type Control = {
 	-- tab groups (header TABS)
 	Group: State<GroupView?>,
 	SetRect: (position: UDim2?, size: Vector2?) -> (), -- a grouped window: write the group's rectangle
-	MinSize: () -> Vector2, -- the resize floor (a group's: the largest of its windows' per axis)
+	MinSize: () -> Vector2, -- the resize floor (a group's: the largest of its open windows' per axis)
 	DropAt: (x: number, y: number) -> Drop?, -- the window / group under the pointer a drag of this window would join
 	EdgeJoin: (side: Side) -> Drop?, -- the group holding that edge, when a drag of this window may join it
 	Join: (drop: Drop) -> (), -- join it (this window, or this window's whole group)

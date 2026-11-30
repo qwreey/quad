@@ -4,11 +4,12 @@
 	Ref: 2026-10-21 research/devui-popup-model-plan.md 3.2 3.3 audit/naming/devui-2026-10-21c/
 
 		OpenDialog  { Title: string | State<string>, Children: Slot<Instance>?, Window: Instance?,
-		              Modal: ("None" | "Window" | "Global")?, OnClose: (() -> ())?, Overlay?, Style? } -> DialogHandle
+		              Modal: ("None" | "Window" | "Global")?, CloseOnEscape: boolean?, OnClose: (() -> ())?, Overlay?,
+		              Style? } -> DialogHandle
 		            opens NOW, centred on `Window` (the window's root - it follows the window as it moves) or on the
 		            screen; DialogHandle = { IsOpen: State<boolean>, Close: (self) -> () }
 		OpenConfirm { Title, Text: string | State<string>, ConfirmLabel: string?, CancelLabel: string?, Window?, Modal?,
-		              OnResult: (ok: boolean) -> (), Overlay?, Style? } -> DialogHandle
+		              CloseOnEscape?, OnResult: (ok: boolean) -> (), Overlay?, Style? } -> DialogHandle
 		            "Delete this? [Delete] [Cancel]" in one call: `OnResult(true)` from the confirm button, `false` from
 		            the cancel button, Escape, `:Close()` or the window closing - exactly once
 		OpenCopyDialog { Title?, Text: string, Window?, Modal?, Overlay?, Style? } -> DialogHandle
@@ -25,9 +26,14 @@
 	                      windows still work. Needs `Window` (an error without it - what to block would be unclear)
 	  "Global"            a veil over the whole overlay layer (`DialogScrim`) takes every press
 	  "None"              nothing is blocked (a find box left open while working)
-	Escape closes the dialog (the confirm helper: cancel). Hiding the window it was opened from (closing it) closes the
-	dialog too. `Window` is the root `Devui.Window` returns (its content surface): the veil covers that, and the title bar
+	Escape closes the dialog (the confirm helper: cancel); `CloseOnEscape = false` (see ESCAPE) turns that off. Hiding the
+	window it was opened from (closing it) closes the dialog too. `Window` is the root `Devui.Window` returns (its content surface): the veil covers that, and the title bar
 	stays live - the window can still be moved (the dialog follows) or closed (the dialog closes), as a macOS sheet. The veils use the NavWindowingDimBg tokens (Dear ImGui's dim colour), as the small-side veil does.
+
+	ESCAPE: `CloseOnEscape` (default true) on OpenDialog and OpenConfirm. False: the Escape key is not listened for at
+	all - in a game Escape also opens the Roblox menu, so a dialog with its own close / cancel button may want only the
+	button. The window it was opened from closing (hidden or destroyed) still closes it either way.
+	Ref: 2026-11-30 Q28
 ]]
 
 local MenuM = require("./Menu")
@@ -54,6 +60,7 @@ export type OpenDialogProps = {
 	read Children: SlotMarker<Instance>?,
 	read Window: Instance?,
 	read Modal: DialogModal?,
+	read CloseOnEscape: boolean?,
 	read OnClose: (() -> ())?,
 	read Overlay: OverlayM.Overlay?,
 	read Style: Style?,
@@ -73,6 +80,7 @@ export type OpenConfirmProps = {
 	read CancelLabel: string?,
 	read Window: Instance?,
 	read Modal: DialogModal?,
+	read CloseOnEscape: boolean?,
 	read OnResult: (ok: boolean) -> (),
 	read Overlay: OverlayM.Overlay?,
 	read Style: Style?,
@@ -260,9 +268,14 @@ function Dialog.OpenDialog(props: OpenDialogProps): DialogHandle
 			b:Disconnect()
 		end)
 	end
-	-- Escape closes it; so does hiding the window it was opened from, or destroying it (a rebuilt UI or a Slot removal
-	-- destroys without hiding - the dialog must not outlive its window, and OpenConfirm's OnResult must still come)
-	table.insert(cleanups, if window ~= nil then PopupParts.whileOpen(window, close) else PopupParts.onEscape(close))
+	-- Escape closes it (unless CloseOnEscape = false); so does hiding the window it was opened from, or destroying it (a
+	-- rebuilt UI or a Slot removal destroys without hiding - the dialog must not outlive its window, and OpenConfirm's
+	-- OnResult must still come)
+	if props.CloseOnEscape ~= false then
+		table.insert(cleanups, if window ~= nil then PopupParts.whileOpen(window, close) else PopupParts.onEscape(close))
+	elseif window ~= nil then
+		table.insert(cleanups, Visibility.whenHidden(window, close))
+	end
 	if window ~= nil then
 		local gone = window.Destroying:Connect(close)
 		table.insert(cleanups, function()
@@ -288,6 +301,7 @@ function Dialog.OpenConfirm(props: OpenConfirmProps): DialogHandle
 		Title = props.Title,
 		Window = props.Window,
 		Modal = props.Modal,
+		CloseOnEscape = props.CloseOnEscape,
 		Overlay = props.Overlay,
 		Style = style,
 		-- Escape, :Close() and the window closing: a cancel

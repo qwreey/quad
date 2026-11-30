@@ -1,13 +1,15 @@
 ---
 format: 1
 title: "devui: 대화 상자에 Esc로 닫히지 않게 하는 선택을 줄까요?"
-description: "devui: 대화 상자에 Esc로 닫히지 않게 하는 선택을 줄까요? 권장 a) OpenDialog와 OpenConfirm에 CloseOnEscape(기본 참)를 둔다"
-status: active
+description: "devui: 대화 상자에 Esc로 닫히지 않게 하는 선택을 줄까요? 답 a) OpenDialog와 OpenConfirm에 CloseOnEscape(기본 참)를 둔다"
+status: archived; answered a) OpenDialog와 OpenConfirm에 CloseOnEscape(기본 참)를 둔다
 id: Q28
 urgency: later
 blocks: devplorer 확인 창의 Esc
 recommended: a
 created: 2026-11-30T06:40:51.877Z
+answered: 2026-11-30T08:19:51.900Z
+answer: a
 ---
 
 # Q28. devui: 대화 상자에 Esc로 닫히지 않게 하는 선택을 줄까요?
@@ -40,3 +42,7 @@ devplorer가 올린 요청이에요(피드백 파일의 "[2026-11-30] 확인 창
 
 **권장 a) OpenDialog와 OpenConfirm에 CloseOnEscape(기본 참)를 둔다**
 실제로 요청이 나온 자리만 여는 게 맞아요. 메뉴와 검색 목록은 불편하다는 사람이 나오면 같은 이름으로 넓히면 돼요.
+
+## 답
+
+a

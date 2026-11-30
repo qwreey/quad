@@ -1,13 +1,15 @@
 ---
 format: 1
 title: "devui: 창 바깥을 누르면 그 누름을 한 번 먹는 선택을 창에 줄까요?"
-description: "devui: 창 바깥을 누르면 그 누름을 한 번 먹는 선택을 창에 줄까요? 권장 c) 지금은 두지 않는다"
-status: active
+description: "devui: 창 바깥을 누르면 그 누름을 한 번 먹는 선택을 창에 줄까요? 답 b) OnOutsidePress 콜백과 짝으로 둔다"
+status: archived; answered b) OnOutsidePress 콜백과 짝으로 둔다
 id: Q29
 urgency: later
 blocks: 없음(devplorer에 기준 구현이 돌고 있음)
 recommended: c
 created: 2026-11-30T06:41:02.162Z
+answered: 2026-11-30T08:19:51.900Z
+answer: b
 ---
 
 # Q29. devui: 창 바깥을 누르면 그 누름을 한 번 먹는 선택을 창에 줄까요?
@@ -43,3 +45,12 @@ devplorer가 올린 요청이에요(피드백 파일의 "[2026-11-30] 바깥 누
 
 **권장 c) 지금은 두지 않는다**
 쓰는 곳이 팔레트 하나뿐이고 이미 동작해요. 이 요청은 devplorer도 막힌 일이 아니라 "있으면 좋겠다"로 적었어요. 다른 넷을 먼저 끝내고 봐도 돼요.
+
+## 코멘트
+
+- 2026-11-30T08:19:45.529Z user: 이런 패턴(임시 창) 이 꽤나 흔할 수도 있어. 콜백은 옵셔널로 두고 컨슘 기본은 아니도록 둔다 하면 괜찮지 않나 싶은데. 어차피 텍스트 버튼 하나 두는것으로 끝날테니까? devplorer에서 따로 구현한건 문제라 보여. 이건 컴포지터나 ui시스템 위에서 지원을 해줬어야 했던거니까.
+- 2026-11-30T08:20:05.757Z agent: 그 모양으로 갈게요. `Devui.Window`에 선택 필드 둘을 둬요. `OnOutsidePress`(옵셔널 콜백, 창이 포커스를 가진 동안 바깥이 눌리면 불림)와 `ConsumeOutsidePress`(기본 거짓, 참이면 그 누름 한 번을 먹어서 아래로 안 닿게 함)예요. 닫을지는 콜백에서 쓰는 쪽이 정해요. 동작 기준은 devplorer의 `ClickCatcher.luau` 머리 주석을 따르고, 킷 안에서는 창 관리자가 쌓임 순서를 아니까 더 단순하게 되는지 먼저 봐요. 들어가면 devplorer는 자기 구현을 걷고 이걸로 옮기면 돼요. 두 이름은 devplorer가 낸 가칭 그대로라, 바꾸고 싶으시면 구현 전후 언제든 말씀해 주세요.
+
+## 답
+
+b
