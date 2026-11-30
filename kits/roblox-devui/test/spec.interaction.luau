@@ -67,6 +67,77 @@ H.section("pointerDown fires for primary input only", function()
 	q.dispose(f)
 end)
 
+-- The engine re-sends a held touch as InputBegan (same InputObject, state Change) to each GuiObject the finger slides
+-- onto; only state Begin is a new press.
+local function touchAt(x: number, y: number): any
+	return H.input({ UserInputType = Enum.UserInputType.Touch, Position = Vector3.new(x, y, 0) })
+end
+
+H.section("a touch sliding onto an element (InputBegan, state Change) does not press it", function()
+	local hover = Interaction.hover()
+	local downs = 0
+	local f = TextButton({
+		hover.Hook,
+		Interaction.pointerDown(function()
+			downs += 1
+		end),
+		Text = "x",
+	})
+	local touch = touchAt(0, 0)
+	touch.UserInputState = Enum.UserInputState.Change
+	H.fire(f, "InputBegan", touch)
+	assert(hover.Pressed:Get() == false, "Change: no pressed look")
+	assert(downs == 0, "Change: pointerDown does not fire")
+
+	H.fire(f, "InputBegan", touchAt(0, 0))
+	assert(hover.Pressed:Get() == true and downs == 1, "Begin: pressed and pointerDown")
+	q.dispose(f)
+	H.assertNoDebugOutput("touch Change press")
+end)
+
+H.section("a touch drag on one handle does not start the neighbour's drag when the finger slides onto it", function()
+	local base = conns()
+	local begins: { string } = {}
+	local function handle(name: string): InteractionM.DragHandle
+		return Interaction.drag({
+			OnBegin = function()
+				table.insert(begins, name)
+			end,
+			OnMove = function() end,
+		})
+	end
+	local a, b = handle("a"), handle("b")
+	local fa = Frame({ a.Hook })
+	local fb = Frame({ b.Hook })
+
+	local touch = touchAt(5, 5)
+	H.fire(fa, "InputBegan", touch)
+	assert(a.Dragging:Get() == true and begins[1] == "a")
+
+	-- the finger moves into b: the engine ends it on a and begins it again on b, both in state Change
+	touch.UserInputState = Enum.UserInputState.Change
+	touch.Position = Vector3.new(5, 30, 0)
+	UIS.InputChanged:Fire(touch, false)
+	H.fire(fa, "InputEnded", touch)
+	H.fire(fb, "InputBegan", touch)
+	assert(b.Dragging:Get() == false and #begins == 1, table.concat(begins, "|"))
+	assert(a.Dragging:Get() == true, "a keeps its drag")
+
+	touch.UserInputState = Enum.UserInputState.End
+	UIS.InputEnded:Fire(touch, false)
+	assert(a.Dragging:Get() == false and conns() == base)
+
+	-- a touch that begins on b starts b's drag
+	local second = touchAt(5, 30)
+	H.fire(fb, "InputBegan", second)
+	assert(b.Dragging:Get() == true and begins[2] == "b", table.concat(begins, "|"))
+	b:Cancel()
+	assert(conns() == base)
+	q.dispose(fa)
+	q.dispose(fb)
+	H.assertNoDebugOutput("touch drag neighbour")
+end)
+
 H.section("mouse drag: begin, move deltas, end; connections only while dragging", function()
 	local base = conns()
 	local log: { string } = {}

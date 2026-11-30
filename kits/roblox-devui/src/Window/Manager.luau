@@ -422,9 +422,13 @@ local KEEPS_SMALL: { [string]: boolean } = {
 
 local Manager = {}
 
+-- Same rule as Interaction's: a press starts only in state Begin (a held finger entering another GuiObject comes
+-- again as InputBegan in state Change).
+-- Ref: 2026-11-30
 local function isPrimaryDown(input: InputObject): boolean
 	local t = input.UserInputType
-	return t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch
+	return (t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch)
+		and input.UserInputState == Enum.UserInputState.Begin
 end
 
 -- the point is in gui's on-screen rectangle

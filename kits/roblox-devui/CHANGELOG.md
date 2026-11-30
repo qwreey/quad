@@ -24,6 +24,7 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 - `Combo`(`SearchCombo` 포함): 목록이 열린 동안 `Disabled`가 되면 그 뒤의 고르기를 거부하고 목록만 닫습니다.
 - `MenuButton`·`PopupPanel`의 기본 이름이 인라인이라 넘긴 `Modifier`의 `:Name(...)`이 지던 것 — 이제 넘긴 이름이 이깁니다(다른 위젯과 같음).
 - `VirtualTable`에서 너비 없는 열이 둘 이상일 때의 에러가 다른 위젯처럼 호출한 줄을 가리킵니다. `Tooltip`의 사용 에러 머리가 공개 이름 `Devui.Tooltip:`입니다.
+- 터치로 누른 채 손가락이 이웃 요소로 들어가면 그 요소의 `Interaction.drag`가 끌기를 새로 시작하던 것(`OnBegin`이 불림) — 엔진은 이때 같은 터치를 그 요소의 `InputBegan`으로 상태 Change로 다시 보냅니다. 이제 `UserInputState`가 Begin인 입력만 누름으로 봅니다. `Interaction.pointerDown`, `Interaction.hover`의 `Pressed`, 창 관리자의 누르면 앞으로 올리기도 같습니다.
 
 ---
 

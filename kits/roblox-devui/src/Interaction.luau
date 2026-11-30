@@ -80,9 +80,16 @@ local function build(q: Quad.Q)
 -- stylua: ignore end
 local Interaction = {}
 
-local function isPrimaryDown(input: InputObject): boolean
+local function isPrimary(input: InputObject): boolean
 	local t = input.UserInputType
 	return t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch
+end
+
+-- A press starts only in state Begin: a held finger that slides onto another GuiObject reaches that element's
+-- InputBegan again as the same InputObject in state Change, which must not start a press or a drag there.
+-- Ref: 2026-11-30
+local function isPrimaryDown(input: InputObject): boolean
+	return isPrimary(input) and input.UserInputState == Enum.UserInputState.Begin
 end
 
 -- A hook that runs `connect(inst)` once the element exists.
@@ -147,7 +154,8 @@ function Interaction.hover(): HoverHandle
 			end
 		end)
 		inst.InputEnded:Connect(function(input: InputObject)
-			if isPrimaryDown(input) then
+			-- any state: a release is End, a finger sliding off the element is Change
+			if isPrimary(input) then
 				pressed:SetIfChanged(false)
 			end
 		end)

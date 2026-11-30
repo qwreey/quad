@@ -300,6 +300,9 @@ H.section("focus on press: z-order, active title colour", function()
 	-- touch counts like the mouse
 	UIS.InputBegan:Fire(mouse(Enum.UserInputType.Touch, 5, 5), true)
 	assert((a :: any).ZIndex > (b :: any).ZIndex, "touch")
+	-- a held finger sliding onto another GuiObject comes again as InputBegan with state Change: not a new press
+	UIS.InputBegan:Fire(mouse(Enum.UserInputType.Touch, 350, 250, Enum.UserInputState.Change), true)
+	assert((a :: any).ZIndex > (b :: any).ZIndex, "a touch in state Change does not raise")
 
 	-- a press on a widget INSIDE the back window (its own InputBegan never reaches the frame) raises it
 	local button = Devui.Button({ Text = "in B" })
