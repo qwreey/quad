@@ -7,9 +7,6 @@ description: "pesde와 Rojo로 Quad를 프로젝트에 깔고, 새 솔버 플래
 > **대상 독자**: Roblox Studio 또는 Luau CLI 툴체인(Rojo, pesde 등) 환경에서 Quad를 프로젝트에 붙이려는 개발자
 > **목표**: 패키지를 내려받아 게임 트리에 올리고, 타입 검사 플래그를 켜기
 
-이 장은 **까는 것만** 다룹니다. 실제로 화면에 무언가를 띄우는 건 다음 장인
-[01. 프레임워크 설정하기](./01-setup.md)입니다.
-
 ---
 
 ## 1. 설치 방법
@@ -41,27 +38,17 @@ quad_types = { name = "qwreey/quad_types", version = "^4.0.0" }
 - **`quad_base`** — `quad_roblox`는 이걸 **개발 의존성**으로만 잡습니다(런타임에는 모듈 인스턴스를 인자로 받으므로 require하지 않습니다). 개발 의존성은 소비자에게 전파되지 않으니 직접 적어야 합니다.
 - **`quad_types`** — 타입만 든 패키지입니다. [01장](./01-setup.md)의 설정 모듈이 이걸 require해 타입을 다시 내보내는데, **직접 의존성으로 적어야** 최상위에 링커가 생겨 그 require가 풀립니다.
 
-`quad_roblox_types` / `quad_error` / `type_version_check`는 위 셋의 의존성으로 따라 들어오므로 적을 필요가 없습니다(첫째는 Roblox 백엔드의 타입만 담은 패키지이고, 뒤의 둘은 quad에 묶이지 않은 범용 패키지라 각자의 번호로 올라갑니다).
+`quad_roblox_types` / `quad_error` / `type_version_check`는 위 셋의 의존성으로 따라 들어오므로 적을 필요가 없습니다.
 
 `^4.0.0`은 4.x 안의 갱신을 모두 받겠다는 뜻입니다 — 4.0.0부터 호환이 깨지는 변경은 메이저 버전에만 실립니다([안정성](../reference/00-index.md#안정성)). 정확한 버전으로 고정하려면 `version = "4.0.0"`처럼 쓰되, **적은 패키지를 모두 같은 버전으로** 고정하세요 — 일부만 고정하면 나머지가 새 버전으로 풀려 서로 맞지 않을 수 있습니다. 이 문서의 예제는 4.0.0 기준입니다.
 
-이름을 적을 때 주의할 것이 하나 있습니다. **저장소상 패키지 이름은 언더스코어만 씁니다** — `qwreey/quad_base`, `qwreey/quad_roblox`처럼요(폴더 이름은 `quad-base`/`quad-roblox`로 하이픈이고, 매니페스트의 `name`만 언더스코어입니다). 직접 적는 세 패키지가 같은 버전으로 게시되며 현재 버전은 4.0.0입니다. 저장소 루트의 `qwreey/quad`는 워크스페이스 루트일 뿐 게시 대상이 아니라(`private = true`) 이 이름으로는 설치할 수 없습니다.
+이름을 적을 때 주의할 것이 하나 있습니다. **저장소상 패키지 이름은 언더스코어만 씁니다** — `qwreey/quad_base`, `qwreey/quad_roblox`처럼요(폴더 이름은 `quad-base`/`quad-roblox`로 하이픈이고, 매니페스트의 `name`만 언더스코어입니다). 저장소 루트의 `qwreey/quad`는 워크스페이스 루트일 뿐 게시 대상이 아니라(`private = true`) 이 이름으로는 설치할 수 없습니다.
 
 ### 2단계: Rojo 프로젝트 맵 연결
 
 **pesde는 설치 디렉터리를 "의존 대상 패키지 자신의 target" 이름으로 나눕니다.** 여섯 패키지 중 `quad_roblox`와 `quad_roblox_types`만 roblox 타깃이고, 나머지 넷은 luau·roblox 두 타깃으로 게시됩니다. 그래서 여러분의 매니페스트 `[target] environment`가 `roblox`이면 **여섯 개가 전부 `roblox_packages/` 하나에 들어옵니다**. 이 경우 `luau_packages/`는 생기지 않습니다.
 
-<details>
-<summary><strong>타깃이 <code>roblox</code>가 아니면 어떻게 되나요?</strong></summary>
-
-`environment`가 `roblox`가 아니면(예: luau) 넷의 luau 사본이 `luau_packages/`로 들어가므로 그 디렉터리도 트리에 올려야 합니다.
-
-</details>
-
-pesde는 설치 디렉터리 안에 얇은 링커를 놓고 실체는 `.pesde/` 아래에 둡니다 — 직접 적은 셋만 최상위에 링커가 생기지만, 따라 들어오는 둘도 그 아래로 링크되므로 **트리에 올릴 건 `roblox_packages/` 하나**입니다(그 폴더를 통째로 매핑해야 하는 이유는 아래 매핑 지시에 있습니다).
-
 > **`roblox_sync_config_generator` 스크립트** — pesde는 roblox 타깃 프로젝트의 매니페스트에 `[scripts] roblox_sync_config_generator`가 없으면 설치 때 `not having a roblox_sync_config_generator script in the manifest might cause issues with linking` 경고를 냅니다. pesde 공식 Roblox 가이드가 안내하는 scripts 패키지를 매니페스트에 넣어 두는 걸 권장합니다.
-
 
 이 문서의 예제들은 아래 모양을 씁니다. 디스크의 `src/client/UI/`가 게임 트리의 ReplicatedStorage.Client.UI가 되고, 진입점 하나가 StarterPlayerScripts로 갑니다.
 
@@ -131,11 +118,10 @@ VS Code에서는 JohnnyMorganz의 **Luau Language Server** 확장(`johnnymorganz
 }
 ```
 
-- **`enableNewSolver`가 첫 플래그(`LuauSolverV2`)를 켭니다.** 나머지 셋은 `override`에 넣습니다. 거기에 `"LuauSolverV2": "true"`를 같이 적어도 결과는 같습니다.
+- **`enableNewSolver`가 첫 플래그(`LuauSolverV2`)를 켭니다.** 나머지 셋은 `override`에 넣습니다.
 - **`override`의 값은 문자열입니다** — `"160000"`처럼 따옴표로 감싸세요. 스키마가 문자열만 받습니다.
 - **사용자 설정이 아니라 워크스페이스 설정(`.vscode/settings.json`)에 둡니다.** 저장소에 같이 커밋하면 팀원 모두 같은 값으로 검사하고, Quad를 안 쓰는 다른 프로젝트의 검사는 바뀌지 않습니다.
 - **`--definitions`에 해당하는 설정은 따로 필요 없습니다.** 확장이 Roblox 타입 정의를 알아서 내려받습니다(`luau-lsp.types.roblox`, 기본 켜짐). Rojo가 `PATH`에 있으면 `default.project.json`으로 sourcemap도 자동 생성하므로(`luau-lsp.sourcemap.autogenerate`, 기본 켜짐) 2단계에서 만든 매핑을 그대로 따라 require를 풉니다.
-- **확장은 기본으로 Roblox가 공개한 Luau 플래그를 받아와 적용합니다**(`luau-lsp.fflags.sync`). `override`가 그 뒤에 적용되므로 위 값이 이깁니다.
 - 설정을 바꾸면 확장이 언어 서버를 다시 띄우라는 알림을 냅니다. 알림에서 다시 띄우거나 VS Code 창을 다시 로드하세요(명령 팔레트 → `Developer: Reload Window`).
 
 적용됐는지는 `q.Elem "Frame" { Name = 5 }` 한 줄로 확인할 수 있습니다 — Name에 숫자를 넣은 자리가 타입 에러로 잡히면 새 솔버가 켜진 것입니다. 편집기에서는 한도에 걸린 자리가 **눈에 띄는 에러 없이 조용히 무너지는 경우가 많습니다** — props 안에서 자동완성이 안 나오거나, 마우스를 올린 타입이 `*error-type*`으로 보이면 그 자리가 한도에 걸린 것입니다. CLI에서는 같은 상황이 "too complex to typecheck" 에러로 드러납니다.
