@@ -1,13 +1,15 @@
 ---
 format: 1
 title: 부품 이름을 `Split`으로 둘까요, `SplitView`로 바꿀까요?
-description: 부품 이름을 `Split`으로 둘까요, `SplitView`로 바꿀까요? 권장 a) Split 그대로
-status: active
+description: 부품 이름을 `Split`으로 둘까요, `SplitView`로 바꿀까요? 답 a) Split 그대로
+status: archived; answered a) Split 그대로
 id: Q32
 urgency: soon
 blocks: devplorer가 칸 분할을 쓰기 시작하기 전에 이름이 정해져야 해요
 recommended: a
 created: 2026-12-01T03:38:18.197Z
+answered: 2026-12-01T04:38:08.979Z
+answer: a
 ---
 
 # Q32. 부품 이름을 `Split`으로 둘까요, `SplitView`로 바꿀까요?
@@ -29,3 +31,7 @@ created: 2026-12-01T03:38:18.197Z
 
 **권장 a) Split 그대로**
 반반이에요. 중첩해서 여러 번 쓰는 이름이라 짧은 쪽에 조금 더 기울어요.
+
+## 답
+
+a

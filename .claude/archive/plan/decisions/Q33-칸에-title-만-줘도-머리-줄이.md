@@ -1,13 +1,15 @@
 ---
 format: 1
 title: 칸에 `Title`만 줘도 머리 줄이 생기게 할까요?
-description: 칸에 `Title`만 줘도 머리 줄이 생기게 할까요? 권장 a) Title이 있으면 머리 줄
-status: active
+description: 칸에 `Title`만 줘도 머리 줄이 생기게 할까요? 답 a) Title이 있으면 머리 줄
+status: archived; answered a) Title이 있으면 머리 줄
 id: Q33
 urgency: soon
 blocks: 칸 분할 다듬기
 recommended: a
 created: 2026-12-01T03:38:18.246Z
+answered: 2026-12-01T04:38:08.979Z
+answer: a
 ---
 
 # Q33. 칸에 `Title`만 줘도 머리 줄이 생기게 할까요?
@@ -28,3 +30,7 @@ created: 2026-12-01T03:38:18.246Z
 
 **권장 a) Title이 있으면 머리 줄**
 적은 대로 보이는 쪽이 예상과 맞아요.
+
+## 답
+
+a

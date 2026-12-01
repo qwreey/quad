@@ -1,13 +1,15 @@
 ---
 format: 1
 title: "`Split`의 두 자식을 `Children = Kids(a, b)` 대신 `First`와 `Second`로 받을까요?"
-description: "`Split`의 두 자식을 `Children = Kids(a, b)` 대신 `First`와 `Second`로 받을까요? 권장 a) First / Second"
-status: active
+description: "`Split`의 두 자식을 `Children = Kids(a, b)` 대신 `First`와 `Second`로 받을까요? 답 a) First / Second"
+status: archived; answered a) First / Second
 id: Q34
 urgency: soon
 blocks: devplorer가 칸 분할을 쓰기 시작하기 전에 모양이 정해져야 해요
 recommended: a
 created: 2026-12-01T03:38:18.284Z
+answered: 2026-12-01T04:38:08.979Z
+answer: a
 ---
 
 # Q34. `Split`의 두 자식을 `Children = Kids(a, b)` 대신 `First`와 `Second`로 받을까요?
@@ -36,3 +38,7 @@ Devui.Split {
 
 **권장 a) First / Second**
 '정확히 둘'은 이 부품만의 성질이라 모양으로 드러내는 쪽이 값져 보여요.
+
+## 답
+
+a
