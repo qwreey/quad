@@ -10,6 +10,7 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 
 ### Added
 
+- `Split`과 `Pane` — 창 안(또는 아무 Frame 안)을 손잡이로 크기를 바꾸는 칸으로 나눕니다. `Split`은 자식 둘(`Children = Kids(a, b)`, 각각 `Pane`이나 `Split`)을 `Axis`(`"LeftRight"` | `"TopBottom"`, State도 받음)로 나누고 `Ratio`로 첫 자식의 몫을 정합니다. 손잡이를 끌면 바로 양옆 두 칸만 바뀌고, 칸은 `MinSize`, `Title`, `Collapsible`(머리 줄과 접기), `Collapsed`(두 방향), `Visible`를 받습니다. 접기 규칙과 최소 크기 양보는 창 분할과 같습니다. 바깥 `Split`의 `Layout`(두 방향 Source)이 비율과 접힘을 이름으로 평평하게 내주고 받습니다(`SplitLayout`). 타입 `PaneProps`, `SplitProps`, `SplitAxis`, `SplitLayout`.
 - `Window`의 `NoGroup: boolean?` — 참이면 그 창은 탭 묶음과 분할에 들지 않습니다. 끌어 놓아도 묶이지 않고, 다른 창도 그 창에 묶이지 않으며, 배치 가져오기도 같은 규칙입니다. 옮기기와 가장자리 붙이기는 그대로입니다(`NoDock`의 뜻은 바뀌지 않음).
 - `Window`의 `OnOutsidePress: (() -> ())?`와 `ConsumeOutsidePress: boolean?` — 창이 포커스를 가진 동안 창 바깥이 눌리면 `OnOutsidePress`가 불립니다(닫을지는 쓰는 쪽이 정함). `ConsumeOutsidePress = true`면 창 바로 아래에 투명한 막을 깔아 그 누름 한 번을 먹고(다른 창과 게임에 닿지 않음) 창의 포커스를 풉니다. 기본은 먹지 않습니다.
 - `OpenDialog`·`OpenConfirm`의 `CloseOnEscape: boolean?`(기본 참) — 거짓이면 Escape를 듣지 않습니다. 게임에서 Escape가 Roblox 메뉴도 여는 자리에, 닫기·취소 단추가 따로 있는 대화 상자용입니다. 띄운 창이 닫히면 같이 닫히는 것은 그대로입니다.

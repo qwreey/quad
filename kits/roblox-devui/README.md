@@ -161,6 +161,7 @@ Heartbeat는 `gallery/Clock.luau`의 `ticker`만 건드리고, 그 연결은 그
 |---|---|---|
 | 창 | `Window`, `WindowManager` | 드래그·크기 조절·아이콘으로 접기·닫기 되는 창, 클릭하면 맨 앞으로(`ZIndex` 관리), 배치 내보내기·불러오기 |
 | 레이아웃 | `SameLine`, `Group`, `Indent`, `Separator`, `SeparatorText` | 가로 줄 / 세로 묶음 / 들여쓰기 / 구분선 |
+| 칸 나누기 | `Split` / `Pane` | 창 안을 손잡이로 크기를 바꾸는 칸으로 나눔(둘씩 중첩, 방향은 State로 바꿀 수 있음), 머리 줄로 접기, 비율과 접힘 저장 — 아래 "칸 나누기" 절 |
 | 글 | `Text`, `TextWrapped`, `TextColored`, `TextDisabled`, `LabelText` | 한 줄·줄바꿈·색·흐림·`값 라벨` 한 줄 |
 | 버튼 | `Button`, `SmallButton` | 클릭 가능한 버튼(작은 쪽은 세로 패딩 없음), `Toggled`로 켜짐 모양(토글 단추·필터 칩), `Icon`(이미지 id — 글과 함께면 아이콘이 앞, 혼자면 정사각 아이콘 단추; 글 색을 따름) |
 | 선택 | `Checkbox`, `RadioButton`, `Selectable`, `SelectableOption` | 체크 / 라디오(같은 `Source` 공유) / 한 줄 선택 행 |
@@ -576,6 +577,58 @@ manager.Layout:Apply(q.Debounce { Time = 1 })            -- 끄는 동안은 한
 	:Observer(function(self) plugin:SetSetting("layout", HttpService:JSONEncode(self:Get())) end)
 	:Subscribe()
 ```
+
+## 칸 나누기 (`Split` / `Pane`)
+
+창 안(또는 아무 Frame 안)을 **칸**으로 나누고, 칸 사이 손잡이를 끌어 크기를 바꿉니다(VS Code의 뷰처럼). 칸은 창이 아닙니다 — 제목 줄도 탭도
+없고 끌어 옮기지도 않습니다. 배치는 코드가 정하고, 쓰는 사람은 크기와 접기만 바꿉니다.
+
+```luau
+local argsAxis = q.Source<<Devui.SplitAxis>>("LeftRight")   -- 창이 좁으면 "TopBottom"으로 바꿔 인자 칸을 아래로
+local saved = q.Source(nil :: Devui.SplitLayout?)            -- 부품이 지금 상태를 써 넣고, 앱이 써 넣으면 그대로 따름
+
+local split = Devui.Split {
+	Key = "palette", Axis = argsAxis, Ratio = 0.65, Layout = saved,
+	Children = Kids(
+		Devui.Split {
+			Key = "main", Axis = "TopBottom", Ratio = 0.5,
+			Children = Kids(
+				Devui.Pane { Key = "input", MinSize = Vector2.new(200, 60), Children = Kids(...) },
+				Devui.Pane { Key = "history", Title = "History", Collapsible = true, Children = Kids(...) }
+			),
+		},
+		Devui.Pane { Key = "args", Title = "Arguments", Collapsible = true, Visible = hasArgs, Children = Kids(...) }
+	),
+}
+-- 창 안에서는 남는 높이를 차지하는 Frame으로 감쌉니다(Window 머리 "FILLING THE HEIGHT")
+q.Elem "Frame" { Size = UDim2.new(1, 0, 0, 0), BackgroundTransparency = 1,
+	q.Elem "UIFlexItem" { FlexMode = Enum.UIFlexMode.Fill }, split }
+```
+
+- **모양**: `Split`의 자식은 정확히 둘(`Children = Kids(a, b)`, 각각 `Pane`이나 `Split`)이고 만든 뒤에는 바뀌지 않습니다. 셋 이상은 분할을 겹칩니다
+  (`Ratio` 1/3 다음 1/2). `Ratio`는 첫 자식의 몫(0과 1 사이, 기본 0.5)이고 방향마다 따로 기억합니다 — `Axis`(`"LeftRight"` | `"TopBottom"`,
+  State도 받음)가 바뀌면 칸을 다시 놓을 뿐 칸 내용은 다시 만들지 않습니다(입력 중인 글자, 스크롤 위치가 남음). 바깥 `Split`은 부모를 꽉 채우고
+  (`UDim2.fromScale(1, 1)`) 자기 `AbsoluteSize`로 배치하므로, 엔진이 한 번 배치하기 전에는 칸이 보이지 않습니다. 칸 내용은 세로 `UIListLayout`이 든
+  `Content` Frame이고 칸 밖으로 잘립니다.
+- **손잡이**(`Splitter`): 칸 사이 `WindowResizePadding` 두께의 틈에 있고, 창 분할선과 같은 `ResizeGrip` 모양입니다. **끌면 손잡이 바로 양옆
+  두 칸만** 크기가 바뀝니다 — 같은 방향으로 겹친 분할(`A | (B | C)`)은 한 줄로 보고, 그 줄의 다른 칸은 픽셀 크기를 그대로 둡니다(VS Code와 같음,
+  창 분할과는 다름). 방향이 다른 분할은 한 덩어리로 움직입니다. 두 칸은 자기 최소 크기(`MinSize`, 기본 `FrameHeight` 두 배 정사각) 아래로
+  줄지 않고, 둘의 최소 크기가 함께 들어가지 않으면 둘 다 `FrameHeight` 두 배까지 양보합니다(창 분할과 같은 규칙). 바깥이 커지거나 줄면 모든 경계가
+  지금 비율대로 따라가고, 최소 크기에 막혀 멈춘 경계도 저장된 비율은 그대로라 다시 커지면 돌아옵니다.
+- **접기**: `Collapsible = true`인 칸만 머리 줄(`FrameHeight`, `Title`, 화살표)이 있습니다. 위아래로 나뉜 칸은 접으면 머리 줄만 남고, 좌우로 나뉜
+  칸은 화살표 든 세로 띠(너비 `FrameHeight`)가 되며 띠를 누르면 펼쳐집니다. 접힌 자리는 **그 칸과 손잡이를 맞댄 옆 칸 하나**가 가져가고(가운데
+  칸이면 트리에서 형제 쪽), 다른 칸은 픽셀 크기를 그대로 둡니다. 펼치면 접기 전 크기로 돌아옵니다 — 접힌 동안 손잡이를 끌거나 다른 칸이 접히고
+  펼쳐져도 그 크기는 픽셀로 남고(바깥 크기가 바뀔 때만 비율대로 따라감), 옆 칸은 자기 최소 크기까지만 자리를 돌려줍니다. 접기 규칙은 창 분할과 같습니다 — 반대쪽에 펼쳐진 칸이 보일 때만 접히고, 아니면
+  화살표가 없고 앱이 `Collapsed`에 `true`를 써도 `false`로 되돌려지며, 반대쪽이 숨어 조건이 깨지면 펼쳐집니다(양쪽이 접혀 있으면 둘째 쪽이 펼쳐짐).
+  `Collapsed`는 두 방향 `Source`라 앱이 써서 접고 펼 수도 있습니다. 접힌 칸 옆에는 손잡이가 없습니다.
+- **숨기기**: `Visible`(참거짓 또는 State)이 거짓이면 그 칸이 사라지고, 접을 때와 같이 손잡이를 맞댄 옆 칸 하나가 그 자리(사이 틈까지)를
+  가져갑니다. 다른 칸은 픽셀 크기를 그대로 두고, 다시 보이면 숨기기 전 크기로 돌아옵니다.
+- **저장**: devui는 저장하지 않습니다. 바깥 `Split`의 `Layout`(두 방향 `Source`)에 이름(`Key`)으로 평평한 표를 써 넣습니다 —
+  `{ Ratios = { [분할 Key] = { LeftRight = n, TopBottom = n } }, Collapsed = { [칸 Key] = true } }`. 끌 때마다 새로 쓰므로 자동 저장은 디바운스하세요.
+  앱이 써 넣은 값은 그대로 적용됩니다(이름이 있는 분할은 실린 비율을, 이름이 있는 칸은 실려 있을 때만 접힘 — 접기 규칙이 거절하면 고쳐 쓴 값이
+  돌아옴). 비율을 하나라도 바꾸는 값은 저장해 둔 배치로 보고 그대로 놓습니다(접힌 자리를 옆 칸에 다시 옮기지 않음). 비율을 바꾸지 않는 값
+  (`Collapsed`만 실었거나, 받은 상태에서 접힘만 바꾼 값)은 화살표로 접고 펼 때와 같이 옆 칸이 자리를 주고받습니다. 만들 때 들어 있던 값이 시작 상태입니다. 트리에 없는 이름은 무시하고 다음 상태에서 빠집니다. `Key`가 없는 칸·분할은 똑같이 동작하고
+  저장에서만 빠집니다. 한 트리 안에서 같은 `Key`를 두 번 쓰면 에러입니다(칸과 분할은 따로 셈). `Layout`은 바깥 `Split`에만 둡니다.
 
 ## UI Labs / 입력 주입
 

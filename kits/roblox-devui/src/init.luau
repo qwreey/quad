@@ -129,6 +129,7 @@ local SearchListM = require("@self/SearchList")
 local VirtualTableM = require("@self/VirtualTable")
 local TooltipM = require("@self/Tooltip")
 local VirtualRowsModuleM = require("@self/VirtualRows")
+local SplitModuleM = require("@self/Split")
 local Quad = require("@self/Quad")
 
 export type Style = StyleM.Style
@@ -195,6 +196,10 @@ export type VirtualColumn<T> = VirtualTableM.VirtualColumn<T>
 export type TooltipProps = TooltipM.TooltipProps
 export type TooltipHandle = TooltipM.TooltipHandle
 export type VirtualRowsProps = VirtualRowsModuleM.VirtualRowsProps
+export type PaneProps = SplitModuleM.PaneProps
+export type SplitProps = SplitModuleM.SplitProps
+export type SplitAxis = SplitModuleM.SplitAxis
+export type SplitLayout = SplitModuleM.SplitLayout
 -- Every devui type is reachable from this module; quad's own types (State, Source, Ref,
 -- Slot, ...) are NOT re-exported here - the game takes them from its own setup module (README); inside the kit they
 -- come from the kit's type module (`src/Quad.luau`)
@@ -239,6 +244,7 @@ local SearchList = SearchListM(q)
 local VirtualTable = VirtualTableM(q)
 local Tooltip = TooltipM(q)
 local VirtualRowsModule = VirtualRowsModuleM(q)
+local SplitModule = SplitModuleM(q)
 
 local Devui = {
 	-- infrastructure
@@ -256,6 +262,8 @@ local Devui = {
 	Indent = Layout.Indent,
 	Separator = Layout.Separator,
 	SeparatorText = Layout.SeparatorText,
+	Split = SplitModule.Split,
+	Pane = SplitModule.Pane,
 	-- text
 	Text = Text.Text,
 	TextWrapped = Text.TextWrapped,
