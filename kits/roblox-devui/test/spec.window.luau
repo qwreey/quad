@@ -118,22 +118,24 @@ H.section("mount: structure, bindings, small instance count", function()
 	assert(bar.Size == UDim2.new(1, 0, 0, 19), "title bar = frame height")
 	local content = get(win, "Content")
 	assert(content.ClassName == "ScrollingFrame" and content.Parent == win)
-	assert(content.Size == UDim2.fromScale(1, 1) and content.AutomaticCanvasSize == Enum.AutomaticSize.Y)
+	-- (inset by the window padding, 8 by default, instead of holding a UIPadding)
+	assert(content.Position == UDim2.fromOffset(8, 8) and content.Size == UDim2.new(1, -16, 1, -16), `{content.Size}`)
+	assert(content.AutomaticCanvasSize == Enum.AutomaticSize.Y)
 	local body = H.findAll(content, function(i: any)
 		return i.Name == "Text"
 	end)[1] :: any
 	assert(body.Text == "body" and body.Parent == content, "children live in the scrolling content")
 	assert(grip.Visible == true)
 
-	-- surface = root + Content + padding/list (4); decoration = frame + corner/stroke + ClickSink + title bar (10 with
+	-- surface = root + Content + its list (3); decoration = frame + corner/stroke + ClickSink + title bar (10 with
 	-- its buttons and icons) + collapsed icon + its corner/stroke (13) + dock strip + its arrow (15) + grip (16) + dock
 	-- width handle (17), hidden while floating (21) + its tab for a tab group (tab + corner + title + padding + close
 	-- button + its corner + icon: 28), hidden while not grouped + drop preview + its stroke, hidden until a drag is over
 	-- an edge or a window (30) + the fold bar of a leaf folded in a left | right split + its arrow and the splitter of a
 	-- split, hidden until the window is in a split (33); the 2 widgets add 6 more, and the surface's small-side veil
 	-- (hidden until its leaf is a small side) 1
-	assert(1 + H.countDescendants(win) == 11, `surface instance count {1 + H.countDescendants(win)}`)
-	assert(countAll(win) == 44, `unexpected instance count {countAll(win)}`)
+	assert(1 + H.countDescendants(win) == 10, `surface instance count {1 + H.countDescendants(win)}`)
+	assert(countAll(win) == 43, `unexpected instance count {countAll(win)}`)
 
 	q.dispose(win)
 	assert(H.isDestroyed(frame) and H.isDestroyed(grip), "disposing the surface disposes its decoration")
@@ -723,16 +725,17 @@ H.section("Focused is two-way: true raises and focuses, false drops the focus; a
 	H.assertNoDebugOutput("Focused two-way")
 end)
 
-H.section("AvailableSize: the content area's visible size minus the window padding, written on change", function()
+H.section("AvailableSize: the content area's visible size (the padding is outside it), written on change", function()
 	local out = q.Source(Vector2.new(-1, -1))
 	local win = Devui.Window({ Title = "c", AvailableSize = out })
 	local content = get(win, "Content")
-	content.AbsoluteWindowSize = Vector2.new(300, 281)
+	-- (a 300 x 300 window: its 281 px under the title bar, less 8 px of padding on every side)
+	content.AbsoluteWindowSize = Vector2.new(284, 265)
 	assert(out:Get() == Vector2.new(284, 265), `{out:Get()}`)
-	content.AbsoluteWindowSize = Vector2.new(288, 431) -- taller, and a scrollbar took 12 px
+	content.AbsoluteWindowSize = Vector2.new(272, 415) -- taller, and a scrollbar took 12 px
 	assert(out:Get() == Vector2.new(272, 415))
-	content.AbsoluteWindowSize = Vector2.new(10, 10)
-	assert(out:Get() == Vector2.new(0, 0), "never negative")
+	content.AbsoluteWindowSize = Vector2.new(0, 0)
+	assert(out:Get() == Vector2.new(0, 0), "an area too small for the padding")
 	q.dispose(win)
 	H.assertNoDebugOutput("AvailableSize")
 end)
@@ -746,18 +749,19 @@ H.section(
 		assert(bar.Parent == win and content.Parent == win, "the bar and the content are the surface's children")
 		assert(bar.Size == UDim2.new(1, 0, 0, 0) and bar.Position == UDim2.fromOffset(0, 0), "full width at the top")
 		bar.AbsoluteSize = Vector2.new(300, 23) -- (the engine sizes the bar)
+		-- (the window padding, 8, around the content area under the bar)
 		assert(
-			content.Position == UDim2.fromOffset(0, 23) and content.Size == UDim2.new(1, 0, 1, -23),
+			content.Position == UDim2.fromOffset(8, 23 + 8) and content.Size == UDim2.new(1, -16, 1, -(23 + 16)),
 			`under the bar ({content.Position} {content.Size})`
 		)
 		bar.AbsoluteSize = Vector2.new(300, 40)
-		assert(content.Size == UDim2.new(1, 0, 1, -40), "follows the bar's height")
+		assert(content.Size == UDim2.new(1, -16, 1, -(40 + 16)), "follows the bar's height")
 		q.dispose(win)
 		local plain = Devui.Window({ Title = "p" })
 		assert(
-			get(plain, "Content").Position == UDim2.fromOffset(0, 0)
-				and get(plain, "Content").Size == UDim2.new(1, 0, 1, 0),
-			"no bar: the whole surface"
+			get(plain, "Content").Position == UDim2.fromOffset(8, 8)
+				and get(plain, "Content").Size == UDim2.new(1, -16, 1, -16),
+			"no bar: the whole surface inside the padding"
 		)
 		q.dispose(plain)
 		local ok, e = pcall(function()

@@ -10,7 +10,7 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 
 ### Added
 
-- `Split`과 `Pane` — 창 안(또는 아무 Frame 안)을 손잡이로 크기를 바꾸는 칸으로 나눕니다. `Split`은 자식 둘(`Children = Kids(a, b)`, 각각 `Pane`이나 `Split`)을 `Axis`(`"LeftRight"` | `"TopBottom"`, State도 받음)로 나누고 `Ratio`로 첫 자식의 몫을 정합니다. 손잡이를 끌면 바로 양옆 두 칸만 바뀌고, 칸은 `MinSize`, `Title`, `Collapsible`(머리 줄과 접기), `Collapsed`(두 방향), `Visible`를 받습니다. 접기 규칙과 최소 크기 양보는 창 분할과 같습니다. 바깥 `Split`의 `Layout`(두 방향 Source)이 비율과 접힘을 이름으로 평평하게 내주고 받습니다(`SplitLayout`). 타입 `PaneProps`, `SplitProps`, `SplitAxis`, `SplitLayout`.
+- `Split`과 `Pane` — 창 안(또는 아무 Frame 안)을 손잡이로 크기를 바꾸는 칸으로 나눕니다. `Split`은 두 쪽 `First`와 `Second`(둘 다 필수, 각각 `Pane`이나 `Split`)를 `Axis`(`"LeftRight"` | `"TopBottom"`, State도 받음)로 나누고 `InitialRatio`로 `First`의 처음 몫을 정합니다(그 뒤로는 사용자가 끈 비율이 이김). 손잡이를 끌면 바로 양옆 두 칸만 바뀌고, 칸은 `MinSize`, `Title`(머리 줄), `Collapsible`(접는 화살표), `Collapsed`(두 방향), `Visible`를 받습니다. 접기 규칙과 최소 크기 양보는 창 분할과 같습니다. 바깥 `Split`의 `SavedLayout`(두 방향 Source)이 비율과 접힘을 이름으로 평평하게 내주고 받습니다(`SplitLayout`). 타입 `PaneProps`, `SplitProps`, `SplitAxis`, `SplitLayout`.
 - `Window`의 `NoGroup: boolean?` — 참이면 그 창은 탭 묶음과 분할에 들지 않습니다. 끌어 놓아도 묶이지 않고, 다른 창도 그 창에 묶이지 않으며, 배치 가져오기도 같은 규칙입니다. 옮기기와 가장자리 붙이기는 그대로입니다(`NoDock`의 뜻은 바뀌지 않음).
 - `Window`의 `OnOutsidePress: (() -> ())?`와 `ConsumeOutsidePress: boolean?` — 창이 포커스를 가진 동안 창 바깥이 눌리면 `OnOutsidePress`가 불립니다(닫을지는 쓰는 쪽이 정함). `ConsumeOutsidePress = true`면 창 바로 아래에 투명한 막을 깔아 그 누름 한 번을 먹고(다른 창과 게임에 닿지 않음) 창의 포커스를 풉니다. 기본은 먹지 않습니다.
 - `OpenDialog`·`OpenConfirm`의 `CloseOnEscape: boolean?`(기본 참) — 거짓이면 Escape를 듣지 않습니다. 게임에서 Escape가 Roblox 메뉴도 여는 자리에, 닫기·취소 단추가 따로 있는 대화 상자용입니다. 띄운 창이 닫히면 같이 닫히는 것은 그대로입니다.
@@ -21,6 +21,7 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 - 런타임 의존이 `quad_roblox`에서 타입만 있는 `quad_roblox_types`로 바뀌었습니다. 쓰는 법은 그대로이고, 게임이 넘기는 `q`로 동작합니다.
 - **BREAKING** (타입만): props가 반응형 값을 받는 자리가 `T | State<T>`에서 `T | StateMarker<T>`로 바뀌었습니다. 넘기는 쪽은 그대로이고(State·Source를 그대로 넘기면 됩니다), 큰 화면에서 나던 "too complex"와 긴 타입 에러가 줄어듭니다. `Devui.ButtonProps` 같은 공개 props 타입의 필드를 읽어 메소드를 부르던 래퍼는 타입 에러가 납니다 — 옮기는 법: `props.Text:Get()` 대신 `q.Marker.toState(props.Text):Get()`(리터럴일 수 있는 필드는 `type(v)`로 먼저 가르기). 이 킷은 quad 4.1.0 이상을 요구합니다.
 - **BREAKING** (타입만): 위젯이 쓰는 prop(`Value`, `Open`, `Selected` …)이 `Source<T>`에서 `SourceMarker<T>`로 바뀌었습니다. `q.Source(...)`를 넘기는 쪽은 그대로입니다. `T`에 불변이라, 넓은 타입의 Source(`Source<any>` 포함)나 더 좁은 Source를 넘기던 자리는 타입 에러가 납니다 — 옮기는 법: Source를 받는 쪽 타입 그대로 만들기(`q.Source<<EnumItem>>(...)`), 제네릭 위젯의 타입이 추론되지 않으면 `RadioButton<<T>> { ... }`. 래퍼가 그 prop으로 메소드를 부르려면 `q.Marker.toSource(props.Value)`.
+- `Window`의 내용 영역(`Content`)이 안쪽 `UIPadding`을 두는 대신 창 여백(`WindowPadding`)만큼 안으로 들어갑니다. 스크롤바가 창 가장자리에서 여백만큼 안쪽으로 오고, 스크롤된 내용이 창 가장자리가 아니라 여백 띠에서 잘립니다. 대신 `UIFlexItem` Fill로 남은 높이를 채우는 자식이 창 안에 맞습니다(전에는 엔진이 위아래 여백을 빼지 않아 아래가 창 밖으로 넘쳐 잘렸음). `AvailableSize` 값은 그대로입니다.
 
 ### Fixed
 

@@ -342,29 +342,29 @@ end
 --#region saved state
 local function checkLayout(layout: any)
 	if type(layout) ~= "table" then
-		Util.fail("Split", `Layout must be a table \{ Ratios = ..., Collapsed = ... } or nil, got {typeof(layout)}`)
+		Util.fail("Split", `SavedLayout must be a table \{ Ratios = ..., Collapsed = ... } or nil, got {typeof(layout)}`)
 	end
 	local ratios, collapsed = layout.Ratios, layout.Collapsed
 	if ratios ~= nil and type(ratios) ~= "table" then
-		Util.fail("Split", `Layout.Ratios must be a table \{ [splitKey] = \{ LeftRight = n, TopBottom = n } }, got {typeof(ratios)}`)
+		Util.fail("Split", `SavedLayout.Ratios must be a table \{ [splitKey] = \{ LeftRight = n, TopBottom = n } }, got {typeof(ratios)}`)
 	end
 	for key, entry in ratios or {} do
 		if type(key) ~= "string" or type(entry) ~= "table" then
-			Util.fail("Split", `Layout.Ratios must map a Split Key to \{ LeftRight = n, TopBottom = n }, got [{typeof(key)}] = {typeof(entry)}`)
+			Util.fail("Split", `SavedLayout.Ratios must map a Split Key to \{ LeftRight = n, TopBottom = n }, got [{typeof(key)}] = {typeof(entry)}`)
 		end
 		for _, axis in { "LeftRight", "TopBottom" } do
 			local r = entry[axis]
 			if r ~= nil and (type(r) ~= "number" or r <= 0 or r >= 1) then
-				Util.fail("Split", `Layout.Ratios["{key}"].{axis} must be a number strictly between 0 and 1, got {tostring(r)}`)
+				Util.fail("Split", `SavedLayout.Ratios["{key}"].{axis} must be a number strictly between 0 and 1, got {tostring(r)}`)
 			end
 		end
 	end
 	if collapsed ~= nil and type(collapsed) ~= "table" then
-		Util.fail("Split", `Layout.Collapsed must be a table \{ [paneKey] = true }, got {typeof(collapsed)}`)
+		Util.fail("Split", `SavedLayout.Collapsed must be a table \{ [paneKey] = true }, got {typeof(collapsed)}`)
 	end
 	for key, folded in collapsed or {} do
 		if type(key) ~= "string" or type(folded) ~= "boolean" then
-			Util.fail("Split", `Layout.Collapsed must map a Pane Key to true, got [{typeof(key)}] = {typeof(folded)}`)
+			Util.fail("Split", `SavedLayout.Collapsed must map a Pane Key to true, got [{typeof(key)}] = {typeof(folded)}`)
 		end
 	end
 end

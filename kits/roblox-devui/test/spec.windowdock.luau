@@ -544,7 +544,7 @@ H.section(
 		local w2 = Devui.Window({ Title = "w2", Manager = m, AvailableSize = avail })
 		w2.Parent = container
 		dragTitle(w2, 100, 70, { { 3, 70 } })
-		get(w2, "Content").AbsoluteWindowSize = Vector2.new(300, 581)
+		get(w2, "Content").AbsoluteWindowSize = Vector2.new(284, 565)
 		assert(avail:Get() == Vector2.new(284, 565), `AvailableSize ({avail:Get()})`)
 		q.dispose(loose)
 		q.dispose(w2)

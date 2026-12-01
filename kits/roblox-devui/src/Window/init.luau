@@ -14,7 +14,7 @@
 			                                    -- not raise it - Manager header STACKING)
 			Focused: Source<boolean>?,          -- two-way: the window writes whether it is the focused one; set true to raise
 			                                    -- and focus it, false to drop its focus (no window focused)
-			AvailableSize: Source<Vector2>?,    -- output: the room the children get (visible content area minus padding)
+			AvailableSize: Source<Vector2>?,    -- output: the room the children get (the content area's visible size)
 			Collapsed: Source<boolean>?,        -- the arrow sets it; collapsed = a small icon (press: expand, drag: move)
 			NoTitleBar / NoResize / NoMove / NoClose / NoCollapse: boolean?,   -- static flags
 			NoDock: boolean?,                   -- static: dragging the title bar to a screen edge does not dock it (a layout may;
@@ -92,13 +92,18 @@
 	JSON-ready tables (Window/Manager header "LAYOUT"). A window without a Key works the same and is just left out of the layout.
 
 	FILLING THE HEIGHT (measured in Studio): give one child `q.Elem "UIFlexItem" ({ FlexMode = Enum.UIFlexMode.Fill })`
-	and it takes the height the other children leave (the content list is a UIListLayout): a 300 x 300 window gave a
-	20 px-tall fill 258 px, and it follows a resize; when the window is smaller than the children it shrinks below its
-	own Size instead of scrolling. `AvailableSize` (an output Source the window writes; named after ImGui's content region
-	"avail" - Roblox's AbsoluteContentSize means the children's total, the opposite) is the room the children get - the
-	content area's visible size (AbsoluteWindowSize: a shown scrollbar is left out) minus the window padding - for
-	layouts that need a number; a docked panel (sized by its edge, not by `Size`) moves both the same way.
+	and it takes the height the other children leave (the content list is a UIListLayout): in a 300 x 300 window (281
+	under the title bar, the content area 265 inside the 8 px padding) a 20 px-tall fill under one Text row (17 + 4
+	spacing) gave 244 px, ending at the content area's bottom edge, and it follows a resize (also docked and in a tab
+	group); when the window is smaller than the children it shrinks below its own Size instead of scrolling. The content
+	area is inset by the padding rather than holding a UIPadding because a Fill under a ScrollingFrame with
+	AutomaticCanvasSize does not take a UIPadding off (it ran 16 px too tall). `AvailableSize` (an output Source the
+	window writes; named after ImGui's content region "avail" - Roblox's AbsoluteContentSize means the children's total,
+	the opposite) is the room the children get - the content area's visible size (AbsoluteWindowSize: a shown scrollbar
+	is left out; the padding is already outside the area) - for layouts that need a number; a docked panel (sized by its
+	edge, not by `Size`) moves both the same way.
 	Ref: 2026-10-20 feedback/devplorer-2026-10-20.md
+	Ref: 2026-12-01 audit/studio/devui-split-2026-12-01/REPORT.md
 
 	MENU BAR: `MenuBar = an
 	element` (usually `Devui.MenuBar({ ... })`, which is built for this slot but works anywhere; any GuiObject fits - a
@@ -108,7 +113,9 @@
 	a tab group each window's bar comes with its surface, so the selected tab's bar shows.
 	Ref: 2026-10-21 U21 feedback/devplorer-2026-10-21.md audit/naming/devui-2026-10-21/
 
-	Returns the surface root Frame (named "Window"): root > [MenuBar] + Content (ScrollingFrame + UIListLayout + UIPadding). It is
+	Returns the surface root Frame (named "Window"): root > [MenuBar] + Content (ScrollingFrame + UIListLayout, inset by
+	WindowPadding on every side: its scrollbar sits that far inside the window's edge and scrolled content is cut off
+	there, not at the edge). It is
 	shown while the window is open and not collapsed. Closing keeps the instances and hides them -`Open:Set(true)`
 	brings the window back with its state intact.
 
@@ -187,7 +194,6 @@ local Frame = q.Elem "Frame"
 local ScrollingFrame = q.Elem "ScrollingFrame"
 local TextButton = q.Elem "TextButton"
 local UIListLayout = q.Elem "UIListLayout"
-local UIPadding = q.Elem "UIPadding"
 local FrameModifier = q.Modifier "Frame"
 local windowName = FrameModifier():Name("Window")
 
@@ -301,25 +307,26 @@ local function Window(props: WindowProps): Frame
 			barHeight:SetIfChanged(bar.AbsoluteSize.Y)
 		end)
 	end
-	local contentPosition: State<UDim2> = barHeight:Compute(function(self)
-		return UDim2.fromOffset(0, self:Get())
-	end)
-	local contentSize: State<UDim2> = barHeight:Compute(function(self)
-		return UDim2.new(1, 0, 1, -self:Get())
-	end)
+	-- The content area sits the padding inside the surface instead of holding a UIPadding, which a Fill child ignores
+	-- (header FILLING THE HEIGHT; measured in Studio: 360 where a plain Frame gives 344)
+	-- Ref: 2026-12-01 audit/studio/devui-split-2026-12-01/REPORT.md
+	local contentPosition: State<UDim2> = barHeight:Compute(function(self, _prev, pad)
+		local p = pad:Get()
+		return UDim2.fromOffset(p.X, self:Get() + p.Y)
+	end, style.Metrics.WindowPadding)
+	local contentSize: State<UDim2> = barHeight:Compute(function(self, _prev, pad)
+		local p = pad:Get()
+		return UDim2.new(1, -2 * p.X, 1, -(self:Get() + 2 * p.Y))
+	end, style.Metrics.WindowPadding)
 
-	-- `AvailableSize` (output): the content area's visible size minus the window padding (see the header)
+	-- `AvailableSize` (output): the content area's visible size - the padding is already outside it (see the header)
 	local availableOut = if props.AvailableSize then q.Marker.toSource(props.AvailableSize) else nil
 	local visibleArea: Source<Vector2> = q.Source(Vector2.zero)
 	local availableMirror = if availableOut
-		then visibleArea
-			:Compute(function(self, _prev, pad)
-				local v, p = self:Get(), pad:Get()
-				return Vector2.new(math.max(0, v.X - 2 * p.X), math.max(0, v.Y - 2 * p.Y))
-			end, style.Metrics.WindowPadding)
-			:Observer(function(self)
-				availableOut:SetIfChanged(self:Get())
-			end)
+		then visibleArea:Observer(function(self)
+			local v = self:Get()
+			availableOut:SetIfChanged(Vector2.new(math.max(0, v.X), math.max(0, v.Y)))
+		end)
 		else q.None
 
 	return Frame({
@@ -355,12 +362,6 @@ local function Window(props: WindowProps): Frame
 			ScrollBarImageColor3 = style.Color.ScrollbarGrab,
 			ScrollBarImageTransparency = style.Transparency.ScrollbarGrab,
 			if availableOut then q.Out "ScrollingFrame" "AbsoluteWindowSize" (visibleArea) else q.None,
-			UIPadding({
-				PaddingLeft = Util.pxX(style.Metrics.WindowPadding),
-				PaddingRight = Util.pxX(style.Metrics.WindowPadding),
-				PaddingTop = Util.pxY(style.Metrics.WindowPadding),
-				PaddingBottom = Util.pxY(style.Metrics.WindowPadding),
-			}),
 			UIListLayout({
 				FillDirection = Enum.FillDirection.Vertical,
 				SortOrder = Enum.SortOrder.LayoutOrder,

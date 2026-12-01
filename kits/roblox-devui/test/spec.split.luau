@@ -1,9 +1,10 @@
 --!strict
--- Pane splits (Devui.Split / Devui.Pane): the arrangement (Ratio, gutter, splitter), seam drags (only the two items
--- beside a seam change inside a run of one axis), floors and giving way, a resized outside, folding on both axes and the
--- fold rule, a fold's or a hidden pane's room going to its neighbour and coming back at its size (through drags too),
--- Visible, an Axis switch (the content kept, a Ratio per axis), the saved Layout (written, applied, corrected, checked,
--- a Collapsed-only write handing over), usage errors, and the connections after a drag and a destroy.
+-- Pane splits (Devui.Split / Devui.Pane): the arrangement (InitialRatio, gutter, splitter), seam drags (only the two
+-- items beside a seam change inside a run of one axis), floors and giving way, a resized outside, the header row (Title,
+-- Collapsible), folding on both axes and the fold rule, a fold's or a hidden pane's room going to its neighbour and
+-- coming back at its size (through drags too), Visible, an Axis switch (the content kept, a ratio per axis), the
+-- SavedLayout (written, applied, corrected, checked, a Collapsed-only write handing over), usage errors, and the
+-- connections after a drag and a destroy.
 local H = require("./support/harness")
 local q = H.attach(require("./support/Quad"))
 q.debug = true
@@ -90,9 +91,9 @@ local function lay(root: any, w: number, h: number)
 	H.setAbs(root, 0, 0, w, h)
 end
 
-H.section("left | right at its Ratio, the splitter in the gutter between", function()
+H.section("left | right at its InitialRatio, the splitter in the gutter between", function()
 	local a, b = pane("a"), pane("b")
-	local root = Devui.Split({ Axis = "LeftRight", Ratio = 0.25, Children = Kids(a, b) })
+	local root = Devui.Split({ Axis = "LeftRight", InitialRatio = 0.25, First = a, Second = b })
 	assert(not a.Visible and not b.Visible, "nothing shows before the first layout")
 	lay(root, 400 + T, 300)
 	assert(at(a, 0, 0, 100, 300), where(a))
@@ -105,8 +106,8 @@ end)
 
 H.section("top / bottom and nested splits of the other axis move as one", function()
 	local a, b, c = pane("a"), pane("b"), pane("c")
-	local inner = Devui.Split({ Axis = "TopBottom", Ratio = 0.5, Children = Kids(b, c) })
-	local root = Devui.Split({ Axis = "LeftRight", Ratio = 0.5, Children = Kids(a, inner) })
+	local inner = Devui.Split({ Axis = "TopBottom", InitialRatio = 0.5, First = b, Second = c })
+	local root = Devui.Split({ Axis = "LeftRight", InitialRatio = 0.5, First = a, Second = inner })
 	lay(root, 200 + T, 100 + T)
 	assert(at(a, 0, 0, 100, 100 + T), where(a))
 	assert(at(inner, 100 + T, 0, 100, 100 + T), where(inner))
@@ -124,13 +125,14 @@ local function threeInARow(
 	layout: any?
 ): (any, any, any, any, any)
 	local a, b, c = pane("a", extraA), pane("b", extraB), pane("c", extraC)
-	local inner = Devui.Split({ Key = "inner", Axis = "LeftRight", Ratio = 0.75, Children = Kids(b, c) })
+	local inner = Devui.Split({ Key = "inner", Axis = "LeftRight", InitialRatio = 0.75, First = b, Second = c })
 	local root = Devui.Split({
 		Key = "outer",
 		Axis = "LeftRight",
-		Ratio = 200 / (1000 + T),
-		Layout = layout,
-		Children = Kids(a, inner),
+		InitialRatio = 200 / (1000 + T),
+		SavedLayout = layout,
+		First = a,
+		Second = inner,
 	})
 	lay(root, 1000 + 2 * T, 300)
 	return root, inner, a, b, c
@@ -159,7 +161,7 @@ end)
 H.section("under an ancestor UIScale the layout and a drag are in the tree's own units", function()
 	-- (the mock has no layout engine: a UIScale of 1.5 is the screen sizes it would give, the Ruler's included)
 	local a, b = pane("a"), pane("b")
-	local root = Devui.Split({ Axis = "LeftRight", Ratio = 0.25, Children = Kids(a, b) })
+	local root = Devui.Split({ Axis = "LeftRight", InitialRatio = 0.25, First = a, Second = b })
 	local ruler = child(root, "Ruler")
 	assert(not ruler.Visible, "the Ruler is not drawn")
 	H.setAbs(ruler, 0, 0, 150, 150)
@@ -180,7 +182,7 @@ end)
 
 H.section("a drag stops at the floors; floors that do not fit give way to 2 x FrameHeight", function()
 	local a, b = pane("a", { MinSize = Vector2.new(100, 10) }), pane("b", { MinSize = Vector2.new(120, 10) })
-	local root = Devui.Split({ Axis = "LeftRight", Children = Kids(a, b) })
+	local root = Devui.Split({ Axis = "LeftRight", First = a, Second = b })
 	lay(root, 400 + T, 100)
 	dragSeam(root, -1000, 0)
 	assert(a.Size.X.Offset == 100, where(a))
@@ -194,16 +196,23 @@ H.section("a drag stops at the floors; floors that do not fit give way to 2 x Fr
 	H.assertNoDebugOutput("floors")
 end)
 
-H.section("a floor stops the seam on a small outside; the Ratio is kept for a bigger one", function()
+H.section("a floor stops the seam on a small outside; the ratio is kept for a bigger one", function()
 	local layout = q.Source(nil :: SplitLayout?)
 	local a, b = pane("a"), pane("b", { MinSize = Vector2.new(150, 10) })
-	local root = Devui.Split({ Key = "root", Axis = "LeftRight", Ratio = 0.5, Layout = layout, Children = Kids(a, b) })
+	local root = Devui.Split({
+		Key = "root",
+		Axis = "LeftRight",
+		InitialRatio = 0.5,
+		SavedLayout = layout,
+		First = a,
+		Second = b,
+	})
 	lay(root, 400 + T, 100)
 	assert(a.Size.X.Offset == 200)
 	lay(root, 200 + T, 100)
 	assert(a.Size.X.Offset == 50 and b.Size.X.Offset == 150, where(a))
 	local saved = layout:Get() :: any
-	assert(saved.Ratios.root.LeftRight == 0.5, "the Ratio is not moved by a floor")
+	assert(saved.Ratios.root.LeftRight == 0.5, "the ratio is not moved by a floor")
 	lay(root, 400 + T, 100)
 	assert(a.Size.X.Offset == 200, where(a))
 	q.dispose(root)
@@ -214,7 +223,7 @@ H.section("a top / bottom fold keeps the header row; the arrow folds and unfolds
 	local folded = q.Source(false)
 	local a = pane("a", { Collapsible = true, Title = "Args", Collapsed = folded })
 	local b = pane("b")
-	local root = Devui.Split({ Axis = "TopBottom", Children = Kids(a, b) })
+	local root = Devui.Split({ Axis = "TopBottom", First = a, Second = b })
 	lay(root, 200, 200 + T)
 	local header = child(a, "Header")
 	assert(header.Text == "Args" and header.Visible and child(header, "Arrow").Visible, "the header and its arrow")
@@ -232,10 +241,50 @@ H.section("a top / bottom fold keeps the header row; the arrow folds and unfolds
 	H.assertNoDebugOutput("top / bottom fold")
 end)
 
+H.section("a Title alone gives a header row with the title only; the pane never folds", function()
+	local folded = q.Source(false)
+	local a = pane("a", { Title = "History", Collapsed = folded })
+	local b = pane("b")
+	local root = Devui.Split({ Axis = "TopBottom", First = a, Second = b })
+	lay(root, 200, 200 + T)
+	local header = child(a, "Header")
+	assert(header.ClassName == "TextLabel" and header.Text == "History", `a row, not a button: {header.ClassName}`)
+	assert(#H.findAll(header, function(i: any)
+		return i.Name == "Arrow"
+	end) == 0, "no arrow")
+	-- (no room for an arrow: the left padding is the frame padding alone, as the right)
+	local pad = child(header, "UIPadding")
+	local framePad = Devui.Style.default.Metrics.FramePadding:Get().X
+	assert(pad.PaddingLeft == UDim.new(0, framePad) and pad.PaddingRight == pad.PaddingLeft, `{pad.PaddingLeft}`)
+	assert(#H.findAll(a, function(i: any)
+		return i.Name == "FoldBar"
+	end) == 0, "no fold bar")
+	assert(child(a, "Content").Position == UDim2.fromOffset(0, FH), "the content starts under the row")
+	assert(child(a, "Content").Size == UDim2.new(1, 0, 1, -FH))
+	-- an app's true is written back: it is not Collapsible
+	folded:Set(true)
+	assert(folded:Get() == false and at(a, 0, 0, 200, 100), where(a))
+	q.dispose(root)
+
+	-- Collapsible without a Title: the row holds the arrow only; neither: no row
+	local c = pane("c", { Collapsible = true })
+	local d = pane("d")
+	local again = Devui.Split({ Axis = "TopBottom", First = c, Second = d })
+	lay(again, 200, 200 + T)
+	local row = child(c, "Header")
+	assert(row.ClassName == "TextButton" and row.Text == "" and child(row, "Arrow").Visible, "the arrow only")
+	assert(#H.findAll(d, function(i: any)
+		return i.Name == "Header"
+	end) == 0, "no row")
+	assert(child(d, "Content").Position == UDim2.fromOffset(0, 0) and child(d, "Content").Size == UDim2.fromScale(1, 1))
+	q.dispose(again)
+	H.assertNoDebugOutput("title row")
+end)
+
 H.section("a left | right fold is a bar FrameHeight wide; pressing it unfolds", function()
 	local a = pane("a")
 	local b = pane("b", { Collapsible = true, Collapsed = q.Source(true) })
-	local root = Devui.Split({ Axis = "LeftRight", Children = Kids(a, b) })
+	local root = Devui.Split({ Axis = "LeftRight", First = a, Second = b })
 	lay(root, 300 + T, 100)
 	assert(at(b, 300 + T - FH, 0, FH, 100), where(b))
 	local bar = child(b, "FoldBar")
@@ -251,7 +300,7 @@ H.section("the fold rule: something unfolded must take the room", function()
 	local fa, fb = q.Source(false), q.Source(false)
 	local a = pane("a", { Collapsible = true, Collapsed = fa })
 	local b = pane("b", { Collapsible = true, Collapsed = fb })
-	local root = Devui.Split({ Axis = "TopBottom", Children = Kids(a, b) })
+	local root = Devui.Split({ Axis = "TopBottom", First = a, Second = b })
 	lay(root, 200, 200 + T)
 	fa:Set(true)
 	assert(not child(child(b, "Header"), "Arrow").Visible, "b's arrow is not offered while a is folded")
@@ -265,7 +314,7 @@ H.section("the fold rule: something unfolded must take the room", function()
 	local c = pane("c", { Collapsible = true, Collapsed = q.Source(true) })
 	local dFold = q.Source(true)
 	local d = pane("d", { Collapsible = true, Collapsed = dFold })
-	local again = Devui.Split({ Axis = "TopBottom", Children = Kids(c, d) })
+	local again = Devui.Split({ Axis = "TopBottom", First = c, Second = d })
 	lay(again, 200, 200 + T)
 	assert(dFold:Get() == false and at(c, 0, 0, 200, FH), where(c))
 	q.dispose(again)
@@ -273,7 +322,7 @@ H.section("the fold rule: something unfolded must take the room", function()
 	-- a pane that is not Collapsible never folds
 	local plain = q.Source(true)
 	local e = pane("e", { Collapsed = plain })
-	local third = Devui.Split({ Axis = "TopBottom", Children = Kids(e, pane("f")) })
+	local third = Devui.Split({ Axis = "TopBottom", First = e, Second = pane("f") })
 	lay(third, 200, 200)
 	assert(plain:Get() == false)
 	q.dispose(third)
@@ -298,7 +347,7 @@ H.section("a fold's room goes to the neighbour across its split; the rest keep t
 end)
 
 H.section(
-	"a drag in a run with a folded pane keeps the pane's open size (its split's Ratio is not rewritten)",
+	"a drag in a run with a folded pane keeps the pane's open size (its split's ratio is not rewritten)",
 	function()
 		-- the folded pane's split spans the whole run: A folds, the inner seam moves, A opens at 200 again
 		local root, inner, a, b, c = threeInARow({ Collapsible = true }, { Collapsible = true })
@@ -369,7 +418,7 @@ H.section("an app's true the fold rule refuses is written back; the folds alread
 	H.assertNoDebugOutput("refused app fold")
 end)
 
-H.section("a Layout that folds one side and unfolds the other in one write keeps both open sizes", function()
+H.section("a SavedLayout that folds one side and unfolds the other in one write keeps both open sizes", function()
 	-- A and C folded; the app's state then lists A and B: C opens at 200, B folds, then B opens at its size
 	local layout = q.Source(nil :: SplitLayout?)
 	local root, _, a, b, c = threeInARow({ Collapsible = true }, { Collapsible = true }, { Collapsible = true }, layout)
@@ -405,7 +454,7 @@ H.section("hiding a pane hands its room to the neighbour across its split; showi
 	H.assertNoDebugOutput("hide hand-over")
 end)
 
-H.section("an app's Layout that carries only Collapsed hands the fold's room to the neighbour", function()
+H.section("an app's SavedLayout that carries only Collapsed hands the fold's room to the neighbour", function()
 	local layout = q.Source(nil :: SplitLayout?)
 	local root, _, a, b, c = threeInARow({ Collapsible = true }, nil, nil, layout)
 	layout:Set({ Collapsed = { a = true } })
@@ -423,7 +472,7 @@ H.section("Visible: a hidden pane's neighbour takes all the room, and a fold wit
 	local folded = q.Source(true)
 	local a = pane("a", { Collapsible = true, Collapsed = folded })
 	local b = pane("b", { Visible = shown })
-	local root = Devui.Split({ Axis = "LeftRight", Children = Kids(a, b) })
+	local root = Devui.Split({ Axis = "LeftRight", First = a, Second = b })
 	lay(root, 300 + T, 100)
 	assert(at(a, 0, 0, FH, 100), where(a))
 	shown:Set(false)
@@ -435,12 +484,12 @@ H.section("Visible: a hidden pane's neighbour takes all the room, and a fold wit
 	H.assertNoDebugOutput("visible")
 end)
 
-H.section("an Axis switch moves the panes without rebuilding them and keeps a Ratio per axis", function()
+H.section("an Axis switch moves the panes without rebuilding them and keeps a ratio per axis", function()
 	local axis = q.Source<<SplitAxis>>("LeftRight")
 	local box = q.Elem "TextBox"({})
 	local a = Devui.Pane({ Key = "a", Children = Kids(box) })
 	local b = pane("b")
-	local root = Devui.Split({ Axis = axis, Ratio = 0.5, Children = Kids(a, b) })
+	local root = Devui.Split({ Axis = axis, InitialRatio = 0.5, First = a, Second = b })
 	lay(root, 400 + T, 400 + T)
 	dragSeam(root, -100, 0)
 	assert(a.Size.X.Offset == 100, where(a))
@@ -457,13 +506,13 @@ H.section("an Axis switch moves the panes without rebuilding them and keeps a Ra
 	H.assertNoDebugOutput("axis")
 end)
 
-H.section("the saved Layout: written on a change, applied when written, corrected by the fold rule", function()
+H.section("the SavedLayout: written on a change, applied when written, corrected by the fold rule", function()
 	local layout = q.Source(nil :: SplitLayout?)
 	local fa = q.Source(false)
 	local a = pane("a", { Collapsible = true, Collapsed = fa })
 	local b = pane("b", { Collapsible = true })
-	local inner = Devui.Split({ Key = "inner", Axis = "TopBottom", Children = Kids(b, pane("c")) })
-	local root = Devui.Split({ Key = "root", Axis = "LeftRight", Layout = layout, Children = Kids(a, inner) })
+	local inner = Devui.Split({ Key = "inner", Axis = "TopBottom", First = b, Second = pane("c") })
+	local root = Devui.Split({ Key = "root", Axis = "LeftRight", SavedLayout = layout, First = a, Second = inner })
 	assert(layout:Get() == nil, "nothing before the first layout")
 	lay(root, 400 + T, 400 + T)
 	local saved = layout:Get() :: any
@@ -495,7 +544,7 @@ H.section("the saved Layout: written on a change, applied when written, correcte
 	local e = err(function()
 		layout:Set({ Ratios = { root = { LeftRight = 0.5 } }, Collapsed = { a = "yes" } } :: any)
 	end)
-	assert(string.find(e, "Layout.Collapsed", 1, true), e)
+	assert(string.find(e, "SavedLayout.Collapsed", 1, true), e)
 	assert(fa:Get() == true and a.Size.X.Offset == FH, "nothing changed")
 	e = err(function()
 		layout:Set({ Ratios = { root = { LeftRight = 1.5 } } } :: any)
@@ -505,13 +554,13 @@ H.section("the saved Layout: written on a change, applied when written, correcte
 	H.assertNoDebugOutput("layout")
 end)
 
-H.section("a Layout there at construction is the starting state", function()
+H.section("a SavedLayout there at construction is the starting state", function()
 	local layout = q.Source(
 		{ Ratios = { root = { LeftRight = 0.25, TopBottom = 0.75 } }, Collapsed = { b = true } } :: SplitLayout?
 	)
 	local a = pane("a")
 	local b = pane("b", { Collapsible = true })
-	local root = Devui.Split({ Key = "root", Axis = "TopBottom", Layout = layout, Children = Kids(a, b) })
+	local root = Devui.Split({ Key = "root", Axis = "TopBottom", SavedLayout = layout, First = a, Second = b })
 	lay(root, 200, 400 + T)
 	assert(at(b, 0, 400 + T - FH, 200, FH), where(b))
 	assert((layout:Get() :: any).Ratios.root.TopBottom == 0.75)
@@ -520,33 +569,36 @@ H.section("a Layout there at construction is the starting state", function()
 end)
 
 H.section("usage errors", function()
+	-- (the types require both sides; a caller without types can still leave one out)
 	local e = err(function()
-		Devui.Split({ Axis = "LeftRight", Children = Kids(pane("a")) })
+		Devui.Split({ Axis = "LeftRight", First = pane("a") } :: any)
 	end)
-	assert(string.find(e, "exactly two", 1, true) and string.find(e, "spec.split", 1, true), e)
+	assert(string.find(e, "Second must be a Devui.Pane or Devui.Split", 1, true), e)
+	assert(string.find(e, "spec.split", 1, true), `blames the caller's line: {e}`)
 	e = err(function()
-		Devui.Split({ Axis = "LeftRight", Children = Kids(pane("a"), Devui.Text({ Text = "x" })) })
+		Devui.Split({ Axis = "LeftRight", First = Devui.Text({ Text = "x" }), Second = pane("b") })
 	end)
-	assert(string.find(e, "exactly two", 1, true), e)
+	assert(string.find(e, "First must be a Devui.Pane or Devui.Split", 1, true), e)
 	e = err(function()
-		Devui.Split({ Axis = "Sideways" :: any, Children = Kids(pane("a"), pane("b")) })
+		Devui.Split({ Axis = "Sideways" :: any, First = pane("a"), Second = pane("b") })
 	end)
 	assert(string.find(e, "LeftRight", 1, true), e)
 	e = err(function()
-		Devui.Split({ Axis = "LeftRight", Ratio = 1, Children = Kids(pane("a"), pane("b")) })
+		Devui.Split({ Axis = "LeftRight", InitialRatio = 1, First = pane("a"), Second = pane("b") })
 	end)
-	assert(string.find(e, "Ratio", 1, true), e)
+	assert(string.find(e, "InitialRatio must be", 1, true), e)
 	e = err(function()
-		Devui.Split({ Axis = "LeftRight", Children = Kids(pane("a"), pane("a")) })
+		Devui.Split({ Axis = "LeftRight", First = pane("a"), Second = pane("a") })
 	end)
 	assert(string.find(e, 'Key "a" is used twice', 1, true), e)
 	e = err(function()
 		local nested = Devui.Split({
 			Axis = "LeftRight",
-			Layout = q.Source(nil :: SplitLayout?),
-			Children = Kids(pane("a"), pane("b")),
+			SavedLayout = q.Source(nil :: SplitLayout?),
+			First = pane("a"),
+			Second = pane("b"),
 		})
-		Devui.Split({ Axis = "TopBottom", Children = Kids(nested, pane("c")) })
+		Devui.Split({ Axis = "TopBottom", First = nested, Second = pane("c") })
 	end)
 	assert(string.find(e, "outermost", 1, true), e)
 	e = err(function()
@@ -558,7 +610,7 @@ H.section("usage errors", function()
 	end)
 	assert(string.find(e, "MinSize", 1, true), e)
 	local axis = q.Source<<SplitAxis>>("LeftRight")
-	local root = Devui.Split({ Axis = axis, Children = Kids(pane("a"), pane("b")) })
+	local root = Devui.Split({ Axis = axis, First = pane("a"), Second = pane("b") })
 	e = err(function()
 		axis:Set("Diagonal" :: any)
 	end)
