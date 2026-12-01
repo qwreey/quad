@@ -282,8 +282,9 @@
 	true); hover looks under it stop too (the Pointer rule). A press on the sheet focuses nothing: the window loses the
 	focus (so the sheet is lifted and only ONE press is eaten), then `OnOutsidePress` is called. The sheet stays until
 	that press ends (at most 5 s), so its release does not land on a button below either. While it waits for that
-	release the ranks have closed again, so the sheet's ZIndex equals the owner's surface (the one exception to the
-	rule above; not measured in Studio). A right / middle press on the
+	release the ranks have closed again, so the sheet's ZIndex equals the owner's surface and the engine draws it over
+	the whole owner window: a second press there meanwhile (another button, a second finger) is eaten with no callback.
+	The wheel passes through the sheet. A right / middle press on the
 	sheet (the global press ignores them) counts the same, so a sheet never makes a dead click. Not covered: a window
 	above the lump (one registered later, on top unfocused), windows and HUD of other containers / ScreenGuis, popups
 	(the Overlay layer is above every window). Without a PlayerGui (a story host) the rectangles judge: a hit on a window

@@ -18,6 +18,8 @@
 
 - `kit-studio-2026-10-16/` — **[2026-10-16, opus 빌더 + Studio MCP]** 사용자 UI Labs 확인 뒤 남은 material 지적 셋의 확인 스크린샷 — TextField placeholder가 포커스에 페이드 인·블러에 페이드 아웃(Play에서 프레임별 표본: 0.25 s 인 · 0.1 s 아웃), 내비게이션 바·레일과 드로어 스토리, Theme 스토리가 900×480 대상에서 바닥까지 스크롤(스토리를 `StoryParts.scrollPage`로). 스크린샷만, 별도 REPORT 없음. 같은 날 후속 둘도 여기 — `affix-*`는 라벨 있는 필드의 prefix/suffix가 포커스에 페이드 인·블러에 페이드 아웃(Compose `affixOpacity`, 표본 약 0.1 s 양방향), `datepicker-*`는 모달 입력 모드 필드가 킷 Outlined `TextField`로 바뀌어 라벨이 윤곽에 뜨고 날짜 형식 placeholder가 포커스에 페이드 인(표본 약 0.23 s)·오류 시 오류 문구로 바뀌는 모습. `datepicker-canon-*`(빈 상태·포커스·오류)는 정본 맞춤 뒤 — 보조 줄의 형식 힌트를 빼 오류만 보이고 필드를 Compose `InputTextFieldPadding`(좌우 24·위 10)에 두었으며, Play에서 직접 마운트해 잰 숫자가 세 상태 모두 카드 360×569·패널 360×396·필드 312×76(패널 기준 24,10)·보조 줄 312×20으로 같았다.
 
+- `devui-upstream-2026-12-01/` — **[2026-12-01, opus + Studio MCP]** devplorer 상향 변경 실측(바깥 누름 막·메뉴바 자르기·닫힌 탭 하한·`NoGroup`·`CloseOnEscape`·터치 끌기, Device Simulator 포함) — 여섯 다 계약대로. 경미한 결함 하나(먹은 누름의 떼기를 기다리는 동안 막이 주인 창 전체를 덮음), 휠은 막을 통과.
+
 ## 지운 큰 원시 출력 (2026-11-23, desk Q13 c)
 
 200 KB가 넘는 원시 출력과 `raw/` 폴더를 지웠다 — 생성 스크립트가 같은 기록에 있으면 그것으로 다시 만들고, 원본은 `git show 9cf14050:.claude/audit/studio/<경로>`로 꺼낸다(사용자: *"원한다면 git 히스토리로 꺼낼 수 있다면 지워도 된다"*).
