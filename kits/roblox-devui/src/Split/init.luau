@@ -25,15 +25,17 @@
 	Splits nest two by two: three panes are two Splits (`Ratio` 1/3, then 1/2). The outermost Split fills its parent
 	(`UDim2.fromScale(1, 1)`); inside a Window give it the height left over with a wrapper Frame holding a
 	`UIFlexItem { FlexMode = Fill }` (as VirtualRows; a Modifier cannot carry that child). It lays everything out from its
-	own AbsoluteSize: nothing shows until the engine has laid it out once. A pane's content is a Frame "Content" in a
+	own AbsoluteSize: nothing shows until the engine has laid it out once. Under an ancestor UIScale the layout and a
+	seam drag are divided by the scale (every Split holds an invisible Frame "Ruler" of known offsets; the outermost
+	one's AbsoluteSize gives it), so the panes fit as they do at scale 1. A pane's content is a Frame "Content" in a
 	vertical UIListLayout, clipped; its size is the pane's AbsoluteSize.
 	Ref: 2026-12-01 research/devui-panes-plan.md 1
 
 	THE RULES are the window splits' (src/SplitRules.luau, one definition): a seam is kept so neither side goes below
 	its floor (a split's floor: along its axis the sum of its sides', across the larger); floors that cannot both fit
 	give way to 2 x FrameHeight; a pane folds only while the other side of its nearest split with something on screen
-	holds an unfolded pane (else the arrow is not offered and an app's true is written back to false; when that stops
-	holding the fold opens - of two folded sides the second).
+	holds an unfolded pane (else the arrow is not offered and an app's true is written back to false - the folds already
+	there stay; when that stops holding the fold opens - of two folded sides the second).
 	The Ratio is a share: a resized outside moves every seam with it, and a seam stopped by a floor keeps its Ratio.
 	Two things differ from window splits (user decisions): Splits nested on ONE axis are one RUN (`A | (B | C)`), and
 	room changes hands only between two neighbours of it - dragging a seam changes only the two items beside it, and a
@@ -425,6 +427,7 @@ local function Split(props: SplitProps): Frame
 		HandleSize = q.Source(UDim2.new()),
 		HandleShown = q.Source(false),
 		Measured = q.Source(Vector2.zero),
+		Ruler = q.Source(Vector2.zero),
 		Layout = if props.Layout then q.Marker.toSource(props.Layout) else nil,
 		Busy = false,
 		Again = false,
@@ -434,6 +437,11 @@ local function Split(props: SplitProps): Frame
 	s.First, s.Second = adopt(s, props.Children)
 	local function changed()
 		requestLayout(s)
+	end
+	local function relayoutRoot()
+		if s.Parent == nil then
+			Tree.relayout(s)
+		end
 	end
 
 	-- the saved state: applied at construction and whenever the app writes it (not our own writes). Checked in an
@@ -479,12 +487,9 @@ local function Split(props: SplitProps): Frame
 		splitName,
 		props.Modifier or q.None,
 		q.Out "Frame" "AbsoluteSize" (s.Measured),
-		-- (only the outermost Split lays the tree out from its size)
-		s.Measured:Observer(function()
-			if s.Parent == nil then
-				Tree.relayout(s)
-			end
-		end),
+		-- (only the outermost Split lays the tree out from its size and its Ruler's)
+		s.Measured:Observer(relayoutRoot),
+		s.Ruler:Observer(relayoutRoot),
 		axis:Observer(function(self)
 			checkAxis(self:Get())
 			changed()
@@ -498,6 +503,15 @@ local function Split(props: SplitProps): Frame
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		props.Children,
+		-- screen pixels per unit under an ancestor UIScale: an invisible square of known offsets, measured
+		Frame({
+			q.Out "Frame" "AbsoluteSize" (s.Ruler),
+			Name = "Ruler",
+			Size = UDim2.fromOffset(Tree.RULER, Tree.RULER),
+			Visible = false,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+		}),
 		TextButton({
 			hover.Hook,
 			drag.Hook,

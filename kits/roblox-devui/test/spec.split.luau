@@ -156,6 +156,28 @@ H.section("a seam drag changes only the two panes beside it (A 200 | B 600 | C 2
 	H.assertNoDebugOutput("run drag")
 end)
 
+H.section("under an ancestor UIScale the layout and a drag are in the tree's own units", function()
+	-- (the mock has no layout engine: a UIScale of 1.5 is the screen sizes it would give, the Ruler's included)
+	local a, b = pane("a"), pane("b")
+	local root = Devui.Split({ Axis = "LeftRight", Ratio = 0.25, Children = Kids(a, b) })
+	local ruler = child(root, "Ruler")
+	assert(not ruler.Visible, "the Ruler is not drawn")
+	H.setAbs(ruler, 0, 0, 150, 150)
+	lay(root, 1.5 * (400 + T), 1.5 * 300)
+	assert(at(a, 0, 0, 100, 300), where(a))
+	assert(at(b, 100 + T, 0, 300, 300), where(b))
+	-- 150 screen px is 100 units
+	dragSeam(root, 150, 0)
+	assert(a.Size.X.Offset == 200 and b.Size.X.Offset == 200, where(a))
+	-- the scale changes: the Ruler's signal alone lays it again (450 screen px is 225 units at 2), then the outside's
+	H.setAbs(ruler, 0, 0, 200, 200)
+	assert(a.Size.Y.Offset == 225, where(a))
+	lay(root, 2 * (400 + T), 2 * 300)
+	assert(at(a, 0, 0, 200, 300) and at(b, 200 + T, 0, 200, 300), where(a))
+	q.dispose(root)
+	H.assertNoDebugOutput("UIScale")
+end)
+
 H.section("a drag stops at the floors; floors that do not fit give way to 2 x FrameHeight", function()
 	local a, b = pane("a", { MinSize = Vector2.new(100, 10) }), pane("b", { MinSize = Vector2.new(120, 10) })
 	local root = Devui.Split({ Axis = "LeftRight", Children = Kids(a, b) })
@@ -312,6 +334,56 @@ H.section("a fold's hand-over keeps a folded pane's open size in the run that ta
 	assert(widths(a, b, c) == `{FH} {800 - FH} 200`, widths(a, b, c))
 	q.dispose(root)
 	H.assertNoDebugOutput("fold under a fold")
+end)
+
+H.section("an app's true the fold rule refuses is written back; the folds already there stay", function()
+	-- A and C folded: B (the middle) may not fold, as C may not while A and B are folded
+	local fa, fb, fc = q.Source(false), q.Source(false), q.Source(false)
+	local root, _, a, b, c = threeInARow(
+		{ Collapsible = true, Collapsed = fa },
+		{ Collapsible = true, Collapsed = fb },
+		{ Collapsible = true, Collapsed = fc }
+	)
+	fa:Set(true)
+	fc:Set(true)
+	assert(widths(a, b, c) == `{FH} {1000 - 2 * FH} {FH}`, widths(a, b, c))
+	fb:Set(true)
+	assert(fb:Get() == false and fa:Get() == true and fc:Get() == true, `a={fa:Get()} b={fb:Get()} c={fc:Get()}`)
+	assert(widths(a, b, c) == `{FH} {1000 - 2 * FH} {FH}`, widths(a, b, c))
+	-- C opens at its own size, as before the refused write
+	fc:Set(false)
+	assert(widths(a, b, c) == `{FH} {800 - FH} 200`, widths(a, b, c))
+	q.dispose(root)
+
+	-- the same when the middle pane is the second side: B and C folded, A refused
+	fa, fb, fc = q.Source(false), q.Source(false), q.Source(false)
+	root, _, a, b, c = threeInARow(
+		{ Collapsible = true, Collapsed = fa },
+		{ Collapsible = true, Collapsed = fb },
+		{ Collapsible = true, Collapsed = fc }
+	)
+	fc:Set(true)
+	fb:Set(true)
+	assert(fb:Get() == false, "b may not fold while c is folded (inner has nothing open)")
+	q.dispose(root)
+	H.assertNoDebugOutput("refused app fold")
+end)
+
+H.section("a Layout that folds one side and unfolds the other in one write keeps both open sizes", function()
+	-- A and C folded; the app's state then lists A and B: C opens at 200, B folds, then B opens at its size
+	local layout = q.Source(nil :: SplitLayout?)
+	local root, _, a, b, c = threeInARow({ Collapsible = true }, { Collapsible = true }, { Collapsible = true }, layout)
+	H.fire(child(c, "Header"), "Activated", H.input({}), 1)
+	H.fire(child(a, "Header"), "Activated", H.input({}), 1)
+	assert(widths(a, b, c) == `{FH} {1000 - 2 * FH} {FH}`, widths(a, b, c))
+	local now = layout:Get() :: any
+	layout:Set({ Ratios = now.Ratios, Collapsed = { a = true, b = true } })
+	-- as the arrow would: C takes 200 back from B (781), then B folds and C takes its room
+	assert(widths(a, b, c) == `{FH} {FH} {1000 - 2 * FH}`, widths(a, b, c))
+	H.fire(child(b, "FoldBar"), "Activated", H.input({}), 1)
+	assert(widths(a, b, c) == `{FH} {800 - FH} 200`, widths(a, b, c))
+	q.dispose(root)
+	H.assertNoDebugOutput("fold and unfold in one write")
 end)
 
 H.section("hiding a pane hands its room to the neighbour across its split; showing it takes the room back", function()

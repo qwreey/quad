@@ -4,6 +4,8 @@
 	where every instance goes, the saved state, and seam drags. The rules come from src/SplitRules.luau, the run's
 	hand-overs from src/Split/Run.luau; the behaviour is told in src/Split/init.luau's header.
 
+		Tree.RULER                      the side, in offsets, of the Ruler frame a Split holds (its measured width over
+		                                this is the screen pixels per unit under an ancestor UIScale)
 		Tree.tree                       the SplitRules accessors of a node tree
 		Tree.walkTree(node, visit)      every node under `node`, tree order
 		Tree.requestLayout(node)        lay out the tree `node` is in again (nothing before its outermost frame has a size)
@@ -101,8 +103,10 @@ export type SplitNode = {
 	HandlePosition: Source<UDim2>,
 	HandleSize: Source<UDim2>,
 	HandleShown: Source<boolean>,
-	-- the outermost Split's: its frame's AbsoluteSize, the saved state, and the layout pass's bookkeeping
+	-- the outermost Split's: its frame's AbsoluteSize, its Ruler's (Tree.RULER units square: screen pixels per unit
+	-- under an ancestor UIScale), the saved state, and the layout pass's bookkeeping
 	Measured: Source<Vector2>,
+	Ruler: Source<Vector2>,
 	Layout: Source<SplitLayout?>?,
 	Busy: boolean,
 	Again: boolean,
@@ -116,6 +120,9 @@ local function build(q: Quad.Q)
 -- stylua: ignore end
 local Util = UtilM(q)
 local WindowLayout = WindowLayoutM(q)
+
+-- the side of the Ruler frame every Split holds (an invisible square, Size in offsets; the outermost one's is read)
+local RULER = 100
 
 --#region the tree
 local tree: SplitRules.Tree<Node> = {
@@ -322,6 +329,13 @@ local function rootOf(n: Node): SplitNode?
 		cursor = cursor.Parent
 	end
 	return cursor
+end
+
+-- AbsoluteSize and pointer positions are screen pixels, Position / Size offsets the tree's own units: an ancestor
+-- UIScale divides (the window decoration's measure, on a frame of known width). 1 until the engine lays the Ruler out
+local function scaleOf(root: SplitNode): number
+	local abs = root.Ruler:Get().X
+	return if abs > 0 then abs / RULER else 1
 end
 --#endregion the tree
 
@@ -582,21 +596,53 @@ local function arrange(root: SplitNode, w: number, h: number)
 	end)
 end
 
+-- folds that came since the last arrangement (an app's write, a saved state) and that the fold rule does not allow are
+-- written back to false, in tree order; the folds already there stay. Without this the rule's repair below would
+-- open an older fold instead (of two folded sides it opens the second)
+local function refuseNewFolds(panes: { Node })
+	local pending: { [Node]: boolean } = {}
+	for _, n in panes do
+		local p = n :: PaneNode
+		if p.Box ~= nil and p.Fold:Get() == nil and tree.shown(p) and tree.folded(p) then
+			pending[p] = true
+		end
+	end
+	if next(pending) == nil then
+		return
+	end
+
+	-- each new fold is judged with the old folds and the new ones let through before it
+	local held = table.clone(tree)
+	held.folded = function(n: Node): boolean
+		return tree.folded(n) and not pending[n]
+	end
+	for _, n in panes do
+		if pending[n] then
+			pending[n] = nil
+			if not SplitRules.canFold<<Node>>(held, n) then
+				(n :: PaneNode).Collapsed:Set(false)
+			end
+		end
+	end
+end
+
 -- one pass; false while the outermost frame has no size yet (the tree is not complete or not on screen)
 local function layoutOnce(root: SplitNode): boolean
-	local size = root.Measured:Get()
-	if size.X <= 0 or size.Y <= 0 then
+	local measured = root.Measured:Get()
+	if measured.X <= 0 or measured.Y <= 0 then
 		return false
 	end
+	local size = measured / scaleOf(root)
 	local panes = panesOf(root)
 
-	-- the fold rule (a pane that is not Collapsible never folds)
+	-- the fold rule (a pane that is not Collapsible never folds; a new fold it refuses is written back)
 	for _, n in panes do
 		local p = n :: PaneNode
 		if not p.Collapsible and p.Collapsed:Get() then
 			p.Collapsed:Set(false)
 		end
 	end
+	refuseNewFolds(panes)
 	SplitRules.normalizeFolds<<Node>>(tree, panes, function(n)
 		(n :: PaneNode).Collapsed:Set(false)
 	end)
@@ -715,13 +761,15 @@ local function beginDrag(s: SplitNode): RunDrag?
 	}
 end
 
--- every move is laid from the press (the run's sizes and the parked Ratios then), so a drag back undoes it exactly
+-- every move is laid from the press (the run's sizes and the parked Ratios then), so a drag back undoes it exactly;
+-- dx / dy are screen pixels
 local function moveDrag(s: SplitNode, dx: number, dy: number)
 	local d = s.Drag
-	if d == nil then
+	local root = rootOf(s)
+	if d == nil or root == nil then
 		return
 	end
-	local delta = if d.Run.Axis == "LeftRight" then dx else dy
+	local delta = (if d.Run.Axis == "LeftRight" then dx else dy) / scaleOf(root)
 	local sizes = Run.dragSizes(d.Sizes, d.Seam, delta, d.Floor1, d.Floor2, d.Plain)
 	if writeRun(d.Run, d.Sizes, sizes) then
 		requestLayout(s)
@@ -730,6 +778,7 @@ end
 --#endregion seam drags
 
 return {
+	RULER = RULER,
 	tree = tree,
 	walkTree = walkTree,
 	requestLayout = requestLayout,
