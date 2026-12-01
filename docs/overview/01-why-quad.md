@@ -4,7 +4,7 @@ description: "Fusion·Vide·react-lua를 이미 쓰고 계신 분이 Quad로 넘
 ---
 # [오버뷰] 왜 Quad인가 — 다른 도구와 비교하기
 
-> **대상 독자**: 이미 Fusion·Vide·react-lua 중 하나로 Roblox UI를 만들고 있고, "Quad로 넘어올 값이 있나"를 판단하려는 엔지니어.
+> **대상 독자**: 이미 Fusion·Vide·react-lua 중 하나로 Roblox UI를 만들고 있고, "Quad로 넘어올 값이 있나"를 판단하려는 엔지니어.  
 > **하는 일**: 도구마다 **그 도구가 잘하는 것 → 거기서 겪는 문제 → Quad는 어떻게 풀었거나 피했나 → 넘어올 이유와 넘어오지 않을 이유**를 나란히 적습니다. 마지막에 **없는 것과 그 이유**를 따로 모았습니다 — 일부러 안 한 것, 만들 예정인 것, 오늘의 성숙도일 뿐인 것, 구조상 앞으로도 안 메워지는 것이 섞여 있어 구분해 두는 편이 판단에 도움이 되기 때문입니다.
 > **안 하는 일**: 사용법은 여기 없습니다. 손으로 먼저 만들어 보실 분은 [시작하기](../getting-started/00-installation.md)가 앞에 있고, 이 문서는 그 전에 읽어도 그 뒤에 읽어도 됩니다. 내부 원리는 [The Quadnomicon](../quadnomicon/01-revision-and-epochmap.md)이 따로 있습니다.
 

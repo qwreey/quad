@@ -2,7 +2,7 @@
 title: "백엔드 프로바이더 규약"
 description: "quad-base가 백엔드에 요구하는 주입 op 전체와 UseProvider 설치 계약 — 새 백엔드를 포팅하는 사람을 위한 규약"
 ---
-> **대상 독자**: Quad를 Roblox 외 플랫폼으로 포팅하거나 커스텀 백엔드를 작성하려는 엔지니어
+> **대상 독자**: Quad를 Roblox 외 플랫폼으로 포팅하거나 커스텀 백엔드를 작성하려는 엔지니어  
 > **정본 소스**: 주입 슬롯의 타입 정의는 `quad-types/src/init.luau`, Roblox 구현은 `quad-roblox/src/EngineOps.luau`와 `quad-roblox/src/LifetimeHandle.luau`, 미설치 스텁 본체는 `quad-base/src/NotInstalled.luau`(hold·엔진·시간 op는 `quad-base/src/LifetimeHandle.luau`가, 태그 op는 `quad-base/src/Tag.luau`가, `setAttr`는 `quad-base/src/Attr/Key.luau`가 심습니다)
 
 이 페이지의 심볼: 주입 슬롯 20개를 [다섯 묶음](#1-아키텍처-개요-base와-provider의-분리)으로 —

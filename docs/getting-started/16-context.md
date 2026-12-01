@@ -4,7 +4,7 @@ description: "값을 Context 하나에 담아 넘기고, 중간 컴포넌트는 
 ---
 # [시작하기] 16. 층을 건너 값 넘기기 — q.Context
 
-> **대상 독자**: [15. 목록 만들기](./15-lists.md)를 끝낸 개발자
+> **대상 독자**: [15. 목록 만들기](./15-lists.md)를 끝낸 개발자  
 > **목표**: 진입점에서 정한 강조 색을, CounterBoard가 모르는 채로 Counter까지 내려보내기
 
 진입점이 CounterBoard를 띄우고, CounterBoard가 Counter를 띄웁니다. 진입점에서 정한 강조 색을 Counter가 쓰게 하려면, 그 색을 쓰지 않는 CounterBoard까지 props로 받아 넘겨야 합니다. 이 장에서는 값을 `Context` 하나에 담아, 중간 층은 그것만 넘기게 합니다.

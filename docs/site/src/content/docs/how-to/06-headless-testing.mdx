@@ -5,7 +5,7 @@ description: "quad의 반응형 그래프(Source/Compute/Observer/Store/Blocker)
 
 import { Quiz, QuizResults } from 'starlight-quiz/components';
 
-> **대상 독자**: 반응형 로직을 Studio를 켜지 않고 검증하고 싶은 개발자
+> **대상 독자**: 반응형 로직을 Studio를 켜지 않고 검증하고 싶은 개발자  
 > **다루는 개념**: `quad-base`의 엔진 무관성, `Source`/`Compute`/`Observer`/`Store`/`Blocker`의 등록 의미론, 프로바이더 주입, `Slot` 조립
 > **범위**: 반응형 그래프(§2)는 여러분의 프로젝트에 이미 깔려 있는 `quad_base`만으로 평범한 `luau` CLI에서 그대로 됩니다. 백엔드가 있어야 하는 부분(§3 — 프로바이더 주입, `Observer`/`Effect`/`Slot`의 생명주기 결합, 트리 조립)은 **갖다 쓸 수 있는 공개 mock 패키지가 아직 없어서** 자기 프로바이더를 직접 붙이거나 이 저장소의 spec을 본보기로 삼아야 합니다. 실제 Roblox 프로퍼티/이벤트/Tween은 Roblox Studio에서 직접 확인해야 합니다.
 

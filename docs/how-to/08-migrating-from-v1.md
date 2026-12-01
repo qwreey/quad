@@ -4,7 +4,7 @@ description: "quad v1 코드베이스를 v2 모양으로 단계별로 옮기는 
 ---
 # [실전] 08. quad v1에서 v2로 옮기기
 
-> **대상 독자**: `Quad.Init(id)` / `Class "Frame"` / `Store.GetStore(...)` 로 쓰던 quad v1 코드베이스를 지금의 quad로 옮기려는 개발자
+> **대상 독자**: `Quad.Init(id)` / `Class "Frame"` / `Store.GetStore(...)` 로 쓰던 quad v1 코드베이스를 지금의 quad로 옮기려는 개발자  
 > **목표**: 자동 변환 없이, v1의 관용구마다 대응하는 v2 모양을 찾아 다시 쓰기
 
 ---

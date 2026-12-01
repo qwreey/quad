@@ -5,7 +5,7 @@ description: "UI 킷처럼 quad에 기대는 라이브러리를 '게임의 q를 
 
 import { Quiz, QuizResults } from 'starlight-quiz/components';
 
-> **대상 독자**: 컴포넌트 묶음(UI 킷)이나 위젯 라이브러리를 만들어 다른 프로젝트가 가져다 쓰게 하려는 개발자
+> **대상 독자**: 컴포넌트 묶음(UI 킷)이나 위젯 라이브러리를 만들어 다른 프로젝트가 가져다 쓰게 하려는 개발자  
 > **다루는 개념**: 게임의 `q`를 받는 팩토리로서의 라이브러리, `q:GetOrCreate`로 모듈마다 q당 한 벌 캐시하기, `q:AssertProvider`, 타입 모듈과 `typeof(build(nil :: any))` 반환 주석, 타입 내보내기, `q.errorNamespace`로 공개 함수 태깅
 
 [시작하기 01](/getting-started/01-setup/)은 **게임**이 quad를 조립하는 설정 모듈을 다룹니다. 이 문서는 그 게임이 가져다 쓰는 **라이브러리** 쪽입니다. 본보기는 이 저장소의 소비자 킷 둘(`kits/roblox-devui`, `kits/roblox-material`)이 실제로 택한 모양이며, [`q:GetOrCreate`](/reference/core/01-quad-module/#qgetorcreatekey-build)·[`q:AssertProvider`](/reference/core/01-quad-module/#qassertprovidername-versionpattern)·[`q.Backend.provider`](/reference/extend/01-backend-provider-contract/#qbackendprovider) 위에 서 있습니다.

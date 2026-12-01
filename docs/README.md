@@ -41,7 +41,7 @@
 
 ### Getting Started (시작하기) — 22편(선형 튜토리얼)
 각 장은 목표 한 줄 → 새로 나오는 줄 → 모아 보면(혼자 도는 전체 블록, 파일이 둘이면 코드 탭) → 실행하면 보이는 것 → 개념 한 문단 → 더 알고 싶다면 순서다. 곁가지는 질문 제목의 `<details>`로 접어 그 궁금증이 생기는 문장 바로 뒤에 두었고, 정리 장을 뺀 각 장 끝에 `## 이해 점검` 문항이 있다.
-- [`00-installation.md`](./getting-started/00-installation.md) — 까는 것만: 배포 경로 표(**pesde만 제공**), pesde 의존성 **셋**(`quad_types`도 직접 — 01의 타입 재수출이 그 링커를 쓴다), Rojo 매핑(rojo sourcemap으로 검증), 타입 검사 플래그(새 솔버 필수·한도 셋 권장). Wally·`.rbxm`은 `<details>` 하나로 접었다.
+- [`00-installation.md`](./getting-started/00-installation.md) — 설치 방법 표(**pesde만 제공**), pesde 의존성 **셋**과 `pesde install`, Rojo 매핑, 타입 검사 플래그(새 솔버 필수·한도 셋 권장), 편집기와 CI 설정.
 - [`01-setup.md`](./getting-started/01-setup.md) — 프레임워크 설정하기: 설정 모듈 `ReplicatedStorage/Client/UI/Quad`(문자열 `@game/…` require + 타입 재수출 + `UseProvider`)와 진입점 `StarterPlayerScripts/Main`(첫 `ScreenGui`·확인용 라벨). quad-base/quad-roblox가 왜 나뉘는지가 여기서 나온다.
 - [`02-first-screen.md`](./getting-started/02-first-screen.md) — 첫 화면: `q.Elem "Frame"` 카드 + 라벨 자식. 문자 키=프로퍼티, 숫자 키=자식, `Parent`는 밖에서, 숏핸드 `UICorner`.
 - [`03-flowing-values.md`](./getting-started/03-flowing-values.md) — 값이 흐르게 하기: 원천(`q.Source`) → 프로퍼티에 그대로 꽂기 → 중간에 값을 **처리하는** 파이프(`:Compute`) → `Source`/`State` 이름 붙이기. 게으름은 암시 한 문단만(본문은 19편).

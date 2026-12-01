@@ -2,7 +2,7 @@
 title: "01. 에이전트 스킬 quad-ui-dev 설치와 사용"
 description: "AI 코딩 에이전트(Claude Code 등)가 quad 코드를 정확하게 생성하도록 돕는 스킬 — 무엇이 들었고, 어떻게 설치하고, 어떻게 쓰나"
 ---
-> **대상 독자**: Claude Code 같은 AI 코딩 에이전트에게 quad UI 코드를 맡기려는 개발자
+> **대상 독자**: Claude Code 같은 AI 코딩 에이전트에게 quad UI 코드를 맡기려는 개발자  
 > **다루는 것**: 레포의 `docs/skills/quad-ui-dev/` 폴더 — 설치(Claude Code), 호출, 다른 에이전트에 붙이는 법, 갱신
 > **범위**: 스킬 본문은 영문이고 이 사이트에 싣지 않습니다. 에이전트가 읽는 파일이라 레포에서 그대로 가져다 씁니다.
 

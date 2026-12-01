@@ -183,7 +183,7 @@ luau-lsp analyze --flag:LuauSolverV2=true \
   <검사할 경로>
 ```
 
-`LuauSolverV2=true`가 없으면 타입 함수가 "syntax not supported"로 죽습니다. 나머지 셋은 한도를 넉넉히 두는 것입니다 —
+`LuauSolverV2=true`가 없으면 `read` 필드 자리가 `read keyword is illegal here`로, 타입 함수 선언이 `This syntax is not supported`로 죽습니다. 나머지 셋은 한도를 넉넉히 두는 것입니다 —
 3.4.0 표면은 VS Code 확장의 기본값과 Studio의 기본값(override 없음)에서도 too complex 없이 검사됐습니다(두 킷
 330파일, 생성자·디스크립터를 섞은 5730줄 모듈). 3.3의 생성 `Declaration`은 이 플래그 없이 무너졌습니다. 예외 하나 — 조상 클래스의 Modifier 타입을 주석으로 단 자리
 (`local m: Modifier<GuiObject> = …`, `Modifier<GuiButton>` 파라미터에 값 넘기기)는 기본 한도에서 too complex가 날 수 있어 셋을

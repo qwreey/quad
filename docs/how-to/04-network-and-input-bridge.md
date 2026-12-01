@@ -4,7 +4,7 @@ description: "RemoteEvent와 엔진 입력 신호를 Source로 브릿징해 UI�
 ---
 # [실전 레시피] 04. RemoteEvent와 엔진 입력을 상태로 브릿징하기
 
-> **대상 독자**: 서버 이벤트·입력·프레임 신호를 UI 상태로 들여오려는 개발자
+> **대상 독자**: 서버 이벤트·입력·프레임 신호를 UI 상태로 들여오려는 개발자  
 > **다루는 개념**: `Source`, `Store`, `Effect`, `OnDestroyed`, 단방향 데이터 흐름
 
 ---

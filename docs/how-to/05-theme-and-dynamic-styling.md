@@ -4,7 +4,7 @@ description: "디자인 토큰과 Animate, Modifier Overridden으로 다크 라�
 ---
 # [실전 레시피] 05. 디자인 토큰과 테마 전환 — `Animate`와 `Modifier.Overridden`
 
-> **대상 독자**: 다크/라이트 테마와 재사용 가능한 스타일 아키텍처를 만들려는 개발자
+> **대상 독자**: 다크/라이트 테마와 재사용 가능한 스타일 아키텍처를 만들려는 개발자  
 > **다루는 개념**: 디자인 토큰, `q.Context`, `state:Apply(factory)`, `q.Operator.Indexed`,
 > `q.Animate`, `Modifier.Overridden`
 
