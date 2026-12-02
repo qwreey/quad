@@ -7,14 +7,21 @@ description: "설정 모듈 하나에 q를 만들어 두고, 진입점에서 Scr
 > **대상 독자**: [00. 설치](./00-installation.md)를 끝낸 개발자  
 > **목표**: 프로젝트에 quad 설정 모듈 하나와 화면 진입점 하나를 만들고, 화면에 글씨가 뜨는 것까지 확인하기
 
-파일 두 개를 만듭니다. quad를 준비해 `q`를 돌려주는 설정 모듈과, 그 q로 화면을 띄우는 진입점입니다.
+파일 두 개를 만듭니다.
+
+- **설정 모듈**(`Quad.luau`)은 quad를 Roblox에 연결해 두는 ModuleScript입니다. 화면을 만드는 코드는 모두 이 모듈을 require해서 씁니다.
+- **진입점**(`Main.client.luau`)은 플레이어가 접속하면 실행되는 LocalScript입니다. 여기서 화면을 만들어 띄웁니다.
 
 ---
 
-## 1. 설정 모듈 — `ReplicatedStorage/Client/UI/Quad`
+## 1. 파일 만들기
 
-`src/client/UI/Quad.luau`를 만들고 아래를 넣습니다.
+| 탭 | 만들 파일 | 게임에서의 자리 |
+|---|---|---|
+| 설정 모듈 | `src/client/UI/Quad.luau` | ReplicatedStorage/Client/UI/Quad |
+| 진입점 | `src/client/Main.client.luau` | StarterPlayerScripts/Main |
 
+<!-- tabs: 설정 모듈, 진입점 -->
 ```luau
 --!strict
 -- 새 파일: ReplicatedStorage/Client/UI/Quad — 이 프로젝트의 quad 설정 모듈
@@ -36,14 +43,6 @@ export type Effect = QuadTypes.Effect
 -- quad가 Roblox 인스턴스를 만들 수 있게 준비한다
 return Quad:UseProvider(QuadRoblox)
 ```
-
-마지막 줄이 quad를 Roblox에 연결합니다. 화면 코드는 모두 이 모듈에서 `q`를 받아 쓰므로, 이 준비는 프로젝트에서 여기 한 번만 하면 됩니다. 가운데 타입들은 뒤 장에서 하나씩 나옵니다.
-
----
-
-## 2. 진입점 — `StarterPlayerScripts/Main`
-
-`src/client/Main.client.luau`를 만들고 아래를 넣습니다.
 
 ```luau
 -- 새 파일: StarterPlayerScripts/Main — 이 클라이언트의 화면 진입점
@@ -76,25 +75,27 @@ hello.Parent = screen
 screen.Parent = playerGui
 ```
 
-**실행하면** 화면 한가운데에 흰 글씨로 `Quad is running`이 뜹니다. 여기까지 되면 설정은 끝났습니다.
+<!-- /tabs -->
 
-다음 장부터는 이 진입점 파일에 코드를 더해 갑니다. [02장](./02-first-screen.md)에서는 hello 라벨을 카드로 바꿉니다.
+**실행하면** 화면 한가운데에 흰 글씨로 `Quad is running`이 뜹니다. 여기까지 되면 설정은 끝났습니다.
 
 ---
 
-## 이해 점검
+## 2. 코드 살펴보기
 
-```quiz
-# 설정 모듈을 따로 두는 이유
+### 설정 모듈
 
-`Quad:UseProvider(QuadRoblox)`를 화면 코드마다 쓰지 않고 설정 모듈 한 곳에 두는 이유는 무엇인가요?
+- 마지막 줄이 quad를 Roblox에 연결하고 `q`를 돌려줍니다.
+- 화면 코드는 모두 이 모듈을 require해 `q`를 받습니다. 그래서 연결은 프로젝트에서 여기 한 번만 합니다.
+- 가운데 타입들은 화면 코드에서 `q.State<number>`처럼 적으려고 다시 내보냅니다. 뒤 장에서 하나씩 나옵니다.
 
-- [ ] `quad_base`는 이름이 `Quad`인 모듈 안에서만 require할 수 있기 때문입니다
-- [x] 준비는 한 곳에서 한 번만 하고, 화면 코드는 그 모듈이 돌려준 `q`를 받아 쓰면 되기 때문입니다
-- [ ] `UseProvider`는 클라이언트 진입점에서 부르면 에러가 나기 때문입니다
+### 진입점
 
-설정 모듈이 준비를 마친 `q`를 돌려주므로, 화면 코드는 그 모듈을 require하기만 하면 됩니다. 모듈 이름이나 `UseProvider`를 부르는 자리에 걸린 제한은 없습니다.
-```
+- 설정 모듈을 require해 `q`를 받습니다.
+- `q.Elem "TextLabel"`은 그 클래스의 인스턴스를 만드는 생성자를 돌려줍니다. 쓸 클래스마다 파일 머리에 한 번 꺼내 둡니다.
+- ScreenGui 하나를 만들어 PlayerGui에 붙이고, 그 아래에 라벨을 놓습니다.
+
+다음 장부터는 이 진입점 파일에 코드를 더해 갑니다. [02장](./02-first-screen.md)에서는 hello 라벨을 카드로 바꿉니다.
 
 ---
 

@@ -162,22 +162,6 @@ luau-lsp analyze \
 
 ---
 
-## 이해 점검
-
-```quiz
-# 타입 검사 한도에 걸릴 때
-
-`local m: Modifier<GuiObject> = q.Modifier "GuiObject" ()` 한 줄에서 CLI 검사가 `Code is too complex to typecheck!`로 죽고, 나머지 코드는 멀쩡합니다. 무엇을 바꾸면 되나요?
-
-- [ ] `LuauSolverV2=true`를 넣습니다
-- [x] 한도 플래그 셋을 넣거나, 그 자리의 주석을 빼고 추론에 맡깁니다
-- [ ] 조상 클래스로는 Modifier를 만들 수 없으니 `q.Modifier "Frame"`으로 바꿉니다
-
-조상 클래스 Modifier를 주석에 적는 자리는 기본 한도를 넘는 것으로 확인된 자리라서, 한도 플래그를 넣거나 주석을 빼면 검사됩니다. 새 솔버가 꺼졌을 때 나는 에러는 `read keyword is illegal here`이고, 조상 클래스의 Modifier도 만들 수 있습니다.
-```
-
----
-
 ## 더 알고 싶다면
 
 - [레퍼런스: 설치와 프로바이더](../reference/roblox/01-install.md) — `quad-roblox`가 설치하는 것 전부
