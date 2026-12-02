@@ -167,7 +167,7 @@ board.Parent = screen
 
 `Context`는 손으로 넘깁니다. React의 Context처럼 트리를 거슬러 올라가 찾아 주지 않습니다. 줄어드는 것은 중간 층이 알아야 할 이름이지, 넘기는 일 자체가 아닙니다.
 
-담기지 않은 `Provider<T>`로 `:Get`하면 에러(`Quad0038`)가 납니다. 없을 수도 있는 값은 `:Peek`으로 꺼냅니다. 값이 없으면 nil을 돌려줍니다.
+담기지 않은 `Provider<T>`로 `:Get`하면 [`Quad0038`](../reference/errors/01-core-reactive.md#quad0038) 에러가 납니다. 없을 수도 있는 값은 `:Peek`으로 꺼냅니다. 값이 없으면 nil을 돌려줍니다.
 
 `:Get`은 그 순간 담긴 값을 한 번 돌려줄 뿐입니다. 카운터를 만든 뒤에 Context에 다른 색을 넣어도, 이미 만든 카운터는 그대로입니다.
 

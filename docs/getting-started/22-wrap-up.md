@@ -54,7 +54,7 @@ q.dispose(screen)
 <details>
 <summary><strong><code>inst:Destroy()</code>와 뭐가 다른가요?</strong></summary>
 
-정리되는 것은 같습니다. 다른 점은 `q.dispose`가 아직 쓰이는 원소를 막아 준다는 것입니다. 슬롯에 들어 있거나 숫자 키 자리에 놓여 있는 원소를 넘기면, 파괴하지 않고 Quad0179 에러를 냅니다. 먼저 그 자리에서 빼고 넘깁니다(11장 7절의 `:SetAndDispose`가 그 두 단계를 한 번에 합니다). Destroy()는 이 확인 없이 지웁니다.
+정리되는 것은 같습니다. 다른 점은 `q.dispose`가 아직 쓰이는 원소를 막아 준다는 것입니다. 슬롯에 들어 있거나 숫자 키 자리에 놓여 있는 원소를 넘기면, 파괴하지 않고 [`Quad0179`](../reference/errors/03-slot.md#quad0179) 에러를 냅니다. 먼저 그 자리에서 빼고 넘깁니다(11장 7절의 `:SetAndDispose`가 그 두 단계를 한 번에 합니다). Destroy()는 이 확인 없이 지웁니다.
 
 어디에도 놓이지 않은 맨 위 인스턴스는 둘 중 무엇을 써도 같지만, q.dispose로 통일해 두면 나중에 실수를 에러로 잡습니다.
 

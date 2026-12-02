@@ -45,7 +45,7 @@ print(q.Dispatch.getHandler(frame, 1, q.Source(q.Tag("Card"))).name)  --> StateH
 print(q.Dispatch.getHandler(frame, "Name", q.Source("카드")).name)    --> StateHandler
 ```
 
-문자 키의 문자열은 Property가, 숫자 키의 인스턴스는 InstanceChild가 맡습니다. 자식 인스턴스도 특별한 것이 아니라 이 목록의 한 줄입니다. 맡겠다는 핸들러가 하나도 없으면 그 자리에서 Quad0076 에러가 납니다.
+문자 키의 문자열은 Property가, 숫자 키의 인스턴스는 InstanceChild가 맡습니다. 자식 인스턴스도 특별한 것이 아니라 이 목록의 한 줄입니다. 맡겠다는 핸들러가 하나도 없으면 그 자리에서 [`Quad0076`](/reference/errors/02-dispatch-bookkeeping/#quad0076) 에러가 납니다.
 
 마지막 두 줄을 보면 `State<T>`는 숫자 키에서도 문자 키에서도 StateHandler가 맡습니다.
 

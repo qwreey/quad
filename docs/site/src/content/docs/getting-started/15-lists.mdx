@@ -92,7 +92,7 @@ updateFn이 받는 `ctx`에는 이번 항목(`ctx.Item`)과, 그 Id로 지난번
 
 누르면 rows의 배열에 항목을 하나 더하고 `:Emit()`으로 알립니다.
 
-Id는 파일 머리에 둔 nextId를 늘려 만듭니다. 배열 길이로 만들면 항목을 지운 뒤 같은 Id가 다시 생겨 `Quad0145 Slot:List: duplicate key`로 막힙니다.
+Id는 파일 머리에 둔 nextId를 늘려 만듭니다. 배열 길이로 만들면 항목을 지운 뒤 같은 Id가 다시 생겨 [`Quad0145`](/reference/errors/03-slot/#quad0145) 에러로 막힙니다.
 
 모아 보면 이렇습니다.
 
