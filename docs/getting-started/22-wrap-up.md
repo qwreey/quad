@@ -25,7 +25,7 @@ description: "시작하기에서 만든 것을 장마다 한 줄로 되짚고, �
 - [11](./11-slot.md) `Slot<T>`로 자식이 들어갈 자리를 잡아 넣고 뺐습니다. 자식 하나만 갈아 끼울 때는 그 자리에 `State<T>`를 놓았습니다.
 - [12](./12-components.md) 카운터를 props를 받는 함수, 곧 컴포넌트로 묶고, 소스와 자식을 밖에서 받았습니다.
 - [13](./13-component-types.md) `--!strict`에서 컴포넌트에 타입을 붙이고, 넘겨받는 자리는 마커로 받았습니다.
-- [14](./14-functions.md) `State<T>`를 돌려주는 함수와 컴포넌트에 넘기는 함수로 반복을 줄였습니다. `:Apply`로 `q.Operator` 계산과 스타일 함수를 붙였습니다.
+- [14](./14-functions.md) `:Apply`로 `q.Operator` 계산을 값 뒤에 붙이고, 같은 모양의 함수를 직접 만들어 색 규칙과 스타일을 여러 곳에 붙였습니다.
 - [15](./15-lists.md) `Slot:List`로 데이터 배열에 맞춰 카운터를 만들고 지웠습니다. 원소가 하나뿐이면 `:Single`입니다.
 - [16](./16-context.md) `Context`에 값을 담아, 중간 컴포넌트가 몰라도 아래까지 넘겼습니다.
 - [17](./17-store.md) `q.Store`로 소스 여럿을 묶어 Context에 싣고, 이미 뜬 카운터까지 보폭이 바뀌게 했습니다.
@@ -68,20 +68,4 @@ q.dispose(screen)
 - **[API 레퍼런스](../reference/00-index.md)** — 타입당 한 페이지입니다. 시그니처·인자·에러 문구를 찾을 때 봅니다. 시작하기에 나오지 않은 것으로는, 컴포넌트 하나의 에러가 화면 조립을 멈추지 않게 하는 [Fallback / Traceback](../reference/sugar/05-fallback-traceback.md)이 있습니다.
 - **[The Quadnomicon](../quadnomicon/01-revision-and-epochmap.md)** — 위의 동작이 안에서 어떻게 구현돼 있는지. 라이브러리의 내부적 깊은 이야기를 다룹니다.
 - **[왜 Quad인가](../overview/01-why-quad.md)** — 이 설계가 무엇을 포기하고 무엇을 얻었는지, 다른 도구와 무엇이 다른지.
-
-quad v1(`Quad.Init(id)` / `Class "Frame"`)을 쓰던 분이라면 걸리는 자리가 몇 군데 정해져 있습니다.
-
-<details>
-<summary><strong>v1을 쓰던 손버릇 중에 뭐가 안 통하나요?</strong></summary>
-
-큰 그림은 [quad v1에서 오는 분께](../overview/02-from-v1.md), 전체 이관 절차는 [08. quad v1에서 v2로 옮기기](../how-to/08-migrating-from-v1.md)에 있습니다. 가장 자주 넘어지는 자리는 이렇습니다.
-
-- **`:With`가 없습니다.** v1의 `register:With(fn)`은 v2에서 `:Compute(fn, ...deps)`입니다. v2의 `:Depend(...)`는 값은 그대로 두고 다른 값이 바뀔 때도 알리게만 하는 것이라, `:With` 자리에 옮길 것이 아닙니다.
-- **`Mount(parent, obj)`가 없습니다.** 만든 뒤 `obj.Parent = parent`로 붙입니다.
-- **이벤트는 문자 키에 적고, `self`는 오지 않습니다.** `[Event "Activated"] = fn(self, …)`는 `Activated = fn(…)`입니다.
-- **`Class.Extend()`가 없습니다.** 컴포넌트는 props를 받아 인스턴스를 돌려주는 함수입니다.
-- **`myStore "key"`는 `store.key`입니다.** 문자열로 찾는 것이 아니라 그 자리에 넣은 `Source<T>` 그 자체입니다.
-- **id로 찾아오는 길이 없습니다.** `Frame "id" {}`와 `Store.GetObject(id)`는 없어졌고, `Ref<T>`는 그 대신이 아닙니다.
-- **`Style`은 `Modifier`이고 숫자 키 자리에 놓습니다.** 이름이 아니라 놓인 순서가 우선순위를 정합니다.
-
-</details>
+- **[예전 quad(2.x)에서 오는 분께](../overview/02-from-v1.md)** — `Quad.Init(id)`와 `Class "Frame"`으로 쓰던 분이 걸리는 자리와 옮기는 길. 바꿔 쓰는 법은 [08. 옮기기](../how-to/08-migrating-from-v1.md)에 표로 있습니다.
