@@ -241,25 +241,25 @@ print(itemsText:Get())
 
 <Quiz title={"같은 값을 넣을 때"}>
 
-소스 src에 이미 1이 들어 있습니다. 다음 중 `src:Compute`를 다시 계산하게 하는 것은 무엇인가요?
+소스 items에 표를 담고, items로 만든 `State<T>`를 라벨의 Text에 꽂아 두었습니다. `table.insert(items:Get(), "배")`를 한 뒤 `items:SetIfChanged(items:Get())`를 부르면 어떻게 되나요?
 
-- [x] `src:Set(1)`
-- [ ] `src:SetIfChanged(1)`
-- [ ] 둘 다 아무 일도 일어나지 않습니다
+- [ ] 다시 계산되어 라벨에 배가 보입니다
+- [x] 아무 일도 일어나지 않습니다
+- [ ] 같은 값을 넣었다는 에러가 납니다
 
-`:Set`은 같은 값이어도 바뀌었다고 알리고, `:SetIfChanged`는 값이 달라졌을 때만 알립니다.
+넣은 표가 담긴 표와 같은 표라서 `:SetIfChanged`는 같은 값으로 보고 건너뜁니다. 제자리에서 고친 표는 `:Emit()`으로 알립니다.
 
 </Quiz>
 
 <Quiz title={"다른 값을 같이 볼 때"}>
 
-`count:Compute`가 `suffix`가 바뀔 때도 다시 계산되게 하려면 어떻게 하나요?
+`count:Compute(function(c) return c:Get() .. suffix:Get() end)`를 라벨의 Text에 꽂았습니다. 이제 `suffix:Set("번")`을 하면 라벨은 어떻게 되나요?
 
-- [ ] 함수 안에서 `suffix:Get()`을 부르면 됩니다
-- [x] `suffix`를 함수 뒤에 인자로 적습니다
-- [ ] suffix를 `q.Source` 대신 보통 변수로 둡니다
+- [ ] 바로 번이 붙은 글자로 바뀝니다
+- [x] count가 다음에 바뀔 때까지 그대로입니다
+- [ ] 뒤에 적지 않은 값을 읽어서 에러가 납니다
 
-`:Compute`는 원래 값(count)과 함수 뒤에 적은 값이 바뀔 때 다시 계산됩니다. 함수 안에서 읽기만 한 값은 지켜보지 않습니다.
+`:Compute`는 원래 값과 함수 뒤에 적은 값만 지켜봅니다. suffix가 바뀔 때도 다시 계산되게 하려면 `end, suffix)`처럼 함수 뒤에 적습니다.
 
 </Quiz>
 

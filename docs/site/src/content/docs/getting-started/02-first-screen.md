@@ -2,9 +2,6 @@
 title: "02. 첫 화면 — 카드 하나 그리기"
 description: "q.Elem으로 꺼낸 생성자로 어두운 카드 하나를 만들고, 그 안에 글씨를 한 줄 넣습니다"
 ---
-
-import { Quiz, QuizResults } from 'starlight-quiz/components';
-
 > **대상 독자**: [01. 프레임워크 설정하기](/getting-started/01-setup/)를 끝낸 개발자  
 > **목표**: 화면에 카드 하나를 띄우고, 그 안에 글씨를 한 줄 넣기
 
@@ -118,36 +115,6 @@ card.Parent = screen
 
 ---
 
-## 이해 점검
-
-<Quiz title={"자식 넣기"}>
-
-`Frame { … }` 안에 이름 없이 `TextLabel { … }`을 놓으면 어떻게 되나요?
-
-- [x] 그 라벨이 Frame의 자식이 됩니다
-- [ ] 이름이 없어서 무시되고, 라벨은 만들어지지 않습니다
-- [ ] 라벨이 Frame과 나란히, screen의 자식이 됩니다
-
-이름 없이 놓은 인스턴스(숫자 키)는 그 Frame의 자식이 됩니다.
-
-</Quiz>
-
-<Quiz title={"Parent 붙이기"}>
-
-quad로 만든 인스턴스를 부모 아래에 붙이려면 어떻게 하나요?
-
-- [ ] 중괄호 안에 `Parent = parent`를 적습니다
-- [x] 만든 뒤에 `inst.Parent = parent`로 대입합니다
-- [ ] 생성자에 부모를 두 번째 인자로 넘깁니다
-
-`Parent`는 중괄호 안에 쓸 수 없어서(적으면 에러가 납니다) 만든 뒤 따로 대입합니다. 생성자는 중괄호 테이블 하나만 받습니다.
-
-</Quiz>
-
----
-
 ## 더 알고 싶다면
 
 - 문자 키·숫자 키에 올 수 있는 것 전부, 줄임 키(UICorner, UIPadding 등), Parent를 안에 쓸 수 없는 이유, 생성자를 꺼내 두는 이유 — [레퍼런스: `q.Elem`](/reference/roblox/02-elem/)
-
-<QuizResults />

@@ -211,27 +211,15 @@ quad도 같은 규칙을 따릅니다. 값을 받는 자리는 마커이고, 돌
 ## 이해 점검
 
 ```quiz
-# 슬롯을 넘겨받는 자리
+# 넓게 받는 State prop
 
-부르는 쪽이 `Slot<TextLabel>`을 넘길 prop을 `q.Slot<Instance>`로 적으면 어떻게 되나요?
+읽기만 하는 prop을 `read Value: q.State<number | string>`으로 적었습니다. 부르는 쪽이 `q.Source(0)`을 넘기면 어떻게 되나요?
 
 - [ ] 그대로 들어갑니다
-- [x] 타입 에러가 납니다. `Slot<T>`는 T에 불변입니다
+- [x] 타입 에러가 납니다
 - [ ] 실행할 때 에러가 납니다
 
-`Slot<T>`는 T에 불변이라 `Slot<TextLabel>`이 `Slot<Instance>` 자리에 들어가지 않습니다. 넘겨받는 자리는 T에 공변인 마커(`q.SlotMarker<Instance>`, 원소면 `q.SlotElement<Instance>`)로 받습니다.
-```
-
-```quiz
-# 마커로 받은 소스에 값 넣기
-
-`q.SourceMarker<boolean>`으로 받은 값에 `:Set`을 하려면 어떻게 하나요?
-
-- [ ] 마커에 바로 `:Set`을 부릅니다
-- [x] `q.Marker.toSource`로 돌려받아 `:Set`을 부릅니다
-- [ ] `q.Source`로 새 소스를 만들어 감쌉니다
-
-마커에는 메서드가 없습니다. `q.Marker.toSource`가 같은 소스를 메서드가 있는 타입으로 돌려줍니다. 새 소스를 만들면 부르는 쪽의 소스와 이어지지 않습니다.
+`q.Source(0)`은 `Source<number>`이고, 전체형은 T가 정확히 같아야 해서 `number | string` 자리에 들어가지 않습니다. 넓게 받으려면 T에 공변인 `q.StateMarker<number | string>`으로 적습니다.
 ```
 
 ---

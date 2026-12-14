@@ -165,27 +165,15 @@ const WideCardStyle = CardStyle:Size(UDim2.fromOffset(320, 160))
 ## 이해 점검
 
 ```quiz
-# 문자 키와 Modifier가 겹치면
+# 테마를 통째로 갈아 끼우기
 
-`TextButton { SomeMod, Text = "확정" }`에서 `SomeMod`에도 `Text`가 있다면 버튼의 글자는 무엇인가요?
+라이트·다크 테마를 바꾸려고 Modifier 둘(LightStyle, DarkStyle)을 만들었습니다. `const style = q.Source(LightStyle)`을 카드의 숫자 키 자리에 놓고, 나중에 `style:Set(DarkStyle)`로 바꾸려 합니다. 어떻게 되나요?
 
-- [x] 문자 키에 적은 `"확정"`입니다
-- [ ] `SomeMod`가 가진 글자입니다
-- [ ] 같은 프로퍼티를 둘이 적어서 에러가 납니다
+- [ ] `:Set`을 하면 카드의 스타일이 DarkStyle로 바뀝니다
+- [ ] LightStyle만 적히고, `:Set`은 무시됩니다
+- [x] `q.Source(LightStyle)`을 만드는 줄에서 에러가 납니다
 
-같은 프로퍼티를 문자 키에도 적으면 문자 키가 이깁니다.
-```
-
-```quiz
-# setter를 부른 뒤의 원본
-
-`const WideCardStyle = CardStyle:Size(UDim2.fromOffset(320, 160))`을 부른 뒤 `CardStyle`은 어떻게 되나요?
-
-- [ ] `CardStyle`에도 `Size`가 생깁니다
-- [x] 그대로입니다. `Size`가 있는 것은 새로 만들어진 `WideCardStyle`뿐입니다
-- [ ] 더 쓸 수 없게 되어 `WideCardStyle`만 놓을 수 있습니다
-
-setter는 원본을 고치지 않고, 그 필드만 바꾼 새 Modifier를 돌려줍니다.
+Modifier는 소스에 담을 수 없어 [`Quad0181`](../reference/errors/01-core-reactive.md#quad0181)이 납니다. 테마로 바뀌는 색은 소스에 두고, 1-1절처럼 Modifier의 필드에 그 소스로 만든 `State<T>`를 넣습니다.
 ```
 
 ---

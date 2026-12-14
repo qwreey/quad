@@ -196,25 +196,13 @@ row.Parent = screen
 
 <Quiz title={"같은 목표가 다시 올 때"}>
 
-프로퍼티에 꽂힌 `State<T>`가 지난번과 같은 Value의 `q.Tween`을 다시 내놓으면 어떻게 되나요?
+이 장의 Counter에서 카운트가 11에서 12로 오르면, 숫자 라벨의 TextColor3에는 무슨 일이 일어나나요?
 
-- [x] 새로 움직이지 않고, 그 `Tween<T>`의 콜백도 불리지 않습니다
-- [ ] 같은 값까지 Time초 동안 다시 움직입니다
-- [ ] 움직이지 않고 그 값을 바로 찍은 뒤 Started와 Completed를 부릅니다
+- [ ] 흰색에서 흰색으로 0.2초 움직이고, Started와 Completed가 불립니다
+- [x] 새로 움직이지 않고, 콜백도 하나도 불리지 않습니다
+- [ ] 흰색을 바로 찍고, Started와 Completed를 잇달아 부릅니다
 
-`q.Tween`은 목표 Value가 바뀔 때만 움직입니다. 바로 찍고 Started와 Completed를 잇달아 부르는 것은 처음 그릴 때입니다.
-
-</Quiz>
-
-<Quiz title={"움직이는 도중에 새 값이 오면"}>
-
-`q.Tween`이 움직이는 도중에 그 프로퍼티로 다른 목표의 값이 오면, 움직이던 `Tween<T>`의 어느 콜백이 불리나요?
-
-- [ ] `Completed`
-- [x] `Cancelled`
-- [ ] 아무것도 불리지 않습니다
-
-Completed는 끝까지 갔을 때만 불립니다. 도중에 새 값이 와서 끊기면 Cancelled가 불립니다.
+계산은 다시 돌아 새 `q.Tween`이 나오지만, 목표 Value가 지난번과 같은 흰색이라 건너뜁니다. 바로 찍고 두 콜백을 잇달아 부르는 것은 처음 그릴 때입니다.
 
 </Quiz>
 

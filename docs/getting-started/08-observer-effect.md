@@ -224,27 +224,15 @@ isBig이 참인 동안 게임패드 선택을 이 버튼에 두고, 거짓이 �
 ## 이해 점검
 
 ```quiz
-# 숫자 키 자리에 놓지 않은 Observer
+# 값을 되돌려 넣는 자리
 
-`count:Observer(fn)`을 변수에만 담고 숫자 키 자리에도 놓지 않고 `:Subscribe()`도 부르지 않으면 어떻게 되나요?
+count가 음수가 되면 0으로 되돌리려 합니다. 숫자 키 자리에 놓을 것으로 맞는 것은 무엇인가요?
 
-- [ ] `fn`이 한 번도 불리지 않습니다
-- [x] 만들 때 한 번 불리고, 그 뒤로는 조용합니다
-- [ ] 값이 바뀔 때마다 계속 불립니다
+- [ ] `count:Observer(function(t) if t:Get() < 0 then count:Set(0) end end)`
+- [x] `q.Effect(function() if count:Get() < 0 then count:Set(0) end end, count)`
+- [ ] `q.Effect(function() count:Set(math.max(count:Get(), 0)) end, count)`
 
-`Observer`는 만들 때 한 번 불립니다. 그 뒤의 변경까지 받으려면 숫자 키 자리에 놓거나 `:Subscribe()`를 부릅니다.
-```
-
-```quiz
-# Effect의 뒤처리가 도는 때
-
-숫자 키 자리에 놓은 `q.Effect(fn, src)`에서, `fn`이 돌려준 뒤처리 함수는 언제 불리나요?
-
-- [ ] `src`가 바뀌어 `fn`이 새로 돈 다음에 불립니다
-- [x] `fn`이 다시 돌기 직전과, 매달린 인스턴스가 파괴될 때 불립니다
-- [ ] 매달린 인스턴스가 파괴될 때 한 번만 불립니다
-
-값이 바뀌면 지난번 뒤처리가 먼저 돌고 나서 `fn`이 새로 돕니다. 인스턴스가 파괴될 때는 마지막 뒤처리가 한 번 돕니다.
+옵저버 안에서 자기가 지켜보는 값을 `:Set`하는 것은 정의되지 않은 동작입니다. 이펙트는 되먹여도 되지만, 셋째처럼 조건 없이 넣으면 `:Set`이 같은 값에도 알려서 끝없이 다시 돌다 [`Quad0263`](../reference/errors/04-ref-observer-effect.md#quad0263) 에러가 납니다.
 ```
 
 ---

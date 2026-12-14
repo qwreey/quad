@@ -1,13 +1,15 @@
 ---
 format: 1
 title: "rur 플레이그라운드: 다음 단계로 무엇을 할까?"
-description: "rur 플레이그라운드: 다음 단계로 무엇을 할까? 권장 a) scratch에 소프트웨어 Vulkan을 풀어 PNG를 뽑아 본다(시스템 설치 없음), 그 뒤 문서 스크린샷부터"
-status: active; on hold until reopened on the desk
+description: "rur 플레이그라운드: 다음 단계로 무엇을 할까? 답 a) scratch에 소프트웨어 Vulkan을 풀어 PNG를 뽑아 본다(시스템 설치 없음), 그 뒤 문서 스크린샷부터"
+status: archived; answered a) scratch에 소프트웨어 Vulkan을 풀어 PNG를 뽑아 본다(시스템 설치 없음), 그 뒤 문서 스크린샷부터
 id: Q22
 urgency: later
 blocks: rur 플레이그라운드 다음 단계
 recommended: a
 created: 2026-11-23T08:05:05.402Z
+answered: 2026-12-14T07:08:26.506Z
+answer: a
 ---
 
 # Q22. rur 플레이그라운드: 다음 단계로 무엇을 할까?
@@ -43,3 +45,12 @@ Reflection 공백은 어느 길로 가든 남습니다. emulator 레포에 이�
 
 **권장 a) scratch에 소프트웨어 Vulkan을 풀어 PNG를 뽑아 본다(시스템 설치 없음), 그 뒤 문서 스크린샷부터**
 시스템을 건드리지 않고 "실제로 그려지는가"를 먼저 확인할 수 있습니다. 결과가 좋으면 라이선스 부담이 없는 정적 스크린샷부터 쓸 수 있습니다.
+
+## 코멘트
+
+- 2026-12-14T07:08:20.098Z user: 이건 천천히 시도해봐도 되지 않을까 싶네. 거창한걸 만드는게 아니라 코드가 돌아가는 정도만 나와서, 확인해가며 쓸 수 있는 정도만 되면 되니까. 근데 이건 나중에 하자. 지금은 보류
+- 2026-12-14T07:08:31.358Z agent: 알겠어요. 방향(a: 시스템 설치 없이 scratch에서 PNG부터, 코드가 도는 것만 확인할 수 있을 정도로)만 적어 두고 지금은 손대지 않을게요. 다시 꺼내실 때 이 문항에서 이어 가요.
+
+## 답
+
+a

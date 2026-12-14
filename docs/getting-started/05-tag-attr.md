@@ -215,27 +215,15 @@ const box = Frame {
 ## 이해 점검
 
 ```quiz
-# 값에 따라 바뀌는 태그
+# 두 자리에서 붙인 같은 태그
 
-인스턴스에 붙는 태그를 값에 따라 바꾸려면 어떻게 하나요?
+카드의 숫자 키 자리에 `q.Tag("Card")`를 놓고, 다른 자리에는 selected가 참이면 `q.Tag("Card", "Selected")`를, 거짓이면 `q.Tag()`를 내놓는 `State<T>`를 놓았습니다. selected가 참이었다가 거짓이 되면 카드에 남는 태그는 무엇인가요?
 
-- [x] 태그를 내놓는 `State<T>`를 숫자 키 자리에 놓습니다
-- [ ] `q.Tag(state)`처럼 `State<T>`를 `q.Tag`에 바로 넘깁니다
-- [ ] 태그는 만들 때 한 번 정해지므로 바꿀 수 없습니다
+- [x] Card
+- [ ] 없습니다
+- [ ] Card와 Selected
 
-숫자 키 자리에 놓은 `State<T>`가 새 태그를 내놓으면 붙은 태그도 따라 바뀝니다. `q.Tag`의 이름 자리에는 `State<T>`가 올 수 없어서, 넘기면 에러가 납니다.
-```
-
-```quiz
-# Attribute 지우기
-
-`Active = active`로 심은 Attribute를 지우려면 어떻게 하나요?
-
-- [x] `active:Set(q.None)`
-- [ ] `active:Set(false)`
-- [ ] `active:Set("")`
-
-Attribute는 값이 `q.None`이 될 때 지워집니다. `false`나 빈 문자열은 그 값으로 심깁니다.
+같은 이름의 태그는 그 이름을 붙인 자리가 하나라도 남아 있으면 떨어지지 않습니다. 첫 자리의 Card가 그대로 있으니 Selected만 떨어집니다.
 ```
 
 ---

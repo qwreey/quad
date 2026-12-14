@@ -176,27 +176,15 @@ board.Parent = screen
 ## 이해 점검
 
 ```quiz
-# 중간 컴포넌트가 하는 일
+# 같은 이름의 Provider
 
-`Context`를 받아 아래 컴포넌트에 넘기기만 하는 중간 컴포넌트에 대한 설명으로 옳은 것은 무엇인가요?
+Main.client.luau와 Counter.luau가 각자 `q.Context.Provider("Theme")`를 만들었습니다. Main은 자기 것으로 `:Set`하고, Counter는 자기 것으로 `:Get`합니다. 어떻게 되나요?
 
-- [ ] 쓰이는 `Provider<T>`의 모듈을 require해 `:Get`으로 한 번 꺼내 본 뒤 넘겨야 합니다
-- [ ] 아래 컴포넌트가 트리를 거슬러 올라가 `Context`를 찾으므로, 아무것도 넘기지 않아도 됩니다
-- [x] 받은 `Context`를 그대로 건네기만 하면 되고, 안에 무엇이 담겼는지 몰라도 됩니다
+- [ ] 이름이 같아서 담긴 값이 꺼내집니다
+- [ ] nil이 돌아옵니다
+- [x] 담긴 값이 없다는 에러가 납니다
 
-중간 컴포넌트는 `Provider<T>`를 모른 채 `Context`만 넘깁니다. 다만 Context도 props로 손수 넘기는 것이라 넘기는 줄은 있어야 합니다.
-```
-
-```quiz
-# 읽은 뒤에 바꾼 Context의 값
-
-컴포넌트가 만들 때 `ctx:Get(provider)`로 꺼낸 색을 버튼에 썼습니다. 그 뒤 같은 ctx에 `ctx:Set(provider, newColor)`를 하면 이미 만든 버튼은 어떻게 되나요?
-
-- [x] 그대로입니다
-- [ ] 새 색으로 바뀝니다
-- [ ] 이미 담긴 `Provider<T>`에 다시 `:Set`해서 에러가 납니다
-
-`:Get`은 그 순간 담긴 값을 한 번 돌려줄 뿐이라, 그 뒤에 바꿔도 이미 읽어 간 쪽은 모릅니다. 같은 `Provider<T>`에 다시 `:Set`하면 덮어쓸 뿐 에러는 나지 않습니다.
+이름은 에러 메시지에 찍힐 뿐이라 둘은 서로 다른 `Provider<T>`입니다. 담기지 않은 `Provider<T>`로 `:Get`하면 [`Quad0038`](../reference/errors/01-core-reactive.md#quad0038)이 나고, nil을 돌려주는 것은 `:Peek`입니다.
 ```
 
 ---
