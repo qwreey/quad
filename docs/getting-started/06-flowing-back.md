@@ -158,9 +158,26 @@ flowchart LR
 
 숫자가 아닌 글자를 치면 넣을 값이 없습니다. 그냥 넘기면 입력창에 친 글자가 남아 age와 어긋나므로, `age:Emit()`으로 알려 입력창을 그 값으로 되돌립니다. 되돌린 글자가 다시 올라오면 이번엔 숫자라서 `:SetIfChanged`에서 멈춥니다.
 
-입력을 고쳐서 넣을 때(최대 길이로 자르기 등)도 같은 모양입니다. 고칠 것이 없으면 `:SetIfChanged`로 넣고, 고쳤으면 `:Set(고친 값)`으로 알려 입력창을 되돌립니다.
+### 2-2. 고쳐서 넣을 때
 
-고쳤을 때 `:SetIfChanged`를 쓰면 안 되는 이유는 네 글자로 자르는 입력창으로 보면 보입니다.
+최대 길이로 자르기처럼 입력을 고쳐서 넣을 때는 넣는 메서드를 둘로 가릅니다.
+
+```luau skip
+    Text = name,
+    q.OnChange "TextBox" "Text" (function(text)
+        const cut = clip(text)   -- 네 글자로 자른 글자
+        if cut == text then
+            name:SetIfChanged(text)
+        else
+            name:Set(cut) -- 입력창을 자른 글자로 되돌린다
+        end
+    end),
+```
+
+- 고칠 것이 없으면 `:SetIfChanged`로 넣습니다.
+- 고쳤으면 `:Set`으로 넣습니다. 같은 값이어도 알려서 입력창이 고친 글자로 되돌아갑니다.
+
+고쳤을 때 `:SetIfChanged`를 쓰면 안 되는 이유는 표로 보면 보입니다.
 
 | | 입력창 `Text` | 소스 |
 |---|---|---|
@@ -210,6 +227,6 @@ flowchart LR
 
 ## 더 알고 싶다면
 
-- `q.Out`이 같은 값을 건너뛰는 이유, `:Compute` 결과를 넘겼을 때의 에러, 애니메이션되는 프로퍼티에 걸면 안 되는 이유, `q.OnEvent` — [레퍼런스: `q.OnChange` / `q.OnEvent` / `q.Out`](../reference/roblox/05-onchange.md)
+- `q.Out`을 걸면 안 되는 프로퍼티, 이벤트를 받는 `q.OnEvent` — [레퍼런스: `q.OnChange` / `q.OnEvent` / `q.Out`](../reference/roblox/05-onchange.md)
 - 입력창 여럿을 `q.Out`으로 받아 한곳에 모으기, 잘라서 되쓸 때 `:Set`을 쓰는 이유 — [02. 폼 유효성 검사와 제출 버튼 제어](../how-to/02-form-validation-pattern.md)
 - `:Set`과 `:SetIfChanged` — [레퍼런스: `Source`](../reference/core/02-source.md)
