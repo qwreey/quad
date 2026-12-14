@@ -150,6 +150,8 @@ print(slotB.Offset:Get(), slotB.Length:Get())   --> 4  1
 
 **실행하면** slotA는 길이만 늘고, 뒤에 있는 slotB의 Offset이 3에서 4로 따라 밀립니다.
 
+---
+
 ## 4. 슬롯 안에 슬롯
 
 슬롯에는 다른 슬롯도 넣을 수 있습니다. 폴더 안에 폴더를 넣듯이, 슬롯은 재귀적으로 정의됩니다. 그래서 슬롯의 한 칸에는 자식이 여러 개 담길 수도, 하나도 없을 수도 있습니다.
@@ -164,40 +166,40 @@ print(slotB.Offset:Get(), slotB.Length:Get())   --> 4  1
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"
 
-const innerA = q.Slot { TextLabel { Text = "Inner1" }, TextLabel { Text = "Inner2" } }
-const innerB = q.Slot { TextLabel { Text = "Inner3" } }
+const innerSlotA = q.Slot { TextLabel { Text = "InnerElem1" }, TextLabel { Text = "InnerElem2" } }
+const innerSlotB = q.Slot { TextLabel { Text = "InnerElem3" } }
 
-const outer = q.Slot {
-    innerA,
-    TextLabel { Text = "Outer" },
-    innerB,
+const outerSlot = q.Slot {
+    innerSlotA,
+    TextLabel { Text = "OuterElem" },
+    innerSlotB,
 }
 
-const host = Frame { outer }
+const host = Frame { outerSlot }
 
-print(#host:GetChildren(), outer.Offset:Get(), outer.Length:Get())   --> 4  0  4
-print(innerA.Offset:Get(), innerA.Length:Get())                      --> 0  2
-print(innerB.Offset:Get(), innerB.Length:Get())                      --> 3  1
+print(#host:GetChildren(), outerSlot.Offset:Get(), outerSlot.Length:Get())   --> 4  0  4
+print(innerSlotA.Offset:Get(), innerSlotA.Length:Get())                      --> 0  2
+print(innerSlotB.Offset:Get(), innerSlotB.Length:Get())                      --> 3  1
 ```
 
-<img class="light-only" src="/assets/slot-host.svg" alt="host 안의 outer Slot(Offset 0 Length 4) — 그 안에 innerA(Offset 0 Length 2), Outer, innerB(Offset 3 Length 1). innerB의 Offset 3은 위에 놓인 Inner1·Inner2·Outer의 길이 합" />
-<img class="dark-only" src="/assets/slot-host-dark.svg" alt="host 안의 outer Slot(Offset 0 Length 4) — 그 안에 innerA(Offset 0 Length 2), Outer, innerB(Offset 3 Length 1). innerB의 Offset 3은 위에 놓인 Inner1·Inner2·Outer의 길이 합" />
+<img class="light-only" src="/assets/slot-host.svg" alt="host 안의 outerSlot(Offset 0 Length 4) — 그 안에 innerSlotA(Offset 0 Length 2), OuterElem, innerSlotB(Offset 3 Length 1). innerSlotB의 Offset 3은 위에 놓인 InnerElem1·InnerElem2·OuterElem의 길이 합" />
+<img class="dark-only" src="/assets/slot-host-dark.svg" alt="host 안의 outerSlot(Offset 0 Length 4) — 그 안에 innerSlotA(Offset 0 Length 2), OuterElem, innerSlotB(Offset 3 Length 1). innerSlotB의 Offset 3은 위에 놓인 InnerElem1·InnerElem2·OuterElem의 길이 합" />
 
-*슬롯은 camelCase, 인스턴스는 PascalCase*
-
-outer의 원소는 셋이지만 Length는 4입니다. innerA가 두 자리, Outer가 한 자리, innerB가 한 자리를 차지하기 때문입니다. innerB의 Offset 3은 host 안에서 그 앞에 놓인 Inner1, Inner2, Outer의 수입니다.
+outerSlot의 원소는 셋이지만 Length는 4입니다. innerSlotA가 두 자리, OuterElem이 한 자리, innerSlotB가 한 자리를 차지하기 때문입니다. innerSlotB의 Offset 3은 host 안에서 그 앞에 놓인 InnerElem1, InnerElem2, OuterElem의 수입니다.
 
 ```luau continue
 -- … 위 코드에 이어집니다
-innerA:Add(TextLabel { Text = "Inner4" })
+innerSlotA:Add(TextLabel { Text = "InnerElem4" })
 
-print(#host:GetChildren(), outer.Length:Get())   --> 5  5
-print(innerB.Offset:Get(), innerB.Length:Get())  --> 4  1
+print(#host:GetChildren(), outerSlot.Length:Get())   --> 5  5
+print(innerSlotB.Offset:Get(), innerSlotB.Length:Get())  --> 4  1
 ```
 
-**실행하면** innerA에 하나를 넣었을 뿐인데 outer의 Length가 5로 늘고, innerB의 Offset도 4로 밀립니다. Inner4는 innerA의 끝, 곧 Outer 앞에 들어갔기 때문입니다.
+**실행하면** innerSlotA에 하나를 넣었을 뿐인데 outerSlot의 Length가 5로 늘고, innerSlotB의 Offset도 4로 밀립니다. InnerElem4는 innerSlotA의 끝, 곧 OuterElem 앞에 들어갔기 때문입니다.
 
 Roblox에서 화면에 보이는 순서는 자식의 순서가 아니라 `LayoutOrder`가 정합니다. 다음 절에서는 이 값을 Offset으로 계산합니다.
+
+---
 
 ## 5. 부모 인스턴스에서 몇째 자식인지 구하기
 
@@ -209,37 +211,37 @@ LayoutOrder로 줄을 세우려면 원소가 부모 인스턴스에서 몇째 �
 -- … 4절 코드에 이어집니다
 const wrap = q.Slot {}
 const item = TextLabel {
-    Text = "Inner3-2",
+    Text = "InnerElem3-2",
     LayoutOrder = wrap.Offset:Compute(function(o)
         return o:Get() + 1
     end),
 }
 wrap:Add(item)
-innerB:Add(wrap)
+innerSlotB:Add(wrap)
 print(item.LayoutOrder)   --> 6
 
-innerA:Add(TextLabel { Text = "Inner5" })
+innerSlotA:Add(TextLabel { Text = "InnerElem5" })
 print(item.LayoutOrder)   --> 7
 
-innerB:Add(TextLabel { Text = "맨 앞" }, 1)
+innerSlotB:Add(TextLabel { Text = "맨 앞" }, 1)
 print(item.LayoutOrder)   --> 8
 ```
 
-**실행하면** 6으로 놓이고, 앞의 innerA가 늘거나 innerB 맨 앞에 원소가 끼어들 때마다 따라갑니다.
+**실행하면** 6으로 놓이고, 앞의 innerSlotA가 늘거나 innerSlotB 맨 앞에 원소가 끼어들 때마다 따라갑니다.
 
-그 원소 앞에 몇 자리가 놓이는지 셀 수 있다면 감싸지 않아도 됩니다. 앞에 놓이는 것이 슬롯 head 하나라면, 앞의 자리 수는 innerB.Offset + head.Length입니다. 둘 다 `:Compute`의 의존성으로 받습니다.
+그 원소 앞에 몇 자리가 놓이는지 셀 수 있다면 감싸지 않아도 됩니다. 앞에 놓이는 것이 슬롯 head 하나라면, 앞의 자리 수는 innerSlotB.Offset + head.Length입니다. 둘 다 `:Compute`의 의존성으로 받습니다.
 
 ```luau continue
 -- … 위 코드에 이어집니다
 const head = q.Slot {}
 const tail = TextLabel {
-    Text = "Inner3-3",
-    LayoutOrder = innerB.Offset:Compute(function(o, previous, len)
+    Text = "InnerElem3-3",
+    LayoutOrder = innerSlotB.Offset:Compute(function(o, previous, len)
         return o:Get() + len:Get() + 1
     end, head.Length),
 }
-innerB:Add(head, 1)
-innerB:Add(tail, 2)
+innerSlotB:Add(head, 1)
+innerSlotB:Add(tail, 2)
 print(tail.LayoutOrder)   --> 6
 
 head:Add(TextLabel { Text = "H1" })
@@ -416,7 +418,7 @@ b 앞에는 a에 남은 라벨 하나만 있습니다. 비어 있는 cur는 자�
 
 ## 더 알고 싶다면
 
-- CRUD 전부(`:Replace`·`:ExtractAll`·`:Splice`·`:Move`·`:Swap`·`:IndexOf` 등), 한 원소를 두 자리에 넣을 때의 에러, 마운트되기 전의 Length, Offset을 보는 콜백이 지킬 것, `q.dispose` — [레퍼런스: Slot](/reference/core/06-slot/)
+- 넣고 빼는 메서드 전부(`:Replace`, `:ExtractAll`, `:Splice`, `:Move`, `:Swap`, `:IndexOf` 등)와 `q.dispose` — [레퍼런스: Slot](/reference/core/06-slot/)
 - 갈아 끼운 뒤 파괴하는 순서, 아직 자리에 있는 값을 `q.dispose`할 때의 에러 — [레퍼런스: `source:SetAndDispose(v)`](/reference/core/02-source/#sourcesetanddisposev)
 - `--!strict`에서 슬롯에 타입을 붙이는 법 — [01. 컴포넌트 경계 규약과 스타일 합성](/how-to/01-component-conventions/#4-자식을-받는-컴포넌트에-타입-붙이기)
 - Offset과 Length가 어떻게 계산되는지 — [Quadnomicon Vol. 2](/quadnomicon/02-slot-prefix-sum-tree/)
