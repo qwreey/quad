@@ -38,7 +38,7 @@ const ctx = q.Context():Set(Theme.Provider, {
 })
 ```
 
-`q.Context()`는 빈 `Context`를 만듭니다. `:Set(provider, 값)`은 그 `Provider<T>`로 값을 담고 같은 Context를 돌려주므로, ctx가 곧 값이 담긴 Context입니다.
+`q.Context()`는 빈 `Context`를 만들고, `:Set(provider, 값)`은 그 `Provider<T>`로 값을 담습니다.
 
 ```luau skip
 const board = CounterBoard { Ctx = ctx }
@@ -52,6 +52,8 @@ const board = CounterBoard { Ctx = ctx }
 
 CounterBoard는 받은 `Context`를 열어 보지 않고 Counter에 그대로 건넵니다. Theme을 require하지도 않아서, Context에 무엇이 늘어도 이 파일은 그대로입니다.
 
+`Context`는 이렇게 손으로 넘깁니다. React의 Context처럼 트리를 거슬러 올라가 찾아 주지 않습니다. 줄어드는 것은 중간 층이 알아야 할 이름이지, 넘기는 일 자체가 아닙니다.
+
 ---
 
 ## 3. 말단에서 꺼내기 — `:Get`
@@ -61,6 +63,8 @@ CounterBoard는 받은 `Context`를 열어 보지 않고 Counter에 그대로 �
 ```
 
 Counter는 자기가 쓸 `Provider<T>`로 값을 꺼냅니다. `:Get`은 그 `Provider<T>`로 담긴 값을 돌려줍니다.
+
+담긴 값이 없으면 `:Get`은 [`Quad0038`](../reference/errors/01-core-reactive.md#quad0038) 에러를 냅니다. 없을 수도 있는 값은 `:Peek`으로 꺼냅니다. `:Peek`은 값이 없으면 nil을 돌려줍니다.
 
 ```luau skip
             BackgroundColor3 = theme.Accent,
@@ -163,13 +167,22 @@ board.Parent = screen
 
 ---
 
-## 4. 알아 둘 것
+## 4. `:Set`은 부른 그 Context를 바꿉니다
 
-`Context`는 손으로 넘깁니다. React의 Context처럼 트리를 거슬러 올라가 찾아 주지 않습니다. 줄어드는 것은 중간 층이 알아야 할 이름이지, 넘기는 일 자체가 아닙니다.
+`:Set`은 값을 담은 뒤 같은 Context를 돌려줍니다. 그래서 여럿을 담을 때 이어 쓸 수 있습니다.
 
-담기지 않은 `Provider<T>`로 `:Get`하면 [`Quad0038`](../reference/errors/01-core-reactive.md#quad0038) 에러가 납니다. 없을 수도 있는 값은 `:Peek`으로 꺼냅니다. 값이 없으면 nil을 돌려줍니다.
+```luau skip
+const ctx = q.Context()
+    :Set(Theme.Provider, theme)
+    :Set(Locale.Provider, locale)
+```
 
-`:Get`은 그 순간 담긴 값을 한 번 돌려줄 뿐입니다. 카운터를 만든 뒤에 Context에 다른 색을 넣어도, 이미 만든 카운터는 그대로입니다.
+이어 쓰는 모양은 10장의 Modifier와 닮았지만 하는 일은 다릅니다.
+
+- Modifier의 메서드는 새 Modifier를 돌려줍니다. 원래 Modifier는 그대로입니다.
+- Context의 `:Set`은 부른 그 Context에 값을 담고, 그 Context를 돌려줍니다. 새 Context는 생기지 않습니다.
+
+그래서 이미 넘긴 Context에 `:Set`하면, 넘겨받은 쪽이 들고 있는 Context에도 그 값이 담깁니다.
 
 ---
 
