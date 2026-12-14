@@ -76,25 +76,6 @@ props는 테이블 타입으로 적고, 돌려주는 값의 타입도 적습니�
 
 Children은 원소를 받는 자리라 `q.SlotElement<Instance>`로 적었습니다. 인스턴스, 슬롯, 그 둘을 담은 `State<T>` 원소 셋을 모두 받습니다.
 
-quad의 타입은 둘로 나뉩니다. 메서드가 있는 전체형과, 메서드 없이 자리에 놓기만 하는 마커입니다. 둘은 T가 다른 값을 받는 규칙이 다릅니다.
-
-- **불변**: T가 정확히 같아야 합니다. `Slot<Instance>` 자리에 `Slot<TextLabel>`은 들어가지 않습니다.
-- **공변**: T가 더 좁은 것도 받습니다. `SlotMarker<Instance>` 자리에 `Slot<TextLabel>`이 들어갑니다.
-- **반공변**: T가 더 넓은 것도 받습니다. `RefInMarker<Frame?>` 자리에 `Ref<GuiObject?>`가 들어갑니다.
-
-| 전체형 | 마커 | 마커를 쓰는 자리 |
-|---|---|---|
-| `State<T>` - 불변 | `StateMarker<T>` - 공변 | 읽기만 하는 State |
-| `Source<T>` - 불변 | `SourceMarker<T>` - 불변 | `:Set`까지 하는 소스(파생 State는 받지 않습니다) |
-| `Slot<T>` - 불변 | `SlotMarker<T>` - 공변 | 슬롯만 받는 자리 |
-|  | `SlotElement<T>` - 공변 | 원소를 받는 자리 |
-| `Ref<T>` - 불변 | `RefInMarker<T>` - 반공변 | 받은 Ref를 숫자 키 자리에 놓아, quad가 인스턴스를 넣어 주는 자리 |
-|  | `RefOutMarker<T>` - 공변 | Ref를 읽기만 하는 자리 |
-|  | `RefMarker<T>` - 불변 | 읽고 `:Set`도 하는 자리 |
-| `Modifier<C>` - 불변 | `ModifierInto<C>` - 반공변 | 받은 Modifier를 놓는 자리(C나 그 조상 클래스의 Modifier를 받습니다) |
-
-전체형도 T가 정확히 맞으면 그대로 props 타입으로 씁니다. 마커로 받으면 더 넓게 받는 대신 메서드가 없어서, 메서드가 필요하면 3절의 `q.Marker`로 돌려받습니다.
-
 `--!strict`에서는 `:Compute`에 넘기는 함수의 인자에도 `q.StateData<T>`를 적습니다.
 
 ```luau
@@ -150,6 +131,27 @@ return function(props: CounterProps): Frame
     }
 end
 ```
+
+### 2-1. 전체형과 마커
+
+quad의 타입은 둘로 나뉩니다. 메서드가 있는 전체형과, 메서드 없이 자리에 놓기만 하는 마커입니다. 둘은 T가 다른 값을 받는 규칙이 다릅니다.
+
+- **불변**: T가 정확히 같아야 합니다. `Slot<Instance>` 자리에 `Slot<TextLabel>`은 들어가지 않습니다.
+- **공변**: T가 더 좁은 것도 받습니다. `SlotMarker<Instance>` 자리에 `Slot<TextLabel>`이 들어갑니다.
+- **반공변**: T가 더 넓은 것도 받습니다. `RefInMarker<Frame?>` 자리에 `Ref<GuiObject?>`가 들어갑니다.
+
+| 전체형 | 마커 | 마커를 쓰는 자리 |
+|---|---|---|
+| `State<T>` - 불변 | `StateMarker<T>` - 공변 | 읽기만 하는 State |
+| `Source<T>` - 불변 | `SourceMarker<T>` - 불변 | `:Set`까지 하는 소스(파생 State는 받지 않습니다) |
+| `Slot<T>` - 불변 | `SlotMarker<T>` - 공변 | 슬롯만 받는 자리 |
+|  | `SlotElement<T>` - 공변 | 원소를 받는 자리 |
+| `Ref<T>` - 불변 | `RefInMarker<T>` - 반공변 | 받은 Ref를 숫자 키 자리에 놓아, quad가 인스턴스를 넣어 주는 자리 |
+|  | `RefOutMarker<T>` - 공변 | Ref를 읽기만 하는 자리 |
+|  | `RefMarker<T>` - 불변 | 읽고 `:Set`도 하는 자리 |
+| `Modifier<C>` - 불변 | `ModifierInto<C>` - 반공변 | 받은 Modifier를 놓는 자리(C나 그 조상 클래스의 Modifier를 받습니다) |
+
+전체형도 T가 정확히 맞으면 그대로 props 타입으로 씁니다. 마커로 받으면 더 넓게 받는 대신 메서드가 없어서, 메서드가 필요하면 3절의 `q.Marker`로 돌려받습니다.
 
 ---
 

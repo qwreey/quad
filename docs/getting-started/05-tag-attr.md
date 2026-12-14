@@ -201,6 +201,8 @@ print(box:GetAttribute("Pinned"))   --> true
 
 겹치면 에러를 내고 싶을 때는 `q.Attr.Merged(a, b)`를 씁니다.
 
+### 2-2. 한 Attribute의 주인은 하나입니다
+
 태그와 다른 점이 하나 있습니다. 같은 이름의 태그는 여러 자리에서 붙여도 되지만, 같은 이름의 Attribute를 한 인스턴스의 두 자리에서 심으면 에러가 납니다. 한 Attribute의 주인은 하나입니다.
 
 ```luau skip
