@@ -1,64 +1,75 @@
 ---
 title: "14. 함수로 묶기 — :Apply"
-description: "State를 돌려주는 함수와 컴포넌트에 넘기는 함수로 반복을 줄이고, :Apply로 q.Operator 계산과 스타일 함수를 붙입니다"
+description: ":Apply로 q.Operator 계산을 붙이고, 같은 모양의 함수를 직접 만들어 State와 Modifier에 붙입니다"
 ---
 # [시작하기] 14. 함수로 묶기 — :Apply
 
 > **대상 독자**: [13. 컴포넌트에 타입 붙이기](./13-component-types.md)를 끝낸 개발자  
-> **목표**: 버튼 색 규칙과 로그 남기기를 함수로 묶어 Counter에 붙이고, 스타일도 함수로 덧입히기
+> **목표**: 버튼 색 규칙을 함수로 묶어 Counter에 붙이고, 스타일도 함수로 덧입히기
 
-컴포넌트가 인스턴스를 돌려주는 함수였듯이, `State<T>`나 옵저버를 돌려주는 함수도 만들 수 있습니다. 이 장에서는 그런 함수를 Counter에 붙입니다.
+같은 계산이나 같은 스타일을 여러 곳에 쓸 때는 함수로 묶습니다. 이 장에서는 그런 함수를 `:Apply`로 값 뒤에 붙입니다.
 
 ---
 
-## 1. `State<T>`를 돌려주는 함수
+## 1. 자기를 함수에 넘기기 — `:Apply`
 
 ```luau skip
-local function highlightColor(state, threshold)
-    return state:Compute(function(c)
-        return if c:Get() >= threshold
-            then Color3.fromRGB(255, 190, 0)
-            else Color3.fromRGB(0, 162, 255)
-    end)
+const plusTen = count:Apply(q.Operator.Sum(10))
+```
+
+`x:Apply(f)`는 `f(x)`를 불러 그 결과를 돌려줍니다. 값을 받아 무언가를 만드는 함수를, 그 값 뒤에 바로 붙일 때 씁니다.
+
+`q.Operator.Sum(10)`은 "10을 더한다"는 함수를 돌려줍니다. 그래서 위 줄은 count에 10을 더한 `State<number>`가 됩니다. q.Operator에는 이런 함수가 산술, 논리, 비트 연산마다 들어 있습니다.
+
+```luau
+-- 새 예시: 별도 스크립트
+const count = q.Source(0)
+const plusTen = count:Apply(q.Operator.Sum(10))
+
+print(plusTen:Get())   --> 10
+
+count:Set(5)
+print(plusTen:Get())   --> 15
+```
+
+**실행하면** 10과 15가 찍힙니다.
+
+Sum처럼 인자를 받는 연산은 불러서 넘기고, 인자가 없는 Not은 `flag:Apply(q.Operator.Not)`처럼 부르지 않고 넘깁니다. Sum을 부르지 않고 넘기면 에러 없이 `State<number>` 대신 함수가 돌아옵니다.
+
+---
+
+## 2. 붙일 함수 직접 만들기
+
+`:Apply`에 붙일 함수는 Sum(10)과 같은 모양으로 만듭니다. 옵션을 받아, `State<T>`를 받는 함수를 돌려줍니다.
+
+```luau skip
+local function highlightColor(threshold)
+    return function(state)
+        return state:Compute(function(c)
+            return if c:Get() >= threshold
+                then Color3.fromRGB(255, 190, 0)
+                else Color3.fromRGB(0, 162, 255)
+        end)
+    end
 end
 ```
 
-`State<number>`와 문턱 값을 받아, `:Compute`로 만든 `State<Color3>`를 돌려주는 함수입니다.
+`highlightColor(10)`은 "10 이상이면 노란색"이라는 함수입니다. 그 함수는 `State<number>`를 받아, `:Compute`로 만든 `State<Color3>`를 돌려줍니다.
 
 ```luau skip
-            BackgroundColor3 = highlightColor(count, 10),
+            BackgroundColor3 = count:Apply(highlightColor(10)),
 ```
 
-돌려받은 것은 버튼의 BackgroundColor3에 그대로 꽂습니다. 같은 규칙을 쓰는 자리마다 이 한 줄이면 됩니다.
+count 뒤에 붙이면 버튼의 BackgroundColor3에 꽂을 `State<Color3>`가 됩니다.
 
----
-
-## 2. 컴포넌트에 함수를 넘기기
-
-count는 Counter 안에서 만들어서, 부르는 쪽은 손에 쥘 수 없습니다. 부르는 쪽이 count를 쓰려면 함수를 넘기고, Counter가 그 함수에 count를 건넵니다.
+`highlightColor(10)`은 아직 어느 `State<T>`에도 묶이지 않은 함수입니다. 이름을 붙여 두고 여러 곳에 붙일 수 있습니다.
 
 ```luau skip
-        if props.Watch then props.Watch(count) else q.None,
-    }
+const warnColor = highlightColor(10)
+
+const scoreColor = score:Apply(warnColor)
+const comboColor = combo:Apply(warnColor)
 ```
-
-Counter가 돌려주는 프레임의 맨 끝에 이 줄을 둡니다. `props.Watch`가 있으면 count를 넘겨 부르고, 돌려받은 값을 그 자리에 놓습니다.
-
-```luau skip
-    Counter {
-        Label = "왼쪽",
-        Start = 0,
-        Watch = function(count)
-            return count:Observer(function(t)
-                print("왼쪽 카운터:", t:Get())
-            end)
-        end,
-    },
-```
-
-부르는 쪽은 count를 받아 옵저버를 만들어 돌려줍니다. 그 옵저버는 카운터의 숫자 키 자리에 놓이니, 카운터가 살아 있는 동안 값을 받습니다.
-
-넘긴 함수가 돌려주는 것은 숫자 키 자리에 놓일 수 있는 것이면 됩니다. 이펙트도, Modifier도 됩니다.
 
 모아 보면 이렇습니다.
 
@@ -71,12 +82,14 @@ const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"
 const TextButton = q.Elem "TextButton"
 
-local function highlightColor(state, threshold)
-    return state:Compute(function(c)
-        return if c:Get() >= threshold
-            then Color3.fromRGB(255, 190, 0)
-            else Color3.fromRGB(0, 162, 255)
-    end)
+local function highlightColor(threshold)
+    return function(state)
+        return state:Compute(function(c)
+            return if c:Get() >= threshold
+                then Color3.fromRGB(255, 190, 0)
+                else Color3.fromRGB(0, 162, 255)
+        end)
+    end
 end
 
 return function(props)
@@ -103,7 +116,7 @@ return function(props)
         TextButton {
             Size = UDim2.new(1, -24, 0, 40),
             Position = UDim2.new(0, 12, 1, -52),
-            BackgroundColor3 = highlightColor(count, 10),
+            BackgroundColor3 = count:Apply(highlightColor(10)),
             TextColor3 = Color3.fromRGB(255, 255, 255),
             Text = "+ 1",
             UICorner = 8,
@@ -112,8 +125,6 @@ return function(props)
                 count:Set(count:Get() + 1)
             end,
         },
-
-        if props.Watch then props.Watch(count) else q.None,
     }
 end
 ```
@@ -136,53 +147,18 @@ const row = Frame {
         Padding = UDim.new(0, 12),
     },
 
-    Counter {
-        Label = "왼쪽",
-        Start = 0,
-        Watch = function(count)
-            return count:Observer(function(t)
-                print("왼쪽 카운터:", t:Get())
-            end)
-        end,
-    },
+    Counter { Label = "왼쪽", Start = 0 },
     Counter { Label = "오른쪽", Start = 10 },
 }
 row.Parent = screen
 ```
 <!-- /tabs -->
 
-**실행하면** 카운트가 10 이상인 카운터의 버튼이 노란색이 됩니다. 오른쪽 카운터는 10에서 시작하니 처음부터 노랗습니다. 왼쪽 카운터가 만들어질 때 `왼쪽 카운터: 0`이 찍히고, 누를 때마다 새 값이 한 줄씩 찍힙니다.
+**실행하면** 카운트가 10 이상인 카운터의 버튼이 노란색이 됩니다. 오른쪽 카운터는 10에서 시작하니 처음부터 노랗습니다.
 
 ---
 
-## 3. 자기를 함수에 넘기기 — `:Apply`
-
-```luau skip
-const plusTen = count:Apply(q.Operator.Sum(10))
-```
-
-`x:Apply(f)`는 `f(x)`를 불러 그 결과를 돌려줍니다. 1절의 highlightColor처럼 값을 받아 무언가를 만드는 함수를, 그 값 뒤에 바로 붙일 때 씁니다.
-
-### 3-1. 흔한 계산 — `q.Operator`
-
-`q.Operator.Sum(10)`은 "10을 더한다"는 함수를 돌려줍니다. 그래서 위 줄은 count에 10을 더한 `State<number>`가 됩니다. q.Operator에는 이런 함수가 산술, 논리, 비트 연산마다 들어 있습니다.
-
-```luau
--- 새 예시: 별도 스크립트
-const count = q.Source(0)
-const plusTen = count:Apply(q.Operator.Sum(10))
-
-print(plusTen:Get())   --> 10
-
-count:Set(5)
-print(plusTen:Get())   --> 15
-```
-
-**실행하면** 10과 15가 찍힙니다.
-
-Sum처럼 인자를 받는 연산은 불러서 넘기고, 인자가 없는 Not은 `flag:Apply(q.Operator.Not)`처럼 부르지 않고 넘깁니다. Sum을 부르지 않고 넘기면 에러 없이 `State<number>` 대신 함수가 돌아옵니다.
-
-### 3-2. 스타일 덧입히기 — Modifier에 `:Apply`
+## 3. 스타일 덧입히기 — Modifier에 `:Apply`
 
 ```luau skip
 local function accent(color)
@@ -192,7 +168,7 @@ local function accent(color)
 end
 ```
 
-accent(색)은 Sum(10)처럼 함수를 돌려줍니다. 그 함수는 Modifier를 받아 두 필드를 덮어쓴 새 Modifier를 돌려줍니다.
+accent(색)도 highlightColor(10)처럼 함수를 돌려줍니다. 그 함수는 Modifier를 받아 두 필드를 덮어쓴 새 Modifier를 돌려줍니다.
 
 ```luau skip
     ButtonStyle:Apply(accent(Color3.fromRGB(0, 162, 255))),

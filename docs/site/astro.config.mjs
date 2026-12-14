@@ -83,6 +83,8 @@ export default defineConfig({
 				{ tag: 'script', attrs: { src: '/scripts/sidebar-swipe.js', defer: true } },
 				// [2026-09-21 사용자 결정] GFM 각주를 그 자리 다이얼로그로(docs-review 1-1 — 용어 풀이를 각주로 달기로 하면서)
 				{ tag: 'script', attrs: { src: '/scripts/footnote-popover.js', defer: true } },
+				// 퀴즈를 다 풀었을 때 결과 패널로 자동 스크롤되는 것을 막는다 - 방금 푼 문제의 해설이 화면 밖으로 밀려서
+				{ tag: 'script', attrs: { src: '/scripts/quiz-no-autoscroll.js', defer: true } },
 			],
 			tableOfContents: {
 				minHeadingLevel: 2,
