@@ -1,6 +1,6 @@
 ---
 title: "05. 반응형 태그와 Attribute — Tag와 Attr"
-description: "카드에 CollectionService 태그와 Attribute를 숫자 키 자리의 값으로 달고, 값을 따라 바뀌게 합니다"
+description: "카드의 숫자 키 자리에 값을 놓아 CollectionService 태그와 Attribute를 달고, 값을 따라 바뀌게 합니다"
 ---
 # [시작하기] 05. 반응형 태그와 Attribute — Tag와 Attr
 

@@ -160,7 +160,7 @@ end
     const checked = q.Marker.toSource(props.Value)
 ```
 
-마커에는 `:Get`이나 `:Set` 같은 메서드가 없습니다. 프로퍼티나 자리에 그대로 꽂을 때는 그대로 쓰고, 메서드가 필요하면 `q.Marker.toSource`나 `q.Marker.toState`로 돌려받습니다. Ref 마커는 `q.Marker.toRefIn`, `toRefOut`, `toRef`입니다. 같은 값이 돌아오고, 타입만 메서드가 있는 쪽으로 바뀝니다.
+마커에는 `:Get`이나 `:Set` 같은 메서드가 없습니다. 프로퍼티에 꽂거나 자리에 놓을 때는 그대로 쓰고, 메서드가 필요하면 `q.Marker.toSource`나 `q.Marker.toState`로 돌려받습니다. Ref 마커는 `q.Marker.toRefIn`, `toRefOut`, `toRef`입니다. 같은 값이 돌아오고, 타입만 메서드가 있는 쪽으로 바뀝니다.
 
 ```luau
 --!strict

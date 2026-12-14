@@ -1,6 +1,6 @@
 ---
 title: "08. 관측하기 — Observer와 Effect"
-description: "값이 바뀔 때 화면 밖에서 무언가 하는 Observer와 Effect를 숫자 키 자리에 달고, 둘이 되먹임을 다루는 방식의 차이를 봅니다"
+description: "값이 바뀔 때 화면 밖에서 무언가 하는 Observer와 Effect를 숫자 키 자리에 놓고, 둘이 되먹임을 다루는 방식의 차이를 봅니다"
 ---
 
 import { Quiz, QuizResults } from 'starlight-quiz/components';
@@ -24,7 +24,7 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 함수가 받는 `target`은 `count` 자신이라서, 값은 `target:Get()`으로 읽습니다.
 
-라벨의 숫자 키 자리에 놓으면, 라벨이 살아 있는 동안 관측하고 라벨이 파괴되면 멈춥니다.
+라벨의 숫자 키 자리에 놓으면, 라벨이 파괴될 때까지 관측합니다.
 
 모아 보면 이렇습니다.
 
@@ -97,7 +97,7 @@ card.Parent = screen
 
 함수는 값을 인자로 받지 않습니다. 안에서 `count:Get()`으로 직접 읽습니다.
 
-함수가 또 다른 함수를 돌려주면, 그것이 뒤처리(cleanup)입니다. 다음에 다시 돌기 직전과, 매달린 인스턴스가 파괴될 때 한 번씩 불립니다.
+함수가 또 다른 함수를 돌려주면, 그것이 뒤처리(cleanup)입니다. 다음에 다시 돌기 직전과, 이펙트를 놓은 인스턴스가 파괴될 때 한 번씩 불립니다.
 
 모아 보면 이렇습니다. 옵저버처럼 숫자 키 자리에 놓아야 계속 돕니다.
 

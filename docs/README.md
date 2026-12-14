@@ -61,8 +61,8 @@
 - [`17-store.md`](./getting-started/17-store.md) — 설정값 여럿을 한 곳에 담기: `q.Store`는 이름 붙은 `Source` 묶음(`settings.Step`은 넣은 그 `Source`), `Store<T>`를 `Context`에 담아 넘기고 `CounterBoard`는 그대로, 보폭 버튼으로 바꾼 값이 이미 뜬 카운터까지 퍼진다.
 - [`18-animation.md`](./getting-started/18-animation.md) — 움직이게 하기(바텀업): §1 `:Compute` 안에서 `q.Tween`을 직접 만들어 값마다 시간을 다르게, §1-1 `Started`/`Completed`/`Cancelled`로 끝났을 때 알기(소스를 거쳐 버튼 글자로), §2 옵션이 늘 같으면 `:Apply(q.Animate { … })`. 끝에 18장 `Counter.luau` 전체.
 - [`19-blocker.md`](./getting-started/19-blocker.md) — 흐름을 잠시 막기(따로 돌리는 스크립트): 값 둘을 같이 바꾸면 중간 값이 한 번 쓰이는 것을 03장의 `print`로 보고, `q.Blocker`를 `:Compute` 뒤에 붙여 `:On()`/`:Off()`로 알림을 한 번에. 막는 동안에도 값은 최신, 일시정지는 `Blocker`를 따로.
-- [`20-laziness.md`](./getting-started/20-laziness.md) — 값은 언제 흐르나: 03장 3절의 `print` 실험을 이어, 읽는 쪽이 없으면 계산하지 않음·두 길로 알림이 와도 계산은 한 번·`Observer`/`Effect`는 스스로 돌고 살아나기 전 변경은 한 번, 앞 장의 자리(`Slot:List`·`Animate` 옵션·`Blocker`)를 한 표로. 그래서 계산 함수는 바깥을 고치지 않는다.
-- [`21-handlers.md`](./getting-started/21-handlers.md) — 자리에 놓인 값은 누가 처리하나(핸들러 맛보기): 자리마다 첫 승낙 핸들러가 맡는다(`q.Dispatch.listHandlers`/`getHandler`), `State<T>`는 한 겹 벗겨 아래로(`State<X>`가 되는가 = `X`가 되는가), 갈아 끼우면 앞의 것이 물러난다(`Effect` 뒤처리 한 번, 표 하나). 남의 코드를 읽을 수 있는 정도가 목표.
+- [`20-laziness.md`](./getting-started/20-laziness.md) — 값은 언제 흐르나: 03장 3절의 `print` 실험을 이어, 읽는 쪽이 없으면 계산하지 않음·두 길로 알림이 와도 계산은 한 번·`Observer`/`Effect`는 스스로 돌고 알림을 받기 전 변경은 한 번, 앞 장의 자리(`Slot:List`·`Animate` 옵션·`Blocker`)를 한 표로. 그래서 계산 함수는 바깥을 고치지 않는다.
+- [`21-handlers.md`](./getting-started/21-handlers.md) — 자리에 놓인 값은 누가 처리하나(핸들러 맛보기): 자리마다 첫 승낙 핸들러가 맡는다(`q.Dispatch.listHandlers`/`getHandler`), `State<T>`는 담긴 값을 꺼내 같은 자리에 다시 놓는다(`State<X>`가 되는가 = `X`가 되는가), 갈아 끼우면 앞의 것이 물러난다(`Effect` 뒤처리 한 번, 표 하나). 남의 코드를 읽을 수 있는 정도가 목표.
 - [`22-wrap-up.md`](./getting-started/22-wrap-up.md) — 정리: 00~21장 한 줄 요약, 화면을 내릴 때(`q.dispose`), 다음 읽을 곳, v1 콜아웃 `<details>`.
 
 ### How-To Guides (실전 레시피) — 11편

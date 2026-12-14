@@ -255,7 +255,7 @@ print(tail.LayoutOrder)   --> 6
 
 ## 6. 안전하게 파괴하기 — `q.dispose`
 
-슬롯에 든 인스턴스를 `Destroy()`로 직접 지우면 슬롯은 그것을 모릅니다.
+슬롯에 든 인스턴스를 `Destroy()`로 직접 파괴하면 슬롯은 그것을 모릅니다.
 
 ```luau
 -- 새 예시: 별도 스크립트
@@ -363,7 +363,7 @@ print(#host:GetChildren(), after.Offset:Get())   --> 2  1
 
 슬롯과 다른 점이 하나 있습니다. 갈아 끼울 때 빠진 원소는 파괴되지 않고 트리에서 떼어지기만 합니다. 위에서 b로 갈아 끼운 뒤의 a는 Parent가 nil인 채 살아 있고, `cur:Set(a)`를 다시 하면 그대로 돌아옵니다.
 
-그래서 떼어 낸 원소는 직접 정리해야 합니다. 더 쓰지 않을 거라면 `q.dispose(a)`로 파괴합니다. 갈아 끼우면서 바로 버리려면 `cur:SetAndDispose(b)`를 씁니다.
+그래서 떼어 낸 원소는 직접 정리해야 합니다. 더 쓰지 않을 거라면 `q.dispose(a)`로 파괴합니다. 갈아 끼우면서 바로 파괴하려면 `cur:SetAndDispose(b)`를 씁니다.
 
 cur는 슬롯의 원소로도 놓을 수 있습니다.
 
@@ -417,7 +417,7 @@ b 앞에는 a에 남은 라벨 하나만 있습니다. 비어 있는 cur는 자�
 ## 더 알고 싶다면
 
 - CRUD 전부(`:Replace`·`:ExtractAll`·`:Splice`·`:Move`·`:Swap`·`:IndexOf` 등), 한 원소를 두 자리에 넣을 때의 에러, 마운트되기 전의 Length, Offset을 보는 콜백이 지킬 것, `q.dispose` — [레퍼런스: Slot](/reference/core/06-slot/)
-- 갈아 끼운 뒤 버리는 순서, 아직 자리에 있는 값을 `q.dispose`할 때의 에러 — [레퍼런스: `source:SetAndDispose(v)`](/reference/core/02-source/#sourcesetanddisposev)
+- 갈아 끼운 뒤 파괴하는 순서, 아직 자리에 있는 값을 `q.dispose`할 때의 에러 — [레퍼런스: `source:SetAndDispose(v)`](/reference/core/02-source/#sourcesetanddisposev)
 - `--!strict`에서 슬롯에 타입을 붙이는 법 — [01. 컴포넌트 경계 규약과 스타일 합성](/how-to/01-component-conventions/#4-자식을-받는-컴포넌트에-타입-붙이기)
 - Offset과 Length가 어떻게 계산되는지 — [Quadnomicon Vol. 2](/quadnomicon/02-slot-prefix-sum-tree/)
 
