@@ -127,15 +127,37 @@ row.Parent = screen
 
 Counter를 부를 때마다 함수가 한 번 실행되고, 그때 만든 count가 그 카운터의 상태가 됩니다.
 
-countText를 아래처럼 만들면, 버튼을 눌러도 숫자가 오르지 않습니다.
-
 ```luau skip
-    const countText = `{props.Label}: {count:Get()}`   -- "왼쪽: 0"에서 바뀌지 않습니다
+return function(props)
+    const count = q.Source(props.Start or 0)
+
+    return Frame {
+        TextLabel {
+            Text = `{props.Label}: {count:Get()}`,   -- 처음 값으로 고정됩니다
+        },
+        …
+    }
+end
 ```
 
-- 값이 바뀌어도 함수는 다시 실행되지 않습니다. 이 줄도 처음 한 번만 실행됩니다.
-- 그때 `:Get()`으로 꺼낸 0으로 글자를 만들고 끝납니다. 그 뒤로 count가 바뀌어도 이 글자는 그대로입니다.
-- 값을 따라가게 하려면 위 코드처럼 `:Compute`로 만든 `State<T>`를 꽂습니다.
+이렇게 쓰면 버튼을 눌러도 숫자가 오르지 않습니다. count가 바뀌어도 이 함수는 다시 실행되지 않습니다. 그래서 Text는 함수가 실행될 때 `:Get()`으로 꺼낸 처음 값으로 고정됩니다. React를 사용하다 왔다면 헷갈릴 만한 부분입니다.
+
+값을 따라가게 하려면 `:Compute`로 만든 `State<T>`를 꽂습니다.
+
+```luau skip
+return function(props)
+    const count = q.Source(props.Start or 0)
+
+    return Frame {
+        TextLabel {
+            Text = count:Compute(function(c)
+                return `{props.Label}: {c:Get()}`
+            end),
+        },
+        …
+    }
+end
+```
 
 ### 1-2. 슬롯을 돌려주는 컴포넌트
 
@@ -327,15 +349,15 @@ print(#card:GetChildren())   --> 1
 
 ## 이해 점검
 
-<Quiz title={"함수 밖에 둔 소스"}>
+<Quiz title={"컴포넌트 안에서 꺼낸 값"}>
 
-Counter.luau에서 `const count = q.Source(0)` 줄을 함수 밖, 파일 머리로 옮겼습니다. 진입점에서 Counter를 두 번 불러 나란히 놓고 왼쪽 버튼을 누르면 어떻게 되나요?
+컴포넌트 Status가 `TextLabel { Text = if props.Value:Get() then "켜짐" else "꺼짐" }`을 돌려줍니다. `q.Source(false)`로 만든 agreed를 넘겨 `Status { Value = agreed }`를 만든 뒤 `agreed:Set(true)`를 하면 라벨 글자는 무엇인가요?
 
-- [ ] 왼쪽 숫자만 오릅니다
-- [x] 두 카운터의 숫자가 같이 오릅니다
-- [ ] 두 번째로 부를 때 에러가 납니다
+- [x] 꺼짐 그대로입니다
+- [ ] 켜짐으로 바뀝니다
+- [ ] Status가 다시 실행되어 새 라벨이 생깁니다
 
-파일 머리의 줄은 모듈을 처음 require할 때 한 번만 실행되어서 소스가 하나뿐이고, 두 카운터가 그것을 같이 씁니다. 함수 안에 두면 부를 때마다 새로 만들어져 카운터마다 따로 셉니다.
+컴포넌트 함수는 부를 때 한 번만 실행되어서, 그때 `:Get()`으로 꺼낸 글자가 Text에 적히고 끝납니다. 값을 따라가게 하려면 `:Compute`로 만든 `State<T>`를 꽂습니다.
 
 </Quiz>
 
