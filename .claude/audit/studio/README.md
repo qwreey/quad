@@ -21,6 +21,7 @@
 - `devui-upstream-2026-12-01/` — **[2026-12-01, opus + Studio MCP]** devplorer 상향 변경 실측(바깥 누름 막·메뉴바 자르기·닫힌 탭 하한·`NoGroup`·`CloseOnEscape`·터치 끌기, Device Simulator 포함) — 여섯 다 계약대로. 경미한 결함 하나(먹은 누름의 떼기를 기다리는 동안 막이 주인 창 전체를 덮음), 휠은 막을 통과.
 
 - `devui-split-2026-12-01/` — **[2026-12-01, opus + Studio MCP]** `Devui.Split`·`Devui.Pane` 실측 — 끌기(양옆 두 칸만)·창 크기 따라가기·접기·숨김·Axis 전환(내용 유지, 방향별 비율)·Layout·크기 신호는 계약대로. 결함 셋(Window 안 Fill이 아래 8px 잘림, 앱이 쓰는 Collapsed의 접기 규칙 비대칭, UIScale 아래 배치·끌기 어긋남), 6px 손잡이는 터치로 맞히기 어려움.
+- `require-alias-2026-12-15.md` — **[2026-12-15, 메인 + Studio MCP]** require 별칭(`.config` ModuleScript) 실측 — Play의 서버·클라이언트에서 풀린다(`StarterPlayerScripts` 옆의 `.config`도 같이 복제됨). 복제가 끝나기 전에 부르면 기다리지 않고 즉시 실패하고, 그때 실패한 모듈은 `game.Loaded` 뒤에도 계속 실패한다. Rojo·luau-lsp·pesde 배치는 재지 않음.
 
 ## 지운 큰 원시 출력 (2026-11-23, desk Q13 c)
 
