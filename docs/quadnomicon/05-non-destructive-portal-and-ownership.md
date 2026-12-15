@@ -42,7 +42,7 @@ local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 
 ### 2.1 옛 모델
 
-초기 v2에서는 `:List`/`:Single`의 재조정이 교체 시 `rawRemove`를 불렀습니다 — 제거와 **파괴**가 한 몸이었습니다.
+재작성 초기의 quad에서는 `:List`/`:Single`의 재조정이 교체 시 `rawRemove`를 불렀습니다 — 제거와 **파괴**가 한 몸이었습니다.
 
 ### 2.2 그 모델이 만든 증상
 

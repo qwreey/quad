@@ -123,7 +123,7 @@ q.Elem "TextBox" {
 
 ### 2.6 Strict diagnostics that do not say what they mean
 
-Three diagnostics a first strict consumer hits whether or not it ports v1 code (the full verbatim table
+Three diagnostics a first strict consumer hits whether or not it ports quad 2.x code (the full verbatim table
 is `v1-migration.md` §3 — read it even for new code):
 
 - **Unknown property key** — `q.Elem "TextLabel" { Bogus = 1 }` reports

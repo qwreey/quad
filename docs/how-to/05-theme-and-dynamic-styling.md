@@ -204,7 +204,7 @@ return ThemedButton
 > **글꼴은 `FontFace`로 쓰세요.** 예제가 전부 `FontFace = Font.fromEnum(...)`인 이유는 그게
 > 현행 API이기 때문입니다. 옛 `Font = Enum.Font.GothamBold`도 타입 표면에
 > 있어 타입 검사를 통과하지만, 엔진이 `Hidden`으로 표시한 레거시라 필드에 `-- @deprecated`
-> 주석이 붙어 있습니다 — quad v1 코드를 옮기는 동안에만 쓰고 새 코드에는 `FontFace`를 쓰세요.
+> 주석이 붙어 있습니다 — quad 2.x 코드를 옮기는 동안에만 쓰고 새 코드에는 `FontFace`를 쓰세요.
 
 - `Modifier.Overridden(a, b, ...)`는 **필드 단위로 합치고 뒤 인자가
   이깁니다**. 닷 형태와 콜론 형태(`a:Overridden(b)`)가 같은 함수입니다. 결과는 두 `Modifier`를 숫자 키 자리에 순서대로 놓은 것([01](./01-component-conventions.md))과 같습니다 — 합친 값을 변수 하나로 들고 다니거나 넘겨야 할 때 이쪽을 씁니다.

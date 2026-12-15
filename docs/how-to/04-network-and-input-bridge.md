@@ -90,7 +90,7 @@ end
 
 > **글꼴은 `FontFace`가 현행 API입니다.** 옛 `Font = Enum.Font.GothamBold`도
 > 타입 표면에 남겨 두어 타입 검사를 통과하지만 엔진이 `Hidden`으로 표시한 레거시입니다(필드에
-> `-- @deprecated` 주석) — v1 이식 중에만 쓰세요.
+> `-- @deprecated` 주석) — quad 2.x 이식 중에만 쓰세요.
 
 > ⚠️ `:Compute` 콜백의 첫 인자는 **값이 아니라 State 핸들**입니다 —
 > `gold:Get()`으로 꺼내야 하고, 꺼낸 값은 그냥 `number`입니다. 숫자에

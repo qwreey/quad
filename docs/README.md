@@ -23,9 +23,9 @@
 
 | 트랙 | 대상 독자 | 톤 | 핵심 목적 |
 |---|---|---|---|
-| **Overview** | 이미 Fusion·Vide·react-lua를 쓰며 "넘어올 값이 있나"를 판단하려는 엔지니어, quad v1 사용자 | 솔직, 대가를 같이 적음, 예정된 것은 예정으로 | 도구별 "잘하는 것 → 겪는 문제 → Quad의 풀이 → 넘어올/안 넘어올 이유", 차이표, 설계 선택과 대가, 없는 것의 이유(일부러/계획/한계); v1에서 무엇이 왜 달라졌고 어떤 틀로 옮기나 |
+| **Overview** | 이미 Fusion·Vide·react-lua를 쓰며 "넘어올 값이 있나"를 판단하려는 엔지니어, quad 2.x 사용자 | 솔직, 대가를 같이 적음, 예정된 것은 예정으로 | 도구별 "잘하는 것 → 겪는 문제 → Quad의 풀이 → 넘어올/안 넘어올 이유", 차이표, 설계 선택과 대가, 없는 것의 이유(일부러/계획/한계); 2.x에서 무엇이 왜 달라졌고 어떤 틀로 옮기나 |
 | **Getting Started** | Quad를 처음 접하는 Roblox 개발자 | 친절, 선형, 최소 | 설치·설정부터 목록·애니메이션까지, 장마다 같은 카운터를 그 장에 필요한 만큼 새로 짜며 완주 |
-| **How-To Guides** | 실제 프로덕트에 도입하는 엔지니어 | 간결, 해결책 중심 | 컴포넌트 경계 규약, 폼 검증, 긴 목록, 외부 시그널, 테마, 헤드리스 테스트, `Claim`, v1 이관, 오버레이(모달·토스트·바깥 누름·Escape), 부록인 디버깅, 그리고 quad 위에 라이브러리 얹기 |
+| **How-To Guides** | 실제 프로덕트에 도입하는 엔지니어 | 간결, 해결책 중심 | 컴포넌트 경계 규약, 폼 검증, 긴 목록, 외부 시그널, 테마, 헤드리스 테스트, `Claim`, 2.x 이관, 오버레이(모달·토스트·바깥 누름·Escape), 부록인 디버깅, 그리고 quad 위에 라이브러리 얹기 |
 | **API Reference** | 일상 사용자·프레임워크 확장자 | 엄밀한 시그니처·에러 문구 | 타입당 1페이지 심볼 룩업(core/sugar/roblox/extend), `q.Elem`은 표면만·Roblox 문서로 유도 |
 | **The Quadnomicon** | 프레임워크 설계자, 아키텍트 | 분석적, 한계를 숨기지 않음 | Revision/EpochMap, Slot 부분합 트리, 메모리 토폴로지, 마커 타입, 디스패치 엔진 등 내부 설계 |
 | **Agents** | AI 코딩 에이전트에게 quad 코드를 맡기는 개발자 | 절차 중심, 짧게 | 스킬 `quad-ui-dev`의 설치·호출·다른 에이전트에 붙이기·갱신(스킬 본문은 영문, 레포에만) |
@@ -36,7 +36,7 @@
 
 ### Overview — 3편
 - [`01-why-quad.md`](./overview/01-why-quad.md) — 왜 Quad인가: **다른 도구와의 비교 문서**(시작하기 뒤에 읽는다). Docusaurus "Comparison with other tools" 방식으로 Vide/Fusion/react-lua마다 "그 도구가 잘하는 것 → 거기서 겪는 문제 → Quad는 어떻게 풀었나 → 넘어올 이유/넘어오지 않을 이유"를 한 절씩, 뒤에 축별 차이표와 설계 선택(이전 선택 → 우리 선택 → 그 대가), 그리고 "없는 것과 그 이유"를 일부러 안 했다/아직 없지만 계획이 있다/오늘의 성숙도/구조상 안 메워지는 것으로 갈라 적고, 설계 선택의 마지막 칸은 치른 대가/알아 둘 것/다른 관점으로 라벨을 가른다.
-- [`02-from-v1.md`](./overview/02-from-v1.md) — quad v1에서 오는 분께: 없어진 것과 왜 없앴나(표 10행, 근거는 v1 내부 스냅샷 범위만), 새로 생긴 것이 v1의 어떤 자리를 메우나, 이관 틀 셋 — (a) 화면 단위 재작성이 주 경로, (b) v1·v2 화면 분할 공존은 **지원 경로**(양방향 브릿지, 경계를 넘는 건 항상 평범한 값, GC 상호작용은 확인되지 않아 핸들의 주인을 명시), (c) `Claim`으로 v1 트리 인계는 **비권장**(이중 소유) — 그리고 v1·v2 동시 로드 공식 허용 + 조건 셋, 새로 짤 때 전제 여섯.
+- [`02-from-v1.md`](./overview/02-from-v1.md) — quad 2.x에서 오는 분께: 없어진 것과 왜 없앴나(표 10행, 근거는 2.x 내부 스냅샷 범위만), 새로 생긴 것이 2.x의 어떤 자리를 메우나, 이관 틀 셋 — (a) 화면 단위 재작성이 주 경로, (b) 2.x·4.x 화면 분할 공존은 **지원 경로**(양방향 브릿지, 경계를 넘는 건 항상 평범한 값, GC 상호작용은 확인되지 않아 핸들의 주인을 명시), (c) `Claim`으로 2.x 트리 인계는 **비권장**(이중 소유) — 그리고 2.x·4.x 동시 로드 공식 허용 + 조건 셋, 새로 짤 때 전제 여섯.
 - [`03-from-the-web.md`](./overview/03-from-the-web.md) — 웹에서 오셨다면: React·Vue·Solid·Svelte 등 웹 프레임워크 경험이 있는 개발자를 위한 진입 페이지(내부론이 아니라 개념 대응표) — Signals/VDOM/키 리스트/ref/Context/양방향 바인딩/에러 바운더리/debounce·batch/포탈 등 웹 개념 열넷을 quad 대응 개념과 링크로 한 줄씩 대응시킨 표, quad 반응성이 SolidJS류 fine-grained와 같은 갈래이되 암묵적 추적을 거부한다는 짧은 설명, 없는 것(Suspense·exit animation 등)과 다른 관례(숫자 키/문자 키)를 정리. 랜딩 "React를 쓰다 오셨다면" 절이 이 페이지로 링크한다.
 
 ### Getting Started (시작하기) — 22편(선형 튜토리얼)
@@ -63,7 +63,7 @@
 - [`19-blocker.md`](./getting-started/19-blocker.md) — 흐름을 잠시 막기(따로 돌리는 스크립트): 값 둘을 같이 바꾸면 중간 값이 한 번 쓰이는 것을 03장의 `print`로 보고, `q.Blocker`를 `:Compute` 뒤에 붙여 `:On()`/`:Off()`로 알림을 한 번에. 막는 동안에도 값은 최신, 일시정지는 `Blocker`를 따로.
 - [`20-laziness.md`](./getting-started/20-laziness.md) — 값은 언제 흐르나: 03장 3절의 `print` 실험을 이어, 읽는 쪽이 없으면 계산하지 않음·두 길로 알림이 와도 계산은 한 번·`Observer`/`Effect`는 스스로 돌고 알림을 받기 전 변경은 한 번, 앞 장의 자리(`Slot:List`·`Animate` 옵션·`Blocker`)를 한 표로. 그래서 계산 함수는 바깥을 고치지 않는다.
 - [`21-handlers.md`](./getting-started/21-handlers.md) — 자리에 놓인 값은 누가 처리하나(핸들러 맛보기): 자리마다 첫 승낙 핸들러가 맡는다(`q.Dispatch.listHandlers`/`getHandler`), `State<T>`는 담긴 값을 꺼내 같은 자리에 다시 놓는다(`State<X>`가 되는가 = `X`가 되는가), 갈아 끼우면 앞의 것이 물러난다(`Effect` 뒤처리 한 번, 표 하나). 남의 코드를 읽을 수 있는 정도가 목표.
-- [`22-wrap-up.md`](./getting-started/22-wrap-up.md) — 정리: 00~21장 한 줄 요약, 화면을 내릴 때(`q.dispose`), 다음 읽을 곳, v1 콜아웃 `<details>`.
+- [`22-wrap-up.md`](./getting-started/22-wrap-up.md) — 정리: 00~21장 한 줄 요약, 화면을 내릴 때(`q.dispose`), 다음 읽을 곳(2.x에서 오는 분은 개요 문서로 보낸다).
 
 ### How-To Guides (실전 레시피) — 11편
 컴포넌트 경계 규약이 첫 장이다. 디버깅(10)은 순서 없는 부록이고, 11은 부록 뒤에 온다.
@@ -74,7 +74,7 @@
 - [`05-theme-and-dynamic-styling.md`](./how-to/05-theme-and-dynamic-styling.md) — 디자인 토큰, `state:Apply(q.Animate{...})`, `Modifier.Overridden`, 명시적 `q.Context`로 계층 건너 전달.
 - [`06-headless-testing.md`](./how-to/06-headless-testing.md) — 반응형 그래프(`Source`/`Compute`/`Store`/`Blocker`)는 평범한 `luau` CLI에서 실측된 require 경로로 그대로 검증됩니다. 프로바이더 주입·`Observer`/`Effect`의 생명주기 결합·`Slot` 조립은 공개 `quad-mock`이 아직 없어 자기 프로바이더가 필요합니다. 이 저장소 자체의 테스트는 `CONTRIBUTING.md`.
 - [`07-studio-ui-binding-and-claim.md`](./how-to/07-studio-ui-binding-and-claim.md) — `q.Claim(inst, q.Mapper...)` 디스크립터, claim-once·직계 자식 전부 매핑·공동 소유 컨테이너는 대상 밖.
-- [`08-migrating-from-v1.md`](./how-to/08-migrating-from-v1.md) — quad v1(`Init(id)`/`Class "Frame"`/`Store.GetStore`)에서의 이관: 툴체인 플래그, 개념 대응표, 제거된 기능과 경로, strict 블로커 표.
+- [`08-migrating-from-v1.md`](./how-to/08-migrating-from-v1.md) — quad 2.x(`Init(id)`/`Class "Frame"`/`Store.GetStore`)에서의 이관: 툴체인 플래그, 개념 대응표, 제거된 기능과 경로, strict 블로커 표.
 - [`09-overlays-modal-toast.md`](./how-to/09-overlays-modal-toast.md) — 떠 있는 것 열고 닫기: `Visible` 유지 vs 조건부 자식(`State<Instance?>`)으로 모달을 열고 닫기, `q.Context`로 깊은 트리거에서 뿌리의 오버레이를 열기, `Slot:List`로 토스트 큐, `q.Fallback`으로 던진 에러를 에러 모달에 담기. 화면을 다시 지어도 죽지 않는 기본 레이어(지연 생성·살아 있는지 동기 판정·다시 붙이기), 바깥 클릭으로 닫기(전체 화면 잡이 대 좌표 판정, 표면 클릭 싱크), Escape 스택(연결 하나·맨 위만·`Effect` cleanup으로 수명 묶기).
 - [`10-debugging-and-troubleshooting.md`](./how-to/10-debugging-and-troubleshooting.md) — **부록**(순서 없음): 에러 메시지 모양(`주어: 이유`, 받은 값을 말할 땐 `(got X)`)과 표면 blame의 한계, 현업 함정 일곱(문구는 소스 verbatim).
 - [`11-library-on-quad.md`](./how-to/11-library-on-quad.md) — quad 위에 라이브러리(킷) 얹기: 라이브러리는 게임의 `q`를 받는 팩토리(`require(<킷>/src)(q)`), 모듈마다 `q:GetOrCreate`로 q당 한 벌(반환 주석 `typeof(build(nil :: any))` 필수), 진입점의 `q:AssertProvider`와 문자열 열쇠, 타입 모듈과 타입 내보내기(quad 타입의 문은 하나로), `q.errorNamespace`로 공개 함수 표면 태깅, 하지 말 것.
@@ -113,7 +113,7 @@ Roblox 공식 레퍼런스로 유도(React가 DOM 요소를 설명하지 않듯)
 AI 코딩 에이전트용 스킬(영문 유지 — 토큰 경제성). [`SKILL.md`](./skills/quad-ui-dev/SKILL.md)(온톨로지·금지 패턴·strict 타입 요구사항),
 [`references/code-recipes.md`](./skills/quad-ui-dev/references/code-recipes.md)(mock에서 실행 확인된 레시피 여섯),
 [`references/rules-and-invariants.md`](./skills/quad-ui-dev/references/rules-and-invariants.md)(소스 verbatim 에러 문자열 → 처방),
-[`references/v1-migration.md`](./skills/quad-ui-dev/references/v1-migration.md)(v1 코드 이관 — 대응표·제거된 기능·strict 블로커).
+[`references/v1-migration.md`](./skills/quad-ui-dev/references/v1-migration.md)(2.x 코드 이관 — 대응표·제거된 기능·strict 블로커).
 인간용 트랙과 내용이 겹치는 것은 의도된 것이다.
 설치·사용 안내는 사이트의 Agents 트랙([`agents/01-quad-ui-dev-skill.md`](./agents/01-quad-ui-dev-skill.md))이 맡는다.
 

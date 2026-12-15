@@ -19,7 +19,7 @@ quad 레포의 `docs/skills/quad-ui-dev/`는 Claude Code의 스킬 형식(`SKILL
 | `SKILL.md` | 진입점. `Source`/`State` 온톨로지, `Slot` 목록, `Modifier` 우선순위, `Claim`, `Tween`/`Animate`, nil 구멍 방어 같은 **규칙을 압축한 요약**과, 막히면 이 사이트의 실제 페이지를 먼저 가져오라는 지시 |
 | `references/code-recipes.md` | mock 백엔드에서 실행을 확인한 코드 레시피 |
 | `references/rules-and-invariants.md` | 소스 그대로의 에러 문자열 → 원인과 처방 |
-| `references/v1-migration.md` | quad v1 코드 이관 — 대응표, 없어진 기능, strict 블로커 |
+| `references/v1-migration.md` | quad 2.x 코드 이관 — 대응표, 없어진 기능, strict 블로커 |
 
 스킬은 **압축 요약**이고 정본은 이 사이트입니다. 스킬 자체가 "이 파일에 없는 것은 문서 페이지를 가져와 확인하고, 없는 심볼은 지어내지 말고 소스를 grep하라"고 에이전트에게 지시합니다. 그러니 에이전트가 웹 페이지를 가져올 수 있는 환경일수록 정확해집니다.
 
@@ -62,7 +62,7 @@ Claude Code는 `SKILL.md` 머리의 `description`을 보고 요청이 맞을 때
 
 ## 4. 다른 에이전트에 붙이기
 
-Cursor, Codex, Gemini CLI처럼 스킬 폴더 형식을 모르는 도구에서는 네 파일을 **규칙 파일이나 시스템 프롬프트에 그대로** 넣으면 됩니다. `SKILL.md`부터 넣고, 참고 파일 셋은 필요한 것만 이어 붙입니다(v1 코드를 옮기는 게 아니면 `v1-migration.md`는 빼도 됩니다). 내용은 평범한 마크다운이라 형식을 고칠 것이 없고, 유일하게 손볼 곳은 `references/…` 상대 경로 언급을 붙여 넣은 위치에 맞게 바꾸는 것뿐입니다.
+Cursor, Codex, Gemini CLI처럼 스킬 폴더 형식을 모르는 도구에서는 네 파일을 **규칙 파일이나 시스템 프롬프트에 그대로** 넣으면 됩니다. `SKILL.md`부터 넣고, 참고 파일 셋은 필요한 것만 이어 붙입니다(quad 2.x 코드를 옮기는 게 아니면 `v1-migration.md`는 빼도 됩니다). 내용은 평범한 마크다운이라 형식을 고칠 것이 없고, 유일하게 손볼 곳은 `references/…` 상대 경로 언급을 붙여 넣은 위치에 맞게 바꾸는 것뿐입니다.
 
 ---
 

@@ -13,7 +13,7 @@ framework for Roblox. Every claim here is checked against `quad-base`/`quad-robl
 their specs. When a symbol is not listed here, grep the source rather than invent one.
 
 **References**: `references/code-recipes.md` (runnable patterns), `references/rules-and-invariants.md`
-(verbatim error strings → fix), `references/v1-migration.md` (porting a **quad v1** codebase:
+(verbatim error strings → fix), `references/v1-migration.md` (porting a **quad 2.x** codebase:
 mapping table, removed features, strict-mode blockers).
 
 Every quad error message starts with a stable `QuadNNNN` identifier (wording may change,
@@ -45,12 +45,12 @@ of guessing.**
     (backend provider / dispatch handler contracts). One type per page: signature → args → return →
     example → behavior → **error table (verbatim strings)** → related.
   - `how-to/01`…`10` — recipes: component boundary conventions, form validation, long lists,
-    RemoteEvent/input bridging, theming, headless testing, Studio `Claim`, v1 migration,
+    RemoteEvent/input bridging, theming, headless testing, Studio `Claim`, quad 2.x migration,
     overlays (modal/toast, `Fallback` error modal — `09`), and the error-reading appendix (`10`).
   - `getting-started/00`…`21` — the linear tutorial (one counter grows chapter by chapter). Fetch a
     chapter when the user is learning, not for lookups.
   - `overview/01` (comparison with Fusion/Vide/react-lua, design trade-offs, what is missing and
-    why), `overview/02` (for quad v1 users), `overview/03` (for readers coming from web frameworks).
+    why), `overview/02` (for quad 2.x users), `overview/03` (for readers coming from web frameworks).
   - `quadnomicon/01`…`11` — internals (revision/epoch, Slot prefix-sum tree, memory topology,
     markers, ownership, liveness gate, dispatch engine, …). Only when the question is "how is it
     implemented".
@@ -242,7 +242,7 @@ declare `read Children: QuadTypes.Slot<Instance>?` in the props type, put `props
 array part, and callers pass `Children = q.Slot<<Instance>>({ q.Elem "TextLabel" { … }, … })`. `initial` is a plain
 array — braces even for one element (a bare element raises `Quad0176`) — and a Slot built with `initial`
 (even `{}`) is a manual-CRUD Slot, so `:List`/`:Single` cannot be installed on it later. Do not forward a
-`{ table.unpack(children) }` array in new code; that shape is only the v1 translation in `references/v1-migration.md`.
+`{ table.unpack(children) }` array in new code; that shape is only the quad 2.x translation in `references/v1-migration.md`.
 
 ### 3.2 3-Tier Modifier Priority
 

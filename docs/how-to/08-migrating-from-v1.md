@@ -1,21 +1,21 @@
 ---
-title: "08. quad v1에서 v2로 옮기기"
-description: "quad v1 코드베이스를 v2 모양으로 단계별로 옮기는 이관 순서와 방법을 안내합니다"
+title: "08. quad 2.x에서 옮기기"
+description: "quad 2.x 코드베이스를 4.x 모양으로 단계별로 옮기는 이관 순서와 방법을 안내합니다"
 ---
-# [실전] 08. quad v1에서 v2로 옮기기
+# [실전] 08. quad 2.x에서 옮기기
 
-> **대상 독자**: `Quad.Init(id)` / `Class "Frame"` / `Store.GetStore(...)` 로 쓰던 quad v1 코드베이스를 지금의 quad로 옮기려는 개발자  
-> **목표**: 자동 변환 없이, v1의 관용구마다 대응하는 v2 모양을 찾아 다시 쓰기
+> **대상 독자**: `Quad.Init(id)` / `Class "Frame"` / `Store.GetStore(...)` 로 쓰던 quad 2.x 코드베이스를 지금의 quad로 옮기려는 개발자  
+> **목표**: 자동 변환 없이, 2.x의 관용구마다 대응하는 4.x 모양을 찾아 다시 쓰기
 
 ---
 
 ## 1. 전제
 
-**자동 변환 도구는 없습니다.** v1과 v2는 문법이 비슷해 보이는 자리가 있어도 실행 모델이 다릅니다 — v1은 중앙 디스패처 하나가 키를 `typeof` 스니핑으로 분기했고, v2는 값의 종류마다 핸들러가 등록되는 확장 가능한 디스패치를 씁니다. 겉모양만 치환하면 대개 타입 검사에서 막히고, 막히지 않는 몇 가지는 런타임까지 조용히 흘러갑니다(8절).
+**자동 변환 도구는 없습니다.** 2.x와 4.x는 문법이 비슷해 보이는 자리가 있어도 실행 모델이 다릅니다 — 2.x는 중앙 디스패처 하나가 키를 `typeof` 스니핑으로 분기했고, 4.x는 값의 종류마다 핸들러가 등록되는 확장 가능한 디스패치를 씁니다. 겉모양만 치환하면 대개 타입 검사에서 막히고, 막히지 않는 몇 가지는 런타임까지 조용히 흘러갑니다(8절).
 
-서두를 이유도 없습니다 — v1(2.x)은 새 기능 없이 **버그 수정을 계속 받으므로**, 두 버전을 같이 로드한 채 화면 단위로 옮기면 됩니다([v1에서 오셨다면](../overview/02-from-v1.md) 4절의 틀 셋).
+서두를 이유도 없습니다 — 2.x는 새 기능 없이 **버그 수정을 계속 받으므로**, 두 버전을 같이 로드한 채 화면 단위로 옮기면 됩니다([2.x에서 오셨다면](../overview/02-from-v1.md) 4절의 틀 셋).
 
-권하는 순서는 **상태 → 컴포넌트 → 스타일 → 애니메이션**입니다. 상태(4절)를 먼저 옮겨두면 컴포넌트(5절)를 옮길 때 바인딩 자리가 이미 준비돼 있습니다. 한 화면씩 옮기고 그때마다 타입 검사를 돌리세요(2절) — v2는 strict 타입 검사가 마이그레이션 체크리스트 역할을 상당 부분 대신합니다(7절).
+권하는 순서는 **상태 → 컴포넌트 → 스타일 → 애니메이션**입니다. 상태(4절)를 먼저 옮겨두면 컴포넌트(5절)를 옮길 때 바인딩 자리가 이미 준비돼 있습니다. 한 화면씩 옮기고 그때마다 타입 검사를 돌리세요(2절) — quad는 strict 타입 검사가 마이그레이션 체크리스트 역할을 상당 부분 대신합니다(7절).
 
 ---
 
@@ -35,22 +35,22 @@ luau-lsp analyze \
 
 `LuauSolverV2=true`는 필수입니다 — 없으면 quad 소스의 타입 검사가 실패합니다(`TypeError: read keyword is illegal here`). 나머지 한도 셋은 권장입니다. 없어도 대부분의 코드가 검사되지만, 조상 클래스 Modifier의 타입을 주석에 적는 자리(`m: Modifier<GuiObject>`)는 기본 한도에서 `Code is too complex to typecheck!`가 됩니다(3.4.0 기준). 편집기에도 같은 플래그를 넣으세요 — VS Code의 Luau Language Server 확장에 넣는 법은 [00. 설치](../getting-started/00-installation.md)의 3단계에 있습니다.
 
-그리고 v1의 `require(path).Init(id)` 자리는 **설정 모듈 하나**로 바뀝니다 — 패키지 둘(`quad-base`·`quad-roblox`)을 `UseProvider` 한 줄로 붙여 둔 모듈을 프로젝트에 하나 두고, 화면 코드는 그것만 require합니다([시작하기 01. 프레임워크 설정하기](../getting-started/01-setup.md)).
+그리고 2.x의 `require(path).Init(id)` 자리는 **설정 모듈 하나**로 바뀝니다 — 패키지 둘(`quad-base`·`quad-roblox`)을 `UseProvider` 한 줄로 붙여 둔 모듈을 프로젝트에 하나 두고, 화면 코드는 그것만 require합니다([시작하기 01. 프레임워크 설정하기](../getting-started/01-setup.md)).
 
 ```luau
 -- 01장의 설정 모듈: quad_base에 quad_roblox를 설치하고 타입을 다시 내보낸다(시작하기 01 참고)
 local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 ```
 
-`require(quad-base)`가 돌려주는 값이 **이미** 기본 인스턴스입니다. v1의 `Init(id)`처럼 id로 같은 인스턴스를 다시 얻는 개념은 없습니다 — 격리된 인스턴스가 필요하면 `Quad.NewModule()`를 쓰고, 여러 스크립트가 같은 상태를 나눠 쓰려면 그 `Store`를 모듈에서 export 하거나 `q.Context`로 넘기세요.
+`require(quad-base)`가 돌려주는 값이 **이미** 기본 인스턴스입니다. 2.x의 `Init(id)`처럼 id로 같은 인스턴스를 다시 얻는 개념은 없습니다 — 격리된 인스턴스가 필요하면 `Quad.NewModule()`를 쓰고, 여러 스크립트가 같은 상태를 나눠 쓰려면 그 `Store`를 모듈에서 export 하거나 `q.Context`로 넘기세요.
 
-v1의 `Init()`은 id 없이 부를 때마다 **새 인스턴스**를 만들었습니다. 그래서 설치 줄이 여러 파일에 흩어지면 스코프가 조용히 갈라졌습니다. v2에서는 같은 프로바이더로 `UseProvider`를 다시 불러도 아무 일도 하지 않으므로(다른 프로바이더를 주면 에러), 설치 줄을 여러 스크립트가 각자 적어도 인스턴스가 갈라지지 않습니다.
+2.x의 `Init()`은 id 없이 부를 때마다 **새 인스턴스**를 만들었습니다. 그래서 설치 줄이 여러 파일에 흩어지면 스코프가 조용히 갈라졌습니다. 4.x에서는 같은 프로바이더로 `UseProvider`를 다시 불러도 아무 일도 하지 않으므로(다른 프로바이더를 주면 에러), 설치 줄을 여러 스크립트가 각자 적어도 인스턴스가 갈라지지 않습니다.
 
 ---
 
 ## 3. 개념 1:1 대응표
 
-| v1 | v2 | 어디서 다루나 |
+| 2.x | 4.x | 어디서 다루나 |
 |---|---|---|
 | `require(quad).Init(id)` | `Quad:UseProvider(QuadRoblox)` | 2절 |
 | `Class "Frame"` → `Frame {...}` | `q.Elem "Frame" {...}` | [02. 첫 화면](../getting-started/02-first-screen.md) |
@@ -67,7 +67,7 @@ v1의 `Init()`은 id 없이 부를 때마다 **새 인스턴스**를 만들었�
 | `register:Default(v)` | `state:Apply(q.Operator.Alternative(v))` | 4절 |
 | `Style {...}`, `Frame { s }` | `q.Modifier "Frame" {...}` (숫자 키 자리) | 5절 |
 
-> **v2에는 `:With`가 없습니다.** v1의 `register:With(fn)`은 "이 값으로부터 파생시켜라"였고, v2에서 그 자리는 `:Compute(fn, ...deps)`입니다. 값은 건네지 않고 구독만 넓힌 노드를 하나 더 만드는 v2 연산은 `state:Depend(...)`라는 별개의 API입니다 — `:With`를 `:Depend`로 이름만 바꿔 옮기지 마세요.
+> **4.x에는 `:With`가 없습니다.** 2.x의 `register:With(fn)`은 "이 값으로부터 파생시켜라"였고, 4.x에서 그 자리는 `:Compute(fn, ...deps)`입니다. 값은 건네지 않고 구독만 넓힌 노드를 하나 더 만드는 4.x 연산은 `state:Depend(...)`라는 별개의 API입니다 — `:With`를 `:Depend`로 이름만 바꿔 옮기지 마세요.
 
 ---
 
@@ -75,27 +75,27 @@ v1의 `Init()`은 id 없이 부를 때마다 **새 인스턴스**를 만들었�
 
 ### 스토어 — 이름 조회는 없고, 값은 `Source`다
 
-v1의 `Store.GetStore("myStore")`처럼 문자열 id로 스토어를 찾아오는 창구는 없습니다. `q.Store`가 만든 값을 직접 들고 다니거나, 모듈에서 export 하거나, `q.Context`로 넘깁니다.
+2.x의 `Store.GetStore("myStore")`처럼 문자열 id로 스토어를 찾아오는 창구는 없습니다. `q.Store`가 만든 값을 직접 들고 다니거나, 모듈에서 export 하거나, `q.Context`로 넘깁니다.
 
 ```luau
--- v1: local myStore = Store.GetStore("myStore")  — 이름으로 찾는 전역 스토어는 없다
+-- 2.x: local myStore = Store.GetStore("myStore")  — 이름으로 찾는 전역 스토어는 없다
 -- defaults의 값은 반드시 Source다(평범한 값을 주면 생성자가 그 자리에서 에러)
 local store = q.Store { Color = q.Source(Color3.fromRGB(255, 255, 255)) }
 store.Color:Set(Color3.fromRGB(0, 0, 0))
 
--- v1: 선언한 적 없는 키를 그냥 대입(myStore.Text = "...")  → :Of가 유일한 문
+-- 2.x: 선언한 적 없는 키를 그냥 대입(myStore.Text = "...")  → :Of가 유일한 문
 local text = store:Of<<string>>("Text") -- 타입 인자를 빼면 Source<any>가 된다
 text:Set("0 sec")
 
 local label = q.Elem "TextLabel" { Text = text, BackgroundColor3 = store.Color }
 ```
 
-- **`store.key`는 넣은 `Source` 그 자체입니다.** 값을 바꿀 땐 `store.key:Set(v)`를 쓰세요. `store.key = v`는 필드를 통째로 갈아치워 `Source`를 잃어버립니다. v1에서는 `myStore.color = v`가 구독자를 깨우는 정상적인 쓰기였으니 이 자리는 특히 조심하세요 — 대입해도 에러가 나지 않고, **이미 그 `Source`에 물려 있던 바인딩은 옛 `Source`를 계속 보기 때문에** 화면이 조용히 갱신을 멈춘 것처럼 보입니다.
-- **선언 안 한 키를 대입하는 v1 습관은 `store:Of<<T>>(name)`로 옮깁니다.** 없는 이름이면 그 자리에서 `Source`를 만들어 저장합니다. `Of`로 **나중에** 늘어난 키는 다음 재디스패치 때 반영됩니다.
+- **`store.key`는 넣은 `Source` 그 자체입니다.** 값을 바꿀 땐 `store.key:Set(v)`를 쓰세요. `store.key = v`는 필드를 통째로 갈아치워 `Source`를 잃어버립니다. 2.x에서는 `myStore.color = v`가 구독자를 깨우는 정상적인 쓰기였으니 이 자리는 특히 조심하세요 — 대입해도 에러가 나지 않고, **이미 그 `Source`에 물려 있던 바인딩은 옛 `Source`를 계속 보기 때문에** 화면이 조용히 갱신을 멈춘 것처럼 보입니다.
+- **선언 안 한 키를 대입하는 2.x 습관은 `store:Of<<T>>(name)`로 옮깁니다.** 없는 이름이면 그 자리에서 `Source`를 만들어 저장합니다. `Of`로 **나중에** 늘어난 키는 다음 재디스패치 때 반영됩니다.
 
 ### 파생 — dep은 값이 아니라 핸들로 온다
 
-v1의 `myStore "a,b":With(function(a, b) ... end)`처럼 문자열로 키를 나열하던 자리는 `:Compute(fn, ...deps)`입니다. 넘어오는 dep은 **값이 아니라 State 핸들**이라 `:Get()`으로 읽습니다.
+2.x의 `myStore "a,b":With(function(a, b) ... end)`처럼 문자열로 키를 나열하던 자리는 `:Compute(fn, ...deps)`입니다. 넘어오는 dep은 **값이 아니라 State 핸들**이라 `:Get()`으로 읽습니다.
 
 ```luau
 local QuadTypes = require("@game/ReplicatedStorage/roblox_packages/quad_types") -- 설정 모듈이 다시 내보내지 않는 타입(`QuadTypes.KeyGone`·`QuadTypes.SlotItem<T>`)
@@ -103,7 +103,7 @@ local QuadTypes = require("@game/ReplicatedStorage/roblox_packages/quad_types") 
 local width = q.Source(200)
 local topbar = q.Source(60)
 
--- v1: myStore "width,topbar":With(function(w, tb) ... end)
+-- 2.x: myStore "width,topbar":With(function(w, tb) ... end)
 local size: q.State<UDim2> = width:Compute(function(
 	self: q.StateData<number>,
 	_prev: UDim2?,
@@ -117,28 +117,28 @@ local frame = q.Elem "Frame" { Size = size }
 
 `--!strict`에서는 **콜백 파라미터 주석이 사실상 필수**입니다(7절 첫 줄). 콜백 안에서 다른 State를 그냥 읽는 것으로는 의존성이 잡히지 않습니다 — 뒤 인자로 명시하세요.
 
-**콜백 인자 자리가 다릅니다.** v1의 `register:With(fn)`은 `fn(스토어, 새 값, 키, 대상)` 순으로 불렀습니다. `:Compute`의 둘째 인자는 새 값이 아니라 **직전 계산 결과**이고, 첫 계산에서는 `nil`입니다. v1 콜백 본문을 그대로 옮기면 이 자리에서 조용히 어긋나니 인자 이름부터 다시 붙이세요.
+**콜백 인자 자리가 다릅니다.** 2.x의 `register:With(fn)`은 `fn(스토어, 새 값, 키, 대상)` 순으로 불렀습니다. `:Compute`의 둘째 인자는 새 값이 아니라 **직전 계산 결과**이고, 첫 계산에서는 `nil`입니다. 2.x 콜백 본문을 그대로 옮기면 이 자리에서 조용히 어긋나니 인자 이름부터 다시 붙이세요.
 
 ### 연산자 — `Sum`은 숫자 전용이다
 
-v1 register의 `:Add`/`:Default`는 이름 붙은 콤비네이터로 옮깁니다. 다만 `Sum`/`Product`/`Min`/`Max`/`Clamp`와 비트 연산은 **숫자에만** 성립합니다. v1에서 `UDim2`나 `Color3`를 더하던 코드는 `:Compute`로 가야 합니다.
+2.x register의 `:Add`/`:Default`는 이름 붙은 콤비네이터로 옮깁니다. 다만 `Sum`/`Product`/`Min`/`Max`/`Clamp`와 비트 연산은 **숫자에만** 성립합니다. 2.x에서 `UDim2`나 `Color3`를 더하던 코드는 `:Compute`로 가야 합니다.
 
 ```luau
 local Op = q.Operator
 
--- v1: register:Add(500)  (숫자일 때만 성립한다)
+-- 2.x: register:Add(500)  (숫자일 때만 성립한다)
 local price = q.Source(100)
 local total = price:Apply(Op.Sum(500))
 
--- v1: register:Default("Guest")
+-- 2.x: register:Default("Guest")
 local nickname = q.Source<<string?>>(nil)
 local shown = nickname:Apply(Op.Alternative("Guest"))
 
--- v1: register:With(테이블)  — 테이블 한 칸을 반응형으로 읽기
+-- 2.x: register:With(테이블)  — 테이블 한 칸을 반응형으로 읽기
 local theme = q.Source({ Primary = Color3.fromRGB(0, 120, 255) })
 local primary = theme:Apply(Op.Indexed<<Color3>>("Primary"))
 
--- v1의 UDim2/Color3 덧셈은 Operator가 아니라 :Compute로
+-- 2.x의 UDim2/Color3 덧셈은 Operator가 아니라 :Compute로
 local base = q.Source(UDim2.fromOffset(0, 0))
 local offset = q.Source(UDim2.fromOffset(0, 40))
 local moved = base:Compute(function(
@@ -150,16 +150,16 @@ local moved = base:Compute(function(
 end, offset)
 ```
 
-**`Alternative`는 `Default`보다 자주 발화합니다.** v1의 `:Default(v)`는 생성 시점 계산에서 스토어 값이 `nil`일 때만 쓰였고, 그 값에는 `:Add`나 `:With`가 붙지 않았습니다. v2의 `Alternative(v)`는 체인에 놓인 그 자리에서 값이 `nil`이 될 때마다 적용되고, 결과는 뒤 연산자로 계속 흘러갑니다.
+**`Alternative`는 `Default`보다 자주 발화합니다.** 2.x의 `:Default(v)`는 생성 시점 계산에서 스토어 값이 `nil`일 때만 쓰였고, 그 값에는 `:Add`나 `:With`가 붙지 않았습니다. 4.x의 `Alternative(v)`는 체인에 놓인 그 자리에서 값이 `nil`이 될 때마다 적용되고, 결과는 뒤 연산자로 계속 흘러갑니다.
 
-그래서 **체인 순서가 결과를 바꿉니다.** `:Apply(Op.Sum(5)):Apply(Op.Alternative(0))`는 `Sum`이 먼저 `nil`을 받아 산술 에러로 죽습니다. 대체를 먼저 두는 `:Apply(Op.Alternative(0)):Apply(Op.Sum(5))`가 v1의 `:Default` 뒤 `:Add`에 해당하는 모양입니다.
+그래서 **체인 순서가 결과를 바꿉니다.** `:Apply(Op.Sum(5)):Apply(Op.Alternative(0))`는 `Sum`이 먼저 `nil`을 받아 산술 에러로 죽습니다. 대체를 먼저 두는 `:Apply(Op.Alternative(0)):Apply(Op.Sum(5))`가 2.x의 `:Default` 뒤 `:Add`에 해당하는 모양입니다.
 
 전체 목록과 각 연산자의 계약은 [Operator 레퍼런스](../reference/sugar/02-operator.md)에 있습니다.
 
 ### 애니메이션 — `:Tween{}`은 `:Apply(q.Animate{})`로
 
 ```luau
--- v1: myStore "color":Tween{ Time = 2 }
+-- 2.x: myStore "color":Tween{ Time = 2 }
 local hovered = q.Source(false)
 local color = hovered:Compute(function(self: q.StateData<boolean>): Color3
 	return if self:Get() then Color3.fromRGB(60, 60, 60) else Color3.fromRGB(35, 35, 35)
@@ -174,7 +174,7 @@ end)
 local frame = q.Elem "Frame" { BackgroundColor3 = color, Position = position }
 ```
 
-**옵션 이름이 v1과 겹치지 않습니다.** v1의 `TweenOptions`는 `Easing`(문자열이나 함수, 기본 `Exp2`)과 문자열 `Direction`을 받았습니다. `q.Animate`/`q.Tween`이 읽는 필드는 `Info`·`Time`·`Style`·`Direction`·`RepeatCount`·`Reverses`·`DelayTime`·`Override`·`Dedup` 아홉 개이고, `q.Animate`는 여기에 `CanAnimate`를 하나 더 읽습니다.
+**옵션 이름이 2.x와 겹치지 않습니다.** 2.x의 `TweenOptions`는 `Easing`(문자열이나 함수, 기본 `Exp2`)과 문자열 `Direction`을 받았습니다. `q.Animate`/`q.Tween`이 읽는 필드는 `Info`·`Time`·`Style`·`Direction`·`RepeatCount`·`Reverses`·`DelayTime`·`Override`·`Dedup` 아홉 개이고, `q.Animate`는 여기에 `CanAnimate`를 하나 더 읽습니다.
 
 모르는 키는 **에러도 타입 진단도 없이 무시됩니다**(`q.debug = true`를 켜면 `Tween: unknown option "Easing" is ignored (known: …)` 한 줄이 찍힙니다 — 이관 중엔 켜 두세요). `Easing`을 그대로 옮겨 적으면 그 줄은 통과하고 곡선만 기본값인 `Enum.EasingStyle.Quad`가 됩니다 — 이징은 `Style = Enum.EasingStyle.*`로 옮기세요. `Direction`도 문자열이 아니라 `Enum.EasingDirection.*`이고, 문자열을 그대로 두면 quad가 막지 않고 엔진의 `TweenInfo` 생성까지 흘려보냅니다.
 
@@ -182,9 +182,9 @@ local frame = q.Elem "Frame" { BackgroundColor3 = color, Position = position }
 
 - `register:Register(fn)`(약한 참조로 등록되던 것) → `state:Observer(fn)`. 콜백은 **값이 아니라** `(targetState, observer, emitFrom?)`을 받습니다.
 - `register:Observe(fn)` → `Observer`를 만들어 `:Subscribe()` 하거나 `q.Effect(fn, ...deps)`.
-- **둘 다 만드는 순간 한 번 돕니다.** 그 뒤로 계속 불리게 하려면 props의 숫자 키 자리에 넣어 인스턴스 수명에 묶거나 `:Subscribe()`를 부르세요 — 만들어두기만 하면 첫 한 번 뒤로는 조용합니다. v1의 `register:Register`는 등록할 때 부르지 않았으니, 옮길 때 이 첫 호출을 감안하세요.
+- **둘 다 만드는 순간 한 번 돕니다.** 그 뒤로 계속 불리게 하려면 props의 숫자 키 자리에 넣어 인스턴스 수명에 묶거나 `:Subscribe()`를 부르세요 — 만들어두기만 하면 첫 한 번 뒤로는 조용합니다. 2.x의 `register:Register`는 등록할 때 부르지 않았으니, 옮길 때 이 첫 호출을 감안하세요.
 
-v1에 없던 것도 생겼습니다 — `state:Apply(blocker)`(전파 차단), `q.Debounce`/`q.Throttle`(시간 게이트). 이들은 `:Gate`가 아니라 **`:Apply`로 붙입니다.**
+2.x에 없던 것도 생겼습니다 — `state:Apply(blocker)`(전파 차단), `q.Debounce`/`q.Throttle`(시간 게이트). 이들은 `:Gate`가 아니라 **`:Apply`로 붙입니다.**
 
 ---
 
@@ -192,13 +192,13 @@ v1에 없던 것도 생겼습니다 — `state:Apply(blocker)`(전파 차단), `
 
 ### 마운트 — `Mount`는 `.Parent`다
 
-v1의 `mount.lua`는 부모/자식 부기와 생명주기 파괴까지 들고 있는 무거운 모듈이었습니다. v2에는 그 자리가 둘로 갈립니다: **단일 부착은 그냥 `.Parent` 대입**, **동적인 자식 묶음은 `Slot`**.
+2.x의 `mount.lua`는 부모/자식 부기와 생명주기 파괴까지 들고 있는 무거운 모듈이었습니다. 4.x에는 그 자리가 둘로 갈립니다: **단일 부착은 그냥 `.Parent` 대입**, **동적인 자식 묶음은 `Slot`**.
 
 ```luau
 local playerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
 local children: { Instance } = { q.Elem "TextLabel" { Text = "제목" }, q.Elem "TextLabel" { Text = "본문" } }
 
--- v1: Mount(screenGui, Frame{...}, another)
+-- 2.x: Mount(screenGui, Frame{...}, another)
 local gui = q.Elem "ScreenGui" {
 	q.Elem "Frame" {
 		-- 자식 배열 변수는 테이블 리터럴의 마지막 원소로 펼쳐서만 넘긴다(직역용 임시 모양 — 정리할 때는 Slot으로 받는다, how-to 01)
@@ -206,15 +206,15 @@ local gui = q.Elem "ScreenGui" {
 	},
 }
 
--- v1의 Mount 자리: 만들어진 뒤 밖에서 .Parent를 대입한다
+-- 2.x의 Mount 자리: 만들어진 뒤 밖에서 .Parent를 대입한다
 gui.Parent = playerGui
 ```
 
 `Parent`는 프로퍼티로 넘길 수 없습니다 — 어떤 핸들러도 그 키를 받지 않아 디스패치가 에러를 냅니다.
 
-**props 테이블은 하나만 받습니다.** v1은 `Class("Frame", 기본값)`처럼 테이블을 여러 개 넘길 수 있었고 그것들을 앞에서부터 합쳤습니다. `q.Elem "Frame"`이 돌려주는 생성자는 첫 테이블만 읽고 **뒤에 넘긴 테이블을 에러 없이 버립니다.** 공통 기본값은 옮기는 쪽에서 한 테이블로 합치거나 `Modifier`로 만들어 숫자 키 자리에 놓으세요.
+**props 테이블은 하나만 받습니다.** 2.x는 `Class("Frame", 기본값)`처럼 테이블을 여러 개 넘길 수 있었고 그것들을 앞에서부터 합쳤습니다. `q.Elem "Frame"`이 돌려주는 생성자는 첫 테이블만 읽고 **뒤에 넘긴 테이블을 에러 없이 버립니다.** 공통 기본값은 옮기는 쪽에서 한 테이블로 합치거나 `Modifier`로 만들어 숫자 키 자리에 놓으세요.
 
-**자식 자리의 `false`도 에러입니다.** v1은 `cond and Frame {...}`이 만드는 `false`를 조용히 건너뛰었지만, v2에는 그 값을 받는 핸들러가 없습니다.
+**자식 자리의 `false`도 에러입니다.** 2.x는 `cond and Frame {...}`이 만드는 `false`를 조용히 건너뛰었지만, 4.x에는 그 값을 받는 핸들러가 없습니다.
 
 ```
 Quad0076 Dispatch: no handler matched key 1 (value: boolean) - check that the provider for this value (e.g. quad-roblox) is initialized
@@ -224,7 +224,7 @@ Quad0076 Dispatch: no handler matched key 1 (value: boolean) - check that the pr
 
 ### `mounts:Add` / `:Unmount` → `Slot`
 
-v1에서 목록을 다시 그릴 때 쓰던 `mounts:Unmount()` 뒤 재추가는 `slot:Clear()` 뒤 다시 `:Add`로 옮길 수 있지만, **데이터가 있는 목록이라면 `slot:List(data, updateFn, keyFn)`가 본래 자리**입니다. 키가 같은 항목은 인스턴스를 재활용하고, 사라진 키만 파괴합니다.
+2.x에서 목록을 다시 그릴 때 쓰던 `mounts:Unmount()` 뒤 재추가는 `slot:Clear()` 뒤 다시 `:Add`로 옮길 수 있지만, **데이터가 있는 목록이라면 `slot:List(data, updateFn, keyFn)`가 본래 자리**입니다. 키가 같은 항목은 인스턴스를 재활용하고, 사라진 키만 파괴합니다.
 
 ```luau
 type Row = { Id: string, Title: string }
@@ -237,7 +237,7 @@ type RowCtx = {
 	UserData: RowUD?,
 }
 
--- v1: local mounts = Mount(parent); mounts:Add(item); mounts:Unmount()
+-- 2.x: local mounts = Mount(parent); mounts:Add(item); mounts:Unmount()
 local rows = q.Source<<{ Row }>>({ { Id = "a", Title = "첫 줄" } })
 local slot = q.Slot<<Instance>>()
 
@@ -265,9 +265,9 @@ local list = q.Elem "Frame" { slot }
 
 ### 컴포넌트 — `Class.Extend()`는 함수 하나로
 
-v1의 `Class.Extend()`는 `Init`/`Render`/`AfterRender`/`Getter`/`Setter`/`UpdateTriggers`/`Unload`를 갖는 객체였습니다. v2의 컴포넌트는 **props를 받아 인스턴스(또는 `Slot`)를 반환하는 평범한 함수**입니다.
+2.x의 `Class.Extend()`는 `Init`/`Render`/`AfterRender`/`Getter`/`Setter`/`UpdateTriggers`/`Unload`를 갖는 객체였습니다. 4.x의 컴포넌트는 **props를 받아 인스턴스(또는 `Slot`)를 반환하는 평범한 함수**입니다.
 
-| v1 | v2 |
+| 2.x | 4.x |
 |---|---|
 | `:Render(props)` | 함수 본문 |
 | `:Init` + `props:Default("Size", v)` | `props.Size or 기본값` |
@@ -276,13 +276,13 @@ v1의 `Class.Extend()`는 `Init`/`Render`/`AfterRender`/`Getter`/`Setter`/`Updat
 | `.Getter` / `.Setter` / `.UpdateTriggers` / `:Update()` | 없음 — 프로퍼티 단위 갱신이라 전체 재렌더 개념 자체가 없습니다 |
 | `self "_button"` 링커 | `q.PreRef<<TextButton?>>(nil)` 를 숫자 키 자리에 |
 
-**`Unload`와 `q.OnDestroyed`는 역할이 다릅니다.** v1의 `Unload`는 정의하면 기본 파괴를 **대신했고**, `:Update()`로 인스턴스를 갈아끼울 때 옛 인스턴스에 대해서도 불렸습니다. `q.OnDestroyed`는 `Effect`가 돌려주는 정리 함수라 파괴를 대신하지 않습니다 — 파괴는 그대로 일어나고 그 김에 정리만 실행됩니다. `Unload` 안에서 파괴를 막거나 다른 것을 대신 파괴하던 코드는 옮길 자리가 없으니 호출하는 쪽에서 다시 그리세요.
+**`Unload`와 `q.OnDestroyed`는 역할이 다릅니다.** 2.x의 `Unload`는 정의하면 기본 파괴를 **대신했고**, `:Update()`로 인스턴스를 갈아끼울 때 옛 인스턴스에 대해서도 불렸습니다. `q.OnDestroyed`는 `Effect`가 돌려주는 정리 함수라 파괴를 대신하지 않습니다 — 파괴는 그대로 일어나고 그 김에 정리만 실행됩니다. `Unload` 안에서 파괴를 막거나 다른 것을 대신 파괴하던 코드는 옮길 자리가 없으니 호출하는 쪽에서 다시 그리세요.
 
 ### 이벤트와 훅
 
 ```luau
--- v1: [Event "Activated"] = function(self, ...) end  — self는 오지 않는다
--- v1: self "_button" 링커  → PreRef
+-- 2.x: [Event "Activated"] = function(self, ...) end  — self는 오지 않는다
+-- 2.x: self "_button" 링커  → PreRef
 local buttonRef = q.PreRef<<TextButton?>>(nil)
 local pressed = q.Source(0)
 
@@ -296,12 +296,12 @@ local button = q.Elem "TextButton" {
 		buttonRef:Unwrap().BackgroundColor3 = Color3.fromRGB(255, 0, 0)
 	end,
 
-	-- v1: [Event.Prop "Text"] = fn
+	-- 2.x: [Event.Prop "Text"] = fn
 	q.OnChange "TextButton" "Text" (function(newText: string)
 		print(newText)
 	end),
 
-	-- v1: Event.Created / AfterRender / Extend의 :Unload
+	-- 2.x: Event.Created / AfterRender / Extend의 :Unload
 	q.OnCreated<<TextButton>>(function(inst)
 		inst.AutoButtonColor = false
 	end),
@@ -316,18 +316,18 @@ local button = q.Elem "TextButton" {
 
 이벤트 핸들러는 **그 이벤트가 넘기는 인자만** 받습니다(`self` 없음). 이벤트 시그니처보다 **많은 인자를 받을 수는 없습니다** — 안 쓰는 인자는 그냥 빼면 됩니다.
 
-`q.OnChange` 콜백도 마찬가지입니다. v1의 `[Event.Prop "Text"] = fn`은 `fn(대상, 값)` 둘을 줬지만, `q.OnChange "TextBox" "Text" (fn)`은 **값 하나만** 넘깁니다. 대상 인스턴스가 필요하면 같은 props에 `Ref`를 놓고 그쪽에서 얻으세요.
+`q.OnChange` 콜백도 마찬가지입니다. 2.x의 `[Event.Prop "Text"] = fn`은 `fn(대상, 값)` 둘을 줬지만, `q.OnChange "TextBox" "Text" (fn)`은 **값 하나만** 넘깁니다. 대상 인스턴스가 필요하면 같은 props에 `Ref`를 놓고 그쪽에서 얻으세요.
 
-**`q.OnChange`는 같은 props가 적은 초기값에도 한 번 불립니다 — 단, 그 값이 엔진 기본값과 다를 때만.** 숫자 키 쪽이 문자 키보다 먼저 처리되어, 연결이 이미 살아 있는 상태에서 그 프로퍼티의 첫 쓰기가 도착하기 때문입니다(기본값과 같은 값이면 엔진이 시그널을 쏘지 않습니다 — [레퍼런스: `OnChange`](../reference/roblox/05-onchange.md)). v1의 `Event.Prop`은 프로퍼티를 다 적용한 뒤에 연결됐으니 초기값에는 불리지 않았습니다 — 소리를 내거나 로그를 남기는 콜백이라면 생성 때 한 번 더 도는 것을 감안하세요.
+**`q.OnChange`는 같은 props가 적은 초기값에도 한 번 불립니다 — 단, 그 값이 엔진 기본값과 다를 때만.** 숫자 키 쪽이 문자 키보다 먼저 처리되어, 연결이 이미 살아 있는 상태에서 그 프로퍼티의 첫 쓰기가 도착하기 때문입니다(기본값과 같은 값이면 엔진이 시그널을 쏘지 않습니다 — [레퍼런스: `OnChange`](../reference/roblox/05-onchange.md)). 2.x의 `Event.Prop`은 프로퍼티를 다 적용한 뒤에 연결됐으니 초기값에는 불리지 않았습니다 — 소리를 내거나 로그를 남기는 콜백이라면 생성 때 한 번 더 도는 것을 감안하세요.
 
-**`q.OnCreated`는 v1의 `Event.Created`보다 이릅니다.** v1은 props를 다 적용한 뒤에 불렀지만 `q.OnCreated`는 props보다 **먼저** 돕니다. 그래서 그 안에서 프로퍼티를 읽으면 엔진 기본값이 나오고, 거기서 쓴 값은 뒤따라오는 props가 덮어씁니다. 적용된 값이 필요한 코드는 `q.OnRendered`로 옮기세요.
+**`q.OnCreated`는 2.x의 `Event.Created`보다 이릅니다.** 2.x는 props를 다 적용한 뒤에 불렀지만 `q.OnCreated`는 props보다 **먼저** 돕니다. 그래서 그 안에서 프로퍼티를 읽으면 엔진 기본값이 나오고, 거기서 쓴 값은 뒤따라오는 props가 덮어씁니다. 적용된 값이 필요한 코드는 `q.OnRendered`로 옮기세요.
 
 ### 스타일 — `Style`은 `Modifier`로
 
-v1의 `Style`은 이름 매칭 기반이라 선언 순서에 따라 안 먹는 함정이 있었습니다. v2의 `Modifier`는 값이고, **props의 숫자 키 자리에 놓인 순서**가 곧 우선순위입니다.
+2.x의 `Style`은 이름 매칭 기반이라 선언 순서에 따라 안 먹는 함정이 있었습니다. 4.x의 `Modifier`는 값이고, **props의 숫자 키 자리에 놓인 순서**가 곧 우선순위입니다.
 
 ```luau
--- v1: local s = Style { BorderSizePixel = 0 }; Frame { s }
+-- 2.x: local s = Style { BorderSizePixel = 0 }; Frame { s }
 local CardStyle = q.Modifier "Frame" {
 	BorderSizePixel = 0,
 	BackgroundColor3 = Color3.fromRGB(35, 35, 45),
@@ -336,7 +336,7 @@ local Accent = q.Modifier "Frame" ():BackgroundColor3(Color3.fromRGB(0, 120, 255
 
 local card = q.Elem "Frame" {
 	Size = UDim2.fromOffset(200, 80),
-	UICorner = 12, -- v1의 Corner = 12
+	UICorner = 12, -- 2.x의 Corner = 12
 	CardStyle,
 	Accent, -- 뒤에 온 Modifier가 필드 단위로 이긴다
 }
@@ -344,19 +344,19 @@ local card = q.Elem "Frame" {
 
 `Style "Child" {}`처럼 **이름으로 대상을 고르는 형태는 없습니다.** 그 스타일을 쓸 요소에 직접 `Modifier`를 넘기세요. 우선순위 규칙 셋은 [01. 컴포넌트 경계 규약과 스타일 합성](./01-component-conventions.md) §3에 있습니다.
 
-**겹치는 스타일끼리는 v1과 승자가 반대입니다.** 명시한 프로퍼티가 스타일을 이기는 것은 양쪽이 같지만, 같은 키를 가진 스타일이 둘 이상일 때 v1은 **배열에서 앞선 것**을 남겼고 v2 `Modifier`는 **뒤에 온 것**이 이깁니다. v1에서 "기본 스타일을 먼저, 예외를 나중에" 적어두었다면 옮길 때 순서를 뒤집어야 같은 화면이 나옵니다.
+**겹치는 스타일끼리는 2.x와 승자가 반대입니다.** 명시한 프로퍼티가 스타일을 이기는 것은 양쪽이 같지만, 같은 키를 가진 스타일이 둘 이상일 때 2.x는 **배열에서 앞선 것**을 남겼고 4.x `Modifier`는 **뒤에 온 것**이 이깁니다. 2.x에서 "기본 스타일을 먼저, 예외를 나중에" 적어두었다면 옮길 때 순서를 뒤집어야 같은 화면이 나옵니다.
 
-**숏핸드가 만지는 대상도 좁아졌습니다.** v1은 대상 자신이 `UICorner`면 그것을, 아니면 이미 붙어 있던 `UICorner` 자식을 찾아 썼습니다. v2는 **자기가 만든 자식만** 기억하고 사용자가 넣어 둔 같은 클래스 인스턴스는 건드리지 않습니다. Studio에서 `UICorner`를 미리 넣어 두고 v1 숏핸드로 조절하던 프리팹은 그 자식을 지우고 `UICorner` 키만 남기세요. 값의 모양도 조금 넓어져서, `UICorner`는 숫자뿐 아니라 `UDim`도 받습니다.
+**숏핸드가 만지는 대상도 좁아졌습니다.** 2.x는 대상 자신이 `UICorner`면 그것을, 아니면 이미 붙어 있던 `UICorner` 자식을 찾아 썼습니다. 4.x는 **자기가 만든 자식만** 기억하고 사용자가 넣어 둔 같은 클래스 인스턴스는 건드리지 않습니다. Studio에서 `UICorner`를 미리 넣어 두고 2.x 숏핸드로 조절하던 프리팹은 그 자식을 지우고 `UICorner` 키만 남기세요. 값의 모양도 조금 넓어져서, `UICorner`는 숫자뿐 아니라 `UDim`도 받습니다.
 
 ### 정리(cleanup)
 
-v1의 `Signal.Bindable`·`Disconnecter`(Maid류)에 해당하는 것은 없습니다. quad는 인스턴스마다 걸어둔 엔진 연결로 생존을 판정하고, 인스턴스가 죽으면 거기 묶인 구독과 트윈도 멈춥니다. 직접 만든 커넥션만 `q.OnDestroyed`에서 끊으면 됩니다.
+2.x의 `Signal.Bindable`·`Disconnecter`(Maid류)에 해당하는 것은 없습니다. quad는 인스턴스마다 걸어둔 엔진 연결로 생존을 판정하고, 인스턴스가 죽으면 거기 묶인 구독과 트윈도 멈춥니다. 직접 만든 커넥션만 `q.OnDestroyed`에서 끊으면 됩니다.
 
 ---
 
 ## 6. 제거된 기능과 이관 경로
 
-| v1 기능 | v2 | 이관 경로 |
+| 2.x 기능 | 4.x | 이관 경로 |
 |---|---|---|
 | `Frame "id" {...}` / `Store.GetObject(id)` / `GetObjects` / `AddObject` | 없음 | id 기반 전역 조회는 폐지됐습니다. 분류가 필요하면 `q.Tag`, 특정 인스턴스 참조가 필요하면 그 자리에서 `Ref`를 놓으세요. |
 | `Style "Child" {}` (id 타겟) | 없음 | 대상 요소에 `Modifier`를 직접 넘깁니다. |
@@ -371,23 +371,23 @@ v1의 `Signal.Bindable`·`Disconnecter`(Maid류)에 해당하는 것은 없습�
 | `Quad.Round` | 없음 | 별개의 유틸이었고 옮겨오지 않았습니다. |
 | `RoundSize` | 없음 | 없어진 숏핸드는 이것 하나입니다. `Corner`/`PaddingAll`/`PaddingAllOffset`/`Scale`은 `UICorner`/`UIPadding`/`UIPaddingOffset`/`UIScale`로 **이름이 바뀌었을 뿐**이고(5절), 그 밖의 자리는 엔진 프로퍼티를 직접 씁니다. |
 
-> **⚠️ `Ref`는 id 조회의 대체재가 아닙니다.** `Ref`의 용도는 "이미 밖에서 관리되고 있는 인스턴스의 참조를 얻는 것"이지 "이름으로 아무 데서나 찾아오는 것"이 아닙니다. v1에서 `Store.GetObject("id")`로 멀리 있는 요소를 집어오던 코드는, 그 요소를 만드는 자리에서 `Ref`를 놓고 **그 `Ref`를 값으로 넘기는** 모양으로 다시 쓰세요.
+> **⚠️ `Ref`는 id 조회의 대체재가 아닙니다.** `Ref`의 용도는 "이미 밖에서 관리되고 있는 인스턴스의 참조를 얻는 것"이지 "이름으로 아무 데서나 찾아오는 것"이 아닙니다. 2.x에서 `Store.GetObject("id")`로 멀리 있는 요소를 집어오던 코드는, 그 요소를 만드는 자리에서 `Ref`를 놓고 **그 `Ref`를 값으로 넘기는** 모양으로 다시 쓰세요.
 
-v1에 없던 것도 챙겨두면 좋습니다 — `q.Tag`/`q.Attr`(선언적 메타데이터), `q.Fallback`/`q.Traceback`(컴포넌트 에러 격리), `q.Context`(계층 건너 명시적 전달).
+2.x에 없던 것도 챙겨두면 좋습니다 — `q.Tag`/`q.Attr`(선언적 메타데이터), `q.Fallback`/`q.Traceback`(컴포넌트 에러 격리), `q.Context`(계층 건너 명시적 전달).
 
 ---
 
 ## 7. strict 체크리스트
 
-v1 코드를 직역하면 아래 열아홉 가지에서 막힙니다. 진단 문구는 실제로 나오는 문자열의 머리 부분입니다(3.4.0 표면에서 확인한 문구입니다).
+2.x 코드를 직역하면 아래 열아홉 가지에서 막힙니다. 진단 문구는 실제로 나오는 문자열의 머리 부분입니다(3.4.0 표면에서 확인한 문구입니다).
 
-| v1 직역 모양 | 진단 | 처방 |
+| 2.x 직역 모양 | 진단 | 처방 |
 |---|---|---|
 | 프로퍼티 자리에 인라인 무주석 `:Compute` | 진단이 나지 않습니다(3.4.0 — 3.3에선 `Expected this to be '(StateData<number>, UDim2?, ...any) -> UDim2' …`가 났습니다). 다만 **`:Compute` 결과의 반환 타입은 어느 꼴로 써도 프로퍼티 타입과 대조되지 않습니다** — `Position = n:Compute(function(h) return h:Get() end)`(숫자)도 통과합니다 | 콜백 파라미터에 `q.StateData<T>` 주석을 붙여 콜백 안을 검사받고, 반환 타입은 손으로 프로퍼티에 맞추세요 |
 | `q.Slot()` — 타입 인자 없음 | `… but got 'Slot<unknown>'` | `q.Slot<<Instance>>()`. **홑화살괄호 `q.Slot<Instance>()`는 문법 오류입니다** |
 | `q.OnCreated(function(inst: Frame) end)` — 콜백 파라미터에 타입 주석 | `Type functions do not currently support types of the form '*error-type*'` | `q.OnCreated<<Frame>>(fn)` (`OnRendered`도 같음) |
 | `q.OnCreated(function(inst) end)` — 콜백 파라미터가 완전 무주석 | 진단이 나지 않습니다 — 조용히 통과하지만 `inst`가 특화 타입을 얻지 못해 자동완성이 안 뜹니다 | 위와 똑같이 `q.OnCreated<<Frame>>(fn)` |
-| 타입 표면에 없는 키(v1의 `Corner`/`PaddingAllOffset`/`Scale`) | `Expected this to be 'number', but got '"Corner"'` + 배열 유니언 불일치 한 줄 | 두 줄짜리 이 모양은 "그런 프로퍼티가 없다"는 뜻입니다(키가 배열 인덱스로 오독됩니다). `UICorner`/`UIPaddingOffset`/`UIScale` 숏핸드로 바꾸세요 |
+| 타입 표면에 없는 키(2.x의 `Corner`/`PaddingAllOffset`/`Scale`) | `Expected this to be 'number', but got '"Corner"'` + 배열 유니언 불일치 한 줄 | 두 줄짜리 이 모양은 "그런 프로퍼티가 없다"는 뜻입니다(키가 배열 인덱스로 오독됩니다). `UICorner`/`UIPaddingOffset`/`UIScale` 숏핸드로 바꾸세요 |
 | 이벤트 콜백 첫 인자에 `self`(예: `Activated`) | `Expected this to be '(((InputObject, number) -> ()) \| { read __quadNone: true } \| { read __quadState: true, … })?' but got '(InputObject, number, unknown) -> ()'` | `self`를 지우고 엔진 그대로의 인자 수·순서로 맞추세요 — **정확히 2개로만 줄이면**(`function(self, inputObject)`) **진단 없이 통과합니다**: 양방향 추론이 `self`를 `InputObject`, 둘째를 `number`(clickCount)에 맞춰버려 런타임에 인자가 한 칸 밀립니다. `self` 없이 `function(inputObject, clickCount)`로 쓰세요 |
 | `Frame`에 `Activated` | `Expected this to be 'number', but got '"Activated"'` | `TextButton` / `ImageButton` 같은 `GuiButton` 계열로 |
 | 숫자 키 자리에 `nil`이 들어감 | `` `nil` is not a subtype of `Instance \| { read __quadSlot: true, … } \| …` `` | `props.Modifier or q.None` |
@@ -405,9 +405,9 @@ v1 코드를 직역하면 아래 열아홉 가지에서 막힙니다. 진단 문
 
 > **`<<T>>` 표기**: quad는 Luau의 **명시적 타입 인자** 문법을 씁니다. 화살괄호가 **둘**입니다 — `q.Slot<<Instance>>()`, `q.OnCreated<<Frame>>(fn)`, `store:Of<<string>>("Text")`, `q.ForClasses<<{ Part: Part }>>()`, `Op.Indexed<<Color3>>("Primary")`, `q.Ref<<Frame?>>(nil)`. 하나만 쓰면 비교 연산으로 파싱돼 문법 오류가 납니다.
 
-> **`Font`는 다시 씁니다 — 다만 레거시입니다.** 타입 표면에 `Font`/`FontSize`/`TextWrap`/`Transparency`가 돌아왔습니다(엔진이 Deprecated·Hidden으로 표시한 프로퍼티를 v1 마이그레이션용으로 되살린 결정). v1 코드를 그대로 옮길 땐 `Font = Enum.Font.GothamMedium`이 타입 검사를 통과하니 먼저 컴파일을 통과시키고, **새로 쓰는 코드와 정리 단계에서는 현행 API인 `FontFace = Font.fromEnum(Enum.Font.GothamMedium)`으로 옮기세요**. ⚠️ 에디터는 이 이름이 레거시라고 경고해 주지 않습니다(자동완성에도 hover에도 표시가 없습니다 — 그 몫은 문서에 있습니다). ⚠️ 같은 인스턴스에 `Font`와 `FontFace`를 섞지 마세요 — 승자가 정해져 있지 않습니다([레퍼런스: `q.Elem`](../reference/roblox/02-elem.md#문자-키--프로퍼티와-이벤트) 참고).
+> **`Font`는 다시 씁니다 — 다만 레거시입니다.** 타입 표면에 `Font`/`FontSize`/`TextWrap`/`Transparency`가 돌아왔습니다(엔진이 Deprecated·Hidden으로 표시한 프로퍼티를 2.x 마이그레이션용으로 되살린 결정). 2.x 코드를 그대로 옮길 땐 `Font = Enum.Font.GothamMedium`이 타입 검사를 통과하니 먼저 컴파일을 통과시키고, **새로 쓰는 코드와 정리 단계에서는 현행 API인 `FontFace = Font.fromEnum(Enum.Font.GothamMedium)`으로 옮기세요**. ⚠️ 에디터는 이 이름이 레거시라고 경고해 주지 않습니다(자동완성에도 hover에도 표시가 없습니다 — 그 몫은 문서에 있습니다). ⚠️ 같은 인스턴스에 `Font`와 `FontFace`를 섞지 마세요 — 승자가 정해져 있지 않습니다([레퍼런스: `q.Elem`](../reference/roblox/02-elem.md#문자-키--프로퍼티와-이벤트) 참고).
 
-> **v1 코드가 아니어도 이 표를 씁니다.** 위 항목 대부분은 v1 고유가 아니라 quad를 strict로 쓸 때 나오는 일반 진단입니다. [시작하기](../getting-started/01-setup.md)의 화면 코드는 `--!nonstrict` 기준인데, nonstrict에서는 신 솔버가 타입 오류를 거의 알려 주지 않습니다. luau-lsp 1.70.1 기준으로 숫자를 담은 변수를 부르는 `n()`, `TextLabel`의 `Text = 42`, 없는 메소드 호출이 모두 진단 없이 지나갑니다. 시작하기의 컴포넌트 파일들을 strict로 올리면 [01. 컴포넌트 경계 규약과 스타일 합성](./01-component-conventions.md) §4(props 타입)와 §6(콜백 파라미터와 파생 결과의 타입), 그리고 이 표의 안내만으로 22장 중 16장이 진단 없이 통과합니다. 나머지 여섯 장(05·08·09·11·13·14)은 각 장의 strict 접이가 말하는 우회가 더 필요합니다.
+> **2.x 코드가 아니어도 이 표를 씁니다.** 위 항목 대부분은 2.x 고유가 아니라 quad를 strict로 쓸 때 나오는 일반 진단입니다. [시작하기](../getting-started/01-setup.md)의 화면 코드는 `--!nonstrict` 기준인데, nonstrict에서는 신 솔버가 타입 오류를 거의 알려 주지 않습니다. luau-lsp 1.70.1 기준으로 숫자를 담은 변수를 부르는 `n()`, `TextLabel`의 `Text = 42`, 없는 메소드 호출이 모두 진단 없이 지나갑니다. 시작하기의 컴포넌트 파일들을 strict로 올리면 [01. 컴포넌트 경계 규약과 스타일 합성](./01-component-conventions.md) §4(props 타입)와 §6(콜백 파라미터와 파생 결과의 타입), 그리고 이 표의 안내만으로 22장 중 16장이 진단 없이 통과합니다. 나머지 여섯 장(05·08·09·11·13·14)은 각 장의 strict 접이가 말하는 우회가 더 필요합니다.
 
 ---
 
@@ -415,7 +415,7 @@ v1 코드를 직역하면 아래 열아홉 가지에서 막힙니다. 진단 문
 
 타입 검사가 잡아주지 못하고 런타임까지 흘러가는 자리가 있습니다. 자주 밟는 둘을 여기서 다루고, 나머지 둘은 각각 제자리에서 다뤘습니다 — 둘째 props 테이블이 조용히 버려지는 것은 5절 마운트 절, `q.Animate`가 모르는 옵션 키를 조용히 무시하는 것은 4절 애니메이션 절입니다(둘 다 `q.debug = true`면 한 줄로 알려 줍니다).
 
-**1. 숫자 키 자리의 `nil` 구멍 — props가 느슨한 타입일 때.** v1의 props는 타입 없는 가방이라, 직역하면 `{ [string]: any }`나 `any?` 같은 모양이 되기 쉽습니다. 그러면 숫자 키 자리에 `nil`이 들어가도 **타입 검사가 조용히 통과하고**, 실행할 때 부기 안쪽에서 죽습니다.
+**1. 숫자 키 자리의 `nil` 구멍 — props가 느슨한 타입일 때.** 2.x의 props는 타입 없는 가방이라, 직역하면 `{ [string]: any }`나 `any?` 같은 모양이 되기 쉽습니다. 그러면 숫자 키 자리에 `nil`이 들어가도 **타입 검사가 조용히 통과하고**, 실행할 때 부기 안쪽에서 죽습니다.
 
 ```
 Quad0023 Bookkeeping.recompute: sourceList[1] is nil - a nil hole in the numeric-key part of props ({ a, nil, b })? fill the optional slot with q.None (the children placed before this raise stay seated in the half-built Instance, reachable as child.Parent - q.dispose that Instance to clean up; it takes those children with it, so build the retry with new ones); if you are writing a handler, bookkeeping is broken (setLength without setOffsetSource? the contract says None)
@@ -423,7 +423,7 @@ Quad0023 Bookkeeping.recompute: sourceList[1] is nil - a nil hole in the numeric
 
 메시지 앞부분이 구멍을 의심하라고 말해 주지만, 가리키는 줄은 작성자의 줄이 아니라 엔진 안쪽입니다. **선택적으로 넘기는 값은 예외 없이 `or q.None`을 붙이세요** — `props.Modifier or q.None`. props 타입을 `any`로 두지 말고 정확히 적어두면 이 실수는 타입 검사에서 잡힙니다.
 
-**2. 동적 스토어.** v1처럼 `store.NewKey = v`로 키를 늘리던 코드는 타입에서 막히지만(7절), `store:Of`로 옮긴 뒤에도 **주석을 빠뜨리면** `Source<any>`가 되어 그 아래 전부가 검사에서 빠집니다. `store:Of<<T>>(name)`의 타입 인자는 생략하지 마세요.
+**2. 동적 스토어.** 2.x처럼 `store.NewKey = v`로 키를 늘리던 코드는 타입에서 막히지만(7절), `store:Of`로 옮긴 뒤에도 **주석을 빠뜨리면** `Source<any>`가 되어 그 아래 전부가 검사에서 빠집니다. `store:Of<<T>>(name)`의 타입 인자는 생략하지 마세요.
 
 ---
 
@@ -431,7 +431,7 @@ Quad0023 Bookkeeping.recompute: sourceList[1] is nil - a nil hole in the numeric
 
 1. **타입 검사부터.** 2절의 플래그로 프로젝트 전체를 돌리고 7절의 진단이 0이 될 때까지 고치세요. 이게 체크리스트의 대부분을 대신합니다.
 2. **로직은 헤드리스로.** 컴포넌트가 `Store`/`State`만 소비하도록 두면 Roblox 없이 상태 전이를 검증할 수 있습니다 — [06. Roblox Studio 없이 헤드리스로 테스트하기](./06-headless-testing.md).
-3. **Studio 스모크.** 화면 하나씩 띄워보되 (a) 목록의 추가/삭제/재정렬, (b) 애니메이션이 겹칠 때, (c) 화면을 `Destroy()`한 뒤 구독이 멈추는지를 특히 보세요 — v1에서 정리 경로가 없던 자리들이라 옮기면서 모양이 가장 많이 바뀝니다.
+3. **Studio 스모크.** 화면 하나씩 띄워보되 (a) 목록의 추가/삭제/재정렬, (b) 애니메이션이 겹칠 때, (c) 화면을 `Destroy()`한 뒤 구독이 멈추는지를 특히 보세요 — 2.x에서 정리 경로가 없던 자리들이라 옮기면서 모양이 가장 많이 바뀝니다.
 4. **에러가 나면** [10. 부록 — quad 에러 읽는 법](./10-debugging-and-troubleshooting.md)의 에러 메시지 읽는 법을 먼저 보세요.
 
 ---
@@ -439,27 +439,27 @@ Quad0023 Bookkeeping.recompute: sourceList[1] is nil - a nil hole in the numeric
 ## 이해 점검
 
 ```quiz
-# v1의 `:With`는 어디로 가나
+# 2.x의 `:With`는 어디로 가나
 
-v1의 `register:With(fn)`을 옮길 때 주의할 점은 무엇인가요?
+2.x의 `register:With(fn)`을 옮길 때 주의할 점은 무엇인가요?
 
-- [x] 그 자리는 v2의 `:Compute(fn, ...deps)`입니다 — v2에는 `:With`가 없고, 구독만 넓히는 `state:Depend(...)`는 파생이 아닌 별개의 API입니다
-- [ ] v2에도 같은 이름의 `:With`가 있으므로 그대로 두면 됩니다
-- [ ] 의존성을 적는 v2 연산인 `:Depend(...)`로 이름만 바꾸면 됩니다
+- [x] 그 자리는 4.x의 `:Compute(fn, ...deps)`입니다 — 4.x에는 `:With`가 없고, 구독만 넓히는 `state:Depend(...)`는 파생이 아닌 별개의 API입니다
+- [ ] 4.x에도 같은 이름의 `:With`가 있으므로 그대로 두면 됩니다
+- [ ] 의존성을 적는 4.x 연산인 `:Depend(...)`로 이름만 바꾸면 됩니다
 
-v1의 `:With`는 "이 값으로부터 파생시켜라"였고 v2에서 그 역할은 `:Compute`가 맡습니다. `:Depend`는 값을 건네지 않고 구독만 넓히므로, 이름만 바꿔 옮기면 파생 콜백이 사라집니다.
+2.x의 `:With`는 "이 값으로부터 파생시켜라"였고 4.x에서 그 역할은 `:Compute`가 맡습니다. `:Depend`는 값을 건네지 않고 구독만 넓히므로, 이름만 바꿔 옮기면 파생 콜백이 사라집니다.
 ```
 
 ```quiz
 # 겹치는 스타일의 승자
 
-같은 키를 가진 스타일이 둘 이상 놓였을 때 v1과 v2의 차이는 무엇인가요?
+같은 키를 가진 스타일이 둘 이상 놓였을 때 2.x와 4.x의 차이는 무엇인가요?
 
-- [x] v1은 배열에서 앞선 것이, v2는 뒤에 온 것이 이깁니다 — 옮길 때 순서를 뒤집어야 같은 화면이 나옵니다
+- [x] 2.x는 배열에서 앞선 것이, 4.x는 뒤에 온 것이 이깁니다 — 옮길 때 순서를 뒤집어야 같은 화면이 나옵니다
 - [ ] 양쪽 다 앞선 것이 이기므로 순서를 그대로 둬도 됩니다
-- [ ] v2에서는 명시한 프로퍼티도 스타일에 덮이므로 겹치는 키를 스타일에서 빼야 합니다
+- [ ] 4.x에서는 명시한 프로퍼티도 스타일에 덮이므로 겹치는 키를 스타일에서 빼야 합니다
 
-명시한 프로퍼티가 스타일을 이기는 것은 양쪽이 같고, 갈리는 것은 스타일끼리의 순서뿐입니다. v1에서 "기본 스타일을 먼저, 예외를 나중에" 적어 두었다면 그 순서를 뒤집어야 합니다.
+명시한 프로퍼티가 스타일을 이기는 것은 양쪽이 같고, 갈리는 것은 스타일끼리의 순서뿐입니다. 2.x에서 "기본 스타일을 먼저, 예외를 나중에" 적어 두었다면 그 순서를 뒤집어야 합니다.
 ```
 
 ```quiz
@@ -468,7 +468,7 @@ v1의 `:With`는 "이 값으로부터 파생시켜라"였고 v2에서 그 역할
 `q.Store`가 만든 스토어의 값을 바꾸려면 어떻게 해야 하나요?
 
 - [x] `store.key`는 넣은 `Source` 그 자체이므로 `store.key:Set(v)`로 씁니다
-- [ ] v1처럼 `store.key = v`로 대입하면 구독자가 깨어납니다
+- [ ] 2.x처럼 `store.key = v`로 대입하면 구독자가 깨어납니다
 - [ ] 선언하지 않은 키도 그냥 대입해 두면 되고, `:Of`는 타입을 붙일 때만 씁니다
 
 `store.key = v`는 에러 없이 필드를 통째로 갈아치워 `Source`를 잃어버리고, 이미 그 `Source`에 물려 있던 바인딩은 옛 것을 계속 보므로 화면이 조용히 멈춘 것처럼 보입니다. 선언 안 한 키를 늘리는 자리는 `store:Of<<T>>(name)`입니다.

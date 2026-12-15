@@ -1,8 +1,8 @@
-# Rewriting quad v1 code to v2 (agent reference)
+# Rewriting quad 2.x code for quad 4.x (agent reference)
 
-For agents porting a **quad v1** codebase (`Quad.Init(id)` / `Class "Frame"` / `Store.GetStore`)
-to the current quad. There is no automatic converter — every v1 idiom is rewritten by hand.
-Read `SKILL.md` first; this file only covers what changes coming *from v1*.
+For agents porting a **quad 2.x** codebase (`Quad.Init(id)` / `Class "Frame"` / `Store.GetStore`)
+to the current quad. There is no automatic converter — every 2.x idiom is rewritten by hand.
+Read `SKILL.md` first; this file only covers what changes coming *from 2.x*.
 
 ## 0. Toolchain (do this before anything else)
 
@@ -25,7 +25,7 @@ Bootstrap: `require(path).Init(id)` → two modules plus `Quad:UseProvider(QuadR
 
 ## 1. Mapping table
 
-| v1 | v2 |
+| 2.x | 4.x |
 | :--- | :--- |
 | `Class "Frame"` → `Frame {...}` | `q.Elem "Frame" {...}` |
 | `Class "<class not in the class map>"` | `local W = q.ForClasses<<{ Part: Part }>>()` then `W.Elem "Part" {...}` (or a cast) |
@@ -55,8 +55,8 @@ Bootstrap: `require(path).Init(id)` → two modules plus `Quad:UseProvider(QuadR
 | `Corner` / `PaddingAll` / `PaddingAllOffset` / `Scale` | `UICorner` / `UIPadding` / `UIPaddingOffset` / `UIScale` |
 | `Font = Enum.Font.X` | works — kept on the typed surface as engine-legacy (Roblox tags it `Hidden`; no editor deprecation mark). Fine for a literal port; `FontFace = Font.fromEnum(...)` is the current API. Same for `FontSize` / `TextWrap` / `Transparency` |
 
-**v2 has no `:With`.** v1 `register:With(fn)` = derive → v2 `:Compute(fn, ...deps)`.
-v2's `state:Depend(...)` only widens the subscription (mints one extra node, passes no value, takes no callback) —
+**4.x has no `:With`.** 2.x `register:With(fn)` = derive → 4.x `:Compute(fn, ...deps)`.
+4.x's `state:Depend(...)` only widens the subscription (mints one extra node, passes no value, takes no callback) —
 it is *not* the port of `:With`. Never map by name alone.
 
 ## 2. Removed, with no drop-in replacement
@@ -85,14 +85,14 @@ it is *not* the port of `:With`. Never map by name alone.
 
 ## 3. Strict-mode blockers (verbatim diagnostic heads)
 
-| Literal v1 translation | Diagnostic | Fix |
+| Literal 2.x translation | Diagnostic | Fix |
 | :--- | :--- | :--- |
 | inline unannotated `:Compute` in a prop table | none in 3.4.0 (3.3 printed `Expected this to be '(StateData<number>, UDim2?, ...any) -> UDim2' …`) — but a `:Compute` result's return type is never checked against the prop in any form: `Position = n:Compute(function(h) return h:Get() end)` (a number) passes | annotate params `QuadTypes.StateData<T>` so the callback body is checked; match the return to the prop by hand |
 | `q.Slot()` | `… but got 'Slot<unknown>'` | `q.Slot<<Instance>>()`; single angle brackets are a **SyntaxError** |
 | `q.OnCreated(function(inst: Frame) end)` — annotated param | `Type functions do not currently support types of the form '*error-type*'` | `q.OnCreated<<Frame>>(fn)` (same for `OnRendered`) |
 | `q.OnCreated(function(inst) end)` — fully unannotated param | none — passes silently, but `inst` never gets a specialized type (no autocomplete) | same fix: `q.OnCreated<<Frame>>(fn)` |
-| key not on the typed surface (v1 `Corner`/`PaddingAllOffset`/`Scale`) | `Expected this to be 'number', but got '"Corner"'` + an array-union mismatch line | this two-line shape means "no such property" (the key is read as an array index) |
-| event callback with leading `self` (v1's `fn(self, …)`, e.g. `Activated`) | `Expected this to be '(((InputObject, number) -> ()) \| { read __quadNone: true } \| { read __quadState: true, … })?' but got '(InputObject, number, unknown) -> ()'` | drop `self` and match the engine's exact arity — **shrinking to exactly 2 args instead** (`function(self, inputObject)`) passes with **zero diagnostics**: bidirectional inference binds `self` to `InputObject` and the second param to `number` (clickCount), so arguments are shifted by one at runtime. Write `function(inputObject, clickCount)` with no `self` |
+| key not on the typed surface (2.x `Corner`/`PaddingAllOffset`/`Scale`) | `Expected this to be 'number', but got '"Corner"'` + an array-union mismatch line | this two-line shape means "no such property" (the key is read as an array index) |
+| event callback with leading `self` (2.x's `fn(self, …)`, e.g. `Activated`) | `Expected this to be '(((InputObject, number) -> ()) \| { read __quadNone: true } \| { read __quadState: true, … })?' but got '(InputObject, number, unknown) -> ()'` | drop `self` and match the engine's exact arity — **shrinking to exactly 2 args instead** (`function(self, inputObject)`) passes with **zero diagnostics**: bidirectional inference binds `self` to `InputObject` and the second param to `number` (clickCount), so arguments are shifted by one at runtime. Write `function(inputObject, clickCount)` with no `self` |
 | `Activated` on a `Frame` | `Expected this to be 'number', but got '"Activated"'` | use a `GuiButton` class |
 | `nil` in the array part | `` `nil` is not a subtype of `Instance \| { read __quadSlot: true, … } \| …` `` | `props.X or q.None` |
 | prebuilt props table `q.Elem "Frame" (props)` | `Expected this to be '{ [number]: Instance | … }'` … ``Expected property `Name` to be exactly `{ read __quadState: true, read __quadStateValue: string }`, but got `string` `` | bidirectional inference only works at the literal site |
@@ -113,7 +113,7 @@ Explicit type arguments use **double** angle brackets: `q.Slot<<Instance>>()`,
 ## 4. What strict mode does NOT catch
 
 1. **Nil hole in the array part when the props type is loose.** With a precise element type the
-   union mismatch is reported; with `any?` (the shape a v1 untyped props bag translates into) it
+   union mismatch is reported; with `any?` (the shape a 2.x untyped props bag translates into) it
    passes silently and dies at runtime inside bookkeeping:
    `Quad0023 Bookkeeping.recompute: sourceList[1] is nil - a nil hole in the numeric-key part of props ({ a, nil, b })? fill the optional slot with q.None; …`.
    Always write `or q.None`, and do not type props as `any`.
