@@ -19,8 +19,9 @@ new solver reports next to nothing in nonstrict); how-to and reference = new-sol
 set of test.sh's quad-roblox group) + mock run. Inside a strict block, a code line whose trailing comment starts with
 `-- 타입 에러` must carry a diagnostic (an intentional type error); any other diagnostic fails.
 
-Context every block gets (deterministic, not guessed): `q` = a copy of the setup module from getting-started/01-setup.md
-§1 (so the type names a doc may use are exactly the ones that module re-exports), `QuadTypes` = quad_types and
+Context every block gets (deterministic, not guessed): `q` = a copy of the setup module from
+getting-started/13-component-types.md §1 - the 01-setup.md module plus the marker types (so the type names a doc may use
+are exactly the ones that module re-exports; the 01 block itself is still strict-checked), `QuadTypes` = quad_types and
 `RobloxModule` = quad_roblox when used without a local (the reference pages declare those once per page), and the
 modules the docs create — a block whose first line is `-- 새 파일: …/Name` (or `-- (Name.luau …` / `-- Name.luau`) and
 that returns at top level is registered as module `Name` (getting-started: for the rest of the track, the tutorial's
@@ -264,11 +265,17 @@ def main():
     WORK.mkdir()
 
     # setup module (the doc's own text, requires pointed at this repo)
-    setup = next(b for b in blocks if b["file"].endswith("getting-started/01-setup.md") and "return Quad:UseProvider" in b["code"])
-    st = rewrite(setup["code"], {})
+    is_setup = lambda b, page: b["file"].endswith(page) and "return Quad:UseProvider" in b["code"]
+    setup = next(b for b in blocks if is_setup(b, "getting-started/01-setup.md"))
+    # `q` is the 13-component-types.md module: 01's module plus the marker types the later pages write as q.StateMarker
+    full_setup = next(b for b in blocks if is_setup(b, "getting-started/13-component-types.md"))
+    (WORK / "QuadSetup01.luau").write_text(rewrite(setup["code"], {}) + "\n")
+    st = rewrite(full_setup["code"], {})
     (WORK / "Quad.luau").write_text(st + "\n")
-    run_setup = st.replace("return Quad:UseProvider(QuadRoblox)",
-                           'local __q = Quad:UseProvider(QuadRoblox)\nrequire("./_shim").install(__q)\nreturn __q')
+    run_setup, n_ret = re.subn(r"^return (Quad:UseProvider\(.*\))$",
+                               r'local __q = \1\nrequire("./_shim").install(__q)\nreturn __q', st, flags=re.M)
+    if n_ret != 1:
+        fails.append(f"{full_setup['file']}:{full_setup['line']}: setup module: no `return Quad:UseProvider(...)` line to hook the run shim on")
     (WORK / "QuadRun.luau").write_text(HOT.sub("", run_setup) + "\n")
     (WORK / "_shim.luau").write_text((ROOT / "scripts/doc-snippets-runshim.luau").read_text())
     (WORK / "_reflect.luau").write_text(reflect_table(blocks))
@@ -333,13 +340,14 @@ def main():
     (WORK / "zz_control.luau").write_text('--!strict\nlocal q = require("./Quad")\nlocal _x: q.State<number> = q.Source("x")\n'
                                           'local _l = q.Elem "TextLabel" { Text = 42 }\n')
     diags, raw = analyze([str((WORK / n).relative_to(ROOT)) for n in
-                          ["Quad.luau", "zz_control.luau"] + [b["stem"] + ".luau" for b in files]])
+                          ["Quad.luau", "QuadSetup01.luau", "zz_control.luau"] + [b["stem"] + ".luau" for b in files]])
     control = {d[0] for d in diags.get("zz_control.luau", [])}
     controls_ok = {3, 4} <= control and "too complex" not in raw.lower()
     if not controls_ok:
         fails.append(f"CONTROL: the strict control file did not get its two diagnostics (got lines {sorted(control)}) — the checker is not checking")
-    for d in diags.get("Quad.luau", []):
-        fails.append(f"{setup['file']}:{setup['line'] + d[0] - 1}: setup module: {d[2]}: {d[3][:300]}")
+    for name, src in (("QuadSetup01.luau", setup), ("Quad.luau", full_setup)):
+        for d in diags.get(name, []):
+            fails.append(f"{src['file']}:{src['line'] + d[0] - 1}: setup module: {d[2]}: {d[3][:300]}")
     for b in files:
         ds = diags.get(b["stem"] + ".luau", [])
         pre_syntax = [d for d in ds if d[0] <= b["offset"] and d[2] == "SyntaxError"]
