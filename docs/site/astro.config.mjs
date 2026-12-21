@@ -11,6 +11,10 @@ import starlightChangelogs, { makeChangelogsSidebarLinks } from 'starlight-chang
 import starlightSidebarTopicsPlugin from 'starlight-sidebar-topics';
 import starlightImageZoom from 'starlight-image-zoom';
 import inlineLuau from './src/plugins/inline-luau.mjs';
+import { pluginCollapsibleSections, pluginCollapsibleSectionsTexts } from '@expressive-code/plugin-collapsible-sections';
+
+// The plugin ships English and German labels only.
+pluginCollapsibleSectionsTexts.addLocale('ko', { collapsedLines: '{lineCount}줄 접힘' });
 
 // [2026-09-11] 현재 버전 — 메인 패키지 quad-base/pesde.toml을 **설정 파일이 읽어 상수로 박는다**(vite define).
 // 컴포넌트가 import.meta.url로 읽으면 build에서는 번들 위치(dist/.prerender)가 기준이라 경로가 깨진다(사용자 실측: ENOENT …/docs/site/quad-base/pesde.toml).
@@ -45,6 +49,20 @@ export default defineConfig({
 		inlineLuau(), // inline code coloured as Luau on the site; the markdown source stays plain
 		starlight({
 			title: 'Quad',
+			// Long full-listing blocks fold the ranges their fence names (collapse={1-12,24-40}) so a page
+			// does not look heavier than its prose; scripts/doc-snippets.py checks the ranges.
+			expressiveCode: {
+				plugins: [pluginCollapsibleSections()],
+				// The default folded-range bar is blue, which stands out against the theme. A translucent
+				// neutral works on both the dark and the light code background.
+				styleOverrides: {
+					collapsibleSections: {
+						closedBackgroundColor: 'rgb(128 128 128 / 0.12)',
+						closedBorderColor: 'transparent',
+						closedTextColor: 'rgb(128 128 128)',
+					},
+				},
+			},
 			logo: { src: './src/assets/quad-logo.svg', replacesTitle: true, alt: 'quad' },
 			favicon: '/favicon.svg',
 			description: 'DOMless Reactive UI Framework for Roblox & Luau',
@@ -85,6 +103,8 @@ export default defineConfig({
 				{ tag: 'script', attrs: { src: '/scripts/footnote-popover.js', defer: true } },
 				// 퀴즈를 다 풀었을 때 결과 패널로 자동 스크롤되는 것을 막는다 - 방금 푼 문제의 해설이 화면 밖으로 밀려서
 				{ tag: 'script', attrs: { src: '/scripts/quiz-no-autoscroll.js', defer: true } },
+				// Opening one folded range of a code block opens them all; a button folds them back.
+				{ tag: 'script', attrs: { src: '/scripts/code-collapse.js', defer: true } },
 			],
 			tableOfContents: {
 				minHeadingLevel: 2,

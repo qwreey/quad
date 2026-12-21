@@ -19,9 +19,9 @@ description: "시작하기에서 만든 것을 장마다 한 줄로 되짚고, �
 - [07](/getting-started/07-ref/) 만들어진 인스턴스를 `Ref<T>`로 받고, 채워질 때를 `:Callback`·`:Wait`로 알았습니다.
 - [08](/getting-started/08-observer-effect/) 값이 바뀔 때 화면 밖의 일을 `:Observer`와 `q.Effect`로 했습니다. 화면 안쪽은 03장처럼 `:Compute`로 적습니다.
 - [09](/getting-started/09-lifecycle-hooks/) 만들어질 때, 다 만들어졌을 때, 없어질 때를 `q.PreRef`·`q.PostRef`·이펙트의 뒤처리로 잡고, 같은 일을 `q.OnCreated`·`q.OnRendered`·`q.OnDestroyed` 한 줄로 줄였습니다.
-- [10](/getting-started/10-modifier/) 프로퍼티 묶음을 `Modifier`로 빼서 숫자 키 자리에 놓고, setter로 조금 바꾼 묶음을 만들었습니다.
+- [10](/getting-started/10-modifier/) 프로퍼티 묶음을 `Modifier`로 빼서 숫자 키 자리에 놓고, setter로 조금 바꾼 묶음을 만들었습니다. 이벤트와 태그, 자식까지 적을 때는 `q.Spread`를 썼습니다.
 - [11](/getting-started/11-slot/) `Slot<T>`로 자식이 들어갈 자리를 잡아 넣고 뺐습니다. 자식 하나만 갈아 끼울 때는 그 자리에 `State<T>`를 놓았습니다.
-- [12](/getting-started/12-components/) 카운터를 props를 받는 함수, 곧 컴포넌트로 묶고, 소스와 자식을 밖에서 받았습니다. 안쪽 버튼에 덧붙일 것은 `q.Spread`로 받았습니다.
+- [12](/getting-started/12-components/) 카운터를 props를 받는 함수, 곧 컴포넌트로 묶고, 소스와 자식을 밖에서 받았습니다. 안쪽 버튼에 적을 것은 Spread로 받았습니다.
 - [13](/getting-started/13-component-types/) `--!strict`에서 컴포넌트에 타입을 붙이고, 넘겨받는 자리는 마커로 받았습니다.
 - [14](/getting-started/14-functions/) `:Apply`로 `q.Operator` 계산을 값 뒤에 붙이고, 같은 모양의 함수를 직접 만들어 색 규칙과 스타일을 여러 곳에 붙였습니다. 컴포넌트에 함수를 넘겨 안에서 만든 값도 받아 썼습니다.
 - [15](/getting-started/15-lists/) `Slot:List`로 데이터 배열에 맞춰 카운터를 만들고 지웠습니다. 원소가 하나뿐이면 `:Single`입니다.

@@ -105,7 +105,7 @@ updateFn이 받는 `ctx`에는 이번 항목(`ctx.Item`)과, 그 Id로 지난번
 
 누르면 rows의 배열에 항목을 하나 더하고 `:Emit()`으로 알립니다.
 
-Id는 파일 머리에 둔 nextId를 늘려 만듭니다. 배열 길이로 만들면 항목을 지운 뒤 같은 Id가 다시 생겨 [`Quad0145`](/reference/errors/03-slot/#quad0145) 에러로 막힙니다.
+Id는 파일 머리에 둔 nextId를 늘려 만듭니다. 배열 길이로 만들면, 항목을 지운 뒤 새로 만든 Id가 남아 있는 항목의 Id와 겹쳐 [`Quad0145`](/reference/errors/03-slot/#quad0145) 에러로 막힙니다.
 
 모아 보면 이렇습니다.
 
@@ -113,7 +113,7 @@ Id는 파일 머리에 둔 nextId를 늘려 만듭니다. 배열 길이로 만�
 
 <TabItem label="Counter.luau">
 
-```luau
+```luau collapse={2-7,9-41}
 -- 새 파일: ReplicatedStorage/Client/UI/Counter
 const q = require("./Quad")
 
@@ -162,7 +162,7 @@ end
 
 <TabItem label="CounterBoard.luau">
 
-```luau
+```luau collapse={2-8,12-36}
 -- 새 파일: ReplicatedStorage/Client/UI/CounterBoard
 const q = require("./Quad")
 const Counter = require("./Counter")
@@ -266,7 +266,7 @@ ctx.Prev를 돌려주는 갈래는 원소를 다시 만들지 않습니다. 그�
 
 모아 보면 이렇습니다. 라벨만 있는 작은 목록으로, 라벨 하나를 바꾸고 항목 하나를 더해 봅니다.
 
-```luau
+```luau collapse={2-11,22-25}
 -- 새 예시: 별도 스크립트
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"
@@ -331,7 +331,7 @@ nil 대신 `q.Detach`를 돌려주면 원소를 트리에서 떼기만 합니다
 
 모아 보면 이렇습니다. 원소마다 파괴될 때 글자를 찍는 이펙트(08장)를 놓아, 언제 파괴되는지 봅니다.
 
-```luau
+```luau collapse={2-8,13-27}
 -- 새 예시: 별도 스크립트
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"

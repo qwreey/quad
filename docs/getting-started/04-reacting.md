@@ -25,7 +25,7 @@ description: "버튼의 이벤트를 프로퍼티처럼 문자 키에 적어 누
 
 모아 보면 이렇습니다.
 
-```luau
+```luau collapse={1-12,14-27}
 -- 파일 머리
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"

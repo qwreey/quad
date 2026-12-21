@@ -88,7 +88,7 @@ const card = Frame {
 
 모아 보면 이렇습니다.
 
-```luau
+```luau collapse={1-5,7-11}
 -- 파일 머리
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"

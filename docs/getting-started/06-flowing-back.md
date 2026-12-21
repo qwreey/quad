@@ -15,7 +15,7 @@ description: "입력창에 타이핑한 값처럼 엔진이 바꾼 프로퍼티�
 
 이름을 담을 `name`과, 그 이름을 보여 줄 라벨, 이름을 적을 입력창(TextBox)을 둡니다. 라벨의 Text에는 name으로 만든 글을, 입력창의 Text에는 name을 꽂습니다.
 
-```luau
+```luau collapse={1-5,9-12,20-24}
 -- 파일 머리
 const TextLabel = q.Elem "TextLabel"
 const TextBox = q.Elem "TextBox"
@@ -67,7 +67,7 @@ nameBox.Parent = screen
 
 모아 보면 이렇습니다.
 
-```luau
+```luau collapse={1-19,24-33}
 -- 파일 머리
 const TextLabel = q.Elem "TextLabel"
 const TextButton = q.Elem "TextButton"

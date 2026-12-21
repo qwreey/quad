@@ -75,7 +75,7 @@ Counter는 자기가 쓸 `Provider<T>`로 값을 꺼냅니다. `:Get`은 그 `Pr
 모아 보면 이렇습니다.
 
 <!-- tabs: Counter.luau, CounterBoard.luau, Main.client.luau -->
-```luau
+```luau collapse={4-8,11-33,35-43}
 -- 새 파일: ReplicatedStorage/Client/UI/Counter
 const q = require("./Quad")
 const Theme = require("./Theme")
@@ -122,7 +122,7 @@ return function(props)
 end
 ```
 
-```luau
+```luau collapse={2-7,10-18}
 -- 새 파일: ReplicatedStorage/Client/UI/CounterBoard
 const q = require("./Quad")
 const Counter = require("./Counter")

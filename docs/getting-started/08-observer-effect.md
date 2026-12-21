@@ -27,7 +27,7 @@ description: "값이 바뀔 때 화면 밖에서 무언가 하는 Observer와 Ef
 
 모아 보면 이렇습니다.
 
-```luau
+```luau collapse={1-18,20-23,30-41}
 -- 파일 머리
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"
@@ -100,7 +100,7 @@ card.Parent = screen
 
 모아 보면 이렇습니다. 옵저버처럼 숫자 키 자리에 놓아야 계속 돕니다.
 
-```luau
+```luau collapse={1-11,21-44}
 -- 파일 머리
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"

@@ -10,6 +10,8 @@ Marks (closed vocabulary — `.claude/tools/doc-check.py` rejects anything else 
   no-run            type-checked (how-to/reference) / parsed (getting-started) but not run on the mock
                     (engine services, input, a kit) — a block that continues a no-run block is not run either.
   error=QuadNNNN    the run must raise that id (an intentional error example).
+  collapse={A-B,C-D} display only: the docs site folds those line ranges (Expressive Code collapsible sections).
+                    No spaces inside the braces; ranges are 1-based, ascending and inside the block. Goes with any mark.
 Unmarked = checked. A block whose top-level lines are all signature lines (`Name: (…) -> …`, `read X: T`,
 `f<T>(x: T) -> U`, with `type` lines and closers allowed beside them) is excluded automatically; any other unmarked
 block that does not parse FAILS (an elision is marked `skip`, not guessed).
@@ -53,6 +55,7 @@ DEFS = "--definitions=scripts/roblox-defs/globalTypes.d.luau"
 
 FENCE = re.compile(r"^(\s*)(`{3,})luau(?:[ \t]+(.*?))?[ \t]*$")
 MARK = re.compile(r"^(continue|skip|no-run|error=Quad\d{4})$")
+COLLAPSE = re.compile(r"^collapse=\{(\d+-\d+(?:,\d+-\d+)*)\}$")
 NEG_LINE = re.compile(r"^\s*[^\s-].*?--\s*타입 에러")  # code first, then a trailing `-- 타입 에러...` comment
 
 # `Name: T`, `read Name: T`, `q.X: (...) -> ...`, `<Field>: ...`, `As<Class>: ...` (a member declaration - never valid Luau)
@@ -104,6 +107,8 @@ def extract():
                     continue
                 indent, ticks = m.group(1), m.group(2)
                 marks = (m.group(3) or "").split()
+                collapses = [mk for mk in marks if mk.startswith("collapse=")]
+                marks = [mk for mk in marks if not mk.startswith("collapse=")]
                 j, body = i + 1, []
                 while j < len(lines) and not re.match(r"^\s*" + ticks + r"\s*$", lines[j]):
                     l = lines[j]
@@ -117,6 +122,17 @@ def extract():
                         bad.append(f"{rel}:{i + 1}: unknown mark {mk!r} (vocabulary: continue, skip, no-run, error=QuadNNNN)")
                 if "skip" in marks and len(marks) > 1:
                     bad.append(f"{rel}:{i + 1}: `skip` takes no other mark")
+                for mk in collapses:
+                    cm = COLLAPSE.match(mk)
+                    if not cm:
+                        bad.append(f"{rel}:{i + 1}: malformed {mk!r} (write collapse={{1-12,24-40}}, no spaces)")
+                        continue
+                    last = 0
+                    for rng in cm.group(1).split(","):
+                        lo, hi = (int(n) for n in rng.split("-"))
+                        if not (last < lo <= hi <= len(body)):
+                            bad.append(f"{rel}:{i + 1}: collapse range {rng} is out of order or outside the block ({len(body)} lines)")
+                        last = hi
                 b["error"] = next((mk.split("=", 1)[1] for mk in marks if mk.startswith("error=")), None)
                 blocks.append(b)
                 i = j + 1

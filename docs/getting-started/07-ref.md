@@ -38,7 +38,7 @@ print(buttonRef.Value.ClassName)
 
 모아 보면 이렇습니다.
 
-```luau
+```luau collapse={1-10,14-27,30-38}
 -- 파일 머리
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"
@@ -137,7 +137,7 @@ end)
 
 모아 보면 이렇습니다. 둘 다 카드를 만들기 전에 걸어 둡니다.
 
-```luau
+```luau collapse={1-10,23-36,39-48}
 -- 파일 머리
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"

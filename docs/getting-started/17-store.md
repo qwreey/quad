@@ -11,7 +11,7 @@ description: "이름 붙은 Source 여럿을 q.Store 하나로 묶어 16장의 C
 
 ---
 
-## 1. 이름 붙은 묶음 — `q.Store`
+## 1. 이름 붙은 소스 묶음 — `q.Store`
 
 ```luau skip
 const settings = q.Store({
@@ -90,7 +90,7 @@ Counter는 Settings로 settings를 꺼냅니다.
 진입점에는 보폭을 바꾸는 버튼을 답니다. 모아 보면 이렇습니다.
 
 <!-- tabs: Counter.luau, CounterBoard.luau, Main.client.luau -->
-```luau
+```luau collapse={4-8,11-35}
 -- 새 파일: ReplicatedStorage/Client/UI/Counter
 const q = require("./Quad")
 const Settings = require("./Settings")
@@ -139,7 +139,7 @@ return function(props)
 end
 ```
 
-```luau
+```luau collapse={2-7,9-22}
 -- 새 파일: ReplicatedStorage/Client/UI/CounterBoard
 const q = require("./Quad")
 const Counter = require("./Counter")
@@ -165,7 +165,7 @@ return function(props)
 end
 ```
 
-```luau
+```luau collapse={1-6,10-15}
 -- 파일 머리: 01장의 줄 아래에 생성자와 CounterBoard, Settings를 둔다
 const TextButton = q.Elem "TextButton"
 const CounterBoard = require("@game/ReplicatedStorage/Client/UI/CounterBoard")

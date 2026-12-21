@@ -15,7 +15,7 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 ---
 
-## 1. 이름 붙은 묶음 — `q.Store`
+## 1. 이름 붙은 소스 묶음 — `q.Store`
 
 ```luau skip
 const settings = q.Store({
@@ -97,7 +97,7 @@ Counter는 Settings로 settings를 꺼냅니다.
 
 <TabItem label="Counter.luau">
 
-```luau
+```luau collapse={4-8,11-35}
 -- 새 파일: ReplicatedStorage/Client/UI/Counter
 const q = require("./Quad")
 const Settings = require("./Settings")
@@ -150,7 +150,7 @@ end
 
 <TabItem label="CounterBoard.luau">
 
-```luau
+```luau collapse={2-7,9-22}
 -- 새 파일: ReplicatedStorage/Client/UI/CounterBoard
 const q = require("./Quad")
 const Counter = require("./Counter")
@@ -180,7 +180,7 @@ end
 
 <TabItem label="Main.client.luau">
 
-```luau
+```luau collapse={1-6,10-15}
 -- 파일 머리: 01장의 줄 아래에 생성자와 CounterBoard, Settings를 둔다
 const TextButton = q.Elem "TextButton"
 const CounterBoard = require("@game/ReplicatedStorage/Client/UI/CounterBoard")

@@ -22,7 +22,7 @@ const cardPre = q.PreRef<<Frame?>>(nil)
 
 `q.Ref`와 나란히 놓아 봅니다. 둘 다 카드의 라벨과 버튼 뒤에 놓습니다.
 
-```luau
+```luau collapse={1-10,24-49}
 -- 파일 머리
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"
@@ -120,7 +120,7 @@ const cardPost = q.PostRef<<Frame?>>(nil)
 
 이번에는 부모도 찍습니다.
 
-```luau
+```luau collapse={1-10,20-43}
 -- 파일 머리
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"
@@ -233,7 +233,7 @@ PostRef: 자식 3 개, 부모 nil
 
 세 훅을 모아 보면 이렇습니다.
 
-```luau
+```luau collapse={1-11,22-45}
 -- 파일 머리
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"

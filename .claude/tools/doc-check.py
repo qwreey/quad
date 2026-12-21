@@ -401,7 +401,7 @@ def check_md_links(docs):
 
 
 LUAU_FENCE = re.compile(r'^\s*`{3,}luau(?:[ \t]+(.*?))?[ \t]*$')
-LUAU_MARK = re.compile(r'^(continue|skip|no-run|error=Quad\d{4})$')
+LUAU_MARK = re.compile(r'^(continue|skip|no-run|error=Quad\d{4}|collapse=\{\d+-\d+(?:,\d+-\d+)*\})$')
 
 
 def check_luau_fences():
@@ -424,7 +424,9 @@ def check_luau_fences():
                 marks = m.group(1).split()
                 for mk in marks:
                     if not LUAU_MARK.match(mk):
-                        errors.append(f"{rel(path)}:{ln}  luau 펜스 표시 {mk!r}는 어휘 밖 (continue·skip·no-run·error=QuadNNNN)")
+                        errors.append(f"{rel(path)}:{ln}  luau 펜스 표시 {mk!r}는 어휘 밖 (continue·skip·no-run·error=QuadNNNN·collapse={{A-B,C-D}})")
+                # collapse는 화면에서 접을 줄만 정한다 - 검사·실행에는 영향이 없어 skip과도 같이 쓴다
+                marks = [mk for mk in marks if not mk.startswith('collapse=')]
                 if 'skip' in marks and len(marks) > 1:
                     errors.append(f"{rel(path)}:{ln}  luau 펜스 `skip`은 다른 표시와 같이 쓰지 않는다")
 

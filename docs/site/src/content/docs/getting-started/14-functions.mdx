@@ -81,7 +81,7 @@ const comboColor = combo:Apply(warnColor)
 
 <TabItem label="Counter.luau">
 
-```luau
+```luau collapse={2-7,19-41,43-51}
 -- 새 파일: ReplicatedStorage/Client/UI/Counter
 const q = require("./Quad")
 
@@ -140,7 +140,7 @@ end
 
 <TabItem label="Main.client.luau">
 
-```luau
+```luau collapse={1-6,8-17}
 -- 파일 머리: 01장의 줄 아래에 생성자와 Counter를 둔다
 const Frame = q.Elem "Frame"
 const UIListLayout = q.Elem "UIListLayout"
@@ -190,7 +190,7 @@ accent(색)도 highlightColor(10)처럼 함수를 돌려줍니다. 그 함수는
 
 어느 Modifier에 붙여도 그 위에 두 필드만 덮어씁니다. 원래 스타일은 그대로라서, 기본 스타일 하나에 여러 강조를 덧입혀 쓸 수 있습니다. 색 대신 소스를 넘기면 그 값을 따라갑니다.
 
-```luau
+```luau collapse={2-8}
 -- 새 예시: 별도 스크립트
 const TextButton = q.Elem "TextButton"
 
@@ -221,9 +221,9 @@ accentColor:Set(Color3.fromRGB(240, 60, 60))
 
 ## 4. 컴포넌트에 함수 넘기기
 
-[12장 5절](/getting-started/12-components/#5-안쪽-인스턴스에-덧붙일-것-받기--qspread)의 묶음은 부르는 쪽이 미리 만들어 넘깁니다. 그래서 컴포넌트 안에서 만든 count는 묶음에 쓸 수 없습니다.
+[12장 5절](/getting-started/12-components/#5-버튼에-적을-것을-넘겨받기--qspread)의 Spread는 부르는 쪽이 미리 만들어 넘깁니다. 그래서 컴포넌트 안에서 만든 count는 Spread에 쓸 수 없습니다.
 
-count를 보고 정해야 한다면 묶음 대신 함수를 넘깁니다. 컴포넌트가 그 함수에 count를 건넵니다.
+count를 보고 정해야 한다면 Spread 대신 함수를 넘깁니다. 컴포넌트가 그 함수에 count를 건넵니다.
 
 ```luau skip
         TextButton {
@@ -245,13 +245,13 @@ count를 보고 정해야 한다면 묶음 대신 함수를 넘깁니다. 컴포
     end,
 ```
 
-부르는 쪽은 count를 받아, 그것으로 만든 묶음을 돌려줍니다. 여기서는 count를 따라 커지는 TextSize와, count를 찍는 옵저버를 담았습니다.
+부르는 쪽은 count를 받아, 그것으로 만든 Spread를 돌려줍니다. 여기서는 count를 따라 커지는 TextSize와, count를 찍는 옵저버를 적었습니다.
 
 함수가 돌려주는 것은 숫자 키 자리에 놓을 수 있는 것이면 됩니다. 옵저버 하나만 돌려줘도 되고, 여럿이면 이렇게 `q.Spread`로 묶습니다.
 
 모아 보면 이렇습니다.
 
-```luau
+```luau collapse={2-12,19-25}
 -- 새 예시: 별도 스크립트
 const Frame = q.Elem "Frame"
 const TextButton = q.Elem "TextButton"

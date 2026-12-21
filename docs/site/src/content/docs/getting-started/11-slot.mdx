@@ -5,7 +5,7 @@ description: "숫자 키의 한 자리를 Slot으로 잡아 두고 자식을 넣
 
 import { Quiz, QuizResults } from 'starlight-quiz/components';
 
-> **대상 독자**: [10. 스타일을 값으로 들고 다니기](/getting-started/10-modifier/)를 끝낸 개발자  
+> **대상 독자**: [10. 적을 것을 값으로 들고 다니기](/getting-started/10-modifier/)를 끝낸 개발자  
 > **목표**: 만들어 놓은 화면에 자식을 나중에 넣고 빼기
 
 지금까지 자식은 만들 때 한 번 적었습니다. 이 장에서는 화면을 만든 뒤에 자식을 넣고 뺍니다.
@@ -227,7 +227,7 @@ innerSlotB:Add(TextLabel { Text = "맨 앞" }, 1)
 print(item.LayoutOrder)   --> 8
 ```
 
-**실행하면** 6으로 놓이고, 앞의 innerSlotA가 늘거나 innerSlotB 맨 앞에 원소가 끼어들 때마다 따라갑니다.
+**실행하면** 6으로 놓입니다. item 앞에 InnerElem1, InnerElem2, InnerElem4, OuterElem, InnerElem3 다섯이 놓여 있기 때문입니다. 그 뒤로 앞의 innerSlotA가 늘거나 innerSlotB 맨 앞에 원소가 끼어들 때마다 따라갑니다.
 
 그 원소 앞에 몇 자리가 놓이는지 셀 수 있다면 감싸지 않아도 됩니다. 앞에 놓이는 것이 슬롯 head 하나라면, 앞의 자리 수는 innerSlotB.Offset + head.Length입니다. 둘 다 `:Compute`의 의존성으로 받습니다.
 
@@ -251,7 +251,7 @@ head:Remove(1)
 print(tail.LayoutOrder)   --> 6
 ```
 
-**실행하면** head에 넣고 뺄 때마다 tail의 LayoutOrder가 따라갑니다.
+**실행하면** 처음에는 6입니다. innerSlotB 앞에 다섯 자리(innerSlotA의 넷과 OuterElem)가 있고 head는 비어 있어, 5 + 0 + 1입니다. 그 뒤로 head에 넣고 뺄 때마다 tail의 LayoutOrder가 따라갑니다.
 
 ---
 
@@ -396,7 +396,7 @@ Frame { slot, Frame {}, q.Source(Frame {}) }
 q.Slot { slot, Frame {}, q.Source(Frame {}) }
 ```
 
-이렇게 슬롯과 인스턴스에 똑같이 들어가는 것을 이제부터 원소라고 부릅니다. 이 원소 개념은 다음 장에서도 사용되니 알아두세요.
+그래서 원소는 슬롯에 들어가는 것만이 아니라, 인스턴스의 숫자 키 자리에 들어가는 것까지 가리킵니다. 다음 장부터 이 뜻으로 씁니다.
 
 ---
 

@@ -15,6 +15,7 @@ status: active
 ## 사용자 몫
 
 - 문서 사이트 배포는 **보류** — 사람이 읽기 편한 문서로 다듬기 전에는 올리지 않는다(사용자: *"사람이 보기 편한 문서로 다듬기 전에는 당장은 올리지 말고 대기"* — 다른 회사원이 읽기 힘들다고 함: 사람이 쓴 것 같지 않은 서술, 어색한 퀴즈, 맥락 단위 크기·분절). 다듬는 방법은 desk 결정.
+- 문서 게시 전에 다시 읽을 것(사용자: *"나중 할 일로 두고 문서 퍼블리시 전에 보자"*) — 2026-12-21에 새로 쓴 시작하기 10장 2절(Spread, 2-1 순서, 2-2 겹칠 때와 맺는 문장, 장 제목)·12장 5절·04장 2절(`q.OnEvent`), 그리고 접힌 코드 블록의 모양(애매했던 곳: 06장 2절, 14장 4절, 15장 4절, 18장 2절).
 - 아이콘 팩 결정 — `research/icon-pack-plan.md`.
 - table-sim 리뷰 후속 — `feedback/table-sim-2026-10-16.md`.
 - round15 코드 품질 후보의 남은 것 — `qa-request/code-quality-review-round15.md` §7.
@@ -26,7 +27,9 @@ status: active
 
 ## 백로그
 
-- 문서 플레이그라운드(rur) — 메모로 미룸(사용자: *"플레이그라운드는 일단 메모로 옮겨놓고"*). 실측은 `audit/rur-probe-2026-11-23/REPORT.md`, 다음 단계 문항은 desk Q22.
+- Gemini 정독의 남은 지적(02장 `UICorner`, 번역투 문장, 되묻는 퀴즈, "모아 보면" 반복 등) — `audit/docs-readability-2026-12-21/README.md` "남은 것" 절.
+
+- 문서 플레이그라운드(rur) — 메모로 미룸(사용자: *"플레이그라운드는 일단 메모로 옮겨놓고"*). 실측은 `audit/rur-probe-2026-11-23/REPORT.md`, 한 달 뒤 재확인(quad 4.1.0이 손질 없이 돎, web 빌드는 미완)은 `audit/rur-probe-2026-12-21/REPORT.md`, 다음 단계 문항은 desk Q22.
 - 공개 타입의 호버 문서 주석(4.1.1에 실을 것, 급하지 않음)과 `q.Elem ""` 클래스 자동 완성이 느린 것 재기 — `research/hover-docs-plan.md`.
 - 착수 전 백로그(`quad-mock`·`quad-debug`·`fastscroll`·`spring`·렌더 스텝 op 등)는 루트 `ROADMAP.md` 백로그 절.
 - 문서 include 도구(`doc-include.py`, 가칭) — `research/doc-include-plan.md`, 구현 착수 전.

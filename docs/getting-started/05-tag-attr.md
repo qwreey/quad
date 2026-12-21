@@ -35,7 +35,7 @@ description: "카드의 숫자 키 자리에 값을 놓아 CollectionService 태
 
 모아 보면 이렇습니다.
 
-```luau
+```luau collapse={1-11,17-40}
 -- 파일 머리
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"
@@ -104,6 +104,13 @@ print(even:Contains("MyUI"), even:Contains("Even"))   --> true  true
 
 태그만 받는 `q.Tag.Merged(a, b)`도 있습니다. 문자열을 섞으면 에러라, 태그끼리만 합친다는 것을 분명히 할 때 씁니다.
 
+### 1-3. 여러 자리에 놓은 태그
+
+한 인스턴스의 숫자 키 자리 여러 곳에 태그를 놓아도 됩니다. 인스턴스에는 모든 자리의 이름을 합친 것이 붙습니다.
+
+- 어느 자리의 값이 바뀌면 합친 결과를 다시 구해, 새로 생긴 이름은 붙이고 없어진 이름은 뗍니다.
+- 그래서 같은 이름이 두 자리에 있을 때 한 자리에서 빠져도, 다른 자리에 남아 있으면 떨어지지 않습니다.
+
 ---
 
 ## 2. 값 심기 — `q.Attr`
@@ -127,7 +134,7 @@ Attribute를 지우려면 그 값을 `q.None`으로 바꿉니다.
 
 모아 보면 이렇습니다.
 
-```luau
+```luau collapse={1-10,20-46}
 -- 파일 머리
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"
@@ -203,7 +210,7 @@ print(box:GetAttribute("Pinned"))   --> true
 
 ### 2-2. 한 Attribute의 주인은 하나입니다
 
-태그와 다른 점이 하나 있습니다. 같은 이름의 태그는 여러 자리에서 붙여도 되지만, 같은 이름의 Attribute를 한 인스턴스의 두 자리에서 심으면 에러가 납니다. 한 Attribute의 주인은 하나입니다.
+태그와 다른 점이 하나 있습니다. 같은 이름의 태그는 1-3절처럼 여러 자리에서 붙여도 되지만, 같은 이름의 Attribute를 한 인스턴스의 두 자리에서 심으면 에러가 납니다. 한 Attribute의 주인은 하나입니다.
 
 ```luau skip
 const box = Frame {

@@ -101,14 +101,9 @@ Quad의 타입은 Luau의 새 솔버로만 검사됩니다. 아래 플래그 넷
 | `LuauSubtypingIterationLimit` | `100000` | 권장(위와 같이 넣습니다) |
 | `LuauTypeInferIterationLimit` | `1000000` | 권장(위와 같이 넣습니다) |
 
-한도 플래그 셋이 없어도 대부분의 코드는 검사됩니다. 없을 때 무너지는 것으로 확인된 자리는 조상 클래스 Modifier의 타입을 적은 자리 하나입니다.
+한도 플래그 셋은 없어도 대부분의 코드가 검사됩니다. 없으면 복잡한 타입을 적은 자리에서 검사가 무너질 수 있습니다. 무너진 자리는 에러 없이 자동완성이 안 나오거나, 마우스를 올린 타입이 `*error-type*`으로 보입니다.
 
-- 지역 변수: `local m: Modifier<GuiObject> = q.Modifier "GuiObject" ()`
-- 받는 자리: 파라미터 `m: Modifier<GuiButton>`
-
-한도에 걸린 자리는 편집기에서 에러 없이 무너지는 경우가 많습니다. props 안에서 자동완성이 안 나오거나, 마우스를 올린 타입이 `*error-type*`으로 보입니다.
-
-Studio의 스크립트 분석은 플래그를 바꿀 수 없습니다. Studio에서도 이 자리가 검사되게 하려면 지역 변수는 주석을 빼고, 받는 자리는 `ModifierInto<C>`([13장](/getting-started/13-component-types/))로 받습니다.
+Studio의 스크립트 분석은 플래그를 바꿀 수 없습니다.
 
 #### VS Code — Luau Language Server 확장
 

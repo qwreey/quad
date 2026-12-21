@@ -85,7 +85,7 @@ return q.Tween { Value = Color3.fromRGB(255, 215, 0), Time = 0.6 }
 모아 보면 이렇습니다.
 
 <!-- tabs: Counter.luau, Main.client.luau -->
-```luau
+```luau collapse={2-7,11-39,50-56}
 -- 새 파일: ReplicatedStorage/Client/UI/Counter
 const q = require("./Quad")
 
@@ -145,7 +145,7 @@ return function(props)
 end
 ```
 
-```luau
+```luau collapse={1-6,8-17}
 -- 파일 머리: 01장의 줄 아래에 생성자와 Counter를 둔다
 const Frame = q.Elem "Frame"
 const UIListLayout = q.Elem "UIListLayout"

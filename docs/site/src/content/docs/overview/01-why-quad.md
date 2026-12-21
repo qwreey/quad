@@ -275,7 +275,7 @@ Tween/Spring을 `Computed`의 입력으로 합성하던 코드는 그대로 옮�
   - **Roblox 네이티브 StyleSheet** — 이름으로 멀리서 거는 창구는 엔진이 이미 줍니다. `StyleRule`의 선택자가 곧 `CollectionService` 태그이기 때문입니다. 다만 적용 위치가 태그 선택자를 통해야 해서, 컴포넌트 코드 안에서 스타일을 **값으로 합성하거나 diff하기**는 어렵다고 보고 Modifier를 별도 축으로 뒀습니다 — 두 축은 배타적이지 않습니다.
 - **우리가 넘은 방법**: 재사용 스타일은 디스패치 **이전에 정적으로 평탄화되는** 불변 값(`Modifier`)이라 런타임 캐스케이드 계산이 없고, 핸들러는 key·value·타깃을 모두 받으며 우선순위 축은 열린 공간입니다. 라이브러리를 고치지 않고 다섯 번째 우선순위를 끼워 넣을 수 있습니다.
 - **알아 둘 것**: 이름으로 멀리서 일괄 적용하고 싶으시면 그 창구는 **엔진 쪽**입니다 — quad의 `q.Tag`가 선언한 태그(State에서 나온 태그도 됩니다)를 `StyleRule`의 선택자가 그대로 고르므로, 태그 위에 스타일시트를 얹어 바깥에서 모양을 갈아 끼우는 구성은 그대로 됩니다 → [05. 이름표와 속성](/getting-started/05-tag-attr/). Modifier가 더하는 것은 그 위의 두 번째 축입니다 — **합성되고, 코드로 diff되고, 텍스트로 이식되는** 스타일. 없어진 것은 id 하나를 겨냥하던 2.x의 `Style "Child" {}`뿐이고, 그 이관은 [quad 2.x에서 오는 분께](/overview/02-from-v1/)로 넘깁니다. Modifier 쪽 우선순위 규칙은 "숫자 키 자리에서 뒤에 온 것이 이김"과 "인라인 키가 무조건 이김" 둘뿐이라, 넘기는 쪽이 직접 배치하시면 됩니다.
-- **자세히**: [10. 스타일을 값으로 들고 다니기](/getting-started/10-modifier/), [Quadnomicon Vol. 8 — 확장 가능한 디스패치 엔진과 우선순위 파이프라인](/quadnomicon/08-extensible-dispatch-engine/)
+- **자세히**: [10. 적을 것을 값으로 들고 다니기](/getting-started/10-modifier/), [Quadnomicon Vol. 8 — 확장 가능한 디스패치 엔진과 우선순위 파이프라인](/quadnomicon/08-extensible-dispatch-engine/)
 
 ### (7) 렌더 백엔드를 부착식으로 만든다 — 코어에서 엔진 어휘를 뺀다
 

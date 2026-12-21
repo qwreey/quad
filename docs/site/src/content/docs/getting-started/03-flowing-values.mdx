@@ -36,7 +36,7 @@ label:Set("카운트: 1")
 
 모아 보면 이렇습니다.
 
-```luau
+```luau collapse={1-5,9-19}
 -- 파일 머리
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"
@@ -96,7 +96,7 @@ end)
 
 모아 보면 이렇습니다.
 
-```luau
+```luau collapse={1-5,17-28,31-34}
 -- 파일 머리
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"
@@ -198,9 +198,9 @@ count:SetIfChanged(2)  --> 계산 2
 
 `:SetIfChanged`는 값이 달라졌을 때만 넣고 알립니다.
 
-### 3-1. 담긴 표를 직접 고쳤을 때
+### 3-1. 담긴 테이블을 직접 고쳤을 때
 
-소스에 표를 담아 두고 그 표를 직접 고치면, 소스는 바뀐 줄 모릅니다. 고친 뒤 `:Emit`으로 알립니다.
+소스에 테이블을 담아 두고 그 테이블을 직접 고치면, 소스는 바뀐 줄 모릅니다. 고친 뒤 `:Emit`으로 알립니다.
 
 ```luau
 const items = q.Source({ "사과" })
@@ -241,13 +241,13 @@ print(itemsText:Get())
 
 <Quiz title={"같은 값을 넣을 때"}>
 
-소스 items에 표를 담고, items로 만든 `State<T>`를 라벨의 Text에 꽂아 두었습니다. `table.insert(items:Get(), "배")`를 한 뒤 `items:SetIfChanged(items:Get())`를 부르면 어떻게 되나요?
+소스 items에 테이블을 담고, items로 만든 `State<T>`를 라벨의 Text에 꽂아 두었습니다. `table.insert(items:Get(), "배")`를 한 뒤 `items:SetIfChanged(items:Get())`를 부르면 어떻게 되나요?
 
 - [ ] 다시 계산되어 라벨에 배가 보입니다
 - [x] 아무 일도 일어나지 않습니다
 - [ ] 같은 값을 넣었다는 에러가 납니다
 
-넣은 표가 담긴 표와 같은 표라서 `:SetIfChanged`는 같은 값으로 보고 건너뜁니다. 제자리에서 고친 표는 `:Emit()`으로 알립니다.
+넣은 것이 담겨 있던 바로 그 테이블이라서 `:SetIfChanged`는 같은 값으로 보고 건너뜁니다. 제자리에서 고친 테이블은 `:Emit()`으로 알립니다.
 
 </Quiz>
 
