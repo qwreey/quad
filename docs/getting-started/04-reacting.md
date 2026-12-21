@@ -1,6 +1,6 @@
 ---
 title: "04. 반응하기 — 이벤트"
-description: "버튼의 이벤트를 프로퍼티처럼 문자 키에 적어, 누를 때마다 Source의 값을 바꿉니다"
+description: "버튼의 이벤트를 프로퍼티처럼 문자 키에 적어 누를 때마다 Source의 값을 바꾸고, 같은 이벤트를 여럿이 받을 때는 q.OnEvent를 놓습니다"
 ---
 # [시작하기] 04. 반응하기 — 이벤트
 
@@ -72,6 +72,33 @@ card.Parent = screen
 
 ---
 
+## 2. 같은 이벤트를 여럿이 받을 때 — `q.OnEvent`
+
+문자 키에는 이벤트 하나에 함수 하나만 적을 수 있습니다. 같은 이벤트를 다른 함수도 받아야 한다면, 숫자 키 자리에 `q.OnEvent`를 놓습니다.
+
+```luau skip
+    TextButton {
+        Text = "+ 1",
+
+        Activated = function()
+            count:Set(count:Get() + 1)
+        end,
+
+        q.OnEvent "TextButton" "Activated" (function()
+            print("눌렀습니다")
+        end),
+    },
+```
+
+`q.OnEvent "TextButton" "Activated"`에 함수를 넘기면, 숫자 키 자리에 놓을 값이 됩니다. 클래스 이름과 이벤트 이름을 차례로 적습니다.
+
+- 몇 개든 놓을 수 있습니다.
+- 문자 키에 적은 함수와 함께 있어도 됩니다. 이벤트가 나면 모두 불립니다.
+
+**실행하면** 버튼을 누를 때마다 카운트가 오르고 `눌렀습니다`도 찍힙니다.
+
+---
+
 ## 이해 점검
 
 ```quiz
@@ -90,6 +117,7 @@ card.Parent = screen
 
 ## 더 알고 싶다면
 
+- `q.OnEvent`의 인자와 에러 — [레퍼런스: `q.OnEvent`](../reference/roblox/05-onchange.md#qonevent-class-name-fn)
 - 이벤트 콜백이 받는 인자, 이벤트 키에 줄 수 있는 값 — [레퍼런스: `q.Elem` — 문자 키](../reference/roblox/02-elem.md#문자-키--프로퍼티와-이벤트)
 - `RemoteEvent`나 `UserInputService` 입력으로 `Source`를 바꾸기 — [04. RemoteEvent와 엔진 입력을 상태로 브릿징하기](../how-to/04-network-and-input-bridge.md)
-- `--!strict`로 쓸 때 `:Compute` 결과에 적는 타입 — [01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md) 6절 끝 문단
+- `--!strict`로 쓸 때 `:Compute` 결과에 적는 타입 — [01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md) 6절의 "`--!strict`에서 더 적는 타입"

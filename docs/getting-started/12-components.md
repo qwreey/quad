@@ -1,6 +1,6 @@
 ---
 title: "12. 컴포넌트로 쪼개기"
-description: "카운터를 평범한 함수로 감싸 모듈로 옮기고, 상태를 밖에서 받고, Slot으로 자식을 넘겨받습니다"
+description: "카운터를 평범한 함수로 감싸 모듈로 옮기고, 상태와 자식을 밖에서 받고, 안쪽 인스턴스에 덧붙일 것을 q.Spread로 받습니다"
 ---
 # [시작하기] 12. 컴포넌트로 쪼개기
 
@@ -323,6 +323,98 @@ print(#card:GetChildren())   --> 1
 
 ---
 
+## 5. 안쪽 인스턴스에 덧붙일 것 받기 — `q.Spread`
+
+카운터의 버튼은 Counter 안에서 만들어져서, 부르는 쪽은 그 버튼에 손댈 수 없습니다. 버튼에 프로퍼티나 이벤트, 태그를 더 붙이게 하려면 `q.Spread`로 묶은 것을 props로 받습니다.
+
+```luau skip
+    ButtonSpread = q.Spread "TextButton" {
+        q.Tag("Primary"),
+        TextSize = 20,
+        MouseEnter = function()
+            print("버튼 위")
+        end,
+    },
+```
+
+`q.Spread "TextButton"`은 TextButton의 중괄호 안에 적을 것을 그대로 담은 묶음을 만듭니다. 문자 키도 숫자 키도 적을 수 있습니다.
+
+```luau skip
+        TextButton {
+            props.ButtonSpread or q.None,
+            Text = "+ 1",
+        },
+```
+
+받는 쪽은 그 묶음을 버튼의 숫자 키 자리에 놓습니다. 묶음에 담긴 것이 그 자리에 펼쳐집니다.
+
+[10장](./10-modifier.md)의 Modifier도 밖에서 받아 놓을 수 있지만, 담는 것이 다릅니다.
+
+- Modifier에는 프로퍼티만 담습니다.
+- Spread에는 이벤트, 태그, 자식, 옵저버처럼 중괄호 안에 적을 수 있는 것을 모두 담습니다.
+
+모아 보면 이렇습니다.
+
+```luau
+-- 새 예시: 별도 스크립트
+const Frame = q.Elem "Frame"
+const TextButton = q.Elem "TextButton"
+
+local function Stepper(props)
+    return Frame {
+        TextButton {
+            props.ButtonSpread or q.None,
+            Text = "+ 1",
+        },
+    }
+end
+
+const stepper = Stepper {
+    ButtonSpread = q.Spread "TextButton" {
+        q.Tag("Primary"),
+        TextSize = 20,
+        Text = "더하기",
+    },
+}
+
+const button = stepper:GetChildren()[1]
+print(game:GetService("CollectionService"):HasTag(button, "Primary"))   --> true
+print(button.TextSize)   --> 20
+print(button.Text)       --> + 1
+```
+
+**실행하면** true, 20, + 1이 찍힙니다. 태그와 TextSize는 묶음에서 왔습니다. Text는 묶음에도 있지만, 버튼에 직접 적은 문자 키가 이겨서 "+ 1"입니다. Stepper가 직접 적어 둔 것은 부르는 쪽이 바꿀 수 없습니다.
+
+이벤트도 같습니다. 버튼이 `Activated`를 문자 키로 받고 있으면, 묶음에 문자 키로 적은 `Activated`는 불리지 않습니다. 둘 다 불리게 하려면 묶음에는 [04장 2절](./04-reacting.md#2-같은-이벤트를-여럿이-받을-때--qonevent)의 `q.OnEvent`로 담습니다.
+
+### 5-1. 묶음 안에 묶음 놓기
+
+`q.Spread`의 중괄호 안에 다른 묶음을 놓으면, 만들 때 그 자리에 풀어 담습니다. 묶음 안에 묶음이 남지 않고 하나가 됩니다.
+
+```luau
+-- 새 예시: 별도 스크립트
+const TextButton = q.Elem "TextButton"
+
+const big = q.Spread "TextButton" {
+    TextSize = 20,
+}
+
+const primary = q.Spread "TextButton" {
+    big,
+    q.Tag("Primary"),
+    Text = "확인",
+}
+
+const button = TextButton { primary }
+print(button.TextSize, button.Text)   --> 20  확인
+```
+
+**실행하면** 20과 확인이 찍힙니다. primary에는 big의 TextSize까지 들어 있습니다.
+
+그래서 받은 묶음에 자기 것을 더해 안쪽 컴포넌트로 다시 넘길 수 있습니다.
+
+---
+
 ## 이해 점검
 
 ```quiz
@@ -342,6 +434,7 @@ print(#card:GetChildren())   --> 1
 ## 더 알고 싶다면
 
 - 바깥에서 Modifier, Ref, 자식을 받는 컴포넌트의 규약, 문자 키와 숫자 키에 각각 올 수 있는 것, `--!strict`에서 props에 타입 붙이기 — [01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md)
+- `q.Spread`에 담을 수 있는 것, Spread와 Modifier가 겹칠 때의 순서, 묶음에 묶음을 덧붙이는 `:Append` — [레퍼런스: `q.Spread`](../reference/roblox/03-modifier-spread.md#qspread-class-props)
 - 구멍이 어디서 어떤 에러를 내는지 — [10. 에러 읽는 법](../how-to/10-debugging-and-troubleshooting.md) 함정 1
 - 숫자 키 자리에 올 수 있는 값 전부 — [레퍼런스: q.Elem](../reference/roblox/02-elem.md#숫자-키--자식과-디스크립터)
 - 값 여럿에 검증과 제출이 붙는 폼 — [02. 폼 유효성 검사와 제출 버튼 제어](../how-to/02-form-validation-pattern.md)

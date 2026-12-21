@@ -13,7 +13,7 @@ description: "시작하기에서 만든 것을 장마다 한 줄로 되짚고, �
 - [01](/getting-started/01-setup/) 설정 모듈에서 `q`를 만들고, 진입점에서 ScreenGui에 첫 글씨를 띄웠습니다.
 - [02](/getting-started/02-first-screen/) 생성자를 파일 머리에 꺼내 두고 카드를 만들었습니다. 문자 키는 프로퍼티, 숫자 키는 자식입니다.
 - [03](/getting-started/03-flowing-values/) `Source<T>`를 프로퍼티에 꽂고, `:Compute`로 가공한 `State<T>`를 만들었습니다. `:Set`·`:SetIfChanged`·`:Emit`이 언제 다시 계산하게 하는지도 봤습니다.
-- [04](/getting-started/04-reacting/) 버튼의 이벤트를 문자 키에 적어, 누를 때마다 카운트를 올렸습니다.
+- [04](/getting-started/04-reacting/) 버튼의 이벤트를 문자 키에 적어, 누를 때마다 카운트를 올렸습니다. 같은 이벤트를 여럿이 받을 때는 `q.OnEvent`를 숫자 키 자리에 놓았습니다.
 - [05](/getting-started/05-tag-attr/) `q.Tag`와 `q.Attr`를 숫자 키 자리에 놓아 태그와 Attribute를 달고, 값을 따라 바뀌게 했습니다.
 - [06](/getting-started/06-flowing-back/) 입력창처럼 엔진이 바꾼 프로퍼티를 `q.OnChange`로 받아 소스에 넣고, 그대로 넣을 때는 줄임 `q.Out`을 썼습니다.
 - [07](/getting-started/07-ref/) 만들어진 인스턴스를 `Ref<T>`로 받고, 채워질 때를 `:Callback`·`:Wait`로 알았습니다.
@@ -21,9 +21,9 @@ description: "시작하기에서 만든 것을 장마다 한 줄로 되짚고, �
 - [09](/getting-started/09-lifecycle-hooks/) 만들어질 때, 다 만들어졌을 때, 없어질 때를 `q.PreRef`·`q.PostRef`·이펙트의 뒤처리로 잡고, 같은 일을 `q.OnCreated`·`q.OnRendered`·`q.OnDestroyed` 한 줄로 줄였습니다.
 - [10](/getting-started/10-modifier/) 프로퍼티 묶음을 `Modifier`로 빼서 숫자 키 자리에 놓고, setter로 조금 바꾼 묶음을 만들었습니다.
 - [11](/getting-started/11-slot/) `Slot<T>`로 자식이 들어갈 자리를 잡아 넣고 뺐습니다. 자식 하나만 갈아 끼울 때는 그 자리에 `State<T>`를 놓았습니다.
-- [12](/getting-started/12-components/) 카운터를 props를 받는 함수, 곧 컴포넌트로 묶고, 소스와 자식을 밖에서 받았습니다.
+- [12](/getting-started/12-components/) 카운터를 props를 받는 함수, 곧 컴포넌트로 묶고, 소스와 자식을 밖에서 받았습니다. 안쪽 버튼에 덧붙일 것은 `q.Spread`로 받았습니다.
 - [13](/getting-started/13-component-types/) `--!strict`에서 컴포넌트에 타입을 붙이고, 넘겨받는 자리는 마커로 받았습니다.
-- [14](/getting-started/14-functions/) `:Apply`로 `q.Operator` 계산을 값 뒤에 붙이고, 같은 모양의 함수를 직접 만들어 색 규칙과 스타일을 여러 곳에 붙였습니다.
+- [14](/getting-started/14-functions/) `:Apply`로 `q.Operator` 계산을 값 뒤에 붙이고, 같은 모양의 함수를 직접 만들어 색 규칙과 스타일을 여러 곳에 붙였습니다. 컴포넌트에 함수를 넘겨 안에서 만든 값도 받아 썼습니다.
 - [15](/getting-started/15-lists/) `Slot:List`로 데이터 배열에 맞춰 카운터를 만들고 지웠습니다. 원소가 하나뿐이면 `:Single`입니다.
 - [16](/getting-started/16-context/) `Context`에 값을 담아, 중간 컴포넌트가 몰라도 아래까지 넘겼습니다.
 - [17](/getting-started/17-store/) `q.Store`로 소스 여럿을 묶어 Context에 싣고, 이미 뜬 카운터까지 보폭이 바뀌게 했습니다.

@@ -1,6 +1,6 @@
 ---
 title: "14. 함수로 묶기 — :Apply"
-description: ":Apply로 q.Operator 계산을 붙이고, 같은 모양의 함수를 직접 만들어 State와 Modifier에 붙입니다"
+description: ":Apply로 q.Operator 계산을 붙이고, 같은 모양의 함수를 직접 만들어 State와 Modifier에 붙이고, 컴포넌트에 함수를 넘겨 안쪽 값을 받아 씁니다"
 ---
 # [시작하기] 14. 함수로 묶기 — :Apply
 
@@ -205,7 +205,87 @@ accentColor:Set(Color3.fromRGB(240, 60, 60))
 
 ---
 
-## 4. 어디서 불러도 됩니다
+## 4. 컴포넌트에 함수 넘기기
+
+[12장 5절](./12-components.md#5-안쪽-인스턴스에-덧붙일-것-받기--qspread)의 묶음은 부르는 쪽이 미리 만들어 넘깁니다. 그래서 컴포넌트 안에서 만든 count는 묶음에 쓸 수 없습니다.
+
+count를 보고 정해야 한다면 묶음 대신 함수를 넘깁니다. 컴포넌트가 그 함수에 count를 건넵니다.
+
+```luau skip
+        TextButton {
+            if props.Button then props.Button(count) else q.None,
+            Text = "+ 1",
+        },
+```
+
+받는 쪽은 `props.Button`이 있으면 count를 넘겨 부르고, 돌려받은 것을 버튼의 숫자 키 자리에 놓습니다.
+
+```luau skip
+    Button = function(count)
+        return q.Spread "TextButton" {
+            TextSize = count:Apply(growBy(2)),
+            count:Observer(function(c)
+                print("지금:", c:Get())
+            end),
+        }
+    end,
+```
+
+부르는 쪽은 count를 받아, 그것으로 만든 묶음을 돌려줍니다. 여기서는 count를 따라 커지는 TextSize와, count를 찍는 옵저버를 담았습니다.
+
+함수가 돌려주는 것은 숫자 키 자리에 놓을 수 있는 것이면 됩니다. 옵저버 하나만 돌려줘도 되고, 여럿이면 이렇게 `q.Spread`로 묶습니다.
+
+모아 보면 이렇습니다.
+
+```luau
+-- 새 예시: 별도 스크립트
+const Frame = q.Elem "Frame"
+const TextButton = q.Elem "TextButton"
+
+local function growBy(step)
+    return function(state)
+        return state:Compute(function(c)
+            return 14 + c:Get() * step
+        end)
+    end
+end
+
+local function Stepper(props)
+    const count = q.Source(0)
+
+    return Frame {
+        TextButton {
+            if props.Button then props.Button(count) else q.None,
+            Text = "+ 1",
+
+            Activated = function()
+                count:Set(count:Get() + 1)
+            end,
+        },
+    }
+end
+
+const stepper = Stepper {
+    Button = function(count)
+        return q.Spread "TextButton" {
+            TextSize = count:Apply(growBy(2)),
+            count:Observer(function(c)
+                print("지금:", c:Get())
+            end),
+        }
+    end,
+}
+--> 지금: 0
+
+const button = stepper:GetChildren()[1]
+print(button.TextSize)   --> 14
+```
+
+**실행하면** 만들어질 때 `지금: 0`이 찍히고 TextSize는 14입니다. 버튼을 누를 때마다 `지금: 1`, `지금: 2`가 찍히고 글자가 2씩 커집니다.
+
+---
+
+## 5. 어디서 불러도 됩니다
 
 ```luau skip
 const extra = if props.Verbose

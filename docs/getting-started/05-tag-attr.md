@@ -7,7 +7,7 @@ description: "카드의 숫자 키 자리에 값을 놓아 CollectionService 태
 > **대상 독자**: [04. 반응하기](./04-reacting.md)를 끝낸 개발자  
 > **목표**: 카드에 태그와 Attribute를 달고, 값을 따라 바뀌게 하기
 
-지금까지 숫자 키 자리에는 자식만 넣었습니다. 이 장에서는 인스턴스 자신에 붙는 표시 둘을 넣습니다. CollectionService의 태그와 인스턴스의 Attribute입니다.
+지금까지 숫자 키 자리에는 자식과 `q.OnEvent`를 놓았습니다. 이 장에서는 인스턴스 자신에 붙는 표시 둘을 놓습니다. CollectionService의 태그와 인스턴스의 Attribute입니다.
 
 ---
 
