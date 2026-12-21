@@ -101,12 +101,12 @@ do
 	end)
 	assert(not okVer, "a version-mismatched quad must be rejected at install")
 	assert(
-		string.find(tostring(errVer), "version pattern '4.0^.0^'", 1, true) ~= nil,
+		string.find(tostring(errVer), "version pattern '4.1^.0^'", 1, true) ~= nil,
 		"message names the pattern: " .. tostring(errVer)
 	)
 	assert(string.find(tostring(errVer), "got '9.9.9'", 1, true) ~= nil, "message names the actual version")
 	mock.assertBlamesUser(errVer, SPEC_FILE, "version mismatch", errVerLine); -- 실패한 설치가 슬롯을 안 잡았으니 정정 후 재시도 완주 -- Ref: H-307
-	(wrongVersion :: any).Version = "4.0.0"
+	(wrongVersion :: any).Version = "4.1.0"
 	local fixed = (wrongVersion :: any):UseProvider(QuadRoblox)
 	assert(type(fixed.Elem) == "function", "corrected version installs fully on retry")
 	print("PASS")

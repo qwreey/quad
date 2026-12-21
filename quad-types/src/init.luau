@@ -786,7 +786,7 @@ export type Backend = {
 --#region Quad
 --- The public surface quad-base implements.
 export type Quad = {
-	Version: "4.0.0", -- keep equal to quad-base/pesde.toml's version
+	Version: "4.1.0", -- keep equal to quad-base/pesde.toml's version
 	read __quadModule: true, -- the QuadMarker brand (a library entry takes the game's q as QuadMarker)
 	debug: boolean,
 	-- Ref: 2026-10-20

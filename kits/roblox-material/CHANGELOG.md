@@ -8,6 +8,10 @@
 
 _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다. 비어 있으면 게시된 최신 버전이 곧 현재 상태입니다._
 
+---
+
+## [4.1.0] - 2026-12-21
+
 ### Changed
 
 - 진입 함수 `require(<킷>/src)(q)`가 `q`를 `QuadMarker`로 받습니다 — 게임의 `q`가 킷과 다른 `quad_types` 사본에서 타입을 얻어도 strict에서 타입 에러가 나지 않습니다. q가 아닌 값을 넘기면 `Material: pass the game's q …` 에러가 그 호출 줄을 짚습니다(quad 4.1.0 이상).
@@ -26,8 +30,6 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 - `Button`·`IconButton`의 잘못된 `Variant`, `FAB`의 잘못된 `Size`·`Color`가 알아보기 힘든 nil 에러로 죽던 것 — `Material.<이름>: …` 사용 에러로 호출한 줄을 가리킵니다.
 - `DatePicker.Modal.open`·`TimePicker.Modal.open`을 인자 없이 부르면 죽던 것 — 머리 설명대로 인자는 생략할 수 있습니다(옵션 타입 필드도 `read`).
 - `IconButton`(`TouchTarget`)의 48×48 크기와 `Tooltip.Plain`의 크기가 인라인이라 넘긴 `Modifier`로 못 바꾸던 것 — 이제 넘긴 Modifier가 이깁니다.
-
----
 
 ## [4.0.0] - 2026-11-04
 

@@ -48,7 +48,7 @@ default = "https://github.com/pesde-pkg/index"
 environment = "luau"
 
 [dependencies]
-quad_base = { name = "qwreey/quad_base", version = "^4.0.0" }
+quad_base = { name = "qwreey/quad_base", version = "^4.1.0" }
 ```
 
 ```bash

@@ -150,7 +150,7 @@ local function New(): Quad
 			Spread = SpreadModule.Spread,
 			Mapper = nil :: any,
 		},
-		Version = "4.0.0",
+		Version = "4.1.0",
 		-- the QuadMarker brand: a library entry slot takes the game's q as `QuadMarker` and checks this field at run
 		-- time (quad-types QuadMarker).
 		-- Ref: H-973

@@ -13,7 +13,7 @@ description: "pesde와 Rojo로 Quad를 프로젝트에 깔고, 새 솔버 플래
 
 | 설치 방법 | 추천 대상 | 필요한 도구 | 상태 |
 |---|---|---|---|
-| **1. pesde + Rojo** | Luau 패키지 매니저를 쓰는 프로젝트 | `pesde`, `rojo` | **제공 중** (4.0.0) |
+| **1. pesde + Rojo** | Luau 패키지 매니저를 쓰는 프로젝트 | `pesde`, `rojo` | **제공 중** (4.1.0) |
 | **2. Wally + Rojo** | 이미 Wally를 쓰고 있는 프로젝트 | `wally`, `rojo` | 미제공 |
 | **3. Standalone `.rbxm`** | CLI 도구 없이 Studio만 쓰는 경우 | 없음 | 미제공 |
 
@@ -29,9 +29,9 @@ description: "pesde와 Rojo로 Quad를 프로젝트에 깔고, 새 솔버 플래
 
 ```toml
 [dependencies]
-quad_base = { name = "qwreey/quad_base", version = "^4.0.0" }
-quad_roblox = { name = "qwreey/quad_roblox", version = "^4.0.0" }
-quad_types = { name = "qwreey/quad_types", version = "^4.0.0" }
+quad_base = { name = "qwreey/quad_base", version = "^4.1.0" }
+quad_roblox = { name = "qwreey/quad_roblox", version = "^4.1.0" }
+quad_types = { name = "qwreey/quad_types", version = "^4.1.0" }
 ```
 
 이 의존성 셋은 각각 다음 역할을 합니다.

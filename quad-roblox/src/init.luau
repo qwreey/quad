@@ -33,9 +33,9 @@ local RobloxTypes = require("./roblox_packages/quad_roblox_types")
 -- Floor within the current major - base minors/patches at or above this release pass
 -- (major has no `^`: a post-release BREAKING bumps it for real). `check-version.py bump` rewrites the floor.
 -- Ref: 2026-09-15
-local VERSION_PATTERN = "4.0^.0^"
+local VERSION_PATTERN = "4.1^.0^"
 -- this package's own version, written into `Backend.provider` for `q:AssertProvider` (kept equal to pesde.toml by check-version.py)
-local VERSION = "4.0.0"
+local VERSION = "4.1.0"
 
 -- The public types live in the value-free package `quad_roblox_types`; every name stays reachable here so a game's
 -- `QuadRoblox.Modifier<Frame>` and a kit's `RobloxTypes.Modifier<Frame>` are the same type.

@@ -1,5 +1,5 @@
 name = "qwreey/quad_roblox_types"
-version = "4.0.0"
+version = "4.1.0"
 description = "quad — public types of the Roblox backend (no implementation); libraries that take the game's q depend on this instead of quad_roblox"
 includes = ["src/**", "README.md", "LICENSE", "pesde.toml"]
 license = "MIT"

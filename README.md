@@ -19,12 +19,12 @@ Roblox 엔진용 **DOMless UI 렌더러**입니다. 가상 DOM 없이 반응형 
 
 ```toml
 [dependencies]
-quad_base = { name = "qwreey/quad_base", version = "^4.0.0" }
-quad_roblox = { name = "qwreey/quad_roblox", version = "^4.0.0" }
-quad_types = { name = "qwreey/quad_types", version = "^4.0.0" }
+quad_base = { name = "qwreey/quad_base", version = "^4.1.0" }
+quad_roblox = { name = "qwreey/quad_roblox", version = "^4.1.0" }
+quad_types = { name = "qwreey/quad_types", version = "^4.1.0" }
 ```
 
-> **[2026-11-04 기준]** pesde 레지스트리에 `4.0.0`이 게시돼 있습니다(문서: <https://quad.qwreey.moe/>). 2.x는 예전 quad(`master` 브랜치)의 번호입니다. Rojo 매핑(`roblox_packages` 하나)과 타입 검사 플래그(새 솔버 필수·한도 셋 권장)는 [설치 문서](./docs/getting-started/00-installation.md)를 보세요.
+> **[2026-12-21 기준]** pesde 레지스트리에 `4.1.0`이 게시돼 있습니다(문서: <https://quad.qwreey.moe/>). 2.x는 예전 quad(`master` 브랜치)의 번호입니다. Rojo 매핑(`roblox_packages` 하나)과 타입 검사 플래그(새 솔버 필수·한도 셋 권장)는 [설치 문서](./docs/getting-started/00-installation.md)를 보세요.
 
 ## 첫 줄
 

@@ -11,6 +11,10 @@ description: "릴리즈마다 무엇이 생기고 바뀌고 없어졌는지 — 
 
 _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다. 비어 있으면 게시된 최신 버전이 곧 현재 상태입니다._
 
+---
+
+## [4.1.0] - 2026-12-21
+
 ### Changed
 
 - 지원하는 luau-lsp 최소 버전을 1.70.1로 올렸습니다(Roblox Studio 스크립트 분석기와 같은 동작). 1.69.0에서만 필요했던 우회 중 `type-version-check`의 프라이밍(모듈 안에서 `CheckVersion`을 한 번 인스턴스화하던 별칭)을 걷어, luau-lsp 1.69.0 `analyze`(모든 FFlag 켬)에서는 `CheckedQuad`의 틀린 버전 패턴 진단이 더 이상 뜨지 않습니다. `CheckVersion`의 `tag` 선검사는 1.70.1에서도 가장 단순한 꼴이라 그대로 두었고, 타입 표면의 Deny 목록은 1.69.0 우회가 아니라 정책이라 바뀌지 않습니다.
@@ -41,8 +45,6 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 - `q.Elem("Frame", props)`처럼 `q.Elem`·`q.Modifier`·`q.Spread`·`q.Mapper`의 클래스 단계에 인자를 둘 넘기면 props가 조용히 버려지고 먼 곳에서 실패하던 것 — 이제 그 호출에서 `Quad0281`.
 - `Quad0055`(등록 안 된 클래스로 `mod:As<Class>()`)의 메시지가 `:As(name)`을 우회로로 안내하던 것 — `:As(name)`도 같은 등록을 요구합니다.
 - `Debounce`/`Throttle`의 `Handle`이 `RefInMarker<GateHandle?>?`가 되어, 다른 클래스의 Ref(`q.Ref<<Frame?>>(nil)`)가 타입 검사를 통과하고 런타임에서야 실패하던 것이 타입에서 막힙니다.
-
----
 
 ## [4.0.0] - 2026-11-04
 

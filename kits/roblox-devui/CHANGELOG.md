@@ -8,6 +8,10 @@
 
 _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다. 비어 있으면 게시된 최신 버전이 곧 현재 상태입니다._
 
+---
+
+## [4.1.0] - 2026-12-21
+
 ### Added
 
 - `Split`과 `Pane` — 창 안(또는 아무 Frame 안)을 손잡이로 크기를 바꾸는 칸으로 나눕니다. `Split`은 두 쪽 `First`와 `Second`(둘 다 필수, 각각 `Pane`이나 `Split`)를 `Axis`(`"LeftRight"` | `"TopBottom"`, State도 받음)로 나누고 `InitialRatio`로 `First`의 처음 몫을 정합니다(그 뒤로는 사용자가 끈 비율이 이김). 손잡이를 끌면 바로 양옆 두 칸만 바뀌고, 칸은 `MinSize`, `Title`(머리 줄), `Collapsible`(접는 화살표), `Collapsed`(두 방향), `Visible`를 받습니다. 접기 규칙과 최소 크기 양보는 창 분할과 같습니다. 바깥 `Split`의 `SavedLayout`(두 방향 Source)이 비율과 접힘을 이름으로 평평하게 내주고 받습니다(`SplitLayout`). 타입 `PaneProps`, `SplitProps`, `SplitAxis`, `SplitLayout`.
@@ -35,8 +39,6 @@ _아직 게시되지 않은 변경입니다 — 다음 릴리즈에 실립니다
 - 터치로 누른 채 손가락이 이웃 요소로 들어가면 그 요소의 `Interaction.drag`가 끌기를 새로 시작하던 것(`OnBegin`이 불림) — 엔진은 이때 같은 터치를 그 요소의 `InputBegan`으로 상태 Change로 다시 보냅니다. 이제 `UserInputState`가 Begin인 입력만 누름으로 봅니다. `Interaction.pointerDown`, `Interaction.hover`의 `Pressed`, 창 관리자의 누르면 앞으로 올리기도 같습니다.
 - 창 탭 묶음(분할 칸 포함)의 최소 크기가 닫힌 탭의 `MinSize`까지 쳐서 묶음이 그만큼 줄지 않던 것 — 이제 열린 창만 칩니다(`NoResize`·`NoCollapse`와 같은 기준). 닫힌 탭을 다시 열 때 묶음이 그 창의 최소 크기보다 작으면 그만큼 커집니다(떠 있으면 크기, 붙어 있으면 패널 너비). 배치 가져오기가 연 창은 키우지 않습니다.
 - `MenuBar`가 창보다 넓으면 창 밖으로 그려지던 것 — 이제 메뉴바 끝에서 잘립니다. 잘린 제목은 보이지 않고 눌리지 않습니다(메뉴가 열린 동안 다른 제목을 눌러 바꾸는 것도 포함). 열린 메뉴 팝업은 Overlay 층에 그려져 잘리지 않습니다.
-
----
 
 ## [4.0.0] - 2026-11-04
 
