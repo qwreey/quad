@@ -123,7 +123,9 @@ COPY_TOP = list(MEMBERS) + ['kits', 'scripts', 'pesde.toml', 'LICENSE', 'README.
                             # 핀 툴체인, strict 모드가 스테이징에도 적용되게 - 없으면 `mise exec`가
                             # 전역 pesde(0.7.3)로 떨어지고 luau-analyze가 nonstrict로 돈다(실측: 0.7.3 배너)
                             # Ref: 2026-09-10
-                            'mise.toml', '.luaurc']
+                            'mise.toml', '.luaurc',
+                            # test.sh runs `stylua --check`; without its config every file fails to parse
+                            'stylua.toml', '.styluaignore']
 TWIN_PREFIX = 'rbx-'
 # The two general-purpose packages: published with every release while they ride the lockstep (their
 # version is below INDEPENDENT_FROM -`check-version.py`) and with the INDEPENDENT_FROM release itself, only when

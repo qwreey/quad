@@ -18,9 +18,25 @@ START = re.compile(r"^\s*--\s*@start-replace:\s*(\S+)#(\w+)(\s+\S.*)?$")
 END = re.compile(r"^\s*--\s*@end-replace\s*$")
 
 
+SKIP_DIRS = {"luau_packages", "roblox_packages", "lune_packages", "node_modules"}
+
+
 def tracked_luau() -> list[str]:
-    out = subprocess.run(["git", "ls-files", "*.luau"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    return [p for p in out.splitlines() if p]
+    """The .luau files to scan.
+
+    Git's tracked list, or a walk of the tree where there is no git (publish staging).
+    """
+    listed = subprocess.run(["git", "ls-files", "*.luau"], cwd=ROOT, capture_output=True, text=True)
+    if listed.returncode == 0:
+        return [p for p in listed.stdout.splitlines() if p]
+
+    found = []
+    for path in ROOT.rglob("*.luau"):
+        parts = path.relative_to(ROOT).parts
+        if any(part in SKIP_DIRS or part.startswith(".") for part in parts):
+            continue
+        found.append(str(path.relative_to(ROOT)))
+    return sorted(found)
 
 
 def dedent(lines: list[str]) -> list[str]:

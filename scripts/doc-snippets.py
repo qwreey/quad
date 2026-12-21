@@ -61,14 +61,24 @@ SIG_FUNC = re.compile(r"^([A-Za-z_][\w.:]*\s*(<[^>]*>)?\s*)?\(.*\)\s*(:\s+\S.*|-
 TYPE_LINE = re.compile(r"^(export\s+)?type\s+\w")
 CLOSER = re.compile(r"^[})\]&|]")
 
+def dep_path(pkg):
+    """Where quad-roblox's copy of `pkg` lives, as a require path from the work folder."""
+    # In the repo these are luau-target dependencies (luau_packages); publish.py's staging turns them into
+    # roblox-target ones, which moves the copies to roblox_packages.
+    for folder in ("luau_packages", "roblox_packages"):
+        if (ROOT / "quad-roblox" / folder / f"{pkg}.luau").exists():
+            return f"../quad-roblox/{folder}/{pkg}"
+    return f"../quad-roblox/luau_packages/{pkg}"
+
+
 REQ_MAP = [
-    (r'require\("@game/ReplicatedStorage/roblox_packages/quad_base"\)', 'require("../quad-roblox/luau_packages/quad_base")'),
+    (r'require\("@game/ReplicatedStorage/roblox_packages/quad_base"\)', f'require("{dep_path("quad_base")}")'),
     (r'require\("@game/ReplicatedStorage/roblox_packages/quad_roblox"\)', 'require("../quad-roblox/src")'),
-    (r'require\("@game/ReplicatedStorage/roblox_packages/quad_types"\)', 'require("../quad-roblox/luau_packages/quad_types")'),
+    (r'require\("@game/ReplicatedStorage/roblox_packages/quad_types"\)', f'require("{dep_path("quad_types")}")'),
     (r'require\("@game/ReplicatedStorage/kits/roblox-devui/src"\)', 'require("../kits/roblox-devui/src")'),
-    (r'require\("\.\./roblox_packages/quad_types"\)', 'require("../quad-roblox/luau_packages/quad_types")'),
+    (r'require\("\.\./roblox_packages/quad_types"\)', f'require("{dep_path("quad_types")}")'),
     (r'require\("\.\./roblox_packages/quad_roblox_types"\)', 'require("../quad-roblox/roblox_packages/quad_roblox_types")'),
-    (r'require\("\.\./luau_packages/quad_base"\)', 'require("../quad-roblox/luau_packages/quad_base")'),
+    (r'require\("\.\./luau_packages/quad_base"\)', f'require("{dep_path("quad_base")}")'),
 ]
 Q_USE = re.compile(r"(?<![\w.:'\"])q(?![\w'\"])")  # the identifier `q` (q.Elem, q:Method, Devui(q))
 HOT = re.compile(r"^--!(strict|nonstrict|nocheck)\s*$", re.M)
@@ -157,7 +167,7 @@ def prelude(text):
     if Q_USE.search(text):
         head.append('local q = require("./Quad") -- doc-snippets prelude')
     if re.search(r"\bQuadTypes\.", text) and not re.search(r"\b(local|const)\s+QuadTypes\b", text):
-        head.append('local QuadTypes = require("../quad-roblox/luau_packages/quad_types") -- doc-snippets prelude')
+        head.append(f'local QuadTypes = require("{dep_path("quad_types")}") -- doc-snippets prelude')
     if re.search(r"\bRobloxModule\.", text) and not re.search(r"\b(local|const)\s+RobloxModule\b", text):
         head.append('local RobloxModule = require("../quad-roblox/src") -- doc-snippets prelude')
     return head
