@@ -27,6 +27,7 @@ status: active
 ## 백로그
 
 - 문서 플레이그라운드(rur) — 메모로 미룸(사용자: *"플레이그라운드는 일단 메모로 옮겨놓고"*). 실측은 `audit/rur-probe-2026-11-23/REPORT.md`, 다음 단계 문항은 desk Q22.
+- 공개 타입의 호버 문서 주석(4.1.1에 실을 것, 급하지 않음)과 `q.Elem ""` 클래스 자동 완성이 느린 것 재기 — `research/hover-docs-plan.md`.
 - 착수 전 백로그(`quad-mock`·`quad-debug`·`fastscroll`·`spring`·렌더 스텝 op 등)는 루트 `ROADMAP.md` 백로그 절.
 - 문서 include 도구(`doc-include.py`, 가칭) — `research/doc-include-plan.md`, 구현 착수 전.
 - `doc-check.py`의 `#` 헤딩 절 인용 검사는 부분문자열이라 느슨하다(짧은 인용이 무관한 헤딩에 걸려 통과) — 실제 오매칭이 없어 일부러 안 고쳤다. 물리면 좁힌다(길이 하한, 후보 둘 이상이면 WARN).
