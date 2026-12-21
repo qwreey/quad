@@ -122,12 +122,14 @@ Studio의 스크립트 분석은 플래그를 바꿀 수 없습니다. Studio에
     "LuauTarjanChildLimit": "160000",
     "LuauSubtypingIterationLimit": "100000",
     "LuauTypeInferIterationLimit": "1000000"
-  }
+  },
+  "luau-lsp.completion.enableFragmentAutocomplete": false
 }
 ```
 
 - **`enableNewSolver`가 `LuauSolverV2`를 켭니다.** 나머지 셋은 `override`에 넣습니다.
 - **`override`의 값은 문자열입니다.** `"160000"`처럼 따옴표로 감쌉니다.
+- **`enableFragmentAutocomplete`는 끕니다.** 켜 두면 `q.Elem "`처럼 따옴표를 막 연 자리에서 클래스 이름 자동완성이 뜨지 않습니다(확장 1.71.0에서 확인).
 - **워크스페이스 설정에 둡니다.** 저장소에 커밋하면 팀원 모두 같은 값으로 검사합니다.
 - **Roblox 타입 정의와 sourcemap은 확장이 준비합니다.** sourcemap은 Rojo가 `PATH`에 있어야 만들어지고, 없으면 `@game/…` require가 풀리지 않습니다.
 - 설정을 바꾼 뒤에는 창을 다시 로드합니다(명령 팔레트 → `Developer: Reload Window`).

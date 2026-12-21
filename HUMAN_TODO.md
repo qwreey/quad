@@ -10,6 +10,10 @@
 
 ## 미해소
 
+### 23. [2026-12-21 신설] luau-lsp에 조각 자동 완성 결함 알리기 (사람 몫, 서두르지 않음)
+
+VS Code 확장 1.71.0에서 `luau-lsp.completion.enableFragmentAutocomplete`(기본 켬)가 켜져 있으면, 그 판의 타입 검사가 끝나기 전에 온 자동 완성 요청에 문자열 singleton 후보를 0개 돌려주고, 같은 판의 다음 진단에서 TypeError가 빠진다. quad 없이 `local function pick(name: "Alpha"|"Beta"|"Gamma")`의 `pick "|"`로 재현된다. 실측과 조건은 `.claude/research/hover-docs-plan.md` 6절. 사용자: *"나중에 재현 예 같은걸 버그 리포트 양식을 보고 중복 확인을 하고 올려야해서 시간이 들어서"* — 올릴 때 에이전트가 재현 예와 설명을 영어로 정리한다. 우리 쪽은 그 설정을 끄는 것으로 피했다(레포 `.vscode/settings.json`, 시작하기 00장 3단계).
+
 ### 22. [2026-11-05 신설] GitHub Release — 서명과 업로드 (사람 몫, 서두르지 않음)
 
 사용자 결정: 이번 버전부터 GitHub Release를 같이 낸다 — `.rbxmx`, `SHA256SUMS`, 그 분리 서명. 파일은 `python3 scripts/release-assets.py <버전>`이 레지스트리 게시본에서 만들고 끝에 `gpg`·`gh release create` 명령을 찍어 준다. 킷 파일은 타입 패키지 분리 뒤(`research/kit-packaging-plan.md`). 업로드하고 알려 주면 에이전트가 설치 문서의 `.rbxm` "미제공" 칸을 실제 안내(키 지문 포함)로 바꾼다. 서명 부키는 2026-12-02 만료 — 그 뒤 릴리즈 전에 갱신하고 `qwreey.asc`도 올릴 것.
