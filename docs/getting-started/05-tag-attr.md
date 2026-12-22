@@ -25,16 +25,6 @@ description: "카드의 숫자 키 자리에 값을 놓아 CollectionService 태
 
 태그도 값을 따라 바뀌게 할 수 있습니다. 카운트가 짝수일 때만 `Even`을 붙여 봅니다.
 
-```luau skip
-    count:Compute(function(c)
-        return if c:Get() % 2 == 0 then q.Tag("Even") else q.Tag()
-    end),
-```
-
-숫자 키 자리에 태그를 내놓는 `State<T>`를 놓으면, 그 태그가 붙고 값을 따라 바뀝니다.
-
-모아 보면 이렇습니다.
-
 ```luau collapse={1-11,17-40}
 -- 파일 머리
 const Frame = q.Elem "Frame"
@@ -79,6 +69,8 @@ const card = Frame {
 }
 card.Parent = screen
 ```
+
+숫자 키 자리에 태그를 내놓는 `State<T>`를 놓으면, 그 태그가 붙고 값을 따라 바뀝니다.
 
 **실행하면** 처음엔 카드에 MyUI, Card, Even이 붙어 있습니다. 버튼을 누를 때마다 Even이 떨어졌다 붙었다 하고, 나머지 둘은 계속 붙어 있습니다.
 
@@ -125,14 +117,6 @@ print(even:Contains("MyUI"), even:Contains("Even"))   --> true  true
 ```
 
 `q.Attr`는 이름과 값을 묶어 Attribute로 심습니다. 값 자리에 count처럼 `Source<T>`나 `State<T>`를 넣으면, 그 Attribute가 값을 따라 바뀝니다.
-
-```luau skip
-active:Set(q.None)
-```
-
-Attribute를 지우려면 그 값을 `q.None`으로 바꿉니다.
-
-모아 보면 이렇습니다.
 
 ```luau collapse={1-10,20-46}
 -- 파일 머리
@@ -188,6 +172,8 @@ print(card:GetAttribute("Count"))   --> 2
 active:Set(q.None)
 print(card:GetAttribute("Active"))  --> nil
 ```
+
+Attribute를 지우려면 그 값을 `q.None`으로 바꿉니다.
 
 **실행하면** 카드에 Kind, Count, Active, Pinned 네 Attribute가 심기고, `active:Set(q.None)` 뒤에는 Active가 사라집니다. Count는 버튼을 누를 때마다 따라 오릅니다. Studio 속성 창 아래쪽 **Attributes** 칸에서 볼 수 있습니다.
 

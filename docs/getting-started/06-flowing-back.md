@@ -55,18 +55,6 @@ nameBox.Parent = screen
 
 `q.OnChange`는 프로퍼티가 바뀔 때마다 함수를 부릅니다. 입력창의 Text처럼 사람이 바꾸는 값에도, AbsoluteSize나 AbsolutePosition처럼 엔진이 계산해 바꾸는 값에도 씁니다.
 
-```luau skip
-    q.OnChange "TextBox" "Text" (function(text)
-        name:SetIfChanged(text)
-    end),
-```
-
-입력창의 숫자 키 자리에 놓습니다. 클래스 이름, 프로퍼티 이름, 함수를 차례로 받고, 함수는 새 값을 받습니다.
-
-`Text = name`이 내려보내고, `q.OnChange`가 올려보냅니다. 엔진에서 올라온 값을 소스에 넣을 때는 `:SetIfChanged`를 기본으로 씁니다.
-
-모아 보면 이렇습니다.
-
 ```luau collapse={1-19,24-33}
 -- 파일 머리
 const TextLabel = q.Elem "TextLabel"
@@ -111,6 +99,10 @@ const resetButton = TextButton {
 }
 resetButton.Parent = screen
 ```
+
+입력창의 숫자 키 자리에 놓습니다. 클래스 이름, 프로퍼티 이름, 함수를 차례로 받고, 함수는 새 값을 받습니다.
+
+`Text = name`이 내려보내고, `q.OnChange`가 올려보냅니다. 엔진에서 올라온 값을 소스에 넣을 때는 `:SetIfChanged`를 기본으로 씁니다.
 
 **실행하면** 입력창에 타이핑하는 대로 라벨이 따라 바뀝니다. 이름 되돌리기 버튼을 누르면 입력창도 quad로 돌아갑니다.
 

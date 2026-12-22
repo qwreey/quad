@@ -16,16 +16,6 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 카드 안, 라벨 아래에 TextButton을 하나 둡니다.
 
-```luau skip
-        Activated = function()
-            count:Set(count:Get() + 1)
-        end,
-```
-
-`Activated`는 버튼을 눌렀을 때 나는 이벤트입니다. 이벤트도 프로퍼티와 같이 문자 키에 이름을 적고, 값으로 부를 함수를 넘깁니다. 함수는 그 이벤트가 넘기는 인자를 받습니다.
-
-모아 보면 이렇습니다.
-
 ```luau collapse={1-12,14-27}
 -- 파일 머리
 const Frame = q.Elem "Frame"
@@ -66,6 +56,8 @@ const card = Frame {
 }
 card.Parent = screen
 ```
+
+`Activated`는 버튼을 눌렀을 때 나는 이벤트입니다. 이벤트도 프로퍼티와 같이 문자 키에 이름을 적고, 값으로 부를 함수를 넘깁니다. 함수는 그 이벤트가 넘기는 인자를 받습니다.
 
 **실행하면** 카드 아래쪽에 `+ 1` 버튼이 생기고, 누를 때마다 위 글씨가 `카운트: 1`, `카운트: 2`로 올라갑니다.
 

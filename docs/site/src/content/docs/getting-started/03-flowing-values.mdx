@@ -28,14 +28,6 @@ const label = q.Source("카운트: 0")
 
 프로퍼티에 글자 대신 그 소스를 꽂습니다. 이제 라벨의 Text는 소스에 든 값을 따라갑니다.
 
-```luau skip
-label:Set("카운트: 1")
-```
-
-`:Set`으로 소스의 값을 바꾸면 라벨의 글씨도 바뀝니다.
-
-모아 보면 이렇습니다.
-
 ```luau collapse={1-5,9-19}
 -- 파일 머리
 const Frame = q.Elem "Frame"
@@ -64,6 +56,8 @@ card.Parent = screen
 label:Set("카운트: 1")
 ```
 
+`:Set`으로 소스의 값을 바꾸면 라벨의 글씨도 바뀝니다.
+
 **실행하면** 화면에 `카운트: 1`이 보입니다.
 
 ---
@@ -83,20 +77,9 @@ end)
 
 함수가 받는 `c`는 숫자가 아니라 `count` 자신이라서, 값은 `c:Get()`으로 꺼냅니다.
 
-```luau skip
-const countColor = count:Compute(function(c)
-    -- 꺼내 돌려주기만 하지 않고 if 같은 처리도 할 수 있다
-    return if c:Get() >= 10
-        then Color3.fromRGB(255, 190, 0)
-        else Color3.fromRGB(255, 255, 255)
-end)
-```
-
 글자색도 같은 방법으로 만듭니다.
 
-모아 보면 이렇습니다.
-
-```luau collapse={1-5,17-28,31-34}
+```luau collapse={1-5,18-29,32-35}
 -- 파일 머리
 const Frame = q.Elem "Frame"
 const TextLabel = q.Elem "TextLabel"
@@ -109,6 +92,7 @@ const countText = count:Compute(function(c)
 end)
 
 const countColor = count:Compute(function(c)
+    -- 꺼내 돌려주기만 하지 않고 if 같은 처리도 할 수 있다
     return if c:Get() >= 10
         then Color3.fromRGB(255, 190, 0)
         else Color3.fromRGB(255, 255, 255)
