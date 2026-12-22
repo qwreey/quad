@@ -10,13 +10,11 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 > `q.Animate`, `Modifier.Overridden`
 
 ```luau
--- 01장의 설정 모듈: quad_base에 quad_roblox를 설치하고 타입을 다시 내보낸다(시작하기 01 참고)
-local q = require("@game/ReplicatedStorage/Client/UI/Quad")
--- Modifier 타입(`Modifier<Frame>`/`ModifierInto<TextButton>` 등)은 quad_roblox 패키지 루트가 내보낸다
-local RobloxModule = require("@game/ReplicatedStorage/roblox_packages/quad_roblox")
+-- 시작하기 13장의 설정 모듈: quad_base에 quad_roblox를 설치하고 마커 타입(`q.ModifierInto<C>` 등)까지 다시 내보낸다
+const q = require("@game/ReplicatedStorage/Client/UI/Quad")
 ```
 
-이 문서의 예제는 모두 위 준비 코드를 앞에 둔 상태를 가정합니다 — 파일 이름이 붙은 블록(`Theme.luau`·`Styles.luau`·`ThemedButton.luau`)도 각각 그 세 줄로 시작하고, 다른 파일을 쓰는 블록은 그 아래에 require 줄을 적었습니다.
+이 문서의 예제는 모두 위 준비 코드를 앞에 둔 상태를 가정합니다 — 파일 이름이 붙은 블록(`Theme.luau`·`Styles.luau`·`ThemedButton.luau`)도 각각 그 줄로 시작하고, 다른 파일을 쓰는 블록은 그 아래에 require 줄을 적었습니다.
 
 ---
 
@@ -35,15 +33,15 @@ quad에는 트리를 훑어 올라가는 **암묵적** 컨텍스트가 없습니
 
 ```luau
 -- (가방으로 내리는 모양 — 이 문서의 나머지 절은 층이 얕아 모듈을 직접 참조합니다)
-local Theme = require("./Theme")
-local ThemeProvider = q.Context.Provider<<typeof(Theme)>>("Theme") -- 타입 인자를 주면 :Get 결과에 타입이 붙는다
+const Theme = require("./Theme")
+const ThemeProvider = q.Context.Provider<<typeof(Theme)>>("Theme") -- 타입 인자를 주면 :Get 결과에 타입이 붙는다
 
 -- 앱 진입점에서 한 번(Theme은 §2에서 만드는 토큰 모듈)
-local ctx = q.Context():Set(ThemeProvider, Theme)
+const ctx = q.Context():Set(ThemeProvider, Theme)
 
 -- 아래 어딘가에서
-local theme = ctx:Get(ThemeProvider)   -- 없으면 에러
-local maybe = ctx:Peek(ThemeProvider)  -- 없으면 nil
+const theme = ctx:Get(ThemeProvider)   -- 없으면 에러
+const maybe = ctx:Peek(ThemeProvider)  -- 없으면 nil
 ```
 
 이 문서의 §2 이후는 **모듈 직접 참조**(`Theme.Tokens.…`) 쪽을 씁니다 — 층이 얕아 가방이 필요 없기 때문입니다. 가방으로 내리는 전체 흐름은 [시작하기 16](/getting-started/16-context/)에, `Context`/`Provider`의 전체 표면은 [레퍼런스: `Context`](/reference/sugar/01-context/)에 있습니다.
@@ -70,7 +68,7 @@ export type ColorPalette = {
     Border: Color3,
 }
 
-local LIGHT: ColorPalette = {
+const LIGHT: ColorPalette = {
     Background = Color3.fromRGB(248, 249, 250),
     Surface = Color3.fromRGB(255, 255, 255),
     TextPrimary = Color3.fromRGB(33, 37, 41),
@@ -79,7 +77,7 @@ local LIGHT: ColorPalette = {
     Border = Color3.fromRGB(222, 226, 230),
 }
 
-local DARK: ColorPalette = {
+const DARK: ColorPalette = {
     Background = Color3.fromRGB(18, 18, 18),
     Surface = Color3.fromRGB(30, 30, 30),
     TextPrimary = Color3.fromRGB(240, 240, 240),
@@ -88,10 +86,10 @@ local DARK: ColorPalette = {
     Border = Color3.fromRGB(45, 45, 45),
 }
 
-local isDark = q.Source(true)
+const isDark = q.Source(true)
 
 -- 지금 쓸 팔레트를 고르는 것은 한 번이면 된다
-local palette: q.State<ColorPalette> = isDark:Compute(function(dark)
+const palette: q.State<ColorPalette> = isDark:Compute(function(dark)
     return if dark:Get() then DARK else LIGHT
 end)
 
@@ -165,7 +163,7 @@ plain 값이어야 합니다(State를 넣으면 에러입니다). 값이 바뀔 
 
 ```luau
 -- Styles.luau
-local Theme = require("./Theme")
+const Theme = require("./Theme")
 
 return {
     Button = q.Modifier "TextButton" ()
@@ -179,12 +177,12 @@ return {
 
 ```luau
 -- ThemedButton.luau
-local Styles = require("./Styles")
+const Styles = require("./Styles")
 
 local function ThemedButton(props: {
     read Text: string?,
     read OnClick: () -> (),
-    read Modifier: RobloxModule.ModifierInto<TextButton>?,
+    read Modifier: q.ModifierInto<TextButton>?,
 })
     return q.Elem "TextButton" {
         Styles.Button,                -- 기본 스타일
@@ -224,8 +222,8 @@ return ThemedButton
 
 ```luau
 -- SettingsCard.luau
-local Theme = require("./Theme")
-local ThemedButton = require("./ThemedButton")
+const Theme = require("./Theme")
+const ThemedButton = require("./ThemedButton")
 
 local function SettingsCard()
     return q.Elem "Frame" {

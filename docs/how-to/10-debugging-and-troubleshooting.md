@@ -9,7 +9,7 @@ description: "quad 에러 메시지를 읽고 표면 blame으로 문제의 소�
 
 ```luau
 -- 01장의 설정 모듈: quad_base에 quad_roblox를 설치하고 타입을 다시 내보낸다(시작하기 01 참고)
-local q = require("@game/ReplicatedStorage/Client/UI/Quad")
+const q = require("@game/ReplicatedStorage/Client/UI/Quad")
 ```
 
 ---
@@ -89,7 +89,7 @@ q.Elem "Frame" { props.Modifier or q.None, props.Ref or q.None, Size = UDim2.new
 
 ```luau skip
 -- ✅ 이미 있으면 즉시, 없으면 찰 때까지 대기(:Set(nil)에 깨어나도 계속 기다린다)
-local inst = myRef:UnwrapWait()
+const inst = myRef:UnwrapWait()
 ```
 
 값이 있어야만 진행되는 자리에서는 `:Unwrap()`이 더 짧습니다. 비어 있으면
@@ -118,7 +118,7 @@ Quad0135 Ref:Unwrap: the Ref is empty (Value is nil) - not filled yet, or never 
 
 ```luau
 -- ✅ 숫자 키 자리에 그대로
-local function CustomInput(props: { InputRef: QuadTypes.RefInMarker<TextBox?>? }) -- QuadTypes = quad_types 패키지
+local function CustomInput(props: { InputRef: q.RefInMarker<TextBox?>? })
     return q.Elem "TextBox" {
         props.InputRef or q.None,
         PlaceholderText = "...",
@@ -147,13 +147,13 @@ end
   `Modifier`가 그 `Source`를 참조하게 합니다(그 방향은 정상입니다).
 
 ```luau
-local themeColor = q.Source(Color3.fromRGB(255, 0, 0))
+const themeColor = q.Source(Color3.fromRGB(255, 0, 0))
 
 -- 빌더 체인
-local dynamicStyle = q.Modifier "Frame" ():BackgroundColor3(themeColor)
+const dynamicStyle = q.Modifier "Frame" ():BackgroundColor3(themeColor)
 
 -- 초기 필드 테이블도 같은 값
-local dynamicStyle2 = q.Modifier "Frame" { BackgroundColor3 = themeColor }
+const dynamicStyle2 = q.Modifier "Frame" { BackgroundColor3 = themeColor }
 ```
 
 ---
@@ -170,8 +170,8 @@ local dynamicStyle2 = q.Modifier "Frame" { BackgroundColor3 = themeColor }
   지정합니다(키에서 추론하지 않습니다).
 
 ```luau
-local theme = q.Source({ Primary = "red", Size = 10 })
-local primary: q.State<string> = theme:Apply(q.Operator.Indexed<<string>>("Primary"))
+const theme = q.Source({ Primary = "red", Size = 10 })
+const primary: q.State<string> = theme:Apply(q.Operator.Indexed<<string>>("Primary"))
 -- theme:Set({ Primary = "blue", Size = 12 }) → primary:Get() == "blue"
 ```
 
@@ -193,8 +193,8 @@ end
   고를 `State`들을 의존성으로 넣고 값을 `:Get()`해 돌려주는 것이 정식입니다.
 
 ```luau
-local useBig, small, big = q.Source(false), q.Source("small"), q.Source("BIG")
-local label: q.State<string> = useBig:Compute(function(self, _, small: q.StateData<string>, big: q.StateData<string>)
+const useBig, small, big = q.Source(false), q.Source("small"), q.Source("BIG")
+const label: q.State<string> = useBig:Compute(function(self, _, small: q.StateData<string>, big: q.StateData<string>)
     return if self:Get() then big:Get() else small:Get()
 end, small, big)
 ```
@@ -229,12 +229,12 @@ end, small, big)
 
 ```luau skip
 -- ❌ 수동으로 시작했다가 나중에 :List로 갈아타기
-local s = q.Slot()
+const s = q.Slot()
 s:Add(q.Elem "Frame" {})
 s:List(items, function(ctx) return q.Elem "TextLabel" { Text = ctx.Item :: string } end) -- 에러
 
 -- ✅ 데이터 배열이 있다면 처음부터 :List
-local s2 = q.Slot()
+const s2 = q.Slot()
 s2:List(items, function(ctx) return q.Elem "TextLabel" { Text = ctx.Item :: string } end)
 ```
 

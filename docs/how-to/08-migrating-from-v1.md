@@ -39,7 +39,7 @@ luau-lsp analyze \
 
 ```luau
 -- 01장의 설정 모듈: quad_base에 quad_roblox를 설치하고 타입을 다시 내보낸다(시작하기 01 참고)
-local q = require("@game/ReplicatedStorage/Client/UI/Quad")
+const q = require("@game/ReplicatedStorage/Client/UI/Quad")
 ```
 
 `require(quad-base)`가 돌려주는 값이 **이미** 기본 인스턴스입니다. 2.x의 `Init(id)`처럼 id로 같은 인스턴스를 다시 얻는 개념은 없습니다 — 격리된 인스턴스가 필요하면 `Quad.NewModule()`를 쓰고, 여러 스크립트가 같은 상태를 나눠 쓰려면 그 `Store`를 모듈에서 export 하거나 `q.Context`로 넘기세요.
@@ -80,14 +80,14 @@ local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 ```luau
 -- 2.x: local myStore = Store.GetStore("myStore")  — 이름으로 찾는 전역 스토어는 없다
 -- defaults의 값은 반드시 Source다(평범한 값을 주면 생성자가 그 자리에서 에러)
-local store = q.Store { Color = q.Source(Color3.fromRGB(255, 255, 255)) }
+const store = q.Store { Color = q.Source(Color3.fromRGB(255, 255, 255)) }
 store.Color:Set(Color3.fromRGB(0, 0, 0))
 
 -- 2.x: 선언한 적 없는 키를 그냥 대입(myStore.Text = "...")  → :Of가 유일한 문
-local text = store:Of<<string>>("Text") -- 타입 인자를 빼면 Source<any>가 된다
+const text = store:Of<<string>>("Text") -- 타입 인자를 빼면 Source<any>가 된다
 text:Set("0 sec")
 
-local label = q.Elem "TextLabel" { Text = text, BackgroundColor3 = store.Color }
+const label = q.Elem "TextLabel" { Text = text, BackgroundColor3 = store.Color }
 ```
 
 - **`store.key`는 넣은 `Source` 그 자체입니다.** 값을 바꿀 땐 `store.key:Set(v)`를 쓰세요. `store.key = v`는 필드를 통째로 갈아치워 `Source`를 잃어버립니다. 2.x에서는 `myStore.color = v`가 구독자를 깨우는 정상적인 쓰기였으니 이 자리는 특히 조심하세요 — 대입해도 에러가 나지 않고, **이미 그 `Source`에 물려 있던 바인딩은 옛 `Source`를 계속 보기 때문에** 화면이 조용히 갱신을 멈춘 것처럼 보입니다.
@@ -98,13 +98,13 @@ local label = q.Elem "TextLabel" { Text = text, BackgroundColor3 = store.Color }
 2.x의 `myStore "a,b":With(function(a, b) ... end)`처럼 문자열로 키를 나열하던 자리는 `:Compute(fn, ...deps)`입니다. 넘어오는 dep은 **값이 아니라 State 핸들**이라 `:Get()`으로 읽습니다.
 
 ```luau
-local QuadTypes = require("@game/ReplicatedStorage/roblox_packages/quad_types") -- 설정 모듈이 다시 내보내지 않는 타입(`QuadTypes.KeyGone`·`QuadTypes.SlotItem<T>`)
+const QuadTypes = require("@game/ReplicatedStorage/roblox_packages/quad_types") -- 설정 모듈이 다시 내보내지 않는 타입(`QuadTypes.KeyGone`·`QuadTypes.SlotItem<T>`)
 
-local width = q.Source(200)
-local topbar = q.Source(60)
+const width = q.Source(200)
+const topbar = q.Source(60)
 
 -- 2.x: myStore "width,topbar":With(function(w, tb) ... end)
-local size: q.State<UDim2> = width:Compute(function(
+const size: q.State<UDim2> = width:Compute(function(
 	self: q.StateData<number>,
 	_prev: UDim2?,
 	tb: q.StateData<number>
@@ -112,7 +112,7 @@ local size: q.State<UDim2> = width:Compute(function(
 	return UDim2.fromOffset(self:Get(), tb:Get())
 end, topbar)
 
-local frame = q.Elem "Frame" { Size = size }
+const frame = q.Elem "Frame" { Size = size }
 ```
 
 `--!strict`에서는 **콜백 파라미터 주석이 사실상 필수**입니다(7절 첫 줄). 콜백 안에서 다른 State를 그냥 읽는 것으로는 의존성이 잡히지 않습니다 — 뒤 인자로 명시하세요.
@@ -124,24 +124,24 @@ local frame = q.Elem "Frame" { Size = size }
 2.x register의 `:Add`/`:Default`는 이름 붙은 콤비네이터로 옮깁니다. 다만 `Sum`/`Product`/`Min`/`Max`/`Clamp`와 비트 연산은 **숫자에만** 성립합니다. 2.x에서 `UDim2`나 `Color3`를 더하던 코드는 `:Compute`로 가야 합니다.
 
 ```luau
-local Op = q.Operator
+const Op = q.Operator
 
 -- 2.x: register:Add(500)  (숫자일 때만 성립한다)
-local price = q.Source(100)
-local total = price:Apply(Op.Sum(500))
+const price = q.Source(100)
+const total = price:Apply(Op.Sum(500))
 
 -- 2.x: register:Default("Guest")
-local nickname = q.Source<<string?>>(nil)
-local shown = nickname:Apply(Op.Alternative("Guest"))
+const nickname = q.Source<<string?>>(nil)
+const shown = nickname:Apply(Op.Alternative("Guest"))
 
 -- 2.x: register:With(테이블)  — 테이블 한 칸을 반응형으로 읽기
-local theme = q.Source({ Primary = Color3.fromRGB(0, 120, 255) })
-local primary = theme:Apply(Op.Indexed<<Color3>>("Primary"))
+const theme = q.Source({ Primary = Color3.fromRGB(0, 120, 255) })
+const primary = theme:Apply(Op.Indexed<<Color3>>("Primary"))
 
 -- 2.x의 UDim2/Color3 덧셈은 Operator가 아니라 :Compute로
-local base = q.Source(UDim2.fromOffset(0, 0))
-local offset = q.Source(UDim2.fromOffset(0, 40))
-local moved = base:Compute(function(
+const base = q.Source(UDim2.fromOffset(0, 0))
+const offset = q.Source(UDim2.fromOffset(0, 40))
+const moved = base:Compute(function(
 	self: q.StateData<UDim2>,
 	_prev: UDim2?,
 	off: q.StateData<UDim2>
@@ -160,18 +160,18 @@ end, offset)
 
 ```luau
 -- 2.x: myStore "color":Tween{ Time = 2 }
-local hovered = q.Source(false)
-local color = hovered:Compute(function(self: q.StateData<boolean>): Color3
+const hovered = q.Source(false)
+const color = hovered:Compute(function(self: q.StateData<boolean>): Color3
 	return if self:Get() then Color3.fromRGB(60, 60, 60) else Color3.fromRGB(35, 35, 35)
 end):Apply(q.Animate { Time = 0.2, Style = Enum.EasingStyle.Quad })
 
 -- 값마다 옵션을 다르게 주고 싶으면 Tween을 :Compute 안에서 만든다
-local target = q.Source(UDim2.fromScale(0, 0))
-local position = target:Compute(function(self: q.StateData<UDim2>): any
+const target = q.Source(UDim2.fromScale(0, 0))
+const position = target:Compute(function(self: q.StateData<UDim2>): any
 	return q.Tween { Value = self:Get(), Time = 0.5, Override = "Cancel" }
 end)
 
-local frame = q.Elem "Frame" { BackgroundColor3 = color, Position = position }
+const frame = q.Elem "Frame" { BackgroundColor3 = color, Position = position }
 ```
 
 **옵션 이름이 2.x와 겹치지 않습니다.** 2.x의 `TweenOptions`는 `Easing`(문자열이나 함수, 기본 `Exp2`)과 문자열 `Direction`을 받았습니다. `q.Animate`/`q.Tween`이 읽는 필드는 `Info`·`Time`·`Style`·`Direction`·`RepeatCount`·`Reverses`·`DelayTime`·`Override`·`Dedup` 아홉 개이고, `q.Animate`는 여기에 `CanAnimate`를 하나 더 읽습니다.
@@ -195,11 +195,11 @@ local frame = q.Elem "Frame" { BackgroundColor3 = color, Position = position }
 2.x의 `mount.lua`는 부모/자식 부기와 생명주기 파괴까지 들고 있는 무거운 모듈이었습니다. 4.x에는 그 자리가 둘로 갈립니다: **단일 부착은 그냥 `.Parent` 대입**, **동적인 자식 묶음은 `Slot`**.
 
 ```luau
-local playerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
-local children: { Instance } = { q.Elem "TextLabel" { Text = "제목" }, q.Elem "TextLabel" { Text = "본문" } }
+const playerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+const children: { Instance } = { q.Elem "TextLabel" { Text = "제목" }, q.Elem "TextLabel" { Text = "본문" } }
 
 -- 2.x: Mount(screenGui, Frame{...}, another)
-local gui = q.Elem "ScreenGui" {
+const gui = q.Elem "ScreenGui" {
 	q.Elem "Frame" {
 		-- 자식 배열 변수는 테이블 리터럴의 마지막 원소로 펼쳐서만 넘긴다(직역용 임시 모양 — 정리할 때는 Slot으로 받는다, how-to 01)
 		table.unpack(children),
@@ -238,27 +238,27 @@ type RowCtx = {
 }
 
 -- 2.x: local mounts = Mount(parent); mounts:Add(item); mounts:Unmount()
-local rows = q.Source<<{ Row }>>({ { Id = "a", Title = "첫 줄" } })
-local slot = q.Slot<<Instance>>()
+const rows = q.Source<<{ Row }>>({ { Id = "a", Title = "첫 줄" } })
+const slot = q.Slot<<Instance>>()
 
 slot:List(rows, function(ctx: RowCtx): (any, RowUD?)
 	if ctx.Item == q.KeyGone then
 		return nil -- 키가 사라졌다: 파괴
 	end
-	local data = ctx.Item :: Row
-	local prev, ud = ctx.Prev, ctx.UserData
+	const data = ctx.Item :: Row
+	const prev, ud = ctx.Prev, ctx.UserData
 	if prev and ud then
 		ud.title:Set(data.Title)     -- 캐시해둔 Source만 갱신하고 인스턴스는 재활용한다
 		ud.order:Set(ctx.Index)      -- 순서도 Source로 들고 있어야 재정렬이 반영된다
 		return prev, ud
 	end
-	local title, order = q.Source(data.Title), q.Source(ctx.Index)
+	const title, order = q.Source(data.Title), q.Source(ctx.Index)
 	return q.Elem "TextLabel" { LayoutOrder = order, Text = title }, { title = title, order = order }
 end, function(item: Row): string
 	return item.Id
 end)
 
-local list = q.Elem "Frame" { slot }
+const list = q.Elem "Frame" { slot }
 ```
 
 `Slot`은 컨테이너 `Frame`을 만들지 않습니다 — 자식이 부모 밑에 바로 붙습니다. 자세한 계약은 [03. `Slot:List`로 긴 목록 다루기](./03-long-lists-and-windowing.md)에 있습니다.
@@ -276,17 +276,17 @@ local list = q.Elem "Frame" { slot }
 | `.Getter` / `.Setter` / `.UpdateTriggers` / `:Update()` | 없음 — 프로퍼티 단위 갱신이라 전체 재렌더 개념 자체가 없습니다 |
 | `self "_button"` 링커 | `q.PreRef<<TextButton?>>(nil)` 를 숫자 키 자리에 |
 
-**`Unload`와 `q.OnDestroyed`는 역할이 다릅니다.** 2.x의 `Unload`는 정의하면 기본 파괴를 **대신했고**, `:Update()`로 인스턴스를 갈아끼울 때 옛 인스턴스에 대해서도 불렸습니다. `q.OnDestroyed`는 `Effect`가 돌려주는 정리 함수라 파괴를 대신하지 않습니다 — 파괴는 그대로 일어나고 그 김에 정리만 실행됩니다. `Unload` 안에서 파괴를 막거나 다른 것을 대신 파괴하던 코드는 옮길 자리가 없으니 호출하는 쪽에서 다시 그리세요.
+**`Unload`와 `q.OnDestroyed`는 역할이 다릅니다.** 2.x의 `Unload`는 정의하면 기본 파괴를 **대신했고**, `:Update()`로 인스턴스를 갈아끼울 때 옛 인스턴스에 대해서도 불렸습니다. `q.OnDestroyed`는 `Effect`가 돌려주는 뒤처리 함수라 파괴를 대신하지 않습니다 — 파괴는 그대로 일어나고 그 김에 정리만 실행됩니다. `Unload` 안에서 파괴를 막거나 다른 것을 대신 파괴하던 코드는 옮길 자리가 없으니 호출하는 쪽에서 다시 그리세요.
 
 ### 이벤트와 훅
 
 ```luau
 -- 2.x: [Event "Activated"] = function(self, ...) end  — self는 오지 않는다
 -- 2.x: self "_button" 링커  → PreRef
-local buttonRef = q.PreRef<<TextButton?>>(nil)
-local pressed = q.Source(0)
+const buttonRef = q.PreRef<<TextButton?>>(nil)
+const pressed = q.Source(0)
 
-local button = q.Elem "TextButton" {
+const button = q.Elem "TextButton" {
 	buttonRef,
 	Text = "누르기",
 
@@ -328,13 +328,13 @@ local button = q.Elem "TextButton" {
 
 ```luau
 -- 2.x: local s = Style { BorderSizePixel = 0 }; Frame { s }
-local CardStyle = q.Modifier "Frame" {
+const CardStyle = q.Modifier "Frame" {
 	BorderSizePixel = 0,
 	BackgroundColor3 = Color3.fromRGB(35, 35, 45),
 }
-local Accent = q.Modifier "Frame" ():BackgroundColor3(Color3.fromRGB(0, 120, 255))
+const Accent = q.Modifier "Frame" ():BackgroundColor3(Color3.fromRGB(0, 120, 255))
 
-local card = q.Elem "Frame" {
+const card = q.Elem "Frame" {
 	Size = UDim2.fromOffset(200, 80),
 	UICorner = 12, -- 2.x의 Corner = 12
 	CardStyle,
@@ -348,7 +348,7 @@ local card = q.Elem "Frame" {
 
 **숏핸드가 만지는 대상도 좁아졌습니다.** 2.x는 대상 자신이 `UICorner`면 그것을, 아니면 이미 붙어 있던 `UICorner` 자식을 찾아 썼습니다. 4.x는 **자기가 만든 자식만** 기억하고 사용자가 넣어 둔 같은 클래스 인스턴스는 건드리지 않습니다. Studio에서 `UICorner`를 미리 넣어 두고 2.x 숏핸드로 조절하던 프리팹은 그 자식을 지우고 `UICorner` 키만 남기세요. 값의 모양도 조금 넓어져서, `UICorner`는 숫자뿐 아니라 `UDim`도 받습니다.
 
-### 정리(cleanup)
+### 뒤처리(cleanup)
 
 2.x의 `Signal.Bindable`·`Disconnecter`(Maid류)에 해당하는 것은 없습니다. quad는 인스턴스마다 걸어둔 엔진 연결로 생존을 판정하고, 인스턴스가 죽으면 거기 묶인 구독과 트윈도 멈춥니다. 직접 만든 커넥션만 `q.OnDestroyed`에서 끊으면 됩니다.
 

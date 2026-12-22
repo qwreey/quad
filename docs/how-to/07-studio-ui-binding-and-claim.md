@@ -10,7 +10,7 @@ description: "Studio에서 디자인한 UI 트리에 Claim으로 quad의 반응�
 
 ```luau
 -- 01장의 설정 모듈: quad_base에 quad_roblox를 설치하고 타입을 다시 내보낸다(시작하기 01 참고)
-local q = require("@game/ReplicatedStorage/Client/UI/Quad")
+const q = require("@game/ReplicatedStorage/Client/UI/Quad")
 ```
 
 ---
@@ -22,9 +22,9 @@ local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 Instance 트리를 quad 소유로 가져와, quad가 만든 트리와 똑같이 구동**합니다.
 
 ```luau skip
-local template = script.Parent:WaitForChild("ItemCard")
-local clicks = q.Source(0)
-local clickText: q.State<string> = clicks:Compute(function(c)
+const template = script.Parent:WaitForChild("ItemCard")
+const clicks = q.Source(0)
+const clickText: q.State<string> = clicks:Compute(function(c)
     return `클릭 횟수: {c:Get()}`
 end)
 
@@ -68,14 +68,14 @@ props에 안 쓴 프로퍼티는 quad가 건드리지 않습니다.
 
 ## 2. 대량 생성: `template:Clone()` + `Claim`
 
-`Claim`이 Instance를 돌려주므로, 사본은 그대로 `Slot`의 요소가 됩니다.
+`Claim`이 Instance를 돌려주므로, 사본은 그대로 `Slot`의 원소가 됩니다.
 
 ```luau no-run
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ItemTemplate = ReplicatedStorage:WaitForChild("Templates"):WaitForChild("ItemCard")
+const ReplicatedStorage = game:GetService("ReplicatedStorage")
+const ItemTemplate = ReplicatedStorage:WaitForChild("Templates"):WaitForChild("ItemCard")
 
 local function ItemCard(item: { id: string, label: string }, label: q.Source<string>)
-    local card = ItemTemplate:Clone()
+    const card = ItemTemplate:Clone()
     return q.Claim(card, q.Mapper "Frame" (q.MapperRoot)({
         q.Mapper "TextLabel" ("ItemName")({ Text = label }),
         q.Mapper "ImageLabel" ("ItemIcon")({ Image = "rbxassetid://2" }),
@@ -88,9 +88,9 @@ local function ItemCard(item: { id: string, label: string }, label: q.Source<str
     }))
 end
 
-local itemsState = q.Source({ { id = "sword", label = "검" }, { id = "shield", label = "방패" } }) -- 인벤토리 데이터
-local rows = q.Slot<<Instance>>():List(itemsState, function(ctx: any): (any, any)
-    local item, prev, ud = ctx.Item, ctx.Prev, ctx.UserData
+const itemsState = q.Source({ { id = "sword", label = "검" }, { id = "shield", label = "방패" } }) -- 인벤토리 데이터
+const rows = q.Slot<<Instance>>():List(itemsState, function(ctx: any): (any, any)
+    const item, prev, ud = ctx.Item, ctx.Prev, ctx.UserData
     if item == q.KeyGone then
         return nil, ud
     end
@@ -98,7 +98,7 @@ local rows = q.Slot<<Instance>>():List(itemsState, function(ctx: any): (any, any
         ud.label:Set(item.label) -- 재활용: userdata 안의 Source만 갱신
         return prev, ud
     end
-    local label = q.Source(item.label)
+    const label = q.Source(item.label)
     return ItemCard(item, label), { label = label }
 end, function(item)
     return item.id
@@ -106,7 +106,7 @@ end) -- 생성자의 제네릭은 추론되지 않는다 — `q.Slot<<Instance>>
 ```
 
 `Slot:List`의 인자 순서는 `(data, updateFn, keyFn?, opts?)`이고 `updateFn`은
-`ctx` 테이블 하나(`Item`/`Index`/`Offset`/`Prev`/`UserData`)를 받아 `(요소, userdata)`를 돌려줍니다 —
+`ctx` 테이블 하나(`Item`/`Index`/`Offset`/`Prev`/`UserData`)를 받아 `(원소, userdata)`를 돌려줍니다 —
 상세는 [03. `Slot:List`로 긴 목록 다루기](./03-long-lists-and-windowing.md).
 
 ### 템플릿을 코드로 만들어도 됩니다
@@ -119,7 +119,7 @@ end) -- 생성자의 제네릭은 추론되지 않는다 — `q.Slot<<Instance>>
 
 ```luau continue
 -- Templates.luau — 정적인 것만. 자식의 `Name`이 나중에 Claim이 찾을 열쇠다
-local ItemTemplate = q.Elem "Frame" {
+const ItemTemplate = q.Elem "Frame" {
     Name = "ItemCard",
     Size = UDim2.fromOffset(240, 64),
     BackgroundColor3 = Color3.fromRGB(35, 35, 42),
@@ -136,7 +136,7 @@ local ItemTemplate = q.Elem "Frame" {
 
 ```luau continue
 local function ItemCard(item: { id: string, label: string }, label: q.Source<string>)
-    local card = ItemTemplate:Clone()          -- 정적 프로퍼티는 이미 들어가 있다
+    const card = ItemTemplate:Clone()          -- 정적 프로퍼티는 이미 들어가 있다
     return q.Claim(card, q.Mapper "Frame" (q.MapperRoot)({     -- 디스크립터는 사본마다 새로 만든다
         q.Mapper "TextLabel" ("ItemName")({ Text = label }),
         q.Mapper "TextButton" ("ActionButton")({
@@ -224,7 +224,7 @@ q.Mapper "Frame" ("Footer")({})   -- 자리는 채우되, 이 아래로는 내�
 부기에도 속하지 않습니다).
 
 ```luau skip
-local screen = q.Claim(existingScreenGui, q.Mapper "ScreenGui" (q.MapperRoot)({ rows }))
+const screen = q.Claim(existingScreenGui, q.Mapper "ScreenGui" (q.MapperRoot)({ rows }))
 screen.Parent = player:WaitForChild("PlayerGui") -- 허용: 루트의 Parent는 부기 밖
 ```
 
@@ -245,7 +245,7 @@ claim하고 `Slot`을 숫자 키 자리에 넣으면 됩니다(`Slot`의 기본�
 
 ```luau continue no-run
 local function ShopWindow(isOpen: q.Source<boolean>, rows: q.Slot<Instance>)
-    local window = ReplicatedStorage:WaitForChild("Templates"):WaitForChild("ShopWindow"):Clone()
+    const window = ReplicatedStorage:WaitForChild("Templates"):WaitForChild("ShopWindow"):Clone()
 
     q.Claim(window, q.Mapper "Frame" (q.MapperRoot)({
         q.Mapper "TextButton" ("CloseButton")({

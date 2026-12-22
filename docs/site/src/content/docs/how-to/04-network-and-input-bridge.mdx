@@ -22,7 +22,7 @@ quad에서 권장하는 모양은 하나입니다 — **외부 신호는 `Source
 
 ```luau
 -- 01장의 설정 모듈: quad_base에 quad_roblox를 설치하고 타입을 다시 내보낸다(시작하기 01 참고)
-local q = require("@game/ReplicatedStorage/Client/UI/Quad")
+const q = require("@game/ReplicatedStorage/Client/UI/Quad")
 ```
 
 ---
@@ -36,15 +36,15 @@ local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 
 ```luau
 -- PlayerProfileState.luau (상태 레이어)
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local q = require("@game/ReplicatedStorage/Client/UI/Quad") -- 01장의 설정 모듈
+const ReplicatedStorage = game:GetService("ReplicatedStorage")
+const q = require("@game/ReplicatedStorage/Client/UI/Quad") -- 01장의 설정 모듈
 
-local ProfileStore = q.Store({
+const ProfileStore = q.Store({
     Gold = q.Source(0),
     Level = q.Source(1),
 })
 
-local ProfileUpdated = ReplicatedStorage:WaitForChild("ProfileUpdated") :: RemoteEvent
+const ProfileUpdated = ReplicatedStorage:WaitForChild("ProfileUpdated") :: RemoteEvent
 
 ProfileUpdated.OnClientEvent:Connect(function(newData)
     if newData.Gold ~= nil then
@@ -62,8 +62,8 @@ UI 레이어는 `RemoteEvent`의 존재를 모릅니다.
 
 ```luau
 -- GoldDisplay.luau (UI 레이어)
-local q = require("@game/ReplicatedStorage/Client/UI/Quad") -- 01장의 설정 모듈
-local ProfileStore = require("./PlayerProfileState")
+const q = require("@game/ReplicatedStorage/Client/UI/Quad") -- 01장의 설정 모듈
+const ProfileStore = require("./PlayerProfileState")
 
 local function withCommas(n: number): string
     local s = tostring(math.floor(n))
@@ -77,7 +77,7 @@ end
 local function GoldDisplay()
     -- 파생 상태는 props 테이블 밖에서(함수 인자 테이블 안의 인라인 :Compute는
     -- 에디터 타입 검사에서 무주석 콜백 파라미터를 못 푼다)
-    local goldText: q.State<string> = ProfileStore.Gold:Compute(function(gold)
+    const goldText: q.State<string> = ProfileStore.Gold:Compute(function(gold)
         return `보유 골드: {withCommas(gold:Get())} G`
     end)
 
@@ -108,9 +108,9 @@ end
 `Tab` 키로 인벤토리를 여닫는 예시입니다.
 
 ```luau
-local UserInputService = game:GetService("UserInputService")
+const UserInputService = game:GetService("UserInputService")
 
-local isInventoryOpen = q.Source(false)
+const isInventoryOpen = q.Source(false)
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if gameProcessed then
@@ -147,11 +147,11 @@ end
 프레임에 멈춥니다 — [`q.Out`](/reference/roblox/05-onchange/)의 주의).
 
 ```luau continue
-local HOME = UDim2.fromScale(0.5, 0.5)
-local home = q.Source(HOME)        -- 놓으면 돌아갈 목표 — 애니메이션이 걸린 원천
-local dragged = q.Source(HOME)     -- 드래그 중 위치 — 읽기 전용으로 받아 둠
+const HOME = UDim2.fromScale(0.5, 0.5)
+const home = q.Source(HOME)        -- 놓으면 돌아갈 목표 — 애니메이션이 걸린 원천
+const dragged = q.Source(HOME)     -- 드래그 중 위치 — 읽기 전용으로 받아 둠
 
-local card = q.Elem "Frame" {
+const card = q.Elem "Frame" {
     Size = UDim2.fromOffset(120, 160),
     AnchorPoint = Vector2.new(0.5, 0.5),
     Position = home:Apply(q.Animate { Time = 0.25, Dedup = false }),
@@ -181,9 +181,9 @@ local card = q.Elem "Frame" {
 
 ```luau continue
 local function CrosshairOverlay()
-    local mousePos = q.Source(Vector2.zero)
-    local dotPosition: q.State<UDim2> = mousePos:Compute(function(pos)
-        local p = pos:Get()
+    const mousePos = q.Source(Vector2.zero)
+    const dotPosition: q.State<UDim2> = mousePos:Compute(function(pos)
+        const p = pos:Get()
         return UDim2.fromOffset(p.X, p.Y)
     end)
 
@@ -193,7 +193,7 @@ local function CrosshairOverlay()
 
         -- 숫자 키 자리에 둔다 — 마운트 시 연결, 파괴 시 해제
         q.Effect(function()
-            local conn = UserInputService.InputChanged:Connect(function(input)
+            const conn = UserInputService.InputChanged:Connect(function(input)
                 if input.UserInputType == Enum.UserInputType.MouseMovement then
                     mousePos:Set(Vector2.new(input.Position.X, input.Position.Y))
                 end
@@ -212,11 +212,11 @@ local function CrosshairOverlay()
 end
 ```
 
-`Effect`의 cleanup 반환은 선택입니다 — 정리할 게 없으면 아무것도 돌려주지
+`Effect`의 cleanup 반환은 선택입니다 — 뒤처리할 게 없으면 아무것도 돌려주지
 않아도 됩니다. 구독 네 진입점과 cleanup 계약은
 [레퍼런스: `Observer` / `Effect`](/reference/core/05-observer-effect/)에 있습니다.
 
-정리만 필요한 자리에는 생명주기 훅 슈가가 더 짧습니다(세 훅이 각각 언제 불리고
+뒤처리만 필요한 자리에는 생명주기 훅 슈가가 더 짧습니다(세 훅이 각각 언제 불리고
 무엇을 보장하지 않는지는 [레퍼런스: 생명주기 훅](/reference/sugar/04-lifecycle-hooks/)).
 
 | 훅 | 언제 | 무엇을 받나 |
@@ -228,7 +228,7 @@ end
 ```luau skip
 local function StatusPanel()
     -- 컴포넌트를 만들 때 연결하고, 파괴될 때 끊는다
-    local conn = SomeSignal:Connect(function(...) --[[ … ]] end)
+    const conn = SomeSignal:Connect(function(...) --[[ … ]] end)
 
     return q.Elem "Frame" {
         -- 숫자 키 자리에 둔다 — 돌려주는 Effect이 이 인스턴스의 수명에 묶여야 파괴 때 돈다
@@ -279,10 +279,10 @@ end
 컴포넌트가 살아 있는 동안에만 엔진 신호를 듣게 하려면 어떻게 하나요?
 
 - [x] `q.Effect` 안에서 연결을 만들고 해제 함수를 돌려준 뒤, 그 `Effect`를 숫자 키 자리에 놓습니다
-- [ ] `q.Effect`는 cleanup 함수를 반드시 돌려줘야 하므로 정리할 것이 없어도 빈 함수를 돌려줍니다
+- [ ] `q.Effect`는 cleanup 함수를 반드시 돌려줘야 하므로 뒤처리할 것이 없어도 빈 함수를 돌려줍니다
 - [ ] `q.OnDestroyed(fn)`은 문자 키에 놓아야 인스턴스 수명에 묶입니다
 
-숫자 키 자리에 두면 quad가 그 `Effect`를 인스턴스 수명에 묶고 파괴될 때 cleanup을 부릅니다. cleanup 반환은 선택이고, 정리만 필요한 자리에 더 짧은 `q.OnDestroyed`도 같은 숫자 키 자리에 놓습니다.
+숫자 키 자리에 두면 quad가 그 `Effect`를 인스턴스 수명에 묶고 파괴될 때 cleanup을 부릅니다. cleanup 반환은 선택이고, 뒤처리만 필요한 자리에 더 짧은 `q.OnDestroyed`도 같은 숫자 키 자리에 놓습니다.
 
 </Quiz>
 

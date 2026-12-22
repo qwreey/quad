@@ -20,8 +20,8 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 ```luau no-run
 -- 게임 쪽: 설정 모듈이 q를 만들고, 그 q를 라이브러리에 넘긴다
-local q = require("@game/ReplicatedStorage/Client/UI/Quad")      -- UseProvider까지 끝난 q
-local Devui = require("@game/ReplicatedStorage/kits/roblox-devui/src")(q)
+const q = require("@game/ReplicatedStorage/Client/UI/Quad")      -- UseProvider까지 끝난 q
+const Devui = require("@game/ReplicatedStorage/kits/roblox-devui/src")(q)
 ```
 
 이렇게 하면 세 가지가 구조로 풀립니다.
@@ -41,8 +41,8 @@ quad를 쓰는 라이브러리 모듈은 전부 같은 모양입니다. 모듈�
 ```luau skip
 --!strict
 -- MyKit/src/Button.luau
-local Quad = require("./Quad")          -- 킷의 타입 모듈(§3) - 값은 없고 타입만 있다
-local StyleM = require("./Style")       -- 형제 모듈은 팩토리로 받는다. StyleM.Style 같은 타입도 여기서 나온다
+const Quad = require("./Quad")          -- 킷의 타입 모듈(§3) - 값은 없고 타입만 있다
+const StyleM = require("./Style")       -- 형제 모듈은 팩토리로 받는다. StyleM.Style 같은 타입도 여기서 나온다
 
 type Style = StyleM.Style
 export type ButtonProps = {
@@ -54,11 +54,11 @@ export type ButtonProps = {
 -- stylua: ignore start
 local function build(q: Quad.Q)
 -- stylua: ignore end
-local Style = StyleM(q)
-local TextButton = q.Elem "TextButton"
+const Style = StyleM(q)
+const TextButton = q.Elem "TextButton"
 
 local function Button(props: ButtonProps): TextButton
-    local style = props.Style or Style.default
+    const style = props.Style or Style.default
     return TextButton {
         Text = props.Text,
         BackgroundColor3 = style.Color.Button,
@@ -87,7 +87,7 @@ end
 - **값에서 나오는 타입**은 형 변환한 `q`로 식을 적어 `typeof`로 뽑습니다. devui의 `Types.luau`는 `export type GuiHook = typeof(((nil :: any) :: Quad.Q).PostRef(nil :: GuiObject?))`이고, 형제 팩토리를 `nil :: any`에 불러 뽑기도 합니다(material `Interaction.luau`의 `typeof(UtilM(nil :: any).preHook(function() end))`).
 - **quad를 쓰지 않는 모듈**(순수 함수, 상수 — devui `Input.luau`)과 **타입만 있는 모듈**(devui `Types.luau`)은 팩토리로 만들지 않고 보통 모듈로 둡니다. 캐시할 `q`가 없습니다.
 - **순환을 끊으려고 형제를 늦게 받을 때**는 함수 안에서 `require("../ColorPicker")(q)`로 부릅니다(devui `Inputs/InputColor3.luau` - 색 선택기의 한 줄이 `InputColor3`입니다). 빌드 중에 자기 열쇠를 다시 찾으면 `Quad0284`로 던지므로, 서로를 빌드 시점에 부르는 순환은 늦은 호출로 풀어야 합니다.
-- **캐시가 `q` 안에 있는 이유.** 라이브러리가 약한 키 표(`weak table`)에 `q → 결과`를 두면 되지 않느냐는 생각이 들 수 있습니다. 그러면 결과(모듈 표)의 클로저가 `q`를 쥐고 있어서, 약한 키 표의 값이 키를 붙잡는 꼴이 되어 `q`가 영영 수거되지 않습니다(Luau에는 에페머론이 없습니다). `q:GetOrCreate`의 캐시는 `q` 안에 있어서 `q`를 놓으면 캐시도 같이 수거됩니다.
+- **캐시가 `q` 안에 있는 이유.** 라이브러리가 약한 키 테이블(`weak table`)에 `q → 결과`를 두면 되지 않느냐는 생각이 들 수 있습니다. 그러면 결과(모듈 테이블)의 클로저가 `q`를 쥐고 있어서, 약한 키 테이블의 값이 키를 붙잡는 꼴이 되어 `q`가 영영 수거되지 않습니다(Luau에는 에페머론이 없습니다). `q:GetOrCreate`의 캐시는 `q` 안에 있어서 `q`를 놓으면 캐시도 같이 수거됩니다.
 
 ### 라이브러리의 진입점
 
@@ -102,7 +102,7 @@ return function(marker: Quad.QuadMarker): typeof(build(nil :: any))
     if type(marker) ~= "table" or (marker :: any).__quadModule ~= true then
         error(`MyKit: pass the game's q (the quad module your setup module returns) - got {typeof(marker)}`, 2)
     end
-    local q = (marker :: any) :: Quad.Q -- 바로 위 브랜드 검사와 아래 AssertProvider가 이 캐스트를 받친다
+    const q = (marker :: any) :: Quad.Q -- 바로 위 브랜드 검사와 아래 AssertProvider가 이 캐스트를 받친다
     q:AssertProvider("quad-roblox", "4.0^.0^")
     return q:GetOrCreate("quad_kit_my_kit_0", build)
 end
@@ -125,8 +125,8 @@ end
 --!strict
 -- MyKit/src/Quad.luau - 킷의 타입 모듈
 -- 라이브러리 자신의 패키지 의존(pesde 매니페스트의 quad_roblox_types·quad_types)이 놓은 링커 — init이 아닌 모듈이라 ../가 패키지 루트
-local RobloxModule = require("../roblox_packages/quad_roblox_types")
-local QuadTypes = require("../roblox_packages/quad_types")
+const RobloxModule = require("../roblox_packages/quad_roblox_types")
+const QuadTypes = require("../roblox_packages/quad_types")
 
 -- 라이브러리의 모듈이 받는 q의 타입: quad 코어 + Roblox 백엔드가 더한 표면
 export type Q = QuadTypes.Quad & RobloxModule.RobloxExtension
@@ -181,9 +181,9 @@ quad 에러는 스택을 훑어 "quad 기계"와 "사용자 코드"의 경계를
 -- MyKit/src/init의 build 안 — 내보내기 테이블을 다 지은 뒤 한 번
 -- quad_types의 ERROR_LEVEL_SURFACE와 같은 값. 라이브러리의 src는 quad 패키지를 직접 부르지 않으므로(§2)
 -- 여기서는 값을 옮겨 적고, 라이브러리 테스트가 둘이 같은지 고정한다
-local SURFACE = 1
+const SURFACE = 1
 -- MyKitError.fail: 라이브러리가 자기 에러를 던지는 헬퍼(아래 "자기 에러" 항목) — 이 순회에 걸리지 않게 뺀다
-local seen: { [any]: boolean } = {}
+const seen: { [any]: boolean } = {}
 local function tagSurface(t: { [any]: any })
     seen[t] = true
     for _, v in t do

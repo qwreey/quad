@@ -26,7 +26,7 @@ description: "값을 밖에서 받는 체크박스에서 시작해, 폼 상태�
 
 ```luau
 -- 01장의 설정 모듈: quad_base에 quad_roblox를 설치하고 타입을 다시 내보낸다(시작하기 01 참고)
-local q = require("@game/ReplicatedStorage/Client/UI/Quad")
+const q = require("@game/ReplicatedStorage/Client/UI/Quad")
 ```
 
 ---
@@ -37,12 +37,11 @@ local q = require("@game/ReplicatedStorage/Client/UI/Quad")
 
 ```luau
 -- 재사용 컴포넌트(예: ReplicatedStorage/Client/UI/Checkbox)
--- QuadTypes = quad_types 패키지(설정 모듈이 마커 타입을 다시 내보내지 않으면 직접)
-local function Checkbox(props: { read Value: QuadTypes.SourceMarker<boolean>, read Label: string }): TextButton
-    local checked = q.Marker.toSource(props.Value) -- 읽고 되쓰는 자리: SourceMarker로 받아 본문에서 Source로
+local function Checkbox(props: { read Value: q.SourceMarker<boolean>, read Label: string }): TextButton
+    const checked = q.Marker.toSource(props.Value) -- 읽고 되쓰는 자리: SourceMarker로 받아 본문에서 Source로
 
     -- 파생은 props 테이블 밖에서 만들어 둔다(§4의 주의 참고)
-    local labelText: q.State<string> = checked:Compute(function(c)
+    const labelText: q.State<string> = checked:Compute(function(c)
         return `{if c:Get() then "☑" else "☐"} {props.Label}`
     end)
 
@@ -64,20 +63,20 @@ end
 
 ```luau continue
 -- 부르는 쪽 — 원천을 만들고, 그 위에 판정을 얹는다
-local agreed = q.Source(false)
+const agreed = q.Source(false)
 
 -- 약관에 동의해야만 제출할 수 있다(지금은 동의 여부 그대로지만, 폼이 커지면 조건이 여기에 늘어난다)
-local canSubmit: q.State<boolean> = agreed:Compute(function(c)
+const canSubmit: q.State<boolean> = agreed:Compute(function(c)
     return c:Get()
 end)
 
-local submitColor: q.State<Color3> = canSubmit:Compute(function(enabled)
+const submitColor: q.State<Color3> = canSubmit:Compute(function(enabled)
     return if enabled:Get()
         then Color3.fromRGB(0, 170, 255)
         else Color3.fromRGB(80, 80, 90)
 end)
 
-local panel = q.Elem "Frame" {
+const panel = q.Elem "Frame" {
     q.Elem "UIListLayout" { Padding = UDim.new(0, 8) },
 
     Checkbox { Label = "약관에 동의합니다", Value = agreed },
@@ -115,28 +114,28 @@ type Submission = { Username: string, Password: string }
 
 local function makeFormState()
     -- [1] 원본 입력값
-    local store = q.Store({
+    const store = q.Store({
         Username = q.Source(""),
         Password = q.Source(""),
     })
 
     -- [2] 필드별 판정 — 순수 파생 상태
-    local isUsernameValid: q.State<boolean> = store.Username:Compute(function(self)
+    const isUsernameValid: q.State<boolean> = store.Username:Compute(function(self)
         return #self:Get() >= 4
     end)
 
-    local isPasswordValid: q.State<boolean> = store.Password:Compute(function(self)
-        local text = self:Get()
+    const isPasswordValid: q.State<boolean> = store.Password:Compute(function(self)
+        const text = self:Get()
         return #text >= 8 and string.find(text, "%d") ~= nil
     end)
 
     -- [3] 둘을 하나로 — 후행 의존성으로 노드 하나만 더 만든다
-    local canSubmit: q.State<boolean> = isUsernameValid:Compute(function(validUser, _previous, validPass)
+    const canSubmit: q.State<boolean> = isUsernameValid:Compute(function(validUser, _previous, validPass)
         return validUser:Get() and validPass:Get()
     end, isPasswordValid)
 
     -- [4] 제출 결과가 담기는 자리 — 바깥으로 나가는 하나뿐인 출구
-    local submitted = q.Source<<Submission?>>(nil)
+    const submitted = q.Source<<Submission?>>(nil)
 
     return {
         Store = store,
@@ -177,7 +176,7 @@ state:Compute(function(self, previous, ...deps) ... end, ...deps)
 
 ```luau skip
 -- makeFormState 안에서, [3] 대신
-local canSubmit = isUsernameValid:Depend(isPasswordValid):Compute(function(validUser)
+const canSubmit = isUsernameValid:Depend(isPasswordValid):Compute(function(validUser)
     return validUser:Get() and isPasswordValid:Get()   -- :Depend한 값은 클로저로 읽는다
 end)
 ```
@@ -194,15 +193,15 @@ end)
 
 ```luau continue
 local function RegistrationForm(props: { read Form: FormState }): Frame
-    local form = props.Form
-    local store = form.Store
+    const form = props.Form
+    const store = form.Store
 
     -- 파생 상태는 props 테이블 밖에서 만들어 둔다(아래 주의 참고).
     -- 보이는 모양(색·표시 여부)은 폼 상태가 아니라 이 컴포넌트의 것이다.
-    local showUsernameError: q.State<boolean> = form.IsUsernameValid:Compute(function(valid)
+    const showUsernameError: q.State<boolean> = form.IsUsernameValid:Compute(function(valid)
         return not valid:Get()
     end)
-    local submitColor: q.State<Color3> = form.CanSubmit:Compute(function(enabled)
+    const submitColor: q.State<Color3> = form.CanSubmit:Compute(function(enabled)
         return if enabled:Get()
             then Color3.fromRGB(0, 170, 255)
             else Color3.fromRGB(80, 80, 90)
@@ -280,15 +279,15 @@ end
 
 ```luau continue
 -- 진입점(예: Main.client.luau)
-local form = makeFormState()
+const form = makeFormState()
 
-local screen = q.Elem "ScreenGui" {
+const screen = q.Elem "ScreenGui" {
     RegistrationForm { Form = form },
 
     -- 숫자 키 자리의 Observer — 이 ScreenGui가 사는 동안만 관측한다
     -- (파라미터 타입은 적지 않아도 추론되지만[luau-lsp 1.70.1], 적어 두면 읽는 사람에게 payload 모양이 보입니다)
     form.Submitted:Observer(function(target: q.StateData<Submission?>)
-        local payload = target:Get()
+        const payload = target:Get()
         if payload == nil then
             return -- 묶이는 순간의 첫 발화 — 아직 제출 전이다
         end
@@ -361,7 +360,7 @@ end
 
 ```luau skip
 -- 권하지 않는 모양
-local trimmedUsername: q.State<string> = store.Username:Compute(function(self)
+const trimmedUsername: q.State<string> = store.Username:Compute(function(self)
     return trim(self:Get())
 end)
 
@@ -383,11 +382,11 @@ q.Elem "TextBox" {
 
 ```luau skip
 -- makeFormState 안에서, [2]의 아이디 판정을 다듬은 값 위로 옮긴다
-local username: q.State<string> = store.Username:Compute(function(self)
+const username: q.State<string> = store.Username:Compute(function(self)
     return trim(self:Get())
 end)
 
-local isUsernameValid: q.State<boolean> = username:Compute(function(self)
+const isUsernameValid: q.State<boolean> = username:Compute(function(self)
     return #self:Get() >= 4
 end)
 
@@ -420,10 +419,10 @@ q.Elem "TextBox" {
 다듬기와 달리 **최대 길이**는 치는 순간 막아야 합니다. 넘친 글자가 입력창에 보이면 안 되기 때문입니다. 그래서 확정 이벤트가 아니라 되쓰기 자리에서 자르는데, 이때는 `q.Out` 대신 `OnChange` 콜백을 직접 쓰고, 잘린 값을 **`:Set`** 으로 적습니다.
 
 ```luau skip
-local MAX = 12
+const MAX = 12
 
 local function clip(s: string, max: number): string
-    local n = utf8.len(s)
+    const n = utf8.len(s)
     if n == nil or n <= max then
         return s
     end
@@ -433,7 +432,7 @@ end
 q.Elem "TextBox" {
     Text = store.Username,
     q.OnChange "TextBox" "Text" (function(text: string)
-        local clipped = clip(text, MAX)
+        const clipped = clip(text, MAX)
         if clipped == text then
             store.Username:SetIfChanged(text)
         else

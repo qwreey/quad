@@ -43,13 +43,13 @@ const open = q.Source(false)
 어느 쪽이든 열림 자체를 나타내는 값은 `open` 하나입니다. 이 장에서는 첫 번째(`Visible` 유지)를 기본으로 삼아 `Modal` 컴포넌트를 만듭니다 — 확인/취소 버튼을 누르면 `open:Set(false)` 뒤 그 결과를 바깥에 알리는 콜백을 부릅니다. [실전 레시피 01](./01-component-conventions.md)의 경계 규약대로 자식은 `Slot`으로 받고, 숫자 키 자리는 `or None`으로 nil-hole을 막습니다.
 
 ```luau continue
--- QuadTypes = quad_types 패키지 — 입력 자리는 마커로 받는다(실전 레시피 01)
+-- 입력 자리는 마커로 받는다(실전 레시피 01)
 local function Modal(props: {
-    read Open: QuadTypes.SourceMarker<boolean>,
+    read Open: q.SourceMarker<boolean>,
     read Title: string,
     read OnConfirm: () -> (),
     read OnCancel: () -> (),
-    read Children: QuadTypes.SlotMarker<Instance>?,
+    read Children: q.SlotMarker<Instance>?,
 }): Frame
     const open = q.Marker.toSource(props.Open)
     return q.Elem "Frame" {
@@ -286,7 +286,7 @@ const SafeCard = q.Fallback(Card, onError)
 
 ```luau continue
 local function ErrorModal(props: {
-    read Error: QuadTypes.StateMarker<any>,
+    read Error: q.StateMarker<any>,
     read OnReport: (err: any) -> (),
     read OnConfirm: () -> (),
 }): Frame
@@ -706,7 +706,7 @@ end
 - [ ] 둘은 결과가 완전히 같으므로 아무 쪽이나 골라도 상관없습니다
 - [ ] `Visible` 바인딩은 모달에는 쓸 수 없고 조건부 자식만 가능합니다
 
-`Visible`로 유지하면 다시 열 때 인스턴스를 새로 만들 필요가 없습니다. 조건부 자식 자리는 갈아 끼운 옛 원소를 파괴하지 않으므로(시작하기 11 §4) 닫을 때 `:SetAndDispose`로 옛 모달까지 정리해야 한다는 것도 고려할 점입니다.
+`Visible`로 유지하면 다시 열 때 인스턴스를 새로 만들 필요가 없습니다. 조건부 자식 자리는 갈아 끼운 옛 원소를 파괴하지 않으므로(시작하기 11 §7) 닫을 때 `:SetAndDispose`로 옛 모달까지 정리해야 한다는 것도 고려할 점입니다.
 ```
 
 ```quiz

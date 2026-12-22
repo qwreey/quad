@@ -13,10 +13,10 @@ import { Quiz, QuizResults } from 'starlight-quiz/components';
 예제는 아래 줄들이 파일 머리에 있다고 보고 적었습니다. `q`는 [시작하기 13장](/getting-started/13-component-types/)의 설정 모듈입니다. 그 모듈이 내보내지 않는 타입(`SpreadInto<C>`, `PropsArrayItem<C>`, 전체형 `Modifier<C>`)만 `quad_roblox`에서 직접 가져옵니다.
 
 ```luau
-local q = require("@game/ReplicatedStorage/Client/UI/Quad")
-local None = q.None
+const q = require("@game/ReplicatedStorage/Client/UI/Quad")
+const None = q.None
 
-local RobloxModule = require("@game/ReplicatedStorage/roblox_packages/quad_roblox")
+const RobloxModule = require("@game/ReplicatedStorage/roblox_packages/quad_roblox")
 ```
 
 ---
@@ -26,8 +26,8 @@ local RobloxModule = require("@game/ReplicatedStorage/roblox_packages/quad_roblo
 `q.Elem "Frame" { ... }`에 넘기는 테이블은 단순한 설정 딕셔너리가 아닙니다. **문자 키**와 **숫자 키**가 각각 다른 뜻을 갖습니다.
 
 ```luau continue
-local isHovered = q.Source(false)
-local CommonButtonModifier = q.Modifier "Frame" {
+const isHovered = q.Source(false)
+const CommonButtonModifier = q.Modifier "Frame" {
     BorderSizePixel = 0,
 }
 
@@ -115,7 +115,7 @@ type ButtonProps = {
 
 local function CustomButton(props: ButtonProps): TextButton
     -- [1] TextButton 전용으로 태그된 기본 스타일
-    local baseStyle = q.Modifier "TextButton" {
+    const baseStyle = q.Modifier "TextButton" {
         Size = UDim2.fromOffset(140, 40),
         BackgroundColor3 = Color3.fromRGB(0, 140, 240),
         TextColor3 = Color3.fromRGB(255, 255, 255),
@@ -142,10 +142,10 @@ end
 
 ```luau continue
 -- 기본 스타일 그대로
-local btn1 = CustomButton { Text = "확인", OnClick = function() print("기본 버튼") end }
+const btn1 = CustomButton { Text = "확인", OnClick = function() print("기본 버튼") end }
 
 -- 크기와 색상만 위험 버튼으로 커스텀
-local btn2 = CustomButton {
+const btn2 = CustomButton {
     Text = "삭제",
     OnClick = function() print("삭제 버튼") end,
     Modifier = q.Modifier "TextButton" {
@@ -175,8 +175,8 @@ local function SearchBox(props: { read Placeholder: string?, read FieldSpread: R
     }
 end
 
-local focused = q.Source(false)
-local box = SearchBox {
+const focused = q.Source(false)
+const box = SearchBox {
     FieldSpread = q.Spread "TextBox" {
         q.OnEvent "TextBox" "Focused" (function() focused:Set(true) end),
         q.OnEvent "TextBox" "FocusLost" (function() focused:Set(false) end),
@@ -239,9 +239,9 @@ local function ModalDialog(props: { read Title: string, read Children: q.SlotEle
 end
 
 -- 슬롯을 넘겨도 되고, 인스턴스 하나를 넘겨도 된다
-local body = q.Slot<<Instance>>({ q.Elem "TextLabel" { Text = "본문" } })
-local settings = ModalDialog { Title = "설정", Children = body }
-local notice = ModalDialog { Title = "알림", Children = q.Elem "TextLabel" { Text = "저장했습니다" } }
+const body = q.Slot<<Instance>>({ q.Elem "TextLabel" { Text = "본문" } })
+const settings = ModalDialog { Title = "설정", Children = body }
+const notice = ModalDialog { Title = "알림", Children = q.Elem "TextLabel" { Text = "저장했습니다" } }
 ```
 
 슬롯으로 넘기면 부르는 쪽이 나중에 `body:Add(...)`/`body:Remove(...)`로 내용을 갈아 끼울 수 있고, 컴포넌트 쪽은 자리 하나만 잡아 두면 됩니다. 슬롯만 받아야 하는 자리라면 `q.SlotMarker<Instance>?`로 좁힙니다.
@@ -303,13 +303,13 @@ end
 
 ## 6. 재사용 로직 추출: Hook 규칙의 족쇄가 없는 팩토리
 
-[시작하기 14장](/getting-started/14-functions/)에서 본 대로 컴포넌트 함수는 한 번만 돌기 때문에, 옵저버나 `:Compute`를 만드는 줄은 조건문 안에 있어도 되고 반복문 안에 있어도 됩니다. 그런 줄 여럿을 함수 하나로 묶어 그 결과를 돌려주는 것도 같습니다. 이름 규칙도 따로 없습니다.
+[시작하기 12장](/getting-started/12-components/) 1-1절에서 본 대로 컴포넌트 함수는 한 번만 돌기 때문에, 옵저버나 `:Compute`를 만드는 줄은 조건문 안에 있어도 되고 반복문 안에 있어도 됩니다. 그런 줄 여럿을 함수 하나로 묶어 그 결과를 돌려주는 것도 같습니다. 이름 규칙도 따로 없습니다.
 
 ```luau
 local function newCounter(initial: number)
-    local count = q.Source(initial)
+    const count = q.Source(initial)
     -- --!strict에서는 :Compute 콜백 파라미터에 주석이 필요하다
-    local isEven: q.State<boolean> = count:Compute(function(c: q.StateData<number>): boolean
+    const isEven: q.State<boolean> = count:Compute(function(c: q.StateData<number>): boolean
         return c:Get() % 2 == 0
     end)
 
@@ -321,7 +321,7 @@ local function newCounter(initial: number)
 end
 
 -- 컴포넌트 안에서, 조건문 안에서, 루프 안에서 아무 제약 없이 호출 가능
-local left, right = newCounter(0), newCounter(10)
+const left, right = newCounter(0), newCounter(10)
 ```
 
 ### `--!strict`에서 더 적는 타입
@@ -363,8 +363,8 @@ local function numberState(v: (number | q.StateMarker<number>)?, default: number
 end
 
 local function Toggle(props: ToggleProps)
-    local disabled = boolState(props.Disabled, false)
-    local width = numberState(props.Width, 120)
+    const disabled = boolState(props.Disabled, false)
+    const width = numberState(props.Width, 120)
     -- 이 아래는 갈래 없이 disabled:Compute(...), width:Get() ...
 end
 ```
@@ -388,8 +388,8 @@ type ValueLabelProps<T> = {
     Format: (T) -> string,
 }
 local function ValueLabel<T>(props: ValueLabelProps<T>): TextLabel
-    local value = q.Marker.toState(props.Value)
-    local text: q.State<string> = value:Compute(function(v: q.StateData<T>): string
+    const value = q.Marker.toState(props.Value)
+    const text: q.State<string> = value:Compute(function(v: q.StateData<T>): string
         return props.Format(v:Get())
     end)
     return q.Elem "TextLabel" { Text = text }
@@ -402,7 +402,7 @@ type RadioButtonProps<T> = {
     Text: string,
 }
 local function RadioButton<T>(props: RadioButtonProps<T>): TextButton
-    local value = q.Marker.toSource(props.Value)
+    const value = q.Marker.toSource(props.Value)
     return q.Elem "TextButton" {
         Text = props.Text,
         Activated = function()
@@ -411,9 +411,9 @@ local function RadioButton<T>(props: RadioButtonProps<T>): TextButton
     }
 end
 
-local style = q.Source(Enum.EasingStyle.Quad)
-local label = ValueLabel { Value = style, Format = function(s: Enum.EasingStyle) return s.Name end }
-local linear = RadioButton { Value = style, Option = Enum.EasingStyle.Linear, Text = "Linear" } -- T = Enum.EasingStyle
+const style = q.Source(Enum.EasingStyle.Quad)
+const label = ValueLabel { Value = style, Format = function(s: Enum.EasingStyle) return s.Name end }
+const linear = RadioButton { Value = style, Option = Enum.EasingStyle.Linear, Text = "Linear" } -- T = Enum.EasingStyle
 RadioButton { Value = style, Option = 1, Text = "x" } -- 타입 에러: Option의 타입이 Value와 다르다
 ```
 

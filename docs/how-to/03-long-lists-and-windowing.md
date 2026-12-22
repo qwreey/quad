@@ -23,7 +23,7 @@ description: "Slot List로 긴 목록을 재활용과 윈도잉으로 효율적�
 
 ```luau
 -- 01장의 설정 모듈: quad_base에 quad_roblox를 설치하고 타입을 다시 내보낸다(시작하기 01 참고)
-local q = require("@game/ReplicatedStorage/Client/UI/Quad")
+const q = require("@game/ReplicatedStorage/Client/UI/Quad")
 ```
 
 ---
@@ -40,7 +40,7 @@ updateFn(ctx) -> (result, userdata)
 
 - **`keyFn(item, i)`가 재활용을 결정합니다.** 항목의 신원이 안정적이어야 `ctx.Prev`가 넘어오고, `ctx.Prev`를 그대로 돌려주는 갈래가 마운트도 파괴도 없는 **가장 싼 경로**입니다. 생략하면 배열 인덱스가 키인데, 그러면 목록이 밀릴 때마다 신원이 어긋나 전부 새로 만들어집니다.
 - **항목마다 바뀌는 값은 `userdata`에 `Source`로 넣어 둡니다**(다음 호출의 `ctx.UserData`로 돌아옵니다). 재활용 갈래에서는 인스턴스를 다시 만들 수 없으니, 라벨 텍스트나 위치는 그 `Source`만 `:Set` 합니다.
-- **`opts.OwnsElements = false`** — 이 Slot이 요소를 **파괴하지 않습니다**(목록에서 빠질 때 언마운트만). 밖에서 만들어 넘긴 Instance를 목록에 태울 때 씁니다 — 단 그 Instance는 먼저 [`Claim`](../reference/roblox/04-claim-mapper.md)으로 quad 소유로 넘겨져 있어야 합니다(claim되지 않은 원소는 Slot이 거부합니다). `OwnsElements = false`는 "버릴 때 파괴하지 않는다"는 뜻이지 소유 검사를 건너뛰는 옵션이 아닙니다. 그리고 목록이 마운트된 채로 그 화면(부모 Instance)이 파괴되면 엔진이 자손을 지우므로 넘긴 Instance도 같이 죽습니다 — 살려야 하면 철거 전에 data에서 빼세요.
+- **`opts.OwnsElements = false`** — 이 Slot이 원소를 **파괴하지 않습니다**(목록에서 빠질 때 언마운트만). 밖에서 만들어 넘긴 Instance를 목록에 태울 때 씁니다 — 단 그 Instance는 먼저 [`Claim`](../reference/roblox/04-claim-mapper.md)으로 quad 소유로 넘겨져 있어야 합니다(claim되지 않은 원소는 Slot이 거부합니다). `OwnsElements = false`는 "버릴 때 파괴하지 않는다"는 뜻이지 소유 검사를 건너뛰는 옵션이 아닙니다. 그리고 목록이 마운트된 채로 그 화면(부모 Instance)이 파괴되면 엔진이 자손을 지우므로 넘긴 Instance도 같이 죽습니다 — 살려야 하면 철거 전에 data에서 빼세요.
 
 `data`는 평범한 배열이거나 배열을 담은 `State`입니다. `State`면 값이 바뀔 때마다 재조정(reconcile)이 돕니다.
 
@@ -68,9 +68,9 @@ local function updateFn(ctx: {
     end
 
     if not ctx.Prev then
-        -- 새 요소: 이전 Source를 재사용하지 말고 처음부터 올바른 값으로 만든다
-        local layoutOrder = q.Source(ctx.Index)
-        local order: q.State<number> = layoutOrder:Depend(ctx.Offset):Compute(function(i)
+        -- 새 원소: 이전 Source를 재사용하지 말고 처음부터 올바른 값으로 만든다
+        const layoutOrder = q.Source(ctx.Index)
+        const order: q.State<number> = layoutOrder:Depend(ctx.Offset):Compute(function(i)
             return i:Get() + ctx.Offset:Get()
         end)
         return q.Elem "Frame" {
@@ -80,7 +80,7 @@ local function updateFn(ctx: {
     end
 
     -- 재활용: 실제로 바뀔 때만 Set
-    local layoutOrder = ctx.UserData.layoutOrder
+    const layoutOrder = ctx.UserData.layoutOrder
     if layoutOrder:Get() ~= ctx.Index then
         layoutOrder:Set(ctx.Index)
     end
@@ -107,29 +107,29 @@ end
 않습니다 — 둘 중 하나를 고르세요.
 
 ```luau
-local ROW = 50
-local BUFFER = 3
+const ROW = 50
+const BUFFER = 3
 
 local function VirtualList(props: { Items: { { id: string, label: string } } })
-    local items = props.Items
-    local scrollY = q.Source(0)
-    local viewportHeight = q.Source(600)
+    const items = props.Items
+    const scrollY = q.Source(0)
+    const viewportHeight = q.Source(600)
 
     -- 보이는 구간을 반응형으로 잘라낸다(후행 의존성: fn(self, previous, ...deps))
-    local window = scrollY:Compute(function(y, _previous, height)
-        local first = math.floor(y:Get() / ROW) + 1
-        local count = math.ceil(height:Get() / ROW) + 1
-        local startIndex = math.max(1, first - BUFFER)
-        local endIndex = math.min(#items, first + count + BUFFER)
-        local slice = {}
+    const window = scrollY:Compute(function(y, _previous, height)
+        const first = math.floor(y:Get() / ROW) + 1
+        const count = math.ceil(height:Get() / ROW) + 1
+        const startIndex = math.max(1, first - BUFFER)
+        const endIndex = math.min(#items, first + count + BUFFER)
+        const slice = {}
         for i = startIndex, endIndex do
             table.insert(slice, { item = items[i], absIndex = i })
         end
         return slice
     end, viewportHeight)
 
-    local rows = q.Slot<<Instance>>():List(window, function(ctx: any): (any, any)
-        local entry, prev, ud = ctx.Item, ctx.Prev, ctx.UserData
+    const rows = q.Slot<<Instance>>():List(window, function(ctx: any): (any, any)
+        const entry, prev, ud = ctx.Item, ctx.Prev, ctx.UserData
         if entry == q.KeyGone then
             return nil, ud
         end
@@ -140,11 +140,11 @@ local function VirtualList(props: { Items: { { id: string, label: string } } })
             end
             return prev, ud
         end
-        local abs = q.Source(entry.absIndex)
-        local position: q.State<UDim2> = abs:Compute(function(a)
+        const abs = q.Source(entry.absIndex)
+        const position: q.State<UDim2> = abs:Compute(function(a)
             return UDim2.new(0, 0, 0, (a:Get() - 1) * ROW)
         end)
-        local row = q.Elem "Frame" {
+        const row = q.Elem "Frame" {
             Size = UDim2.new(1, 0, 0, ROW),
             Position = position,
             BackgroundTransparency = 1,
@@ -192,10 +192,10 @@ end
 
 ```luau skip
 -- §4의 VirtualList 안에서 바뀌는 두 곳
-local scrollY = q.Source(0)                                    -- OnChange 콜백은 그대로 이걸 :Set 한다
-local gatedScrollY: q.State<number> = scrollY:Apply(q.Throttle { Time = 0.1 })  -- 0.1초 창마다 한 번 통지 — 결과 타입은 호출부가 명시(레퍼런스 sugar/03)
+const scrollY = q.Source(0)                                    -- OnChange 콜백은 그대로 이걸 :Set 한다
+const gatedScrollY: q.State<number> = scrollY:Apply(q.Throttle { Time = 0.1 })  -- 0.1초 창마다 한 번 통지 — 결과 타입은 호출부가 명시(레퍼런스 sugar/03)
 
-local window = gatedScrollY:Compute(function(y, _previous, height)
+const window = gatedScrollY:Compute(function(y, _previous, height)
     -- …§4 본문 그대로…
 end, viewportHeight)
 ```
