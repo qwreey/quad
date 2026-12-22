@@ -104,6 +104,8 @@ Compute: <U>(self: StateData<T>, fn: (self: StateData<T>, previous: U?, ...any) 
 
 - `fn` 안에서 어떤 값도 `:Set`하거나 `:Emit`하지 않습니다. 읽어서 계산해 돌려주기만 합니다. 다른 값을 고쳐 써야 하면 [`q.Effect`](/reference/core/05-observer-effect/#qeffectfn-deps)로 옮깁니다.
 - `fn` 안에서 yield하지 않습니다. 계산은 `:Get()`을 부른 자리에서 그대로 돕니다.
+- 까닭 모를 스택 오버플로가 나면, `fn` 안에서 자기가 보는 값을 `:Set`하고 있지 않은지 봅니다.
+- `:Get()`이 한 박자 늦은 값을 돌려주는 것 같으면, `fn` 안에 `:Set`이나 yield가 있지 않은지 봅니다.
 - `previous`로 받은 Instance나 연결을 `fn` 안에서 지우고 새로 만들지 않습니다. `fn`이 언제 몇 번 불릴지는 읽는 쪽이 정합니다([시작하기 20장](/getting-started/20-laziness/)). 만들고 치워야 하는 것은 `q.Effect`의 뒤처리로 다룹니다.
 
 [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜면 `fn` 안의 `:Set`, `:Emit`, yield가 경고 한 줄로 드러납니다. 동작은 그대로입니다.

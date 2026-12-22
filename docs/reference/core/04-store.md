@@ -183,6 +183,7 @@ Store의 메서드는 `Of`와 `Names`에서 늘어나지 않습니다. 그래서
 **하면 안 되는 것**
 
 - `store.x = v`처럼 필드에 직접 대입하지 않습니다. quad가 막지는 않지만, 그 뒤의 결과는 정해져 있지 않습니다. 값을 바꾸려면 `store.hp:Set(v)`를 씁니다.
+- `store:Of(…)`가 `Source<T>`가 아닌 값을 돌려주거나, `store:Of`를 부르는 줄에서 에러가 나거나, 값을 바꿔도 `:Compute`가 따라오지 않으면, 어딘가에서 필드에 직접 대입하고 있지 않은지 봅니다.
 - 같은 타입의 다른 `Source`로 바꿔 넣는 `store.hp = q.Source(7)`은 `--!strict`도 통과하니 더 조심합니다. 앞서 `store.hp`를 지켜보던 `:Compute`와 먼저 만든 `q.Attr(store)`는 옛 `Source`에 남습니다.
 
 `tostring(store)`는 어떤 키가 섞여도 에러를 내지 않습니다.
