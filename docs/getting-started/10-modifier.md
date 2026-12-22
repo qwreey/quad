@@ -290,15 +290,15 @@ Spread의 중괄호 안에서도 같습니다. 거기에 직접 적은 문자 �
 ## 이해 점검
 
 ```quiz
-# 테마를 통째로 갈아 끼우기
+# Modifier와 Spread가 겹칠 때
 
-라이트·다크 테마를 바꾸려고 Modifier 둘(LightStyle, DarkStyle)을 만들었습니다. `const style = q.Source(LightStyle)`을 카드의 숫자 키 자리에 놓고, 나중에 `style:Set(DarkStyle)`로 바꾸려 합니다. 어떻게 되나요?
+`const Big = q.Modifier "TextLabel" { TextSize = 20 }`을 만들고, 라벨을 `TextLabel { q.Spread "TextLabel" { TextSize = 14 }, Big }`으로 만들었습니다. 라벨의 TextSize는 얼마인가요?
 
-- [ ] `:Set`을 하면 카드의 스타일이 DarkStyle로 바뀝니다
-- [ ] LightStyle만 적히고, `:Set`은 무시됩니다
-- [x] `q.Source(LightStyle)`을 만드는 줄에서 에러가 납니다
+- [ ] 20입니다. 뒤에 놓은 것이 앞의 것을 덮어씁니다
+- [x] 14입니다. 놓은 순서와 상관없이 Spread가 적은 것이 남습니다
+- [ ] 같은 프로퍼티를 두 번 적어 에러가 납니다
 
-Modifier는 소스에 담을 수 없어 [`Quad0181`](../reference/errors/01-core-reactive.md#quad0181)이 납니다. 테마로 바뀌는 색은 소스에 두고, 1-1절처럼 Modifier의 필드에 그 소스로 만든 `State<T>`를 넣습니다.
+뒤에 놓은 것이 이기는 것은 Modifier끼리일 때입니다. Spread와 Modifier가 겹치면 Spread가 이기고, 생성자에 직접 적은 문자 키는 그 둘보다 앞섭니다.
 ```
 
 ---
