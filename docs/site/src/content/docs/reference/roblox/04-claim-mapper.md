@@ -1,205 +1,195 @@
 ---
 title: "Claim과 Mapper"
-description: "이미 있는 Instance 트리를 quad가 소유하고 props대로 처리하기 — q.Mapper 디스크립터 해석, 계약과 에러"
+description: "이미 있는 인스턴스 트리를 quad가 맡아 원소 테이블대로 다루기 — q.Claim, q.Mapper, q.MapperRoot"
 ---
-> **[3.4.0]** 3.3까지는 `D.Mapper.<Class>(key)(props)`·`D.Mapper.Root`·`q.newMapperClass(name)`이었습니다. 3.4.0부터 클래스를 먼저 받는 `q.Mapper "Frame" (key) {…}`, 루트 센티널은 `q.MapperRoot`, 타입 없는 원본은 [`q.Raw.Mapper`](/reference/core/01-quad-module/#qraw)입니다.
+Studio에서 만든 GUI나 `template:Clone()`한 사본처럼 이미 있는 트리를 quad가 맡게 합니다. 맡긴 뒤에는 [`q.Elem`](/reference/roblox/02-elem/)으로 만든 것과 똑같이 원소 테이블을 적용합니다.
 
-Studio에서 만든 GUI, `template:Clone()` 사본처럼 **이미 존재하는 트리**를 quad가 소유하고,
-[`q.Elem`](/reference/roblox/02-elem/)으로 만든 것과 똑같이 props를 처리하게 만드는 경로입니다. `q.Mapper` 디스크립터가
-"이 자리는 이름이 `Title`인 자식"이라고 지목하고, `Claim`이 그걸 실제 Instance로 해석합니다.
+`q.Mapper`로 "이 자리는 이름이 `Title`인 자식"이라고 적고, `q.Claim`이 그 자리를 실제 인스턴스로 찾아 적용합니다.
 
-이 페이지의 심볼: [`q.Claim(inst, desc)`](#qclaiminst-desc) ·
-[`q.Mapper "Class" (key)(props)`](#qmapper-class-keyprops) · [`q.MapperRoot`](#qmapperroot)
+| 하려는 것 | 항목 |
+|---|---|
+| 있는 트리를 맡기기 | [`q.Claim(inst, desc)`](#qclaiminst-desc) |
+| 자식 자리를 이름으로 적기 | [`q.Mapper "Class" (key)(props)`](#qmapper-class-keyprops) |
+| 루트 자리 적기 | [`q.MapperRoot`](#qmapperroot) |
 
-:::note
-`Claim` 자체는 `quad-base`에 있지만, 자식을 찾는 op(`nativeFindChild` — 이름과 클래스로)와 소유 op(`nativeClaim`)는
-백엔드가 주입합니다. `q.Mapper`는 `quad-roblox` 전용입니다.
-:::
+쓰는 법은 [실전 레시피 07](/how-to/07-studio-ui-binding-and-claim/)에 있습니다. `q.Claim`은 `quad-base`에 있고, `q.Mapper`는 `quad-roblox`가 설치합니다.
 
 ```luau
--- 01장의 설정 모듈: quad_base에 quad_roblox를 설치하고 타입을 다시 내보낸다(시작하기 01 참고)
-local q = require("@game/ReplicatedStorage/Client/UI/Quad")
-local MapFrame = q.Mapper "Frame"
-local MapLabel = q.Mapper "TextLabel"
-local Root = q.MapperRoot
+-- 01장의 설정 모듈(시작하기 01 참고)
+const q = require("@game/ReplicatedStorage/Client/UI/Quad")
+const MapFrame = q.Mapper "Frame"
+const MapLabel = q.Mapper "TextLabel"
+const Root = q.MapperRoot
 ```
 
 ---
 
 ## `q.Claim(inst, desc)`
 
-`q.debug = true`면 이상한 디스크립터(자식 키가 문자열이 아님, 루트에 적혀 무시되는 키)를 한 줄로 알려 줍니다 — 정본은 [`q.debug`](/reference/core/01-quad-module/#qdebug).
-
-**시그니처**
+이미 있는 인스턴스 트리를 quad가 맡고, 매퍼에 적은 원소 테이블을 적용합니다.
 
 ```luau
 Claim: <T>(inst: T, desc: MapperDescriptor) -> T
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `inst` | 맡길 트리의 루트. 설치된 백엔드의 인스턴스여야 합니다. |
+| `desc` | `q.Mapper "Class" (q.MapperRoot)(props)`로 만든 루트 매퍼 |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `inst` | Instance | 소유할 트리의 루트. 설치된 백엔드의 Instance여야 한다 |
-| `desc` | `MapperDescriptor` | `q.Mapper "Class" (q.MapperRoot)(props)`로 만든 루트 디스크립터 |
-
-**반환** — 넘긴 `inst` 그대로(타입도 그대로). 체이닝하기 좋습니다.
-
-**예제**
-
-```luau continue
--- template: Studio에서 만들어 둔(또는 Clone한) 트리
-local function bindCard(template: Frame): Frame
-	local title = q.Source("안녕")
-
-	local root = q.Claim(template, MapFrame(Root)({
-		BackgroundTransparency = 0.25,               -- 루트 자신의 props
-		MapLabel("Title")({ Text = title }),         -- 이름이 "Title"인 직계 자식
-		MapFrame("List")({                           -- 중첩도 된다
-			MapLabel("Inner")({ Text = "깊은 자식" }),
-		}),
-	}))
-
-	title:Set("반가워") -- claim한 트리도 반응형: 그대로 프로퍼티가 따라간다
-	return root
-end
-```
+넘긴 `inst`를 타입까지 그대로 돌려줍니다.
 
 **동작**
 
-1. 인자를 검사합니다(아래 에러 표).
-2. 디스크립터를 DFS로 내려가며, 자식 자리의 디스크립터를 **키로 자식을 찾아** 실제 Instance로
-   해석합니다.
-3. 해석된 Instance마다 **먼저 소유**하고(그 뒤에야 props 처리 — `q.Elem`의 순서와 같습니다),
-   **안쪽부터 바깥으로** props를 처리합니다.
-4. 해석된 자식이 있던 숫자 키 자리는 **그 Instance로 치환**됩니다 — 그래서 그 뒤로는 평범한 정적 자식과
-   구분이 없습니다.
+- 원소 테이블의 숫자 키 자리에 놓인 매퍼를 그 이름의 직계 자식으로 찾습니다. 중첩된 매퍼는 그 자식의 자식에서 찾습니다.
+- 자식은 이름과 클래스로 찾습니다. 매퍼의 클래스를 상속한 클래스도 맞습니다(`IsA`).
+- 원소 테이블은 `q.Elem`의 생성자와 같은 규칙으로 적용됩니다. Spread, `Modifier`, 문자 키와 숫자 키의 순서, `q.None`이 모두 같습니다.
+- 안쪽 자식부터 바깥으로 적용합니다. `q.Elem`과 같은 순서입니다.
+- 매퍼와 새로 만든 원소를 한 테이블에 섞어 놓아도 됩니다.
+- 넘긴 원소 테이블은 그 자리에서 바뀝니다. 매퍼가 있던 숫자 키에는 찾은 인스턴스가 들어갑니다.
+- 루트 인스턴스의 클래스는 루트 매퍼의 클래스와 대조하지 않습니다.
+- `q.debug = true`면 자식 키가 문자열이 아니거나 루트 매퍼에 적은 키가 무시될 때 한 줄로 알려 줍니다([`q.debug`](/reference/core/01-quad-module/#qdebug)).
 
-props 테이블은 **제자리에서** 바뀝니다(사본을 만들지 않습니다). `q.Elem`의 생성자가 쓰는 것과 같은
-props 처리 경로를 타므로 Spread 펼치기, `Modifier` 소진, 숫자 키/문자 키 순서, `q.None` 메꾸기가 전부 동일하게 동작합니다.
+**지켜야 하는 것**
 
-```luau continue
--- 새로 만든 자식과 매핑 자식을 한 배열에 섞어도 된다
-local function bindMixed(template: Frame)
-	return q.Claim(template, MapFrame(Root)({
-		MapLabel("Title")({ Text = "매핑" }),
-		q.Elem "TextLabel" { Text = "새로 만든 것" },
-		q.Modifier "Frame" ():BackgroundTransparency(0.5),
-		q.None,
-	}))
-end
-```
+| 무엇 | 설명 |
+|---|---|
+| 한 번만 맡깁니다 | 한 인스턴스는 한 번만 맡길 수 있습니다. `q.Elem`으로 만든 것도 이미 맡겨진 것입니다. |
+| 그려지는 직계 자식은 모두 매퍼로 적습니다 | 매퍼 배열의 순서가 자식의 순서입니다. 기존 트리의 순서가 다르면 맞추는 것은 쓰는 쪽 몫이고, quad는 다시 정렬하지 않습니다. |
+| `PlayerGui`, `CoreGui`는 맡기지 않습니다 | 엔진과 여러 스크립트가 자식을 넣고 빼는 곳이라 맡을 수 없습니다. 맡긴 트리의 루트는 밖에서 `.Parent`를 정해도 됩니다. |
+
+[숏핸드 키](/reference/roblox/02-elem/#숏핸드-키-넷)가 만든 `UICorner` 같은 것은 자식 자리로 세지 않습니다. 템플릿에 이미 있는 `UICorner`를 `q.Mapper "UICorner" ("UICorner")({ … })`로 적으면 보통의 숫자 키 자리입니다.
+
+**하면 안 되는 것**
+
+- `Quad.NewModule()`로 만든 다른 모듈과 한 트리를 나눠 맡기지 않습니다. 맡긴 기록이 모듈마다 따로라 막히지 않습니다.
+- 이미 파괴된 인스턴스를 맡기지 않습니다.
+- 이름이 같은 자식이 둘인 자리를 매퍼로 적지 않습니다. 어느 쪽이 잡히는지 정해져 있지 않습니다.
+- 템플릿에 있는 `UICorner`를 매퍼로 적으면서 숏핸드 키도 쓰지 않습니다. `UICorner`가 둘 생기면 둘을 같이 쓰고 있지 않은지 봅니다.
+- 원소 테이블에 `Parent`를 적지 않습니다. [`q.Elem`과 같습니다](/reference/roblox/02-elem/#문자-키--프로퍼티와-이벤트).
+- `Slot`으로 넣은 자식이 엉뚱한 자리에 들어가면, 매퍼로 적지 않은 그려지는 직계 자식이 남아 있지 않은지 봅니다.
+- 프로퍼티를 적는 줄에서 까닭 모를 에러가 나면, 루트 인스턴스의 클래스가 루트 매퍼의 클래스와 같은지 봅니다.
 
 **에러**
 
-| 상황 | 문구 |
+아래 에러는 아무것도 맡기 전에 납니다. 고쳐서 같은 루트에 다시 부르면 됩니다.
+
+| 코드 | 때 |
 |---|---|
-| 첫 인자가 Instance가 아님 | `Quad0033 Claim: first argument must be an Instance of the installed backend (got {typeof(inst)})` |
-| 둘째 인자가 디스크립터가 아님 | `Quad0034 Claim: second argument must be a mapper descriptor (q.Mapper "Frame" (key) {…})` |
-| 디스크립터를 두 번 씀 | `Quad0027 Claim: mapper descriptor was already used (descriptors are one-shot)` |
-| 디스크립터의 props가 테이블이 아님 | `Quad0030 Claim: mapper props must be a table (got {typeof(desc._props)})` |
-| 디스크립터 둘이 같은 자식(같은 이름)을 가리킴 | `Quad0028 Claim: two mapper descriptors resolved to the same Instance {tostring(inst)} - each child needs exactly one descriptor` |
-| 이미 quad가 소유한 Instance(루트든 자식이든 — 백엔드의 `nativeClaim`보다 먼저 `isClaimed`로 걸립니다) | `Quad0029 Claim: {inst} is already claimed by quad - an Instance quad made (q.Elem) or already Claimed cannot be claimed again (leave it out of the descriptor and drive it separately, or dispose it and rebuild)` |
-| 매퍼 키에 해당하는 자식이 없거나, 이름은 맞는데 그 클래스(`IsA`)가 아님 | `Quad0032 Claim: no child matched key {key} under {inst} (mapper {class}) - a child with that name must also be a {class}` |
+| [`Quad0033`](/reference/errors/06-module-backend/#quad0033) | `inst`가 설치된 백엔드의 인스턴스가 아닐 때 |
+| [`Quad0034`](/reference/errors/06-module-backend/#quad0034) | `desc`가 매퍼가 아닐 때 |
+| [`Quad0027`](/reference/errors/06-module-backend/#quad0027) | 한 번 쓴 매퍼를 다시 쓸 때 |
+| [`Quad0030`](/reference/errors/06-module-backend/#quad0030) | 매퍼의 원소 테이블이 테이블이 아닐 때 |
+| [`Quad0028`](/reference/errors/06-module-backend/#quad0028) | 매퍼 둘이 같은 자식을 가리킬 때 |
+| [`Quad0029`](/reference/errors/06-module-backend/#quad0029) | 루트나 자식이 이미 맡겨진 인스턴스일 때. 템플릿에 위젯을 꽂아 둔 경우가 그렇습니다. 그 자식은 매퍼에서 빼고 따로 다룹니다. |
+| [`Quad0032`](/reference/errors/06-module-backend/#quad0032) | 그 이름의 자식이 없거나, 이름은 맞는데 매퍼의 클래스가 아닐 때 |
 
-`q.Elem` 생성자의 숫자 키 자리에 디스크립터를 넣으면 매치되는 핸들러가 없어 일반 no-match 에러가
-납니다 — 디스크립터는 `Claim` 전용입니다.
+원소 테이블을 적용하다 나는 에러는 `q.Elem`의 생성자와 같습니다. 이때는 이미 트리를 맡은 뒤라, 같은 트리에 다시 부르면 `Quad0029`가 납니다. 새 사본으로 다시 합니다.
 
-위 표의 `Claim: …` 에러는 **아무것도 claim하기 전에** 납니다 — `Claim`은 먼저 트리 전체를 훑는 매핑 패스로 props 안의 디스크립터를 찾아 실제 자식 Instance로 해석하고(키·클래스·1회용 재사용·같은 자식으로 해석되는 디스크립터 둘·props가 테이블인지) 그다음에야 루트부터 claim하고 아래에서 위로, `q.Elem`과 같은 순서로 적용합니다. 그래서 자식 이름을 고쳐 같은 루트에 다시 걸면 그대로 됩니다. 이미 quad 소유인 인스턴스(루트든 자식이든 — 위젯을 템플릿에 꽂아 둔 경우, 먼저 `Claim`한 자식)도 같은 해석 패스에서 `Claim: <이름> is already claimed by quad …`로 거부되어 아무것도 남기지 않습니다 — 그 자식은 디스크립터에서 빼고 따로 다루세요. 예외 하나: 적용 단계(프로퍼티·핸들러)에서 던지면 claim은 트리 전체가 끝난 뒤라 그 시점까지 적용된 것과 함께 남습니다(`q.Elem`의 생성자가 중간에 던질 때와 같은 정의되지 않은 동작). 해석 패스는 디스크립터를 찾아 해석하는 매핑만 하고 보는 것은 위 괄호의 범위와 이미 소유된 인스턴스뿐입니다 — 그 밖의 것은 적용 단계(`Dispatch.drive`와 핸들러)가 `q.Elem`에서와 똑같이 판정하므로 이 예외에 듭니다. 양의 정수가 아닌 배열 키(`{ [0] = … }`·`[2.5]`·음수 — 그 자리 값이 디스크립터든 아니든 `Quad0085`), 문자 키나 `State` 안에 놓인 디스크립터, 숫자 키 자리에 그대로 넣은 평범한 Instance(claim되지 않았거나 이미 다른 곳에 있는 것)가 여기 듭니다. `Modifier`의 필드에 넣은 디스크립터는 그 `Modifier`를 만드는 줄에서 거부됩니다(`Quad0057`). 또 `q.Claim`은 **루트 인스턴스의 클래스는 대조하지 않습니다** — 루트 디스크립터의 클래스와 다른 인스턴스를 넘겨도 해석 패스는 통과하고(클래스 대조는 자식을 찾을 때 `nativeFindChild`가 하는 것뿐), 차이는 적용 단계의 프로퍼티 대입에서 드러납니다.
+| 코드 | 때 |
+|---|---|
+| [`Quad0085`](/reference/errors/02-dispatch-bookkeeping/#quad0085) | 숫자 키가 양의 정수가 아닐 때(`[0]`, `[2.5]`, 음수) |
+| [`Quad0057`](/reference/errors/02-dispatch-bookkeeping/#quad0057) | 매퍼를 `Modifier`의 필드에 넣을 때. `Modifier`를 만드는 줄에서 납니다. |
+| [`Quad0076`](/reference/errors/02-dispatch-bookkeeping/#quad0076) | 매퍼를 `q.Elem`의 원소 테이블에 놓을 때. 매퍼는 `q.Claim`에만 씁니다. |
 
-**계약 셋**
+**예시**
 
-1. **한 번만 claim합니다.** 한 Instance는 생애 동안 정확히 한 번 소유됩니다. `q.Elem`으로 만든 것은
-   이미 소유된 상태라 다시 걸면 위의 "already claimed"입니다 — **같은 quad 모듈 인스턴스 안에서**의 이야기입니다(소유 장부는 모듈 인스턴스마다 따로라, `Quad.NewModule()`로 만든 다른 인스턴스는 그 Instance를 모르고 그대로 claim합니다 — 아래 UB). 여러 quad 인스턴스가 한 트리를 나눠
-   claim하는 것은 UB입니다. 이미 파괴된 Instance를 claim하는 것도 UB입니다 — 막지 않습니다.
-2. **그려지는 직계 자식은 전부 매핑합니다.** quad는 claim한 Instance의 자식 자리를
-   [부기](/reference/core/06-slot/)합니다. 그리는 직계 자식 중 매핑되지 않은 것이 남으면 삽입 위치와
-   길이/오프셋 계산이 어긋납니다.
-   - **디스크립터 배열의 순서가 정본**입니다. 기존 트리의 순서가 다르면 맞추는 건 사용자 책임입니다
-     — quad는 재정렬하지 않습니다.
-   - **[숏핸드 키](/reference/roblox/02-elem/#숏핸드-키-넷)가 만든 `UI*`는 부기 대상이 아닙니다** — 그려지지 않고
-     매달릴 뿐이라 quad가 자리로 세지 않습니다. 반대로 템플릿에 이미 있는 `UI*`를
-     `q.Mapper "UICorner" ("UICorner")({ … })`처럼 **디스크립터로 매핑하면 평범한 숫자 키 자리**이고, 그건 부기
-     대상입니다. 둘을 섞으면(템플릿에 `UICorner`가 있는데 숏핸드 키도 쓰면) `UICorner`가 둘 생기니
-     한쪽만 쓰세요.
-   - 이름 **중복**은 UB입니다(`FindFirstChild`가 고르는 쪽). 부재는 즉시 에러입니다 — `Quad0032 Claim: no child matched key {key} under {inst} (mapper {class}) - a child with that name must also be a {class}`. 이름은 맞는데 클래스가 다른 자식(`q.Mapper "TextLabel" ("Kid")`인데 실제로는 `ImageLabel`)도 같은 에러입니다 — 하위 클래스는 통과합니다(`IsA`).
-3. **`PlayerGui`/`CoreGui`는 대상이 아닙니다.** 엔진과 여러 스크립트가 자식을 넣고 빼는 공유
-   컨테이너라 "소유"가 성립하지 않습니다. 런타임 검사가 아니라 **설계상 대상 밖**이라는 뜻이니
-   걸지 마세요. 대신 quad 트리의 **루트는 밖에서 `.Parent`를 설정해도 됩니다**(루트의 부모는 어떤
-   부기에도 속하지 않습니다).
+```luau continue
+-- Studio에서 만들어 둔 트리 대신
+const template = Instance.new("Frame")
+const titleLabel = Instance.new("TextLabel")
+titleLabel.Name = "Title"
+titleLabel.Parent = template
 
-   ```luau continue
-   local function mount(existingScreenGui: ScreenGui, playerGui: Instance)
-   	local screen = q.Claim(existingScreenGui, q.Mapper "ScreenGui" (q.MapperRoot)({}))
-   	screen.Parent = playerGui -- 허용: 루트의 Parent는 부기 밖
-   end
-   ```
+const title = q.Source("안녕")
 
-`props`에 `Parent`를 넣는 것은 `Claim`에서도 금지입니다 — [`q.Elem`과 같은 이유](/reference/roblox/02-elem/#문자-키--프로퍼티와-이벤트).
+const card = q.Claim(template, MapFrame(Root)({
+	BackgroundTransparency = 0.25, -- 루트 자신의 프로퍼티
+	MapLabel("Title")({ Text = title }), -- 이름이 Title인 직계 자식
+}))
+
+print(card.BackgroundTransparency, titleLabel.Text) --> 0.25 안녕
+title:Set("반가워")
+print(titleLabel.Text) --> 반가워
+```
+
+**더 알고 싶다면** — [실전 레시피 07](/how-to/07-studio-ui-binding-and-claim/), 까닭은 [Quadnomicon 7](/quadnomicon/07-instance-identity-and-gc-philosophy/)
 
 ---
 
 ## `q.Mapper "Class" (key)(props)`
 
-**시그니처**
+`q.Claim`에서 "이 자리는 이 이름의 자식"이라고 적는 매퍼를 만듭니다.
 
 ```luau
 Mapper: <K>(name: K & keyof<CreatableMap>) -> (key: string | MapperRoot) -> (props: MapperProps<Class>) -> MapperDescriptor
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `name` | 클래스 이름. [`q.Elem`과 같은 맵](/reference/roblox/02-elem/#클래스-맵--어떤-이름을-받는가)의 31개입니다. 그 밖의 클래스는 [`q.ForClasses`](/reference/roblox/02-elem/#qforclassesmap)의 `Mapper`를 씁니다. |
+| `key` | 이 자리에 놓일 자식의 이름. 루트 자리면 [`q.MapperRoot`](#qmapperroot)입니다. |
+| `props` | 그 클래스의 원소 테이블. `q.Elem`의 생성자에 넘기는 것과 같은 모양입니다. |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `name` | 클래스 이름 | [`q.Elem`과 같은 맵](/reference/roblox/02-elem/#클래스-맵--어떤-이름을-받는가)(만들 수 있는 31개). 그 밖은 [`q.ForClasses`](/reference/roblox/02-elem/#qforclassesmap)의 `Mapper` |
-| `key` | `string` 또는 `MapperRoot` | 이 자리에 놓일 자식의 이름. 루트 자리면 [`q.MapperRoot`](#qmapperroot) |
-| `props` | 클래스의 props 테이블 | `q.Elem`의 생성자와 **같은 모양** — 문자 키·숫자 키 그대로 |
-
-**반환** — `MapperDescriptor`. **1회용**입니다 — 한 번 `Claim`에 쓰이면 다시 못 씁니다.
+`MapperDescriptor`를 돌려줍니다. 한 번만 씁니다. `q.Claim`에 한 번 쓰면 다시 쓸 수 없습니다.
 
 **동작**
 
-`q.Elem`과 커링 모양이 같지만 한 단계 더 있습니다(클래스 → `(key)` → `(props)`). props의 숫자 키 자리에는
-`q.Elem`의 생성자가 받는 것 전부에 더해 **다른 디스크립터**가 들어갑니다 — 그게 중첩 매핑입니다.
+- `q.Elem`과 같은 꼴에 한 단계가 더 있습니다. 클래스, `(key)`, `(props)` 순서로 받습니다.
+- 원소 테이블의 숫자 키 자리에는 `q.Elem`의 생성자가 받는 것 모두와 다른 매퍼를 놓을 수 있습니다. 다른 매퍼를 놓으면 중첩 매핑입니다.
+- 런타임에서는 클래스 이름이 문자열인지만 봅니다.
+- 타입 없는 원본은 [`q.Raw.Mapper(className)`](/reference/core/01-quad-module/#qraw)입니다.
 
-디스크립터를 재사용하려면 값을 저장하지 말고 **호출을 팩토리로 감싸세요**.
+**하면 안 되는 것**
+
+- 매퍼를 변수에 담아 두고 여러 번 쓰지 않습니다. 매번 새로 만드는 함수로 감쌉니다.
+
+**에러**
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0278`](/reference/errors/07-roblox/#quad0278) | 클래스 이름이 문자열이 아닐 때 |
+| [`Quad0026`](/reference/errors/06-module-backend/#quad0026) | `q.Raw.Mapper`에 문자열이 아닌 클래스 이름을 넘길 때 |
+
+**예시**
 
 ```luau continue
-local function CardDescriptor(text: string)
-	return MapFrame(Root)({ MapLabel("Title")({ Text = text }) })
+local function CardMapper(text: string)
+	return MapFrame(Root)({
+		MapLabel("Title")({ Text = text }),
+	})
 end
 
-local function bindAll(cards: { Frame })
-	for _, card in cards do
-		q.Claim(card, CardDescriptor("항목")) -- 매번 새 디스크립터
-	end
+for i = 1, 2 do
+	const copy = Instance.new("Frame")
+	const label = Instance.new("TextLabel")
+	label.Name = "Title"
+	label.Parent = copy
+
+	q.Claim(copy, CardMapper(`항목 {i}`)) -- 매번 새 매퍼
+	print(label.Text)
 end
+--> 항목 1
+--> 항목 2
 ```
-
-타입 없는 원본은 `q.Raw.Mapper(className)`입니다([core/01](/reference/core/01-quad-module/#qraw)). 클래스 이름은 런타임에서
-문자열인지만 봅니다(`Quad0278`; `q.Raw.Mapper`는 `Quad0026`).
 
 ---
 
 ## `q.MapperRoot`
 
-**시그니처**
+루트 매퍼의 `key` 자리에 적는 값입니다. "이름으로 찾지 말고 `q.Claim`이 받은 인스턴스 자신"이라는 뜻입니다.
 
 ```luau
 MapperRoot: MapperRoot -- export type MapperRoot = { read __quadMapperRoot: true }
 ```
 
-`Claim`의 인자로 넘기는 **루트 디스크립터의 키** 자리에 쓰는 센티널입니다([`quad-base` 소유](/reference/core/10-lifetime-sentinels/)).
-"이 자리는 이름으로 찾지 말고 `Claim`이 받은 Instance 자신"이라는 뜻입니다. `tostring`은 `MapperRoot`입니다.
+`tostring`은 `MapperRoot`입니다. 값은 [`quad-base`가 가진 센티널](/reference/core/10-lifetime-sentinels/)입니다.
 
-```luau skip
-q.Claim(template, q.Mapper "Frame" (q.MapperRoot)({ … }))
+**예시**
+
+```luau continue
+const frame = Instance.new("Frame")
+q.Claim(frame, q.Mapper "Frame" (q.MapperRoot)({ Visible = false }))
+print(frame.Visible) --> false
+print(tostring(q.MapperRoot)) --> MapperRoot
 ```
-
----
-
-**관련**
-
-- [07. Studio에서 만든 UI에 반응성 붙이기](/how-to/07-studio-ui-binding-and-claim/) — Clone 패턴과 실전 레시피
-- [Elem — Instance 생성](/reference/roblox/02-elem/) — props 테이블의 모양
-- [Quadnomicon Vol. 7 — Instance 신원과 GC 철학](/quadnomicon/07-instance-identity-and-gc-philosophy/)
