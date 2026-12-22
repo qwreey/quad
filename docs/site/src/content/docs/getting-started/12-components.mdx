@@ -159,6 +159,16 @@ return function(props)
 end
 ```
 
+함수가 한 번만 실행되므로, 옵저버나 이펙트를 만드는 줄은 조건문 안에 있어도 되고 반복문 안에 있어도 됩니다. 만든 값을 숫자 키 자리에 놓기만 하면 됩니다.
+
+```luau skip
+const extra = if props.Verbose
+    then count:Observer(function(t) print(t:Get()) end)
+    else q.None
+```
+
+React의 Hook처럼 "맨 위에서, 늘 같은 순서로" 부를 필요가 없습니다.
+
 ### 1-2. 슬롯을 돌려주는 컴포넌트
 
 형제 여럿을 돌려주고 싶을 때는 감싸는 Frame을 만드는 대신 슬롯을 돌려줍니다. 슬롯도 원소라서, 돌려받은 슬롯을 숫자 키 자리에 놓거나 다른 슬롯에 넣을 수 있습니다.

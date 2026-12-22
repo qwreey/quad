@@ -286,20 +286,6 @@ print(button.TextSize)   --> 14
 
 ---
 
-## 5. 어디서 불러도 됩니다
-
-```luau skip
-const extra = if props.Verbose
-    then count:Observer(function(t) print(t:Get()) end)
-    else q.None
-```
-
-옵저버나 이펙트를 만드는 줄은 조건문 안에 있어도 되고 반복문 안에 있어도 됩니다. 만든 값을 숫자 키 자리에 놓기만 하면 됩니다.
-
-React의 Hook처럼 "맨 위에서, 늘 같은 순서로" 부를 필요가 없습니다. 컴포넌트 함수는 한 번만 돌기 때문입니다.
-
----
-
 ## 이해 점검
 
 <Quiz title={":Apply가 하는 일"}>
