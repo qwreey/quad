@@ -18,6 +18,7 @@ status: active
 | `.claude/`·`docs/` 문서를 쓰거나 인용할 때 | `rules/docs-notation.md` |
 | `.luau` 주석 · raise 자리 | `rules/source-comments.md` · `rules/error-codes.md` |
 | `docs/`의 luau 블록 | `rules/doc-snippets.md` |
+| `docs/reference/` 쪽을 쓰거나 고칠 때 | `rules/docs-reference.md` |
 | test.sh·pesde·솔버·Studio 실측 절차 | `rules/test-gates.md` |
 | 세션 기록 들여오기 | `rules/session-records.md` |
 | 문서 사이트(`docs/site`) dev·build·mermaid | `rules/docs-site.md` |
