@@ -107,3 +107,21 @@ Observer: cannot bind an Observer from inside its own fn (…)
 
 지금 모양과 다른 점: 메시지를 코드 블록으로(소스 경로는 뺌), 한 줄 요약을 맨 위에, "언제"를 경우마다 한 줄로, "관측(계약 아님)"·"에러 뒤" 칸을 없애고 그 결과만 한 줄로.
 
+## 레퍼런스를 옮기며 모은 것 (2026-12-22)
+
+**Studio에서 재 볼 것**(원문이 mock에서만 확인했거나 "실엔진 미실측"으로 적어 본문에서 뺀 서술):
+
+1. `q.Out`과 Tween/Animate를 같은 프로퍼티에 걸면 애니메이션이 첫 프레임에서 멈춘 것처럼 보이는지.
+2. 트윈이 끝난 뒤 엔진이 소수 프로퍼티를 반올림해, 자리를 철거한 뒤 같은 목표가 한 번 더 재생되는지.
+3. 레거시 `Font`·`FontSize`·`TextWrap`을 `TextButton`·`TextBox`에서도 엔진이 받는지(원문은 TextLabel만 실측).
+4. 레거시 이름과 옛 `className`으로 OnChange 신호가 나는지, 레거시 이름과 새 이름의 엔진 쪽 별칭 동작.
+5. 줄임 키 `UIPadding`에 건 Tween에서 `Completed` 안의 `:Set`으로 다음 트윈을 잇는 것이 되는지.
+6. OnChange가 Deferred에서 쓰기 한 번에 한 번 불리고 값은 불릴 때 읽는지.
+7. `{ Size = "x" }`처럼 값 타입이 틀린 필드가 실엔진에서 런타임 에러로 걸리는지.
+8. 프로퍼티 자리에 `Ref`를 적었을 때(`Name = ref`, `Size = ref`) 실엔진의 결과(core/07).
+9. `OnDestroyed`끼리의 순서(mock은 등록의 역순 — sugar/04에서 "순서에 기대지 않는다"만 남김).
+
+**메인이 가릴 것**: core/06 `:List`의 "`OwnsElements = false`에서 떼어 둔 원소를 다른 키가 돌려주면 옮겨집니다"가 약속인지(원문은 관측 문장의 끝). roblox/01에서 뺀 버전 패턴 문법 전문은 `extend/01-backend-provider-contract.md` 6절에 있다 — 그 쪽을 옮길 때 지우지 않는다(errors/07 `Quad0228`이 문법을 찾아 들어오는 길).
+
+**새로 쓰인 낱말**(에이전트가 고름, 사용자 확인 전): claim을 "맡다/맡기다", 매퍼 디스크립터를 "매퍼", 숏핸드 키를 "줄임 키"(시작하기 02장의 "줄임말"과 짝), Observer·Effect를 "지켜보다".
+
