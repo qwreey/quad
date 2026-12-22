@@ -27,6 +27,8 @@ status: active
 
 ## 백로그
 
+- Quadnomicon 정독 노트(사용자가 읽으며 남긴 것, 처리 전) — `audit/docs-readability-2026-12-21/README.md` "Quadnomicon 정독 노트" 절.
+
 - Gemini 정독의 남은 지적(02장 `UICorner`, 번역투 문장, 되묻는 퀴즈, "모아 보면" 반복 등) — `audit/docs-readability-2026-12-21/README.md` "남은 것" 절.
 
 - 문서 플레이그라운드 — 계획은 `research/playground-plan.md`(별도 레포에서 빌드해 별도 주소에 올리고 iframe으로 끼움 — 사용자 결정, 착수 전). 실측은 `audit/rur-probe-2026-12-21/REPORT.md`(앞선 것은 `audit/rur-probe-2026-11-23/REPORT.md`). 별도 레포를 만들고 주소를 여는 것은 사용자 몫.
