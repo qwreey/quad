@@ -120,6 +120,8 @@ Observer: cannot bind an Observer from inside its own fn (…)
 7. `{ Size = "x" }`처럼 값 타입이 틀린 필드가 실엔진에서 런타임 에러로 걸리는지.
 8. 프로퍼티 자리에 `Ref`를 적었을 때(`Name = ref`, `Size = ref`) 실엔진의 결과(core/07).
 9. `OnDestroyed`끼리의 순서(mock은 등록의 역순 — sugar/04에서 "순서에 기대지 않는다"만 남김).
+10. `PreRef`·`PostRef`를 프로퍼티·이벤트 이름의 문자 키에 적었을 때의 결과 셋(`Name = ref`, `Size = ref`, `Activated = ref` — errors/02 `Quad0068`).
+11. Roblox 스크립트 최상위에서 인자 없는 `ref:Wait()`나 빈 `Ref`의 `:UnwrapWait()`가 `Quad0134`를 내는지, 그냥 멈추는지(errors/04).
 
 **메인이 가릴 것**: core/06 `:List`의 "`OwnsElements = false`에서 떼어 둔 원소를 다른 키가 돌려주면 옮겨집니다"가 약속인지(원문은 관측 문장의 끝). roblox/01에서 뺀 버전 패턴 문법 전문은 `extend/01-backend-provider-contract.md` 6절에 있다 — 그 쪽을 옮길 때 지우지 않는다(errors/07 `Quad0228`이 문법을 찾아 들어오는 길).
 
