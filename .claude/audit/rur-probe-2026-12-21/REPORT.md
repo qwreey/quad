@@ -38,6 +38,20 @@
 - **고친 코드를 그 자리에서 다시 돌리기가 된다(실측)**: `host.module.FS.writeFile`로 스토리 소스의 문자열을 바꾸고 `host.mount(0)`을 다시 부르니 에러 없이 바뀐 내용으로 떴고 클릭도 먹었다. 반복 마운트의 메모리 누수는 미확인.
 - 끼우는 최소 코드: `rur-host.js` + canvas, `RurHost.load({canvas})` → `host.mount(0)` → 포인터 이벤트를 `host.queue(...)`로 → `host.start()`.
 
+## 폰트 라이선스 조사 (2026-12-22, opus 에이전트가 약관·라이선스 원문과 상류 코드를 읽음 — 법적 판단은 사용자 몫)
+
+사용자: *"한번 로블록스 폰트를 지정하는게 라이선스 상 가능한지 확인해볼까? 못 하더라도 나쁘지 않은 확인이니까"*
+
+- **Roblox에서 받은 폰트 파일을 사이트에 싣는 것**: Roblox 소유 폰트는 문구상 안 된다. Builder font license는 용도를 Roblox 플랫폼의 UGC 제작과 그 홍보로 한정하고("solely for the purpose of creating … UGC … on the Roblox platform"), Terms of Use 3.4.1조는 "Roblox-Owned Content may not be used outside of the Services unless … expressly authorized"라고 적는다. 원본이 공개 라이선스인 폰트(Source Sans Pro, Arimo, 클라우드의 Noto CJK)도 Roblox를 거쳐 받은 사본은 ToU 9.2조("download, distribute … any Content except as expressly authorized")와 Creator Store Terms("may only obtain Assets … for the use in Roblox Studio")에 걸릴 수 있다 — 문구가 없어 불확실.
+- **예제 코드에서 클라우드 폰트(`rbxassetid`)를 지정하는 것**: 숫자를 적는 것은 문제가 아니지만 묶기 도구가 그 파일을 내려받아 묶음에 담으므로 위와 같은 자리에 선다. Roblox는 클라우드 폰트가 Google Fonts 목록에서 왔다고 발표했지만 라이선스나 Roblox 밖 사용은 언급하지 않는다.
+- **공개 폰트를 원출처에서 직접 받아 넣는 것**: 라이선스상 된다. Source Sans Pro·Montserrat·Noto Sans KR은 OFL 1.1(재배포 허용, 저작권 줄과 라이선스 사본을 함께 둘 것, 서브셋·형식 변환은 수정본이라 예약 이름 'Source'를 못 씀), Arimo·Roboto Mono는 Apache 2.0(라이선스 사본).
+  - 상류가 이미 이 방식을 쓴다: `tools/studio-recordings/fonts.mjs`가 google/fonts에서 넷(Source Sans Pro, Montserrat, Arimo, Roboto Mono)을 받아 "대체 content 폴더"를 만든다 — "Nothing comes from a Roblox install."
+  - 엔진은 `RUR_ROBLOX_CONTENT`(v0.32는 `R_INTERFACE_ROBLOX_CONTENT`)가 가리키는 폴더의 `fonts/families/<Family>.json`과 `fonts/*.ttf`를 읽는다. Gotham → Montserrat, Arial → Arimo 리디렉트가 엔진에 있고, 기본 폰트(LegacyArial)는 파일이 없으면 Source Sans Pro로 대신 그린다.
+  - v0.22.0의 묶기 도구는 그 폴더의 `content/fonts`를 묶음에 그대로 담는다(이번에 빈 폴더로 통과시킨 그 자리). v0.32는 묶기 도구를 고쳐야 한다.
+  - **한글은 그 넷에 없다.** 글리프 대체 순서가 파일 이름으로 고정돼 있어(Source Sans Pro → Arimo → 이모지 → 태국어·아랍어·데바나가리 → 클라우드 CJK), Noto Sans KR을 쓰려면 패밀리 JSON이 그 파일을 가리키게 해야 하고 그러면 라틴 글자 모양도 바뀐다. 가변 폰트를 엔진이 읽는지는 미확인.
+- Builder Sans가 GitHub에 공개 라이선스로 풀렸다는 것은 사실이 아니다(비공식 사본, README가 Builder Font License 적용을 밝힘).
+- 미확인: Studio `content/fonts`의 실제 파일 목록, 그 밖의 내장 패밀리 라이선스, 공개 폰트로 그린 글자가 Studio와 얼마나 다른지.
+
 ## 못 한 것
 
 - 이 컨테이너에서의 wasm 빌드(위 절에서 다른 노드의 빌드로 대신했다). 최신 버전의 web 빌드, 인터넷 회선에서의 로드 시간, wasm 메모리 크기, 모바일.
