@@ -1,58 +1,83 @@
 ---
 title: Ref
-description: 값 상자 프리미티브 — Ref/PreRef/PostRef, 콜백 등록, :Wait, :Unwrap
+description: 값 하나를 담는 상자 — q.Ref, q.PreRef, q.PostRef와 콜백 등록, :Wait, :Unwrap
 ---
 
-`Ref<T>`는 **값 상자**입니다. 값 하나와 리비전 하나를 들고, 값이 바뀔 때 등록된 콜백을 부릅니다. `State`가 아닙니다 — 전파도, `:Get`도, `:Compute`도 없습니다. quad가 `Ref`에 주는 유일한 추가 의미는 "직전과 구별되는 표식을 나른다"(= `Epoch`)입니다.
+`Ref<T>`는 값 하나를 담는 상자입니다. 값이 `:Set`으로 바뀔 때 등록된 콜백을 부릅니다. `State<T>`가 아니어서 `:Get`이나 `:Compute`는 없습니다.
 
-`Ref`가 실제로 빛나는 자리는 **컴포넌트가 만든 실물 인스턴스를 밖으로 꺼내오는 통로**입니다. props의 숫자 키 자리에 `Ref`를 놓으면 quad가 그 자리에 만들어진 인스턴스를 `:Set` 해줍니다. 언제 채워지느냐가 셋을 가릅니다 — [`q.PreRef`](#qprereftdefault)는 숫자 키 위치와 무관하게 **가장 먼저**, [`q.Ref`](#qreftdefault)는 **자기 숫자 키 자리가 처리될 때**(형제 자식들과 같은 순서 위에서), [`q.PostRef`](#qpostreftdefault)는 숫자 키와 문자 키가 **전부 끝난 뒤** 채워집니다.
+숫자 키 자리에 놓으면 quad가 그 자리에 만들어진 인스턴스를 넣어 줍니다. 셋은 채워지는 때가 다릅니다.
 
-이 페이지의 심볼: [`q.Ref`](#qreftdefault) · [`q.PreRef`](#qprereftdefault) · [`q.PostRef`](#qpostreftdefault) · [`ref.Value`](#refvalue) · [`ref.Revision`](#refrevision) · [`ref.Callbacks`](#refcallbacks) · [`ref.WeakCallbacks`](#refweakcallbacks) · [`ref:Set`](#refsetvalue) · [`ref:Callback`](#refcallbackfn) · [`ref:WeakCallback`](#refweakcallbackfn) · [`ref:Uncallback`](#refuncallbackfn) · [`ref:Wait`](#refwaitthread) · [`ref:Unwrap`](#refunwrap) · [`ref:UnwrapWait`](#refunwrapwait)
+| | 채워지는 때 |
+|---|---|
+| [`q.Ref`](#qreftdefault) | 자기 숫자 키 자리가 처리될 때 |
+| [`q.PreRef`](#qprereftdefault) | 그 인스턴스의 자식과 프로퍼티가 처리되기 전 |
+| [`q.PostRef`](#qpostreftdefault) | 그 인스턴스의 자식과 프로퍼티가 전부 처리된 뒤 |
 
-이 페이지의 모든 예제는 아래 프롤로그를 전제합니다.
+쓰는 법은 [시작하기 07장](/getting-started/07-ref/)과 [09장](/getting-started/09-lifecycle-hooks/)에 있습니다.
+
+이 쪽의 항목: [`q.Marker.toRef(m)`](#qmarkertorefm--qmarkertorefoutm--qmarkertorefinm) · [`q.Ref`](#qreftdefault) · [`q.PreRef`](#qprereftdefault) · [`q.PostRef`](#qpostreftdefault) · [`ref.Value`](#refvalue) · [`ref.Revision`](#refrevision) · [`ref.Callbacks`](#refcallbacks) · [`ref.WeakCallbacks`](#refweakcallbacks) · [`ref:Set`](#refsetvalue) · [`ref:Callback`](#refcallbackfn) · [`ref:WeakCallback`](#refweakcallbackfn) · [`ref:Uncallback`](#refuncallbackfn) · [`ref:Wait`](#refwaitthread) · [`ref:Unwrap`](#refunwrap) · [`ref:UnwrapWait`](#refunwrapwait)
 
 ```luau
--- 01장의 설정 모듈: quad_base에 quad_roblox를 설치하고 타입을 다시 내보낸다(시작하기 01 참고)
-local q = require("@game/ReplicatedStorage/Client/UI/Quad")
+-- 01장의 설정 모듈(시작하기 01 참고)
+const q = require("@game/ReplicatedStorage/Client/UI/Quad")
 ```
+
+---
 
 ## 공통 타입
 
 ```luau skip
 type RefCallback<T> = (value: T, ref: Ref<T>) -> ()
 
-type Ref<T> = {
-    read __quadRefIn: (T) -> (), -- 타입 전용 반공변 팬텀(children 자리의 클래스 검사, RefInMarker)
-    read __quadRefOut: () -> T, -- 타입 전용 공변 팬텀(RefOutMarker)
-    read Value: T,
-    read Revision: number,
-    read Callbacks: { [RefCallback<T> | thread]: true },
-    read WeakCallbacks: { [RefCallback<T>]: true },
-    read Set: <Self>(self: Self, value: T) -> Self,
-    read Callback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
-    read WeakCallback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
-    read Uncallback: <Self>(self: Self, fn: RefCallback<T>) -> Self,
-    read Wait: <Self>(self: Self, thread: thread?) -> Self,
-    read Unwrap: (self: any) -> StripNil<T>,
-}
-
 type PreRef<T> = Ref<T> & { read __quadPreRef: true }
 type PostRef<T> = Ref<T> & { read __quadPostRef: true }
 ```
 
-**`Ref<T>`는 `T`에 불변입니다** — 읽고(`.Value`) 쓰는(`:Set`) 값이라, `Ref<Frame>`은 `Ref<Instance>` 자리에 들어가지 않습니다(TypeScript React의 `RefObject<T>`와 같습니다). 넓은 쪽 타입으로 넘기면 받는 쪽이 `:Set`으로 다른 클래스를 넣어 원래 주인의 기대를 깰 수 있기 때문입니다. 받는 자리의 타입을 그 `Ref`와 같게 적으세요.
+`Ref<T>`의 필드와 메서드는 아래에 항목마다 있습니다.
 
-콜백의 두 번째 인자는 `Ref` 자신입니다(= 그 `Epoch`). 평범한 사용자 콜백은 그냥 무시하면 됩니다.
+- 콜백의 둘째 인자는 그 `Ref<T>` 자신입니다. 쓰지 않으면 받지 않아도 됩니다.
+- 값을 바꾸는 메서드는 모두 자기 자신을 돌려주므로 이어 부를 수 있습니다. `q.PreRef(x):Callback(fn)`도 그대로 `PreRef<T>`입니다.
+- `Ref<T>`는 `T`가 정확히 맞아야 합니다. `Ref<Frame>`은 `Ref<Instance>` 자리에 들어가지 않습니다. 받는 자리의 타입을 그 `Ref<T>`와 같게 적거나, 아래의 마커를 씁니다.
 
-변경 메소드는 전부 `self`를 돌려주므로 체이닝됩니다. 반환 타입이 `<Self>` 제네릭이라 `q.PreRef(x):Callback(fn)`도 여전히 `PreRef`입니다.
+---
 
 ## Ref를 받는 자리 — 마커와 뷰
 
-```luau skip
-type RefOutMarker<T> = { read __quadRefOut: () -> T } -- 읽기만 하는 자리: T에 공변
-type RefInMarker<T> = { read __quadRefIn: (T) -> () }  -- 넣어 주기만 하는 자리: T에 반공변
-type RefMarker<T> = RefOutMarker<T> & RefInMarker<T>  -- 읽고 쓰는 자리: T에 불변
+컴포넌트나 함수가 `Ref<T>`를 인자로 받을 때는 전체형 `Ref<T>` 대신 그 자리에서 하는 일에 맞는 마커를 적습니다. State를 `StateMarker<T>`로 받는 것과 같은 규칙입니다([컴포넌트 작성 관례](/how-to/01-component-conventions/)).
 
+```luau skip
+type RefOutMarker<T> = { read __quadRefOut: () -> T }
+type RefInMarker<T> = { read __quadRefIn: (T) -> () }
+type RefMarker<T> = RefOutMarker<T> & RefInMarker<T>
+```
+
+| 마커 | 쓰는 자리 | 들어가는 것 |
+|---|---|---|
+| `RefInMarker<T>` | 받은 것을 숫자 키 자리에 놓기만 할 때 | `T`보다 넓은 `Ref`. `RefInMarker<Frame?>`에 `Ref<GuiObject?>`가 들어가고, `Ref<TextLabel?>`은 막힙니다. |
+| `RefOutMarker<T>` | 값을 읽거나 콜백을 걸기만 할 때 | `T`보다 좁은 `Ref`. `RefOutMarker<GuiObject?>`에 `Ref<Frame?>`이 들어갑니다. |
+| `RefMarker<T>` | 읽고 `:Set`도 할 때 | `T`가 같은 `Ref`만 |
+
+`q.Ref`, `q.PreRef`, `q.PostRef`로 만든 것은 세 마커 자리에 모두 들어갑니다. 숫자 키 자리 자체가 `RefInMarker`의 규칙을 따릅니다.
+
+본문에서 메서드를 불러야 하면 [`q.Marker`](#qmarkertorefm--qmarkertorefoutm--qmarkertorefinm)로 같은 값을 돌려받습니다. 전체형을 쥐고 있으면 변환 없이 뷰 타입의 변수에 바로 담아도 됩니다.
+
+**하면 안 되는 것**
+
+- 인자 자리에 `Ref<Frame?>?`처럼 전체형을 옵셔널로 적지 않습니다. Luau가 타입 인자를 검사하지 않아 `Ref<TextLabel?>`도 막지 못합니다. 마커를 적습니다.
+
+---
+
+## `q.Marker.toRef(m)` · `q.Marker.toRefOut(m)` · `q.Marker.toRefIn(m)`
+
+마커로 받은 값을 메서드를 부를 수 있는 타입으로 돌려받습니다.
+
+```luau
+toRef: <T>(m: RefMarker<T>) -> Ref<T>,
+toRefOut: <T>(m: RefOutMarker<T>) -> RefOut<T>,
+toRefIn: <T>(m: RefInMarker<T>) -> RefIn<T>,
+```
+
+```luau skip
 type RefOut<T> = { -- 읽기 뷰
     read Value: T,
     read Revision: number,
@@ -61,435 +86,533 @@ type RefOut<T> = { -- 읽기 뷰
     read Uncallback: (self: any, fn: (value: T, ref: any) -> ()) -> any,
     read Wait: (self: any, thread: thread?) -> any,
     read Unwrap: (self: any) -> StripNil<T>,
-    -- (팬텀 __quadRefOut)
 }
 type RefIn<T> = { -- 쓰기 뷰
     read Set: (self: any, value: T) -> any,
-    -- (팬텀 __quadRefIn)
 }
 ```
 
-컴포넌트나 함수가 Ref를 **입력으로 받을 때**는 전체형 `Ref<T>` 대신 그 자리에서 하는 일에 맞는 마커를 씁니다. State props를 `StateMarker<T>`로 받는 것과 같은 규칙입니다([컴포넌트 작성 관례](/how-to/01-component-conventions/)). 마커는 팬텀 필드만 있어 props 타입이 가볍고, 변성이 자리의 쓰임과 맞습니다.
+| 인자 | 설명 |
+|---|---|
+| `m` | `q.Ref`, `q.PreRef`, `q.PostRef`로 만든 값 |
 
-- **`RefInMarker<T>`** — 받은 Ref를 자식 배열에 넘기기만 하는 자리(`q.Elem "Frame" { props.Ref }` — quad가 Frame을 넣어 줍니다). 넣어 주기만 하므로 더 넓은 상자도 맞습니다: `RefInMarker<Frame?>` 자리에 `Ref<GuiObject?>`가 들어가고, 형제 클래스(`Ref<TextLabel?>`)는 거부됩니다. 자식 배열 자리 자체가 이 규칙입니다.
-- **`RefOutMarker<T>`** — Ref를 읽기만 하는 자리(값을 보고 콜백을 거는 사용자 정의 처리). 더 좁은 상자가 맞습니다: `RefOutMarker<GuiObject?>` 자리에 `Ref<Frame?>`가 들어갑니다.
-- **`RefMarker<T>`** — 읽고 쓰는 자리(예: Context로 실어 나른 Ref를 받는 쪽이 `:Set`도 하는 경우). 같은 `T`의 Ref만 맞습니다.
+`m` 자신을 돌려줍니다. 새 `Ref<T>`를 만들지 않으므로, `RefIn` 뷰로 `:Set`한 값은 `RefOut` 뷰의 `.Value`와 콜백에 보입니다. [`q.Marker.toState`](/reference/core/03-state/#qmarkertostatem)와 같은 규칙입니다.
 
-전체형 `Ref<T>`(그리고 `PreRef`·`PostRef`)는 세 마커를 모두 만족합니다. 옵셔널 자리(`Ref<Frame?>?`)에 전체형을 적으면 Luau가 타입 인자를 검사하지 않아 형제 클래스의 Ref도 조용히 통과하므로, 입력 자리에는 마커를 쓰세요.
+뷰의 메서드는 `any`를 돌려줍니다. 이어 부른 결과에 타입이 필요하면 다시 적습니다.
 
-본문에서 메소드가 필요하면 `q.Marker`로 같은 값을 돌려받습니다. 전체 Ref를 쥐고 있다면 캐스트 없이 뷰 타입에 바로 대입해도 됩니다(`local o: QuadTypes.RefOut<GuiObject?> = frameRef` — QuadTypes = quad_types 패키지).
+**에러**
 
-## `q.Marker.toRef(m)` · `q.Marker.toRefOut(m)` · `q.Marker.toRefIn(m)`
+| 코드 | 때 |
+|---|---|
+| [`Quad0292`](/reference/errors/01-core-reactive/#quad0292) | `m`이 `Ref`가 아닐 때 |
 
-```luau
-toRef: <T>(m: RefMarker<T>) -> Ref<T>,
-toRefOut: <T>(m: RefOutMarker<T>) -> RefOut<T>,
-toRefIn: <T>(m: RefInMarker<T>) -> RefIn<T>,
-```
-
-[`q.Marker`의 계약](/reference/core/03-state/#qmarkertostatem)을 따릅니다 — 같은 값을 돌려주고(새 Ref를 만들지 않음), Ref가 아니면 던지며, 평범한 값은 감싸지 않습니다. 뷰도 같은 상자라 `RefIn` 뷰로 `:Set`하면 `RefOut` 뷰의 콜백과 `.Value`에 보입니다.
-
-| 파라미터 | 타입 | 설명 |
-|---|---|---|
-| `m` | `RefMarker<T>` / `RefOutMarker<T>` / `RefInMarker<T>` | `q.Ref`·`q.PreRef`·`q.PostRef`로 만든 값 |
-
-- **반환**: `m` 자신 — 전체형 `Ref<T>`, 읽기 뷰 `RefOut<T>`, 쓰기 뷰 `RefIn<T>`.
-- **에러**: `m`이 Ref가 아니면 [`Quad0292`](/reference/errors/01-core-reactive/#quad0292).
-- **뷰의 메소드 반환은 `any`입니다** — 뷰가 자기 타입을 다시 적으면 변성이 깨져서입니다. 체이닝한 결과에 타입이 필요하면 다시 적으세요.
-
-**예제**
+**예시**
 
 ```luau
--- QuadTypes = quad_types 패키지
 type CardProps = {
-    read Ref: QuadTypes.RefInMarker<Frame?>?, -- 바깥이 Frame을 받아 갈 Ref
-    read Watch: QuadTypes.RefOutMarker<GuiObject?>?, -- 바깥이 이미 쥔 Ref를 읽기만
+	read Ref: q.RefInMarker<Frame?>?,
+	read Watch: q.RefOutMarker<GuiObject?>?,
 }
 
 local function Card(props: CardProps)
-    if props.Watch then
-        q.Marker.toRefOut(props.Watch):Callback(function(inst)
-            -- inst: GuiObject?
-        end)
-    end
-    return q.Elem "Frame" {
-        props.Ref or q.None, -- 넣어 주기만 하므로 변환 없이 넘깁니다
-    }
+	if props.Watch then
+		q.Marker.toRefOut(props.Watch):Callback(function(inst)
+			print("Watch:", if inst then inst.ClassName else "nil")
+		end)
+	end
+	return q.Elem "Frame" {
+		props.Ref or q.None, -- 놓기만 하므로 변환하지 않습니다
+	}
 end
+
+const label = q.Elem "TextLabel" {}
+const labelRef = q.Ref<<TextLabel?>>(label)
+const cardRef = q.Ref<<Frame?>>(nil)
+Card({ Ref = cardRef, Watch = labelRef })
+--> Watch: TextLabel
+print(cardRef.Value and cardRef.Value.ClassName)
+--> Frame
 ```
 
-**관련** — [`q.Marker.toState(m)`](/reference/core/03-state/#qmarkertostatem) · [`q.isRef(x)`](/reference/core/11-predicates/#술어-표)
+**더 알고 싶다면** — [`q.isRef(x)`](/reference/core/11-predicates/#술어-표)
+
+---
 
 ## 숫자 키 자리에만 놓는다
 
-`PreRef`/`PostRef`는 props의 **숫자 키 리터럴 항목**으로만 놓을 수 있습니다. 문자 키의 값으로 두거나 `Source`/`Store` 값에 담아 숫자 키 자리에 닿게 하면 전용 가드가 그 자리에서 던집니다(`PostRef`도 주어만 바뀐 같은 문구) — 단 그 문자 키가 **그 클래스의 반영 프로퍼티 이름**이면 프로퍼티 핸들러가 먼저 받아 가드에 닿지 않습니다(아래 목록). [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜면 그런 자리마다 경고 한 줄이 나옵니다(같은 요소·키는 한 번, 동작은 그대로).
+`Ref`, `PreRef`, `PostRef`는 원소의 숫자 키 자리에 놓습니다. 다른 자리에 두면 아래처럼 됩니다.
 
-- `Quad0068 PreRef: must be an array item, not the value of a {typeof(k)} key`
-- `Quad0136 PreRef: must be a literal array item - it reached array index {k} through a State/Store value, which the pre-pass cannot see`
+| 둔 곳 | `Ref` | `PreRef`, `PostRef` |
+|---|---|---|
+| 숫자 키 자리 | 채워집니다 | 채워집니다 |
+| `Source`나 `Store`에 담아 숫자 키 자리에 | 채워집니다 | [`Quad0136`](/reference/errors/04-ref-observer-effect/#quad0136) |
+| 문자 키의 값 | [`Quad0076`](/reference/errors/02-dispatch-bookkeeping/#quad0076) | [`Quad0068`](/reference/errors/02-dispatch-bookkeeping/#quad0068) |
+| Modifier의 필드 | [`Quad0057`](/reference/errors/02-dispatch-bookkeeping/#quad0057) | [`Quad0057`](/reference/errors/02-dispatch-bookkeeping/#quad0057) |
 
-평범한 `Ref`는 전용 가드가 없습니다 — 문자 키에 두면 `Quad0076 Dispatch: no handler matched key … (value: table, brand: Epoch, Ref) - a quad value at a string key: it belongs in a numeric (array) slot`. 숫자 키 자리에 닿기만 하면 되므로 `Source`/`Store` 값에 담아 넣어도 그대로 채워지는 것은 `Ref`만이고, `PreRef`/`PostRef`는 State에 담아 숫자 키에 넣어도 `Quad0136`으로 거부됩니다(위 문단).
+문자 키가 그 클래스의 프로퍼티나 이벤트 이름이면 위 에러 대신 다른 일이 납니다.
 
-- Modifier 필드 — `Quad0057 Modifier: field "{k}" cannot hold a handler-layer value (Ref/Observer/Effect/Slot/Modifier/Spread/mapper descriptor)`
-- 문자 키(반영 프로퍼티·이벤트가 **아닌** 이름 — `Parent`·오타 등) — `Quad0076`의 문자 키 꼬리 ` - a quad value at a string key: it belongs in a numeric (array) slot`
-- 반영 프로퍼티 키 — 생성된 props 타입이 그 값 자리에서 `Ref`를 거부합니다. 타입 검사 없이 넘기면 가드가 아니라 **프로퍼티 핸들러**가 먼저 받아 `inst[k] = ref`로 대입합니다 — mock에서는 `Name = ref`가 번호 없는 `Name must be a string`(핸들러 줄 blame), `Size`/`Visible`은 에러 없이 `Ref` 테이블이 들어가고 `PostRef`는 소비도 발화도 되지 않습니다; 실엔진은 엔진 대입 에러로 추정(미실측). 이벤트 키(`Activated = ref`)는 `Quad0218 Event: handler … must be a function (got table)`. `q.debug`가 켜져 있으면 어느 쪽이든 그 앞에 `Ref: found at string key "Size" - must be an array item (…)` 경고 한 줄이 먼저 나옵니다.
+- `--!strict`에서는 props 타입이 그 자리의 `Ref`를 막습니다.
+- 타입 검사 없이 넘기면 프로퍼티에 `Ref`가 그대로 대입됩니다. 번호 없는 대입 에러가 나거나, 에러 없이 엉뚱한 값이 들어갑니다(`Name = ref`, `Size = ref`).
+- 이벤트 이름이면 [`Quad0218`](/reference/errors/07-roblox/#quad0218)이 납니다(`Activated = ref`).
+- [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜면 이런 자리마다 경고가 한 줄 나옵니다. 같은 원소와 키에는 한 번입니다.
 
-하나의 `Ref`는 **한 자리에만** 놓을 수 있습니다. 생명주기 결합이 그 자리에서 던집니다 — 같은 인스턴스의 두 자리면 `Quad0232 bindLifetime: value is already bound to this Instance (the same handle at two positions?)`, 다른 인스턴스면 `Quad0232 bindLifetime: value is already bound to another Instance`(이 두 문구는 quad-base의 것이라 어느 백엔드에서나 같습니다).
+**한 자리에만 놓습니다**
 
-`Source`에 담아 숫자 키 자리에 놓은 `Ref`의 콜백이 그 `Source`를 다시 `:Set`하는 것은 그 자리를 처리하는 도중 같은 자리로 다시 들어오는 재진입이라, 다른 값을 넣으면 정의되지 않은 동작입니다(어느 핸들러든 같은 자리를 처리하는 도중의 재진입은 정의하지 않습니다 — 예외는 엔진이 quad가 쓴 값을 되돌려 보내는 `q.Out`·`OnChange` 왕복 하나입니다, [05](/reference/core/05-observer-effect/)의 "Observer는 최종 소비자" 문단). 같은 값을 되쓰려면 [`:SetIfChanged`](/reference/core/02-source/#sourcesetifchangedv)를 쓰세요 — 값이 같으면 전파 자체가 없어 재진입이 생기지 않습니다.
+`Ref` 하나는 한 자리에만 놓습니다. `PreRef`와 `PostRef`는 한 번 채워지면 다시 쓸 수 없어서, 인스턴스마다 새로 만듭니다.
 
-`PreRef`/`PostRef`는 그 위에 **일회용**이기까지 합니다.
+[`Fallback`/`Traceback`](/reference/sugar/05-fallback-traceback/) 경계 밖에서 만들어 안으로 넘긴 것도 같습니다. 경계 안에서 에러가 난 뒤 다시 시도할 때는 새로 만들어 넘깁니다.
 
-- `Quad0069 PreRef: already used - a PreRef is one-shot (used up once quad places it, fired or not); make a new one for each instance`
+**하면 안 되는 것**
 
-[`Fallback`/`Traceback`](/reference/sugar/05-fallback-traceback/) 경계 **밖**에서 만들어 안에 넘긴 `Ref`류도 이 두 제약을 그대로 받습니다. 던진 뒤의 상태는 계약이 아니고, 아래는 지금의 관측입니다 — 던지기 전에 처리된 자리에 놓였다면 이미 위 두 에러 중 하나로 그대로는 다시 쓸 수 없고(`Ref`/`PreRef`), `PostRef`는 pre-pass가 그 항목에 닿은 뒤 본문 루프나 앞선 `PostRef` 콜백이 던졌으면 **배열에서 던진 항목보다 뒤에 놓였어도** 발화 없이 소진됩니다(`q.Elem "Frame" { throwingRef, post }`의 `post` — 재사용은 `Quad0069`; 반대로 앞 자리 `PreRef` 콜백이 pre-pass 안에서 던지면 뒤 자리 `PostRef`는 소비되지 않아 다시 쓸 수 있습니다; 관측 — 계약 아님). `Ref`는 던진 고아 인스턴스(`ref.Value`)를 `q.dispose`하면 풀려 재사용할 수 있었고(관측 — 계약 아님), `PreRef`/`PostRef`는 일회용이라 재시도 때 새로 만들어야 합니다.
+- `Source`에 담아 놓은 `Ref`의 콜백에서 그 `Source`에 다른 값을 `:Set`하지 않습니다. 같은 값을 되쓰려면 [`:SetIfChanged`](/reference/core/02-source/#sourcesetifchangedv)를 씁니다.
+
+**에러**
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0232`](/reference/errors/06-module-backend/#quad0232) | 한 `Ref`를 같은 인스턴스의 두 자리나 다른 인스턴스에 또 놓을 때 |
+| [`Quad0069`](/reference/errors/02-dispatch-bookkeeping/#quad0069) | 한 번 놓인 `PreRef`나 `PostRef`를 다시 놓을 때 |
+
+---
 
 ## `q.Ref<<T>>(default)`
 
-**시그니처**
+값 하나를 담는 `Ref<T>`를 만듭니다.
 
 ```luau
 Ref: <T>(default: T) -> Ref<T>
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `default` | 처음 담기는 값 |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `default` | `T` | 초기 `.Value` |
+새 `Ref<T>`를 돌려줍니다. 등록된 콜백은 없습니다.
 
-**반환** — 새 `Ref<T>`. `.Revision`은 0, 콜백 테이블 둘은 비어 있습니다.
+타입 인자는 하나입니다. 숫자 키 자리에 놓을 `Ref<T>`는 채워지기 전까지 비어 있으므로 `q.Ref<<Frame?>>(nil)`처럼 `?`를 붙여 만듭니다.
 
-**동작**
+**값이 바뀌는 때**
 
-- 타입 파라미터는 **하나**입니다. nil이 들어올 수 있는 자리는 호출자가 넓힙니다 — `q.Ref<<Frame?>>(nil)`처럼 씁니다. props 숫자 키 자리에 놓는 Ref는 인스턴스가 채워지기 전까지 비어 있으므로 사실상 항상 `T?` 형태입니다.
-- 숫자 키 자리에 놓으면, **그 자리가 처리되는 시점**에 `:Set(inst)`가 불립니다. 디스패치는 숫자 키를 인덱스 순서로 돌기 때문에, 앞 자리의 자식이 먼저 놓인 뒤 이 `Ref`가 채워지고, 뒤 자리는 그다음입니다. **그 숫자 키 자리 자체가 다른 값으로 재구동되면**(재바인드/retract 경로) `:Set(nil)`로 되돌아갑니다.
-- **인스턴스가 `Destroy()`되는 것과는 무관합니다.** `Ref`는 대상 인스턴스의 `Destroy`를 감지하지도, 반응하지도 않습니다 — 이미 파괴된 인스턴스를 계속 가리킨 채로 남는 것도 정상적으로 가능하고, 그 이후 `.Value`를 읽고 쓰는 것은 UB입니다. 파괴 시점 정리가 필요하면 `Effect`나 이벤트 쪽에서 하세요.
-- 인스턴스를 `q.dispose`해도 같습니다 — 묶임만 풀고 `.Value`는 그대로 둡니다.
-- `Ref`를 **State에 담아** 숫자 키 자리에 넣었을 때(`st = q.Source(ref)`), 그 인스턴스를 `Destroy`한 뒤의 `st:Set(b)`는 파괴된 인스턴스 위의 동작이라 정해져 있지 않습니다 — 관측(계약 아님)으로는 아무것도 하지 않아, 에러 없이 `b`는 채워지지 않고 옛 `Ref`는 파괴된 인스턴스를 쥔 채 남았습니다. 인스턴스가 살아 있을 때 `st:Set(b)`의 `b`가 이미 다른 자리에 묶여 있으면 `Quad0232`이 그 `Set` 줄에서 납니다. 그 뒤의 상태도 관측일 뿐입니다 — 옛 `Ref`는 이미 `:Set(nil)`로 풀린 뒤였고 자리는 그 뒤 다시 쓸 수 있었습니다.
-- `Ref`는 `Epoch`이기도 합니다(다중 태깅) — `q.isRef`와 `q.isEpoch`가 둘 다 참입니다.
+| 때 | 값 |
+|---|---|
+| 놓인 숫자 키 자리가 처리될 때. 앞 자리의 자식이 먼저 놓인 뒤입니다. | 그 인스턴스 |
+| 놓인 숫자 키 자리가 다른 값으로 바뀔 때 | `nil` |
+| 인스턴스가 `Destroy()`되거나 `q.dispose`될 때 | 바뀌지 않습니다 |
 
-**예제**
+`Ref`는 [`Epoch`](/reference/core/11-predicates/#술어-표)이기도 합니다. `q.isRef`와 `q.isEpoch`가 둘 다 `true`입니다.
+
+**하면 안 되는 것**
+
+- 파괴된 인스턴스를 가리키는 `.Value`에 기대지 않습니다. 파괴될 때 할 일은 `Effect`의 뒤처리나 이벤트에서 합니다.
+- `Source`에 담아 놓은 `Ref`의 인스턴스를 파괴한 뒤, 그 `Source`에 다른 `Ref`를 `:Set`하지 않습니다.
+
+**에러**
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0232`](/reference/errors/06-module-backend/#quad0232) | `Source`에 담아 놓은 자리에 `:Set`한 `Ref`가 이미 다른 자리에 놓여 있을 때. 그 `:Set` 줄에서 납니다. |
+
+**예시**
 
 ```luau
-local boxRef = q.Ref<<Frame?>>(nil)
-local panel = q.Elem "Frame" {
-    boxRef,                       -- 숫자 키: 만들어진 Frame이 여기 담긴다
-    q.Elem "TextLabel" { Text = "제목" },
+const boxRef = q.Ref<<Frame?>>(nil)
+const panel = q.Elem "Frame" {
+	boxRef,
+	q.Elem "TextLabel" { Text = "제목" },
 }
+print(boxRef.Value == panel)
+--> true
 ```
 
-**관련** — [컴포넌트 경계 규약](/how-to/01-component-conventions/)
+**더 알고 싶다면** — [시작하기 07장](/getting-started/07-ref/), 바깥에서 `Ref`를 받는 컴포넌트는 [컴포넌트 경계 규약](/how-to/01-component-conventions/)
+
+---
 
 ## `q.PreRef<<T>>(default)`
 
-**시그니처**
+그 인스턴스에 아무 일도 일어나기 전에 채워지는 `Ref<T>`를 만듭니다.
 
 ```luau
 PreRef: <T>(default: T) -> PreRef<T>
 ```
 
-**동작** — 런타임은 `Ref`와 완전히 같고, 브랜드와 마커 필드만 다릅니다. 차이는 **발화 시점**입니다.
+채워지는 때 말고는 [`q.Ref`](#qreftdefault)와 같습니다.
 
-`PreRef`는 그 인스턴스에 **아무 일도 일어나기 전에** 채워집니다. 디스패치의 pre-pass가 숫자 키 자리를 한 번 훑으면서 위치와 무관하게 전부 먼저 발화시킵니다(`PreRef`끼리의 상대 순서는 숫자 키 순서(1부터)). 그래서 같은 props 안의 이벤트 핸들러나 프로퍼티 계산이 이미 채워진 `.Value`를 볼 수 있습니다.
+**채워지는 때**
 
-일회용입니다 — 한 번 발화한 `PreRef`를 다른 인스턴스에 다시 놓으면 에러입니다. 인스턴스마다 새로 만드세요.
+- 숫자 키 자리의 어디에 놓아도, 그 인스턴스의 자식과 프로퍼티가 처리되기 전에 채워집니다.
+- 그래서 같은 원소의 이벤트 핸들러와 프로퍼티 계산은 이미 채워진 `.Value`를 봅니다.
+- 여럿이면 숫자 키 순서대로 채워집니다.
 
-`PreRef` 콜백 안에서 그 인스턴스를 `Destroy`하는 것은 정의되지 않은 동작입니다 — drive는 멈추지 않고 끝까지 돌아, 같은 인스턴스의 `PostRef`가 파괴된 인스턴스로 발화하고 요소 생성자도 파괴된 인스턴스를 돌려줍니다(관측 — 계약 아님).
+**하면 안 되는 것**
 
-**예제**
+- 다른 인스턴스에 다시 놓지 않습니다. 인스턴스마다 새로 만듭니다.
+- 콜백 안에서 그 인스턴스를 `Destroy()`하지 않습니다.
+
+**에러**
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0069`](/reference/errors/02-dispatch-bookkeeping/#quad0069) | 한 번 놓인 것을 다시 놓을 때 |
+| [`Quad0068`](/reference/errors/02-dispatch-bookkeeping/#quad0068) | 문자 키의 값으로 적을 때 |
+| [`Quad0136`](/reference/errors/04-ref-observer-effect/#quad0136) | `Source`나 `Store`에 담아 숫자 키 자리에 놓을 때 |
+
+**예시**
 
 ```luau
-local inputRef = q.PreRef<<TextBox?>>(nil)
-local form = q.Elem "Frame" {
-    q.Elem "TextBox" { inputRef },
-    q.Elem "TextButton" {
-        Text = "지우기",
-        Activated = function()
-            inputRef:Unwrap().Text = "" -- pre-pass가 이미 채웠다
-        end,
-    },
+const cardPre = q.PreRef<<Frame?>>(nil)
+cardPre:Callback(function(inst)
+	if inst then
+		print("자식", #inst:GetChildren(), "개")
+	end
+end)
+
+const card = q.Elem "Frame" {
+	q.Elem "TextLabel" { Text = "A" },
+	cardPre,
 }
+--> 자식 0 개
 ```
 
-**관련** — [컴포넌트 경계 규약](/how-to/01-component-conventions/)
+**더 알고 싶다면** — [시작하기 09장](/getting-started/09-lifecycle-hooks/)
+
+---
 
 ## `q.PostRef<<T>>(default)`
 
-**시그니처**
+그 인스턴스의 자식과 프로퍼티가 전부 처리된 뒤에 채워지는 `Ref<T>`를 만듭니다.
 
 ```luau
 PostRef: <T>(default: T) -> PostRef<T>
 ```
 
-**동작** — `PreRef`의 거울입니다. 이 인스턴스의 **숫자 키(자식·서브트리)와 문자 키(프로퍼티·이벤트)가 전부 끝난 뒤** 채워집니다. 여러 개면 숫자 키 순서(1부터)로 발화합니다.
+채워지는 때 말고는 [`q.Ref`](#qreftdefault)와 같습니다.
 
-"자식이 전부 붙었다"까지가 계약입니다 — **부모에 붙었는지는 계약이 아닙니다**(어느 쪽으로도 보장하지 않습니다). 발화 기준은 이 인스턴스의 drive(숫자 키·문자 키 처리)가 끝난 시점이지 부모에 마운트되는 시점이 아니므로, 발화 순간 `Parent`는 `nil`일 수도 이미 채워져 있을 수도 있고(리터럴 중첩이냐 `Claim`처럼 이미 트리에 있던 인스턴스냐에 따라), **그 뒤로 바뀌지 않을 수도 있습니다** — 이후의 `Parent` 변경을 기다리는 코드는 영영 안 돌 수 있습니다. 완성된 **자기 아래** 서브트리를 재는 코드(레이아웃 측정 등)가 이 자리입니다.
+**채워지는 때**
 
-`PreRef`와 마찬가지로 일회용이고, 숫자 키 리터럴 전용입니다.
+- 숫자 키 자리의 어디에 놓아도, 그 인스턴스의 숫자 키와 문자 키가 전부 처리된 뒤에 채워집니다. 자기 아래 자식은 다 붙어 있습니다.
+- 여럿이면 숫자 키 순서대로 채워집니다.
+- 그때 부모에 붙어 있는지는 정해져 있지 않습니다. `Parent`는 `nil`일 수도, 이미 정해져 있을 수도 있습니다.
 
-**예제**
+**하면 안 되는 것**
+
+- 채워진 뒤 `Parent`가 바뀌기를 기다리지 않습니다. 끝내 바뀌지 않을 수 있습니다.
+- 다른 인스턴스에 다시 놓지 않습니다. 인스턴스마다 새로 만듭니다.
+
+**에러**
+
+[`q.PreRef`](#qprereftdefault)와 같습니다.
+
+**예시**
 
 ```luau
-local doneRef = q.PostRef<<Frame?>>(nil)
-local card = q.Elem "Frame" {
-    doneRef,
-    q.Elem "TextLabel" { Text = "A" },
-    q.Elem "TextLabel" { Text = "B" },
-}
-doneRef:Callback(function(inst)
-    if inst then
-        -- 자식 둘이 이미 다 붙어 있다
-    end
+const cardPost = q.PostRef<<Frame?>>(nil)
+cardPost:Callback(function(inst)
+	if inst then
+		print("자식", #inst:GetChildren(), "개")
+	end
 end)
+
+const card = q.Elem "Frame" {
+	cardPost,
+	q.Elem "TextLabel" { Text = "A" },
+	q.Elem "TextLabel" { Text = "B" },
+}
+--> 자식 2 개
 ```
+
+**더 알고 싶다면** — [시작하기 09장](/getting-started/09-lifecycle-hooks/)
+
+---
 
 ## `ref.Value`
 
-**시그니처**
+지금 담긴 값입니다.
 
 ```luau
 read Value: T
 ```
 
-**동작** — 지금 담긴 값. 직접 읽습니다. `:Set`이 가장 먼저 갱신하는 것이 이 필드이므로, 콜백 안에서 `ref.Value`를 읽으면 이미 새 값입니다.
+콜백 안에서 읽어도 이미 새 값입니다. 숫자 키 자리에 놓은 것은 채워지기 전까지 `nil`입니다. 차 있는 것이 확실한 자리에서는 [`:Unwrap()`](#refunwrap)이 `nil`을 벗겨 줍니다.
 
-직접 대입해도 막지는 않지만 리비전도 콜백도 돌지 않습니다 — 쓸 때는 항상 [`:Set`](#refsetvalue)을 쓰세요.
+**하면 안 되는 것**
 
-props 숫자 키 자리에 놓은 Ref는 채워지기 전까지 `nil`이라 타입이 사실상 `Ref<T?>`입니다. 런타임 보장이 있는 자리라면 [`:Unwrap()`](#refunwrap)이 그 `nil`을 벗겨줍니다.
+- 직접 대입하지 않습니다. 콜백이 불리지 않습니다. [`:Set`](#refsetvalue)을 씁니다.
+
+---
 
 ## `ref.Revision`
 
-**시그니처**
+`:Set`을 부를 때마다 바뀌는 수입니다.
 
 ```luau
 read Revision: number
 ```
 
-**동작** — `:Set` 때마다 바뀌는 표식입니다. `Ref`를 `Epoch`으로 만드는 필드입니다.
+앞서 읽은 것과 같은지 다른지만 비교합니다. 크기나 늘어나는 방향에 기대지 않습니다. 32비트 범위를 돌아 처음으로 돌아갑니다.
 
-계약은 **같다/다르다뿐입니다.** 크기 비교나 증가 방향에 의존하지 마세요 — 32비트 범위를 순환합니다.
+---
 
 ## `ref.Callbacks`
 
-**시그니처**
+`:Callback`으로 등록한 콜백의 집합입니다. 디버깅할 때 읽는 자리입니다.
 
 ```luau
 read Callbacks: { [RefCallback<T> | thread]: true }
 ```
 
-**동작** — 강하게 붙들린 콜백들의 **집합**(배열이 아닙니다). 키가 콜백 함수 자신이라 중복 등록은 자동으로 하나로 합쳐집니다 — "몇 번 등록했나"라는 질문이 존재하지 않습니다.
+키가 콜백 자신이라, 같은 콜백을 두 번 등록해도 하나입니다. [`:Wait`](#refwaitthread)로 기다리는 코루틴도 여기 들어 있습니다.
 
-[`:Wait()`](#refwaitthread)의 대기 코루틴도 여기 `thread` 키로 들어갔다가 `:Set`이 소진합니다.
+테이블의 모양은 예고 없이 바뀔 수 있습니다. 코드가 이 필드에 기대지 않습니다.
 
-이 필드와 [`ref.WeakCallbacks`](#refweakcallbacks)는 진단용으로 읽는 자리입니다 — 테이블의 모양(키 구성, weak 여부)은 예고 없이 바뀔 수 있으니 코드가 기대지 마세요.
+---
 
 ## `ref.WeakCallbacks`
 
-**시그니처**
+`:WeakCallback`으로 등록한 콜백의 집합입니다. 디버깅할 때 읽는 자리입니다.
 
 ```luau
 read WeakCallbacks: { [RefCallback<T>]: true }
 ```
 
-**동작** — 같은 집합이되 **weak 키** 테이블입니다. 여기에만 등록된 콜백은 다른 곳에서 붙들지 않으면 GC 대상이 됩니다.
+여기에만 등록된 콜백은 다른 곳에서 붙들지 않으면 가비지 컬렉션으로 사라집니다. 불리는 방식은 `Callbacks`와 같습니다.
 
-약한 등록이 프리미티브이고, `:Callback`은 그 위에 "GC로부터 지켜주기"만 더한 것입니다. `:Set`은 두 테이블을 합쳐 순회하므로 발화 동작은 둘이 같습니다.
+테이블의 모양은 예고 없이 바뀔 수 있습니다. 코드가 이 필드에 기대지 않습니다.
+
+---
 
 ## `ref:Set(value)`
 
-**시그니처**
+값을 바꾸고 등록된 콜백을 부릅니다.
 
 ```luau
 Set: <Self>(self: Self, value: T) -> Self
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `value` | 새 값 |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `value` | `T` | 새 값 |
+자기 자신을 돌려줍니다.
 
-**반환** — `self`.
+**콜백이 불리는 때**
 
-**동작** — 순서가 계약입니다.
+- `.Value`와 `.Revision`이 먼저 바뀐 뒤 불립니다.
+- 콜백끼리의 순서는 정해져 있지 않습니다. 등록한 순서도 아닙니다.
+- 부르는 도중에 등록하거나 해제해도 이번 호출은 흔들리지 않습니다. 도중에 해제된 콜백은 건너뜁니다.
+- 콜백 안에서 같은 콜백을 `:Uncallback`한 뒤 다시 `:Callback`하면, 그 콜백은 같은 값을 두 번 받습니다.
+- 콜백이 다시 `:Set`을 부르면, 앞의 `:Set`은 남은 콜백을 부르지 않고 끝납니다. 남은 콜백은 더 새 값으로 이미 불렸습니다.
+- [`:Wait`](#refwaitthread)로 기다리던 코루틴은 이 `:Set` 안에서 깨어납니다. 그 사이 끝났거나 닫힌 코루틴은 건너뜁니다.
 
-1. `.Value`를 먼저 확정합니다.
-2. `.Revision`을 바꿉니다.
-3. `Callbacks`와 `WeakCallbacks`를 **스냅샷으로 합쳐** 순회합니다. 순회 중 등록/해제를 해도 이번 순회는 흔들리지 않고, 순회 중 해제된 콜백은 건너뜁니다.
+`q.None`을 넣으면 `q.None`이 그대로 담깁니다. 숫자 키 자리에 놓인 `Ref`에 직접 `:Set`하면 값만 바뀌고, 그 자리에 놓인 상태는 그대로입니다.
 
-순회 도중 콜백 안에서 **같은 콜백을 `:Uncallback` 뒤 다시 `:Callback`하면** 그 콜백은 같은 값을 두 번 받습니다 — 재등록 즉시 호출 한 번, 이미 떠 둔 스냅샷 순회에서 한 번입니다.
+**하면 안 되는 것**
 
-콜백이 순회 도중 다시 `:Set`을 부르면(재진입), 안쪽 순회가 이미 모두에게 더 새 값을 전달했으므로 **바깥 순회는 남은 콜백을 건너뛰고 멈춥니다** — 콜백이 낡은 값을 받는 일은 없습니다.
+- 콜백 안에서 yield하지 않습니다. 기다려야 하는 일은 따로 띄운 코루틴에서 합니다.
+- `:Wait(thread)`로 등록한 코루틴 안에서, 또는 그 코루틴이 띄운 코루틴 안에서 이 `Ref`를 `:Set`하지 않습니다.
 
-`thread` 키(= `:Wait` 대기자)는 소진되고 `Ref` 자신을 인자로 resume됩니다. `:Wait(thread)`로 등록한 코루틴이 지금 `:Set`을 부르는 코루틴 자신이거나 지금 코루틴을 resume한 바깥 코루틴이면(실행 중인 코루틴은 resume할 수 없으므로) 그 자리에서 던집니다 — 인자 없는 `:Wait()`로 멈춰 있는 코루틴은 `:Set`을 부를 수 없으니 이 경우가 아닙니다. 등록한 코루틴이 그 사이 끝났거나 `coroutine.close`로 닫혔으면 그 등록은 소진만 되고 건너뛰며, 나머지 콜백은 그대로 부릅니다. 한 코루틴을 여러 Ref에 걸어 "먼저 오는 쪽"을 기다리는 식의 조율은 quad가 정의하지 않습니다 — 그건 코루틴 조율 도구의 몫입니다([`ref:Wait`](#refwaitthread)).
+**에러**
 
-- `Quad0130 Ref: cannot :Set from the coroutine that is waiting on this Ref, nor from one it resumed (Wait(thread) registered a {status} coroutine)`
+| 코드 | 때 |
+|---|---|
+| [`Quad0130`](/reference/errors/04-ref-observer-effect/#quad0130) | `:Wait(thread)`로 등록한 코루틴이 지금 `:Set`을 부르는 코루틴이거나, 그것을 resume한 바깥 코루틴일 때 |
 
-관측(계약 아님): 이 에러가 난 시점에 그 대기자는 이미 소진돼 등록이 풀렸고, `.Value`·`.Revision`은 새 값으로 바뀌어 있으며, 순회에서 그 뒤에 올 콜백은 불리지 않습니다.
-
-`q.None`은 해석하지 않습니다 — `:Set(q.None)`은 `q.None`을 그대로 저장하므로 `.Value`와 `:Unwrap()`이 `q.None`을 돌려줍니다. 숫자 키 자리에 묶인 `Ref`에 직접 `:Set(x)`하면 값만 바뀌고 인스턴스와의 묶임은 그대로 남습니다.
-
-콜백끼리의 발화 순서는 **정해져 있지 않습니다**(등록 순서도 아닙니다). 콜백 안에서 yield하는 것은 정의되지 않은 동작입니다 — 기다릴 일은 따로 띄운 코루틴으로 떼어 내세요.
-
-**예제**
+**예시**
 
 ```luau
-local ref = q.Ref(0)
-ref:Callback(function(v) print("값", v) end) -- 등록 즉시 0으로 한 번 불린다
-ref:Set(1):Set(2)                            -- 체이닝
+const ref = q.Ref(0)
+ref:Callback(function(v)
+	print("값", v)
+end)
+--> 값 0
+ref:Set(1):Set(2)
+--> 값 1
+--> 값 2
 ```
+
+---
 
 ## `ref:Callback(fn)`
 
-**시그니처**
+값이 바뀔 때마다 부를 함수를 등록합니다.
 
 ```luau
 Callback: <Self>(self: Self, fn: RefCallback<T>) -> Self
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `fn` | `(value: T, ref: Ref<T>) -> ()`. 새 값과 그 `Ref<T>`를 받습니다. |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `fn` | `(value: T, ref: Ref<T>) -> ()` | 값이 바뀔 때 부를 함수 |
+자기 자신을 돌려줍니다.
 
-**반환** — `self`.
+**`fn`이 불리는 때**
 
-**동작**
+- 등록하는 그 자리에서 지금 값으로 한 번. 비어 있으면 `nil`로 불리므로, 필요하면 `fn`에서 `nil`을 거릅니다.
+- 그 뒤로 `:Set`이 불릴 때마다.
 
-- **등록하는 그 자리에서 한 번 즉시 호출됩니다** — 지금 담긴 값으로. 아직 비어 있으면 `nil`로 불립니다(nil 가드는 호출자 몫입니다).
-- 콜백을 강하게 붙듭니다(`Callbacks`). 중복 등록은 집합 의미로 한 번입니다.
-- 인자 검증: `Quad0132 Ref:Callback: callback must be a function (got {typeof(fn)})`.
+`fn`은 [`:Uncallback`](#refuncallbackfn)으로 뗄 때까지 붙들려 있습니다. 같은 `fn`을 여러 번 등록해도 한 번 등록한 것과 같습니다.
+
+**에러**
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0132`](/reference/errors/04-ref-observer-effect/#quad0132) | `fn`이 함수가 아닐 때 |
+
+---
 
 ## `ref:WeakCallback(fn)`
 
-**시그니처**
+값이 바뀔 때마다 부를 함수를 등록하되, 그 함수를 붙들어 두지 않습니다.
 
 ```luau
 WeakCallback: <Self>(self: Self, fn: RefCallback<T>) -> Self
 ```
 
-**동작** — `:Callback`과 모든 동작이 같고, **GC 보호만 없습니다**(`WeakCallbacks`에 weak 키로 들어갑니다). 등록 즉시 한 번 호출되는 것도 같습니다.
+다른 곳에서 `fn`을 붙들지 않으면 가비지 컬렉션으로 등록이 사라집니다. `fn`을 쥔 쪽의 수명에 등록을 맞출 때 씁니다.
 
-콜백을 다른 곳에서 붙들고 있고 그 수명에 Ref 구독을 맞추고 싶을 때 씁니다. 인자 검증: `Quad0132 Ref:WeakCallback: callback must be a function (got {typeof(fn)})`.
+나머지는 [`:Callback`](#refcallbackfn)과 같습니다. 등록하는 자리에서 한 번 불리는 것도 같습니다.
+
+**에러**
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0132`](/reference/errors/04-ref-observer-effect/#quad0132) | `fn`이 함수가 아닐 때 |
+
+---
 
 ## `ref:Uncallback(fn)`
 
-**시그니처**
+등록한 함수를 뗍니다.
 
 ```luau
 Uncallback: <Self>(self: Self, fn: RefCallback<T>) -> Self
 ```
 
-**동작** — 등록을 해제합니다. **두 테이블 모두에서** 지웁니다 — 약하게 등록한 콜백도 이걸로만 뗄 수 있습니다.
+자기 자신을 돌려줍니다. `:Callback`과 `:WeakCallback`으로 등록한 것을 모두 뗍니다. 여러 번 등록했어도 한 번 부르면 됩니다.
 
-등록이 집합이라 "몇 번 뗄지"를 셀 필요가 없습니다. 인자 검증: `Quad0132 Ref:Uncallback: callback must be a function (got {typeof(fn)})`.
+**에러**
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0132`](/reference/errors/04-ref-observer-effect/#quad0132) | `fn`이 함수가 아닐 때 |
+
+---
 
 ## `ref:Wait(thread?)`
 
-**시그니처**
+다음 `:Set`까지 기다립니다.
 
 ```luau
 Wait: <Self>(self: Self, thread: thread?) -> Self
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `thread` | 주면 그 코루틴을 등록만 하고 바로 돌아옵니다. 생략하면 지금 코루틴이 여기서 멈춥니다. |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `thread` | `thread?` | 주면 **등록만** 하고 즉시 반환합니다. 생략하면 지금 코루틴을 등록하고 여기서 yield합니다 |
+자기 자신을 돌려주므로, `ref:Wait().Value`로 새 값을 읽습니다.
 
-**반환** — `self`. 그래서 `ref:Wait().Value`가 갓 도착한 값을 읽는 관용구입니다.
+**깨어나는 때**
 
-**동작**
+- 다음 `:Set`이 불릴 때 한 번. 이미 값이 차 있어도 다음 `:Set`을 기다립니다. 찬 값을 바로 받으려면 [`:UnwrapWait()`](#refunwrapwait)를 씁니다.
+- 숫자 키 자리가 비워지면 `nil`로도 깨어납니다. 이때 `ref:Wait():Unwrap()`은 에러를 내므로, `ref:Wait().Value`를 `nil` 검사합니다.
+- 깨어난 코루틴은 그 `:Set` 안에서 곧바로 돕니다. 여기서 에러가 나면 `:Set`을 부른 쪽에서 납니다. quad가 채운 것이면 원소를 만들거나 자리를 비우는 줄입니다. `task.spawn`으로 띄웠어도 같습니다.
+- `:Set`이 끝내 오지 않으면 그 `Ref`가 사는 동안 기다림이 남습니다. 취소하는 방법은 없습니다. 인스턴스가 파괴되어도 `:Set`은 오지 않습니다.
 
-- **`:Wait(thread)`는 그 Ref가 다음에 `:Set`될 때 등록된 코루틴을 한 번 resume합니다** — 정의는 이것뿐입니다(인자 없는 `:Wait()`는 지금 코루틴을 등록하고 yield하는 같은 일). 한 코루틴을 여러 Ref에 거는 조율(먼저 오는 쪽 기다리기, 시간 제한 등)은 quad가 정의하지 않습니다 — 코루틴 조율 도구의 몫입니다. 등록한 코루틴이 `:Set` 전에 끝났거나 닫혔으면 그 등록은 건너뜁니다([`ref:Set`](#refsetvalue)).
-- **항상 다음 `:Set`을 기다립니다.** 이미 값이 차 있어도 기다립니다 — `Ref<T?>`에서는 `nil`도 정당한 값이라 "차 있는가"를 여기서 판정할 수 없기 때문입니다. 값이 찰 때까지 기다리려면 [`ref:UnwrapWait()`](#refunwrapwait)(또는 `while not ref.Value do ref:Wait() end`) 관용구를 쓰세요.
-- 인자 없이 부르려면 yield 가능한 코루틴 안이어야 합니다.
-  - `Quad0134 Ref: Wait() must be called from a yieldable coroutine (pass a thread to register a waiter without yielding)`
-- 명시적 `thread`를 주면 등록만 합니다 — 코루틴은 자기 자신만 멈출 수 있지 남의 코루틴을 대신 멈출 수 없기 때문입니다.
-  - `Quad0133 Ref: Wait(thread) argument must be a thread (got {typeof(thread)})`
-- 대기자는 `Callbacks`에 `thread` 키로 들어가고, `:Set`이 그 키를 소진하며 resume합니다. 중복 등록은 집합이라 무해합니다.
+**하면 안 되는 것**
 
-**예제**
+- 한 코루틴을 여러 `Ref`에 걸어 먼저 오는 쪽을 기다리지 않습니다. 시간 제한도 마찬가지입니다. 코루틴을 조율하는 도구를 씁니다.
+- 다른 `Ref`의 `:Wait()`에 멈춰 있는 코루틴을 `:Wait(thread)`로 등록하지 않습니다.
+
+**에러**
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0134`](/reference/errors/04-ref-observer-effect/#quad0134) | 인자 없이 yield할 수 없는 곳에서 부를 때. `task.spawn` 안에서 부르거나 `thread`를 넘깁니다. |
+| [`Quad0133`](/reference/errors/04-ref-observer-effect/#quad0133) | `thread`가 코루틴이 아닐 때 |
+
+**예시**
 
 ```luau
-local ref = q.Ref<<string?>>(nil)
+const ref = q.Ref<<string?>>(nil)
 task.spawn(function()
-    local value = ref:Wait().Value -- 다음 :Set 까지 여기서 멈춘다
-    print("도착", value)
+	const value = ref:Wait().Value
+	print("도착", value)
 end)
 ref:Set("hello")
+--> 도착 hello
 ```
 
-:::caution
-- 대기자는 그 Ref를 채우는 **`:Set` 안에서** 곧바로 깨어나 그 자리에서 돕니다 — 요소 생성자가 자리를 채우는 마운트 파동, 자리를 비우는 철거 파동 안입니다. 대기자 본문이 던지면 그 에러는 그 `:Set`(마운트/철거)로 되돌아갑니다 — `task.spawn`으로 띄웠어도 `:Wait()`에 멈춘 순간 그 격리는 사라집니다.
-- 숫자 키 자리가 철거되면 `:Set(nil)`이 오므로 대기자는 **nil로도 깨어납니다.** `ref:Wait():Unwrap()`은 그때 던집니다 — 철거 뒤에 깨어날 수 있는 대기자는 `ref:Wait().Value`를 nil 검사하세요.
-- 영영 채워지지 않는 대기자는 그 Ref가 사는 동안 `Callbacks`에 남습니다(취소 수단 없음). 인스턴스가 파괴돼도 `:Set`이 오지 않으면 남습니다.
-- **다른 Ref의 `:Wait()`에 멈춰 있는 코루틴을 `:Wait(thread)`로 등록하는 것은 정의되지 않은 동작입니다.** `r2:Wait(thread)`로 등록한 코루틴이 실은 `r1:Wait()`에 멈춰 있었다면, `r2:Set`이 그 코루틴을 깨울 때 `r1:Wait().Value`가 **r1의 옛 값**을 조용히 돌려주고, r1에는 그 코루틴의 등록이 그대로 남습니다(관측 — 계약 아님).
-:::
+---
 
 ## `ref:Unwrap()`
 
-**시그니처**
+담긴 값을 돌려줍니다. 비어 있으면 에러를 냅니다.
 
 ```luau
-Unwrap: (self: any) -> StripNil<T> -- StripNil은 T에서 nil 성분만 벗기는 타입 함수
+Unwrap: (self: any) -> StripNil<T> -- StripNil은 T에서 nil만 벗기는 타입 함수
 ```
 
-**반환** — 담긴 값. 타입에서는 `nil`만 제거됩니다(`Frame?` → `Frame`).
+담긴 값을 돌려주고, 타입에서는 `nil`만 빠집니다(`Frame?`이 `Frame`으로). `Ref`, `PreRef`, `PostRef`가 모두 같습니다.
 
-**동작** — 숫자 키 자리에 놓은 `PreRef`는 이벤트 콜백이 돌기 전에 반드시 채워지는데, 타입은 여전히 `Ref<Frame?>`라 매번 `if inst then` 가드를 써야 했습니다. `:Unwrap()`은 그 자리를 위한 것입니다.
+차 있는 것이 확실한 자리에서 `if ref.Value then` 없이 쓰려고 있습니다. 숫자 키 자리에 놓인 `PreRef`를 이벤트 핸들러에서 읽는 것이 그런 자리입니다. 확실하지 않으면 `.Value`를 검사합니다.
 
-**규약이지 강제가 아닙니다** — 런타임 보장이 있는 자리에서만 쓰세요. 비어 있으면 호출한 줄을 blame하며 던집니다.
+**에러**
 
-- `Quad0135 Ref:Unwrap: the Ref is empty (Value is nil) - not filled yet, or never placed`
+| 코드 | 때 |
+|---|---|
+| [`Quad0135`](/reference/errors/04-ref-observer-effect/#quad0135) | 비어 있을 때. `:Unwrap()`을 부른 줄에서 납니다. |
 
-`Ref`/`PreRef`/`PostRef` 셋 다 같은 동작입니다.
-
-**예제**
+**예시**
 
 ```luau
-local btnRef = q.PreRef<<TextButton?>>(nil)
-local button = q.Elem "TextButton" {
-    btnRef,
-    Text = "보내기",
-    Activated = function()
-        btnRef:Unwrap().BackgroundTransparency = 0.5 -- 가드 없이
-    end,
+const btnRef = q.PreRef<<TextButton?>>(nil)
+const button = q.Elem "TextButton" {
+	btnRef,
+	Text = "보내기",
+	Activated = function()
+		btnRef:Unwrap().BackgroundTransparency = 0.5
+	end,
 }
 ```
 
-**관련** — [디버깅과 문제 해결](/how-to/10-debugging-and-troubleshooting/)
+**더 알고 싶다면** — [디버깅과 문제 해결](/how-to/10-debugging-and-troubleshooting/)
 
 ---
 
 ## `ref:UnwrapWait()`
 
-**시그니처**
+`nil`이 아닌 값이 담길 때까지 기다려 그 값을 돌려줍니다.
 
 ```luau
 UnwrapWait: (self: any) -> StripNil<T>
 ```
 
-**반환** — `nil`이 아닌 담긴 값. 타입은 `:Unwrap()`과 같이 `nil`만 벗겨집니다.
+`nil`이 아닌 담긴 값을 돌려줍니다. 타입은 [`:Unwrap()`](#refunwrap)과 같습니다. `Ref`, `PreRef`, `PostRef`가 모두 같습니다.
 
-**동작** — `:Unwrap()`의 기다리는 판입니다.
+**돌아오는 때**
 
-- 지금 값이 `nil`이 아니면 그 값을 즉시 돌려줍니다. yield하지 않으므로 코루틴 밖에서도 됩니다.
-- 비어 있으면 다음 `:Set`을 기다리고, 그 값이 또 `nil`이면(`:Set(nil)` — 숫자 키 자리가 철거될 때 등) 다시 기다립니다. `nil`이 아닌 값이 담기면 그 값을 돌려줍니다.
-- [`ref:Wait()`](#refwaitthread)과 다른 점: `:Wait()`은 지금 값을 보지 않고 늘 다음 `:Set`을 기다리며 `self`를 돌려줍니다. `ref:Wait():Unwrap()`은 `:Set(nil)`에 깨어나면 던지지만, `:UnwrapWait()`은 계속 기다립니다.
-- 비어 있는데 yield할 수 없는 곳에서 부르면 호출한 줄을 blame하며 던집니다.
-  - `Quad0134 Ref:UnwrapWait: the Ref is empty and this is not a yieldable coroutine - call it from one (task.spawn) or check .Value first`
+- 지금 차 있으면 바로 돌아옵니다. 멈추지 않으므로 코루틴 밖에서 불러도 됩니다.
+- 비어 있으면 `nil`이 아닌 값이 `:Set`될 때까지 기다립니다. `nil`이 `:Set`되면 계속 기다립니다.
 
-`Ref`/`PreRef`/`PostRef` 셋 다 같은 동작입니다.
+[`:Wait()`](#refwaitthread)는 지금 값을 보지 않고 늘 다음 `:Set`을 기다리며, `nil`에도 깨어납니다.
 
-**예제**
+**에러**
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0134`](/reference/errors/04-ref-observer-effect/#quad0134) | 비어 있는데 yield할 수 없는 곳에서 부를 때. `:UnwrapWait()`를 부른 줄에서 납니다. |
+
+**예시**
 
 ```luau
-local btnRef = q.Ref<<TextButton?>>(nil)
+const btnRef = q.Ref<<TextButton?>>(nil)
 task.spawn(function()
-    local button = btnRef:UnwrapWait() -- 차 있으면 즉시, 아니면 찰 때까지
-    button.BackgroundTransparency = 0.5
+	const button = btnRef:UnwrapWait()
+	print("받음", button.ClassName)
 end)
+
+const button = q.Elem "TextButton" { btnRef }
+--> 받음 TextButton
 ```
