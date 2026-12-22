@@ -27,7 +27,7 @@ status: active
 
 ## 백로그
 
-- 레퍼런스 문서를 쓰는 사람의 눈으로 다시 짜기(방향 미정 — rustdoc처럼 줄이는 안), 스로틀·디바운스를 가르치는 자리 — `audit/docs-readability-2026-12-21/README.md` "레퍼런스 정독 노트" 절.
+- 레퍼런스는 전 쪽을 규칙(`rules/docs-reference.md`)의 모양으로 옮겼다. 남은 것: Studio에서 재 볼 것, 확장 쪽의 "만드는 법"을 따로 뗄지(사용자 결정), 스로틀·디바운스 실전 레시피 장 — `audit/docs-readability-2026-12-21/README.md` "레퍼런스를 옮기며 모은 것" 절.
 - Quadnomicon 정독 노트(사용자가 읽으며 남긴 것, 처리 전) — `audit/docs-readability-2026-12-21/README.md` "Quadnomicon 정독 노트" 절.
 
 - Gemini 정독의 남은 지적(02장 `UICorner`, 번역투 문장, 되묻는 퀴즈, "모아 보면" 반복 등) — `audit/docs-readability-2026-12-21/README.md` "남은 것" 절.

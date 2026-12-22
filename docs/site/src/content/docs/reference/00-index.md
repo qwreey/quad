@@ -2,37 +2,51 @@
 title: 심볼 색인
 description: quad 공개 표면 전체를 심볼 이름으로 찾아가는 색인
 ---
-공개 표면의 심볼을 이름으로 찾는 자리입니다. 각 행의 링크가 그 심볼을 **자세히 설명하는 페이지**를 가리킵니다 — 같은 심볼이 두 페이지에 나오면(예: `Slot`의 센티널) 둘 다 적었습니다.
+공개 표면의 심볼을 이름으로 찾는 곳입니다. 각 줄의 링크는 그 심볼을 자세히 설명하는 쪽을 가리킵니다. 같은 심볼이 두 쪽에 나오면 둘 다 적었습니다. 예를 들어 `Slot`의 센티널이 그렇습니다.
 
-읽는 순서가 필요하면 색인이 아니라 트랙을 따라가세요: [시작하기](/getting-started/00-installation/) → [실전 레시피](/how-to/01-component-conventions/) → 여기.
+읽는 순서가 필요하면 색인 대신 [시작하기](/getting-started/00-installation/), [실전 레시피](/how-to/01-component-conventions/), 이 색인의 순서로 따라갑니다.
 
-표기 규약은 이렇습니다. 모듈 인스턴스는 `q`이고, 백엔드 표면은 `q.Elem "Frame"`처럼 클래스 이름을 먼저 받는 꼴로 씁니다. `q.X`는 모듈 표면의 값, `x:Method()`는 그 값의 메소드, `x.Field`는 필드입니다. `<<T>>`는 명시 타입 인자입니다.
+표기는 이렇습니다.
+
+- 모듈 인스턴스는 `q`입니다.
+- 백엔드 표면은 `q.Elem "Frame"`처럼 클래스 이름을 먼저 받는 꼴로 씁니다.
+- `q.X`는 모듈 표면의 값, `x:Method()`는 그 값의 메서드, `x.Field`는 필드입니다.
+- `<<T>>`는 명시 타입 인자입니다.
 
 ## 관측과 계약
 
-**정의되지 않은 동작**이나 **콜백이 던진 뒤의 상태**를 다루는 문장은 약속이 아니라 관측입니다. 그런 문장에는 "관측 — 계약 아님"을 붙여 두었습니다 — 지금의 동작을 기록한 것이고, 결과를 단정형으로 적었어도 다음 버전에서 예고 없이 바뀔 수 있으니 기대어 코드를 짜지 마세요. 던진 뒤에 대해 quad가 약속하는 것은 둘뿐입니다. 약속하는 회복은 하나 — 던진 [`Observer`](/reference/core/05-observer-effect/#stateobserverfn) 콜백은 다음 변경에 다시 돕니다. 약속하는 비회복도 하나 — `fn`이 던진 [`Effect`](/reference/core/05-observer-effect/#qeffectfn-deps)는 죽어서 다시 돌지 않습니다. 둘이 왜 다른지는 [Quadnomicon 12 — 파동을 받는 두 방식](/quadnomicon/12-two-ways-to-receive-a-wave/)에서 풀어 봅니다.
+레퍼런스는 정의되지 않은 동작이 어떻게 고장 나는지 적지 않습니다. "하지 않습니다"와 대신 할 것을 적고, 증상에서 원인을 찾을 단서가 있으면 "…이면 …을 봅니다"로 한 줄 적습니다. 단서는 그 증상이 늘 난다는 약속이 아닙니다.
+
+콜백이 던진 뒤의 상태도 약속하지 않습니다. 던진 뒤에 대해 quad가 약속하는 것은 둘뿐입니다.
+
+- 던진 [`Observer`](/reference/core/05-observer-effect/#stateobserverfn)의 콜백은 다음 변경에 다시 불립니다.
+- `fn`이 던진 [`Effect`](/reference/core/05-observer-effect/#qeffectfn-deps)는 더 불리지 않습니다.
+
+둘이 왜 다른지는 [Quadnomicon 12](/quadnomicon/12-two-ways-to-receive-a-wave/)에서 풀어 봅니다.
 
 ## 안정성
 
-quad는 [SemVer](https://semver.org/lang/ko/)를 따릅니다 — 호환이 깨지는 변경은 메이저 버전에만 실립니다. 바꿀 때는 새 표면을 먼저 내고 옛 것을 Deprecated로 두었다가 다음 메이저에서 지웁니다. 어떤 실수가 어느 [에러 번호](/reference/errors/00-index/)로 보고되는지도 이 약속 안이고, 메시지 문구는 밖입니다.
+quad는 [SemVer](https://semver.org/lang/ko/)를 따릅니다. 호환이 깨지는 변경은 메이저 버전에만 싣습니다. 바꿀 때는 새 표면을 먼저 내고, 옛 것을 Deprecated로 두었다가 다음 메이저에서 지웁니다.
 
-타입을 실제 계약에 맞게 좁혀 문서가 허용한 적 없는 쓰임(예: 메소드 필드에 함수를 대입하는 것)을 타입 에러로 막는 변경은 마이너 버전에 실을 수 있고, [CHANGELOG](/changelog/)의 Changed에 적습니다.
+어떤 실수가 어느 [에러 번호](/reference/errors/00-index/)로 보고되는지도 이 약속에 듭니다. 메시지의 문구는 들지 않습니다.
 
-아래 **unstable** 표면은 이 약속 밖입니다. 마이너 버전에서도 바뀔 수 있고, 바뀌면 [CHANGELOG](/changelog/)의 Changed에 `(unstable)`을 달아 알립니다.
+타입을 실제 계약에 맞게 좁히는 변경은 마이너 버전에 실을 수 있습니다. 문서가 허용한 적 없는 쓰임을 타입 에러로 막는 변경이고, 예를 들어 메서드 필드에 함수를 대입하는 것이 그렇습니다. 이런 변경은 [CHANGELOG](/changelog/)의 Changed에 적습니다.
 
-- [`Tween`의 콜백 셋](/reference/roblox/06-tween-animate/#프로퍼티에서의-동작) — `Started`·`Completed`·`Cancelled`가 언제·몇 번·어떤 순서로 불리는지
+아래 unstable 표면은 이 약속 밖입니다. 마이너 버전에서도 바뀔 수 있고, 바뀌면 [CHANGELOG](/changelog/)의 Changed에 `(unstable)`을 달아 알립니다.
+
+- [`Tween`의 콜백 셋](/reference/roblox/06-tween-animate/#프로퍼티에서의-동작): `Started`, `Completed`, `Cancelled`가 언제, 몇 번, 어떤 순서로 불리는지
 - [`tween:Wrapped(wrap)`](/reference/roblox/06-tween-animate/#tweenwrappedwrap)와 [`tween:Mapped(fn)`](/reference/roblox/06-tween-animate/#tweenmappedfn)의 둘째 인자 `wrap`
-- [`q.ForClasses<<Map>>()`](/reference/roblox/02-elem/#qforclassesmap)와 타입 함수가 클래스 타입에서 계산하는 표면의 세부 — 런타임 동작이 아니라 타입 쪽 이야기입니다
+- [`q.ForClasses<<Map>>()`](/reference/roblox/02-elem/#qforclassesmap)와, 타입 함수가 클래스 타입에서 계산하는 표면의 세부. 런타임 동작이 아니라 타입 쪽 이야기입니다.
 
-`__quad`로 시작하는 필드(타입 정의에 보이는 팬텀 필드와 값의 브랜드 필드)는 내부 표기라 공개 표면이 아닙니다 — 언제든 바뀔 수 있습니다. 타입을 직접 쓸 때는 그 필드를 적지 말고 `StateMarker<T>`·`RefInMarker<T>` 같은 공개 이름을 쓰세요.
+`__quad`로 시작하는 필드는 안쪽 표기라 공개 표면이 아니고, 언제든 바뀔 수 있습니다. 타입 정의에 보이는 팬텀 필드와 값의 브랜드 필드가 그렇습니다. 타입을 직접 쓸 때는 그 필드를 적지 말고 `StateMarker<T>`, `RefInMarker<T>` 같은 공개 이름을 씁니다.
 
 ## 에러 코드
 
-quad가 던지는 모든 에러는 `QuadNNNN`으로 시작합니다 — 번호로 찾는 설명은 [에러 코드 색인](/reference/errors/00-index/).
+quad가 던지는 모든 에러는 `QuadNNNN`으로 시작합니다. 번호로 찾는 설명은 [에러 코드 색인](/reference/errors/00-index/)에 있습니다.
 
 ## 모듈과 설치
 
-quad 모듈 인스턴스를 만들고, 초기화 함수·플러그인·백엔드 프로바이더를 붙이는 심볼들입니다.
+quad 모듈 인스턴스를 만들고, 초기화 함수와 플러그인과 백엔드 프로바이더를 붙이는 심볼입니다.
 
 | 심볼 | 페이지 |
 |---|---|
@@ -53,7 +67,7 @@ quad 모듈 인스턴스를 만들고, 초기화 함수·플러그인·백엔드
 
 ## 반응형 코어
 
-값이 흐르는 그래프를 만드는 심볼들 — 값을 쓰는 원천, 거기서 파생되는 노드, 이름 붙은 원천 묶음.
+값이 흐르는 그래프를 만드는 심볼입니다. 값을 쓰는 원천, 거기서 파생되는 노드, 이름 붙은 원천 묶음이 있습니다.
 
 | 심볼 | 페이지 |
 |---|---|
@@ -79,7 +93,7 @@ quad 모듈 인스턴스를 만들고, 초기화 함수·플러그인·백엔드
 
 ## 구독 핸들
 
-값이 바뀔 때 부를 콜백을 그래프의 잎에 다는 핸들 둘과, 그 구독을 켜고 끄는 메소드들입니다.
+값이 바뀔 때 부를 콜백을 그래프의 잎에 다는 핸들 둘과, 그 구독을 켜고 끄는 메서드입니다.
 
 | 심볼 | 페이지 |
 |---|---|
@@ -97,7 +111,7 @@ quad 모듈 인스턴스를 만들고, 초기화 함수·플러그인·백엔드
 
 ## 전파 게이트
 
-값은 항상 최신으로 두고 **아래로의 통지만** 묶었다가 한 번에 내보내는 심볼들입니다.
+값은 늘 최신으로 두고, 아래로의 알림만 묶었다가 한 번에 내보내는 심볼입니다.
 
 | 심볼 | 페이지 |
 |---|---|
@@ -110,7 +124,7 @@ quad 모듈 인스턴스를 만들고, 초기화 함수·플러그인·백엔드
 
 ## Slot
 
-자식이 들어갈 자리를 잡고, 수동 CRUD나 데이터 기반 목록으로 그 안을 채우는 심볼들입니다.
+자식이 들어갈 자리를 잡고, 손으로 넣고 빼거나 데이터로 목록을 만들어 그 안을 채우는 심볼입니다.
 
 | 심볼 | 페이지 |
 |---|---|
@@ -134,7 +148,7 @@ quad 모듈 인스턴스를 만들고, 초기화 함수·플러그인·백엔드
 
 ## Ref
 
-quad가 만든 인스턴스를 손에 쥐는 세 종류의 참조와, 채워질 때를 기다리거나 받아 보는 방법들입니다.
+quad가 만든 인스턴스를 손에 쥐는 세 종류의 참조와, 채워질 때를 기다리거나 받아 보는 방법입니다.
 
 | 심볼 | 페이지 |
 |---|---|
@@ -155,7 +169,7 @@ quad가 만든 인스턴스를 손에 쥐는 세 종류의 참조와, 채워질 
 
 ## Modifier
 
-프로퍼티 묶음을 불변 값으로 들고 다니며 합성·오버라이드·다운캐스트하는 심볼들입니다.
+프로퍼티 묶음을 불변 값으로 들고 다니며 합치고, 덮어쓰고, 다운캐스트하는 심볼입니다.
 
 | 심볼 | 페이지 |
 |---|---|
@@ -178,7 +192,7 @@ quad가 만든 인스턴스를 손에 쥐는 세 종류의 참조와, 채워질 
 
 ## Tag / Attr
 
-인스턴스에 `CollectionService` 태그와 어트리뷰트를 선언적으로 붙이는, 숫자 키 자리의 값 객체 둘입니다.
+인스턴스에 `CollectionService` 태그와 어트리뷰트를 선언으로 붙이는, 숫자 키 자리에 놓는 값 둘입니다.
 
 | 심볼 | 페이지 |
 |---|---|
@@ -200,7 +214,7 @@ quad가 만든 인스턴스를 손에 쥐는 세 종류의 참조와, 채워질 
 
 ## 센티널과 생명주기
 
-자리를 비우거나 원소를 떼어 두는 특수 값들과, 값의 수명을 인스턴스에 묶는 백엔드 표면입니다.
+자리를 비우거나 원소를 떼어 두는 특수 값과, 값의 수명을 인스턴스에 묶는 백엔드 표면입니다.
 
 | 심볼 | 페이지 |
 |---|---|
@@ -221,7 +235,9 @@ quad가 만든 인스턴스를 손에 쥐는 세 종류의 참조와, 채워질 
 
 받은 값이 quad의 어떤 종류인지 되묻는 술어 묶음입니다.
 
-`q.isEpoch` · `q.isSource` · `q.isState` · `q.isStore` · `q.isObserver` · `q.isEffect` · `q.isBlocker` · `q.isContext` · `q.isProvider` · `q.isModifier` · `q.isRef` · `q.isPreRef` · `q.isPostRef` · `q.isMapperDescriptor` · `q.isSlot` · `q.isTag` · `q.isAttr` · `q.isAttrKey` — 전부 [core/11 — 브랜드 술어](/reference/core/11-predicates/)의 한 표에 있습니다.
+아래 술어는 모두 [core/11 브랜드 술어](/reference/core/11-predicates/)의 한 표에 있습니다.
+
+`q.isEpoch` · `q.isSource` · `q.isState` · `q.isStore` · `q.isObserver` · `q.isEffect` · `q.isBlocker` · `q.isContext` · `q.isProvider` · `q.isModifier` · `q.isRef` · `q.isPreRef` · `q.isPostRef` · `q.isMapperDescriptor` · `q.isSlot` · `q.isTag` · `q.isAttr` · `q.isAttrKey`
 
 | 심볼 | 페이지 |
 |---|---|
@@ -233,7 +249,7 @@ quad가 만든 인스턴스를 손에 쥐는 세 종류의 참조와, 채워질 
 
 ## 슈거
 
-코어 위에 순수하게 얹힌 것들 — 값 가방, 연산 콤비네이터, 시간 게이트, 생명주기 훅, 에러 격리.
+코어 위에 얹힌 것입니다. 값 가방, 연산 콤비네이터, 시간 게이트, 생명주기 훅, 에러 격리가 있습니다.
 
 | 심볼 | 페이지 |
 |---|---|
@@ -269,7 +285,7 @@ quad가 만든 인스턴스를 손에 쥐는 세 종류의 참조와, 채워질 
 
 ## Roblox 백엔드
 
-`quad-roblox`가 얹는 표면 — 인스턴스 선언, 이미 있는 트리의 `Claim`, 프로퍼티 감시, 트윈.
+`quad-roblox`가 얹는 표면입니다. 인스턴스 선언, 이미 있는 트리를 맡기는 `Claim`, 프로퍼티 지켜보기, 트윈이 있습니다.
 
 | 심볼 | 페이지 |
 |---|---|
@@ -291,7 +307,7 @@ quad가 만든 인스턴스를 손에 쥐는 세 종류의 참조와, 채워질 
 
 ## 확장 계약
 
-자기 백엔드나 핸들러를 직접 붙일 때 쓰는 계약 — 주입 op, 핸들러 레코드, 디스패치와 부기 표면.
+자기 백엔드나 핸들러를 직접 붙일 때 쓰는 계약입니다. 주입 op, 핸들러 레코드, 디스패치와 부기의 표면이 있습니다.
 
 | 심볼 | 페이지 |
 |---|---|
@@ -316,6 +332,20 @@ quad가 만든 인스턴스를 손에 쥐는 세 종류의 참조와, 채워질 
 
 ## 타입
 
-타입 계약의 정본은 `quad-types/src/init.luau` 한 파일입니다 — `State<T>`/`Source<T>`/`Slot<T>`/`Ref<T>`/`Store<T>`/`Handler`/`Dispatch` 같은 값 타입, 입력 자리용 마커(`StateMarker<T>`/`SourceMarker<T>`/`SlotMarker<T>`/`RefMarker<T>`/`RefOutMarker<T>`/`RefInMarker<T>` 등), 라이브러리 진입점이 게임의 `q`를 받는 `QuadMarker`와 Ref 뷰(`RefOut<T>`/`RefIn<T>`), 출력 자리의 `ModifierFieldOut<T>`, 센티널 타입(`None`/`Detach`/`KeyGone`/`MapperRoot`)이 전부 거기 선언돼 있습니다.
+타입 계약의 정본은 `quad-types/src/init.luau` 한 파일입니다. 거기에 선언된 것은 이렇습니다.
 
-**예외는 백엔드가 소유한 타입입니다.** `Tween<T>`/`TweenData<T>`/`TweenOptions<T>`/`TweenOverride`/`TweenConstructor`/`AnimateInfo`/`AnimateFn`은 `quad-roblox-types/src/types.luau`가, 백엔드 확장 모양 `RobloxExtension`은 `quad-roblox-types/src/init.luau`(`quad-roblox/src/init.luau`가 재수출)가 정본이고, 클래스를 인자로 받는 표면 타입(`Props<C>`/`Modifier<C>`/`ModifierInto<C>`/`Spread<C>`/`OnChangeDescriptor<K>` 등)은 타입 함수 모듈 `quad-roblox-types/src/Surface/init.luau`가 정본입니다 — 엔진 지식이 들어간 타입은 코어가 아니라 그 백엔드에 삽니다. 각 타입이 왜 그 모양인지는 [Quadnomicon 4권 — 공변 마커](/quadnomicon/04-covariant-markers/)가 다룹니다.
+- 값 타입: `State<T>`, `Source<T>`, `Slot<T>`, `Ref<T>`, `Store<T>`, `Handler`, `Dispatch` 등
+- 입력 자리의 마커: `StateMarker<T>`, `SourceMarker<T>`, `SlotMarker<T>`, `RefMarker<T>`, `RefOutMarker<T>`, `RefInMarker<T>` 등
+- 라이브러리 진입점이 게임의 `q`를 받는 `QuadMarker`, Ref 뷰 `RefOut<T>`와 `RefIn<T>`
+- 출력 자리의 `ModifierFieldOut<T>`
+- 센티널 타입: `None`, `Detach`, `KeyGone`, `MapperRoot`
+
+백엔드가 가진 타입은 예외입니다. 엔진을 아는 타입은 코어가 아니라 그 백엔드에 삽니다.
+
+| 타입 | 정본 |
+|---|---|
+| `Tween<T>`, `TweenData<T>`, `TweenOptions<T>`, `TweenOverride`, `TweenConstructor`, `AnimateInfo`, `AnimateFn` | `quad-roblox-types/src/types.luau` |
+| 백엔드 확장의 모양 `RobloxExtension` | `quad-roblox-types/src/init.luau`. `quad-roblox/src/init.luau`가 다시 내보냅니다. |
+| 클래스를 인자로 받는 표면 타입: `Props<C>`, `Modifier<C>`, `ModifierInto<C>`, `Spread<C>`, `OnChangeDescriptor<K>` 등 | 타입 함수 모듈 `quad-roblox-types/src/Surface/init.luau` |
+
+각 타입이 왜 그 모양인지는 [Quadnomicon 4권](/quadnomicon/04-covariant-markers/)이 다룹니다.
