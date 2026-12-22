@@ -36,7 +36,7 @@ const rows = q.Source({
     const list = q.Slot()
 ```
 
-인자 없이 빈 `Slot<T>`를 만듭니다. 이 슬롯은 손으로 넣고 빼지 않고 데이터에 맞춰 채웁니다. `q.Slot {}`처럼 중괄호로 만든 슬롯에는 비어 있어도 `:List`를 걸 수 없습니다.
+인자 없이 빈 `Slot<T>`를 만듭니다. 이 슬롯은 손으로 넣고 빼지 않고 데이터에 맞춰 채웁니다. `q.Slot {}`은 빈 채로 시작해 손으로 넣고 빼는 슬롯이라, 비어 있어도 `:List`를 걸 수 없습니다.
 
 ```luau skip
     list:List(props.Rows, function(ctx)
@@ -93,6 +93,7 @@ updateFn이 받는 `ctx`에는 이번 항목(`ctx.Item`)과, 그 Id로 지난번
 
 ```luau skip
         TextButton {
+            LayoutOrder = 1,
             Size = UDim2.fromOffset(120, 40),
             Text = "+ 카운터",
             Activated = function()
@@ -162,7 +163,7 @@ end
 
 <TabItem label="CounterBoard.luau">
 
-```luau collapse={2-8,12-36}
+```luau collapse={2-8,12-37}
 -- 새 파일: ReplicatedStorage/Client/UI/CounterBoard
 const q = require("./Quad")
 const Counter = require("./Counter")
@@ -197,11 +198,13 @@ return function(props)
         UIListLayout {
             FillDirection = Enum.FillDirection.Horizontal,
             Padding = UDim.new(0, 12),
+            SortOrder = Enum.SortOrder.LayoutOrder,
         },
 
         list,
 
         TextButton {
+            LayoutOrder = 1,
             Size = UDim2.fromOffset(120, 40),
             Text = "+ 카운터",
             Activated = function()
@@ -240,7 +243,23 @@ board.Parent = screen
 
 ### 3-1. 보이는 순서
 
-`:List`는 원소를 넣기만 하고 화면에 보이는 순서는 정하지 않습니다. 이 예제는 항목을 뒤에 붙이기만 해서 UIListLayout에 맡겼습니다. 항목이 배열 중간에 끼어들 수 있다면 LayoutOrder를 직접 채웁니다.
+`:List`는 원소를 넣기만 하고 화면에 보이는 순서는 정하지 않습니다. 이 예제는 UIListLayout이 LayoutOrder로 줄을 세우게 하고, 버튼에만 1을 주었습니다.
+
+```luau skip
+        UIListLayout {
+            …
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        },
+
+        list,
+
+        TextButton {
+            LayoutOrder = 1,
+            …
+        },
+```
+
+카운터는 LayoutOrder가 모두 0이라 버튼 앞에 서고, 카운터끼리는 넣은 순서대로 놓입니다. 항목이 배열 중간에 끼어들 수 있다면 카운터의 LayoutOrder도 직접 채웁니다.
 
 ### 3-2. 이미 있는 항목의 값이 바뀔 때
 
