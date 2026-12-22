@@ -42,7 +42,7 @@ const card = Frame {
     …
 ```
 
-`UICorner`는 프로퍼티가 아니라 quad가 주는 줄임말입니다. 모서리를 12픽셀만큼 둥글게 해 줍니다.
+`UICorner`는 프로퍼티가 아니라 quad가 주는 줄임말입니다. 카드에 UICorner 자식을 하나 붙여, 모서리를 12픽셀만큼 둥글게 해 줍니다.
 
 ```luau skip
 card.Parent = screen

@@ -88,7 +88,7 @@ card.Parent = screen
         print("이펙트:", n)
 
         return function()
-            print("정리:", n)
+            print("뒤처리:", n)
         end
     end, count),
 ```
@@ -98,6 +98,8 @@ card.Parent = screen
 함수는 값을 인자로 받지 않습니다. 안에서 `count:Get()`으로 직접 읽습니다.
 
 함수가 또 다른 함수를 돌려주면, 그것이 뒤처리(cleanup)입니다. 다음에 다시 돌기 직전과, 이펙트를 놓은 인스턴스가 파괴될 때 한 번씩 불립니다.
+
+뒤처리는 인자를 하나 받습니다. 값이 바뀌어 다시 돌기 직전에는 false이고, 인스턴스가 파괴될 때는 true입니다. 둘을 가를 필요가 없으면 위처럼 받지 않아도 됩니다.
 
 모아 보면 이렇습니다. 옵저버처럼 숫자 키 자리에 놓아야 계속 돕니다.
 
@@ -119,7 +121,7 @@ const card = Frame {
         print("이펙트:", n)
 
         return function()
-            print("정리:", n)
+            print("뒤처리:", n)
         end
     end, count),
 
@@ -154,7 +156,7 @@ card.Parent = screen
 
 ```
 이펙트: 0
-정리: 0
+뒤처리: 0
 이펙트: 1
 ```
 

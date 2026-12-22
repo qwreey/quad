@@ -100,7 +100,7 @@ local function makeEffect(name)
     return q.Effect(function()
         print(`{name} 실행 {count:Get()}`)
         return function()
-            print(`{name} 정리`)
+            print(`{name} 뒤처리`)
         end
     end, count)
 end
@@ -109,19 +109,19 @@ const which = q.Source(makeEffect("A"))  --> A 실행 0
 const host = Frame { which }
 
 count:Set(1)
---> A 정리
+--> A 뒤처리
 --> A 실행 1
 
 which:Set(makeEffect("B"))
 --> B 실행 1
---> A 정리
+--> A 뒤처리
 
 count:Set(2)
---> B 정리
+--> B 뒤처리
 --> B 실행 2
 ```
 
-**실행하면** which를 B로 바꿀 때 `A 정리`가 한 번 찍히고, 그 뒤로는 count를 바꿔도 A가 돌지 않습니다. `B 실행 1`이 먼저 찍히는 것은 B가 만들어질 때 한 번 돌기 때문입니다(20장 3절).
+**실행하면** which를 B로 바꿀 때 `A 뒤처리`가 한 번 찍히고, 그 뒤로는 count를 바꿔도 A가 돌지 않습니다. `B 실행 1`이 먼저 찍히는 것은 B가 만들어질 때 한 번 돌기 때문입니다(20장 3절).
 
 다른 값도 물러날 때 저마다 할 일을 합니다.
 
