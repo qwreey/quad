@@ -29,7 +29,7 @@ status: active
 
 - Gemini 정독의 남은 지적(02장 `UICorner`, 번역투 문장, 되묻는 퀴즈, "모아 보면" 반복 등) — `audit/docs-readability-2026-12-21/README.md` "남은 것" 절.
 
-- 문서 플레이그라운드(rur) — 메모로 미룸(사용자: *"플레이그라운드는 일단 메모로 옮겨놓고"*). 실측은 `audit/rur-probe-2026-11-23/REPORT.md`, 한 달 뒤 재확인(quad 4.1.0이 손질 없이 돎, web 빌드는 미완)은 `audit/rur-probe-2026-12-21/REPORT.md`, 다음 단계 문항은 desk Q22.
+- 문서 플레이그라운드(rur) — 메모로 미룸(사용자: *"플레이그라운드는 일단 메모로 옮겨놓고"*). 실측은 `audit/rur-probe-2026-11-23/REPORT.md`, 한 달 뒤 재확인(quad 4.1.0이 손질 없이 돌고, web 묶음 11.3 MB가 브라우저에서 뜨며 고친 코드를 다시 돌릴 수 있음 — 글자 폰트와 `.toml` 패닉이 남음)은 `audit/rur-probe-2026-12-21/REPORT.md`, 다음 단계 문항은 desk Q22.
 - 공개 타입의 호버 문서 주석(4.1.1에 실을 것, 급하지 않음)과 `q.Elem ""` 클래스 자동 완성이 느린 것 재기 — `research/hover-docs-plan.md`.
 - 착수 전 백로그(`quad-mock`·`quad-debug`·`fastscroll`·`spring`·렌더 스텝 op 등)는 루트 `ROADMAP.md` 백로그 절.
 - 문서 include 도구(`doc-include.py`, 가칭) — `research/doc-include-plan.md`, 구현 착수 전.
