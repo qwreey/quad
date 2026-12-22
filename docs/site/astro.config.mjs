@@ -151,9 +151,8 @@ export default defineConfig({
 							],
 						},
 						{
-							label: 'The Quadnomicon (심층 아키텍처)',
+							label: 'Quadnomicon (심층)',
 							link: '/quadnomicon/01-revision-and-epochmap/',
-							badge: { text: 'Deep Dive', variant: 'caution' },
 							items: [{ autogenerate: { directory: 'quadnomicon' } }],
 						},
 						// [2026-12-22 사용자 결정] 에이전트 트랙은 쪽 하나뿐이라 실전 가이드 11장으로 옮기고, 그 자리에 quad 위에 무언가를 만드는 사람용 트랙을 둔다.
@@ -161,7 +160,6 @@ export default defineConfig({
 						{
 							label: 'Extend (확장)',
 							link: '/extend/01-library-on-quad/',
-							badge: { text: 'Advanced', variant: 'caution' },
 							items: [{ autogenerate: { directory: 'extend' } }],
 						},
 						// [2026-09-13 파일럿] starlight-changelogs 버전별 페이지(/changelog-versions/…)를 기존 전문 미러
