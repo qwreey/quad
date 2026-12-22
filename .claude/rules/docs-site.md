@@ -13,3 +13,4 @@ paths:
 3. 화면·모바일·다크 모드는 서브에이전트 `quad-site-tester`(`.claude/agents/quad-site-tester.md`)로 실측한다. 코드만 읽고 단정하지 않는다.
 4. ```` ```mermaid ```` 블록을 고쳤으면 `node docs/site/check-mermaid.mjs`를 돌린다 — doc-check와 test.sh는 이 검사를 안 하고 배포(`deploy.sh`)에서야 걸린다. 노드 라벨(`"…"`) 안의 큰따옴표는 `#quot;`로 쓴다.
 5. `npm run build`에 `prlimit --data`를 걸지 않는다 — 가상 예약 때문에 3 GiB에서 Rust 할당기가 abort한다(실제 최대 RSS 1.6 GB). `choom`만 씌운다.
+6. `astro.config.mjs`의 `expressiveCode` 설정(플러그인·`styleOverrides`·테마)을 바꾸면 dev 서버를 내리고 `docs/site/.astro/data-store.json`을 치운 뒤 다시 띄운다 — 코드 블록 스타일시트의 해시가 바뀌는데, 원고를 안 건드린 페이지는 캐시된 옛 렌더가 옛 해시를 가리켜 404가 나고 코드 블록이 색도 틀도 없이 나온다(2026-12-22 실측, 배포 빌드는 무관).
