@@ -123,5 +123,5 @@ Observer: cannot bind an Observer from inside its own fn (…)
 
 **메인이 가릴 것**: core/06 `:List`의 "`OwnsElements = false`에서 떼어 둔 원소를 다른 키가 돌려주면 옮겨집니다"가 약속인지(원문은 관측 문장의 끝). roblox/01에서 뺀 버전 패턴 문법 전문은 `extend/01-backend-provider-contract.md` 6절에 있다 — 그 쪽을 옮길 때 지우지 않는다(errors/07 `Quad0228`이 문법을 찾아 들어오는 길).
 
-**새로 쓰인 낱말**(에이전트가 고름, 사용자 확인 전): claim을 "맡다/맡기다", 매퍼 디스크립터를 "매퍼", 숏핸드 키를 "줄임 키"(시작하기 02장의 "줄임말"과 짝), Observer·Effect를 "지켜보다".
+**새로 쓰인 낱말**(에이전트가 고름, 사용자 확인 — *"낱말 넷도 문제는 없는것 같아보이네"*; 규칙 `rules/docs-reference.md`에 적음): claim을 "맡다/맡기다", 매퍼 디스크립터를 "매퍼", 숏핸드 키를 "줄임 키"(시작하기 02장의 "줄임말"과 짝), Observer·Effect를 "지켜보다".
 
