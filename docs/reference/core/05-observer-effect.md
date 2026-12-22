@@ -198,73 +198,81 @@ print(#log) --> 3
 
 ## `q.Effect(fn, ...deps)`
 
-**시그니처**
+값이 바뀔 때마다 함수를 다시 부르고, 다시 부르기 전에 뒤처리를 부릅니다.
 
 ```luau
 Effect: (fn: EffectFn, ...any) -> Effect
 
 export type EffectFn = (self: Effect) -> ...((dying: boolean) -> ())
-export type Effect = {
-	read __quadEffect: true,
-	read Subscribed: boolean,
-	read Rerun: (self: Effect) -> Effect,
-	read Subscribe: (self: Effect) -> Effect,
-	read WeakSubscribe: (self: Effect) -> Effect,
-	read Unsubscribe: (self: Effect) -> Effect,
-	read WeakUnsubscribe: (self: Effect) -> Effect,
-}
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `fn` | 부를 함수. 값은 인자로 오지 않으니 안에서 `:Get()`으로 읽습니다. 뒤처리 함수를 돌려줄 수 있습니다. |
+| `...deps` | 지켜볼 `Source<T>`, `State<T>`, `Ref<T>`. 하나라도 바뀌면 `fn`이 다시 불립니다. |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `fn` | `EffectFn` | 부수효과 본문. 인자로 **핸들 자신**을 받습니다(의존성 값은 넘어오지 않습니다 — 클로저로 직접 읽으세요). cleanup 함수를 돌려줄 수 있습니다. |
-| `...deps` | `State` / `Source` / `Ref` | 이것들이 움직일 때마다 `fn`이 다시 돕니다 — 한 `Set`이 서로 다른 여러 dep을 거쳐 와도 **1회**이고(다이아몬드 흡수), 게이트를 거친 사본이 나중에 풀려도 이미 통지로 받은 리비전이면 0회입니다. 게이트가 막고 있는 동안 만든 `Effect`는 첫 실행에서 값을 읽었더라도 그 통지는 받은 적이 없으므로, 게이트가 풀리면 한 번 더 돕니다. |
+돌려받은 `Effect`는 숫자 키 자리에 놓거나 [`:Subscribe()`](#effectsubscribe)를 불러야 값을 지켜보기 시작합니다.
 
-**반환** — `Effect`. **아직 구독되지 않은 상태**입니다.
+**`fn`이 불리는 때**
 
-**동작**
+- 만드는 그 자리에서 한 번
+- 그 뒤로 `deps` 중 하나가 바뀔 때마다. 한 번의 `:Set`이 여러 `deps`에 닿아도 한 번만 불립니다.
+- `fn` 안에서 `deps`를 `:Set`하면, `fn`이 끝난 뒤 한 번 더 불립니다.
 
-- **생성하는 그 자리에서 `fn`이 한 번 돕니다.** 구독·바인딩보다 먼저이며, 이 첫 실행은 미룰 수 없습니다.
-- 의존성은 생성자에서 한 번 검증합니다. 같은 것을 여러 번 넘기면 조용히 하나로 합쳐집니다.
-  - `Quad0094 Effect: fn must be a function (got {typeof(fn)})`
-  - `Quad0095 Effect: dep #{i} is nil`
-  - `Quad0096 Effect: dep #{i} is not a State/Source/Ref` (번호는 `...deps`에서의 자리입니다)
-- **cleanup은 함수 하나입니다.** 타입의 가변 반환 표기는 "아무것도 안 돌려줘도 된다"를 위한 것이고(단 strict에서 한 갈래는 cleanup을, 다른 갈래는 `return nil`을 하는 `fn`은 타입이 거부합니다 — `return nil :: any` 또는 빈 `return function() end`로 우회), 런타임이 소진하는 것은 **첫 번째 반환 하나**뿐입니다. 정리할 게 여럿이면 한 클로저로 묶으세요 — `return function() a() b() end`. 함수도 `nil`도 아닌 값(숫자, 연결 객체 등)을 돌려주면 그 자리에서 던지고, `fn`이 던진 것과 같이 그 `Effect`는 죽습니다 — 연결은 `return function() conn:Disconnect() end`처럼 감싸세요.
-  - `Quad0086 Effect: fn must return a cleanup function or nothing (got {typeof(cleanup)})`
-- cleanup 안에서 의존성을 `:Set`해도 됩니다 — 바로 뒤에 도는 `fn`이 그 새 값을 읽고, 그것으로 한 사이클입니다(같은 입력으로 한 번 더 돌지 않습니다). `fn` 안에서 의존성을 `:Set`하면 한 번 더 돕니다.
-- cleanup이 도는 자리는 넷입니다 — 다음 `fn` 실행 직전, [`:Unsubscribe()`](#effectunsubscribe), 매달린 인스턴스가 파괴될 때, 그리고 인스턴스는 살아 있는데 **그 숫자 키 자리가 다른 값으로 재구동될 때**(자리를 `State<Effect?>`로 잡아 두고 갈아 끼우는 경우 — 그 자리를 떠나는 `Effect`의 cleanup이 한 번 돕니다). cleanup은 인자 하나 `dying`을 받습니다 — 셋째 자리(**인스턴스가 죽어서**)에서만 `true`이고 나머지 셋에서는 `false`입니다. 죽을 때만 해야 할 정리와 자리를 떠날 때마다 할 정리를 이걸로 가릅니다. 인자를 안 받는 `function() … end`도 그대로 됩니다.
-  - **Immediate 시그널 설정에서 파괴 파동 도중 그 자리를 갈아 끼우는 것은 정의되지 않은 동작입니다.** 같은 파괴 파동 안에서 다른 파괴 처리(형제의 cleanup이나 `OnDestroyed`)가 죽어 가는 인스턴스의 `State<Effect?>` 자리를 **다른** 값으로 `Set`하면, 떠나는 옛 값의 cleanup은 "자리를 떠남"으로 처리돼 `dying = false`를 받고, 새 값은 이미 죽어 가는 인스턴스에 막 묶여 그 파괴 통지를 놓치므로 cleanup(과 `OnDestroyed`)이 **한 번도 돌지 않습니다**(관측 — 계약 아님). 기본 Deferred 설정(Roblox 기본값)에서는 파괴 처리가 돌기 전에 자리의 구독이 먼저 끊겨 이 창이 없습니다.
-- 살아나기 전의 의존성 변경은 `Observer`와 같이 **보류**됐다가 살아나는 시점에 한 번 재생됩니다. `Source`·`Ref` 의존성은 `fn`이 돌 때마다 그 리비전을 본 것으로 기록하므로, 파동 도중 되살아나 재생이 먼저 돌았다면 같은 파동의 뒤늦은 통지로 다시 돌지 않습니다 — `Observer`의 같은 항목과 같은 뜻이고, 파생 State 의존성은 이 경우 같은 값으로 한 번 더 돌 수 있다는 한계도 같습니다.
-- `fn`이나 cleanup 안에서 자기를 (재)구독할 수 없습니다:
-  `Effect: cannot change subscription from inside fn or cleanup, or after this Effect's fn or cleanup has thrown - a thrown Effect stays dead; create a new one`
-  (**그 핸들 자신**의 `fn`이나 cleanup이 도는 동안 같은 핸들을 숫자 키 자리에 놓으면 `Quad0087 Effect: cannot bind an Effect from inside its own fn or cleanup` — `fn`/cleanup 안에서 **새로 만든** `Effect`를 놓는 것은 통과합니다). 해제(`:Unsubscribe()`/`:WeakUnsubscribe()`)는 `fn` 안에서도 됩니다 — `fn`을 다시 부르지 않고, `fn`이 그 뒤 돌려준 cleanup은 저장되지 않고 즉시 소진됩니다(핸들이 더는 실행 자격이 없으므로).
-- `fn` 안에서 의존성(이나 그 상류 — 다른 `Effect`를 거쳐도)을 `:Set`하면 그 실행이 끝난 뒤 한 번 더 도는 **지연 재실행**이 됩니다. 재실행이 다시 `:Set`하면 또 돌고, 그렇게 이어지다 값이 자리 잡아 끝나는 재실행은 정의된 동작입니다. 끝나지 않는 고리는 정의되지 않은 동작이고, 무한히 돌지 않도록 한 번의 반복 안에서 **`fn`이 1만 번 돈 뒤에도 또 다시 돌아야 하면(1만 1번째 실행 직전) `Quad0263`으로 멈추고 던집니다**(늘 켜진 한도 — [`q.debug`](./01-quad-module.md#qdebug)와 무관합니다; 그 `Effect`는 `fn`이 던진 것과 같이 죽습니다). 첫 실행이든 이후 실행이든 의존성을 계속 바꿔 수렴하지 않는 `fn`이 여기 걸리고, **`source:Set`은 같은 값을 다시 넣어도 전파하므로** 조건 없이 같은 값을 되쓰는 `fn`도 여기 해당합니다. 자기 의존성을 다듬어 되쓰는 `fn`은 [`source:SetIfChanged(v)`](./02-source.md#sourcesetifchangedv)로 쓰세요 — 값이 같으면(`==`) 아무것도 하지 않아 값이 자리 잡는 순간 반복이 끝납니다.
-  - `Quad0263 Effect: fn re-ran 10000 times in one loop - the fn keeps setting one of its own deps (Source:Set propagates even an equal value; write with Source:SetIfChanged to skip it)`
-- `fn`이 예외를 던지면 그 `Effect`는 **죽습니다** — 이후 재실행과 (재)구독이 막힙니다. **cleanup이 던져도 같습니다** — 재실행·`:Unsubscribe`·호스트 파괴·`:WeakUnsubscribe` 어느 자리에서 던졌든 그 뒤 재실행은 보류되고 (재)구독은 "cannot change subscription from inside fn or cleanup"으로 거부됩니다(던진 자리에 따라 강한 구독이 남거나, 호스트 파괴 자리였다면 재바인드도 막힙니다). 남는 일은 `:Unsubscribe()`(강한 구독을 풀어 핸들과 상류를 놓아줌 — 그때 소진할 cleanup은 없습니다, 던진 `fn`은 돌려준 게 없으니까) 또는 `:WeakUnsubscribe()`뿐입니다. 죽은 핸들을 강한 구독에 둔 채 버리면 모듈 수명 동안 남습니다.
-- `fn`과 cleanup 안에서 **yield하지 마세요** — 정의되지 않은 동작입니다. 증상은 `Observer`와 다릅니다: `Effect`는 겹친 요청을 `fn`이 돌아온 뒤 한 번 더 도는 것으로 흡수하지만, yield하는 사이 묶인 인스턴스가 죽거나 자리에서 내려가면 죽음의 cleanup은 이미 지나간 뒤입니다. 그래도 `fn`이 돌아오며 돌려준 cleanup은 버려지지 않습니다 — 핸들이 더는 실행 자격이 없으므로 그 자리에서 **즉시 소진**됩니다(인스턴스가 죽어서면 `dying = true`, 자리에서 내려가서면 `false`). 그 사이에 `fn`이 잡은 자원은 그렇게 정리되지만, 순서와 타이밍은 보장하지 않습니다. 네트워크 왕복은 `fn` 밖(따로 띄운 코루틴)에서 하고 결과를 `State`로 넣으세요.
+**뒤처리가 불리는 때**
 
-**예제**
+뒤처리는 인자 `dying`을 받습니다.
+
+| 때 | `dying` |
+|---|---|
+| `fn`이 다시 불리기 직전 | `false` |
+| [`:Unsubscribe()`](#effectunsubscribe) | `false` |
+| 놓인 자리가 다른 값으로 바뀔 때 | `false` |
+| 놓인 인스턴스가 파괴될 때 | `true` |
+
+뒤처리는 함수 하나만 돌려줍니다. 정리할 것이 여럿이면 함수 하나로 묶습니다.
+
+**하면 안 되는 것**
+
+- `fn`과 뒤처리 안에서 yield하지 않습니다. 기다려야 하는 일은 따로 띄운 코루틴에서 하고, 결과를 `Source<T>`에 넣습니다.
+- `fn`과 뒤처리 안에서 그 `Effect` 자신을 구독하거나 숫자 키 자리에 놓지 않습니다.
+- `fn`이 `deps`를 조건 없이 `:Set`하면 끝없이 다시 불립니다. 같은 값이면 넘어가는 [`:SetIfChanged`](./02-source.md#sourcesetifchangedv)를 씁니다.
+
+**에러**
+
+`fn`이나 뒤처리가 에러를 내면 그 `Effect`는 더 불리지 않습니다. 새로 만들어야 합니다.
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0094`](../errors/04-ref-observer-effect.md#quad0094) | `fn`이 함수가 아닐 때 |
+| [`Quad0095`](../errors/04-ref-observer-effect.md#quad0095), [`Quad0096`](../errors/04-ref-observer-effect.md#quad0096) | `deps`에 nil이나 지켜볼 수 없는 값이 있을 때 |
+| [`Quad0086`](../errors/04-ref-observer-effect.md#quad0086) | `fn`이 함수도 nil도 아닌 것을 돌려줄 때 |
+| [`Quad0087`](../errors/04-ref-observer-effect.md#quad0087) | `fn`이나 뒤처리 안에서 자기 자신을 자리에 놓을 때 |
+| [`Quad0263`](../errors/04-ref-observer-effect.md#quad0263) | `fn`이 한 번에 1만 번 넘게 다시 불릴 때 |
+
+**예시**
 
 ```luau
-local hp = q.Source(100)
+const hp = q.Source(100)
 
-local effect = q.Effect(function(self)
-	local value = hp:Get()
+const effect = q.Effect(function(self)
+	const value = hp:Get()
 	print("hp:", value)
 	return function()
-		print("정리:", value) -- 다음 실행 직전 / 해제 / 파괴 때 정확히 한 번
+		print("뒤처리:", value)
 	end
 end, hp)
--- 여기서 이미 한 번 돌았다
+--> hp: 100
 
 effect:Subscribe()
-hp:Set(80) -- 정리 → 재실행
-effect:Unsubscribe() -- 마지막 정리 1회
+hp:Set(80)
+--> 뒤처리: 100
+--> hp: 80
+effect:Unsubscribe()
+--> 뒤처리: 80
 ```
 
-**관련** — [How-To 04 네트워크·입력 브리지](../../how-to/04-network-and-input-bridge.md) · [Quadnomicon Vol. 6](../../quadnomicon/06-liveness-gate-and-isolation.md)
+**더 알고 싶다면** — 쓰는 법은 [시작하기 08장](../../getting-started/08-observer-effect.md), 왜 이렇게 도는지는 [Quadnomicon Vol. 6](../../quadnomicon/06-liveness-gate-and-isolation.md)
 
 ---
 
