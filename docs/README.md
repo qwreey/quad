@@ -77,7 +77,7 @@
 - [`08-migrating-from-v1.md`](./how-to/08-migrating-from-v1.md) — quad 2.x(`Init(id)`/`Class "Frame"`/`Store.GetStore`)에서의 이관: 툴체인 플래그, 개념 대응표, 제거된 기능과 경로, strict 블로커 표.
 - [`09-overlays-modal-toast.md`](./how-to/09-overlays-modal-toast.md) — 떠 있는 것 열고 닫기: `Visible` 유지 vs 조건부 자식(`State<Instance?>`)으로 모달을 열고 닫기, `q.Context`로 깊은 트리거에서 뿌리의 오버레이를 열기, `Slot:List`로 토스트 큐, `q.Fallback`으로 던진 에러를 에러 모달에 담기. 화면을 다시 지어도 죽지 않는 기본 레이어(지연 생성·살아 있는지 동기 판정·다시 붙이기), 바깥 클릭으로 닫기(전체 화면 잡이 대 좌표 판정, 표면 클릭 싱크), Escape 스택(연결 하나·맨 위만·`Effect` cleanup으로 수명 묶기).
 - [`10-debugging-and-troubleshooting.md`](./how-to/10-debugging-and-troubleshooting.md) — **부록**(순서 없음): 에러 메시지 모양(`주어: 이유`, 받은 값을 말할 땐 `(got X)`)과 표면 blame의 한계, 현업 함정 일곱(문구는 소스 verbatim).
-- [`11-library-on-quad.md`](./how-to/11-library-on-quad.md) — quad 위에 라이브러리(킷) 얹기: 라이브러리는 게임의 `q`를 받는 팩토리(`require(<킷>/src)(q)`), 모듈마다 `q:GetOrCreate`로 q당 한 벌(반환 주석 `typeof(build(nil :: any))` 필수), 진입점의 `q:AssertProvider`와 문자열 열쇠, 타입 모듈과 타입 내보내기(quad 타입의 문은 하나로), `q.errorNamespace`로 공개 함수 표면 태깅, 하지 말 것.
+- [`11-agent-skill.md`](./how-to/11-agent-skill.md) — AI 코딩 에이전트 스킬 `quad-ui-dev`의 설치와 사용(사이트에는 한국어 안내만 두고 영문 스킬 본문은 레포 링크로): 스킬 폴더의 파일 넷, Claude Code 설치(폴더 통째 복사, 태그 고정), 자동 호출·`/quad-ui-dev`, 낸 코드의 확인 둘(strict·실행), 다른 에이전트, 갱신.
 
 ### API Reference — 손으로 관리하는 심볼 레퍼런스(35편 + 색인 — core 11·sugar 6·roblox 6·extend 2·errors 10)
 **타입당 1페이지**, 메소드는 `##` 절(앵커)이고, 페이지는 시그니처 → 인자 표 → 반환 → 동작(불변식·**에러 문구 verbatim**) → 예제 → 관련 순서다. Roblox 클래스별 페이지는 없다 — 표면 한 페이지·한 예시만 두고 각 클래스의 프로퍼티·이벤트는
@@ -105,9 +105,9 @@ Roblox 공식 레퍼런스로 유도(React가 DOM 요소를 설명하지 않듯)
 - [Vol. 11](./quadnomicon/11-static-grepability-and-error-architecture.md) 정적 grep 가능성·표면 blame·에러 아키텍처 — 리터럴은 raise 줄에 통째로(보간은 씀), `setFuncLevel(level, ...fns)`는 nil에 즉시 던짐.
 - [Vol. 12](./quadnomicon/12-two-ways-to-receive-a-wave.md) 파동을 받는 두 방식 — `Observer`는 통지가 올 때마다 그 자리에서, `Effect`는 도는 중에 온 것을 `_pending`으로 접어 끝난 뒤 한 번 더; 그 하나에서 자기 상류 되쓰기(Effect 정의·Observer 정의 안 됨)와 예외(Effect 죽음·Observer 자가 치유)의 네 결과가 나온다.
 
-### Agents (에이전트) — 1편
-사이트에는 한국어 설치·사용 페이지만 두고 영문 스킬 본문은 레포 링크로 안내한다(영문 페이지가 섞이는 것을 피함). Claude Code가 정식 경로, 다른 에이전트는 "규칙 파일에 그대로" 한 절.
-- [`01-quad-ui-dev-skill.md`](./agents/01-quad-ui-dev-skill.md) — 스킬 폴더의 파일 넷, Claude Code 설치(폴더 통째 복사, 태그 고정), 자동 호출·`/quad-ui-dev`, 낸 코드의 확인 둘(strict·실행), 다른 에이전트, 갱신.
+### Extend (확장) — 1편
+quad 위에 라이브러리·플러그인·핸들러·백엔드를 만드는 사람을 위한 트랙. 찾아보는 계약은 레퍼런스의 `extend/` 두 쪽에 그대로 있다.
+- [`01-library-on-quad.md`](./extend/01-library-on-quad.md) — quad 위에 라이브러리(킷) 얹기: 라이브러리는 게임의 `q`를 받는 팩토리(`require(<킷>/src)(q)`), 모듈마다 `q:GetOrCreate`로 q당 한 벌(반환 주석 `typeof(build(nil :: any))` 필수), 진입점의 `q:AssertProvider`와 문자열 열쇠, 타입 모듈과 타입 내보내기(quad 타입의 문은 하나로), `q.errorNamespace`로 공개 함수 표면 태깅, 하지 말 것.
 
 ### Agent Tooling — [`skills/quad-ui-dev/`](./skills/quad-ui-dev)
 AI 코딩 에이전트용 스킬(영문 유지 — 토큰 경제성). [`SKILL.md`](./skills/quad-ui-dev/SKILL.md)(온톨로지·금지 패턴·strict 타입 요구사항),
@@ -115,7 +115,7 @@ AI 코딩 에이전트용 스킬(영문 유지 — 토큰 경제성). [`SKILL.md
 [`references/rules-and-invariants.md`](./skills/quad-ui-dev/references/rules-and-invariants.md)(소스 verbatim 에러 문자열 → 처방),
 [`references/v1-migration.md`](./skills/quad-ui-dev/references/v1-migration.md)(2.x 코드 이관 — 대응표·제거된 기능·strict 블로커).
 인간용 트랙과 내용이 겹치는 것은 의도된 것이다.
-설치·사용 안내는 사이트의 Agents 트랙([`agents/01-quad-ui-dev-skill.md`](./agents/01-quad-ui-dev-skill.md))이 맡는다.
+설치·사용 안내는 실전 레시피 11장([`how-to/11-agent-skill.md`](./how-to/11-agent-skill.md))이 맡는다.
 
 ---
 

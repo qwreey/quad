@@ -457,7 +457,7 @@ errorNamespace: ErrorNamespace
 
 문구는 예고 없이 다듬어질 수 있습니다. 코드가 문구로 갈라지게 하지 않습니다(`string.find(err, "...")` 금지). 실패를 코드에서 가르려면 부르기 전에 조건을 확인합니다. 레퍼런스가 문구를 싣는 것은 검색해서 원인을 찾으라는 뜻입니다.
 
-**더 알고 싶다면** — [백엔드 프로바이더 규약](../extend/01-backend-provider-contract.md), 라이브러리에서 쓰는 법은 [실전 레시피 11](../../how-to/11-library-on-quad.md)
+**더 알고 싶다면** — [백엔드 프로바이더 규약](../extend/01-backend-provider-contract.md), 라이브러리에서 쓰는 법은 [실전 레시피 11](../../extend/01-library-on-quad.md)
 
 ---
 
@@ -500,7 +500,7 @@ export type QuadMarker = { read __quadModule: true } -- quad-types
 모든 quad 모듈 인스턴스가 이 필드를 가지므로(4.1.0부터는 실행 중에도 있습니다) 어떤 `q`든 그대로 들어갑니다.
 
 - `Quad` 타입으로 받지 않습니다. 게임과 라이브러리가 서로 다른 `quad_types` 사본에서 타입을 얻으면, 같은 타입인데도 대입이 실패합니다. 필드 하나짜리 마커는 사본이 달라도 맞습니다.
-- 받은 뒤에는 `__quadModule == true`를 확인하고, 전체 타입으로 한 번 캐스트한 뒤 [`q:AssertProvider`](#qassertprovidername-versionpattern)로 백엔드를 확인합니다. 전체 모양은 [실전 레시피 11](../../how-to/11-library-on-quad.md)의 "라이브러리의 진입점" 절에 있습니다.
+- 받은 뒤에는 `__quadModule == true`를 확인하고, 전체 타입으로 한 번 캐스트한 뒤 [`q:AssertProvider`](#qassertprovidername-versionpattern)로 백엔드를 확인합니다. 전체 모양은 [실전 레시피 11](../../extend/01-library-on-quad.md)의 "라이브러리의 진입점" 절에 있습니다.
 - `__quadModule`이라는 필드 이름에 기대지 않습니다. 타입은 `QuadMarker`라는 이름으로 씁니다.
 
 ---

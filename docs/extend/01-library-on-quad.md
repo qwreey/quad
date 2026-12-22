@@ -1,14 +1,13 @@
 ---
-title: "11. quad 위에 라이브러리 얹기"
+title: "01. quad 위에 라이브러리 얹기"
 description: "UI 킷처럼 quad에 기대는 라이브러리를 '게임의 q를 받는 팩토리'로 짜는 법 - q:GetOrCreate로 모듈마다 q당 한 벌만 만들고, q:AssertProvider로 백엔드를 확인하고, 타입을 내보내고, 에러가 소비자의 줄을 짚게 합니다"
 ---
-
-import { Quiz, QuizResults } from 'starlight-quiz/components';
+# [확장] 01. quad 위에 라이브러리 얹기
 
 > **대상 독자**: 컴포넌트 묶음(UI 킷)이나 위젯 라이브러리를 만들어 다른 프로젝트가 가져다 쓰게 하려는 개발자  
 > **다루는 개념**: 게임의 `q`를 받는 팩토리로서의 라이브러리, `q:GetOrCreate`로 모듈마다 q당 한 벌 캐시하기, `q:AssertProvider`, 타입 모듈과 `typeof(build(nil :: any))` 반환 주석, 타입 내보내기, `q.errorNamespace`로 공개 함수 태깅
 
-[시작하기 01](/getting-started/01-setup/)은 **게임**이 quad를 조립하는 설정 모듈을 다룹니다. 이 문서는 그 게임이 가져다 쓰는 **라이브러리** 쪽입니다. 본보기는 이 저장소의 소비자 킷 둘(`kits/roblox-devui`, `kits/roblox-material`)이 실제로 택한 모양이며, [`q:GetOrCreate`](/reference/core/01-quad-module/#qgetorcreatekey-build)·[`q:AssertProvider`](/reference/core/01-quad-module/#qassertprovidername-versionpattern)·[`q.Backend.provider`](/reference/extend/01-backend-provider-contract/#qbackendprovider) 위에 서 있습니다.
+[시작하기 01](../getting-started/01-setup.md)은 **게임**이 quad를 조립하는 설정 모듈을 다룹니다. 이 문서는 그 게임이 가져다 쓰는 **라이브러리** 쪽입니다. 본보기는 이 저장소의 소비자 킷 둘(`kits/roblox-devui`, `kits/roblox-material`)이 실제로 택한 모양이며, [`q:GetOrCreate`](../reference/core/01-quad-module.md#qgetorcreatekey-build)·[`q:AssertProvider`](../reference/core/01-quad-module.md#qassertprovidername-versionpattern)·[`q.Backend.provider`](../reference/extend/01-backend-provider-contract.md#qbackendprovider) 위에 서 있습니다.
 
 ---
 
@@ -36,7 +35,7 @@ const Devui = require("@game/ReplicatedStorage/kits/roblox-devui/src")(q)
 
 ## 2. 라이브러리의 모든 모듈은 q당 한 번 만드는 팩토리
 
-quad를 쓰는 라이브러리 모듈은 전부 같은 모양입니다. 모듈의 본문을 `build(q)` 함수에 담고, 모듈이 돌려주는 것은 "q를 받아 `build`의 결과를 캐시해 돌려주는 함수"입니다. `Button`이 `Style`을 쓰는 것처럼 형제 모듈도 `StyleM(q)`로 부르는데, 같은 `q`에서는 몇 번을 불러도 같은 결과입니다([`q:GetOrCreate`](/reference/core/01-quad-module/#qgetorcreatekey-build) - 열쇠로 함수 자신을 넘기면 모듈마다 열쇠가 따로입니다).
+quad를 쓰는 라이브러리 모듈은 전부 같은 모양입니다. 모듈의 본문을 `build(q)` 함수에 담고, 모듈이 돌려주는 것은 "q를 받아 `build`의 결과를 캐시해 돌려주는 함수"입니다. `Button`이 `Style`을 쓰는 것처럼 형제 모듈도 `StyleM(q)`로 부르는데, 같은 `q`에서는 몇 번을 불러도 같은 결과입니다([`q:GetOrCreate`](../reference/core/01-quad-module.md#qgetorcreatekey-build) - 열쇠로 함수 자신을 넘기면 모듈마다 열쇠가 따로입니다).
 
 ```luau skip
 --!strict
@@ -146,9 +145,9 @@ export type Props<C> = RobloxModule.Props<C>
 return table.freeze({})
 ```
 
-타입을 다시 내보내는 것은 라이브러리가 공개하는 props 타입(`read Value: Quad.StateMarker<number>`)이 이 이름을 쓰기 때문입니다. **props가 값을 받는 자리는 `StateMarker<T>`로 적습니다** — 메소드가 없는 가벼운 타입이라, props를 넘길 때마다 소비자 쪽에서 치르는 타입 검사 비용이 작습니다(`State<T>`로 적으면 메소드 시그니처까지 따라 내려가 비싸지고, 큰 킷에서는 "too complex"가 납니다). 본문에서 메소드를 부를 때는 [`q.Marker.toState`](/reference/core/03-state/#qmarkertostatem)로 State를 돌려받습니다. 컴포넌트가 `:Set`하는 자리는 `SourceMarker<T>`로 받고 [`q.Marker.toSource`](/reference/core/03-state/#qmarkertosourcem)로 돌려받습니다(파생 State는 타입에서 거부됩니다). 소비자가 얻는 곳은 이렇게 갈립니다.
+타입을 다시 내보내는 것은 라이브러리가 공개하는 props 타입(`read Value: Quad.StateMarker<number>`)이 이 이름을 쓰기 때문입니다. **props가 값을 받는 자리는 `StateMarker<T>`로 적습니다** — 메소드가 없는 가벼운 타입이라, props를 넘길 때마다 소비자 쪽에서 치르는 타입 검사 비용이 작습니다(`State<T>`로 적으면 메소드 시그니처까지 따라 내려가 비싸지고, 큰 킷에서는 "too complex"가 납니다). 본문에서 메소드를 부를 때는 [`q.Marker.toState`](../reference/core/03-state.md#qmarkertostatem)로 State를 돌려받습니다. 컴포넌트가 `:Set`하는 자리는 `SourceMarker<T>`로 받고 [`q.Marker.toSource`](../reference/core/03-state.md#qmarkertosourcem)로 돌려받습니다(파생 State는 타입에서 거부됩니다). 소비자가 얻는 곳은 이렇게 갈립니다.
 
-- **quad 타입**(`State`·`Source`·`Modifier<C>` 등)은 **게임의 설정 모듈**에서 얻습니다. 게임은 이미 `q`와 타입을 한 모듈에서 내보내고 있고([시작하기 01](/getting-started/01-setup/)), 라이브러리는 자기 루트에서 quad 타입을 다시 내보내지 않습니다. 같은 타입이 두 문으로 나가면 어느 쪽을 써야 하는지 소비자가 매번 고민하게 됩니다.
+- **quad 타입**(`State`·`Source`·`Modifier<C>` 등)은 **게임의 설정 모듈**에서 얻습니다. 게임은 이미 `q`와 타입을 한 모듈에서 내보내고 있고([시작하기 01](../getting-started/01-setup.md)), 라이브러리는 자기 루트에서 quad 타입을 다시 내보내지 않습니다. 같은 타입이 두 문으로 나가면 어느 쪽을 써야 하는지 소비자가 매번 고민하게 됩니다.
 - **라이브러리 자기 타입**(`Style` 같은 것)은 라이브러리를 부르기 **전**의 모듈에서 얻습니다. 팩토리를 부른 결과 값이 아니라 `require`한 모듈 쪽에 타입이 있습니다.
 
   ```luau skip
@@ -157,8 +156,8 @@ return table.freeze({})
   local style: DevuiM.Style = Devui.Style.new()
   ```
 
-- 값의 타입은 `quad_types`에서, **클래스를 인자로 받는 타입**(`Modifier<C>`·`ModifierInto<C>`·`Spread<C>`·`SpreadInto<C>`·`Props<C>`·`ElemCtor<C>` 등)은 `quad_roblox_types` 패키지 루트에서 옵니다 — `quad_roblox`가 같은 이름으로 다시 내보내는 것도 같은 타입입니다(전체 목록은 [레퍼런스: 설치](/reference/roblox/01-install/)).
-- **제네릭 컴포넌트**(`Combo<T>`처럼 값의 타입을 제네릭으로 받는 것)를 만든다면 State props를 받는 법에 함정이 있습니다 - [실전 레시피 01](/how-to/01-component-conventions/#제네릭-컴포넌트의-타입--라이브러리-저자를-위한-레시피--strict)의 "제네릭 컴포넌트의 타입" 절을 보세요. 위 타입 모듈의 `StateMarker<T>`가 그 절의 재료입니다.
+- 값의 타입은 `quad_types`에서, **클래스를 인자로 받는 타입**(`Modifier<C>`·`ModifierInto<C>`·`Spread<C>`·`SpreadInto<C>`·`Props<C>`·`ElemCtor<C>` 등)은 `quad_roblox_types` 패키지 루트에서 옵니다 — `quad_roblox`가 같은 이름으로 다시 내보내는 것도 같은 타입입니다(전체 목록은 [레퍼런스: 설치](../reference/roblox/01-install.md)).
+- **제네릭 컴포넌트**(`Combo<T>`처럼 값의 타입을 제네릭으로 받는 것)를 만든다면 State props를 받는 법에 함정이 있습니다 - [실전 레시피 01](../how-to/01-component-conventions.md#제네릭-컴포넌트의-타입--라이브러리-저자를-위한-레시피--strict)의 "제네릭 컴포넌트의 타입" 절을 보세요. 위 타입 모듈의 `StateMarker<T>`가 그 절의 재료입니다.
 
 ---
 
@@ -166,15 +165,15 @@ return table.freeze({})
 
 라이브러리 쪽에는 "사본이 둘인지" 확인하는 코드가 필요 없습니다. 라이브러리가 쓰는 `q`는 게임이 넘긴 값이고 라이브러리는 quad를 따로 require하지 않으니, 라이브러리와 게임이 서로 다른 quad 위에서 도는 일이 구조상 없습니다. 남는 확인은 하나, 넘긴 `q`에 **백엔드가 깔려 있는가**이고 이건 §2의 `q:AssertProvider`가 합니다.
 
-게임이 자기 안에서 quad 사본을 둘 두면(예를 들어 설정 모듈이 두 개) 그 갈라짐은 게임의 문제입니다. 의심되면 두 설정 모듈이 돌려준 `q`의 [`q.moduleIdentity`](/reference/core/01-quad-module/#qmoduleidentity)를 비교하세요 - 모듈 인스턴스마다 하나씩 있는 빈 테이블이고, 계약은 "인스턴스마다 하나, 서로 다름"입니다. 사본이 갈렸을 때 보이는 증상은 [Quad 모듈 레퍼런스](/reference/core/01-quad-module/#qnewmodule)의 "인스턴스끼리 값을 섞지 마세요"에 있습니다.
+게임이 자기 안에서 quad 사본을 둘 두면(예를 들어 설정 모듈이 두 개) 그 갈라짐은 게임의 문제입니다. 의심되면 두 설정 모듈이 돌려준 `q`의 [`q.moduleIdentity`](../reference/core/01-quad-module.md#qmoduleidentity)를 비교하세요 - 모듈 인스턴스마다 하나씩 있는 빈 테이블이고, 계약은 "인스턴스마다 하나, 서로 다름"입니다. 사본이 갈렸을 때 보이는 증상은 [Quad 모듈 레퍼런스](../reference/core/01-quad-module.md#qnewmodule)의 "인스턴스끼리 값을 섞지 마세요"에 있습니다.
 
 ## 5. 에러가 소비자의 줄을 짚게 — `q.errorNamespace`
 
-quad 에러는 스택을 훑어 "quad 기계"와 "사용자 코드"의 경계를 찾고 **사용자의 줄**을 짚습니다. 경계는 공개 표면 함수에 붙여 둔 태그로 찾습니다([Quadnomicon 11](/quadnomicon/11-static-grepability-and-error-architecture/)). 라이브러리가 아무것도 하지 않으면 라이브러리의 함수는 "사용자 코드"로 보이므로, 라이브러리 안에서 부른 `q.Elem`이 던진 디스패치 에러 같은 것은 **라이브러리 소스의 줄**을 짚습니다. 소비자는 자기가 무엇을 잘못 넘겼는지 찾으러 라이브러리 소스를 열어야 합니다.
+quad 에러는 스택을 훑어 "quad 기계"와 "사용자 코드"의 경계를 찾고 **사용자의 줄**을 짚습니다. 경계는 공개 표면 함수에 붙여 둔 태그로 찾습니다([Quadnomicon 11](../quadnomicon/11-static-grepability-and-error-architecture.md)). 라이브러리가 아무것도 하지 않으면 라이브러리의 함수는 "사용자 코드"로 보이므로, 라이브러리 안에서 부른 `q.Elem`이 던진 디스패치 에러 같은 것은 **라이브러리 소스의 줄**을 짚습니다. 소비자는 자기가 무엇을 잘못 넘겼는지 찾으러 라이브러리 소스를 열어야 합니다.
 
 원칙은 둘입니다.
 
-1. **quad의 네임스페이스를 받아 쓴다.** 태그는 [`q.errorNamespace`](/reference/core/01-quad-module/#qerrornamespace) 하나에 붙입니다 — 라이브러리가 자기 `quad_error` 사본으로 새 네임스페이스를 만들면 태그 맵이 갈려 경계 탐색이 끊깁니다.
+1. **quad의 네임스페이스를 받아 쓴다.** 태그는 [`q.errorNamespace`](../reference/core/01-quad-module.md#qerrornamespace) 하나에 붙입니다 — 라이브러리가 자기 `quad_error` 사본으로 새 네임스페이스를 만들면 태그 맵이 갈려 경계 탐색이 끊깁니다.
 2. **공개 함수를 표면으로 태그한다.** 소비자가 부르는 함수들을 `setFuncLevel`로 한 번 등록합니다. 층 번호는 `quad_types`의 `ERROR_LEVEL_SURFACE`(값 `1`)입니다 — quad-roblox도 자기 프로바이더 함수를 이렇게 등록합니다. 함수를 손으로 나열하지 말고 **다 지은 내보내기 테이블을 한 번 순회**하세요 — 새로 더한 함수가 빠지는 일이 없습니다. 내보내기 순회 뒤에 생기는 함수(생성자가 만들어 돌려주는 객체의 메소드)는 그 생성자가 만들 때 태깅합니다.
 
 ```luau skip
@@ -201,17 +200,17 @@ tagSurface(MyKit)
 
 태그를 붙이면 "가장 바깥 표면의 호출자"를 짚는 에러가 라이브러리 함수를 부른 **소비자의 줄**로 올라갑니다. 예를 들어 라이브러리 함수가 받은 자식을 `q.Elem "Frame" { child }`에 넣는데 그 자식이 이미 파괴된 Instance였다면, 태그 전에는 `Quad0219`가 라이브러리 안의 `q.Elem` 줄을, 태그 뒤에는 소비자가 `MyKit.Wrap(…)`을 부른 줄을 짚습니다.
 
-알아 둘 한계가 있습니다([Quadnomicon 11](/quadnomicon/11-static-grepability-and-error-architecture/)의 "보장되지 않는 것" 절).
+알아 둘 한계가 있습니다([Quadnomicon 11](../quadnomicon/11-static-grepability-and-error-architecture.md)의 "보장되지 않는 것" 절).
 
 - **모든 에러가 바깥으로 올라가지는 않습니다.** "가장 가까운 표면의 호출자"를 짚는 에러(인자 검증, 콜백 안에서 부른 표면)는 여전히 라이브러리 안의 줄을 짚습니다 — 그 자리를 짚어야 맞는 에러들입니다.
 - **테이블 필드로 불리는 함수만 태그할 수 있습니다.** 로컬 함수를 직접 부르면 최적화 단계에서 인라인돼 태그가 스택에서 사라집니다. 공개 함수는 `MyKit.Button(…)`처럼 테이블 필드로 불리니 이 조건에 맞습니다.
-- 라이브러리가 **자기 에러**를 던질 때도 같은 네임스페이스의 `errorBefore`/`errorBeforeNearest`(층 번호는 같은 `ERROR_LEVEL_SURFACE`)를 쓰면 소비자의 줄을 짚습니다 — 검사가 공개 함수 몇 단계 안쪽에 있어도 `errorBeforeNearest`는 그 공개 함수를 부른 줄을 짚으므로 `error(msg, n)`의 레벨을 손으로 셀 필요가 없습니다(공개 함수 자신이 바로 던지는 한 단계짜리 검사는 `error(msg, 2)`로도 같습니다). 던지는 헬퍼를 따로 두면 그 헬퍼는 태깅하지 마세요 — 태깅하면 그것이 "가장 가까운 표면"이 되어 blame이 헬퍼를 부른 라이브러리 줄로 갑니다([레퍼런스: 백엔드 프로바이더 계약](/reference/extend/01-backend-provider-contract/)). 시그니처는 [`q.errorNamespace`](/reference/core/01-quad-module/#qerrornamespace), 넷의 차이는 Quadnomicon 11의 표에 있습니다. 메시지는 quad와 같은 모양(`주어: 이유`)으로 쓰면 소비자가 읽기 쉽습니다 — [10. 부록](/how-to/10-debugging-and-troubleshooting/).
+- 라이브러리가 **자기 에러**를 던질 때도 같은 네임스페이스의 `errorBefore`/`errorBeforeNearest`(층 번호는 같은 `ERROR_LEVEL_SURFACE`)를 쓰면 소비자의 줄을 짚습니다 — 검사가 공개 함수 몇 단계 안쪽에 있어도 `errorBeforeNearest`는 그 공개 함수를 부른 줄을 짚으므로 `error(msg, n)`의 레벨을 손으로 셀 필요가 없습니다(공개 함수 자신이 바로 던지는 한 단계짜리 검사는 `error(msg, 2)`로도 같습니다). 던지는 헬퍼를 따로 두면 그 헬퍼는 태깅하지 마세요 — 태깅하면 그것이 "가장 가까운 표면"이 되어 blame이 헬퍼를 부른 라이브러리 줄로 갑니다([레퍼런스: 백엔드 프로바이더 계약](../reference/extend/01-backend-provider-contract.md)). 시그니처는 [`q.errorNamespace`](../reference/core/01-quad-module.md#qerrornamespace), 넷의 차이는 Quadnomicon 11의 표에 있습니다. 메시지는 quad와 같은 모양(`주어: 이유`)으로 쓰면 소비자가 읽기 쉽습니다 — [10. 부록](../how-to/10-debugging-and-troubleshooting.md).
 
 ---
 
 ## 6. 라이브러리가 하지 말 것
 
-- **모듈을 require하는 순간 Instance를 만들어 모듈 변수에 쥐지 마세요.** 기본 오버레이 레이어처럼 "아무것도 안 넘겨도 쓰이는" 값이 대표적인데, 처음 붙은 화면과 함께 죽습니다. 처음 달라고 할 때 만들고, 줄 때마다 살아 있는지 보는 모양은 [실전 레시피 09 §6](/how-to/09-overlays-modal-toast/#6-화면을-다시-지어도-죽지-않는-기본-레이어)에 있습니다.
+- **모듈을 require하는 순간 Instance를 만들어 모듈 변수에 쥐지 마세요.** 기본 오버레이 레이어처럼 "아무것도 안 넘겨도 쓰이는" 값이 대표적인데, 처음 붙은 화면과 함께 죽습니다. 처음 달라고 할 때 만들고, 줄 때마다 살아 있는지 보는 모양은 [실전 레시피 09 §6](../how-to/09-overlays-modal-toast.md#6-화면을-다시-지어도-죽지-않는-기본-레이어)에 있습니다.
 - **`q.debug`를 라이브러리 코드에서 켜지 마세요.** 소비자와 같은 모듈 인스턴스를 쓰므로 그 필드는 소비자의 것이기도 합니다 — 라이브러리가 켜면 소비자 앱 전체의 진단 줄이 켜집니다. 라이브러리의 테스트에서만 켜세요(두 킷의 spec이 그렇게 합니다).
 - **라이브러리 안에서 `NewModule()`로 자기 인스턴스를 만들지 마세요.** 그 인스턴스의 값은 소비자의 `q`와 섞이지 않습니다. 격리된 인스턴스는 테스트 하네스의 몫입니다.
 - **라이브러리의 `src/`에서 `quad_base`를 require하지 마세요, 그리고 `q`에 무언가를 설치하지 마세요.** 라이브러리는 `q`의 소비자입니다 - `q`에 기능을 심으면 소비자의 `q`가 라이브러리에 따라 달라집니다. 결과는 `q`와 따로 돌려주세요(§1).
@@ -232,7 +231,8 @@ tagSurface(MyKit)
 
 ## 이해 점검
 
-<Quiz title={"팩토리 모듈의 반환 타입 주석"}>
+```quiz
+# 팩토리 모듈의 반환 타입 주석
 
 라이브러리 모듈이 `return function(q: Quad.Q): typeof(build(nil :: any))`처럼 반환 타입을 `typeof(build(nil :: any))`로 적는 이유는 무엇인가요?
 
@@ -241,10 +241,10 @@ tagSurface(MyKit)
 - [ ] 파라미터 `q`를 반환 타입 안에서 쓰려면 `nil :: any`로 가려야 하기 때문입니다
 
 `nil :: any`는 파라미터가 자기 반환 타입 주석 안에서 범위에 없기 때문에 쓰는 것이고, 주석 자체가 필요한 이유는 `any`로 새는 결과 타입을 되살리는 것입니다.
+```
 
-</Quiz>
-
-<Quiz title={"진입점이 AssertProvider로 확인하는 것"}>
+```quiz
+# 진입점이 AssertProvider로 확인하는 것
 
 라이브러리의 진입점이 `q:AssertProvider("quad-roblox", "4.0^.0^")`로 이름과 버전을 비교하고, 프로바이더 함수를 비교하지 않는 이유는 무엇인가요?
 
@@ -253,18 +253,15 @@ tagSurface(MyKit)
 - [ ] 라이브러리가 직접 `UseProvider`를 부르기 때문입니다
 
 라이브러리는 백엔드를 설치하지 않고 확인만 합니다. 설치는 게임의 설정 모듈이 합니다.
-
-</Quiz>
+```
 
 ---
 
 ## 관련
 
-- [시작하기 01. 프레임워크 설정하기](/getting-started/01-setup/) — 게임의 설정 모듈, 문자열 `require`
-- [레퍼런스: Quad 모듈](/reference/core/01-quad-module/) — `UseProvider`의 멱등성, `moduleIdentity`, `errorNamespace`, 인스턴스끼리 값을 섞을 때
-- [레퍼런스: 설치](/reference/roblox/01-install/) — `quad_roblox` 패키지 루트가 내보내는 타입
-- [실전 레시피 01. 컴포넌트 경계 규약과 스타일 합성](/how-to/01-component-conventions/) — 라이브러리 컴포넌트의 props 규약, 제네릭 컴포넌트의 타입
-- [실전 레시피 09. 떠 있는 것 열고 닫기](/how-to/09-overlays-modal-toast/) — 죽지 않는 기본 레이어, 바깥 클릭·Escape
-- [Quadnomicon 11](/quadnomicon/11-static-grepability-and-error-architecture/) — 표면 태그와 blame의 원리
-
-<QuizResults />
+- [시작하기 01. 프레임워크 설정하기](../getting-started/01-setup.md) — 게임의 설정 모듈, 문자열 `require`
+- [레퍼런스: Quad 모듈](../reference/core/01-quad-module.md) — `UseProvider`의 멱등성, `moduleIdentity`, `errorNamespace`, 인스턴스끼리 값을 섞을 때
+- [레퍼런스: 설치](../reference/roblox/01-install.md) — `quad_roblox` 패키지 루트가 내보내는 타입
+- [실전 레시피 01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md) — 라이브러리 컴포넌트의 props 규약, 제네릭 컴포넌트의 타입
+- [실전 레시피 09. 떠 있는 것 열고 닫기](../how-to/09-overlays-modal-toast.md) — 죽지 않는 기본 레이어, 바깥 클릭·Escape
+- [Quadnomicon 11](../quadnomicon/11-static-grepability-and-error-architecture.md) — 표면 태그와 blame의 원리

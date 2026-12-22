@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""doc-snippets.py — the docs snippet gate (test.sh). Every ```luau block under docs/{getting-started,how-to,reference}
+"""doc-snippets.py — the docs snippet gate (test.sh). Every ```luau block under docs/{getting-started,how-to,reference,extend}
 is checked; the fence info string carries the block's marks (user decision 2026-11-10, round16 §2′).
 
 Marks (closed vocabulary — `.claude/tools/doc-check.py` rejects anything else after `luau` on a fence line):
@@ -17,7 +17,7 @@ Unmarked = checked. A block whose top-level lines are all signature lines (`Name
 block that does not parse FAILS (an elision is marked `skip`, not guessed).
 
 Modes per track (same decision): getting-started = parse + mock run (the tutorial's screen code is nonstrict, and the
-new solver reports next to nothing in nonstrict); how-to and reference = new-solver strict type check (the exact flag
+new solver reports next to nothing in nonstrict); how-to, reference and extend = new-solver strict type check (the exact flag
 set of test.sh's quad-roblox group) + mock run. Inside a strict block, a code line whose trailing comment starts with
 `-- 타입 에러` must carry a diagnostic (an intentional type error); any other diagnostic fails.
 
@@ -48,7 +48,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / ".doc-snippets"
-TRACKS = {"getting-started": "run", "how-to": "strict", "reference": "strict"}
+TRACKS = {"getting-started": "run", "how-to": "strict", "reference": "strict", "extend": "strict"}
 FLAGS = ["--flag:LuauSolverV2=true", "--flag:LuauTarjanChildLimit=160000",
          "--flag:LuauSubtypingIterationLimit=100000", "--flag:LuauTypeInferIterationLimit=1000000"]
 DEFS = "--definitions=scripts/roblox-defs/globalTypes.d.luau"

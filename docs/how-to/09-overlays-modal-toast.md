@@ -769,5 +769,5 @@ quad가 만든 Instance도 엔진 Instance라 부모와 함께 파괴됩니다. 
 - [레퍼런스: Fallback / Traceback](../reference/sugar/05-fallback-traceback.md) — `err: any` 계약, 회수되지 않는 부분 트리
 - [실전 레시피 01. 컴포넌트 경계 규약과 스타일 합성](./01-component-conventions.md) — `or None`, `Slot`으로 자식 받기
 - [실전 레시피 04. RemoteEvent와 엔진 입력을 상태로 브릿징하기](./04-network-and-input-bridge.md) — 입력 연결을 `Effect` cleanup·`OnDestroyed`로 Instance 수명에 묶기
-- [실전 레시피 11. quad 위에 라이브러리 얹기](./11-library-on-quad.md) — 킷이 기본 레이어 같은 모듈 수준 값을 둘 때의 나머지 규칙
+- [실전 레시피 11. quad 위에 라이브러리 얹기](../extend/01-library-on-quad.md) — 킷이 기본 레이어 같은 모듈 수준 값을 둘 때의 나머지 규칙
 - [10. 부록 — quad 에러 읽는 법](./10-debugging-and-troubleshooting.md) — 에러가 어느 줄을 blame하는지 읽는 법

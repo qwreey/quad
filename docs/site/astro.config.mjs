@@ -156,12 +156,13 @@ export default defineConfig({
 							badge: { text: 'Deep Dive', variant: 'caution' },
 							items: [{ autogenerate: { directory: 'quadnomicon' } }],
 						},
-						// [2026-09-21 사용자 결정 — docs-review 3-7] 에이전트 사용자용 트랙: 스킬 설치·사용 페이지만 한국어로 싣고, 영문 SKILL.md 본문은 레포 링크로.
+						// [2026-12-22 사용자 결정] 에이전트 트랙은 쪽 하나뿐이라 실전 가이드 11장으로 옮기고, 그 자리에 quad 위에 무언가를 만드는 사람용 트랙을 둔다.
+						// 계약(찾아보는 것)은 Reference의 Extend 그룹에 그대로 있다.
 						{
-							label: 'Agents (에이전트)',
-							link: '/agents/01-quad-ui-dev-skill/',
-							badge: { text: 'AI', variant: 'tip' },
-							items: [{ autogenerate: { directory: 'agents' } }],
+							label: 'Extend (확장)',
+							link: '/extend/01-library-on-quad/',
+							badge: { text: 'Advanced', variant: 'caution' },
+							items: [{ autogenerate: { directory: 'extend' } }],
 						},
 						// [2026-09-13 파일럿] starlight-changelogs 버전별 페이지(/changelog-versions/…)를 기존 전문 미러
 						// `/changelog/`(sync-docs.py가 CHANGELOG.md를 그대로 싣는 페이지) 옆에 나란히 둔다 — 대체할지
