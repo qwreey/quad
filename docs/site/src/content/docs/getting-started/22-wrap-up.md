@@ -34,6 +34,110 @@ description: "시작하기에서 만든 것을 장마다 한 줄로 되짚고, �
 
 ---
 
+## 한 파일로 보면
+
+위에서 배운 것을 카운터 하나에 모았습니다. 줄 끝 주석의 숫자는 그것을 배운 장입니다.
+
+```luau
+-- 새 예시: 별도 스크립트
+const Frame = q.Elem "Frame"  -- 02 생성자는 꺼내 둔다
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
+const TextBox = q.Elem "TextBox"
+
+const Settings = q.Context.Provider("Settings")  -- 16 Context에 담고 꺼낼 때 쓰는 것
+const CardStyle = q.Modifier "Frame" {  -- 10 프로퍼티 묶음
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+}
+
+local function Counter(props)  -- 12 컴포넌트는 props를 받는 함수
+    const settings = props.Ctx:Get(Settings)  -- 16 Context에서 꺼낸다
+    const count = q.Source(props.Start or 0)  -- 03 바뀌는 값
+    const name = q.Source(props.Label)
+    const buttonRef = q.Ref<<TextButton?>>(nil)  -- 07 만들어진 인스턴스를 받는다
+    const blocker = q.Blocker()  -- 19 알림을 붙잡아 둔다
+
+    const text = count:Compute(function(c, _, n)  -- 03 값을 가공한 State
+        return `{n:Get()}: {c:Get()}`
+    end, name):Apply(blocker)  -- 14 함수를 값 뒤에 붙인다
+
+    return Frame {
+        CardStyle,  -- 10 숫자 키 자리에 놓는다
+        UICorner = 12,  -- 02 문자 키는 프로퍼티
+        q.Tag("Counter"),  -- 05 태그
+        q.Attr { Count = count },  -- 05 값을 따라가는 Attribute
+        q.OnCreated(function(card)  -- 09 만들어질 때
+            print("만들어짐:", card.ClassName)
+        end),
+        count:Observer(function(c)  -- 08 값이 바뀔 때 화면 밖의 일
+            print("카운트:", c:Get())
+        end),
+        q.Effect(function()  -- 08 뒤처리가 필요한 일
+            return function(dying)
+                print("뒤처리, 파괴 중:", dying)
+            end
+        end, count),
+
+        TextLabel {  -- 02 숫자 키는 자식
+            Text = text,  -- 03 값을 꽂는다
+            TextColor3 = count:Compute(function(c)  -- 18 부드럽게 넘어가는 색
+                return if c:Get() >= 10
+                    then Color3.fromRGB(255, 190, 0)
+                    else Color3.new(1, 1, 1)
+            end):Apply(q.Animate { Time = 0.2 }),
+        },
+        TextBox {
+            Text = name,
+            q.Out "TextBox" "Text" (name),  -- 06 엔진이 바꾼 값을 소스로
+        },
+        TextButton {
+            buttonRef,  -- 07
+            Text = "+",
+            Activated = function()  -- 04 이벤트는 문자 키에
+                count:Set(count:Get() + settings.Step:Get())  -- 17 Store에 든 소스
+            end,
+            props.Button or q.None,  -- 12 부르는 쪽이 넘긴 Spread
+        },
+        props.Children or q.None,  -- 12 밖에서 받은 자식
+    }
+end
+
+local function Board(props)
+    const list = q.Slot():List(props.Rows, function(ctx)  -- 15 데이터에 맞춰 만들고 지운다
+        if ctx.Item == q.KeyGone then
+            return nil
+        end
+        if ctx.Prev then
+            return ctx.Prev
+        end
+        const item = ctx.Item
+        return Counter { Label = item.Label, Start = item.Start, Ctx = props.Ctx }
+    end, function(item)
+        return item.Id
+    end)
+
+    return Frame { list }  -- 11 슬롯도 숫자 키 자리에
+end
+
+const settings = q.Store({ Step = q.Source(1) })  -- 17 이름 붙은 소스 묶음
+const rows = q.Source({ { Id = "a", Label = "왼쪽", Start = 0 } })
+const board = Board {
+    Rows = rows,
+    Ctx = q.Context():Set(Settings, settings),  -- 16 값을 담아 넘긴다
+}
+--> 카운트: 0
+--> 만들어짐: Frame
+
+settings.Step:Set(5)  -- 17 이미 뜬 카운터까지 닿는다
+q.dispose(board)  -- 22 화면을 내린다
+--> 뒤처리, 파괴 중: true
+```
+
+**실행하면** 카운터 하나가 만들어지며 `카운트: 0`과 `만들어짐: Frame`이 찍히고, 내릴 때 `뒤처리, 파괴 중: true`가 찍힙니다.
+
+---
+
 ## 화면을 내릴 때
 
 지금까지 화면을 띄우기만 했습니다. 내릴 때는 `q.dispose`에 맨 위 인스턴스를 넘깁니다.
