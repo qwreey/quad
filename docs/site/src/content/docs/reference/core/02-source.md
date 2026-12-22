@@ -1,245 +1,307 @@
 ---
 title: Source
-description: 값을 직접 쓸 수 있는 반응형 루트 노드 — Set/SetIfChanged/SetAndDispose/Emit/Revision, 그리고 State 메소드 전부
+description: 값을 넣을 수 있는 Source<T> — q.Source(v), :Set, :SetIfChanged, :SetAndDispose, :Emit, .Revision, 그리고 State<T>에게서 물려받는 메서드
 ---
-`Source`는 **값을 직접 쓸 수 있는 유일한 반응형 노드**입니다. 파생 노드인 [`State`](/reference/core/03-state/)는 읽기 전용이고, 전파는 언제나 어떤 `Source`의 `:Set`/`:Emit`에서 시작합니다.
+값을 하나 담고, 값을 바꾸면 바뀌었다고 알립니다. quad에서 `:Set`으로 값을 넣을 수 있는 것은 `Source<T>`뿐입니다. `:Compute`로 만든 [`State<T>`](/reference/core/03-state/)는 읽기만 합니다.
 
-이 페이지의 심볼: [`q.Source(v)`](#qsourcev) · [`source:Set(v)`](#sourcesetv) · [`source:SetIfChanged(v)`](#sourcesetifchangedv) · [`source:SetAndDispose(v)`](#sourcesetanddisposev) · [`source:Emit()`](#sourceemit) · [`source.Revision`](#sourcerevision) · [Source가 물려받는 State 메소드](#source가-물려받는-state-메소드)
+| 메서드 | 같은 값을 넣으면 | 옛 값 |
+|---|---|---|
+| `:Set(v)` | 바뀌었다고 알립니다 | 그대로 둡니다 |
+| `:SetIfChanged(v)` | 아무것도 하지 않습니다 | 그대로 둡니다 |
+| `:SetAndDispose(v)` | 바뀌었다고 알립니다 | 파괴합니다 |
+| `:Emit()` | 값은 그대로 두고 알리기만 합니다 | 해당 없음 |
+
+쓰는 법은 [시작하기 03장](/getting-started/03-flowing-values/)에 있습니다.
+
+이 쪽의 항목: [`q.Source(v)`](#qsourcev) · [`source:Set(v)`](#sourcesetv) · [`source:SetIfChanged(v)`](#sourcesetifchangedv) · [`source:SetAndDispose(v)`](#sourcesetanddisposev) · [`source:Emit()`](#sourceemit) · [`source.Revision`](#sourcerevision) · [Source가 물려받는 State 메소드](#source가-물려받는-state-메소드)
 
 ```luau
--- 01장의 설정 모듈: quad_base에 quad_roblox를 설치하고 타입을 다시 내보낸다(시작하기 01 참고)
-local q = require("@game/ReplicatedStorage/Client/UI/Quad")
+-- 01장의 설정 모듈(시작하기 01 참고)
+const q = require("@game/ReplicatedStorage/Client/UI/Quad")
 ```
 
-`Source`의 생성·읽기·쓰기와 `:Compute`/`:Depend` 같은 파생 자체는 백엔드가 없어도 동작합니다. 백엔드가 필요한 것은 이 노드에 붙는 **구독 핸들의 생명주기**입니다 — `:Observer`로 만든 핸들을 실제로 살리는 것(`:Subscribe`, 인스턴스 바인딩)부터가 백엔드 몫입니다([05-observer-effect](/reference/core/05-observer-effect/) 참고).
+`Source<T>`를 만들고 읽고 쓰는 것, `:Compute`로 값을 이어 만드는 것은 백엔드 없이도 됩니다. `:Observer`로 만든 것을 구독하거나 인스턴스에 놓는 데부터 백엔드가 필요합니다([Observer / Effect](/reference/core/05-observer-effect/)).
 
 ---
 
 ## `q.Source(v)`
 
-**시그니처**
+값을 담은 `Source<T>`를 만듭니다.
 
 ```luau
 Source: <T>(v: T) -> Source<T>
-
-export type Source<T> = State<T> & {
-	read __quadSource: true, -- 브랜드 필드: 컴포넌트가 쓰는 입력 자리(`SourceMarker<T>`)가 Source만 받게 한다
-	read Revision: number,
-	read Set: (self: Source<T>, v: T) -> Source<T>,
-	read SetIfChanged: (self: Source<T>, v: T) -> Source<T>,
-	read SetAndDispose: (self: Source<T>, v: T) -> Source<T>,
-	read Emit: (self: Source<T>) -> Source<T>,
-}
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `v` | 처음 값. `nil`도 됩니다. 이때는 `q.Source<<number?>>(nil)`처럼 타입을 직접 적어야 `Source<number?>`가 됩니다. |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `v` | `T` | 초기값. `nil`도 값으로 허용됩니다(`q.Source<<number?>>(nil)` — 타입 인자는 명시해야 `Source<number?>`가 됩니다). |
+`Source<T>`를 돌려줍니다. [`Revision`](#sourcerevision)은 `0`에서 시작합니다.
 
-**반환** — `Source<T>`. 만들어진 시점의 `Revision`은 `0`입니다.
+**알아 둘 것**
 
-**동작**
+- `q.isSource(s)`, `q.isState(s)`, `q.isEpoch(s)`가 모두 참입니다.
+- `print(s)`는 `Source(<지금 값>)` 꼴로 찍힙니다. 찍는다고 계산이 일어나지는 않습니다.
 
-- 값으로 **Modifier는 담을 수 없습니다**. 생성자에서 걸리면
-  `Quad0181 Source: cannot hold a Modifier as a Source value`
-- 판정 술어는 셋 다 참입니다 — `q.isSource(s)`, `q.isEpoch(s)`, `q.isState(s)`. 세 번째는 술어 합성의 결과이고, 값 자체가 `State` 브랜드에 등록되지는 않습니다.
-- `print(source)`는 `Source(<현재 값>)` 모양으로 찍힙니다. 읽기만 하며 계산을 유발하지 않습니다.
+**에러**
 
-**예제**
+| 코드 | 때 |
+|---|---|
+| [`Quad0181`](/reference/errors/01-core-reactive/#quad0181) | `v`가 Modifier일 때 |
+
+**예시**
 
 ```luau
-local hp = q.Source(100)
+const hp = q.Source(100)
 print(hp:Get()) --> 100
 ```
 
-**관련** — [Getting Started 03 값이 흐르게 하기](/getting-started/03-flowing-values/) · [Quadnomicon Vol. 1](/quadnomicon/01-revision-and-epochmap/)
+**더 알고 싶다면** — 쓰는 법은 [시작하기 03장](/getting-started/03-flowing-values/), 왜 이렇게 도는지는 [Quadnomicon Vol. 1](/quadnomicon/01-revision-and-epochmap/)
 
 ---
 
 ## `source:Set(v)`
 
-**시그니처**
+값을 바꾸고 바뀌었다고 알립니다.
 
 ```luau
 Set: (self: Source<T>, v: T) -> Source<T>
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `v` | 새 값 |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `v` | `T` | 새 값. Modifier는 거부됩니다. |
-
-**반환** — `self`(체이닝 가능).
+자기 자신을 돌려주므로 `hp:Set(80):Set(60)`처럼 이어 쓸 수 있습니다.
 
 **동작**
 
-- **같은 값을 다시 넣어도 언제나 리비전을 올리고 전파합니다.** 값 비교로 중복을 죽이지 않습니다 — 중복 제거는 하류의 판단이고(에폭 판정·게이트), `==` 비교는 테이블을 제자리에서 고친 변경을 조용히 삼켜버리기 때문입니다. 값이 같으면 쓰기를 건너뛰는 프레임워크에서 오셨다면 기대가 반대일 수 있습니다 — 같은 값을 무시하려면 [`:SetIfChanged(v)`](#sourcesetifchangedv)를 쓰세요.
-- `:Get()`은 넣은 참조를 그대로 돌려줍니다(사본이 아닙니다). 테이블을 담아 두고 제자리에서 고쳤다면 [`:Emit()`](#sourceemit)으로 신호만 보내면 됩니다.
-- Modifier를 넣으면 `Quad0181 Source: cannot Set a Modifier as a Source value`
-- 전파를 받는 하류(파생 State·Observer·Effect)끼리의 **순서는 정해져 있지 않습니다** — 등록 순서도 아닙니다.
+- 같은 값을 넣어도 바뀌었다고 알립니다. 같은 값이면 넘어가게 하려면 [`:SetIfChanged(v)`](#sourcesetifchangedv)를 씁니다.
+- `:Get()`은 넣은 값을 그대로 돌려줍니다. 테이블이면 사본이 아니라 같은 테이블입니다. 그 테이블을 직접 고쳤으면 [`:Emit()`](#sourceemit)으로 알립니다.
 
-**예제**
+**하면 안 되는 것**
+
+- 이 값을 지켜보는 `:Compute`, `Observer`, `Effect`가 여럿일 때 불리는 순서에 기대지 않습니다. 만든 순서대로 불린다는 약속도 없습니다.
+
+**에러**
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0181`](/reference/errors/01-core-reactive/#quad0181) | `v`가 Modifier일 때 |
+
+**예시**
 
 ```luau
-local hp = q.Source(100)
-hp:Set(80):Set(60) -- self를 돌려주므로 이어 쓸 수 있다
-print(hp:Get()) --> 60
+const hp = q.Source(100)
+hp:Observer(function(target)
+	print("hp:", target:Get())
+end):Subscribe()
+--> hp: 100
+
+hp:Set(80)
+--> hp: 80
+hp:Set(80)
+--> hp: 80
 ```
 
 ---
 
 ## `source:SetIfChanged(v)`
 
-**시그니처**
+값이 지금 값과 다를 때만 `:Set(v)`을 합니다.
 
 ```luau
 SetIfChanged: (self: Source<T>, v: T) -> Source<T>
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `v` | 새 값 |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `v` | `T` | 새 값. Modifier는 거부됩니다(`:Set`과 같은 검사). |
+자기 자신을 돌려줍니다. 값을 실제로 넣었는지와 상관없이 같습니다. 넣었는지 알아야 하면 `if v ~= src:Get() then src:Set(v) end`로 풀어 씁니다.
 
-**반환** — `self`(체이닝 가능). 값을 실제로 썼는지와 상관없이 같습니다 — 썼는지가 궁금하면 `if v ~= src:Get() then src:Set(v) end`로 풀어 쓰면 됩니다.
+**같은지 보는 법**
 
-**동작**
+비교는 Luau의 `==`입니다. 같으면 값도 [`Revision`](#sourcerevision)도 그대로이고 아무것도 알리지 않습니다.
 
-- `v == 현재 값`이면 **아무것도 하지 않습니다** — 값도 [`Revision`](#sourcerevision)도 그대로이고 하류에 아무것도 전파하지 않습니다. 다르면 [`:Set(v)`](#sourcesetv)과 똑같습니다.
-- 비교는 Luau의 `==` 그대로입니다. 테이블은 참조로 비교하므로 제자리에서 고친 테이블을 다시 넣으면 "같다"로 보고 건너뜁니다 — 그때는 [`:Emit()`](#sourceemit)을 쓰세요. 두 값이 **같은 `__eq` 메타메서드**를 가지면 그 메타메서드가 같음을 정합니다(값 객체가 자기 뜻대로 같음을 정의할 수 있습니다; 메타메서드가 서로 다르면 Luau는 그것을 부르지 않고 다르다고 봅니다).
-- `NaN`은 자기 자신과 같지 않으므로 `NaN`을 넣으면 늘 씁니다.
-- [`q.Tween{…}`](/reference/roblox/06-tween-animate/#qtweenopts) 값은 만들 때마다 새 테이블이라 늘 다른 값입니다 — 목표가 같은 Tween을 다시 넣어도 이 메서드는 씁니다. 같은 목표로의 재발행을 접는 것은 프로퍼티 핸들러의 `Dedup` 몫입니다.
-- 값 검사는 비교보다 **먼저** 합니다 — Modifier를 넣으면 현재 값과 같든 다르든 `Quad0181 Source: cannot Set a Modifier as a Source value`.
-- [`q.Store`](/reference/core/04-store/)의 필드도 `Source`이므로 `store.hp:SetIfChanged(v)`처럼 그대로 씁니다.
+| 값 | 결과 |
+|---|---|
+| 테이블 | 참조로 비교합니다. 직접 고친 테이블을 다시 넣으면 같다고 보고 넘어갑니다. 이때는 [`:Emit()`](#sourceemit)을 씁니다. |
+| 같은 `__eq` 메타메서드를 가진 두 값 | 그 메타메서드가 같은지 정합니다. 메타메서드가 서로 다르면 다르다고 봅니다. |
+| `NaN` | 자기 자신과 같지 않으므로 늘 넣습니다. |
+| [`q.Tween{…}`](/reference/roblox/06-tween-animate/#qtweenopts) | 만들 때마다 새 테이블이라 목표가 같아도 늘 넣습니다. |
 
-**쓰는 자리** — 기본은 `:Set`이고, 이 메서드는 **되먹임 고리를 끊어야 하는 좁은 자리**를 위한 것입니다.
+**쓰는 자리**
 
-- [`Effect`](/reference/core/05-observer-effect/#qeffectfn-deps)가 자기 의존성을 다듬어 되쓸 때 — `:Set`으로 쓰면 같은 값도 전파해 지연 재실행이 수렴하지 않고(정의되지 않은 고리) 늘 켜진 한도 `Quad0263`으로 끝납니다. `:SetIfChanged`면 값이 자리 잡는 순간 반복이 끝납니다.
-- 엔진 → `Source` 브릿지와 입력 핸들러 — 프로퍼티 변경 신호나 입력 이벤트가 이미 들고 있는 값을 다시 올려 보낼 때. [`q.Out`](/reference/roblox/05-onchange/#qout-class-name-src)이 안에서 이것으로 되씁니다.
-- Observer 콜백이 **자기 상류**를 되쓰는 것은 이 메서드를 써도 여전히 정의되지 않은 동작입니다 — [`state:Observer(fn)`](/reference/core/05-observer-effect/#stateobserverfn)의 "Observer는 최종 소비자입니다" 문단이 정본입니다.
+기본은 `:Set`입니다. 이 메서드는 같은 값이 돌아와 고리를 이루는 자리에 씁니다.
 
-**예제**
+- [`Effect`](/reference/core/05-observer-effect/#qeffectfn-deps)가 자기가 지켜보는 값을 다듬어 되쓸 때. `:Set`으로 쓰면 같은 값에도 다시 불려 끝나지 않고 [`Quad0263`](/reference/errors/04-ref-observer-effect/#quad0263)으로 멈춥니다. `:SetIfChanged`면 값이 자리 잡는 순간 멈춥니다.
+- 엔진의 프로퍼티 변경이나 입력 이벤트가 이미 들고 있는 값을 다시 넣을 때. [`q.Out`](/reference/roblox/05-onchange/#qout-class-name-src)이 안에서 이것으로 씁니다.
+
+`Observer`의 `fn`이 자기가 지켜보는 값을 되쓰는 것은 이 메서드로 써도 정의되지 않은 동작입니다. [`state:Observer(fn)`](/reference/core/05-observer-effect/#stateobserverfn)을 봅니다.
+
+[`q.Store`](/reference/core/04-store/)의 필드도 `Source<T>`이므로 `store.hp:SetIfChanged(v)`처럼 씁니다.
+
+**에러**
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0181`](/reference/errors/01-core-reactive/#quad0181) | `v`가 Modifier일 때. 지금 값과 같아도 냅니다. |
+
+**예시**
 
 ```luau
-local hp = q.Source(120)
-q.Effect(function()
-	hp:SetIfChanged(math.clamp(hp:Get(), 0, 100)) -- 100으로 자리 잡으면 더 쓰지 않는다
-end, hp)
-print(hp:Get()) --> 100
+const hp = q.Source(100)
+hp:Observer(function(target)
+	print("hp:", target:Get())
+end):Subscribe()
+--> hp: 100
+
+hp:SetIfChanged(100)
+-- 같은 값이라 불리지 않는다
+hp:SetIfChanged(80)
+--> hp: 80
 ```
 
 ---
 
 ## `source:SetAndDispose(v)`
 
-**시그니처**
+`:Set(v)`을 한 뒤, 바뀌기 전 값을 [`q.dispose`](/reference/core/10-lifetime-sentinels/#qdisposevalue)로 파괴합니다.
 
 ```luau
 SetAndDispose: (self: Source<T>, v: T) -> Source<T>
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `v` | 새 값 |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `v` | `T` | 새 값. Modifier는 거부됩니다(`:Set`과 같은 검사). |
-
-**반환** — `self`(체이닝 가능).
+자기 자신을 돌려줍니다.
 
 **동작**
 
-- [`:Set(v)`](#sourcesetv)을 한 뒤, **바뀌기 전 값**을 [`q.dispose`](/reference/core/10-lifetime-sentinels/#qdisposevalue)로 파괴합니다. 옛 값을 `:Get()`으로 미리 잡아 둘 필요가 없습니다.
-- 순서가 이 메서드의 요점입니다. 전파가 끝나야 그 값을 앉혀 두었던 하류(숫자 키 자리, Slot)가 자리를 놓아 주고, 그 뒤라야 `dispose`가 받아 줍니다 — 앉아 있는 값을 먼저 `q.dispose`하면 `Quad0179`로 거부되고, `:Set` 전에 `inst:Destroy()`로 직접 지우는 것은 정의되지 않은 동작입니다.
-- 값 검사는 쓰기보다 **먼저** 합니다 — Modifier를 넣으면 `Quad0181 Source: cannot Set a Modifier as a Source value`이고, 값도 옛 값도 그대로입니다.
-- 쓰기는 `:Set`과 같아서 같은 값도 전파합니다.
-- 옛 값을 파괴하지 않고 넘어가는 경우는 둘입니다.
-  - 옛 값이 `nil`이나 [`q.None`](/reference/core/10-lifetime-sentinels/#qnone)일 때 — 빈 자리라 지울 것이 없습니다. 처음 채우는 호출도 그대로 쓸 수 있습니다.
-  - 옛 값이 방금 넣은 `v`와 **같은 참조**일 때 — 지우면 방금 넣은 값을 지우게 됩니다.
-- 그 밖의 옛 값은 `q.dispose`의 계약 그대로입니다. Slot이면 트리째, 백엔드 요소(Roblox면 Instance)면 파괴합니다. `dispose`가 받지 않는 값이면 그 에러가 그대로 납니다 — 숫자·문자열·평범한 테이블처럼 파괴할 수 없는 값이면 `Quad0180 dispose: this backend cannot dispose this value`, 아직 다른 자리가 쥐고 있으면 `Quad0179 dispose: this value is still held by …`.
-- ⚠️ 이 에러들은 **쓰기가 이미 끝난 뒤에** 납니다. 새 값은 들어가 있고 하류도 전파를 받았으며, 되돌리지 않습니다.
-- ⚠️ `Source`와 값이 놓인 자리 사이에 [`Debounce`](/reference/sugar/03-debounce-throttle/)나 [`Blocker`](/reference/sugar/06-blocker/)처럼 전파를 늦추거나 막는 것이 있으면, `:SetAndDispose`가 돌아올 때 옛 값은 아직 자리에 있어 `Quad0179`가 납니다. 그런 경로에서는 자리가 실제로 빈 뒤에 `q.dispose`를 직접 부르세요.
-- [`q.Store`](/reference/core/04-store/)의 필드도 `Source`이므로 `store.panel:SetAndDispose(v)`처럼 그대로 씁니다.
+- 옛 값을 `:Get()`으로 미리 잡아 둘 필요가 없습니다.
+- 새 값이 자리에 앉아 옛 값이 자리를 비운 뒤에 파괴합니다. 앉아 있는 값을 먼저 `q.dispose`하면 [`Quad0179`](/reference/errors/03-slot/#quad0179)가 납니다.
+- 같은 값을 넣어도 `:Set`처럼 바뀌었다고 알립니다.
 
-**예제**
+**옛 값을 파괴하지 않는 때**
+
+| 옛 값 | 까닭 |
+|---|---|
+| `nil`이나 [`q.None`](/reference/core/10-lifetime-sentinels/#qnone) | 빈 자리라 지울 것이 없습니다. 처음 채울 때도 그대로 씁니다. |
+| 방금 넣은 `v`와 같은 참조 | 지우면 방금 넣은 값을 지우게 됩니다. |
+
+그 밖의 옛 값은 `q.dispose`가 받는 대로입니다. Slot이면 트리째, Roblox Instance면 파괴합니다.
+
+**하면 안 되는 것**
+
+- `:Set` 전에 옛 값을 `inst:Destroy()`로 직접 지우지 않습니다. 이 메서드에 맡깁니다.
+- `Source<T>`와 값이 놓인 자리 사이에 [`Debounce`](/reference/sugar/03-debounce-throttle/)나 [`Blocker`](/reference/sugar/06-blocker/)가 있으면 쓰지 않습니다. 이 메서드가 돌아올 때 옛 값이 아직 자리에 있어 `Quad0179`가 납니다. 자리가 실제로 빈 뒤에 `q.dispose`를 직접 부릅니다.
+
+**에러**
+
+`Quad0179`와 `Quad0180`은 값을 넣은 뒤에 납니다. 새 값은 이미 들어가 알려졌고, 되돌리지 않습니다.
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0181`](/reference/errors/01-core-reactive/#quad0181) | `v`가 Modifier일 때. 값도 옛 값도 그대로입니다. |
+| [`Quad0180`](/reference/errors/03-slot/#quad0180) | 옛 값이 숫자, 문자열, 평범한 테이블처럼 파괴할 수 없는 값일 때 |
+| [`Quad0179`](/reference/errors/03-slot/#quad0179) | 옛 값을 아직 다른 자리가 쥐고 있을 때 |
+
+[`q.Store`](/reference/core/04-store/)의 필드도 `Source<T>`이므로 `store.panel:SetAndDispose(v)`처럼 씁니다.
+
+**예시**
 
 ```luau
-local panel = q.Source<<Instance?>>(nil)
-local screen = q.Elem "Frame" { panel } -- panel이 쥔 Frame이 이 자리에 앉는다
+const panel = q.Source<<Instance?>>(nil)
+const screen = q.Elem "Frame" { panel } -- panel에 든 Frame이 이 자리에 앉는다
 
-panel:SetAndDispose(q.Elem "Frame" {}) -- 처음: 옛 값이 nil이라 지울 것이 없다
-panel:SetAndDispose(q.Elem "Frame" {}) -- 바꾸기: 새 Frame이 앉은 뒤 옛 Frame이 파괴된다
-panel:SetAndDispose(nil)        -- 비우기: 자리를 비운 뒤 마지막 Frame을 파괴한다
+panel:SetAndDispose(q.Elem "Frame" {}) -- 옛 값이 nil이라 지울 것이 없다
+panel:SetAndDispose(q.Elem "Frame" {}) -- 새 Frame이 앉은 뒤 옛 Frame을 파괴한다
+panel:SetAndDispose(nil) -- 자리를 비운 뒤 마지막 Frame을 파괴한다
 ```
 
 ---
 
 ## `source:Emit()`
 
-**시그니처**
+값은 그대로 두고 바뀌었다고 알립니다. 담아 둔 테이블을 직접 고친 뒤에 씁니다.
 
 ```luau
 Emit: (self: Source<T>) -> Source<T>
 ```
 
-**반환** — `self`.
+자기 자신을 돌려줍니다. `:Compute`로 만든 `State<T>`에는 이 메서드가 없습니다.
 
-**동작**
-
-- 값은 **건드리지 않고** 리비전만 올려 하류에 전파합니다. 담아둔 테이블·배열을 제자리에서 고친 뒤 알릴 때 쓰는 문입니다.
-- 루트 `Source`에만 있는 개념입니다. 파생 `State`에는 `:Emit`이 없습니다 — 파생 노드의 값은 자기 것이 아니기 때문입니다.
-
-**예제**
+**예시**
 
 ```luau
-local items = q.Source({ "a" })
-table.insert(items:Get(), "b") -- 제자리 변경 — 이것만으로는 아무도 모른다
-items:Emit()                   -- 이제 하류가 안다
+const items = q.Source({ "a" })
+items:Observer(function(target)
+	print("개수:", #target:Get())
+end):Subscribe()
+--> 개수: 1
+
+table.insert(items:Get(), "b")
+-- 직접 고친 것만으로는 불리지 않는다
+items:Emit()
+--> 개수: 2
 ```
 
 ---
 
 ## `source.Revision`
 
-**시그니처**
+값이 바뀌었는지 가려 보는 표식입니다. 바뀌었다고 알릴 때마다 달라집니다.
 
 ```luau
 read Revision: number
 ```
 
-**동작**
+- `:Set`, `:SetAndDispose`, `:Emit`을 부를 때마다 달라집니다. `:SetIfChanged`는 값을 실제로 넣을 때만 달라집니다.
+- 갓 만든 `Source<T>`에서는 `0`입니다.
 
-- `:Set`/`:Emit`이 일어날 때마다(`:SetIfChanged`는 실제로 쓸 때만) 바뀌는 **불투명한 표식**입니다. 하류는 "이 값을 마지막으로 본 뒤에 움직였는가"를 이 값의 **일치/불일치**로만 판정합니다.
-- 크고 작음을 비교하지 마세요 — 갱신 방향은 계약이 아니며 32비트 범위를 순환합니다. 저장해 둔 값과 같으면 그 사이 아무 일도 없었다는 뜻, 다르면 움직였다는 뜻, 그게 전부입니다.
-- 갓 만든 `Source`의 값은 `0`입니다.
+**하면 안 되는 것**
 
-**관련** — [Quadnomicon Vol. 1 — Revision과 EpochMap](/quadnomicon/01-revision-and-epochmap/)
+- 크고 작음을 비교하지 않습니다. 커지는 쪽으로 바뀐다는 약속이 없고, 32비트 범위를 돌아 작아질 수도 있습니다. 담아 둔 값과 같은지 다른지만 봅니다.
+
+**예시**
+
+```luau
+const hp = q.Source(100)
+const seen = hp.Revision
+print(seen) --> 0
+
+hp:Set(80)
+print(hp.Revision ~= seen) --> true
+```
+
+**더 알고 싶다면** — [Quadnomicon Vol. 1 — Revision과 EpochMap](/quadnomicon/01-revision-and-epochmap/)
 
 ---
 
 ## Source가 물려받는 State 메소드
 
-`Source`는 타입으로도 런타임으로도 `State`를 포함합니다 — 파생 메소드는 별도 변환 없이 `Source` 위에서 바로 부를 수 있습니다.
+`Source<T>`는 `State<T>`의 한 종류입니다. `State<T>`의 메서드를 그대로 부를 수 있고, `State<T>`를 넣는 자리에 그대로 넣을 수 있습니다.
 
-| 메소드 | 문서 |
+| 메서드 | 문서 |
 |---|---|
-| `:Get()` | [03-state](/reference/core/03-state/#stateget) |
-| `:Compute(fn, ...deps)` | [03-state](/reference/core/03-state/#statecomputefn-deps) |
-| `:Depend(...)` | [03-state](/reference/core/03-state/#statedepend) |
-| `:Apply(factory)` | [03-state](/reference/core/03-state/#stateapplyfactory) |
-| `:Observer(fn)` | [05-observer-effect](/reference/core/05-observer-effect/#stateobserverfn) |
-| `:Gate(setup)` | [03-state](/reference/core/03-state/#stategatesetup) |
+| `:Get()` | [State](/reference/core/03-state/#stateget) |
+| `:Compute(fn, ...deps)` | [State](/reference/core/03-state/#statecomputefn-deps) |
+| `:Depend(...)` | [State](/reference/core/03-state/#statedepend) |
+| `:Apply(factory)` | [State](/reference/core/03-state/#stateapplyfactory) |
+| `:Observer(fn)` | [Observer / Effect](/reference/core/05-observer-effect/#stateobserverfn) |
+| `:Gate(setup)` | [State](/reference/core/03-state/#stategatesetup) |
 
-한 가지 예외는 `:Get()`입니다. `Source`는 자기 값을 그대로 돌려주는 자기만의 `:Get()`을 갖습니다(캐시도 재계산도 없습니다). 나머지는 `State`의 구현을 그대로 씁니다.
+`Source<T>`의 `:Get()`은 담긴 값을 그대로 돌려줍니다. 다시 계산하는 일이 없습니다.
 
 ```luau
-local hp = q.Source(100)
-local label: q.State<string> = hp:Compute(function(self)
+const hp = q.Source(100)
+const label: q.State<string> = hp:Compute(function(self)
 	return `HP {self:Get()}`
 end)
+print(label:Get()) --> HP 100
 ```
 
-**관련** — [03-state](/reference/core/03-state/) · [04-store](/reference/core/04-store/) · [How-To 02 폼 검증](/how-to/02-form-validation-pattern/)
+**더 알고 싶다면** — [State](/reference/core/03-state/), [Store](/reference/core/04-store/), [How-To 02 폼 검증](/how-to/02-form-validation-pattern/)
