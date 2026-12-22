@@ -2,7 +2,7 @@
 title: "Debounce / Throttle"
 description: "시간 기반 전파 게이트의 옵션·제어 핸들·브로드캐스트와 주입 시간 op 의존"
 ---
-값이 빠르게 여러 번 바뀔 때, 알림을 시간으로 걸러 덜 보냅니다. 검색창에 글자를 칠 때마다 검색하지 않고 입력이 멎은 뒤 한 번만 하거나, 스크롤 위치가 바뀔 때마다 그리지 않고 일정 시간에 한 번만 그릴 때 씁니다.
+값이 빠르게 여러 번 바뀔 때, 알림을 시간으로 걸러 덜 보냅니다. 검색창에 글자를 칠 때마다 검색하지 않고 입력이 멈춘 뒤 한 번만 하거나, 스크롤 위치가 바뀔 때마다 그리지 않고 일정 시간에 한 번만 그릴 때 씁니다.
 
 `state:Apply`로 붙이고, 돌려받은 `State<T>`를 꽂거나 지켜봅니다.
 
@@ -14,10 +14,10 @@ const settled: q.State<string> = search:Apply(q.Debounce { Time = 0.3 })
 
 | 원하는 것 | 쓰는 것 | 예 |
 |---|---|---|
-| 값이 멎은 뒤 한 번 | `q.Debounce { Time = t }` | 입력이 멎고 0.3초 뒤에 검색 |
-| 첫 값은 바로, 그 뒤로는 멎은 뒤 한 번 | `q.Debounce { Time = t, Leading = true }` | 첫 입력에 바로 반응하고, 이어진 입력은 끝난 뒤 한 번 |
-| 첫 값만 바로, 멎을 때까지 나머지는 버림 | `q.Debounce { Time = t, Leading = true, Trailing = false }` | 연타의 첫 번만 받기 |
-| 멎은 뒤 한 번, 멎지 않아도 `m`초 안에는 한 번 | `q.Debounce { Time = t, MaxTime = m }` | 계속 치는 동안에도 1초마다 임시 저장 |
+| 값이 멈춘 뒤 한 번 | `q.Debounce { Time = t }` | 입력이 멈추고 0.3초 뒤에 검색 |
+| 첫 값은 바로, 그 뒤로는 멈춘 뒤 한 번 | `q.Debounce { Time = t, Leading = true }` | 첫 입력에 바로 반응하고, 이어진 입력은 끝난 뒤 한 번 |
+| 첫 값만 바로, 멈출 때까지 나머지는 버림 | `q.Debounce { Time = t, Leading = true, Trailing = false }` | 연타의 첫 번만 받기 |
+| 멈춘 뒤 한 번, 멈추지 않아도 `m`초 안에는 한 번 | `q.Debounce { Time = t, MaxTime = m }` | 계속 치는 동안에도 1초마다 임시 저장 |
 | `t`초에 많아야 한 번, 첫 값은 바로 | `q.Throttle { Time = t }` | 스크롤, 드래그 |
 | `t`초에 많아야 한 번, 첫 값만 받고 나머지는 버림 | `q.Throttle { Time = t, Trailing = false }` | 버튼 연타 막기 |
 
@@ -82,7 +82,7 @@ const QuadTypes = require("@game/ReplicatedStorage/roblox_packages/quad_types")
 
 ## `q.Debounce{...}`
 
-값이 멎은 뒤에 알림을 보내는 팩토리를 만듭니다.
+값이 멈춘 뒤에 알림을 보내는 팩토리를 만듭니다.
 
 ```luau
 Debounce: (opts: DebounceOptions) -> TimedGate
@@ -107,9 +107,9 @@ export type DebounceOptions = {
 | 옵션 | 알림 |
 |---|---|
 | 기본 | 값이 바뀐 뒤 `Time`초 동안 더 바뀌지 않으면 한 번 |
-| `Leading = true` | 창이 닫혀 있을 때 바뀌면 바로 한 번. 창 안에서 또 바뀌었으면 멎은 뒤 한 번 더 |
+| `Leading = true` | 창이 닫혀 있을 때 바뀌면 바로 한 번. 창 안에서 또 바뀌었으면 멈춘 뒤 한 번 더 |
 | `Leading = true, Trailing = false` | 창이 닫혀 있을 때 바뀌면 바로 한 번. 창 안에서 바뀐 것은 버립니다. |
-| `MaxTime = m` | 위에 더해, 멎지 않아도 붙잡기 시작한 뒤 `m`초가 되면 한 번 |
+| `MaxTime = m` | 위에 더해, 멈추지 않아도 붙잡기 시작한 뒤 `m`초가 되면 한 번 |
 
 창 안에서 값이 바뀌면 창이 그때부터 다시 `Time`초 열립니다.
 
@@ -127,7 +127,7 @@ search:Set("q")
 task.delay(0.1, function() search:Set("qu") end)
 task.delay(0.2, function() search:Set("qua") end)
 task.delay(1.0, function() search:Set("quad") end)
--- 0.5초: 0.2초에 친 뒤로 0.3초 동안 멎었다
+-- 0.5초: 0.2초에 친 뒤로 0.3초 동안 멈췄다
 --> 검색: "qua"
 -- 1.3초
 --> 검색: "quad"
@@ -199,7 +199,7 @@ end
 | `Time` | 꼭 줍니다 | 꼭 줍니다 | 창의 길이(초). 숫자나 `State<number>` |
 | `Leading` | `false` | `true` | 창이 닫혀 있을 때 바뀐 값을 바로 내보낼지 |
 | `Trailing` | `true` | `true` | 창이 끝날 때 붙잡아 둔 것을 내보낼지 |
-| `MaxTime` | nil | 없는 옵션 | 멎지 않아도 이 시간 안에는 내보냅니다. 숫자나 `State<number>` |
+| `MaxTime` | nil | 없는 옵션 | 멈추지 않아도 이 시간 안에는 내보냅니다. 숫자나 `State<number>` |
 | `Handle` | nil | nil | 게이트를 손으로 다룰 [제어 핸들](#제어-핸들-gatehandle)을 받을 `Ref` |
 
 모르는 키는 에러 없이 무시합니다. [`q.debug`](/reference/core/01-quad-module/#qdebug)를 켜면 모르는 키를 한 줄로 알려 줍니다.
@@ -262,7 +262,7 @@ end
 
 **예시**
 
-`MaxTime`은 값이 멎지 않아도 알림을 내보냅니다.
+`MaxTime`은 값이 멈추지 않아도 알림을 내보냅니다.
 
 ```luau
 const typed = q.Source(0)

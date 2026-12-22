@@ -160,5 +160,5 @@ amount와 unit에 `:Apply(blocker)`를 따로 붙이고, 그 둘로 `:Compute`�
 
 - 붙잡은 알림을 버리고 푸는 `:OffWithoutEmit()`, 한 Blocker를 여러 곳에 붙일 때 — [레퍼런스: Blocker](../reference/sugar/06-blocker.md)
 - Blocker 아래에 있는 게이트와 직접 짜는 법 — [레퍼런스: `state:Gate(setup)`](../reference/core/03-state.md#stategatesetup)
-- "멎고 0.2초 뒤에 한 번" 같은 시간으로 막기 — [레퍼런스: Debounce / Throttle](../reference/sugar/03-debounce-throttle.md)
+- "멈추고 0.2초 뒤에 한 번" 같은 시간으로 막기 — [레퍼런스: Debounce / Throttle](../reference/sugar/03-debounce-throttle.md)
 - 스크롤 이벤트가 몰릴 때 Blocker로 접는 예 — [03. `Slot:List`로 긴 목록 다루기](../how-to/03-long-lists-and-windowing.md)
