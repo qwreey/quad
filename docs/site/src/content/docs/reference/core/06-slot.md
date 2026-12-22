@@ -397,7 +397,7 @@ type SlotListOpts = { read OwnsElements: boolean? }
 |---|---|
 | `ctx.Item` | 이번 사이클의 데이터 항목. 지난 사이클에 있었는데 이번엔 사라진 키에는 `q.KeyGone`이 옵니다 |
 | `ctx.Index` | 이 Slot 안에서의 물리 위치(`Offset` 기준 1부터). 중첩 Slot이 섞여 있으면 데이터 배열의 인덱스와 다릅니다. `KeyGone` 호출에서는 `0`입니다 |
-| `ctx.Offset` | 이 Slot의 `Offset` State 자체 — 값이 아니라 핸들입니다. 여기에 `:Observer`를 만들었다면 원소의 숫자 키 자리에 묶거나 `:Subscribe()` 해야 계속 발화합니다 — 만들기만 하면 처음 한 번 돌고 그 뒤로는 불리지 않습니다(Observer 일반 규칙 — [핸들은 두 가지로 살아난다](/reference/core/05-observer-effect/#핸들은-두-가지로-살아난다)) |
+| `ctx.Offset` | 이 Slot의 `Offset` State 자체 — 값이 아니라 핸들입니다. 여기에 `:Observer`를 만들었다면 원소의 숫자 키 자리에 묶거나 `:Subscribe()` 해야 계속 발화합니다 — 만들기만 하면 처음 한 번 돌고 그 뒤로는 불리지 않습니다(Observer 일반 규칙 — [핸들은 두 가지로 살아난다](/reference/core/05-observer-effect/#지켜보기를-시작하는-두-방법)) |
 | `ctx.Prev` | 이 키가 지난번에 만든 원소(언래핑됨). 처음이면 `nil` |
 | `ctx.UserData` | 지난 호출이 두 번째로 반환한 값. 키마다 따로 보관됩니다 |
 
