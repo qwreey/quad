@@ -4,232 +4,500 @@ description: "시간 기반 전파 게이트의 옵션·제어 핸들·브로드
 ---
 # Debounce / Throttle
 
-상류의 신호를 시간으로 걸러 하류 통지를 미루는 **게이트 팩토리**입니다. `Blocker`+`state:Gate`와 백엔드가 주입한 시간 op 위의 순수 슈거로, 새 코어 메커니즘을 만들지 않습니다.
+값이 빠르게 여러 번 바뀔 때, 알림을 시간으로 걸러 덜 보냅니다. 검색창에 글자를 칠 때마다 검색하지 않고 입력이 멎은 뒤 한 번만 하거나, 스크롤 위치가 바뀔 때마다 그리지 않고 일정 시간에 한 번만 그릴 때 씁니다.
 
-이 페이지의 심볼: [`q.Debounce{...}`](#qdebounce) · [`q.Throttle{...}`](#qthrottle) · [`factory:Flush()`](#factoryflush) · [`factory:Cancel()`](#factorycancel) · [`handle:Flush()`](#handleflush) · [`handle:Cancel()`](#handlecancel)
+`state:Apply`로 붙이고, 돌려받은 `State<T>`를 꽂거나 지켜봅니다.
 
-:::note
-둘 다 `quad-base`에 있지만 **동작하려면 백엔드가 필요합니다** — 순수 Luau엔 스케줄러가 없어 base가 시간 op를 기본 구현할 수 없습니다. 백엔드 없이 게이트가 타이머를 걸려는 순간(첫 상류 신호) 이렇게 죽습니다.
-
-```
-Quad0108 quad: setTimeout is not available - no backend has installed the lifetime primitives / engine ops (install a provider with quad:UseProvider - a bare Quad.NewModule() has none; headless tests install their own provider the same way)
+```luau skip
+const settled: q.State<string> = search:Apply(q.Debounce { Time = 0.3 })
 ```
 
-`quad-roblox`는 `task.delay`/`task.cancel`로 이 둘을 채웁니다.
-:::
+**언제 무엇을 쓰나**
+
+| 원하는 것 | 쓰는 것 | 예 |
+|---|---|---|
+| 값이 멎은 뒤 한 번 | `q.Debounce { Time = t }` | 입력이 멎고 0.3초 뒤에 검색 |
+| 첫 값은 바로, 그 뒤로는 멎은 뒤 한 번 | `q.Debounce { Time = t, Leading = true }` | 첫 입력에 바로 반응하고, 이어진 입력은 끝난 뒤 한 번 |
+| 첫 값만 바로, 멎을 때까지 나머지는 버림 | `q.Debounce { Time = t, Leading = true, Trailing = false }` | 연타의 첫 번만 받기 |
+| 멎은 뒤 한 번, 멎지 않아도 `m`초 안에는 한 번 | `q.Debounce { Time = t, MaxTime = m }` | 계속 치는 동안에도 1초마다 임시 저장 |
+| `t`초에 많아야 한 번, 첫 값은 바로 | `q.Throttle { Time = t }` | 스크롤, 드래그 |
+| `t`초에 많아야 한 번, 첫 값만 받고 나머지는 버림 | `q.Throttle { Time = t, Trailing = false }` | 버튼 연타 막기 |
+
+둘의 다른 점은 하나입니다. `Debounce`는 값이 바뀔 때마다 기다리는 시간을 처음부터 다시 셉니다. 그래서 값이 계속 바뀌면 계속 기다립니다. `Throttle`은 기다리는 시간을 다시 세지 않습니다. 그래서 값이 계속 바뀌어도 `Time`마다 알림이 나갑니다.
+
+이 쪽에서 창은 알림을 붙잡아 두는 `Time`초 동안을 말합니다.
+
+**백엔드가 필요합니다**
+
+둘 다 quad-base에 있지만 시간을 재려면 백엔드가 있어야 합니다. quad-roblox는 `task.delay`와 `task.cancel`로 잽니다. 백엔드를 설치하지 않은 모듈에서는 처음 값이 바뀔 때 [`Quad0108`](../errors/06-module-backend.md#quad0108)이 납니다.
+
+이 쪽의 항목: [공통 계약](#공통-계약) · [`q.Debounce{...}`](#qdebounce) · [`q.Throttle{...}`](#qthrottle) · [옵션](#옵션) · [제어 핸들](#제어-핸들-gatehandle) · [`handle:Flush()`](#handleflush) · [`handle:Cancel()`](#handlecancel) · [팩토리 브로드캐스트](#팩토리-브로드캐스트-timedgate) · [`factory:Flush()`](#factoryflush) · [`factory:Cancel()`](#factorycancel) · [예제](#예제)
 
 ```luau
--- 01장의 설정 모듈: quad_base에 quad_roblox를 설치하고 타입을 다시 내보낸다(시작하기 01 참고)
-local q = require("@game/ReplicatedStorage/Client/UI/Quad")
-local QuadTypes = require("@game/ReplicatedStorage/roblox_packages/quad_types") -- 설정 모듈이 다시 내보내지 않는 타입(`QuadTypes.GateHandle` 등)
-type State<T> = q.State<T>
+-- 01장의 설정 모듈(시작하기 01 참고)
+const q = require("@game/ReplicatedStorage/Client/UI/Quad")
+-- 설정 모듈이 다시 내보내지 않는 타입(QuadTypes.GateHandle)을 쓸 때
+const QuadTypes = require("@game/ReplicatedStorage/roblox_packages/quad_types")
 ```
+
+이 쪽의 예시는 시간이 흐르는 것을 `task.delay`로 흉내 냅니다. `task.delay(0.1, f)`는 0.1초 뒤에 `f`를 부릅니다.
 
 ---
 
 ## 공통 계약
 
-`Debounce{...}` / `Throttle{...}`는 **팩토리**(`TimedGate`)를 돌려주고, `state:Apply(factory)`로 붙입니다. **`:Apply` 한 번이 게이트 노드 하나**를 만듭니다 — 자기 Blocker, 자기 타이머를 가집니다. 그래서 한 팩토리를 여러 State에 붙이면 게이트도 그만큼 생깁니다.
+`q.Debounce { ... }`와 `q.Throttle { ... }`는 `:Apply`에 넘길 팩토리를 돌려줍니다.
 
-- **`Debounce`**: 상류 신호가 올 때마다 창을 다시 엽니다 — 신호가 멎은 뒤에 통과.
-- **`Throttle`**: 창 길이가 고정입니다 — 신호가 창을 리셋하지 못합니다.
-- 구현은 하나이고 이 리셋 비트 하나만 다릅니다.
-- **같은 시각에 신호가 둘 오면** `Throttle`(`Leading = true`)은 첫 신호를 바로 통과시키고 둘째는 보류했다가 창이 끝날 때 통과시킵니다.
-- **창 끝과 같은 시각에 온 신호의 순서는 엔진 스케줄러에 달려 있습니다 — 계약이 아닙니다.** 창 끝 타이머가 먼저 도는지 신호가 먼저 도는지에 기대지 마세요.
+**`:Apply`할 때마다**
 
-**게이트는 통지만 유보합니다.** 창이 열려 있는 동안에도 `:Get()`은 언제나 상류의 최신 값을 돌려줍니다 — 값을 가리는 게 아니라 하류 알림을 미루는 것입니다.
+- `:Apply` 한 번에 따로 도는 게이트 하나가 생깁니다. 자기 시계를 따로 가집니다.
+- 그래서 팩토리 하나를 여러 `State`에 붙이면, 서로의 시간에 영향을 주지 않습니다.
 
-**게이트를 이어 붙이면 통지가 한 번 더 올 수 있습니다.** `source:Apply(q.Debounce { Time = 0.5 }):Apply(q.Debounce { Time = 0.25 })`처럼 게이트 뒤에 게이트를 잇고 뒤쪽 게이트에 **값을 읽지 않는** `Observer`를 직접 붙이면, 새 값이 없는데도 통지를 한 번 더 받고 뒤쪽 창도 다시 열릴 수 있습니다(콜백이 `:Get()`을 부르면 한 번). 하류 State·Effect는 같은 값을 삼키므로 값과 재실행에는 영향이 없습니다. [Blocker](06-blocker.md#blockeroff)를 이을 때와 같은 규칙입니다 — 통지 **횟수**가 아니라 값에 기대세요.
+**값과 알림**
 
-**통과시키는 도중 하류가 상류를 다시 `:Set`하면** — 하류 `Effect`가 자기 의존성을 되쓰는 경우(정의된 경로)엔 그 신호가 새로 모이기 시작한 보류 집합에 들어가 정책을 한 번 더 거칩니다 — 그 순간의 창 상태에 따라 바로 나가거나 다음 통과까지 보류되고, 창은 하나뿐입니다. 하류 `Observer`가 상류를 되먹이는 것은 정의되지 않은 동작입니다([Observer](../core/05-observer-effect.md#stateobserverfn)).
+- 붙잡는 것은 알림입니다. 값은 붙잡지 않습니다.
+- 창이 열려 있는 동안에도 `:Get()`은 최신 값을 돌려줍니다.
+- 창 안에서 값이 여러 번 바뀌면, 창이 끝날 때 알림이 한 번 나가고 지켜보는 쪽은 마지막 값을 읽습니다.
 
-`tostring`은 이름과 창 길이를 보여줍니다 — `Debounce(Time=0.3)`.
+**같은 때에 온 신호**
 
-**수명** — 게이트 노드는 상류를 약하게 구독하고 대기 타이머가 자기를 붙듭니다. 하류(호스트 인스턴스)가 파괴되면 **마지막 상류 신호 뒤 최대 2×`Time`** 안에 수거됩니다 — 단 상류가 `Time`보다 촘촘하게 **계속** 발화하면 창이 계속 다시 열려 그동안은 살아서 창 처리를 되풀이합니다. 모듈 수명의 상류(`RunService` 같은 것을 담은 `Source`)에 게이트를 걸었다면 호스트를 버릴 때 핸들 `:Cancel()`을 부르세요(예: `OnDestroyed`에서).
+- `Throttle`(`Leading = true`)에 같은 때 값이 두 번 바뀌면, 첫째는 바로 나가고 둘째는 창이 끝날 때 나갑니다.
+- 창이 끝나는 때와 같은 때 바뀐 값이 창 안에 드는지는 엔진에 달렸습니다. 거기에 기대지 않습니다.
+
+**하면 안 되는 것**
+
+- 알림 횟수에 기대지 않습니다. 값에 기댑니다. 게이트 뒤에 게이트를 이으면, 값을 읽지 않는 `Observer`가 새 값 없이 알림을 한 번 더 받을 수 있습니다([`Blocker`](./06-blocker.md#blockeroff)와 같습니다).
+- 알림을 받는 `Observer` 안에서 게이트 위쪽 값을 `:Set`하지 않습니다. 되써야 하면 `Effect`를 씁니다. `Effect`가 되쓴 값은 다시 같은 규칙으로 걸러집니다.
+- quad는 에러를 붙잡아 게이트를 되돌리지 않습니다. 알림을 받은 쪽이 에러를 낸 뒤의 게이트 동작에 기대지 않습니다. `Leading` 게이트가 첫 값을 한 번 바로 내보내지 않으면, 앞서 난 에러가 있는지 확인합니다.
+
+**언제 수거되나**
+
+- 게이트를 놓으면, 마지막으로 값이 바뀐 뒤 늦어도 `Time`의 두 배 안에 수거됩니다.
+- 위쪽 값이 `Time`보다 촘촘하게 계속 바뀌면 그동안은 수거되지 않습니다.
+- `RunService`처럼 계속 바뀌고 모듈 내내 사는 값에 게이트를 붙였으면, 화면을 버릴 때 [`handle:Cancel()`](#handlecancel)을 부릅니다. `q.OnDestroyed`에서 부르면 됩니다.
+
+**`tostring`**
+
+`tostring(q.Debounce { Time = 0.3 })`은 `Debounce(Time=0.3)`입니다.
 
 ---
 
-:::caution
-**타이머가 통과시키는 순간 하류가 던진 뒤의 게이트 상태는 정해져 있지 않습니다** — quad는 던진 사용자 콜백을 복구하지 않습니다([공통 계약](#공통-계약)). 지금의 동작은 관측일 뿐 계약이 아닙니다: 창 끝(또는 `MaxTime`)의 통과는 창을 닫은 뒤 하류로 보내므로, 그 통지를 받은 Observer가 던지면 게이트는 "창 없음·상류 차단 중" 상태로 다음 신호까지 남고, 다음 신호는 `Leading = true`여도 즉시 통과하지 못하고 보류돼 `Time` 뒤에 trailing으로 나갑니다 — leading edge 하나가 사라지는 셈이고, 관측된 범위에서는 그 한 번뿐이고 이후는 정상으로 돌아왔습니다(`Leading = false`면 겉으로 차이가 없습니다).
-:::
-
 ## `q.Debounce{...}`
 
-**시그니처**
+값이 멎은 뒤에 알림을 보내는 팩토리를 만듭니다.
 
 ```luau
 Debounce: (opts: DebounceOptions) -> TimedGate
 
 export type DebounceOptions = {
-    read Time: number | StateMarker<number>,
-    read Leading: boolean?, -- 기본 false
-    read Trailing: boolean?, -- 기본 true
-    read MaxTime: (number | StateMarker<number>)?,
-    read Handle: RefInMarker<GateHandle?>?, -- quad가 핸들을 넣어 주기만 하는 자리
+	read Time: number | StateMarker<number>,
+	read Leading: boolean?, -- 기본 false
+	read Trailing: boolean?, -- 기본 true
+	read MaxTime: (number | StateMarker<number>)?,
+	read Handle: RefInMarker<GateHandle?>?,
 }
 ```
 
-**반환** — `TimedGate` 팩토리. `state:Apply(factory)`의 결과 타입은 상류와 같은 `State<T>`이고 호출부가 명시합니다.
+| 인자 | 설명 |
+|---|---|
+| `opts` | 옵션 테이블. 각 옵션은 [옵션](#옵션)에 있습니다. |
+
+`:Apply`에 넘길 팩토리를 돌려줍니다. `state:Apply(factory)`는 값이 같은 `State<T>`를 돌려주니, 받는 줄에 타입을 적습니다.
+
+**알림이 나가는 때**
+
+| 옵션 | 알림 |
+|---|---|
+| 기본 | 값이 바뀐 뒤 `Time`초 동안 더 바뀌지 않으면 한 번 |
+| `Leading = true` | 창이 닫혀 있을 때 바뀌면 바로 한 번. 창 안에서 또 바뀌었으면 멎은 뒤 한 번 더 |
+| `Leading = true, Trailing = false` | 창이 닫혀 있을 때 바뀌면 바로 한 번. 창 안에서 바뀐 것은 버립니다. |
+| `MaxTime = m` | 위에 더해, 멎지 않아도 붙잡기 시작한 뒤 `m`초가 되면 한 번 |
+
+창 안에서 값이 바뀌면 창이 그때부터 다시 `Time`초 열립니다.
+
+**예시**
+
+```luau
+const search = q.Source("")
+const settled: q.State<string> = search:Apply(q.Debounce { Time = 0.3 })
+settled:Observer(function(target)
+	print(`검색: "{target:Get()}"`)
+end):Subscribe()
+--> 검색: ""
+
+search:Set("q")
+task.delay(0.1, function() search:Set("qu") end)
+task.delay(0.2, function() search:Set("qua") end)
+task.delay(1.0, function() search:Set("quad") end)
+-- 0.5초: 0.2초에 친 뒤로 0.3초 동안 멎었다
+--> 검색: "qua"
+-- 1.3초
+--> 검색: "quad"
+```
+
+---
 
 ## `q.Throttle{...}`
 
-**시그니처**
+`Time`초에 많아야 한 번 알림을 보내는 팩토리를 만듭니다.
 
 ```luau
 Throttle: (opts: ThrottleOptions) -> TimedGate
 
 export type ThrottleOptions = {
-    read Time: number | StateMarker<number>,
-    read Leading: boolean?, -- 기본 true
-    read Trailing: boolean?, -- 기본 true
-    read Handle: RefInMarker<GateHandle?>?, -- quad가 핸들을 넣어 주기만 하는 자리
+	read Time: number | StateMarker<number>,
+	read Leading: boolean?, -- 기본 true
+	read Trailing: boolean?, -- 기본 true
+	read Handle: RefInMarker<GateHandle?>?,
 }
 ```
 
-`MaxTime`이 없다는 것만 `DebounceOptions`와 다릅니다.
+| 인자 | 설명 |
+|---|---|
+| `opts` | 옵션 테이블. `Debounce`와 같고 `MaxTime`만 없습니다. |
+
+`:Apply`에 넘길 팩토리를 돌려줍니다.
+
+**알림이 나가는 때**
+
+| 옵션 | 알림 |
+|---|---|
+| 기본 | 창이 닫혀 있을 때 바뀌면 바로 한 번. 창 안에서 또 바뀌었으면 창이 끝날 때 한 번 |
+| `Leading = false` | 창 안에서 바뀐 것을 창이 끝날 때 한 번 |
+| `Trailing = false` | 창이 닫혀 있을 때 바뀌면 바로 한 번. 창 안에서 바뀐 것은 버립니다. |
+
+창 안에서 값이 바뀌어도 창은 다시 열리지 않습니다. 창이 끝나며 알림이 나가면, 그때부터 새 창이 열립니다.
+
+**예시**
+
+```luau
+const scroll = q.Source(0)
+const shown: q.State<number> = scroll:Apply(q.Throttle { Time = 0.32 })
+shown:Observer(function(target)
+	print("그리기:", target:Get())
+end):Subscribe()
+--> 그리기: 0
+
+-- 0.1초마다 여덟 번 바뀐다
+for i = 1, 8 do
+	task.delay(i * 0.1, function()
+		scroll:Set(i * 10)
+	end)
+end
+--> 그리기: 10
+--> 그리기: 40
+--> 그리기: 70
+--> 그리기: 80
+```
+
+0.1초에 바뀐 10은 바로 나갑니다. 그 뒤로는 0.42초, 0.74초, 1.06초에 창이 끝나며 그때의 마지막 값이 나갑니다.
 
 ---
 
 ## 옵션
 
-모르는 키는 조용히 무시됩니다. `q.debug = true`면 모르는 옵션 키(오타·옛 이름)를 한 줄로 알려 줍니다 — 정본은 [`q.debug`](../core/01-quad-module.md#qdebug).
+| 옵션 | Debounce 기본값 | Throttle 기본값 | 설명 |
+|---|---|---|---|
+| `Time` | 꼭 줍니다 | 꼭 줍니다 | 창의 길이(초). 숫자나 `State<number>` |
+| `Leading` | `false` | `true` | 창이 닫혀 있을 때 바뀐 값을 바로 내보낼지 |
+| `Trailing` | `true` | `true` | 창이 끝날 때 붙잡아 둔 것을 내보낼지 |
+| `MaxTime` | nil | 없는 옵션 | 멎지 않아도 이 시간 안에는 내보냅니다. 숫자나 `State<number>` |
+| `Handle` | nil | nil | 게이트를 손으로 다룰 [제어 핸들](#제어-핸들-gatehandle)을 받을 `Ref` |
 
-| 옵션 | 타입 | Debounce 기본값 | Throttle 기본값 | 설명 |
-|---|---|---|---|---|
-| `Time` | `number \| State<number>` | **필수** | **필수** | 창 길이(초). 음수·NaN·`math.huge` 거부(무한 창은 `Flush`로만 닫혀 쓸모가 없습니다). `0`은 허용되지만 "즉시"가 아니라 백엔드 타이머의 다음 재개점(Roblox `task.delay(0)`은 다음 프레임 근방)으로 미뤄질 수 있습니다 — mock 백엔드에선 같은 `advanceTime(0)` 안에서 발화합니다 |
-| `Leading` | `boolean?` | `false` | `true` | 창이 열릴 때 첫 신호를 즉시 통과시킬지 |
-| `Trailing` | `boolean?` | `true` | `true` | 창이 닫힐 때 보류분을 통과시킬지 |
-| `MaxTime` | `(number \| State<number>)?` | `nil` | **없는 옵션** | 신호가 안 끊겨도, 보류가 시작된 뒤 최대 이만큼 안에 강제 통과. 강제 통과는 창을 다시 열지 않으므로 `MaxTime < Time`이면 통과 간격이 `Time`보다 짧아지고(`Time` 1·`MaxTime` 0.5·0.25초 간격 신호 → 0.5초마다), `MaxTime` 0이면 신호마다 다음 타이머 틱에 통과합니다. 걸린 캡은 원래 지연을 유지하고 다음 캡부터 새 `State` 값을 씁니다 |
-| `Handle` | `RefInMarker<GateHandle?>?` | `nil` | `nil` | 수동 제어 핸들을 받을 Ref |
+모르는 키는 에러 없이 무시합니다. [`q.debug`](../core/01-quad-module.md#qdebug)를 켜면 모르는 키를 한 줄로 알려 줍니다.
 
-- 기본값을 적용한 결과 `Leading`과 `Trailing`이 **둘 다 `false`가 되면 에러**입니다 — 아무것도 통과하지 못하므로. `Debounce`는 `Leading`의 기본값이 `false`라서 `Trailing = false` 하나만 줘도 여기에 해당합니다 — 그때는 `Leading = true`를 같이 주세요.
-- `MaxTime`은 **`Debounce` 전용**입니다. `Throttle`은 이미 `Time`마다 통과시키므로 옵션 자체가 거부됩니다.
-- `MaxTime` 타이머는 **뭔가 보류됐고 `Trailing`이 그걸 통과시킬 수 있을 때만** 걸립니다. `Trailing = false`인 Debounce에 `MaxTime`을 줘도 아무 일도 하지 않습니다 — 읽지도 않으므로 그 자리의 `State`는 검증되지도, 계산되지도 않습니다. 그리고 그 타이머는 통과 시점이 아니라 **그다음 보류되는 신호**부터 잽니다 — 신호가 쉬지 않고 들어올 때 실제 통과 간격은 `MaxTime`에 "통과 뒤 다음 신호까지의 틈"이 더해집니다(0.1초마다 신호에 `MaxTime = 1`이면 1.0~1.1초).
-- `Time`/`MaxTime`에 `State`를 줘도 **구독하지 않습니다** — 필요할 때 읽습니다. `Time`은 **창을 열 때마다**(신호가 창을 열 때, 창 끝 통과 뒤 다시 열 때, `Flush` 뒤) 읽고, `MaxTime`은 상류 신호가 들어올 때 읽습니다. 이미 걸린 타이머는 자기 지연을 유지하므로, 값을 바꾸면 **다음에 여는 창부터** 반영됩니다(신호가 없어도 창 끝 통과 뒤 다시 여는 창은 새 값으로 열립니다).
+**`Time`**
 
-`Handle`은 Ref 입력 마커 `RefInMarker<GateHandle?>`로 받습니다([07장](../core/07-ref.md#ref를-받는-자리--마커와-뷰)) — 다른 `T`의 `Ref`(예: `q.Ref<<Frame?>>(nil)`)는 타입 검사에서 거부됩니다. 이전에는 전체형 `Ref<GateHandle?>?`라 옵셔널 자리에서 타입 인자가 검사되지 않아 런타임 가드(위 `Quad0047`)에서야 걸렸습니다.
+- 음수, NaN, `math.huge`는 받지 않습니다.
+- `0`은 받습니다. 다만 바로 나가지 않고, Roblox에서는 다음 프레임 즈음에 나갈 수 있습니다.
 
-**옵션 게이트(팩토리를 부르는 줄에서 던집니다).** 이름 자리(`Debounce`/`Throttle`)는 부른 쪽에 따라 바뀝니다.
+**`Leading`과 `Trailing`**
 
+- 기본값을 채운 뒤 둘 다 `false`면 에러입니다. 아무것도 나가지 않기 때문입니다.
+- `Debounce`는 `Leading`의 기본값이 `false`라서, `Trailing = false`만 주면 에러입니다. `Leading = true`를 함께 줍니다.
+
+**`MaxTime`**
+
+- `Debounce`에만 있습니다. `Throttle`에 주면 에러입니다.
+- 붙잡아 둔 것이 있고 `Trailing`이 `true`일 때만 셉니다. `Trailing = false`면 아무 일도 하지 않고, 값을 읽지도 검사하지도 않습니다.
+- 내보낸 시점이 아니라 그다음 붙잡은 값부터 셉니다. 그래서 값이 쉬지 않고 바뀌면 실제 간격은 `MaxTime`에 그 틈이 더해집니다. 0.1초마다 바뀌고 `MaxTime = 1`이면 1.0초에서 1.1초 사이입니다.
+- `MaxTime`으로 내보낸 뒤에는 창을 다시 `Time`만큼 열지 않습니다. 그래서 `MaxTime`이 `Time`보다 짧으면 간격도 `Time`보다 짧아집니다. `MaxTime = 0`이면 값이 바뀔 때마다 다음 타이머 때 나갑니다.
+
+**`Time`과 `MaxTime`에 `State<number>`를 주면**
+
+- 지켜보지 않고, 필요할 때 읽습니다.
+- `Time`은 창을 열 때마다 읽습니다. 값이 바뀌어 창을 열 때, 창이 끝나 다시 열 때, `Flush` 뒤입니다.
+- `MaxTime`은 값이 바뀔 때마다 읽습니다.
+- 이미 재고 있는 시간은 그대로 갑니다. 바꾼 값은 다음에 여는 창부터 씁니다.
+
+**`Handle`**
+
+- `q.Ref<<QuadTypes.GateHandle?>>(nil)`을 넘깁니다.
+- `--!strict`에서 다른 타입의 `Ref`(예: `q.Ref<<Frame?>>(nil)`)는 타입 에러입니다([Ref를 받는 자리](../core/07-ref.md#ref를-받는-자리--마커와-뷰)).
+
+**에러**
+
+옵션 에러는 `q.Debounce`나 `q.Throttle`을 부른 줄에서 납니다. 메시지의 이름 자리는 부른 쪽에 따라 바뀝니다.
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0045`](../errors/01-core-reactive.md#quad0045) | `opts`가 테이블이 아닐 때 |
+| [`Quad0040`](../errors/01-core-reactive.md#quad0040) | `Time`이 없을 때 |
+| [`Quad0041`](../errors/01-core-reactive.md#quad0041) | `Time`이나 `MaxTime`이 음수, NaN, `math.huge`이거나 숫자도 `State`도 아닐 때 |
+| [`Quad0042`](../errors/01-core-reactive.md#quad0042) | `Leading`이나 `Trailing`이 불리언이 아닐 때 |
+| [`Quad0047`](../errors/01-core-reactive.md#quad0047) | `Handle`이 `Ref`가 아닐 때 |
+| [`Quad0048`](../errors/01-core-reactive.md#quad0048) | `Leading`과 `Trailing`이 둘 다 `false`일 때 |
+| [`Quad0046`](../errors/01-core-reactive.md#quad0046) | `Throttle`에 `MaxTime`을 줄 때 |
+| [`Quad0039`](../errors/01-core-reactive.md#quad0039) | `Time`이나 `MaxTime`에 준 `State`의 값이 읽는 때에 맞지 않을 때 |
+| [`Quad0018`](../errors/01-core-reactive.md#quad0018) | `:Apply`를 부른 것이 `State`가 아닐 때 |
+| [`Quad0044`](../errors/01-core-reactive.md#quad0044) | 이미 채워진 `Handle`을 넘겨 `:Apply`할 때 |
+
+`Quad0039`가 나는 줄은 읽는 때에 따라 다릅니다.
+
+| 읽는 때 | 에러가 나는 곳 |
+|---|---|
+| 값이 바뀌어 창을 열 때 | 그 `:Set` 줄 |
+| `Flush` 뒤 창을 다시 열 때 | 그 `Flush` 줄 |
+| 창이 끝나 다시 열 때 | 타이머 안. Roblox에서는 `task`의 에러 출력으로 보입니다. |
+
+`Time`이나 `MaxTime`에 넘긴 `State`가 음수나 nil이 되지 않게 합니다. quad는 이 에러를 붙잡아 게이트를 되돌리지 않습니다.
+
+**예시**
+
+`MaxTime`은 값이 멎지 않아도 알림을 내보냅니다.
+
+```luau
+const typed = q.Source(0)
+const saved: q.State<number> = typed:Apply(q.Debounce { Time = 0.3, MaxTime = 0.75 })
+saved:Observer(function(target)
+	print("임시 저장:", target:Get())
+end):Subscribe()
+--> 임시 저장: 0
+
+-- 0.1초마다 열다섯 번 바뀐다
+for i = 1, 15 do
+	task.delay(i * 0.1, function()
+		typed:Set(i * 10)
+	end)
+end
+-- 0.85초: 0.1초부터 붙잡은 지 0.75초
+--> 임시 저장: 80
+-- 1.65초: 0.9초부터 붙잡은 지 0.75초
+--> 임시 저장: 150
 ```
-Quad0045 Debounce: options must be a table (got nil)
-Quad0040 Debounce: Time is required (a number of seconds or a State<number>)
-Quad0041 Debounce: Time must be a non-negative number less than math.huge, or a State<number> (got -1)
-Quad0042 Debounce: Leading must be a boolean (got number)
-Quad0047 Debounce: Handle must be a Ref (got table)
-Quad0048 Debounce: Leading and Trailing both false would pass nothing through
-Quad0046 Throttle: MaxTime is Debounce-only (a throttle already passes every Time)
-```
 
-`Time`/`MaxTime`에 State를 준 경우엔 값이 실제로 **읽히는 시점**에 한 번 더 검사합니다. 신호가 여는 창의 `Time`과 `MaxTime`은 그 `:Set` 줄에서, `Flush` 뒤 다시 여는 창은 그 `Flush` 줄에서, 창 끝 통과 뒤 다시 여는 창은 **타이머 콜백 안에서** 던집니다(Roblox라면 `task` 콜백의 에러 출력). 던진 뒤의 상태는 계약이 아니고 관측입니다([State](../core/03-state.md)의 "던진 콜백은 감싸지 않는다" 규칙 그대로): `:Set` 줄에서 던지면 상태를 바꾸기 전이라 게이트는 그대로이고, 그 신호의 출처는 버려지지 않습니다(leading이면 이미 통과했고, 아니면 보류 집합에 남아 다음 통과에 실려 나갑니다) — 던진 자리가 상류 `:Set`의 전파 파동 안이라 같은 원천의 다른 구독자 중 뒤에 오는 것은 그 신호를 받지 못합니다. 타이머 콜백에서 던지면 그 창의 보류분은 이미 나간 뒤이고, 게이트는 다음 신호까지 창 없이 막힌 채 남습니다 — 다음 신호는 보류됐다가 그 신호가 연 창 끝에 나가며 회복됩니다(`Leading` 게이트는 leading 한 번을 잃습니다). 이때의 메시지는 조금 다릅니다(그 자리엔 `State<number>` 갈래가 없으므로).
-
-```
-Quad0039 Debounce: Time must be a non-negative number less than math.huge (got string)
-```
-
-`:Apply` 대상이 State가 아니면 그 `:Apply` 줄에서 막습니다.
-
-```
-Quad0018 Debounce: Apply target must be a State (got table)
-```
+`MaxTime`이 없으면 1.8초에 `150` 한 번만 나갑니다.
 
 ---
 
 ## 제어 핸들 (`GateHandle`)
 
-`Handle`에 `q.Ref<<QuadTypes.GateHandle?>>(nil)`를 넘기면 **`:Apply` 시점에** 그 Ref가 제어 핸들로 채워집니다(마운트 시점이 아닙니다).
+`Handle` 옵션에 넘긴 `Ref`에는 `:Apply`하는 그 자리에서 제어 핸들이 담깁니다. 화면에 꽂을 때가 아닙니다. `ref:Unwrap()`으로 꺼내 씁니다.
 
-```luau continue
+```luau
 export type GateHandle = {
-    read Flush: (self: GateHandle) -> (),
-    read Cancel: (self: GateHandle) -> (),
+	read Flush: (self: GateHandle) -> (),
+	read Cancel: (self: GateHandle) -> (),
 }
 ```
 
-**Ref 하나는 `:Apply` 하나를 가리킵니다.** 이미 채워진 Ref를 다시 넘기면 — 팩토리를 재사용하며 같은 Handle을 쓰는 경우가 전형적입니다 — 그 `:Apply` 자리에서 에러가 납니다. 기본값이 `nil`이 아닌 Ref도 같은 이유로 거부됩니다.
+**하면 안 되는 것**
 
+- `Ref` 하나는 `:Apply` 하나에만 씁니다. 팩토리를 여러 `State`에 붙이며 같은 `Handle`을 넘기면 둘째 `:Apply`에서 [`Quad0044`](../errors/01-core-reactive.md#quad0044)가 납니다.
+- 처음 값이 nil이 아닌 `Ref`도 같은 에러가 납니다.
+
+게이트 여럿을 한꺼번에 다루려면 `Handle` 대신 [팩토리 브로드캐스트](#팩토리-브로드캐스트-timedgate)를 씁니다.
+
+---
+
+## `handle:Flush()`
+
+붙잡아 둔 알림을 지금 내보냅니다.
+
+```luau
+Flush: (self: GateHandle) -> ()
 ```
-Quad0044 Debounce: Handle is already filled - one Handle Ref per :Apply (make a new Ref, or drop Handle and use the factory's :Flush()/:Cancel() broadcast; a Ref with a non-nil default is rejected the same way)
+
+아무것도 돌려주지 않습니다.
+
+**동작**
+
+- 붙잡아 둔 것이 있으면 지금 내보내고, 창을 지금부터 다시 엽니다.
+- 붙잡아 둔 것이 없으면 아무것도 하지 않습니다. 열린 창도 그대로 둡니다.
+
+**하면 안 되는 것**
+
+- 이 게이트가 내보낸 알림을 받는 함수 안에서, 같은 게이트의 `Flush`나 `Cancel`을 부르지 않습니다. 팩토리 브로드캐스트로 불러도 같습니다. 그 함수 밖에서 부릅니다.
+- [`q.debug`](../core/01-quad-module.md#qdebug)를 켜면 이런 호출을 한 줄로 알려 줍니다. 동작은 그대로입니다.
+
+**예시**
+
+```luau
+const search = q.Source("")
+const handle = q.Ref<<QuadTypes.GateHandle?>>(nil)
+const settled: q.State<string> = search:Apply(q.Debounce { Time = 0.3, Handle = handle })
+settled:Observer(function(target)
+	print(`검색: "{target:Get()}"`)
+end):Subscribe()
+--> 검색: ""
+
+search:Set("quad")
+handle:Unwrap():Flush() -- 0.3초를 기다리지 않는다
+--> 검색: "quad"
+handle:Unwrap():Flush() -- 붙잡은 것이 없어 아무것도 하지 않는다
 ```
 
-여러 게이트를 한꺼번에 제어하려면 Handle 대신 팩토리 브로드캐스트를 쓰십시오.
+---
 
-### `handle:Flush()`
+## `handle:Cancel()`
 
-**시그니처** — `Flush: (self: GateHandle) -> ()`
+붙잡아 둔 알림을 버리고 창을 닫습니다.
 
-보류분이 있으면 **지금 통과시키고** 창을 다시 엽니다. 보류분이 없으면 진짜 no-op입니다 — 돌고 있는 창을 건드리지 않습니다.
+```luau
+Cancel: (self: GateHandle) -> ()
+```
 
-### `handle:Cancel()`
+아무것도 돌려주지 않습니다.
 
-**시그니처** — `Cancel: (self: GateHandle) -> ()`
+**동작**
 
-보류분을 **버리고** idle로 돌아갑니다. 전파가 일어나지 않습니다. 상류의 값 자체는 그대로이므로 `:Get()`은 여전히 최신 값입니다 — 버려지는 것은 통지입니다.
+- 알림은 나가지 않습니다.
+- 값은 그대로라 `:Get()`은 최신 값을 돌려줍니다. 버리는 것은 알림입니다.
+- 그다음 바뀐 값은 처음처럼 걸러집니다.
 
-**flush 도중에 부르지 마세요.** 이 게이트가 값을 내보내는 도중(창 끝 통과·`MaxTime`·`handle:Flush()`, 그리고 leading 통과 — 상류 `:Set` 줄 안에서 바로 내보내는 것) 그 통지를 받은 하류 콜백 안에서 **같은 게이트**의 `Cancel`이나 `Flush`를 부르는 것은 **정의되지 않은 동작**입니다(팩토리 브로드캐스트로 부르는 것도 같습니다). 관측(계약 아님): 지금은 `Cancel`이 끝난 뒤 내보내던 쪽이 창을 다시 열어, 다음 leading 신호가 `Time` 하나를 더 기다렸다가 저절로 돌아옵니다. 취소는 그 콜백 밖에서 하세요. [`q.debug`](../core/01-quad-module.md#qdebug)를 켜면 이런 `Cancel`과 `Flush`가 한 줄로 드러납니다(동작은 그대로) — `Debounce: handle:Cancel() was called from a callback this gate's own flush reached (undefined - the window may reopen); call it outside that callback`(`Flush`면 `handle:Flush()`; `Flush`와 leading 통과도 알립니다).
+이 게이트가 내보낸 알림을 받는 함수 안에서 부르지 않습니다([`handle:Flush()`](#handleflush)와 같습니다).
+
+**예시**
+
+```luau
+const search = q.Source("")
+const handle = q.Ref<<QuadTypes.GateHandle?>>(nil)
+const settled: q.State<string> = search:Apply(q.Debounce { Time = 0.3, Handle = handle })
+settled:Observer(function(target)
+	print(`검색: "{target:Get()}"`)
+end):Subscribe()
+--> 검색: ""
+
+search:Set("quad")
+handle:Unwrap():Cancel()
+print(settled:Get()) --> quad
+-- 0.3초가 지나도 알림은 나가지 않는다
+```
 
 ---
 
 ## 팩토리 브로드캐스트 (`TimedGate`)
 
-```luau continue
+`q.Debounce`와 `q.Throttle`이 돌려준 팩토리에도 `Flush`와 `Cancel`이 있습니다. 그 팩토리로 만든 게이트 모두에 한꺼번에 부릅니다.
+
+```luau
 export type TimedGate = {
-    read Flush: (self: TimedGate) -> (),
-    read Cancel: (self: TimedGate) -> (),
-    read __apply: (self: any, state: any) -> any,
+	read Flush: (self: TimedGate) -> (),
+	read Cancel: (self: TimedGate) -> (),
+	read __apply: (self: any, state: any) -> any,
 }
 ```
 
-### `factory:Flush()`
+팩토리는 자기가 만든 게이트를 붙잡아 두지 않습니다. 게이트를 놓으면 목록에서도 빠집니다.
 
-그 팩토리가 만든 **모든 게이트**에 `Flush`를 전파합니다. 팩토리는 자기가 만든 게이트를 약한 키로만 붙들고 있으므로, 이 목록이 게이트를 살려두지는 않습니다.
+---
 
-### `factory:Cancel()`
+## `factory:Flush()`
 
-같은 방식으로 모든 게이트에 `Cancel`을 전파합니다.
+그 팩토리로 만든 게이트 모두에 [`handle:Flush()`](#handleflush)를 부릅니다.
+
+```luau
+Flush: (self: TimedGate) -> ()
+```
+
+**예시**
+
+```luau
+const gate = q.Throttle { Time = 0.5, Leading = false }
+const x = q.Source(0)
+const y = q.Source(0)
+const shownX: q.State<number> = x:Apply(gate)
+const shownY: q.State<number> = y:Apply(gate)
+
+local calls = 0
+shownX:Observer(function()
+	calls += 1
+end):Subscribe()
+shownY:Observer(function()
+	calls += 1
+end):Subscribe()
+calls = 0
+
+x:Set(10)
+y:Set(20)
+print(calls) --> 0
+gate:Flush() -- 0.5초를 기다리지 않는다
+print(calls) --> 2
+```
+
+게이트 둘에 하나씩 알림이 나갔습니다. 어느 게이트가 먼저인지는 정해져 있지 않습니다.
+
+---
+
+## `factory:Cancel()`
+
+그 팩토리로 만든 게이트 모두에 [`handle:Cancel()`](#handlecancel)을 부릅니다.
+
+```luau
+Cancel: (self: TimedGate) -> ()
+```
+
+**예시**
+
+```luau
+const gate = q.Debounce { Time = 0.3 }
+const x = q.Source(0)
+const shownX: q.State<number> = x:Apply(gate)
+shownX:Observer(function(target)
+	print("x:", target:Get())
+end):Subscribe()
+--> x: 0
+
+x:Set(10)
+gate:Cancel()
+-- 0.3초가 지나도 알림은 나가지 않는다
+print(shownX:Get()) --> 10
+```
 
 ---
 
 ## 예제
 
-```luau continue
--- 검색창 디바운스(0.3초, 1초마다는 강제 통과) + 수동 제어 핸들
-local searchInput = q.Source("")
-local handle = q.Ref<<QuadTypes.GateHandle?>>(nil)
-local debounced: State<string> = searchInput:Apply(q.Debounce {
-    Time = 0.3,
-    MaxTime = 1.0,
-    Handle = handle,
+검색창 하나에 디바운스를 붙이고, 엔터를 치면 기다리지 않고 바로 검색합니다. 입력이 1초 넘게 이어지면 그사이에도 한 번 검색합니다.
+
+```luau
+const searchInput = q.Source("")
+const handle = q.Ref<<QuadTypes.GateHandle?>>(nil)
+const debounced: q.State<string> = searchInput:Apply(q.Debounce {
+	Time = 0.3,
+	MaxTime = 1.0,
+	Handle = handle,
 })
 
--- Observer 콜백은 값이 아니라 대상 State 핸들을 받는다 — 값은 :Get()으로 읽는다.
--- 구독을 유지하려면 :Subscribe()(또는 숫자 키 자리에 넣어 인스턴스에 바인딩)해야 한다.
-debounced:Observer(function(target)
-    print("API 검색 실행:", target:Get())
-end):Subscribe()
+const box = q.Elem "TextBox" {
+	Text = searchInput,
+	FocusLost = function(enterPressed: boolean)
+		if enterPressed then
+			handle:Unwrap():Flush()
+		end
+	end,
 
-searchInput:Set("a")
-searchInput:Set("ab") -- 창 안이라 통지 없음. 다만 debounced:Get()은 이미 "ab"
--- 0.3초 뒤 "ab"가 통지된다
-
-handle:Unwrap():Flush() -- 기다리지 않고 지금 내보낸다(보류분이 없으면 no-op)
-handle:Unwrap():Cancel() -- 보류분을 버린다(통지 없음)
-```
-
-```luau continue
--- 스크롤 위치 스로틀(0.1초 고정 창) — 팩토리 브로드캐스트로 한꺼번에 제어
-local scrollGate = q.Throttle { Time = 0.1 }
-local scrollRaw = q.Source(0)
-local scrollPos: State<number> = scrollRaw:Apply(scrollGate)
-
-scrollGate:Flush() -- 이 팩토리가 만든 게이트 전부
-scrollGate:Cancel()
+	debounced:Observer(function(target)
+		print("검색:", target:Get())
+	end),
+}
 ```
 
 ---
 
 ## 관련
 
-- [Ref](../core/07-ref.md) — `Handle`이 받는 `Ref`, 그리고 [`ref:Unwrap()`](../core/07-ref.md#refunwrap)
-- [네트워크·입력 브리지](../../how-to/04-network-and-input-bridge.md) — 바깥 이벤트를 반응형 그래프로 들여올 때
+- [Ref](../core/07-ref.md): `Handle`이 받는 `Ref`와 [`ref:Unwrap()`](../core/07-ref.md#refunwrap)
+- [Blocker](./06-blocker.md): 시간 대신 손으로 알림을 붙잡을 때
+- [네트워크·입력 브리지](../../how-to/04-network-and-input-bridge.md): 바깥 이벤트를 `Source`로 들여올 때
 - [2.x에서 옮겨오기](../../how-to/08-migrating-from-v1.md)

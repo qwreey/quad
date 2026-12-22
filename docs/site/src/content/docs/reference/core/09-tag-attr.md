@@ -3,462 +3,633 @@ title: Tag / Attr
 description: 숫자 키 값 객체 둘 — 태그 집합과 속성 그룹, AttrKey와 타입드 스칼라 슈가
 ---
 
-`Tag`와 `Attr`은 props의 **숫자 키 자리에 놓는 값 객체**입니다. 인스턴스에 이름표를 붙이고(`Tag`), 이름 붙은 값을 심습니다(`Attr`). 둘 다 불변이고, 모든 연산이 새 값을 돌려줍니다.
+인스턴스에 CollectionService 태그를 붙이는 `Tag`와, Attribute를 심는 `Attr`입니다. 둘 다 숫자 키 자리에 놓습니다.
 
-`Modifier`와 달리 이 둘은 프로퍼티가 아니라 **엔진의 별도 채널**로 갑니다. quad-base는 그 채널을 직접 건드리지 않고 주입된 엔진 op 셋(`addTag`/`removeTag`/`setAttr`)에 넘깁니다 — 백엔드가 그걸 채웁니다. Roblox 백엔드는 각각 `CollectionService`와 `SetAttribute`로 이어집니다.
+| 하려는 것 | 항목 |
+|---|---|
+| 태그 붙이기 | [`q.Tag(...names)`](#qtagnames) |
+| 태그에 이름을 더하거나 빼기 | [`tag:Added`](#tagaddednames), [`tag:Removed`](#tagremovednames), [`q.Tag.Merged`](#qtagmergedtags) |
+| 태그에 이름이 있는지 보기 | [`tag:Contains`](#tagcontainsnames), [`for name in tag`](#for-name-in-tag) |
+| Attribute 심기 | [`q.Attr(...)`](#qattr), [`q.StringAttr`](#qstringattrname-value), [`q.NumberAttr`](#qnumberattrname-value), [`q.BooleanAttr`](#qbooleanattrname-value) |
+| Attribute 지우기 | [삭제 규칙](#삭제-규칙--none만이-지운다) |
+| `Attr` 여럿 합치기 | [`q.Attr.Merged`](#qattrmerged), [`q.Attr.Overridden`](#qattroverridden) |
+| `Color3`처럼 엔진 고유 타입의 Attribute | [`q.AttrKey(name)`](#qattrkeyname) |
 
-:::note
-백엔드를 설치하기 전에 `Tag`/`Attr`을 실제로 인스턴스에 적용하면 "아직 설치되지 않았다"는 안내 에러가 납니다. 값을 만들고 합성하는 것 자체는 백엔드 없이도 됩니다.
-:::
+쓰는 법은 [시작하기 05장](/getting-started/05-tag-attr/)에 있습니다.
 
-이 페이지의 심볼: [`q.Tag`](#qtagnames) · [`tag:Added`](#tagaddednames) · [`tag:Removed`](#tagremovednames) · [`tag:Contains`](#tagcontainsnames) · [`for name in tag`](#for-name-in-tag) · [`tag:Apply`](#tagapplyfactory) · [`q.Tag.Merged`](#qtagmergedtags) · [`q.Attr`](#qattr) · [`attr:NameMap`](#attrnamemap) · [`q.Attr.Merged`](#qattrmerged) · [`q.Attr.Overridden`](#qattroverridden) · [`q.AttrKey`](#qattrkeyname) · [`q.StringAttr`](#qstringattrname-value) · [`q.NumberAttr`](#qnumberattrname-value) · [`q.BooleanAttr`](#qbooleanattrname-value)
+`Tag`와 `Attr`은 바뀌지 않습니다. 더하고 합치는 메서드는 모두 새 값을 돌려줍니다.
 
-이 페이지의 모든 예제는 아래 프롤로그를 전제합니다.
+**백엔드**
+
+값을 만들고 합치는 것은 백엔드 없이도 됩니다. 인스턴스에 놓아 실제로 붙이거나 심을 때는 백엔드가 있어야 하고, 없으면 [`Quad0108`](/reference/errors/06-module-backend/#quad0108)이 납니다. quad-roblox는 `CollectionService`와 `SetAttribute`로 붙이고 심습니다.
+
+이 쪽의 항목: [`q.Tag`](#qtagnames) · [`tag:Added`](#tagaddednames) · [`tag:Removed`](#tagremovednames) · [`tag:Contains`](#tagcontainsnames) · [`for name in tag`](#for-name-in-tag) · [`tag:Apply`](#tagapplyfactory) · [`q.Tag.Merged`](#qtagmergedtags) · [`q.Attr`](#qattr) · [`attr:NameMap`](#attrnamemap) · [`q.Attr.Merged`](#qattrmerged) · [`q.Attr.Overridden`](#qattroverridden) · [`q.AttrKey`](#qattrkeyname) · [`q.StringAttr`](#qstringattrname-value) · [`q.NumberAttr`](#qnumberattrname-value) · [`q.BooleanAttr`](#qbooleanattrname-value)
 
 ```luau
--- 01장의 설정 모듈: quad_base에 quad_roblox를 설치하고 타입을 다시 내보낸다(시작하기 01 참고)
-local q = require("@game/ReplicatedStorage/Client/UI/Quad")
-local QuadTypes = require("@game/ReplicatedStorage/roblox_packages/quad_types") -- 설정 모듈이 다시 내보내지 않는 타입(`QuadTypes.None` 등)
+-- 01장의 설정 모듈(시작하기 01 참고)
+const q = require("@game/ReplicatedStorage/Client/UI/Quad")
+-- 설정 모듈이 다시 내보내지 않는 타입(QuadTypes.None)을 쓸 때
+const QuadTypes = require("@game/ReplicatedStorage/roblox_packages/quad_types")
 ```
 
 ---
 
 ## Tag
 
-`Tag`는 **이름의 집합**입니다. 순서가 없고 중복이 없습니다.
+`Tag`는 이름의 집합입니다. 순서가 없고, 같은 이름을 두 번 적어도 하나입니다.
 
 ```luau skip
 type TagNames = string | { read [number]: TagNames } | TagMarker
-
-type Tag = {
-    read __quadTag: true,
-    read Added: (self: Tag, names: TagNames) -> Tag,
-    read Removed: (self: Tag, names: TagNames) -> Tag,
-    read Contains: (self: Tag, ...string) -> boolean,
-    read Apply: <U>(self: Tag, factory: (Tag) -> U) -> U,
-}
 ```
 
-이름 자리에는 어디서나 셋 중 하나가 옵니다 — **문자열**, **다른 `Tag`**(그 집합 전체), 또는 **그것들의 평범한 리스트**(중첩 가능). 세 문을 하나가 지키므로 생성자든 `:Added`든 규칙이 같습니다.
+**이름 자리에 오는 것**
 
-```
-Quad0200 Tag: names must be strings, Tags, or a plain {...} list of those (got {typeof(v)})
-```
+`q.Tag`, `:Added`, `:Removed`의 이름 자리는 규칙이 같습니다.
 
-빈 문자열은 태그 이름이 아닙니다 — `Quad0199 Tag: names must be strings - an empty string is not a tag name`.
+| 오는 것 | 뜻 |
+|---|---|
+| 문자열 | 그 이름 |
+| 다른 `Tag` | 그 집합 전체 |
+| 위 둘의 리스트 `{ ... }` | 리스트 안의 것 모두. 몇 단계든 중첩할 수 있습니다. |
+| 인자 자리의 nil | 아무것도 더하지 않습니다. 뒤의 인자는 그대로 셉니다. |
 
-**참조 계수로 붙습니다.** 한 인스턴스의 여러 자리에서 같은 이름을 얹으면 자리마다 세어지고, 마지막 자리가 물러날 때 비로소 엔진에서 떨어집니다(엔진 호출은 이름당 정확히 한 번이지만 묶이는 단위는 **한 자리의 한 전이**라, 한 파동이 여러 자리를 건드리면 호출은 자리 수만큼 나뉩니다; 관측 — 계약 아님). 세는 것은 **quad의 자리뿐**입니다 — `Claim`으로 입양한 트리나 `:Clone()` 사본에 Studio에서 이미 붙어 있던 같은 이름의 태그는 세지 않으므로, 앱의 마지막 자리가 물러나면 그 태그도 함께 떨어집니다(StyleSheet 셀렉터로 쓰던 태그라면 스타일이 빠집니다). 밖에서 붙인 태그와 앱의 자리가 같은 이름을 쓰지 않게 하세요. 같은 불변 `Tag` 객체를 두 자리에 놓아도 두 번으로 셉니다. 엔진 호출은 이름별로 묶여 한 번에 나갑니다.
+**여러 자리에 놓았을 때**
 
-**자리의 `Tag`가 갈릴 때 엔진으로 나가는 것은 옛 집합과 새 집합의 차이뿐입니다** — 빠진 이름만 `removeTag`, 생긴 이름만 `addTag`, 각각 한 번에 묶여서. 두 집합이 같으면 호출이 없습니다.
+- 한 인스턴스의 여러 자리에서 같은 이름을 붙이면, 마지막 자리가 물러날 때 떨어집니다.
+- 같은 `Tag` 값을 두 자리에 놓아도 두 자리로 셉니다.
+- 자리의 `Tag`가 바뀌면, 빠진 이름만 떼고 새로 생긴 이름만 붙입니다. 두 집합이 같으면 아무것도 하지 않습니다.
+
+**하면 안 되는 것**
+
+- quad 밖에서 붙인 태그와 같은 이름을 쓰지 않습니다. `Claim`으로 넘겨받은 트리나 `:Clone()` 사본에 Studio에서 붙어 있던 태그는 세지 않습니다. 그래서 마지막 자리가 물러나면 그 태그도 함께 떨어집니다.
+- Studio에서 붙인 태그가 사라지거나 StyleSheet의 스타일이 빠지면, 같은 이름을 quad가 붙였다 뗐는지 확인합니다.
+
+**에러**
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0200`](/reference/errors/05-tag-attr/#quad0200) | 이름 자리에 문자열, `Tag`, 리스트가 아닌 것이 올 때. 메타테이블이 있는 테이블도 여기 듭니다. |
+| [`Quad0199`](/reference/errors/05-tag-attr/#quad0199) | 빈 문자열일 때 |
+| [`Quad0202`](/reference/errors/05-tag-attr/#quad0202) | 리스트에 정수가 아닌 키가 섞였을 때 |
+| [`Quad0203`](/reference/errors/05-tag-attr/#quad0203) | 리스트에 nil 구멍이 있을 때 |
+
+---
 
 ## `q.Tag(...names)`
 
-**시그니처**
+이름들로 새 `Tag`를 만듭니다.
 
 ```luau
 Tag: setmetatable<{ Merged: (...TagMarker?) -> Tag }, { __call: (self: any, ...TagNames?) -> Tag }>
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `...names` | 문자열, `Tag`, 그것들의 리스트. 개수 제한이 없고, 섞어 써도 됩니다. nil은 건너뜁니다. |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `...names` | `TagNames?` | 문자열 / `Tag` / 그것들의 평범한 리스트. 개수 제한 없음. **`nil` 인자는 "없음"** — 조건부로 넣을 때 `q.Tag("Card", if even then "Even" else nil)` |
-
-**반환** — 새 `Tag`(frozen).
+새 `Tag`를 돌려줍니다. `q.Tag()`는 빈 집합입니다.
 
 **동작**
 
-- 인자가 없어도 됩니다 — `q.Tag()`는 빈 태그 집합입니다.
-- 인자마다 같은 문을 지납니다. `q.Tag(otherTag, "focus", { "a", "b" })`처럼 섞어 쓸 수 있습니다.
-- **인자 자리의 `nil`은 "더할 것 없음"입니다** — 인자 개수는 정확히 세어지므로 뒤 이름이 사라지지 않습니다. `:Added`/`:Removed`/`Merged`도 같습니다.
-- 리스트는 **배열**이어야 합니다 — 정수가 아닌 키가 섞이거나 nil 구멍이 있으면 에러입니다. 인자와 달리 **리스트 안** `nil`은 테이블이 담지 못해 뒤가 조용히 잘리기 때문입니다.
-  - `Quad0202 Tag: names must be strings, Tags, or a plain {...} list of those - a name list is an array, not a hash table`
-  - `Quad0203 Tag: names must be strings, Tags, or a plain {...} list of those - a name list cannot have nil holes`
-  - `Quad0200 Tag: names must be strings, Tags, or a plain {...} list of those (got a table with a metatable)`
-  - `Quad0200 Tag: names must be strings, Tags, or a plain {...} list of those (got an AttrKey/Mapper descriptor)`
-- 리스트는 몇 단계든 중첩할 수 있습니다. 다만 리스트가 자기 자신을 담는 것(`t[1] = t`)은 **정의되지 않은 동작**입니다 — 지금은 재귀가 스택을 넘쳐 quad 내부 줄의 에러로 끝납니다(관측 — 계약 아님).
+- 있을 수도 없을 수도 있는 이름은 `q.Tag("Card", if even then "Even" else nil)`처럼 인자 자리에 nil을 둡니다.
+- 리스트는 배열이어야 합니다. 리스트 안의 nil은 테이블이 담지 못해 뒤가 잘리므로, 구멍이 있으면 에러를 냅니다.
 
-**예제**
+**하면 안 되는 것**
+
+- 리스트가 자기 자신을 담게 하지 않습니다(`t[1] = t`). 까닭 모를 스택 오버플로가 나면 이것을 확인합니다.
+
+**예시**
 
 ```luau
-local interactive = q.Tag("clickable", "focusable")
-local button = q.Elem "TextButton" {
-    interactive,
-    q.Tag("primary"),
-    Text = "확인",
+const CollectionService = game:GetService("CollectionService")
+
+const interactive = q.Tag("clickable", "focusable")
+const button = q.Elem "TextButton" {
+	interactive,
+	q.Tag("primary", nil, { "big" }),
+	Text = "확인",
 }
+print(CollectionService:HasTag(button, "focusable"), CollectionService:HasTag(button, "big")) --> true true
 ```
 
-**관련** — [시작하기 05. 이름표와 속성](/getting-started/05-tag-attr/), [컴포넌트 경계 규약](/how-to/01-component-conventions/), [확장 가능한 디스패치 엔진](/quadnomicon/08-extensible-dispatch-engine/)
+**더 알고 싶다면** — [시작하기 05장](/getting-started/05-tag-attr/), [컴포넌트 경계 규약](/how-to/01-component-conventions/), [Quadnomicon Vol. 8](/quadnomicon/08-extensible-dispatch-engine/)
+
+---
 
 ## `tag:Added(names)`
 
-**시그니처**
+이름을 더한 새 `Tag`를 돌려줍니다.
 
 ```luau
 Added: (self: Tag, names: TagNames?) -> Tag
 ```
 
-**반환** — 이름이 더해진 **새** `Tag`. 원본은 그대로입니다 — 결과를 **대입하거나 돌려주어야** 합니다.
+| 인자 | 설명 |
+|---|---|
+| `names` | 더할 것 하나. 문자열, `Tag`, 리스트 가운데 하나입니다. nil이면 아무것도 더하지 않습니다. |
 
-**동작** — 인자 하나를 받고, 그 하나가 문자열이든 `Tag`든 리스트든 상관없습니다(생성자와 같은 문). 이미 있는 이름을 더하면 집합이라 변화가 없습니다. **`nil`이면 아무것도 더하지 않은 새 `Tag`**입니다 — 그래서 조건은 인자 안에 씁니다: `base:Added(if even then "Even" else nil)`. 문장 꼴 `if even then base:Added("Even") end`는 돌려준 `Tag`를 버려 아무 일도 안 하고, 타입 검사도 잡지 못합니다.
+새 `Tag`를 돌려줍니다. 원래 `Tag`는 그대로입니다.
 
-**예제**
+**동작**
 
-```luau skip
-local base = q.Tag("card")
-local selected = base:Added("selected")
-local both = base:Added({ "selected", "hovered" })
-local maybe = base:Added(if isSelected then "selected" else nil) -- 조건은 인자 안에 — 결과는 늘 새 Tag
+- 이미 있는 이름을 더하면 아무것도 바뀌지 않습니다.
+- 에러는 [Tag](#tag)의 에러 표와 같습니다.
+
+**하면 안 되는 것**
+
+- `if even then base:Added("Even") end`처럼 돌려받은 것을 버리지 않습니다. 아무 일도 하지 않고, 타입 검사도 잡지 못합니다. 조건은 `base:Added(if even then "Even" else nil)`처럼 인자 안에 씁니다.
+
+**예시**
+
+```luau
+const base = q.Tag("card")
+const selected = base:Added("selected")
+const both = base:Added({ "selected", "hovered" })
+print(base:Contains("selected"), selected:Contains("selected")) --> false true
+print(both:Contains("selected", "hovered")) --> true
 ```
+
+---
 
 ## `tag:Removed(names)`
 
-**시그니처**
+이름을 뺀 새 `Tag`를 돌려줍니다.
 
 ```luau
 Removed: (self: Tag, names: TagNames?) -> Tag
 ```
 
-**반환** — 이름이 빠진 새 `Tag`.
+| 인자 | 설명 |
+|---|---|
+| `names` | 뺄 것 하나. `:Added`와 같은 것을 받습니다. |
 
-**동작** — `:Added`와 **똑같이 검증합니다.** 없는 이름을 빼는 것과 `nil`은 조용한 no-op이지만, 이름이 아닌 것을 넘기면 에러입니다. 체이닝은 왼쪽부터 읽습니다 — `base:Added(if a then "A" else nil):Removed(if b then "B" else nil)`.
+새 `Tag`를 돌려줍니다.
+
+**동작**
+
+- 없는 이름을 빼거나 nil을 넘기면 아무것도 바뀌지 않습니다.
+- 이름이 아닌 것을 넘기면 `:Added`와 같은 에러가 납니다.
+- 이어 부르면 왼쪽부터 적용합니다. `base:Added(if a then "A" else nil):Removed(if b then "B" else nil)`
+
+**예시**
+
+```luau
+const tag = q.Tag("card", "selected")
+const plain = tag:Removed("selected"):Removed("missing")
+print(plain:Contains("card"), plain:Contains("selected")) --> true false
+```
+
+---
 
 ## `tag:Contains(...names)`
 
-**시그니처**
+넘긴 이름이 모두 있으면 `true`입니다.
 
 ```luau
 Contains: (self: Tag, ...string) -> boolean
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `...names` | 확인할 이름들. 문자열만 받습니다. |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `...names` | `string` | 확인할 이름들 |
+**동작**
 
-**반환** — 준 이름이 **전부** 있으면 `true`.
+- 이름을 하나도 넘기지 않으면 `true`입니다. 펼쳐 넘긴 목록이 비었을 때를 위한 것입니다.
 
-**동작** — 가변 인자입니다. 이름을 하나도 안 주면 공허하게 참입니다(동적으로 언팩한 목록이 비었을 때를 위한 것). 문자열이 아닌 인자는 조용한 `false`가 아니라 에러입니다.
+**에러**
 
-- `Tag:Contains: names must be strings (got {typeof(name)} at argument {i})`
+| 코드 | 때 |
+|---|---|
+| [`Quad0205`](/reference/errors/05-tag-attr/#quad0205) | 문자열이 아닌 인자가 있을 때. nil도 여기 듭니다. |
 
-**예제**
+**예시**
 
 ```luau
-local tag = q.Tag("card", "selected")
-print(tag:Contains("card"))               -- true
-print(tag:Contains("card", "selected"))   -- true (전부 있어야 참)
-print(tag:Contains("card", "missing"))    -- false
+const tag = q.Tag("card", "selected")
+print(tag:Contains("card")) --> true
+print(tag:Contains("card", "selected")) --> true
+print(tag:Contains("card", "missing")) --> false
 ```
+
+---
 
 ## `for name in tag`
 
-**시그니처**
+`for`로 이름을 하나씩 돕니다.
 
 ```luau skip
-export type Tag = setmetatable<{ …메소드… }, { __iter: TagIter }>
+export type Tag = setmetatable<{ …메서드… }, { __iter: TagIter }>
 ```
 
-**동작** — 이름 목록은 메소드가 아니라 **Luau 일반화 반복**(`__iter`)으로 돕니다. 반복 변수는 `(이름, true)`이고, 새 테이블을 만들지 않습니다. 집합이라 **순서 보장이 없습니다.**
+**동작**
 
-- `pairs(tag)`/`next(tag)`는 `__iter`를 타지 않아 이름 대신 Tag의 내부 필드를 돕니다 — Luau는 `__pairs`를 `__iter`로 대체했습니다. 제너릭 `for`로 도세요.
+- 반복 변수는 `(이름, true)`입니다.
+- 순서는 정해져 있지 않습니다.
 
-**예제**
+**하면 안 되는 것**
+
+- `pairs(tag)`나 `next(tag)`로 돌지 않습니다. 이름 대신 `Tag`의 안쪽 필드가 나옵니다. `for name in tag do`로 돕니다.
+
+**예시**
 
 ```luau
-local tag = q.Tag("a", "b")
+const tag = q.Tag("a", "b")
+local count = 0
 for name in tag do
-    print(name) -- 순서는 보장되지 않는다
+	count += 1
 end
+print(count) --> 2
 ```
+
+---
 
 ## `tag:Apply(factory)`
 
-**시그니처**
+`factory(tag)`를 부르고 그 결과를 돌려줍니다.
 
 ```luau
 Apply: <U>(self: Tag, factory: (Tag) -> U) -> U
 ```
 
-**반환** — `factory(self)`의 결과.
+| 인자 | 설명 |
+|---|---|
+| `factory` | `Tag`를 받는 함수 |
 
-**동작** — `Modifier:Apply`와 같은 순수 호출 슈거입니다. 계약도 추가 의미도 없습니다. 함수가 아닌 것을 넘기면 그 자리에서 던집니다.
+`factory`가 돌려준 것을 돌려줍니다. `factory(tag)`와 같습니다.
 
-- `Quad0206 Tag: Apply factory must be a function (got {typeof(factory)})`
+**에러**
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0206`](/reference/errors/05-tag-attr/#quad0206) | `factory`가 함수가 아닐 때 |
+
+**예시**
+
+```luau
+local function withFocus(t: QuadTypes.Tag): QuadTypes.Tag
+	return t:Added("focusable")
+end
+
+const tag = q.Tag("card"):Apply(withFocus)
+print(tag:Contains("focusable")) --> true
+```
+
+---
 
 ## `q.Tag.Merged(...tags)`
 
-**시그니처**
+`Tag`들의 이름을 모두 합친 새 `Tag`를 만듭니다.
 
 ```luau
 Merged: (...TagMarker?) -> Tag
 ```
 
-**반환** — 모든 입력의 이름을 합친 새 `Tag`.
+| 인자 | 설명 |
+|---|---|
+| `...tags` | 합칠 `Tag`들. nil은 건너뜁니다. |
 
-**동작** — 손실 없는 합집합입니다. `q.Tag(tag1, tag2, …)`와 결과가 같고, **`Tag`만 받는 엄격한 철자**라는 점만 다릅니다 — 문자열이나 리스트를 섞어 넘길 수 없습니다(`nil` 자리는 `q.Tag(...)`와 같이 건너뜁니다 — `if … then tag else nil` 인자를 그대로 넣을 수 있습니다).
+새 `Tag`를 돌려줍니다. 결과는 `q.Tag(tag1, tag2, ...)`와 같습니다. 문자열이나 리스트를 섞지 못한다는 것만 다릅니다.
 
-- `Quad0207 Tag.Merged: arguments must be Tag values`
+**에러**
 
-**예제**
+| 코드 | 때 |
+|---|---|
+| [`Quad0207`](/reference/errors/05-tag-attr/#quad0207) | `Tag`가 아닌 인자가 있을 때 |
+
+**예시**
 
 ```luau
-local a, b = q.Tag("x"), q.Tag("y")
-local merged = q.Tag.Merged(a, b)  -- {x, y}
-local same = q.Tag(a, b)           -- 같은 결과, 느슨한 철자
+const a = q.Tag("x")
+const b = q.Tag("y")
+const merged = q.Tag.Merged(a, b)
+print(merged:Contains("x", "y")) --> true
 ```
 
 ---
 
 ## Attr
 
-`Attr`은 **이름 → 값 맵**입니다. 값은 원시 값이거나 `State`/`Source`이거나 `q.None`입니다. 함수와 (State·`None`이 아닌) 테이블은 만들 때 거부합니다(`Quad0007`/`Quad0008`) — `Store`를 넘길 때도 같아서, Store 필드에 직접 넣은 함수·테이블 값도 `q.Attr(store)` 줄에서 걸립니다. 다만 필드가 `State`이고 그 **현재 값**이 테이블(예: `Store`를 담은 `Source`)이면 만들 때는 모르고, 적용할 때 번호 없는 에러로 죽습니다 — 속성에 묶을 State에는 원시 값만 담으세요.
+`Attr`은 이름과 값을 묶은 것입니다. 숫자 키 자리에 놓으면 인스턴스에 그 이름의 Attribute를 심습니다.
 
 ```luau skip
 type Attr = {
-    read __quadAttr: true,
-    read NameMap: (self: Attr) -> { [string]: any },
+	read __quadAttr: true,
+	read NameMap: (self: Attr) -> { [string]: any },
 }
-
-type AttrConstructor = setmetatable<{
-    Merged: (...AttrMarker) -> Attr,
-    Overridden: (...AttrMarker) -> Attr,
-}, { __call: (self: any, ...any) -> Attr }>
 ```
+
+**값 자리에 오는 것**
+
+| 값 | 뜻 |
+|---|---|
+| 문자열, 숫자, 불리언 같은 원시값 | 그 값을 심습니다. |
+| `State<T>`, `Source<T>` | 값을 따라 바뀝니다. |
+| `q.None` | 그 Attribute를 지웁니다. |
+
+함수와 테이블은 만들 때 에러를 냅니다. `q.Attr(store)`로 넘긴 `Store`의 필드에 함수나 테이블이 있어도 같습니다.
+
+**하면 안 되는 것**
+
+- `State`의 값이 테이블이 되게 하지 않습니다. 만들 때는 모르고, 심을 때 번호 없는 에러가 납니다. Attribute에 묶을 `State`에는 원시값만 담습니다.
+- 한 인스턴스의 두 자리에 같은 `Attr` 값을 놓지 않습니다([`Quad0016`](/reference/errors/05-tag-attr/#quad0016)).
+- 한 인스턴스의 두 자리에서 같은 이름의 Attribute를 심지 않습니다. 한 Attribute의 주인은 하나입니다([`Quad0002`](/reference/errors/05-tag-attr/#quad0002)).
+
+---
 
 ## 삭제 규칙 — `None`만이 지운다
 
-네 가지를 구별하세요.
-
 | 한 일 | 결과 |
 |---|---|
-| 값에 `q.None`을 둔다 | 엔진에서 그 속성이 **삭제**됩니다 |
-| 바인딩된 `State`가 `q.None`이 된다 | 같습니다 — 삭제됩니다 |
-| 바인딩된 `State`가 `nil`을 내놓는다 | 이것도 삭제됩니다 — 반응형 `nil`은 그 키의 핸들러가 받아 `setAttr(inst, name, nil)`로 내려갑니다 |
-| 그 `Attr` 값 객체를 다른 것으로 **교체**한다 | 옛 속성 값이 엔진에 **그대로 남습니다** |
+| 값을 `q.None`으로 둠 | 그 Attribute가 지워집니다. |
+| 묶은 `State`의 값이 `q.None`이 됨 | 지워집니다. |
+| 묶은 `State`의 값이 nil이 됨 | 지워집니다. |
+| 자리의 `Attr`을 다른 것으로 바꿈 | 옛 Attribute가 그대로 남습니다. |
 
-네 번째가 중요합니다. 자리에서 물러나는 `Attr`은 구독을 끊고 이름 소유권만 반납할 뿐, 엔진 쪽에는 손대지 않습니다. 지우고 싶으면 명시적으로 `q.None`(또는 바인딩된 `State`의 `nil`)을 보내야 합니다. **리터럴** `nil`은 거부되는 게 아니라 **조용히 빠집니다** — 평범한 테이블이 `nil`을 담을 수 없어 `q.Attr({ A = nil, B = 1 })`은 에러 없이 `{ B = 1 }`이 되고(타입드 슈거 `q.StringAttr("A", nil)`만 `Quad0014`로 거부), 그래서 리터럴 자리에서 지우기의 유일한 표현은 `q.None`입니다.
+**하면 안 되는 것**
+
+- 자리에서 `Attr`을 빼거나 바꾸는 것으로 지우려 하지 않습니다. 지우려면 값을 `q.None`으로 보냅니다.
+- 테이블에 nil을 적어 지우려 하지 않습니다. `q.Attr({ A = nil, B = 1 })`은 에러 없이 `{ B = 1 }`이 됩니다. 테이블에서 지우는 법은 `q.None`뿐입니다.
+
+`q.StringAttr("A", nil)` 같은 타입드 슈거는 nil을 [`Quad0014`](/reference/errors/05-tag-attr/#quad0014)로 막습니다.
+
+**예시**
+
+```luau
+const hp = q.Source<<number | QuadTypes.None>>(100)
+const stats = q.Elem "Frame" {
+	q.Attr({ Hp = hp, Name = "hero" }),
+}
+print(stats:GetAttribute("Hp")) --> 100
+
+hp:Set(q.None)
+print(stats:GetAttribute("Hp")) --> nil
+```
+
+---
 
 ## `q.Attr(...)`
 
-**시그니처**
+이름과 값의 묶음을 하나로 합쳐 새 `Attr`을 만듭니다.
 
 ```luau
 __call: (self: any, ...any) -> Attr
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `...` | `Store`, `Attr`, 평범한 테이블. 몇 개든 섞어 넘깁니다. |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `...` | `Store` / `Attr` / 평범한 테이블 | 하나의 이름 맵으로 평탄화됩니다 |
+새 `Attr`을 돌려줍니다.
 
-**반환** — 새 `Attr`(frozen).
+**넘긴 것에 따라**
+
+| 넘긴 것 | 들어가는 것 |
+|---|---|
+| `Store` | 부른 그때 그 `Store`에 있는 필드 모두. 값은 각 필드의 `Source`입니다. |
+| `Attr` | 그 `Attr`의 이름과 값 |
+| 메타테이블이 없는 테이블 | `{ [이름] = 값 }` 그대로 |
 
 **동작**
 
-- **`Store`**를 주면 **`q.Attr`을 부르는 순간** 그 스토어가 가진 키 전부(`:Of`로 그때까지 생긴 이름 포함)가 이름이 되고, 값은 각 `Source` 슬롯 자체입니다 — 그 뒤 `:Of`로 생긴 이름은 속성이 되지 않고 필드를 다른 Source로 바꿔도 따라가지 않습니다(스냅샷). 스토어를 그대로 속성으로 내보내는 관용구입니다.
-- **다른 `Attr`**을 주면 그 이름 맵이 합쳐집니다.
-- **평범한 테이블**(메타테이블 없는)을 주면 `{ [name] = value }`가 그대로 항목이 됩니다. 값은 원시 값 / `State` / `q.None`입니다.
-- 이름이 겹치면 **뒤 인자가 조용히 이깁니다**(= `Attr.Overridden`의 정책). 겹침을 에러로 만들고 싶으면 [`q.Attr.Merged`](#qattrmerged)를 쓰세요.
+- 이름이 겹치면 뒤의 것이 이깁니다. 겹칠 때 에러를 내려면 [`q.Attr.Merged`](#qattrmerged)를 씁니다.
+- `Store`는 부른 그때의 모습을 담습니다. 그 뒤 `:Of`로 생긴 필드나, 다른 `Source`로 바꿔 넣은 필드는 따라가지 않습니다.
 
 **에러**
 
-- `Quad0010 Attr: arguments must be Stores, Attr values or plain tables`
-- `Quad0001 Attr: attribute name cannot be empty`
-- `Quad0001 Attr: plain-table keys must be non-empty strings`
-- `Quad0007 Attr: attribute "{name}" cannot be a function - attribute values are raw values or State`
-- `Quad0008 Attr: attribute "{name}" cannot be a table - attribute values are raw values, None or State (got {typeof(v)})`
+| 코드 | 때 |
+|---|---|
+| [`Quad0010`](/reference/errors/05-tag-attr/#quad0010) | `Store`, `Attr`, 평범한 테이블이 아닌 것을 넘길 때 |
+| [`Quad0001`](/reference/errors/05-tag-attr/#quad0001) | 이름이 빈 문자열이거나, 테이블의 키가 문자열이 아닐 때 |
+| [`Quad0007`](/reference/errors/05-tag-attr/#quad0007) | 값이 함수일 때 |
+| [`Quad0008`](/reference/errors/05-tag-attr/#quad0008) | 값이 `State`도 `q.None`도 아닌 테이블일 때 |
+| [`Quad0016`](/reference/errors/05-tag-attr/#quad0016) | 한 인스턴스의 두 자리에 같은 `Attr` 값을 놓을 때 |
 
-한 인스턴스의 두 자리에 **같은 그룹 값 객체**를 놓으면 그 자리에서 던집니다 — `Quad0016 Attr: the same group value is placed at two positions of this instance`.
-
-**예제**
+**예시**
 
 ```luau
-local hp = q.Source<<number | QuadTypes.None>>(100)
-local stats = q.Elem "Frame" {
-    q.Attr({ Hp = hp, Name = "hero" }),
-    q.Elem "TextLabel" { Text = "체력" },
+const hp = q.Source(100)
+const stats = q.Elem "Frame" {
+	q.Attr({ Hp = hp, Name = "hero" }, { Name = "villain" }),
 }
-hp:Set(80)      -- 속성 Hp가 따라 바뀐다
-hp:Set(q.None)  -- 속성 Hp가 삭제된다
+print(stats:GetAttribute("Name")) --> villain
+
+hp:Set(80)
+print(stats:GetAttribute("Hp")) --> 80
 ```
 
-**관련** — [시작하기 05. 이름표와 속성](/getting-started/05-tag-attr/), [확장 가능한 디스패치 엔진](/quadnomicon/08-extensible-dispatch-engine/)
+**더 알고 싶다면** — [시작하기 05장](/getting-started/05-tag-attr/), [Quadnomicon Vol. 8](/quadnomicon/08-extensible-dispatch-engine/)
+
+---
 
 ## `attr:NameMap()`
 
-**시그니처**
+합쳐진 이름과 값을 테이블로 돌려줍니다. 합친 결과를 확인하거나 테스트할 때 씁니다.
 
 ```luau
 NameMap: (self: Attr) -> { [string]: any }
 ```
 
-**반환** — 평탄화된 이름 맵(frozen). 값은 **저장된 그대로** — `Source` 슬롯은 핸들 자체로, `None`은 `None`으로 나옵니다.
+바꿀 수 없는 테이블을 돌려줍니다. 값은 넣은 그대로입니다. `Source`는 `Source`로, `q.None`은 `q.None`으로 나옵니다.
 
-**동작** — 읽기용입니다. 합성 결과를 검사하거나 테스트에서 확인할 때 씁니다.
-
-**예제**
+**예시**
 
 ```luau
-local attr = q.Attr({ A = 1, B = q.Source("x"), C = q.None })
-local map = attr:NameMap()
-print(map.A)          -- 1
-print(map.C == q.None) -- true (:Get()을 부르지 않는다)
+const attr = q.Attr({ A = 1, B = q.Source("x"), C = q.None })
+const map = attr:NameMap()
+print(map.A) --> 1
+print(q.isSource(map.B), map.C == q.None) --> true true
 ```
+
+---
 
 ## `q.Attr.Merged(...)`
 
-**시그니처**
+`Attr`들을 합칩니다. 이름이 겹치면 에러를 냅니다.
 
 ```luau
 Merged: (...AttrMarker) -> Attr
 ```
 
-**반환** — 합쳐진 새 `Attr`.
+| 인자 | 설명 |
+|---|---|
+| `...` | 합칠 `Attr`들 |
 
-**동작** — `Attr` 값**만** 받고, 이름이 겹치면 **에러**입니다. 두 출처가 같은 속성을 주장하는 사고를 조용히 넘기지 않으려는 자리입니다.
+새 `Attr`을 돌려줍니다. 두 곳이 같은 Attribute를 심으려는 실수를 막을 때 씁니다.
 
-- `Quad0011 Attr.Merged: arguments must be Attr values`
-- `Quad0004 Attr.Merged: attribute name "{name}" appears more than once`
+**에러**
+
+| 코드 | 때 |
+|---|---|
+| [`Quad0011`](/reference/errors/05-tag-attr/#quad0011) | `Attr`가 아닌 인자가 있을 때 |
+| [`Quad0004`](/reference/errors/05-tag-attr/#quad0004) | 이름이 겹칠 때 |
+
+**예시**
+
+```luau
+const a = q.Attr({ Kind = "card" })
+const b = q.Attr({ Size = 1 })
+const merged = q.Attr.Merged(a, b)
+print(merged:NameMap().Kind, merged:NameMap().Size) --> card 1
+```
+
+---
 
 ## `q.Attr.Overridden(...)`
 
-**시그니처**
+`Attr`들을 합칩니다. 이름이 겹치면 뒤의 것이 이깁니다.
 
 ```luau
 Overridden: (...AttrMarker) -> Attr
 ```
 
-**반환** — 합쳐진 새 `Attr`.
+| 인자 | 설명 |
+|---|---|
+| `...` | 합칠 `Attr`들 |
 
-**동작** — `Attr` 값만 받되, 겹치면 **뒤 인자가 조용히 이깁니다.** 생성자 `q.Attr(...)`의 정책과 같고, 입력을 `Attr`로만 제한한 철자입니다.
+새 `Attr`을 돌려줍니다. `q.Attr(...)`과 같고, `Attr`만 받는다는 것만 다릅니다.
 
-- `Quad0012 Attr.Overridden: arguments must be Attr values`
+**에러**
 
-**예제**
+| 코드 | 때 |
+|---|---|
+| [`Quad0012`](/reference/errors/05-tag-attr/#quad0012) | `Attr`가 아닌 인자가 있을 때 |
+
+**예시**
 
 ```luau
-local theme = q.Attr({ Accent = "blue", Size = 1 })
-local override = q.Attr({ Accent = "red" })
-
-local final = q.Attr.Overridden(theme, override) -- Accent = "red"
--- q.Attr.Merged(theme, override) 였다면 겹침 에러
+const theme = q.Attr({ Accent = "blue", Size = 1 })
+const override = q.Attr({ Accent = "red" })
+const final = q.Attr.Overridden(theme, override)
+print(final:NameMap().Accent) --> red
 ```
+
+---
 
 ## `q.AttrKey(name)`
 
-**시그니처**
+Attribute 하나를 문자 키 자리에서 심을 때 쓰는 키를 만듭니다. `q.Elem "Frame" { [q.AttrKey("Hp")] = 100 }`처럼 씁니다.
 
 ```luau
 AttrKey: (name: string) -> AttrKeyObject
+
 type AttrKeyObject = { read Name: string }
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `name` | Attribute 이름. 빈 문자열은 받지 않습니다. |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `name` | `string` | 속성 이름(빈 문자열 불가) |
+그 이름의 키를 돌려줍니다.
 
-**반환** — 그 이름의 키 객체.
+**동작**
 
-**동작** — 속성 **단일 키** 프리미티브입니다. props의 **문자 키 자리**에 놓아 씁니다 — `q.Elem "Frame" { [q.AttrKey("Hp")] = 100 }`.
+- 값의 타입을 검사하지 않습니다. 검사는 백엔드가 심을 때 합니다.
+- 그래서 `q.StringAttr` 같은 슈거가 덮지 못하는 `Color3`, `UDim2`, `Instance` 같은 엔진 고유 타입의 자리입니다.
+- 키를 붙잡고 있는 동안은 `q.AttrKey("Hp") == q.AttrKey("Hp")`입니다.
+- 값을 `q.None`으로 두면 그 Attribute를 지웁니다.
 
-- **값 타입을 모르는 무타입 프리미티브입니다.** 값 검증은 백엔드의 `setAttr` 몫입니다. 패밀리 슈가(`StringAttr` 등)가 못 덮는 엔진 고유 타입(`Color3`, `UDim2`, `Instance` …)이 이 키의 자리입니다.
-- 이름별 **weak 캐시**를 지납니다 — 무언가가 붙들고 있는 동안 `q.AttrKey("Hp") == q.AttrKey("Hp")`가 성립합니다.
-- 값에 `q.None`을 두면 그 속성이 삭제됩니다.
-- 한 인스턴스의 같은 이름을 **서로 다른 키 객체**가 주장하면 그 자리에서 던집니다 — `Quad0002 AttrKey: attribute "{k.Name}" is already bound by another owner`. 던진 뒤의 상태는 **정의되지 않은 동작**입니다: 그룹 안에서 충돌 이름보다 먼저 위임된 이름은 이미 써졌고 그 자리를 비워도 잠긴 채 남으며(다른 주인이 가져가려 하면 같은 에러), 그 이름에 걸린 State 구독은 계속 씁니다(관측 — 계약 아님). 한 인스턴스의 두 `State<Attr>` 자리 사이에서 같은 이름을 넘기는 것도 emit 순서에 달린 UB입니다 — **놓는 쪽을 먼저** 비우고 다음 `:Set`에서 새 주인을 놓으세요.
+**하면 안 되는 것**
+
+- 한 인스턴스의 같은 이름을 서로 다른 키나 `Attr`이 함께 심지 않습니다([`Quad0002`](/reference/errors/05-tag-attr/#quad0002)). 이 에러가 난 뒤의 상태에 기대지 않습니다.
+- `State<Attr>`를 꽂은 두 자리 사이에서 같은 이름을 옮길 때, 한 번의 `:Set`으로 옮기지 않습니다. 놓는 쪽을 먼저 비우고, 다음 `:Set`에서 받는 쪽에 놓습니다.
+
+**`--!strict`에서**
+
+`{ [q.AttrKey("Hp")] = v }` 꼴은 실행은 되지만 신 솔버가 키와 값 모두에 타입 에러를 냅니다. strict 모듈에서는 숫자 키 자리에 놓는 [`q.Attr`](#qattr)이나 [`q.StringAttr`](#qstringattrname-value) 계열을 씁니다.
 
 **에러**
 
-- `Quad0001 AttrKey: name must be a non-empty string`
+| 코드 | 때 |
+|---|---|
+| [`Quad0001`](/reference/errors/05-tag-attr/#quad0001) | `name`이 빈 문자열이거나 문자열이 아닐 때 |
+| [`Quad0002`](/reference/errors/05-tag-attr/#quad0002) | 한 인스턴스의 같은 이름을 다른 주인이 이미 심었을 때 |
 
-:::caution
-**문자 키 형태는 런타임 전용입니다.** `q.Elem "Frame" { [q.AttrKey("Hp")] = v }`는 정상 동작하지만, `--!strict` 신 솔버에서는 생성된 props 타입의 배열 인덱서에 걸려 키와 값 둘 다 타입 에러가 납니다(테이블 타입은 인덱서를 하나만 가질 수 있어 열어줄 방법이 없습니다). strict 모듈에서는 숫자 키 슈가 — [`q.Attr`](#qattr)이나 [`q.StringAttr`](#qstringattrname-value) 계열 — 을 쓰세요.
-:::
-
-**예제**
+**예시**
 
 ```luau no-run
-local marker = q.Elem "Frame" {
-    [q.AttrKey("SpawnColor")] = Color3.new(1, 0, 0), -- 타입 에러(strict, 위 caution) — 패밀리가 못 덮는 엔진 타입
+const marker = q.Elem "Frame" {
+	[q.AttrKey("SpawnColor")] = Color3.new(1, 0, 0), -- 타입 에러: strict에서는 이 꼴이 걸린다
 }
 ```
+
+---
 
 ## `q.StringAttr(name, value)`
 
-**시그니처**
+문자열 Attribute 하나를 심는 `Attr`을 만듭니다.
 
 ```luau
 StringAttr: AttrSugar<string>
+
 type AttrSugar<T> = (name: string, value: T | StateMarker<(T | None)?> | None) -> Attr
 ```
 
-**인자**
+| 인자 | 설명 |
+|---|---|
+| `name` | Attribute 이름. 빈 문자열은 받지 않습니다. |
+| `value` | 문자열, `State<string>`, `q.None`. `State`의 값이 nil이나 `q.None`이 되면 지웁니다. nil은 받지 않습니다. |
 
-| 이름 | 타입 | 설명 |
-|---|---|---|
-| `name` | `string` | 속성 이름(빈 문자열 불가) |
-| `value` | `string` / `State<string>`(`nil`·`None`을 내놓아도 됨 — 그때 속성 삭제) / `q.None` | 값. 리터럴 `nil`은 거부됩니다 |
+이름 하나뿐인 `Attr`을 돌려줍니다. `q.Attr({ [name] = value })`와 같고, 만들 때 값의 타입을 검사한다는 것만 다릅니다.
 
-**반환** — 항목이 하나뿐인 `Attr`(즉 `q.Attr({ [name] = value })`).
-
-**동작** — **타입드 스칼라 슈가**입니다. 자기 핸들러를 갖지 않고 그룹 경로를 그대로 씁니다. 차이는 값 검증뿐입니다 — 패밀리는 자기 타입을 알기 때문에 원시 값의 타입을 여기서 확인합니다(`State`와 `q.None`은 그대로 통과합니다).
-
-숫자 키 자리에 놓으므로 strict 모드에서도 타입이 섭니다. `AttrKey`의 문자 키 형태를 대신하는 자리입니다.
+숫자 키 자리에 놓으므로 `--!strict`에서도 타입이 맞습니다. `q.AttrKey`의 문자 키 꼴 대신 씁니다.
 
 **에러**
 
-- `Quad0001 StringAttr: name must be a non-empty string`
-- `Quad0014 StringAttr: value of "{name}" must not be nil - use None to delete`
-- `Quad0015 StringAttr: value of "{name}" must be a string, State or None (got {typeof(value)})`
+| 코드 | 때 |
+|---|---|
+| [`Quad0001`](/reference/errors/05-tag-attr/#quad0001) | `name`이 빈 문자열이거나 문자열이 아닐 때 |
+| [`Quad0014`](/reference/errors/05-tag-attr/#quad0014) | `value`가 nil일 때. 지우려면 `q.None`을 씁니다. |
+| [`Quad0015`](/reference/errors/05-tag-attr/#quad0015) | `value`가 문자열도 `State`도 `q.None`도 아닐 때 |
 
-**예제**
+**예시**
 
 ```luau
-local label = q.Source("hero")
-local card = q.Elem "Frame" {
-    q.StringAttr("Label", label),
-    q.StringAttr("Kind", "unit"),
+const label = q.Source("hero")
+const card = q.Elem "Frame" {
+	q.StringAttr("Label", label),
+	q.StringAttr("Kind", "unit"),
 }
-label:Set("villain")                                    -- 속성 Label이 따라 바뀐다
-local blank = q.Elem "Frame" { q.StringAttr("Label", q.None) } -- 값 자리의 None: 그 속성을 지운다
+label:Set("villain")
+print(card:GetAttribute("Label"), card:GetAttribute("Kind")) --> villain unit
 ```
+
+---
 
 ## `q.NumberAttr(name, value)`
 
-**시그니처**
+숫자 Attribute 하나를 심는 `Attr`을 만듭니다.
 
 ```luau
 NumberAttr: AttrSugar<number>
 ```
 
-**동작** — [`q.StringAttr`](#qstringattrname-value)과 모든 것이 같고 원시 값 타입만 `number`입니다.
+값의 타입이 `number`인 것 말고는 [`q.StringAttr`](#qstringattrname-value)와 같습니다. 에러도 같습니다.
 
-**에러** — `Quad0001 NumberAttr: name must be a non-empty string` / `Quad0014 NumberAttr: value of "{name}" must not be nil - use None to delete` / `Quad0015 NumberAttr: value of "{name}" must be a number, State or None (got {typeof(value)})`
+**예시**
+
+```luau
+const hp = q.Source(100)
+const unit = q.Elem "Frame" { q.NumberAttr("Hp", hp) }
+hp:Set(80)
+print(unit:GetAttribute("Hp")) --> 80
+```
+
+---
 
 ## `q.BooleanAttr(name, value)`
 
-**시그니처**
+불리언 Attribute 하나를 심는 `Attr`을 만듭니다.
 
 ```luau
 BooleanAttr: AttrSugar<boolean>
 ```
 
-**동작** — [`q.StringAttr`](#qstringattrname-value)과 모든 것이 같고 원시 값 타입만 `boolean`입니다.
+값의 타입이 `boolean`인 것 말고는 [`q.StringAttr`](#qstringattrname-value)와 같습니다. 에러도 같습니다.
 
-**에러** — `Quad0001 BooleanAttr: name must be a non-empty string` / `Quad0014 BooleanAttr: value of "{name}" must not be nil - use None to delete` / `Quad0015 BooleanAttr: value of "{name}" must be a boolean, State or None (got {typeof(value)})`
-
-**예제**
+**예시**
 
 ```luau
-local hp = q.Source(100)
-local alive = q.Elem "Frame" {
-    q.NumberAttr("Hp", hp),
-    q.BooleanAttr("Friendly", true),
-}
+const unit = q.Elem "Frame" { q.BooleanAttr("Friendly", true) }
+print(unit:GetAttribute("Friendly")) --> true
 ```
