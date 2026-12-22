@@ -230,6 +230,7 @@ quad도 같은 규칙을 따릅니다. 값을 받는 자리는 마커이고, 돌
 
 ## 더 알고 싶다면
 
-- 리터럴과 State를 둘 다 받는 prop, 제네릭 컴포넌트의 타입, 옵셔널 자리에서 전체형 타입이 검사되지 않는 한계 — [01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md)
+- 리터럴과 State를 둘 다 받는 prop, 옵셔널 자리에서 전체형 타입이 검사되지 않는 한계 — [01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md)
+- 제네릭 컴포넌트의 타입 — [확장 02. 제네릭 컴포넌트의 타입](../extend/02-generic-component-types.md)
 - `q.Marker.toState` / `q.Marker.toSource` — [레퍼런스: State](../reference/core/03-state.md#qmarkertostatem)
 - 원소 타입 `SlotElement<T>` — [레퍼런스: Slot](../reference/core/06-slot.md)

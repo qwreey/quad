@@ -330,6 +330,12 @@ const left, right = newCounter(0), newCounter(10)
 - **`:Compute`에 넘기는 함수의 인자** — `function(c: q.StateData<number>): boolean`.
 - **`:Compute` 결과를 받는 줄** — `local isEven: q.State<boolean> = …`. 적지 않으면 그 값을 쓰는 곳이 검사되지 않아, `Text`에 숫자를 넣어도 진단이 없습니다.
 
+`--!strict`에서 자주 만나는 자리가 셋 더 있습니다.
+
+- **props 자리에 인라인으로 쓴 `:Compute`** — `q.Elem "TextLabel" { Text = n:Compute(function(self) … end) }`처럼 다른 호출에 넘기는 테이블 안에 콜백을 바로 쓰면, 콜백 안은 검사되지만 **돌려주는 값의 타입이 `Text`와 대조되지 않습니다**(숫자를 돌려줘도 조용합니다 — luau-lsp 1.70.1 기준). 결과를 `local label: q.State<string> = n:Compute(…)`처럼 주석 단 지역 변수로 먼저 빼세요.
+- **자식 배열 안에 인라인으로 쓴 콜백** — `q.Elem "Frame" { q.PreRef(nil :: Frame?):Callback(function(inst) … end) }`나 `count:Observer(function(t) … end)`는 매개변수 타입이 추론되어 주석 없이도 검사됩니다(luau-lsp 1.70.1 기준).
+- **`Slot:List`에 함수 값으로 넘기는 key 함수**(제네릭 함수 안이든 아니든) — 매개변수 타입을 `(T, number) -> any`로 적으세요. 인자를 하나만 받는 함수 값(`(T) -> string`)은 인자를 둘 받는 함수 자리에 들어가지 않습니다(그 자리에 바로 쓴 람다는 괜찮습니다).
+
 그 밖에 `--!strict`에서 뜨는 진단과 고치는 법은 [08. quad 2.x에서 옮기기](./08-migrating-from-v1.md) §7의 표에 모았습니다. 2.x에서 옮기는 문서이지만, 항목 대부분은 quad를 strict로 쓸 때 나오는 일반 진단입니다.
 
 ### 값이든 State든 받는 prop — 본문에서 State 하나로
@@ -368,61 +374,9 @@ local function Toggle(props: ToggleProps)
 end
 ```
 
-헬퍼를 `T` 하나로 묶은 제네릭 판(`asState<T>(v: T | StateMarker<T>)`)은 만들지 마세요. State를 넘기는 호출에서 신 솔버가 그 State 자체를 `T`로 잡아(`T = State<number>`), 결과를 `q.State<number>`로 받는 줄이 타입 에러가 납니다 — 바로 아래 절의 제네릭 추론 문제와 같은 뿌리입니다(luau-lsp 1.70.1 기준). 리터럴을 가르는 `type(v)` 검사도 타입마다 다릅니다. 그래서 쓰는 타입마다 하나씩 둡니다(쓰는 타입은 몇 안 됩니다 — 불린·숫자·문자열 정도).
+헬퍼를 `T` 하나로 묶은 제네릭 판(`asState<T>(v: T | StateMarker<T>)`)은 만들지 마세요. State를 넘기는 호출에서 신 솔버가 그 State 자체를 `T`로 잡아(`T = State<number>`), 결과를 `q.State<number>`로 받는 줄이 타입 에러가 납니다 — [확장 02](../extend/02-generic-component-types.md)의 제네릭 추론 문제와 같은 뿌리입니다(luau-lsp 1.70.1 기준). 리터럴을 가르는 `type(v)` 검사도 타입마다 다릅니다. 그래서 쓰는 타입마다 하나씩 둡니다(쓰는 타입은 몇 안 됩니다 — 불린·숫자·문자열 정도).
 
-### 제네릭 컴포넌트의 타입 — 라이브러리 저자를 위한 레시피(`--!strict`)
-
-값의 타입을 제네릭으로 받는 컴포넌트(`RadioButton<T>`, `Combo<T>`, `ValueLabel<T>`)에서 props를 `q.State<T>`나 `q.Source<T>`로 받으면, 부르는 줄에서 `T`를 추론하지 못해 타입 에러가 납니다.
-
-```text
-No valid instantiation could be inferred for generic type parameter T … at least: number | nil, at most: number
-```
-
-`q.State<EnumItem>` 자리에 `q.Source(Enum.EasingStyle.Quad)`가 안 들어가는 것도 같은 문제입니다. Luau 타입 검사기의 한계이고, quad가 자기 입력 자리에 쓰는 방법을 그대로 쓰면 풀립니다 — **State props는 `q.StateMarker<T>`로 받고, 메서드가 필요하면 본문에서 `q.Marker.toState`로 돌려받습니다**([시작하기 13장](../getting-started/13-component-types.md) 3절).
-
-```luau
--- 읽기만 하는 자리: 마커로 받고, 메서드가 필요하면 본문에서 q.Marker.toState로 State를 돌려받는다
-type ValueLabelProps<T> = {
-    Value: q.StateMarker<T>,
-    Format: (T) -> string,
-}
-local function ValueLabel<T>(props: ValueLabelProps<T>): TextLabel
-    const value = q.Marker.toState(props.Value)
-    const text: q.State<string> = value:Compute(function(v: q.StateData<T>): string
-        return props.Format(v:Get())
-    end)
-    return q.Elem "TextLabel" { Text = text }
-end
-
--- 쓰는 자리: SourceMarker로 받고(파생 State는 타입에서 거부) 본문에서 q.Marker.toSource로 Source를 돌려받는다
-type RadioButtonProps<T> = {
-    Value: q.SourceMarker<T>,
-    Option: T,
-    Text: string,
-}
-local function RadioButton<T>(props: RadioButtonProps<T>): TextButton
-    const value = q.Marker.toSource(props.Value)
-    return q.Elem "TextButton" {
-        Text = props.Text,
-        Activated = function()
-            value:Set(props.Option)
-        end,
-    }
-end
-
-const style = q.Source(Enum.EasingStyle.Quad)
-const label = ValueLabel { Value = style, Format = function(s: Enum.EasingStyle) return s.Name end }
-const linear = RadioButton { Value = style, Option = Enum.EasingStyle.Linear, Text = "Linear" } -- T = Enum.EasingStyle
-RadioButton { Value = style, Option = 1, Text = "x" } -- 타입 에러: Option의 타입이 Value와 다르다
-```
-
-마커는 quad의 입력 자리(`Text = props.Value`)에 그대로 넘어가고, 넓은 자리에도 들어갑니다(`q.StateMarker<EnumItem>`에 `q.Source(Enum.EasingStyle.Quad)`). 쓰는 자리의 `SourceMarker<T>`는 Source만 가진 브랜드 필드가 하나 더 있어 `:Compute` 결과 같은 파생 State를 타입에서 거부하고, 캐스트로 그 검사를 건너뛴 값은 `q.Marker.toSource`가 런타임에 던집니다. 읽기 마커와 달리 `SourceMarker`는 `T`에 불변입니다 — 쓰는 자리에 더 좁은 Source가 들어오면 그 Source에 맞지 않는 값을 쓰게 되기 때문입니다. 그래서 `T`는 받는 쪽이 정하고, 넓은 경계가 필요한 호출자는 `q.Source<<EnumItem>>(...)`처럼 만들 때 적습니다. 추론이 안 되는 호출에는 `RadioButton<<T>> { ... }`처럼 타입 인자를 줍니다.
-
-같은 자리에서 자주 만나는 셋도 함께 적어 둡니다.
-
-- **props 자리에 인라인으로 쓴 `:Compute`** — `q.Elem "TextLabel" { Text = n:Compute(function(self) … end) }`처럼 다른 호출에 넘기는 테이블 안에 콜백을 바로 쓰면, 콜백 안은 검사되지만 **돌려주는 값의 타입이 `Text`와 대조되지 않습니다**(숫자를 돌려줘도 조용합니다 — luau-lsp 1.70.1 기준). 결과를 `local label: q.State<string> = n:Compute(…)`처럼 주석 단 지역 변수로 먼저 빼세요.
-- **자식 배열 안에 인라인으로 쓴 콜백** — `q.Elem "Frame" { q.PreRef(nil :: Frame?):Callback(function(inst) … end) }`나 `count:Observer(function(t) … end)`는 매개변수 타입이 추론되어 주석 없이도 검사됩니다(luau-lsp 1.70.1 기준).
-- **`Slot:List`에 함수 값으로 넘기는 key 함수**(제네릭 함수 안이든 아니든) — 매개변수 타입을 `(T, number) -> any`로 적으세요. 인자를 하나만 받는 함수 값(`(T) -> string`)은 인자를 둘 받는 함수 자리에 들어가지 않습니다(그 자리에 바로 쓴 람다는 괜찮습니다).
+값의 타입을 제네릭으로 받는 컴포넌트(`RadioButton<T>`, `Combo<T>`)를 라이브러리로 내놓는다면, State props를 받는 법이 따로 있습니다. [확장 02. 제네릭 컴포넌트의 타입](../extend/02-generic-component-types.md)을 보세요.
 
 ---
 

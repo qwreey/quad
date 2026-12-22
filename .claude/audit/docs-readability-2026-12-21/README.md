@@ -141,3 +141,5 @@ Observer: cannot bind an Observer from inside its own fn (…)
 
 **확장 트랙을 세움**(2026-12-22, 사용자): *"지금 카테고리 중에서 agent부분은 그냥 문서의 실전 내용으로 넘겨주고(분량도 짧고, 더 추가될 것도 사실상 없음.) 여유가 난 카테고리에 확장 관련해서 뭔가 넣는게 좋을련가 싶기도 하네"*, 레퍼런스의 확장 계약 두 쪽은 레퍼런스에 그대로 둔다(*"나도 가로 갈게"*). 에이전트 쪽은 `docs/how-to/11-agent-skill.md`로, 라이브러리 얹기 장은 `docs/extend/01-library-on-quad.md`로 옮겼고 문서 게이트가 `docs/extend`를 strict로 검사한다. 남은 일: 다른 장에 흩어진 확장용 대목과 레퍼런스 확장 쪽의 "만드는 법"을 이 트랙으로 모으기(`howto-section-survey.md`의 "확장하는 사람용" 목록), 01장부터 사례 중심으로 다시 쓰기.
 
+**확장 트랙 02·03**(2026-12-22): 01장의 제네릭 컴포넌트 타입 절을 `docs/extend/02-generic-component-types.md`로, 06장의 뒤쪽(자기 프로바이더, 묶이기 전의 Observer, 트리 조립 검사)을 `docs/extend/03-testing-with-a-provider.md`로 옮겼다(01장 31.9KB → 29.0KB, 06장 12.7KB → 7.0KB). 메인이 가릴 것: 확장 03이 `q.Dispatch.drive`를 "안정된 테스트 API로 약속된 표면도 아닙니다"라고 하는데(06장 원문 그대로) 레퍼런스 extend/02는 그 함수를 계약 항목으로 싣는다 — 어느 쪽이 맞는지 `base/`로 확인.
+

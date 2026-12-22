@@ -157,7 +157,7 @@ return table.freeze({})
   ```
 
 - 값의 타입은 `quad_types`에서, **클래스를 인자로 받는 타입**(`Modifier<C>`·`ModifierInto<C>`·`Spread<C>`·`SpreadInto<C>`·`Props<C>`·`ElemCtor<C>` 등)은 `quad_roblox_types` 패키지 루트에서 옵니다 — `quad_roblox`가 같은 이름으로 다시 내보내는 것도 같은 타입입니다(전체 목록은 [레퍼런스: 설치](../reference/roblox/01-install.md)).
-- **제네릭 컴포넌트**(`Combo<T>`처럼 값의 타입을 제네릭으로 받는 것)를 만든다면 State props를 받는 법에 함정이 있습니다 - [실전 레시피 01](../how-to/01-component-conventions.md#제네릭-컴포넌트의-타입--라이브러리-저자를-위한-레시피--strict)의 "제네릭 컴포넌트의 타입" 절을 보세요. 위 타입 모듈의 `StateMarker<T>`가 그 절의 재료입니다.
+- **제네릭 컴포넌트**(`Combo<T>`처럼 값의 타입을 제네릭으로 받는 것)를 만든다면 State props를 받는 법에 함정이 있습니다 - [02. 제네릭 컴포넌트의 타입](./02-generic-component-types.md)을 보세요. 위 타입 모듈의 `StateMarker<T>`가 그 쪽의 재료입니다.
 
 ---
 
@@ -262,6 +262,7 @@ tagSurface(MyKit)
 - [시작하기 01. 프레임워크 설정하기](../getting-started/01-setup.md) — 게임의 설정 모듈, 문자열 `require`
 - [레퍼런스: Quad 모듈](../reference/core/01-quad-module.md) — `UseProvider`의 멱등성, `moduleIdentity`, `errorNamespace`, 인스턴스끼리 값을 섞을 때
 - [레퍼런스: 설치](../reference/roblox/01-install.md) — `quad_roblox` 패키지 루트가 내보내는 타입
-- [실전 레시피 01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md) — 라이브러리 컴포넌트의 props 규약, 제네릭 컴포넌트의 타입
+- [실전 레시피 01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md) — 라이브러리 컴포넌트의 props 규약
+- [02. 제네릭 컴포넌트의 타입](./02-generic-component-types.md) — State props를 마커로 받아 `T` 추론 에러를 피하는 법
 - [실전 레시피 09. 떠 있는 것 열고 닫기](../how-to/09-overlays-modal-toast.md) — 죽지 않는 기본 레이어, 바깥 클릭·Escape
 - [Quadnomicon 11](../quadnomicon/11-static-grepability-and-error-architecture.md) — 표면 태그와 blame의 원리

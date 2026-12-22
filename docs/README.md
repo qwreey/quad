@@ -65,19 +65,20 @@
 - [`21-handlers.md`](./getting-started/21-handlers.md) — 자리에 놓인 값은 누가 처리하나(핸들러 맛보기): 자리마다 첫 승낙 핸들러가 맡는다(`q.Dispatch.listHandlers`/`getHandler`), `State<T>`는 담긴 값을 꺼내 같은 자리에 다시 놓는다(`State<X>`가 되는가 = `X`가 되는가), 갈아 끼우면 앞의 것이 물러난다(`Effect` 뒤처리 한 번, 표 하나). 남의 코드를 읽을 수 있는 정도가 목표.
 - [`22-wrap-up.md`](./getting-started/22-wrap-up.md) — 정리: 00~21장 한 줄 요약, 화면을 내릴 때(`q.dispose`), 다음 읽을 곳(2.x에서 오는 분은 개요 문서로 보낸다).
 
-### How-To Guides (실전 레시피) — 11편
+### How-To Guides (실전 레시피) — 12편
 컴포넌트 경계 규약이 첫 장이다. 디버깅(10)은 순서 없는 부록이고, 11은 부록 뒤에 온다.
 - [`01-component-conventions.md`](./how-to/01-component-conventions.md) — 컴포넌트 경계 규약과 스타일 합성: props 두 부분의 규칙 넷, `props.X or None`(nil-hole), 우선순위 불변식 셋, 안쪽 요소에 꽂을 자리 `Spread`(먼저가 이김)와 Store·Context·Modifier·Spread·토큰 고르기, 자식은 `Slot`으로 받기, `Tag`/`Attr`, Hook 규칙 없는 팩토리와 `--!strict` 주석 안내, 체크리스트.
 - [`02-form-validation-pattern.md`](./how-to/02-form-validation-pattern.md) — 값을 밖에서 받는 체크박스로 시작해, 폼 상태를 테이블 하나로 묶어 컴포넌트에 주입하고, 후행 의존성 `:Compute`로 실시간 검증·버튼 제어, 제출 결과는 바깥이 관측, 입력 다듬기(원본은 입력창과 양방향·다듬은 값은 파생·표시 정리는 `FocusLost`).
 - [`03-long-lists-and-windowing.md`](./how-to/03-long-lists-and-windowing.md) — 긴 목록: 기본 계약은 [시작하기 15](./getting-started/15-lists.md)로 보내고, `LayoutOrder`/`Position` 바인딩·윈도잉·`Throttle`·"안 해주는 것"만 다룬다.
 - [`04-network-and-input-bridge.md`](./how-to/04-network-and-input-bridge.md) — `RemoteEvent`·`UserInputService`를 `Source:Set`으로 격리, `Effect` cleanup과 생명주기 훅.
 - [`05-theme-and-dynamic-styling.md`](./how-to/05-theme-and-dynamic-styling.md) — 디자인 토큰, `state:Apply(q.Animate{...})`, `Modifier.Overridden`, 명시적 `q.Context`로 계층 건너 전달.
-- [`06-headless-testing.md`](./how-to/06-headless-testing.md) — 반응형 그래프(`Source`/`Compute`/`Store`/`Blocker`)는 평범한 `luau` CLI에서 실측된 require 경로로 그대로 검증됩니다. 프로바이더 주입·`Observer`/`Effect`의 생명주기 결합·`Slot` 조립은 공개 `quad-mock`이 아직 없어 자기 프로바이더가 필요합니다. 이 저장소 자체의 테스트는 `CONTRIBUTING.md`.
+- [`06-headless-testing.md`](./how-to/06-headless-testing.md) — 반응형 그래프(`Source`/`Compute`/`Store`/`Blocker`)는 평범한 `luau` CLI에서 실측된 require 경로로 그대로 검증됩니다. 화면 트리까지 검사하는 법(자기 프로바이더)은 확장 03으로 보낸다. 이 저장소 자체의 테스트는 `CONTRIBUTING.md`.
 - [`07-studio-ui-binding-and-claim.md`](./how-to/07-studio-ui-binding-and-claim.md) — `q.Claim(inst, q.Mapper...)` 디스크립터, claim-once·직계 자식 전부 매핑·공동 소유 컨테이너는 대상 밖.
 - [`08-migrating-from-v1.md`](./how-to/08-migrating-from-v1.md) — quad 2.x(`Init(id)`/`Class "Frame"`/`Store.GetStore`)에서의 이관: 툴체인 플래그, 개념 대응표, 제거된 기능과 경로, strict 블로커 표.
 - [`09-overlays-modal-toast.md`](./how-to/09-overlays-modal-toast.md) — 떠 있는 것 열고 닫기: `Visible` 유지 vs 조건부 자식(`State<Instance?>`)으로 모달을 열고 닫기, `q.Context`로 깊은 트리거에서 뿌리의 오버레이를 열기, `Slot:List`로 토스트 큐, `q.Fallback`으로 던진 에러를 에러 모달에 담기. 화면을 다시 지어도 죽지 않는 기본 레이어(지연 생성·살아 있는지 동기 판정·다시 붙이기), 바깥 클릭으로 닫기(전체 화면 잡이 대 좌표 판정, 표면 클릭 싱크), Escape 스택(연결 하나·맨 위만·`Effect` cleanup으로 수명 묶기).
 - [`10-debugging-and-troubleshooting.md`](./how-to/10-debugging-and-troubleshooting.md) — **부록**(순서 없음): 에러 메시지 모양(`주어: 이유`, 받은 값을 말할 땐 `(got X)`)과 표면 blame의 한계, 현업 함정 일곱(문구는 소스 verbatim).
 - [`11-agent-skill.md`](./how-to/11-agent-skill.md) — AI 코딩 에이전트 스킬 `quad-ui-dev`의 설치와 사용(사이트에는 한국어 안내만 두고 영문 스킬 본문은 레포 링크로): 스킬 폴더의 파일 넷, Claude Code 설치(폴더 통째 복사, 태그 고정), 자동 호출·`/quad-ui-dev`, 낸 코드의 확인 둘(strict·실행), 다른 에이전트, 갱신.
+- [`12-search-and-debounce.md`](./how-to/12-search-and-debounce.md) — 검색창 만들기: 글자마다 찾던 검색창을 `q.Debounce`로 입력을 멈추면 한 번만 찾게, 엔터에는 `Flush`, 닫을 때는 `Cancel`, 버튼 연타에는 `q.Throttle`, 임시 저장에는 `MaxTime`.
 
 ### API Reference — 손으로 관리하는 심볼 레퍼런스(35편 + 색인 — core 11·sugar 6·roblox 6·extend 2·errors 10)
 **타입당 1페이지**, 메소드는 `##` 절(앵커)이고, 페이지는 시그니처 → 인자 표 → 반환 → 동작(불변식·**에러 문구 verbatim**) → 예제 → 관련 순서다. Roblox 클래스별 페이지는 없다 — 표면 한 페이지·한 예시만 두고 각 클래스의 프로퍼티·이벤트는
@@ -105,9 +106,11 @@ Roblox 공식 레퍼런스로 유도(React가 DOM 요소를 설명하지 않듯)
 - [Vol. 11](./quadnomicon/11-static-grepability-and-error-architecture.md) 정적 grep 가능성·표면 blame·에러 아키텍처 — 리터럴은 raise 줄에 통째로(보간은 씀), `setFuncLevel(level, ...fns)`는 nil에 즉시 던짐.
 - [Vol. 12](./quadnomicon/12-two-ways-to-receive-a-wave.md) 파동을 받는 두 방식 — `Observer`는 통지가 올 때마다 그 자리에서, `Effect`는 도는 중에 온 것을 `_pending`으로 접어 끝난 뒤 한 번 더; 그 하나에서 자기 상류 되쓰기(Effect 정의·Observer 정의 안 됨)와 예외(Effect 죽음·Observer 자가 치유)의 네 결과가 나온다.
 
-### Extend (확장) — 1편
+### Extend (확장) — 3편
 quad 위에 라이브러리·플러그인·핸들러·백엔드를 만드는 사람을 위한 트랙. 찾아보는 계약은 레퍼런스의 `extend/` 두 쪽에 그대로 있다.
 - [`01-library-on-quad.md`](./extend/01-library-on-quad.md) — quad 위에 라이브러리(킷) 얹기: 라이브러리는 게임의 `q`를 받는 팩토리(`require(<킷>/src)(q)`), 모듈마다 `q:GetOrCreate`로 q당 한 벌(반환 주석 `typeof(build(nil :: any))` 필수), 진입점의 `q:AssertProvider`와 문자열 열쇠, 타입 모듈과 타입 내보내기(quad 타입의 문은 하나로), `q.errorNamespace`로 공개 함수 표면 태깅, 하지 말 것.
+- [`02-generic-component-types.md`](./extend/02-generic-component-types.md) — 제네릭 컴포넌트의 타입: State props를 `q.State<T>`로 받으면 부르는 줄에서 `T`를 추론하지 못하는 문제, 읽는 자리는 `q.StateMarker<T>`와 `q.Marker.toState`, 쓰는 자리는 `q.SourceMarker<T>`와 `q.Marker.toSource`(`T`에 불변), `<<T>>`로 타입 인자 주기.
+- [`03-testing-with-a-provider.md`](./extend/03-testing-with-a-provider.md) — 프로바이더를 붙여 헤드리스로 테스트하기: 공개 mock 없이 자기 프로바이더를 `UseProvider`로 설치(한 슬롯, `NewModule`로 격리, strict 반환 타입 함정, `AssertProvider`를 부르는 킷), 묶이기 전의 `Observer` 보류와 `bindLifetime`, `q.Dispatch.drive`로 트리 조립을 물리 자식 수로 검사.
 
 ### Agent Tooling — [`skills/quad-ui-dev/`](./skills/quad-ui-dev)
 AI 코딩 에이전트용 스킬(영문 유지 — 토큰 경제성). [`SKILL.md`](./skills/quad-ui-dev/SKILL.md)(온톨로지·금지 패턴·strict 타입 요구사항),
