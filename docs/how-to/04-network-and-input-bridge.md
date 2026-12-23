@@ -253,7 +253,7 @@ end
    `Source:Set`으로 상태를 바꿉니다.
 2. **UI와 네트워크 디커플링**: 컴포넌트는 `Store`/`State`만 소비하게 두면
    헤드리스 테스트가 쉬워집니다
-   ([06. Roblox Studio 없이 헤드리스로 테스트하기](./06-headless-testing.md)).
+   ([확장 03. Studio 없이 테스트하기](../extend/03-testing-with-a-provider.md)).
 3. **수명 동기화**: 컴포넌트에 매달린 외부 연결은 `Effect`의 cleanup이나
    `OnDestroyed`로 반드시 같이 정리합니다.
 

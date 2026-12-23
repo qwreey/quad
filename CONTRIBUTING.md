@@ -2,7 +2,7 @@
 
 이 저장소 자체를 고치고 테스트를 돌리는 법만 다룹니다. 사용자로서 `quad`를 쓰는
 법은 [`docs/`](./docs/README.md)를, 그중 자기 프로젝트에서 헤드리스로 검증하는
-법은 [`docs/how-to/06-headless-testing.md`](./docs/how-to/06-headless-testing.md)를
+법은 [`docs/extend/03-testing-with-a-provider.md`](./docs/extend/03-testing-with-a-provider.md)를
 보세요.
 
 ## 테스트 돌리기

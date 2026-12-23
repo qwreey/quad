@@ -365,7 +365,7 @@ const card = q.Elem "Frame" {
 | `Class.Extend`의 `Getter`/`Setter`/`UpdateTriggers`/`:Update()` | 없음 | 프로퍼티 단위 갱신이라 전체 재렌더가 필요 없습니다. |
 | register 체이닝(`:With`→`:Add`→`:Tween` 누적) | 없음 | 매 호출이 새 노드를 만드는 `:Compute`/`:Apply`로 명시적으로 잇습니다. |
 | `Tween.RunTween` / `RunTweens` / `StopTween` / `IsTweening` / `Tween.Easings.*` / 함수 이징 / `CallBack`·`OnStepped`·`Ended` / 테이블 트윈 | 없음 | 명령형 트윈 API가 통째로 없습니다. `q.Tween{}` / `q.Animate{}`로 선언하고, 겹칠 때의 처리는 `Override = "Cancel" \| "Finish"`로 정합니다. 이징은 `Style = Enum.EasingStyle.*` 또는 `Info = TweenInfo` — 커스텀 함수 이징과 스텝 콜백은 제공하지 않습니다. |
-| `Apply(myFrame){props}` (이미 있는 인스턴스 재바인드 — `master`의 미배포 2.25 계열에만 있고 릴리즈 2.24에는 없습니다) | `q.Claim(inst, q.Mapper...)` | 재바인드 일반형은 기각됐고, **Studio에서 만든 프리팹을 통째로 넘겨받는 claim** 형태로만 부활했습니다. 한 번만 claim 가능하고 직계 자식을 전부 매핑해야 하며, 공동 소유 컨테이너(`PlayerGui` 등)는 대상이 아닙니다 — [07. Studio에서 만든 UI에 반응성 붙이기](/how-to/07-studio-ui-binding-and-claim/). |
+| `Apply(myFrame){props}` (이미 있는 인스턴스 재바인드 — `master`의 미배포 2.25 계열에만 있고 릴리즈 2.24에는 없습니다) | `q.Claim(inst, q.Mapper...)` | 재바인드 일반형은 기각됐고, **Studio에서 만든 프리팹을 통째로 넘겨받는 claim** 형태로만 부활했습니다. 한 번만 claim 가능하고 직계 자식을 전부 매핑해야 하며, 공동 소유 컨테이너(`PlayerGui` 등)는 대상이 아닙니다 — [07. Studio에서 만든 UI에 동작 붙이기](/how-to/07-studio-ui-binding-and-claim/). |
 | `Signal.Bindable` / `Disconnecter` | 없음 | 정리는 인스턴스 수명에 묶입니다(5절). |
 | `Quad.Lang` | 없음 | 로케일은 라이브러리 범위 밖으로 분리됐습니다. |
 | `tracker.lua`(핫리로드 감시) | 없음 | 그 자리는 이미 있는 스토리북 도구(ui-labs 등)가 대신합니다 — quad가 만들 계획은 없습니다. |
@@ -433,7 +433,7 @@ Quad0023 Bookkeeping.recompute: sourceList[1] is nil - a nil hole in the numeric
 ## 9. 이관 후 검증
 
 1. **타입 검사부터.** 2절의 플래그로 프로젝트 전체를 돌리고 7절의 진단이 0이 될 때까지 고치세요. 이게 체크리스트의 대부분을 대신합니다.
-2. **로직은 헤드리스로.** 컴포넌트가 `Store`/`State`만 소비하도록 두면 Roblox 없이 상태 전이를 검증할 수 있습니다 — [06. Roblox Studio 없이 헤드리스로 테스트하기](/how-to/06-headless-testing/).
+2. **로직은 헤드리스로.** 컴포넌트가 `Store`/`State`만 소비하도록 두면 Roblox 없이 상태 전이를 검증할 수 있습니다 — [확장 03. Studio 없이 테스트하기](/extend/03-testing-with-a-provider/).
 3. **Studio 스모크.** 화면 하나씩 띄워보되 (a) 목록의 추가/삭제/재정렬, (b) 애니메이션이 겹칠 때, (c) 화면을 `Destroy()`한 뒤 구독이 멈추는지를 특히 보세요 — 2.x에서 정리 경로가 없던 자리들이라 옮기면서 모양이 가장 많이 바뀝니다.
 4. **에러가 나면** [10. 부록 — quad 에러 읽는 법](/how-to/10-debugging-and-troubleshooting/)의 에러 메시지 읽는 법을 먼저 보세요.
 

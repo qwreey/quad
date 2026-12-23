@@ -1,18 +1,92 @@
 ---
-title: "03. 프로바이더를 붙여 헤드리스로 테스트하기"
-description: "Observer·Effect의 수명과 Slot 조립까지 Studio 없이 검사하려면 자기 프로바이더를 UseProvider로 설치합니다. 묶이기 전의 Observer가 보류되는 것과, 트리 조립을 물리 자식 수로 검사하는 법을 다룹니다"
+title: "03. Studio 없이 테스트하기"
+description: "상태 로직은 quad-base만으로 luau 명령에서 검사합니다. Observer·Effect의 수명과 Slot 조립까지 검사하려면 자기 프로바이더를 UseProvider로 설치합니다"
 ---
 
 import { Quiz, QuizResults } from 'starlight-quiz/components';
 
-> **대상 독자**: 라이브러리(킷)나 백엔드를 만들고, 화면 트리까지 Studio 없이 검사하려는 개발자  
-> **다루는 개념**: `q:UseProvider`로 자기 프로바이더 설치, `Quad.NewModule()`로 격리, `q:AssertProvider`와 `q.Backend.provider`, 묶이기 전의 `Observer`와 `q.Backend.bindLifetime`, `q.Dispatch.drive`로 트리 조립 검사
+> **대상 독자**: 상태 로직이나 화면 트리를 Studio를 켜지 않고 검사하려는 개발자  
+> **다루는 개념**: `quad-base`만으로 상태 로직 검사, `q:UseProvider`로 자기 프로바이더 설치, `Quad.NewModule()`로 격리, `q:AssertProvider`와 `q.Backend.provider`, 묶이기 전의 `Observer`와 `q.Backend.bindLifetime`, `q.Dispatch.drive`로 트리 조립 검사
 
-반응형 그래프(`Source`, `Compute`, `Store`, `Blocker`)만 검사한다면 백엔드가 필요 없습니다. 그 방법은 [실전 레시피 06](/how-to/06-headless-testing/)에 있습니다. 이 쪽은 그다음, 백엔드가 있어야 도는 부분을 다룹니다.
+검사할 수 있는 범위는 세 단계입니다.
+
+| 검사할 것 | 필요한 것 |
+|---|---|
+| 상태 로직 (`Source`, `Compute`, `Store`, `Blocker`) | `quad-base`만 있으면 됩니다. 1절 |
+| `Observer`와 `Effect`의 수명, `Slot` 조립 | 프로바이더를 직접 붙입니다. 2절부터 |
+| 실제 Roblox 프로퍼티, 이벤트, Tween | Studio에서 확인합니다 |
+
+UI 버그가 첫 단계에서 재현되면 Studio를 열지 않아도 됩니다.
 
 ---
 
-## 1. 자기 프로바이더를 설치합니다
+## 1. 상태 로직만 검사하기
+
+`quad-base`는 Roblox 전역(`Instance`, `game`, `task`)을 쓰지 않습니다. 그래서 상태 로직은 `luau` 명령에서 그대로 돕니다.
+
+`quad_base` 하나만 설치하는 `luau` 타깃 pesde 프로젝트를 따로 둡니다. 게임 프로젝트와 같은 워크스페이스에 두어도 됩니다.
+
+```toml
+# pesde.toml
+name = "you/headless_demo"
+version = "0.1.0"
+
+[indices]
+default = "https://github.com/pesde-pkg/index"
+
+[target]
+environment = "luau"
+
+[dependencies]
+quad_base = { name = "qwreey/quad_base", version = "^4.1.0" }
+```
+
+`pesde install`을 돌리면 `luau_packages/`가 생깁니다.
+
+```
+luau_packages/
+├── quad_base.luau                              
+└── .pesde/qwreey+quad_base/4.0.0/quad_base/src/...
+```
+
+둘 다 심볼릭 링크가 아닌 일반 파일이라 `luau` 명령이 그대로 따라갑니다.
+
+게임 프로젝트(`environment = "roblox"`)의 `roblox_packages/`를 `luau` 명령에서 바로 require하는 것은 확인하지 않았습니다. 위처럼 `luau` 타깃 프로젝트를 따로 두는 것이 확인된 방법입니다.
+
+```luau
+const Quad = require("../luau_packages/quad_base")
+
+const count = Quad.Source(0)
+const isEven = count:Compute(function(c)
+    return c:Get() % 2 == 0
+end)
+
+assert(count:Get() == 0, "초기값은 0")
+assert(isEven:Get() == true, "0은 짝수")
+
+count:Set(1)
+assert(count:Get() == 1 and isEven:Get() == false, "파생 상태가 따라온다")
+```
+
+`Blocker`도 여기서 검사합니다. `Blocker`는 `state:Apply(blocker)`로 붙인 `State`만 막습니다. 막히는 것은 값이 아니라 아래로 가는 전파입니다.
+
+```luau continue
+const raw = Quad.Source(0)
+const gate = Quad.Blocker()
+const gated = raw:Apply(gate)
+
+gate:On()
+raw:Set(1)
+raw:Set(2)
+assert(gated:Get() == 2, "값은 늘 최신이다. 막히는 것은 아래로 가는 전파다")
+gate:Off() -- 밀린 전파가 여기서 한 번 나간다
+```
+
+`Observer`와 `Effect`는 여기서 만들 수는 있습니다. `hp:Observer(fn)`은 만들어지는 순간 한 번 돕니다. 그 뒤 `hp:Set`을 부르면 [`Quad0108`](/reference/errors/06-module-backend/#quad0108) 에러가 납니다. 프로바이더가 없어 수명을 물을 곳이 없기 때문입니다. 그다음을 검사하려면 2절로 갑니다.
+
+---
+
+## 2. 자기 프로바이더를 설치합니다
 
 `Observer`, `Effect`, `Slot`은 인스턴스 수명에 묶여 동작합니다. 그래서 생명주기 op를 심는 프로바이더가 있어야 돕니다.
 
@@ -48,7 +122,7 @@ Cannot call a value of type *error-type* in union
 
 ---
 
-## 2. 묶이기 전의 `Observer`는 변경에 발화하지 않습니다
+## 3. 묶이기 전의 `Observer`는 변경에 발화하지 않습니다
 
 프로바이더가 있는 채로도 헤드리스 테스트에서 가장 자주 걸리는 함정입니다. `Observer`는 등록하는 순간 한 번 발화합니다. 그 뒤의 변경은 인스턴스에 묶일 때까지 보류됩니다.
 
@@ -78,7 +152,7 @@ assert(runs == 3, "인스턴스가 죽으면 더 이상 발화하지 않는다")
 
 ---
 
-## 3. 트리 조립을 물리 자식 수로 검사합니다
+## 4. 트리 조립을 물리 자식 수로 검사합니다
 
 백엔드가 설치된 인스턴스라면 `Slot`의 재조정을 물리 자식 수로 직접 검사할 수 있습니다.
 
@@ -117,7 +191,19 @@ Roblox 프로퍼티와 이벤트까지 태우려면 `quad-roblox`를 설치한 �
 - [ ] 묶기 전에는 한 번도 발화하지 않다가, 묶는 순간부터 새 변경만 받습니다
 - [ ] 묶인 인스턴스가 파괴된 뒤에도 변경을 계속 받습니다
 
-인스턴스가 죽으면 그 뒤의 변경에는 더 이상 발화하지 않습니다. 실제 컴포넌트 코드에서는 `Observer`를 props의 숫자 키 자리에 넣으면 quad가 대신 묶어 줍니다. 프로바이더가 아예 없으면 이야기가 다릅니다. 그때는 [실전 레시피 06](/how-to/06-headless-testing/) 2절 끝을 보세요.
+인스턴스가 죽으면 그 뒤의 변경에는 더 이상 발화하지 않습니다. 실제 컴포넌트 코드에서는 `Observer`를 props의 숫자 키 자리에 넣으면 quad가 대신 묶어 줍니다. 프로바이더가 아예 없으면 1절 끝처럼 에러가 납니다.
+
+</Quiz>
+
+<Quiz title={"`Blocker`가 막는 것"}>
+
+`raw:Apply(gate)`로 `gated`를 만들고 `gate:On()`한 뒤 `raw:Set(1)`, `raw:Set(2)`를 차례로 부르면 어떻게 되나요?
+
+- [x] `gated:Get()`은 이미 `2`입니다. 막힌 것은 아래로 가는 전파뿐이고, `gate:Off()`에서 밀린 전파가 한 번 나갑니다
+- [ ] `gated:Get()`은 `gate:Off()` 전까지 `0`에 머물고, 열면 `1`과 `2`가 차례로 전파됩니다
+- [ ] `q.Blocker()`로 만들어 `:On()`하기만 하면 `raw`에서 파생된 모든 노드가 막힙니다
+
+`Blocker`는 `state:Apply(blocker)`로 붙인 `State`만 막고, 값은 늘 최신입니다. 밀린 전파를 버리고 열려면 `gate:OffWithoutEmit()`을 씁니다.
 
 </Quiz>
 
@@ -125,7 +211,6 @@ Roblox 프로퍼티와 이벤트까지 태우려면 `quad-roblox`를 설치한 �
 
 ## 관련
 
-- [실전 레시피 06. Roblox Studio 없이 헤드리스로 테스트하기](/how-to/06-headless-testing/) — 백엔드 없이 반응형 그래프 검사하기
 - [레퍼런스: 백엔드 프로바이더 규약](/reference/extend/01-backend-provider-contract/) — 프로바이더가 채울 op, `UseProvider`의 한 슬롯
 - [레퍼런스: 생명주기와 센티널](/reference/core/10-lifetime-sentinels/) — `q.Backend.bindLifetime`, `q.dispose`
 - [레퍼런스: 디스패치 핸들러 계약](/reference/extend/02-dispatch-handler-contract/) — `q.Dispatch.drive`

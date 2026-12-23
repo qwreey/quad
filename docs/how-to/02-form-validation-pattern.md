@@ -82,7 +82,7 @@ type FormState = typeof(makeFormState())
 | `CanSubmit` | 전부 맞는지. 두 판정에서 계산합니다. |
 | `Submitted` | 제출한 값이 담길 자리. 처음에는 `nil`입니다. |
 
-화면에 관한 것은 하나도 없습니다. 그래서 이 함수는 화면을 띄우지 않고도 불러서 검사할 수 있습니다([06장](./06-headless-testing.md)).
+화면에 관한 것은 하나도 없습니다. 그래서 이 함수는 화면을 띄우지 않고도 불러서 검사할 수 있습니다([확장 03. Studio 없이 테스트하기](../extend/03-testing-with-a-provider.md)).
 
 `FormState` 타입은 손으로 적지 않습니다. `typeof(makeFormState())`가 돌려주는 테이블의 모양을 그대로 타입으로 씁니다.
 

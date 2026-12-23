@@ -284,7 +284,7 @@ quad: {name} is not available - no backend has installed {what} (install a provi
 **고치려면**
 
 - `quad:UseProvider(...)`로 백엔드를 설치합니다.
-- 헤드리스 테스트라면 필요한 op를 채운 자기 프로바이더를 `quad:UseProvider`로 설치합니다. 이 저장소의 테스트용 mock은 배포되지 않습니다. [프로바이더를 붙여 헤드리스로 테스트하기](/extend/03-testing-with-a-provider/)를 봅니다.
+- 헤드리스 테스트라면 필요한 op를 채운 자기 프로바이더를 `quad:UseProvider`로 설치합니다. 이 저장소의 테스트용 mock은 배포되지 않습니다. [Studio 없이 테스트하기](/extend/03-testing-with-a-provider/)를 봅니다.
 
 관련 항목: [`q.Backend.bindLifetime(inst, value)`](/reference/core/10-lifetime-sentinels/#qbackendbindlifetimeinst-value)
 

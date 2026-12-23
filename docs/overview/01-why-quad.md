@@ -284,7 +284,7 @@ Tween/Spring을 `Computed`의 입력으로 합성하던 코드는 그대로 옮�
 - **이전 선택과 그 한계**: Fusion도 react-lua도 Roblox 전용이고, Vide의 `create`도 Roblox Instance를 직접 만듭니다 — 렌더링이 엔진 API에 직접 묶여 있어 다른 타깃으로 갈 창구도, 엔진 없이 돌릴 창구도 없습니다. 이건 관측된 벽이라기보다 설계 시점의 판단이었습니다 — 렌더 기술이 한 엔진에 묶이면 외부 개발자 유인이 없어 발전이 더디다고 봤습니다.
 - **우리가 넘은 방법**: `quad-base`는 엔진을 모릅니다. 물리 트리 조작(`nativeInsert`·`nativeRemove`…)·생명주기·메타데이터·시간 같은 **op를 주입받는** 순수 코어이고, 백엔드는 그 op와 자기 핸들러(`Property`/`Event`/`OnChange`)를 들고 `Quad:UseProvider(provider)` 한 줄로 **부착**됩니다. Roblox 백엔드 `quad-roblox`는 특권이 없는 첫 손님입니다 — 코어에 Roblox 분기가 하나도 없고, 같은 공개 경로로 설치됩니다. 헤드리스 검증에 쓰는 mock 백엔드도 같은 문으로 들어오므로, 엔진 없이 렌더 결과를 검증하는 것과 다른 렌더 타깃을 붙이는 것이 **같은 일**입니다. 프로바이더 슬롯은 모듈 인스턴스당 하나이고, 같은 프로바이더의 재설치는 no-op, 다른 프로바이더는 즉시 에러라 두 백엔드가 조용히 섞이지 않습니다.
 - **알아 둘 것**: 백엔드는 얇은 다리가 아니라 `Property`·`Event`·`OnChange` 핸들러를 실제로 **소유**하므로, 새 백엔드를 만드는 비용은 op 몇 개를 채우는 것보다 큽니다. 다만 그 비용은 백엔드를 **쓰는** 쪽이 아니라 **만드는** 쪽만 냅니다 — 그리고 이음매가 아예 없어 포크가 유일한 길인 쪽보다는 쌉니다. 실제로 그 계약을 전부 통과하는 두 번째 구현이 이미 있습니다([백엔드 계약](../reference/extend/01-backend-provider-contract.md)에 참고 구현으로 적어 뒀습니다). 오늘 출하되는 프로덕션 백엔드가 몇 개인지는 설계의 대가가 아니라 현황이라 [§8의 "오늘의 성숙도"](#오늘의-성숙도)에 적었습니다.
-- **자세히**: [레퍼런스: 백엔드 프로바이더 규약](../reference/extend/01-backend-provider-contract.md), [06. Roblox Studio 없이 헤드리스로 테스트하기](../how-to/06-headless-testing.md), [Quadnomicon Vol. 10 — 다중 백엔드 추상 기계](../quadnomicon/10-multi-backend-abstract-machine.md)
+- **자세히**: [레퍼런스: 백엔드 프로바이더 규약](../reference/extend/01-backend-provider-contract.md), [확장 03. Studio 없이 테스트하기](../extend/03-testing-with-a-provider.md), [Quadnomicon Vol. 10 — 다중 백엔드 추상 기계](../quadnomicon/10-multi-backend-abstract-machine.md)
 
 ### (8) `Frame { … }` 안에 무엇이 올 수 있는지를 코어가 정하지 않는다 — 핸들러와 플러그인
 
