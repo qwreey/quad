@@ -74,7 +74,7 @@ const comboColor = combo:Apply(warnColor)
 모아 보면 이렇습니다.
 
 <!-- tabs: Counter.luau, Main.client.luau -->
-```luau collapse={2-7,19-41,43-51}
+```luau collapse={2-7,19-41,43-53}
 -- 새 파일: ReplicatedStorage/Client/UI/Counter
 const q = require("./Quad")
 
@@ -125,6 +125,8 @@ return function(props)
                 count:Set(count:Get() + 1)
             end,
         },
+
+        props.Children or q.None,
     }
 end
 ```

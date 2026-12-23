@@ -82,7 +82,7 @@ Counter는 자기가 쓸 `Provider<T>`로 값을 꺼냅니다. `:Get`은 그 `Pr
 
 <TabItem label="Counter.luau">
 
-```luau collapse={4-8,11-33,35-43}
+```luau collapse={4-8,11-33,35-45}
 -- 새 파일: ReplicatedStorage/Client/UI/Counter
 const q = require("./Quad")
 const Theme = require("./Theme")
@@ -125,6 +125,8 @@ return function(props)
                 count:Set(count:Get() + 1)
             end,
         },
+
+        props.Children or q.None,
     }
 end
 ```

@@ -143,7 +143,7 @@ Id는 파일 머리에 둔 nextId를 늘려 만듭니다. 배열 길이로 만�
 모아 보면 이렇습니다.
 
 <!-- tabs: Counter.luau, CounterBoard.luau, Main.client.luau -->
-```luau collapse={2-7,9-41}
+```luau collapse={2-7,9-43}
 -- 새 파일: ReplicatedStorage/Client/UI/Counter
 const q = require("./Quad")
 
@@ -184,6 +184,8 @@ return function(props)
                 count:Set(count:Get() + 1)
             end,
         },
+
+        props.Children or q.None,
     }
 end
 ```

@@ -135,6 +135,8 @@ return function(props)
                 count:Set(count:Get() + settings.Step:Get())
             end,
         },
+
+        props.Children or q.None,
     }
 end
 ```

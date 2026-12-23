@@ -19,7 +19,7 @@ return q.Tween { Value = Color3.fromRGB(255, 215, 0), Time = 0.6 }
 
 `q.Tween`은 값 하나를 감싼 `Tween<T>`를 만듭니다. 프로퍼티에 이 값이 오면, quad는 그 프로퍼티를 `Value`로 보내는 트윈을 TweenService로 만들어 재생합니다. `Time`을 비롯한 옵션은 `TweenInfo`에 그대로 들어갑니다.
 
-```luau collapse={1-25,34-49}
+```luau collapse={1-25,34-51}
 -- 새 파일: ReplicatedStorage/Client/UI/Counter
 const q = require("./Quad")
 
@@ -67,6 +67,8 @@ return function(props)
                 count:Set(count:Get() + 1)
             end,
         },
+
+        props.Children or q.None,
     }
 end
 ```
@@ -99,7 +101,7 @@ end
 
 처음 그릴 때처럼 움직이지 않고 바로 찍히면 Started와 Completed가 그 자리에서 이어 불립니다. 목표가 같아 건너뛸 때는 아무것도 불리지 않습니다.
 
-```luau collapse={1-44,48-55}
+```luau collapse={1-44,48-57}
 -- 새 파일: ReplicatedStorage/Client/UI/Counter
 const q = require("./Quad")
 
@@ -153,6 +155,8 @@ return function(props)
                 count:Set(count:Get() + 1)
             end,
         },
+
+        props.Children or q.None,
     }
 end
 ```
@@ -178,7 +182,7 @@ end
 모아 보면 이렇습니다.
 
 <!-- tabs: Counter.luau, Main.client.luau -->
-```luau collapse={2-7,11-39,50-56}
+```luau collapse={2-7,11-39,50-58}
 -- 새 파일: ReplicatedStorage/Client/UI/Counter
 const q = require("./Quad")
 
@@ -234,6 +238,8 @@ return function(props)
                 count:Set(count:Get() + 1)
             end,
         },
+
+        props.Children or q.None,
     }
 end
 ```
