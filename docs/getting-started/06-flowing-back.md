@@ -154,7 +154,24 @@ flowchart LR
 
 최대 길이로 자르기처럼 입력을 고쳐서 넣을 때는 넣는 메서드를 둘로 가릅니다.
 
-```luau skip
+```luau collapse={1-16,27-33}
+-- 파일 머리
+const TextBox = q.Elem "TextBox"
+
+-- … screen 줄 아래에 이어집니다
+const name = q.Source("quad")
+
+-- 한글이 깨지지 않게 네 글자로 자른다
+local function clip(text)
+    const max = 4
+    const count = utf8.len(text)
+    if count == nil or count <= max then
+        return text
+    end
+    return string.sub(text, 1, utf8.offset(text, max + 1) - 1)
+end
+
+const nameBox = TextBox {
     Text = name,
     q.OnChange "TextBox" "Text" (function(text)
         const cut = clip(text)   -- 네 글자로 자른 글자
@@ -164,10 +181,18 @@ flowchart LR
             name:Set(cut) -- 입력창을 자른 글자로 되돌린다
         end
     end),
+
+    Position = UDim2.fromOffset(20, 52),
+    Size = UDim2.fromOffset(240, 32),
+    BackgroundColor3 = Color3.fromRGB(50, 50, 58),
+    TextColor3 = Color3.fromRGB(255, 255, 255),
+}
+nameBox.Parent = screen
 ```
 
 - 고칠 것이 없으면 `:SetIfChanged`로 넣습니다.
 - 고쳤으면 `:Set`으로 넣습니다. 같은 값이어도 알려서 입력창이 고친 글자로 되돌아갑니다.
+- 접힌 부분의 `clip`은 글자 수를 `utf8`로 세어 자릅니다. 한글은 한 글자가 여러 바이트라서 `string.sub`으로 바로 자르면 글자가 깨집니다.
 
 고쳤을 때 `:SetIfChanged`를 쓰면 안 되는 이유는 표로 보면 보입니다.
 
@@ -179,22 +204,6 @@ flowchart LR
 | 잘라서 `:Set("asdf")` | `asdf`로 되돌아감 | 같아도 알려서 다시 내려감 |
 
 잘라 낸 값이 소스에 이미 든 값과 같으면 `:SetIfChanged`는 아무것도 하지 않아서, 입력창에 넘친 글자가 남습니다.
-
-위의 `clip`은 직접 만드는 함수입니다. 한글은 한 글자가 여러 바이트라서 `string.sub`으로 바로 자르면 글자가 깨집니다. `utf8`로 글자 수를 세어 자릅니다.
-
-```luau
-local function clip(text)
-    const max = 4
-    const count = utf8.len(text)
-    if count == nil or count <= max then
-        return text
-    end
-    return string.sub(text, 1, utf8.offset(text, max + 1) - 1)
-end
-
-print(clip("가나다라마바"))   --> 가나다라
-print(clip("asd"))            --> asd
-```
 
 ---
 
