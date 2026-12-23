@@ -580,7 +580,7 @@ const button = q.Elem "TextButton" {
 }
 ```
 
-**더 알고 싶다면** — [디버깅과 문제 해결](../../how-to/10-debugging-and-troubleshooting.md)
+**더 알고 싶다면** — [에러가 났을 때](../../how-to/10-debugging-and-troubleshooting.md)
 
 ---
 

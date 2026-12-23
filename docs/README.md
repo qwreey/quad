@@ -75,7 +75,7 @@
 - [`07-studio-ui-binding-and-claim.md`](./how-to/07-studio-ui-binding-and-claim.md) — Studio에서 만든 UI에 동작 붙이기: `q.Claim`과 `q.Mapper`로 카드에 글자와 이벤트 붙이기, 템플릿을 복사해 목록으로, 창 안에 슬롯 넣기, 맡길 수 없는 것.
 - [`08-migrating-from-v1.md`](./how-to/08-migrating-from-v1.md) — quad 2.x(`Init(id)`/`Class "Frame"`/`Store.GetStore`)에서의 이관: 툴체인 플래그, 개념 대응표, 제거된 기능과 경로, strict 블로커 표.
 - [`09-overlays-modal-toast.md`](./how-to/09-overlays-modal-toast.md) — 떠 있는 것 열고 닫기: `Visible` 유지 vs 조건부 자식(`State<Instance?>`)으로 모달을 열고 닫기, `q.Context`로 깊은 트리거에서 뿌리의 오버레이를 열기, `Slot:List`로 토스트 큐, `q.Fallback`으로 던진 에러를 에러 모달에 담기. 화면을 다시 지어도 죽지 않는 기본 레이어(지연 생성·살아 있는지 동기 판정·다시 붙이기), 바깥 클릭으로 닫기(전체 화면 잡이 대 좌표 판정, 표면 클릭 싱크), Escape 스택(연결 하나·맨 위만·`Effect` cleanup으로 수명 묶기).
-- [`10-debugging-and-troubleshooting.md`](./how-to/10-debugging-and-troubleshooting.md) — **부록**(순서 없음): 에러 메시지 모양(`주어: 이유`, 받은 값을 말할 땐 `(got X)`)과 표면 blame의 한계, 현업 함정 일곱(문구는 소스 verbatim).
+- [`10-debugging-and-troubleshooting.md`](./how-to/10-debugging-and-troubleshooting.md) — 에러가 났을 때: 에러 메시지의 세 부분(줄, 번호, 이유), 가리키는 줄이 엉뚱해 보일 때, 자주 만나는 에러 다섯과 고치는 법, `q.debug`와 `q.Traceback`.
 - [`11-agent-skill.md`](./how-to/11-agent-skill.md) — AI 코딩 에이전트 스킬 `quad-ui-dev`의 설치와 사용(사이트에는 한국어 안내만 두고 영문 스킬 본문은 레포 링크로): 스킬 폴더의 파일 넷, Claude Code 설치(폴더 통째 복사, 태그 고정), 자동 호출·`/quad-ui-dev`, 낸 코드의 확인 둘(strict·실행), 다른 에이전트, 갱신.
 - [`12-search-and-debounce.md`](./how-to/12-search-and-debounce.md) — 검색창 만들기: 글자마다 찾던 검색창을 `q.Debounce`로 입력을 멈추면 한 번만 찾게, 엔터에는 `Flush`, 닫을 때는 `Cancel`, 버튼 연타에는 `q.Throttle`, 임시 저장에는 `MaxTime`.
 

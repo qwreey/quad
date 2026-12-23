@@ -689,7 +689,7 @@ end
 - [ ] 열림 상태를 컴포넌트 밖의 `Source`에 두고, `Visible` 유지와 조건부 자식 중 이 오버레이에 맞는 쪽을 골랐는가?
 - [ ] 깊은 트리거는 `q.Context`로 열쇠만 받고, 중간 컴포넌트는 그 안에 뭐가 들었는지 몰라도 되는가?
 - [ ] 토스트마다 변하지 않는 `Id`가 있고, 배열은 제자리 수정 대신 새 테이블로 바꿔 `:Set` 하는가?
-- [ ] 던질 수 있는 컴포넌트를 `q.Fallback`으로 감쌌고, 그 에러를 받는 자리를 정했는가? → [10. 부록 — quad 에러 읽는 법](/how-to/10-debugging-and-troubleshooting/)
+- [ ] 던질 수 있는 컴포넌트를 `q.Fallback`으로 감쌌고, 그 에러를 받는 자리를 정했는가? → [10. 에러가 났을 때](/how-to/10-debugging-and-troubleshooting/)
 - [ ] 모듈 수준 기본 레이어를 require 시점에 만들지 않고, 줄 때마다 살아 있는지 보며, 화면을 다시 지을 때 다시 받아 붙이는가?
 - [ ] 바깥 클릭으로 닫는 방식(잡이 / 좌표)을 골랐고, 잡이라면 팝업 표면이 클릭을 막는가?
 - [ ] Escape는 스택 하나·연결 하나로 맨 위만 닫고, 그 등록이 팝업의 수명(`q.Effect` cleanup)에 묶여 있는가?
@@ -771,6 +771,6 @@ quad가 만든 Instance도 엔진 Instance라 부모와 함께 파괴됩니다. 
 - [실전 레시피 01. 여러 화면에서 쓸 버튼 만들기](/how-to/01-component-conventions/) — `or None`, `Slot`으로 자식 받기
 - [실전 레시피 04. RemoteEvent와 엔진 입력을 상태로 브릿징하기](/how-to/04-network-and-input-bridge/) — 입력 연결을 `Effect` cleanup·`OnDestroyed`로 Instance 수명에 묶기
 - [실전 레시피 11. quad 위에 라이브러리 얹기](/extend/01-library-on-quad/) — 킷이 기본 레이어 같은 모듈 수준 값을 둘 때의 나머지 규칙
-- [10. 부록 — quad 에러 읽는 법](/how-to/10-debugging-and-troubleshooting/) — 에러가 어느 줄을 blame하는지 읽는 법
+- [10. 에러가 났을 때](/how-to/10-debugging-and-troubleshooting/) — 에러가 어느 줄을 blame하는지 읽는 법
 
 <QuizResults />

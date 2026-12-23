@@ -934,7 +934,7 @@ const spare = q.Slot<<Instance>>({ q.Elem "Frame" {}, q.Elem "Frame" {} })
 q.dispose(spare)
 ```
 
-**더 알고 싶다면** — [시작하기 11장 6절](../../getting-started/11-slot.md#6-안전하게-파괴하기--qdispose), [Quadnomicon 7](../../quadnomicon/07-instance-identity-and-gc-philosophy.md), [디버깅과 문제 해결](../../how-to/10-debugging-and-troubleshooting.md)
+**더 알고 싶다면** — [시작하기 11장 6절](../../getting-started/11-slot.md#6-안전하게-파괴하기--qdispose), [Quadnomicon 7](../../quadnomicon/07-instance-identity-and-gc-philosophy.md), [에러가 났을 때](../../how-to/10-debugging-and-troubleshooting.md)
 
 ---
 

@@ -181,7 +181,7 @@ q.dispose(screen)
 
 ## 다음에 읽을 곳
 
-- **[실전 레시피](/how-to/01-component-conventions/)** — 첫 장은 여러 화면에서 쓸 컴포넌트를 만듭니다. 폼 검증, 긴 목록, 외부 신호 연결, 테마, 헤드리스 테스트, Studio 템플릿 Claim, 2.x 이관, 부록 [에러 읽는 법](/how-to/10-debugging-and-troubleshooting/)이 이어집니다.
+- **[실전 레시피](/how-to/01-component-conventions/)** — 첫 장은 여러 화면에서 쓸 컴포넌트를 만듭니다. 폼 검증, 긴 목록, 외부 신호 연결, 테마, Studio에서 만든 UI, 2.x 이관이 이어지고, 에러를 만났을 때 볼 [에러가 났을 때](/how-to/10-debugging-and-troubleshooting/)가 있습니다.
 - **[API 레퍼런스](/reference/00-index/)** — 타입당 한 페이지입니다. 시그니처·인자·에러 문구를 찾을 때 봅니다. 시작하기에 나오지 않은 것으로는, 컴포넌트 하나의 에러가 화면 조립을 멈추지 않게 하는 [Fallback / Traceback](/reference/sugar/05-fallback-traceback/)이 있습니다.
 - **[The Quadnomicon](/quadnomicon/01-revision-and-epochmap/)** — 위의 동작이 안에서 어떻게 구현돼 있는지. 라이브러리의 내부적 깊은 이야기를 다룹니다.
 - **[왜 Quad인가](/overview/01-why-quad/)** — 이 설계가 무엇을 포기하고 무엇을 얻었는지, 다른 도구와 무엇이 다른지.

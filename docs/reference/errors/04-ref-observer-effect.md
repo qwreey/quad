@@ -300,7 +300,7 @@ Ref: cannot :Set from the coroutine that is waiting on this Ref, nor from one it
 - `ref:Wait(thread)`에 지금 실행 중인 코루틴이나 그 바깥 코루틴을 등록하지 않습니다.
 - `:Set`은 등록된 코루틴과 상관없는 코루틴에서 부릅니다.
 
-그 `Ref`를 처음 꽂다가 이 에러가 나면, 메시지 앞의 `파일:줄`이 quad의 파일을 가리킵니다. [디버깅 부록](../../how-to/10-debugging-and-troubleshooting.md)의 알려진 한계 3을 봅니다.
+그 `Ref`를 처음 꽂다가 이 에러가 나면, 메시지 앞의 `파일:줄`이 quad의 파일을 가리킵니다. [에러가 났을 때](../../how-to/10-debugging-and-troubleshooting.md#가리키는-줄이-엉뚱해-보일-때)를 봅니다.
 
 관련 항목: [`ref:Set(value)`](../core/07-ref.md#refsetvalue)
 

@@ -611,7 +611,7 @@ State: Compute fn is already running for this value - a dependency cycle (the fn
 
 에러 뒤 `:List`로 그린 목록이 길이 변화를 따라가지 않으면, 그 목록이 읽던 값에서 이 에러가 먼저 나지 않았는지 봅니다.
 
-프로퍼티, `Animate`, Operator처럼 quad가 그 값을 대신 읽다가 나면, 에러 줄이 quad 안의 파일을 가리킵니다. [디버깅 부록](/how-to/10-debugging-and-troubleshooting/)의 알려진 한계 3을 봅니다.
+프로퍼티, `Animate`, Operator처럼 quad가 그 값을 대신 읽다가 나면, 에러 줄이 quad 안의 파일을 가리킵니다. [에러가 났을 때](/how-to/10-debugging-and-troubleshooting/#가리키는-줄이-엉뚱해-보일-때)를 봅니다.
 
 관련 항목: [`state:Compute(fn, ...deps)`](/reference/core/03-state/#statecomputefn-deps)
 

@@ -60,6 +60,8 @@ Claim: <T>(inst: T, desc: MapperDescriptor) -> T
 
 [숏핸드 키](/reference/roblox/02-elem/#숏핸드-키-넷)가 만든 `UICorner` 같은 것은 자식 자리로 세지 않습니다. 템플릿에 이미 있는 `UICorner`를 `q.Mapper "UICorner" ("UICorner")({ … })`로 적으면 보통의 숫자 키 자리입니다.
 
+매퍼의 테이블에 놓은 [`q.PreRef`](/reference/core/07-ref/#qprereftdefault)는 quad가 그 인스턴스에 무언가를 하기 전에 채워집니다. 그때 인스턴스에는 템플릿의 자식과 프로퍼티가 이미 있습니다. `q.Elem`에서처럼 "아직 아무것도 없다"를 전제하지 않습니다.
+
 **하면 안 되는 것**
 
 - `Quad.NewModule()`로 만든 다른 모듈과 한 트리를 나눠 맡기지 않습니다. 맡긴 기록이 모듈마다 따로라 막히지 않습니다.

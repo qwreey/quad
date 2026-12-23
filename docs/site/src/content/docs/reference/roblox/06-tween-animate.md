@@ -297,7 +297,7 @@ export type AnimateInfo = {
 
 **`--!strict`에서**
 
-- 사슬이 주석 없는 인라인 `:Compute`에서 시작하면 결과 타입을 검사하지 않습니다. `local fade: State<number> = src:Compute(…):Apply(q.Animate { … })`처럼 틀린 주석도 지납니다([디버깅 체크리스트](/how-to/10-debugging-and-troubleshooting/)).
+- 사슬이 주석 없는 인라인 `:Compute`에서 시작하면 결과 타입을 검사하지 않습니다. `local fade: State<number> = src:Compute(…):Apply(q.Animate { … })`처럼 틀린 주석도 지납니다([실전 레시피 01장 5절](/how-to/01-component-conventions/#5---strict에서-더-적는-타입)).
 
 **에러**
 
