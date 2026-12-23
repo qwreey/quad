@@ -288,6 +288,8 @@ Overridden: (self: Modifier, ...any) -> any
 
 뒤에 넘긴 것이 이깁니다. `a:Overridden(b)`는 [`q.Raw.Modifier.Overridden(a, b)`](#qrawmodifieroverridden)와 같습니다.
 
+Modifier 둘을 원소의 숫자 키 자리에 차례로 놓아도 결과는 같습니다. 합친 것을 변수 하나에 담아 두거나 다른 곳에 넘겨야 할 때 이 메서드를 씁니다.
+
 돌려받는 것은 무타입입니다. 클래스가 필요하면 [`mod:As<Class>()`](#modasclass)로 다시 내립니다.
 
 ---

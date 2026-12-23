@@ -167,7 +167,7 @@ return ThemedButton
 
 ## 4. 화면에 놓기
 
-```luau
+```luau collapse={7-8,10-12,15-20,26-31}
 -- SettingsCard.luau
 const Theme = require("./Theme")
 const ThemedButton = require("./ThemedButton")
