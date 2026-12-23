@@ -3,9 +3,6 @@ title: "12. 컴포넌트로 쪼개기"
 description: "카운터를 평범한 함수로 감싸 모듈로 옮기고, 상태와 자식을 밖에서 받고, 안쪽 버튼에 적을 것을 q.Spread로 받습니다"
 ---
 
-import { Tabs, TabItem } from '@astrojs/starlight/components';
-
-
 import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 > **대상 독자**: [11. 자식이 들어갈 자리](/getting-started/11-slot/)를 끝낸 개발자  
@@ -186,11 +183,7 @@ print(#host:GetChildren(), list.Length:Get())   --> 4  4
 
 컴포넌트는 소스를 만들지 않고, 받은 것을 그대로 씁니다.
 
-`src/client/UI/Checkbox.luau`를 새로 만듭니다. 부르는 쪽은 소스를 만들어 넘기고, 같은 소스로 자기 라벨도 그립니다.
-
-<Tabs>
-
-<TabItem label="Checkbox.luau">
+`src/client/UI/Checkbox.luau`를 새로 만듭니다.
 
 ```luau collapse={2-5,10-13}
 -- 새 파일: ReplicatedStorage/Client/UI/Checkbox
@@ -217,9 +210,7 @@ return function(props)
 end
 ```
 
-</TabItem>
-
-<TabItem label="Main.client.luau">
+부르는 쪽은 소스를 만들어 넘기고, 같은 소스로 자기 라벨도 그립니다.
 
 ```luau collapse={1-7,11-19}
 -- 파일 머리
@@ -254,10 +245,6 @@ const panel = Frame {
 }
 panel.Parent = screen
 ```
-
-</TabItem>
-
-</Tabs>
 
 **실행하면** 체크박스를 누를 때마다 글자 앞의 ☐와 ☑가 바뀌고, 아래 라벨도 꺼짐과 켜짐으로 따라 바뀝니다.
 

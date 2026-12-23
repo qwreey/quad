@@ -182,9 +182,8 @@ print(#host:GetChildren(), list.Length:Get())   --> 4  4
 
 컴포넌트는 소스를 만들지 않고, 받은 것을 그대로 씁니다.
 
-`src/client/UI/Checkbox.luau`를 새로 만듭니다. 부르는 쪽은 소스를 만들어 넘기고, 같은 소스로 자기 라벨도 그립니다.
+`src/client/UI/Checkbox.luau`를 새로 만듭니다.
 
-<!-- tabs: Checkbox.luau, Main.client.luau -->
 ```luau collapse={2-5,10-13}
 -- 새 파일: ReplicatedStorage/Client/UI/Checkbox
 const q = require("./Quad")
@@ -209,6 +208,8 @@ return function(props)
     }
 end
 ```
+
+부르는 쪽은 소스를 만들어 넘기고, 같은 소스로 자기 라벨도 그립니다.
 
 ```luau collapse={1-7,11-19}
 -- 파일 머리
@@ -243,7 +244,6 @@ const panel = Frame {
 }
 panel.Parent = screen
 ```
-<!-- /tabs -->
 
 **실행하면** 체크박스를 누를 때마다 글자 앞의 ☐와 ☑가 바뀌고, 아래 라벨도 꺼짐과 켜짐으로 따라 바뀝니다.
 

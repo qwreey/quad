@@ -91,7 +91,7 @@ Counter는 Settings로 settings를 꺼냅니다.
 
 버튼 글자는 Step을 따라 바뀌고, 누를 때는 그 순간의 Step만큼 더합니다.
 
-진입점에는 보폭을 바꾸는 버튼을 답니다. 모아 보면 이렇습니다.
+Counter와 CounterBoard를 모아 보면 이렇습니다.
 
 <Tabs>
 
@@ -180,7 +180,9 @@ end
 
 </TabItem>
 
-<TabItem label="Main.client.luau">
+</Tabs>
+
+진입점에는 보폭을 바꾸는 버튼을 답니다.
 
 ```luau collapse={1-6,10-15}
 -- 파일 머리: 01장의 줄 아래에 생성자와 CounterBoard, Settings를 둔다
@@ -211,10 +213,6 @@ const stepButton = TextButton {
 }
 stepButton.Parent = screen
 ```
-
-</TabItem>
-
-</Tabs>
 
 **실행하면** 카운터 아래에 "보폭: 1" 버튼이 뜹니다. 누를 때마다 2, 3, 4, 5, 다시 1로 바뀌고, 이미 뜬 카운터들의 버튼 글자도 "+ 2", "+ 3"으로 따라 바뀝니다. 카운터를 누르면 그만큼 오릅니다.
 
