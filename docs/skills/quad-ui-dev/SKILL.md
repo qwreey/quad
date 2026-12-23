@@ -570,7 +570,7 @@ when the handle is bound or subscribed. An Observer is a **final consumer**: set
 targets from its callback is normal, but feeding its own upstream is **undefined behavior** (like `:Set`
 inside `:Compute`), except two defined loops — the `q.Out`/`OnChange` engine round trip and a Slot
 `Offset`/`Length` callback that CRUDs a Slot. The full rule is `reference/core/05` ("Observer는 최종 소비자").
-A write that must correct its own input belongs in an `Effect`; trimming a text input is how-to 02 §6.
+A write that must correct its own input belongs in an `Effect`; trimming a text input is how-to 02 §5.
 With `q.debug` on, a change reaching an Observer while its own callback runs prints one line per handle.
 To build a value from others, derive it with `:Compute` (`...deps` + `:Get()`). Bind it by putting the handle in an array part
 (it then lives and dies with that instance), or call `:Subscribe()` (strong keep) /

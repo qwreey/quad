@@ -29,7 +29,7 @@ const None = q.None
 
 ## 2. 열림을 상태로
 
-열림 여부는 컴포넌트 안이 아니라 **밖에서 만든 `Source`**에 둡니다([실전 레시피 02](./02-form-validation-pattern.md)의 체크박스와 같은 이유입니다 — 안에서 만들면 바깥이 열고 닫을 길이 없습니다).
+열림 여부는 컴포넌트 안이 아니라 **밖에서 만든 `Source`**에 둡니다([실전 레시피 02](./02-form-validation-pattern.md)의 폼 상태와 같은 이유입니다 — 안에서 만들면 바깥이 열고 닫을 길이 없습니다).
 
 ```luau continue
 const open = q.Source(false)
@@ -323,7 +323,7 @@ local function ErrorModal(props: {
 end
 ```
 
-> [how-to 02 §4](../how-to/02-form-validation-pattern.md#4-ui-조립--컴포넌트는-상태를-받기만-한다)의 캐비엇 그대로입니다 — **`:Compute`를 props 테이블 안에 인라인으로 쓰면 에디터 타입 검사가 깨집니다**(런타임은 정상이지만 편집기에 빨간 줄이 그어집니다), 그래서 위처럼 별도 문장으로 뺐습니다.
+> `:Compute`를 원소 테이블 안에 바로 쓰면 돌려주는 값의 타입이 검사되지 않습니다([01장 5절](./01-component-conventions.md#5---strict에서-더-적는-타입)). 그래서 위처럼 따로 뺐습니다.
 
 부르는 쪽에서 `SafeCard`와 `ErrorModal`을 같은 화면에 놓고, `errorState`를 지우는 쪽(`OnConfirm`)만 정해 주면 됩니다.
 

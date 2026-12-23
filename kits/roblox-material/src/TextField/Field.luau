@@ -37,7 +37,7 @@
 	`SetIfChanged`: when the source is already at the limit the clipped string equals the source, `SetIfChanged` would be a
 	no-op and the TextBox would keep the overflowing characters (the property binding only rewrites on a publish). `:Set`
 	republishes, the `Text = value` binding rewrites the TextBox. This is the docs' "truncate in the write-back
-	path" (how-to 02 section 6): the engine -> Source direction is an engine event handler, never an Observer
+	path" (getting-started 06 section 2-2): the engine -> Source direction is an engine event handler, never an Observer
 	feeding its own upstream. Cost: a consumer of `value` sees one extra emission (same value) per overflow keystroke.
 	`OnChange(text)` fires for USER edits only: a Text change whose (clipped) result differs from what `value` already
 	holds (a programmatic `value:Set` writes the TextBox through the `Text = value` binding, so its echo equals `value`

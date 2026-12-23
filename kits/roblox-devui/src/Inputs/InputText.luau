@@ -28,7 +28,7 @@
 	"change" mode is the plain `Text = value` + `q.Out "TextBox" "Text" (value)` pair (with an `OnChange` callback it is the
 	equivalent `q.OnChange` write-back that only calls back for changes the user made - an echo of a programmatic
 	`:Set` is skipped). "submit" mode never writes mid-edit: the text typed so far lives in the box, the Source is
-	written once at FocusLost, so downstream consumers see one value per edit (how-to 02 section 6). An external
+	written once at FocusLost, so downstream consumers see one value per edit (how-to 02 section 5). An external
 	`:Set` during an edit overwrites the box either way. Returns a row Frame (field + optional label).
 ]]
 

@@ -64,7 +64,7 @@ quad는 SolidJS나 TC39 Signals 제안과 같은 계열입니다 — 컴포넌�
 ## 4. 어디로 갈까
 
 - **손으로 먼저 만들어 보고 싶다면**: [시작하기 00. 설치](/getting-started/00-installation/)부터 22편을 순서대로.
-- **폼/입력 패턴이 궁금하다면**: [How-To 02. 폼 유효성 검사와 제출 버튼 제어](/how-to/02-form-validation-pattern/).
+- **폼/입력 패턴이 궁금하다면**: [How-To 02. 가입 폼 만들기](/how-to/02-form-validation-pattern/).
 - **반응성·Slot·GC·디스패치의 내부 원리가 궁금하다면**: [Quadnomicon Vol. 1](/quadnomicon/01-revision-and-epochmap/)(Revision·EpochMap), [Vol. 2](/quadnomicon/02-slot-prefix-sum-tree/)(Slot 부분합 트리), [Vol. 7](/quadnomicon/07-instance-identity-and-gc-philosophy/)(인스턴스 신원·GC), [Vol. 8](/quadnomicon/08-extensible-dispatch-engine/)(디스패치 엔진), [Vol. 9](/quadnomicon/09-fragment-breakthrough-and-domless-slot/)(Slot으로 형제 여럿 반환하기).
 - **심볼을 바로 찾고 싶다면**: [API 레퍼런스 색인](/reference/00-index/).
 - **quad 2.x를 쓰던 분이라면**: [quad 2.x에서 오는 분께](/overview/02-from-v1/).

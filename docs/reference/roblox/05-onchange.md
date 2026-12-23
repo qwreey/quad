@@ -184,7 +184,7 @@ Out: <C>(class: C & keyof<ModClassMap>) -> <K>(name: K & keyof<읽기 표면>) -
 - 새 값이 `src:Get()`과 같으면 넣지 않습니다. [`src:SetIfChanged(v)`](../core/02-source.md#sourcesetifchangedv)로 넣습니다.
 - 그 밖은 `q.OnChange`와 같습니다. 자식으로 세지 않고, 같은 이름을 여럿 놓을 수 있고, `State`에 담아 바꿔 끼울 수 있습니다.
 - 포커스나 커서는 건드리지 않습니다. 입력하는 도중에 밖에서 `text:Set`하면 입력창이 그 값으로 덮입니다. 그러지 않아야 하면 `FocusLost` 이벤트로 확정하는 쪽을 직접 씁니다.
-- 앞뒤 공백을 깎는 것처럼 다듬어 넣는 법은 [실전 레시피 02의 6절](../../how-to/02-form-validation-pattern.md#6-입력-다듬기--앞뒤-공백을-깎은-값이-필요할-때)에 있습니다.
+- 앞뒤 공백을 깎는 것처럼 다듬어 넣는 법은 [실전 레시피 02의 5절](../../how-to/02-form-validation-pattern.md#5-앞뒤-공백-다듬기)에 있습니다.
 
 **`src`에 넘길 수 있는 것**
 
@@ -194,7 +194,7 @@ Out: <C>(class: C & keyof<ModClassMap>) -> <K>(name: K & keyof<읽기 표면>) -
 
 **하면 안 되는 것**
 
-- 엔진 값을 잘라 넣는 자리(최대 길이 등)에 쓰지 않습니다. 그 자리는 [`q.OnChange`](#qonchange-class-name-fn)에서 `src:Set`으로 넣습니다([실전 레시피 02](../../how-to/02-form-validation-pattern.md#길이-제한--잘라서-되쓸-땐-set)).
+- 엔진 값을 잘라 넣는 자리(최대 길이 등)에 쓰지 않습니다. 그 자리는 [`q.OnChange`](#qonchange-class-name-fn)에서 `src:Set`으로 넣습니다([시작하기 06장 2-2절](../../getting-started/06-flowing-back.md#2-2-고쳐서-넣을-때)).
 - 잘라 넣는 입력창에 넘친 글자가 남으면, 그 자리에 `q.Out`이나 `:SetIfChanged`를 쓰고 있지 않은지 봅니다.
 - [`q.Tween`](./06-tween-animate.md)이나 [`q.Animate`](./06-tween-animate.md)가 거는 프로퍼티에 걸지 않습니다. `q.Out`은 사람이 직접 바꾸는 프로퍼티(입력창의 `Text` 등)를 위한 것입니다.
 - 끌어서 옮긴 값과 놓은 뒤 제자리로 돌리는 애니메이션은 `Source`를 둘로 가릅니다. 끄는 동안은 `q.Out`으로 받고, 돌리는 애니메이션은 다른 `Source`에 걸고 `Dedup = false`를 줍니다([실전 레시피 04](../../how-to/04-network-and-input-bridge.md#끌어다-놓으면-제자리로-돌아가는-카드)).

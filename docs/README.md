@@ -68,7 +68,7 @@
 ### How-To Guides (실전 레시피) — 12편
 컴포넌트 경계 규약이 첫 장이다. 디버깅(10)은 순서 없는 부록이고, 11은 부록 뒤에 온다.
 - [`01-component-conventions.md`](./how-to/01-component-conventions.md) — 여러 화면에서 쓸 버튼 만들기: 기본 스타일 뒤에 바깥의 `Modifier`를 놓기(바꿔도 되는 것과 안 되는 것), 받은 값을 놓지 않으면 조용히 사라지는 함정, 안쪽 원소에 `Spread` 받기와 `q.OnEvent`, 자식을 `SlotElement`로 받기, 값이든 State든 받는 prop, `--!strict`에서 더 적는 타입.
-- [`02-form-validation-pattern.md`](./how-to/02-form-validation-pattern.md) — 값을 밖에서 받는 체크박스로 시작해, 폼 상태를 테이블 하나로 묶어 컴포넌트에 주입하고, 후행 의존성 `:Compute`로 실시간 검증·버튼 제어, 제출 결과는 바깥이 관측, 입력 다듬기(원본은 입력창과 양방향·다듬은 값은 파생·표시 정리는 `FocusLost`).
+- [`02-form-validation-pattern.md`](./how-to/02-form-validation-pattern.md) — 가입 폼 만들기: 입력값·판정·제출 결과를 한 테이블로 묶어 폼 바깥에서 만들어 넘기기, `q.Store`와 `:Compute` 판정, `q.Out`으로 잇기, 제출 결과를 `Observer`로 받기(콜백으로 받는 대안), 앞뒤 공백은 판정에서 다듬고 입력창은 `FocusLost`에서.
 - [`03-long-lists-and-windowing.md`](./how-to/03-long-lists-and-windowing.md) — 긴 목록: 기본 계약은 [시작하기 15](./getting-started/15-lists.md)로 보내고, `LayoutOrder`/`Position` 바인딩·윈도잉·`Throttle`·"안 해주는 것"만 다룬다.
 - [`04-network-and-input-bridge.md`](./how-to/04-network-and-input-bridge.md) — `RemoteEvent`·`UserInputService`를 `Source:Set`으로 격리, `Effect` cleanup과 생명주기 훅.
 - [`05-theme-and-dynamic-styling.md`](./how-to/05-theme-and-dynamic-styling.md) — 디자인 토큰, `state:Apply(q.Animate{...})`, `Modifier.Overridden`, 명시적 `q.Context`로 계층 건너 전달.
