@@ -1,6 +1,6 @@
 // A block with several folded ranges (collapse={...} on its fence) would need one click per range to
 // read in full, and the plugin's default style cannot fold again. Opening any range opens them all,
-// and a button under the block folds them back.
+// and a button under the block folds them back without moving what the reader is looking at.
 (() => {
 	const style = document.createElement('style');
 	style.textContent = `
@@ -36,7 +36,27 @@
 					if (section.open) setAll(true);
 				});
 			}
-			refold.addEventListener('click', () => setAll(false));
+			refold.addEventListener('click', () => {
+				// Folding removes height above the button, so everything below would jump up under the
+				// reader. Scroll by the same amount: the text under the block stays where it was. The browser's
+				// own scroll anchoring corrects some of these cases and not others, so it is switched
+				// off for this one layout; with both active the page moves twice as far.
+				const root = document.documentElement;
+				const anchoring = root.style.overflowAnchor;
+				root.style.overflowAnchor = 'none';
+
+				// Measured on the block's wrapper, not on the button: the button hides itself on this
+				// click and a hidden element reports a position of 0.
+				const block = refold.parentElement;
+				const before = block.getBoundingClientRect().bottom;
+				setAll(false);
+				const moved = block.getBoundingClientRect().bottom - before;
+				if (moved !== 0) window.scrollBy({ top: moved, behavior: 'instant' });
+
+				requestAnimationFrame(() => {
+					root.style.overflowAnchor = anchoring;
+				});
+			});
 		}
 	};
 
