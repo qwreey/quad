@@ -29,21 +29,6 @@ quad에서 컴포넌트는 props 테이블을 받아 원소를 돌려주는 함�
 
 `src/client/UI/Counter.luau`를 새로 만듭니다. 앞 장들의 카운터와 같은 모양인데, 이름과 시작 값을 props에서 받습니다.
 
-
-```luau skip
-const Counter = require("@game/ReplicatedStorage/Client/UI/Counter")
-…
-    Counter { Label = "왼쪽", Start = 0 },
-```
-
-진입점에서는 모듈을 require해 받고, `Frame { … }`처럼 부릅니다.
-
-진입점의 screen 아래는 새로 씁니다. 카운터 둘을 나란히 놓습니다. 모아 보면 이렇습니다.
-
-<Tabs>
-
-<TabItem label="Counter.luau">
-
 ```luau collapse={3-7,16-40}
 -- 새 파일: ReplicatedStorage/Client/UI/Counter
 const q = require("./Quad")     -- 같은 폴더의 설정 모듈
@@ -89,11 +74,9 @@ return function(props)
 end
 ```
 
-</TabItem>
+진입점에서는 모듈을 require해 받고, `Frame { … }`처럼 부릅니다. 진입점의 screen 아래는 새로 씁니다. 카운터 둘을 나란히 놓습니다.
 
-<TabItem label="Main.client.luau">
-
-```luau collapse={8-11}
+```luau collapse={8-17}
 -- 파일 머리: 01장의 줄 아래에 생성자와 Counter를 둔다
 const Frame = q.Elem "Frame"
 const UIListLayout = q.Elem "UIListLayout"
@@ -116,10 +99,6 @@ const row = Frame {
 }
 row.Parent = screen
 ```
-
-</TabItem>
-
-</Tabs>
 
 **실행하면** 카운터 두 개가 나란히 뜨고, 각자 따로 셉니다.
 
