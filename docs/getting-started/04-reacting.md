@@ -112,4 +112,4 @@ card.Parent = screen
 - `q.OnEvent`의 인자와 에러 — [레퍼런스: `q.OnEvent`](../reference/roblox/05-onchange.md#qonevent-class-name-fn)
 - 이벤트 콜백이 받는 인자, 이벤트 키에 줄 수 있는 값 — [레퍼런스: `q.Elem` — 문자 키](../reference/roblox/02-elem.md#문자-키--프로퍼티와-이벤트)
 - `RemoteEvent`나 `UserInputService` 입력으로 `Source`를 바꾸기 — [04. RemoteEvent와 엔진 입력을 상태로 브릿징하기](../how-to/04-network-and-input-bridge.md)
-- `--!strict`로 쓸 때 `:Compute` 결과에 적는 타입 — [01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md) 6절의 "`--!strict`에서 더 적는 타입"
+- `--!strict`로 쓸 때 `:Compute` 결과에 적는 타입 — [01. 여러 화면에서 쓸 버튼 만들기](../how-to/01-component-conventions.md#5---strict에서-더-적는-타입) 5절

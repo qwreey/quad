@@ -223,4 +223,4 @@ end)
 
 - 채워지는 때가 다른 `PreRef`/`PostRef` — [09. 생명주기](./09-lifecycle-hooks.md)
 - `Ref`가 채워지고 비워지는 때, `:Callback`/`:WeakCallback`/`:Wait`/`:Unwrap`, `Ref`를 다시 쓸 때와 `Destroy()` 뒤의 동작, 에러 문구 — [레퍼런스: `Ref`](../reference/core/07-ref.md)
-- 바깥에서 `Ref`를 받는 컴포넌트 — [01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md)
+- 바깥에서 `Ref`를 받는 컴포넌트 — [01. 여러 화면에서 쓸 버튼 만들기](../how-to/01-component-conventions.md)

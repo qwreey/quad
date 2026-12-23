@@ -45,7 +45,7 @@ type PostRef<T> = Ref<T> & { read __quadPostRef: true }
 
 ## Ref를 받는 자리 — 마커와 뷰
 
-컴포넌트나 함수가 `Ref<T>`를 인자로 받을 때는 전체형 `Ref<T>` 대신 그 자리에서 하는 일에 맞는 마커를 적습니다. State를 `StateMarker<T>`로 받는 것과 같은 규칙입니다([컴포넌트 작성 관례](../../how-to/01-component-conventions.md)).
+컴포넌트나 함수가 `Ref<T>`를 인자로 받을 때는 전체형 `Ref<T>` 대신 그 자리에서 하는 일에 맞는 마커를 적습니다. State를 `StateMarker<T>`로 받는 것과 같은 규칙입니다([여러 화면에서 쓸 버튼 만들기](../../how-to/01-component-conventions.md)).
 
 ```luau skip
 type RefOutMarker<T> = { read __quadRefOut: () -> T }
@@ -227,7 +227,7 @@ print(boxRef.Value == panel)
 --> true
 ```
 
-**더 알고 싶다면** — [시작하기 07장](../../getting-started/07-ref.md), 바깥에서 `Ref`를 받는 컴포넌트는 [컴포넌트 경계 규약](../../how-to/01-component-conventions.md)
+**더 알고 싶다면** — [시작하기 07장](../../getting-started/07-ref.md), 바깥에서 `Ref`를 받는 컴포넌트는 [여러 화면에서 쓸 버튼 만들기](../../how-to/01-component-conventions.md)
 
 ---
 

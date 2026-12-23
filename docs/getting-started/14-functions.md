@@ -293,4 +293,4 @@ print(button.TextSize)   --> 14
 - `mod:Apply`와 Modifier를 합치는 `:Overridden` — [레퍼런스: Modifier](../reference/core/08-modifier.md#modapplyfactory)
 - `q.Operator`의 전체 목록, 숫자 전용인 연산, 결과에 타입 적기 — [레퍼런스: Operator](../reference/sugar/02-operator.md)
 - `:Apply`에 함수 대신 `__apply`를 가진 객체를 넘기는 모양과 그 에러 — [레퍼런스: `state:Apply(factory)`](../reference/core/03-state.md#stateapplyfactory)
-- 재사용 로직을 함수로 빼는 규약, `--!strict`에서 이런 함수에 타입 붙이기 — [01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md#6-재사용-로직-추출-hook-규칙의-족쇄가-없는-팩토리)
+- 재사용 로직을 함수로 빼는 규약, `--!strict`에서 이런 함수에 타입 붙이기 — [01. 여러 화면에서 쓸 버튼 만들기](../how-to/01-component-conventions.md#5---strict에서-더-적는-타입)

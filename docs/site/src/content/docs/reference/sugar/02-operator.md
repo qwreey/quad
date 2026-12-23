@@ -539,5 +539,4 @@ print(primary:Get()) --> blue
 
 ## 관련
 
-- [컴포넌트 경계 규약](/how-to/01-component-conventions/): `:Apply` 자리와 컴포넌트 경계
 - [2.x에서 옮겨오기](/how-to/08-migrating-from-v1/): 2.x의 연산 헬퍼가 옮겨 간 곳

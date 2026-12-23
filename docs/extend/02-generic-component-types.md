@@ -110,4 +110,4 @@ RadioButton { Value = style, Option = 1, Text = "x" } -- 타입 에러: Option�
 - [시작하기 13. 컴포넌트에 타입 붙이기](../getting-started/13-component-types.md) — 전체형과 마커, `q.Marker`
 - [레퍼런스: State](../reference/core/03-state.md#qmarkertostatem) — `q.Marker.toState`, `q.Marker.toSource`
 - [확장 01. quad 위에 라이브러리 얹기](./01-library-on-quad.md) — 타입 모듈에서 `StateMarker<T>`를 내보내는 법
-- [실전 레시피 01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md) — 값이든 State든 받는 prop, `--!strict`에서 더 적는 타입
+- [실전 레시피 01. 여러 화면에서 쓸 버튼 만들기](../how-to/01-component-conventions.md) — 값이든 State든 받는 prop, `--!strict`에서 더 적는 타입

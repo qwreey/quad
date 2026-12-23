@@ -345,6 +345,6 @@ Tween/Spring을 `Computed`의 입력으로 합성하던 코드는 그대로 옮�
 
 - **써보기**: [프레임워크 설정](/getting-started/01-setup/) → [첫 화면](/getting-started/02-first-screen/) → [값이 흐르게 하기](/getting-started/03-flowing-values/) → [반응하기](/getting-started/04-reacting/) → … → [컴포넌트로 쪼개기](/getting-started/12-components/) → [움직이게 하기](/getting-started/18-animation/) → [정리](/getting-started/22-wrap-up/)
 - **설치**: [00. 설치](/getting-started/00-installation/) — pesde + Rojo 절차와 타입 검사 플래그.
-- **경계 규약부터 보기**: [01. 컴포넌트 경계 규약과 스타일 합성](/how-to/01-component-conventions/) — props 두 부분의 규칙, 우선순위 불변식, 자식을 `Slot`으로 받기.
+- **컴포넌트부터 만들어 보기**: [01. 여러 화면에서 쓸 버튼 만들기](/how-to/01-component-conventions/) — 바깥에서 스타일과 자식을 받는 컴포넌트.
 - **quad 2.x를 쓰고 계시다면**: [quad 2.x에서 오는 분께](/overview/02-from-v1/) — 없어진 것과 그 이유, 새로 생긴 것, 이관 틀 셋(재작성·화면 단위 공존·`Claim`)과 2.x·4.x 공존 조건. 절차는 [08. quad 2.x에서 옮기기](/how-to/08-migrating-from-v1/).
 - **속을 보고 판단하기**: [The Quadnomicon](/quadnomicon/01-revision-and-epochmap/) — 위 대가들이 왜 그렇게 결론났는지가 전부 여기 있습니다.

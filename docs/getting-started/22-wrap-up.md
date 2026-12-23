@@ -140,6 +140,21 @@ q.dispose(board)  -- 22 화면을 내린다
 
 ---
 
+## 값을 넘기는 네 가지
+
+배운 것 가운데 넷은 모두 값을 어딘가로 넘깁니다. 넘기려는 것에 따라 고릅니다.
+
+| 넘기려는 것 | 쓰는 것 | 배운 곳 |
+|---|---|---|
+| 바꿀 수 있는 상태 여럿을 한 묶음으로 | `q.Store` | [17장](./17-store.md) |
+| 트리 깊은 곳의 컴포넌트까지 보낼 값 | `q.Context` | [16장](./16-context.md) |
+| 원소 하나에 적을 프로퍼티 묶음. 만들어 두고 여러 곳에 놓습니다. | `q.Modifier` | [10장 1절](./10-modifier.md) |
+| 프로퍼티에 더해 이벤트, `Ref`, 자식까지 | `q.Spread` | [10장 2절](./10-modifier.md) |
+
+색이나 간격 같은 디자인 값을 한곳에 모아 두고 테마를 바꾸는 법은 [실전 레시피 05장](../how-to/05-theme-and-dynamic-styling.md)에 있습니다.
+
+---
+
 ## 화면을 내릴 때
 
 지금까지 화면을 띄우기만 했습니다. 내릴 때는 `q.dispose`에 맨 위 인스턴스를 넘깁니다.
@@ -168,7 +183,7 @@ q.dispose(screen)
 
 ## 다음에 읽을 곳
 
-- **[실전 레시피](../how-to/01-component-conventions.md)** — 첫 장은 재사용할 컴포넌트를 만들 때의 경계 규약입니다. 폼 검증, 긴 목록, 외부 신호 연결, 테마, 헤드리스 테스트, Studio 템플릿 Claim, 2.x 이관, 부록 [에러 읽는 법](../how-to/10-debugging-and-troubleshooting.md)이 이어집니다.
+- **[실전 레시피](../how-to/01-component-conventions.md)** — 첫 장은 여러 화면에서 쓸 컴포넌트를 만듭니다. 폼 검증, 긴 목록, 외부 신호 연결, 테마, 헤드리스 테스트, Studio 템플릿 Claim, 2.x 이관, 부록 [에러 읽는 법](../how-to/10-debugging-and-troubleshooting.md)이 이어집니다.
 - **[API 레퍼런스](../reference/00-index.md)** — 타입당 한 페이지입니다. 시그니처·인자·에러 문구를 찾을 때 봅니다. 시작하기에 나오지 않은 것으로는, 컴포넌트 하나의 에러가 화면 조립을 멈추지 않게 하는 [Fallback / Traceback](../reference/sugar/05-fallback-traceback.md)이 있습니다.
 - **[The Quadnomicon](../quadnomicon/01-revision-and-epochmap.md)** — 위의 동작이 안에서 어떻게 구현돼 있는지. 라이브러리의 내부적 깊은 이야기를 다룹니다.
 - **[왜 Quad인가](../overview/01-why-quad.md)** — 이 설계가 무엇을 포기하고 무엇을 얻었는지, 다른 도구와 무엇이 다른지.

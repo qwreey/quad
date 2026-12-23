@@ -112,7 +112,7 @@ const button = q.Elem "TextButton" {
 print(CollectionService:HasTag(button, "focusable"), CollectionService:HasTag(button, "big")) --> true true
 ```
 
-**더 알고 싶다면** — [시작하기 05장](/getting-started/05-tag-attr/), [컴포넌트 경계 규약](/how-to/01-component-conventions/), [Quadnomicon Vol. 8](/quadnomicon/08-extensible-dispatch-engine/)
+**더 알고 싶다면** — [시작하기 05장](/getting-started/05-tag-attr/), [Quadnomicon Vol. 8](/quadnomicon/08-extensible-dispatch-engine/)
 
 ---
 

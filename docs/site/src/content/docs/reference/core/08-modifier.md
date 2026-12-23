@@ -121,7 +121,7 @@ print(panel.BackgroundTransparency, panel.BorderSizePixel, panel.LayoutOrder)
 --> 0.2 2 3
 ```
 
-**더 알고 싶다면** — [테마와 동적 스타일링](/how-to/05-theme-and-dynamic-styling/), [컴포넌트 경계 규약](/how-to/01-component-conventions/)
+**더 알고 싶다면** — [테마와 동적 스타일링](/how-to/05-theme-and-dynamic-styling/), [여러 화면에서 쓸 버튼 만들기](/how-to/01-component-conventions/)
 
 ---
 

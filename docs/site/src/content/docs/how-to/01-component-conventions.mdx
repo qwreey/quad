@@ -1,120 +1,61 @@
 ---
-title: "01. 컴포넌트 경계 규약과 스타일 합성"
-description: "props 테이블의 두 부분이 지키는 규칙, or None 경계 관용구, Modifier·Spread 우선순위, Store·Context·Modifier·Spread·토큰 고르기, Tag/Attr, 재사용 로직 추출을 정리합니다"
+title: "01. 여러 화면에서 쓸 버튼 만들기"
+description: "버튼 하나를 여러 화면에서 쓸 수 있게 만들어 갑니다. 바깥에서 스타일을 받고, 안쪽 원소에 핸들러를 더 꽂게 하고, 자식을 받고, 값이든 State든 받는 prop을 다룹니다"
 ---
 
 import { Quiz, QuizResults } from 'starlight-quiz/components';
 
-> **대상 독자**: 재사용 가능한 컴포넌트를 만들어 여러 화면에 나눠 쓰려는 개발자  
-> **다루는 개념**: props 테이블의 병합 규칙, 숫자 키 자리의 `or None` 관용구, `Modifier`·`Spread` 우선순위, 값을 넘기는 다섯 가지 길, `Tag`/`Attr`, Hook 규칙 없는 팩토리
+> **대상 독자**: 컴포넌트를 만들어 여러 화면에 나눠 쓰려는 개발자  
+> **다루는 개념**: 바깥에서 받는 `Modifier`와 `Ref`, 안쪽 원소에 꽂는 `Spread`, 자식을 받는 `SlotElement`, 값과 State를 같이 받는 prop
 
-[시작하기 12. 컴포넌트로 쪼개기](/getting-started/12-components/)에서 컴포넌트가 평범한 함수라는 것을, [10. 스타일을 값으로 들고 다니기](/getting-started/10-modifier/)에서 스타일을 숫자 키 자리에 놓는다는 것을 봤습니다. 이 문서는 그 경계에서 지켜야 하는 규약을 모아 둔 곳입니다.
+[시작하기 12장](/getting-started/12-components/)에서 컴포넌트는 평범한 함수라는 것을, [10장](/getting-started/10-modifier/)에서 스타일을 `Modifier`로 들고 다닌다는 것을 봤습니다. 이 장은 그 둘로 실제로 쓸 만한 컴포넌트를 만들어 갑니다. 부르는 쪽이 원하는 만큼 바꿀 수 있고, 바꾸면 안 되는 것은 지켜지는 컴포넌트입니다.
 
-예제는 아래 줄들이 파일 머리에 있다고 보고 적었습니다. `q`는 [시작하기 13장](/getting-started/13-component-types/)의 설정 모듈입니다. 그 모듈이 내보내지 않는 타입(`SpreadInto<C>`, `PropsArrayItem<C>`, 전체형 `Modifier<C>`)만 `quad_roblox`에서 직접 가져옵니다.
+예제는 `--!strict`로 적었고, 아래 줄들이 파일 머리에 있다고 봅니다. `q`는 [시작하기 13장](/getting-started/13-component-types/)의 설정 모듈입니다.
 
 ```luau
 const q = require("@game/ReplicatedStorage/Client/UI/Quad")
 const None = q.None
 
+-- 설정 모듈이 다시 내보내지 않는 타입(SpreadInto)을 쓸 때
 const RobloxModule = require("@game/ReplicatedStorage/roblox_packages/quad_roblox")
 ```
 
 ---
 
-## 1. 문자 키와 숫자 키
+## 1. 스타일을 바깥에서 받기
 
-`q.Elem "Frame" { ... }`에 넘기는 테이블은 단순한 설정 딕셔너리가 아닙니다. **문자 키**와 **숫자 키**가 각각 다른 뜻을 갖습니다.
-
-```luau continue
-const isHovered = q.Source(false)
-const CommonButtonModifier = q.Modifier "Frame" {
-    BorderSizePixel = 0,
-}
-
-q.Elem "Frame" {
-    -- [1] 문자 키: 프로퍼티 (값 그대로, 또는 State나 Tween)
-    Size = UDim2.new(0, 200, 0, 50),
-    BackgroundColor3 = isHovered:Compute(function(h)
-        return if h:Get() then Color3.fromRGB(80, 120, 240) else Color3.fromRGB(50, 50, 60)
-    end),
-
-    -- [2] 문자 키: 이벤트 (그 이벤트가 넘기는 인자만 받는다 — self는 안 온다)
-    MouseEnter = function() isHovered:Set(true) end,
-    MouseLeave = function() isHovered:Set(false) end,
-
-    -- [3] 숫자 키: 재사용 가능한 스타일 (Modifier)
-    CommonButtonModifier,
-
-    -- [4] 숫자 키: 자식
-    q.Elem "TextLabel" {
-        Text = "클릭하세요",
-    },
-}
-```
-
-- **숫자 키** — 자식과, 인스턴스에 붙는 값이 옵니다: `Modifier`, `Spread`, `Ref`/`PreRef`/`PostRef`, `Slot`, `Observer`/`Effect`, `Tag`/`Attr`, `q.OnChange`·`q.OnEvent`로 만든 값. 자식 전용 키는 따로 없고, 이름 없이 적은 자리가 곧 자식 자리입니다. 놓인 순서가 뜻을 가집니다(3절).
-- **문자 키** — 프로퍼티와 이벤트입니다. 문자 키에 직접 적은 프로퍼티는 숫자 키의 어떤 `Modifier`보다 우선합니다. 다만 `UICorner`/`UIPadding`/`UIPaddingOffset`/`UIScale` 네 키는 프로퍼티가 아니라 줄임 표기입니다 — quad가 그 자리에 `UICorner` 같은 자식을 만들어 붙이고 관리합니다.
-
-숫자 키 자리의 값이 어떤 순서로 처리되는지는 [Quadnomicon Vol. 8 — 확장 가능한 디스패치 엔진](/quadnomicon/08-extensible-dispatch-engine/)이 다룹니다.
-
-**정리(Teardown)**: 인스턴스를 `Destroy()`하면 거기 묶인 구독과 트윈은 더 이상 실행되지 않습니다. quad는 인스턴스마다 걸어 둔 엔진 연결이 끊겼는지로 생존을 판정하고, 실제 메모리 회수는 Luau GC에 맡깁니다. 수동으로 disconnect할 것은 없고, **정리해야 할 것들을 담아 들고 다니는 스코프 객체도 없습니다**(Fusion의 `Scope`, Vide의 소유 스코프 자리에 해당하는 것이 quad에는 없습니다).
-
----
-
-## 2. 컴포넌트 경계 규약: 숫자 키 자리의 `or None`
-
-[시작하기 12장](/getting-started/12-components/) 4절에서 없을 수도 있는 값에 `or q.None`을 붙였습니다. 바깥에서 받는 `Modifier`와 [`Ref`](/getting-started/07-ref/)도 같습니다.
+게임에 파란 버튼이 여러 화면에 있습니다. 함수 하나로 묶습니다.
 
 ```luau continue
-local function MaterialButton(props: { read Text: string?, read Modifier: q.ModifierInto<TextButton>?, read Ref: q.RefInMarker<TextButton?>? }): TextButton
+local function PlainButton(props: { read Text: string, read OnClick: () -> () }): TextButton
     return q.Elem "TextButton" {
-        props.Modifier or None,
-        props.Ref or None,
+        Size = UDim2.fromOffset(140, 40),
+        BackgroundColor3 = Color3.fromRGB(0, 140, 240),
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextSize = 16,
+        UICorner = 8,
 
-        Text = props.Text or "",
+        Text = props.Text,
+        Activated = function()
+            props.OnClick()
+        end,
     }
 end
 ```
 
-### 왜 `or None`인가, 그리고 왜 하필 숫자 키 자리인가
+곧 문제가 생깁니다. 삭제 버튼은 빨갛고 조금 작아야 합니다. `Color`와 `Size`를 props에 더하면 당장은 풀리지만, 다음에는 글자 크기를, 그다음에는 테두리를 더하게 됩니다.
 
-`Modifier`·`Ref`·`Slot`·`Observer`·`Effect`·`Tag`·`Attr` 같은 값은 **문자 키가 아니라 숫자 키 자리**에 놓습니다. 문자 키의 값 자리에 `Modifier`를 두면 quad가 받지 않습니다.
-
-숫자 키 자리의 값이 `nil`이면 그 번호가 비고, quad는 구멍이 있는 테이블을 받지 않습니다(`Quad0023`). 그래서 없을 수도 있는 값마다 `or None`으로 자리를 채웁니다. 에러 메시지는 [10. 부록 — quad 에러 읽는 법](/how-to/10-debugging-and-troubleshooting/)의 함정 1에, `None` 같은 값의 전체 목록은 [레퍼런스: 생명주기와 센티널](/reference/core/10-lifetime-sentinels/)에 있습니다.
-
-그리고 **받은 값을 숫자 키 자리에 놓지 않으면 그냥 사라집니다.** 부르는 쪽이 넘긴 `props.Modifier`를 컴포넌트가 어느 자리에도 놓지 않으면 그 `Modifier`는 아무 일도 하지 않고 조용히 버려집니다 — quad에는 "넘겨받고 안 쓴 값"을 잡아 주는 방어가 없어서 경고도 에러도 나지 않습니다. 부르는 쪽이 스타일을 줬는데 화면이 그대로라면 이 자리를 먼저 보세요.
-
-> `props.Modifier` / `props.Ref` / `props.Children`이라는 이름은 이 문서가 따르는 관례이고, 언어나 엔진이 강제하는 것은 아닙니다. 참고로 슬롯을 돌려주는 컴포넌트([시작하기 12장](/getting-started/12-components/) 1-2절)에는 이 파라미터들이 없습니다 — 꽂을 루트 인스턴스가 없기 때문입니다.
-
----
-
-## 3. 스타일 합성 — 우선순위 규칙 셋
-
-컴포넌트가 자체 기본 디자인을 가지면서도 부르는 쪽의 커스텀 스타일을 수용해야 할 때가 있습니다. 병합 규칙은 셋뿐입니다(`Modifier` 값 자체의 표면은 [레퍼런스: `Modifier`](/reference/core/08-modifier/), 클래스별 생성자는 [레퍼런스: `q.Modifier`](/reference/roblox/03-modifier-spread/)에 있습니다).
-
-1. **직접 적은 문자 키가 이긴다**:
-   `q.Elem "TextButton" { props.Modifier or None, Text = "확정" }`에서 `Text`는 어떤 `Modifier`가 무엇을 갖고 오든 그대로 유지됩니다.
-2. **숫자 키 자리에서는 뒤에 온 `Modifier`가 이긴다**:
-   `q.Elem "TextButton" { BaseMod, props.Modifier or None }`에서 뒤쪽 `Modifier`의 필드가 앞쪽을 덮습니다.
-3. **`Modifier.Overridden(A, B)`도 같은 방향**:
-   명시적 합성에서도 뒤 인자(`B`)가 앞 인자(`A`)의 같은 필드를 덮습니다. 닷 형태 `q.Raw.Modifier.Overridden(a, b)`와 콜론 형태 `a:Overridden(b)` 둘 다 됩니다.
-
-### 클래스 태그가 붙은 Modifier 팩토리
-
-`Modifier`는 단순한 딕셔너리가 아닙니다. 어떤 클래스에 적용 가능한지 타입에 실려 있어서, `TextButton` 전용 `Modifier`를 `Frame`의 숫자 키 자리에 넣으면 타입 검사에서 걸립니다.
-
-> 아래 `props`의 `q.StateMarker<T>`·`q.ModifierInto<C>`·`q.RefInMarker<T>`는 [시작하기 13장](/getting-started/13-component-types/)의 마커 타입입니다.
+프로퍼티를 하나씩 받지 않고 `Modifier`를 통째로 받습니다. 기본 스타일도 `Modifier`로 만들어 두고, 받은 것을 그 **뒤에** 놓습니다.
 
 ```luau continue
 type ButtonProps = {
-    read Text: string | q.StateMarker<string>,
+    read Text: string,
     read OnClick: () -> (),
-    read Modifier: q.ModifierInto<TextButton>?, -- TextButton과 그 조상 클래스의 Modifier를 받는다
-    read Ref: q.RefInMarker<TextButton?>?, -- TextButton이나 그 조상 클래스의 Ref를 받는다
+    read Modifier: q.ModifierInto<TextButton>?,
+    read Ref: q.RefInMarker<TextButton?>?,
 }
 
-local function CustomButton(props: ButtonProps): TextButton
-    -- [1] TextButton 전용으로 태그된 기본 스타일
+local function Button(props: ButtonProps): TextButton
     const baseStyle = q.Modifier "TextButton" {
         Size = UDim2.fromOffset(140, 40),
         BackgroundColor3 = Color3.fromRGB(0, 140, 240),
@@ -123,31 +64,24 @@ local function CustomButton(props: ButtonProps): TextButton
     }
 
     return q.Elem "TextButton" {
-        -- [2] 규칙 2 — 뒤에 온 props.Modifier가 baseStyle을 필드 단위로 덮는다
         baseStyle,
-        props.Modifier or None,
+        props.Modifier or None, -- 뒤에 놓인 Modifier가 같은 프로퍼티를 덮는다
         props.Ref or None,
 
-        -- [3] 규칙 1 — 문자 키는 어떤 Modifier도 덮지 못한다
+        -- 직접 적은 프로퍼티는 어떤 Modifier도 덮지 못한다
         Text = props.Text,
-        MouseButton1Click = props.OnClick,   -- 마우스 좌클릭만 받는 엔진 이벤트 — 게임패드·터치까지 받으려면 시작하기의 Activated
+        Activated = function()
+            props.OnClick()
+        end,
         UICorner = 8,
     }
 end
-```
 
-`q.Modifier "Class"`는 위처럼 테이블을 넘기는 형태와 이어 부르는 형태(`q.Modifier "TextButton" ():TextSize(16):Text("x")`) 둘 다 지원합니다. 다만 테이블로 넘긴 필드는 이름도 값 타입도 검사받지 않습니다 — `{ Sise = 1 }`도 타입 검사를 통과하고, 틀린 것은 실행할 때 에러가 납니다. 타입 검사를 받으려면 이어 부르는 형태로 쓰세요([Modifier 레퍼런스](/reference/roblox/03-modifier-spread/)).
+const confirm = Button { Text = "확인", OnClick = function() print("확인") end }
 
-### 사용하는 쪽에서의 유연성
-
-```luau continue
--- 기본 스타일 그대로
-const btn1 = CustomButton { Text = "확인", OnClick = function() print("기본 버튼") end }
-
--- 크기와 색상만 위험 버튼으로 커스텀
-const btn2 = CustomButton {
+const delete = Button {
     Text = "삭제",
-    OnClick = function() print("삭제 버튼") end,
+    OnClick = function() print("삭제") end,
     Modifier = q.Modifier "TextButton" {
         BackgroundColor3 = Color3.fromRGB(240, 60, 60),
         Size = UDim2.fromOffset(100, 36),
@@ -155,65 +89,123 @@ const btn2 = CustomButton {
 }
 ```
 
-`btn2`는 `BackgroundColor3`와 `Size`만 바뀌고, `TextColor3`와 `TextSize`는 기본 스타일 그대로입니다.
+`delete`는 색과 크기만 바뀝니다. 글자색과 글자 크기는 기본 스타일 그대로입니다. `Modifier`는 프로퍼티 단위로 덮기 때문입니다.
 
-> `q.ModifierInto<TextButton>`은 `TextButton`과 그 조상 클래스(`q.Modifier "GuiObject" { ... }` 등)의 Modifier를 받고, 형제 클래스(`q.Modifier "TextLabel"`)의 것은 타입에서 거부합니다. 받은 Modifier에 setter를 더 불러야 하는 컴포넌트라면 전체형 `RobloxModule.Modifier<TextButton>?`으로 받으세요(그때 조상 클래스 값은 부르는 쪽이 `:AsTextButton()`으로 내려서 넘깁니다).
+이 모양에서 컴포넌트를 만드는 사람이 정하는 것은 둘입니다.
 
-### 안쪽 요소에 무엇이든 더 꽂을 자리 — `Spread`
+| 프로퍼티 | 적는 곳 |
+|---|---|
+| 부르는 쪽이 바꿔도 되는 것 | 기본 스타일 `Modifier`에 적고, 받은 `Modifier`를 그 뒤에 놓습니다. |
+| 부르는 쪽이 바꾸면 안 되는 것 | 원소 테이블에 직접 적습니다. |
 
-`Modifier`는 **프로퍼티 필드만** 담습니다. 컴포넌트 안쪽 원소에 부르는 쪽이 이벤트 핸들러·`Ref`·`q.OnChange`로 만든 값·자식까지 더 꽂게 하려면 [`Spread`](/reference/roblox/03-modifier-spread/#qspread-class-props)를 받습니다. Spread는 원소 테이블과 같은 모양으로 적은 조각이고, 숫자 키 자리에 놓으면 그 자리에 펼쳐집니다.
+위 `Button`에서 `Text`와 `UICorner`는 직접 적었으니, 부르는 쪽이 `Modifier`에 `Text`를 넣어 와도 바뀌지 않습니다.
+
+`props.Ref`도 같은 식으로 받았습니다. 부르는 쪽이 버튼 인스턴스를 잡아야 할 때 [`Ref`](/getting-started/07-ref/)를 넘깁니다.
+
+### 받은 값은 꼭 놓습니다
 
 ```luau continue
-local function SearchBox(props: { read Placeholder: string?, read FieldSpread: RobloxModule.SpreadInto<TextBox>? })
+local function BrokenButton(props: ButtonProps): TextButton
+    return q.Elem "TextButton" {
+        Text = props.Text,
+        Activated = function()
+            props.OnClick()
+        end,
+        -- props.Modifier와 props.Ref를 놓지 않았다
+    }
+end
+```
+
+이 버튼에 `Modifier`를 넘기면 아무 일도 일어나지 않습니다. 경고도 에러도 없습니다. quad는 넘겨받고 쓰지 않은 값을 알아채지 못합니다.
+
+부르는 쪽이 스타일을 줬는데 화면이 그대로라면, 컴포넌트가 그 값을 놓았는지부터 봅니다.
+
+### 타입은 `ModifierInto`로
+
+`q.ModifierInto<TextButton>`은 `TextButton`의 `Modifier`와 그 조상 클래스(`GuiObject` 등)의 `Modifier`를 받습니다. 형제 클래스인 `TextLabel`의 `Modifier`는 타입 검사에서 거부합니다.
+
+옵셔널 자리(`?`)에는 `RobloxModule.Modifier<TextButton>?`처럼 전체형을 적지 않습니다. Luau 타입 검사기가 옵셔널 자리의 전체형에서는 클래스를 검사하지 않아서, 다른 클래스의 `Modifier`를 넘겨도 통과합니다. `Ref`와 `Slot`도 같습니다. `q.RefInMarker<T>`, `q.SlotElement<T>`처럼 [시작하기 13장](/getting-started/13-component-types/)의 마커 타입으로 받습니다. 타입 검사만 그런 것이고, 맞지 않는 값을 실제로 넣으면 실행할 때 에러가 납니다(luau-lsp 1.70.1 기준).
+
+---
+
+## 2. 안쪽 원소에 더 꽂게 하기
+
+검색창 컴포넌트를 만듭니다. 바깥은 `Frame`이고 그 안에 `TextBox`가 있습니다.
+
+부르는 쪽은 안쪽 `TextBox`에 포커스가 들어왔는지 알고 싶어 합니다. `Modifier`로는 안 됩니다. `Modifier`는 프로퍼티만 담고 이벤트는 담지 못합니다.
+
+이럴 때 [`Spread`](/getting-started/10-modifier/)를 받습니다. `Spread`는 원소 테이블의 조각입니다. 프로퍼티, 이벤트, `Ref`, 자식까지 담고, 놓인 자리에 펼쳐집니다.
+
+```luau continue
+type SearchBoxProps = {
+    read Placeholder: string?,
+    read FieldSpread: RobloxModule.SpreadInto<TextBox>?,
+}
+
+local function SearchBox(props: SearchBoxProps): Frame
+    const active = q.Source(false)
+    const borderSize: q.State<number> = active:Compute(function(a)
+        return if a:Get() then 2 else 0
+    end)
+
     return q.Elem "Frame" {
         Size = UDim2.fromOffset(240, 32),
+        BorderSizePixel = borderSize, -- 포커스가 있는 동안 테두리를 보인다
+
         q.Elem "TextBox" {
-            props.FieldSpread or None,              -- 부르는 쪽이 넘긴 조각이 이 자리에 펼쳐진다
+            props.FieldSpread or None, -- 부르는 쪽의 조각이 이 자리에 펼쳐진다
             PlaceholderText = props.Placeholder or "",
             ClearTextOnFocus = false,
+
+            Focused = function()
+                active:Set(true)
+            end,
+            FocusLost = function()
+                active:Set(false)
+            end,
         },
     }
 end
 
 const focused = q.Source(false)
+
 const box = SearchBox {
+    Placeholder = "아이템 검색",
     FieldSpread = q.Spread "TextBox" {
         q.OnEvent "TextBox" "Focused" (function() focused:Set(true) end),
         q.OnEvent "TextBox" "FocusLost" (function() focused:Set(false) end),
         TextSize = 18,
+        ClearTextOnFocus = true, -- 컴포넌트가 직접 적은 키라 바뀌지 않는다
     },
 }
 ```
 
-같은 키가 여러 곳에 있으면 순위는 이렇습니다.
+부르는 쪽의 `TextSize = 18`은 들어갑니다. `ClearTextOnFocus = true`는 들어가지 않습니다. 1절과 같은 규칙입니다. 컴포넌트가 원소 테이블에 직접 적은 키는 `Spread`도 덮지 못합니다.
 
-| 순위 | 어디에 적힌 키 | 규칙 |
-|---|---|---|
-| 1 | 원소 테이블에 직접 적은 문자 키 | 항상 이긴다 |
-| 2 | `Spread`가 가져온 키 | **먼저 자리 잡은 `Spread`가 이긴다** |
-| 3 | `Modifier`가 가져온 키 | **뒤에 오는 `Modifier`가 이긴다** |
+### 같은 이벤트를 양쪽이 들을 때
 
-`Spread`의 "먼저가 이긴다"는 JavaScript의 객체 펼치기(`{...a, ...b}` — 뒤가 이김)와 반대입니다. Luau 테이블 생성자는 문자 키와 배열 값 사이의 순서를 남기지 않아서, 직접 적은 키를 언제나 맨 앞 층으로 두려면 "먼저 자리 잡은 것이 이긴다"여야 합니다. 그래서 위 `SearchBox`의 `ClearTextOnFocus = false`는 부르는 쪽이 바꿀 수 없고, 부르는 쪽의 `TextSize = 18`은 안쪽에 같은 키가 없으니 들어갑니다. 같은 이벤트를 컴포넌트와 부르는 쪽이 둘 다 들어야 한다면 문자 키(`Focused = fn` — 하나만 남음) 대신 위처럼 `q.OnEvent`를 쓰세요 — `q.OnEvent`로 만든 값은 숫자 키 자리에 놓여서 서로 밀어내지 않습니다.
+`SearchBox`는 테두리를 켜고 끄려고 `Focused`와 `FocusLost`를 듣습니다. 부르는 쪽도 같은 두 이벤트를 듣습니다.
 
-컴포넌트가 자기 조각에 부르는 쪽의 조각을 덧붙이려면 `spread:Append(other)`를 씁니다(아무것도 돌려주지 않습니다). 원소에 놓이거나 다른 Spread에 펼쳐진 Spread는 잠겨 더 이상 `:Append`할 수 없습니다 — 인스턴스마다 새로 만드세요.
+부르는 쪽이 `Spread` 안에 `Focused = fn`처럼 문자 키로 적으면, 컴포넌트가 직접 적은 `Focused`에 밀려 불리지 않습니다. 프로퍼티와 같은 규칙입니다.
 
-### 무엇으로 넘길까 — `Store`·`Context`·`Modifier`·`Spread`·토큰
+그래서 `Spread` 안의 이벤트는 위 예처럼 [`q.OnEvent`](/getting-started/04-reacting/)로 적습니다. `q.OnEvent`로 만든 값은 이름 없는 자리에 놓여서 밀려나지 않습니다. 컴포넌트의 핸들러와 부르는 쪽의 핸들러가 둘 다 불립니다.
 
-다섯 다 "값을 어딘가로 넘긴다"처럼 보이지만 하는 일이 다릅니다.
+### `Modifier`와 `Spread` 가운데 무엇으로 받을까
 
-- **[`Store`](/reference/core/04-store/)** — `:Set`할 수 있는 필드들의 묶음입니다. 상태의 원천이고, 한 필드를 다른 필드에서 파생시키지는 않습니다.
-- **[`Context`](/reference/sugar/01-context/)** — 트리 아래로 **명시적으로** 넘기는 값 가방입니다. 깊이 있는 컴포넌트까지 props를 줄줄이 넘기지 않으려고 씁니다.
-- **[`Modifier`](/reference/roblox/03-modifier-spread/)** — 원소 하나의 **프로퍼티**를 덮는 불변 값입니다. 만들어 두고 여러 곳에 놓습니다. 인라인 키를 이기지 못합니다.
-- **[`Spread`](/reference/roblox/03-modifier-spread/#qspread-class-props)** — 원소 테이블 조각입니다. 프로퍼티뿐 아니라 이벤트·`Ref`·`q.OnEvent`로 만든 값·자식까지 담고, 한 번 놓이면 끝나는 일회용 값입니다.
-- **토큰 묶음** — 색·간격 같은 디자인 값을 `State`로 쥐고, 토큰이 다른 토큰에서 계산되는 묶음입니다(CSS 변수에 가깝습니다). quad에 전용 원시 기능은 아직 없고, 레시피는 [05. 디자인 토큰과 테마 전환](/how-to/05-theme-and-dynamic-styling/)에 있습니다.
+| 받으려는 것 | 쓰는 것 |
+|---|---|
+| 색, 크기 같은 프로퍼티만 | `Modifier`. 만들어 두고 여러 버튼에 넘길 수 있습니다. |
+| 이벤트, `Ref`, 자식까지 | `Spread`. `Ref`나 자식을 담았으면 원소마다 새로 만듭니다. |
 
-고르는 기준은 셋입니다. 상태를 바꿀 원천이면 `Store`를 씁니다. 트리 아래로 멀리 보낼 값이면 `Context`를 씁니다. 특정 원소에 꽂을 것이면 둘 중 하나를 씁니다 — 프로퍼티만이고 재사용할 값이면 `Modifier`, 핸들러·`Ref`·자식까지 섞인 한 번짜리면 `Spread`입니다.
+같은 키가 겹칠 때의 순서는 [시작하기 10장 2-2절](/getting-started/10-modifier/#2-2-같은-키가-겹칠-때)에 있습니다.
 
 ---
 
-## 4. 자식을 받는 컴포넌트에 타입 붙이기
+## 3. 자식을 받기
 
-부르는 쪽이 넣을 자식은 [시작하기 13장](/getting-started/13-component-types/)처럼 `q.SlotElement<Instance>?`로 받습니다. 인스턴스 하나도, 슬롯도, 그 둘을 담은 `State<T>`도 받는 타입입니다.
+제목과 본문 자리가 있는 대화상자를 만듭니다. 본문에 무엇이 들어갈지는 부르는 쪽이 정합니다.
+
+자식은 `q.SlotElement<Instance>?`로 받습니다. 인스턴스 하나도 받고, 슬롯도 받고, 인스턴스나 `q.None`을 담은 `State`도 받는 타입입니다.
 
 ```luau continue
 local function ModalDialog(props: { read Title: string, read Children: q.SlotElement<Instance>? }): Frame
@@ -221,142 +213,59 @@ local function ModalDialog(props: { read Title: string, read Children: q.SlotEle
         Size = UDim2.fromOffset(400, 300),
         BackgroundColor3 = Color3.fromRGB(25, 25, 30),
 
-        -- 헤더 타이틀
         q.Elem "TextLabel" {
             Text = props.Title,
             Size = UDim2.new(1, 0, 0, 40),
         },
 
-        -- 받은 자식을 컨텐츠 영역의 한 자리에 놓는다
         q.Elem "Frame" {
             Position = UDim2.fromOffset(0, 40),
             Size = UDim2.new(1, 0, 1, -40),
             BackgroundTransparency = 1,
 
-            props.Children or None,
+            props.Children or None, -- 받은 자식을 본문 자리에 놓는다
         },
     }
 end
 
--- 슬롯을 넘겨도 되고, 인스턴스 하나를 넘겨도 된다
+-- 인스턴스 하나를 넘긴다
+const notice = ModalDialog {
+    Title = "알림",
+    Children = q.Elem "TextLabel" { Text = "저장했습니다" },
+}
+
+-- 슬롯을 넘긴다
 const body = q.Slot<<Instance>>({ q.Elem "TextLabel" { Text = "본문" } })
 const settings = ModalDialog { Title = "설정", Children = body }
-const notice = ModalDialog { Title = "알림", Children = q.Elem "TextLabel" { Text = "저장했습니다" } }
 ```
 
-슬롯으로 넘기면 부르는 쪽이 나중에 `body:Add(...)`/`body:Remove(...)`로 내용을 갈아 끼울 수 있고, 컴포넌트 쪽은 자리 하나만 잡아 두면 됩니다. 슬롯만 받아야 하는 자리라면 `q.SlotMarker<Instance>?`로 좁힙니다.
+내용이 고정이면 인스턴스 하나를 넘깁니다. 열어 둔 채로 내용을 바꿔야 하면 슬롯을 넘깁니다. 부르는 쪽이 `body:Add(...)`, `body:Remove(...)`로 갈아 끼우고, 컴포넌트는 자리 하나만 잡아 두면 됩니다.
 
-:::caution
-옵셔널(`?`) 자리에 **전체형** `Slot<T>`/`Modifier<C>`/`Ref<T>`를 적으면 Luau 타입 검사기가 타입 인자를 검사하지 않습니다 — `read Children: q.Slot<Instance>?`에 `q.Slot<<TextLabel>>()`처럼 다른 `T`의 값을 넘겨도 타입 검사가 통과합니다. 위처럼 마커 쪽 타입(`q.SlotElement<T>`·`q.SlotMarker<T>`·`q.ModifierInto<C>`·`q.RefInMarker<T>`)으로 받으면 옵셔널 자리에서도 검사됩니다(luau-lsp 1.70.1 기준). Luau 쪽 한계이고 런타임 가드는 그대로 돕니다(엔진에 안 맞는 값을 실제로 넣으면 그때 에러가 납니다).
-:::
+자식 여럿을 배열(`{ Instance }`)로 받아 `table.unpack`으로 펼치지는 않습니다. `table.unpack`은 테이블의 마지막 자리에 있을 때만 전부 펼쳐지고, 중간에 있으면 첫 값 하나만 들어갑니다.
 
-### 자식 **배열**을 그대로 넘기지 않는 이유
-
-props에 `{ RobloxModule.PropsArrayItem<Frame> }` 같은 배열을 받아 펼치는 모양도 문법상으로는 가능하지만, 두 가지 제약이 따라옵니다.
-
-- `table.unpack(...)`은 **테이블 리터럴의 마지막 원소일 때만** 전부 펼쳐집니다. 중간에 두면 첫 값 하나만 들어갑니다.
-- **자식 배열을 담은 변수를 props 테이블 자리에 그대로 넘길 수는 없습니다** — `q.Elem "Frame" (children)`은 타입이 맞지 않아 거부됩니다. props 테이블은 리터럴 자리에서만 추론이 살아 있습니다.
-
-그래서 자식은 배열이 아니라 `q.SlotElement`로 받습니다(원소 테이블 조각을 통째로 넘기고 싶다면 위의 `Spread`입니다). `PropsArrayItem<C>` 타입 자체는 여전히 유용합니다 — 그 클래스의 숫자 키 자리에 올 수 있는 것들의 유니언이라, 자식 Instance뿐 아니라 `Modifier`·`Spread`·`Ref`·`Slot` 같은 값도 들어 있습니다.
-
-반대로 **컴포넌트가 형제 여럿을 돌려줘야** 할 때는 래퍼 `Frame`을 만드는 대신 슬롯을 돌려줍니다 — [시작하기 12장](/getting-started/12-components/) 1-2절.
+컴포넌트가 형제 여럿을 **돌려줘야** 할 때는 슬롯을 돌려줍니다. [시작하기 12장 1-2절](/getting-started/12-components/)에 있습니다.
 
 ---
 
-## 5. 선언적 메타데이터: `Tag`와 `Attr`
+## 4. 값이든 State든 받는 prop
 
-Roblox의 `CollectionService` 태그와 인스턴스 어트리뷰트도 숫자 키 자리에서 선언적으로 다룰 수 있습니다(기본은 [시작하기 05. 이름표와 속성](/getting-started/05-tag-attr/)에서 배웁니다 — 여기서는 컴포넌트 경계에서 지킬 규칙만 봅니다. 두 값의 전체 표면은 [레퍼런스: `Tag` / `Attr`](/reference/core/09-tag-attr/)에 있습니다).
+토글 스위치를 만듭니다. 어떤 화면은 `Disabled = true`로 고정해서 쓰고, 어떤 화면은 `Disabled = someState`로 바뀌는 값을 넘기고 싶어 합니다.
 
-```luau
-local function CharacterBadge(props: { read Name: string, read Level: q.StateMarker<number> }): Frame
-    return q.Elem "Frame" {
-        -- [1] CollectionService 태그 (여러 자리의 요구를 합집합으로 관리)
-        q.Tag("PlayerBadge", "Interactable"),
+받는 자리의 타입을 `boolean | q.StateMarker<boolean>`으로 둡니다. 그리고 함수 첫머리에서 **State 하나로 맞춥니다.** 그러면 그 아래 코드는 둘을 가를 필요 없이 `:Compute`와 `:Get`만 씁니다.
 
-        -- [2] 어트리뷰트 그룹 — 값은 리터럴이어도 State여도 된다
-        q.Attr {
-            CharacterName = props.Name,
-            Level = props.Level,
-            Guild = "Alpha",
-        },
-
-        q.Elem "TextLabel" {
-            Text = props.Name,
-        },
-    }
-end
-```
-
-### `Tag`와 `Attr`에서 알아둘 규칙
-
-1. **`Tag`는 합집합이다**:
-   같은 태그를 여러 자리(여러 컴포넌트, 숫자 키 자리의 `Tag` 값, State로 바뀌는 `Tag` 값 …)에서 요구해도, quad는 참조 카운트로 **한 곳이라도 요구하는 동안 태그가 유지**되도록 관리합니다. 마지막 요구가 사라질 때 비로소 태그가 제거됩니다. 여러 곳에서 받은 `Tag` 값을 하나로 합쳐 넘기려면 `q.Tag.Merged(tagA, tagB, …)`를 씁니다.
-2. **`None`이거나 State의 값이 `nil`이면 어트리뷰트가 삭제된다**:
-   - `q.Attr { MyKey = None }` — 즉시 삭제(`inst:SetAttribute(key, nil)`).
-   - 바인딩된 `State`의 값이 `nil`이 된 경우도 마찬가지로 **삭제**됩니다.
-   - 반면 그룹 테이블에 `nil`을 직접 적는 것(`q.Attr { MyKey = nil }`)은 애초에 항목이 생기지 않는 것과 같습니다 — 지우려는 뜻이면 `None`을 쓰세요.
-3. **다만 '그룹 자체가 교체되어 이름이 사라진' 경우는 값이 남는다**:
-   `Attr` 그룹 값을 통째로 다른 그룹으로 바꿔서 어떤 이름이 새 그룹에 없어졌다면, 그 이름의 구독만 끊기고 인스턴스에 이미 찍혀 있던 값은 **그대로 남습니다**. 그룹을 물릴 때 엔진에 지우기를 요청하지는 않기 때문입니다. 지우고 싶으면 새 그룹에서 그 이름을 `None`으로 명시하세요.
-4. **한 이름은 한 주인만**: 어떤 이름을 그룹이 잡고 있는데 다른 자리에서 같은 이름을 직접 쓰려 하면 그 자리에서 에러가 납니다.
-
----
-
-## 6. 재사용 로직 추출: Hook 규칙의 족쇄가 없는 팩토리
-
-[시작하기 12장](/getting-started/12-components/) 1-1절에서 본 대로 컴포넌트 함수는 한 번만 돌기 때문에, 옵저버나 `:Compute`를 만드는 줄은 조건문 안에 있어도 되고 반복문 안에 있어도 됩니다. 그런 줄 여럿을 함수 하나로 묶어 그 결과를 돌려주는 것도 같습니다. 이름 규칙도 따로 없습니다.
-
-```luau
-local function newCounter(initial: number)
-    const count = q.Source(initial)
-    -- --!strict에서는 :Compute 콜백 파라미터에 주석이 필요하다
-    const isEven: q.State<boolean> = count:Compute(function(c: q.StateData<number>): boolean
-        return c:Get() % 2 == 0
-    end)
-
-    local function increment()
-        count:Set(count:Get() + 1)
-    end
-
-    return { count = count, isEven = isEven, increment = increment }
-end
-
--- 컴포넌트 안에서, 조건문 안에서, 루프 안에서 아무 제약 없이 호출 가능
-const left, right = newCounter(0), newCounter(10)
-```
-
-### `--!strict`에서 더 적는 타입
-
-시작하기의 화면 코드는 13장을 빼면 Roblox 기본 모드(`--!nonstrict`)입니다. `--!strict`로 쓸 때는 위 예제처럼 두 곳에 타입을 더 적습니다.
-
-- **`:Compute`에 넘기는 함수의 인자** — `function(c: q.StateData<number>): boolean`.
-- **`:Compute` 결과를 받는 줄** — `local isEven: q.State<boolean> = …`. 적지 않으면 그 값을 쓰는 곳이 검사되지 않아, `Text`에 숫자를 넣어도 진단이 없습니다.
-
-`--!strict`에서 자주 만나는 자리가 셋 더 있습니다.
-
-- **props 자리에 인라인으로 쓴 `:Compute`** — `q.Elem "TextLabel" { Text = n:Compute(function(self) … end) }`처럼 다른 호출에 넘기는 테이블 안에 콜백을 바로 쓰면, 콜백 안은 검사되지만 **돌려주는 값의 타입이 `Text`와 대조되지 않습니다**(숫자를 돌려줘도 조용합니다 — luau-lsp 1.70.1 기준). 결과를 `local label: q.State<string> = n:Compute(…)`처럼 주석 단 지역 변수로 먼저 빼세요.
-- **자식 배열 안에 인라인으로 쓴 콜백** — `q.Elem "Frame" { q.PreRef(nil :: Frame?):Callback(function(inst) … end) }`나 `count:Observer(function(t) … end)`는 매개변수 타입이 추론되어 주석 없이도 검사됩니다(luau-lsp 1.70.1 기준).
-- **`Slot:List`에 함수 값으로 넘기는 key 함수**(제네릭 함수 안이든 아니든) — 매개변수 타입을 `(T, number) -> any`로 적으세요. 인자를 하나만 받는 함수 값(`(T) -> string`)은 인자를 둘 받는 함수 자리에 들어가지 않습니다(그 자리에 바로 쓴 람다는 괜찮습니다).
-
-그 밖에 `--!strict`에서 뜨는 진단과 고치는 법은 [08. quad 2.x에서 옮기기](/how-to/08-migrating-from-v1/) §7의 표에 모았습니다. 2.x에서 옮기는 문서이지만, 항목 대부분은 quad를 strict로 쓸 때 나오는 일반 진단입니다.
-
-### 값이든 State든 받는 prop — 본문에서 State 하나로
-
-`Disabled = true`로도, `Disabled = someState`로도 받고 싶은 prop이 많습니다. 받는 자리는 `T | StateMarker<T>`로 두고, 본문 첫머리에서 **State 하나로 정규화**해 두면 그 뒤 코드는 갈래 없이 `:Compute`·`:Get`만 씁니다. 리터럴은 새 `Source`로 감싸고, State는 그대로 씁니다.
-
-```luau
+```luau continue
 type ToggleProps = {
     read Disabled: (boolean | q.StateMarker<boolean>)?,
     read Width: (number | q.StateMarker<number>)?,
 }
 
--- 타입마다 하나씩 — 리터럴인지는 `type(v)`로 가른다
 local function boolState(v: (boolean | q.StateMarker<boolean>)?, default: boolean): q.State<boolean>
     if v == nil then
         return q.Source(default)
     elseif type(v) == "boolean" then
-        return q.Source(v)
+        return q.Source(v) -- 고정된 값은 새 Source로 감싼다
     end
-    return q.Marker.toState(v) -- 입력 마커를 메서드가 있는 State로(같은 값, T는 그대로 검사)
+    return q.Marker.toState(v) -- State는 그대로 쓴다
 end
 
 local function numberState(v: (number | q.StateMarker<number>)?, default: number): q.State<number>
@@ -368,62 +277,88 @@ local function numberState(v: (number | q.StateMarker<number>)?, default: number
     return q.Marker.toState(v)
 end
 
-local function Toggle(props: ToggleProps)
+local function Toggle(props: ToggleProps): TextButton
     const disabled = boolState(props.Disabled, false)
     const width = numberState(props.Width, 120)
-    -- 이 아래는 갈래 없이 disabled:Compute(...), width:Get() ...
+
+    const size: q.State<UDim2> = width:Compute(function(w)
+        return UDim2.fromOffset(w:Get(), 32)
+    end)
+    const transparency: q.State<number> = disabled:Compute(function(d)
+        return if d:Get() then 0.5 else 0
+    end)
+
+    return q.Elem "TextButton" {
+        Size = size,
+        BackgroundTransparency = transparency,
+        Text = "",
+    }
 end
+
+const fixed = Toggle { Disabled = true }
+
+const locked = q.Source(false)
+const live = Toggle { Disabled = locked, Width = 160 }
 ```
 
-헬퍼를 `T` 하나로 묶은 제네릭 판(`asState<T>(v: T | StateMarker<T>)`)은 만들지 마세요. State를 넘기는 호출에서 신 솔버가 그 State 자체를 `T`로 잡아(`T = State<number>`), 결과를 `q.State<number>`로 받는 줄이 타입 에러가 납니다 — [확장 02](/extend/02-generic-component-types/)의 제네릭 추론 문제와 같은 뿌리입니다(luau-lsp 1.70.1 기준). 리터럴을 가르는 `type(v)` 검사도 타입마다 다릅니다. 그래서 쓰는 타입마다 하나씩 둡니다(쓰는 타입은 몇 안 됩니다 — 불린·숫자·문자열 정도).
+`boolState`와 `numberState`를 제네릭 함수 하나(`asState<T>`)로 합치지는 않습니다. State를 넘긴 호출에서 결과를 `q.State<boolean>`으로 받는 줄이 타입 에러가 됩니다(luau-lsp 1.70.1 기준). 쓰는 타입은 불린, 숫자, 문자열 정도라 타입마다 하나씩 둡니다.
 
-값의 타입을 제네릭으로 받는 컴포넌트(`RadioButton<T>`, `Combo<T>`)를 라이브러리로 내놓는다면, State props를 받는 법이 따로 있습니다. [확장 02. 제네릭 컴포넌트의 타입](/extend/02-generic-component-types/)을 보세요.
+값의 타입까지 제네릭으로 받는 컴포넌트(`RadioButton<T>`, `Combo<T>`)를 라이브러리로 내놓는다면 받는 법이 따로 있습니다. [확장 02. 제네릭 컴포넌트의 타입](/extend/02-generic-component-types/)을 봅니다.
 
 ---
 
-## 7. 컴포넌트 작성 체크리스트
+## 5. `--!strict`에서 더 적는 타입
 
-- [ ] 외부에서 주입받는 `Modifier`/`Spread`/`Ref`를 **숫자 키 자리**에 놓고 `or None`으로 구멍을 막았는가?
-- [ ] 문자 키 > 선행 `Spread` > 후행 `Spread` > 후행 `Modifier` > 선행 `Modifier` 우선순위를 알고 설계했는가?
-- [ ] `Attr` 값을 지울 때 `None`(또는 State의 `nil`)을 쓰고, 그룹 교체만으로는 값이 안 지워진다는 걸 아는가?
+시작하기의 화면 코드는 13장을 빼면 타입을 거의 적지 않습니다. 컴포넌트를 `--!strict`로 쓸 때는 두 곳에 타입을 적습니다.
+
+| 자리 | 적는 것 | 적지 않으면 |
+|---|---|---|
+| `:Compute` 결과를 받는 줄 | `const size: q.State<UDim2> = ...` | 그 값을 쓰는 곳이 검사되지 않습니다. `Text`에 숫자를 넣어도 조용합니다. |
+| `Slot:List`에 변수로 넘기는 key 함수 | `(item: T, index: number) -> any` | 인자를 하나만 받는 함수는 들어가지 않습니다. 그 자리에 바로 쓴 함수는 괜찮습니다. |
+
+4절의 `Toggle`이 첫째 줄의 예입니다. 타입 검사기는 `:Compute`에 넘긴 함수가 돌려주는 값을 받는 줄의 타입과 맞춰 보지 않습니다. 그래서 받는 줄에 적는 타입은 손으로 맞춥니다.
+
+`:Compute`를 원소 테이블 안에 바로 쓰지 않는 것도 같은 까닭입니다. `Text = n:Compute(function(v) ... end)`처럼 쓰면 돌려주는 값의 타입이 `Text`와 대조되지 않습니다. 위처럼 타입을 적은 변수로 먼저 뺍니다.
+
+그 밖에 `--!strict`에서 만나는 진단은 [08장 7절의 표](/how-to/08-migrating-from-v1/)에 모여 있습니다.
 
 ---
 
 ## 이해 점검
 
-<Quiz title={"스타일 우선순위"}>
+<Quiz title={"스타일을 줬는데 그대로일 때"}>
 
-같은 프로퍼티를 문자 키와 `Modifier` 여럿이 모두 갖고 있을 때의 규칙으로 옳은 것은 무엇인가요?
+`Button { Text = "삭제", Modifier = redStyle }`로 불렀는데 버튼이 여전히 파랗습니다. 에러는 없습니다. 가장 먼저 볼 곳은 어디인가요?
 
-- [x] 직접 적은 문자 키가 무조건 이기고, 숫자 키 자리에서는 뒤에 온 `Modifier`가 앞의 것을 필드 단위로 덮습니다
-- [ ] 숫자 키 자리에서는 앞에 온 `Modifier`가 이기고, 문자 키는 그 뒤에 덮입니다
-- [ ] `Modifier.Overridden(A, B)`에서는 방향이 반대라 앞 인자 `A`가 이깁니다
+- [x] `Button` 안에서 `props.Modifier`를 원소 테이블에 놓았는지 봅니다
+- [ ] `redStyle`을 `q.Spread`로 다시 만듭니다
+- [ ] `Modifier` 대신 `BackgroundColor3`를 props에 따로 받습니다
 
-문자 키는 어떤 `Modifier`도 덮지 못합니다. 숫자 키 자리와 `Overridden` 둘 다 **뒤에 온 것**이 이기는 같은 방향입니다.
-
-</Quiz>
-
-<Quiz title={"어트리뷰트를 지우는 법"}>
-
-인스턴스에 이미 찍힌 어트리뷰트 값을 지우려면 어떻게 해야 하나요?
-
-- [x] `q.Attr { MyKey = None }`으로 명시합니다(바인딩된 `State`의 값이 `nil`이 된 경우도 삭제입니다)
-- [ ] 그룹을 새 그룹으로 갈아 끼우면서 그 이름을 빼면 지워집니다
-- [ ] 그룹 테이블에 `MyKey = nil`을 적으면 지워집니다
-
-그룹 자체가 교체되어 이름이 사라진 경우에는 그 이름의 구독만 끊기고 값은 그대로 남습니다. 그룹 테이블에 `nil`을 직접 적는 것은 애초에 항목이 생기지 않는 것과 같아서, 지우려는 뜻이면 `None`을 써야 합니다.
+quad는 넘겨받고 놓지 않은 값을 알아채지 못해서 경고도 에러도 내지 않습니다. 놓았는데도 그대로라면, 컴포넌트가 그 프로퍼티를 원소 테이블에 직접 적었는지 봅니다. 직접 적은 프로퍼티는 `Modifier`가 덮지 못합니다.
 
 </Quiz>
 
-<Quiz title={"부르는 쪽이 넣을 자식 받기"}>
+<Quiz title={"부르는 쪽이 바꾸면 안 되는 프로퍼티"}>
 
-재사용 컴포넌트가 부르는 쪽의 자식을 받는 자리에는 어떤 타입을 붙이나요?
+`SearchBox`의 안쪽 `TextBox`에서 `ClearTextOnFocus = false`를 부르는 쪽이 바꾸지 못하게 하려면 어디에 적나요?
 
-- [x] `q.SlotElement<Instance>?` — 인스턴스 하나도, 슬롯도, 그 둘을 담은 `State<T>`도 받습니다
-- [ ] `{ RobloxModule.PropsArrayItem<Frame> }` — 자식 배열을 받아 테이블 리터럴 중간에서 펼쳐 넣습니다
-- [ ] `q.Slot<Instance>?` — 옵셔널 자리에서도 `T`가 검사됩니다
+- [x] 안쪽 `TextBox`의 원소 테이블에 직접 적습니다
+- [ ] 기본 스타일 `Modifier`에 적고 맨 뒤에 놓습니다
+- [ ] 받은 `Spread` 뒤에 `Spread`를 하나 더 놓아 덮습니다
 
-배열 펼치기는 테이블 리터럴의 **마지막** 원소일 때만 전부 펼쳐지고, 옵셔널 자리의 전체형 `Slot<T>`는 타입 인자가 검사되지 않습니다. 슬롯만 받아야 하는 자리라면 `q.SlotMarker<Instance>?`로 좁힙니다.
+원소 테이블에 직접 적은 키는 `Modifier`도 `Spread`도 덮지 못합니다. 바꿔도 되는 것은 기본 스타일 `Modifier`에 적고, 받은 `Modifier`를 그 뒤에 놓습니다.
+
+</Quiz>
+
+<Quiz title={"열어 둔 채로 내용을 바꾸는 대화상자"}>
+
+`ModalDialog`를 열어 둔 채로 본문의 줄을 더하고 빼야 합니다. `Children`에 무엇을 넘기나요?
+
+- [x] 슬롯을 넘기고, 부르는 쪽이 그 슬롯에 `:Add`와 `:Remove`를 합니다
+- [ ] 줄이 바뀔 때마다 `ModalDialog`를 새로 만듭니다
+- [ ] 인스턴스 배열을 넘기고 컴포넌트가 `table.unpack`으로 펼칩니다
+
+`q.SlotElement<Instance>?`는 인스턴스 하나도 슬롯도 받습니다. 슬롯을 넘기면 컴포넌트는 자리만 잡아 두고, 내용은 부르는 쪽이 갈아 끼웁니다.
 
 </Quiz>
 

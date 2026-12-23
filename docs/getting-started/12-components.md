@@ -179,6 +179,8 @@ list:Add(Pair { A = "3", B = "4" })
 print(#host:GetChildren(), list.Length:Get())   --> 4  4
 ```
 
+슬롯을 돌려주는 컴포넌트는 바깥에서 `Modifier`나 `Ref`를 받지 않습니다. 그것을 놓을 인스턴스가 없기 때문입니다.
+
 ---
 
 ## 2. 상태를 밖에서 받기
@@ -384,7 +386,7 @@ print(#card:GetChildren())   --> 1
 
 ## 더 알고 싶다면
 
-- 바깥에서 Modifier, Ref, 자식을 받는 컴포넌트의 규약, 문자 키와 숫자 키에 각각 올 수 있는 것, `--!strict`에서 props에 타입 붙이기 — [01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md)
+- 바깥에서 Modifier, Ref, Spread, 자식을 받는 컴포넌트를 만들어 보기, `--!strict`에서 props에 타입 붙이기 — [01. 여러 화면에서 쓸 버튼 만들기](../how-to/01-component-conventions.md)
 - 구멍이 어디서 어떤 에러를 내는지 — [10. 에러 읽는 법](../how-to/10-debugging-and-troubleshooting.md) 함정 1
 - 숫자 키 자리에 올 수 있는 값 전부 — [레퍼런스: q.Elem](../reference/roblox/02-elem.md#숫자-키--자식과-디스크립터)
 - 값 여럿에 검증과 제출이 붙는 폼 — [02. 폼 유효성 검사와 제출 버튼 제어](../how-to/02-form-validation-pattern.md)

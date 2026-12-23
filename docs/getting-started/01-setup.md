@@ -101,7 +101,7 @@ screen.Parent = playerGui
 
 ## 더 알고 싶다면
 
-- 화면 코드에 타입 검사 받기 — [01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md). 이 튜토리얼의 화면 코드는 Roblox 기본 모드(`--!nonstrict`)로 씁니다.
+- 화면 코드에 타입 검사 받기 — [01. 여러 화면에서 쓸 버튼 만들기](../how-to/01-component-conventions.md). 이 튜토리얼의 화면 코드는 Roblox 기본 모드(`--!nonstrict`)로 씁니다.
 - `UseProvider`, `NewModule`, `AddPlugin`과 패키지 구성 — [레퍼런스: Quad 모듈](../reference/core/01-quad-module.md)
 - Studio 없이 테스트하기 — [06. Roblox Studio 없이 헤드리스로 테스트하기](../how-to/06-headless-testing.md)
 - 긴 require 경로를 짧은 이름으로 줄이기 — [Roblox: Require-by-String Aliases](https://devforum.roblox.com/t/require-by-string-aliases-now-available/5022154)

@@ -262,7 +262,7 @@ tagSurface(MyKit)
 - [시작하기 01. 프레임워크 설정하기](../getting-started/01-setup.md) — 게임의 설정 모듈, 문자열 `require`
 - [레퍼런스: Quad 모듈](../reference/core/01-quad-module.md) — `UseProvider`의 멱등성, `moduleIdentity`, `errorNamespace`, 인스턴스끼리 값을 섞을 때
 - [레퍼런스: 설치](../reference/roblox/01-install.md) — `quad_roblox` 패키지 루트가 내보내는 타입
-- [실전 레시피 01. 컴포넌트 경계 규약과 스타일 합성](../how-to/01-component-conventions.md) — 라이브러리 컴포넌트의 props 규약
+- [실전 레시피 01. 여러 화면에서 쓸 버튼 만들기](../how-to/01-component-conventions.md) — 라이브러리 컴포넌트의 props 규약
 - [02. 제네릭 컴포넌트의 타입](./02-generic-component-types.md) — State props를 마커로 받아 `T` 추론 에러를 피하는 법
 - [실전 레시피 09. 떠 있는 것 열고 닫기](../how-to/09-overlays-modal-toast.md) — 죽지 않는 기본 레이어, 바깥 클릭·Escape
 - [Quadnomicon 11](../quadnomicon/11-static-grepability-and-error-architecture.md) — 표면 태그와 blame의 원리

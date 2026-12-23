@@ -333,7 +333,7 @@ toState: <T>(m: StateMarker<T>) -> State<T>
 
 `m` 자신을 `State<T>` 타입으로 돌려줍니다. 새로 만들거나 구독하지 않습니다.
 
-컴포넌트는 반응형 prop을 메서드가 없는 `StateMarker<T>`로 받습니다. props 타입이 가벼워지기 때문입니다([컴포넌트 작성 관례](/how-to/01-component-conventions/)). 본문에서 `:Compute`나 `:Get`을 부르려면 이것으로 `State<T>`를 돌려받습니다.
+컴포넌트는 반응형 prop을 메서드가 없는 `StateMarker<T>`로 받습니다. props 타입이 가벼워지기 때문입니다([여러 화면에서 쓸 버튼 만들기](/how-to/01-component-conventions/)). 본문에서 `:Compute`나 `:Get`을 부르려면 이것으로 `State<T>`를 돌려받습니다.
 
 - `(v :: any) :: q.State<T>`로 캐스트해도 실행 결과는 같습니다. 다만 캐스트는 `T`를 검사하지 않습니다. `q.Marker.toState`는 `T`를 그대로 이어받습니다.
 
