@@ -181,6 +181,22 @@ flowchart LR
 
 잘라 낸 값이 소스에 이미 든 값과 같으면 `:SetIfChanged`는 아무것도 하지 않아서, 입력창에 넘친 글자가 남습니다.
 
+위의 `clip`은 직접 만드는 함수입니다. 한글은 한 글자가 여러 바이트라서 `string.sub`으로 바로 자르면 글자가 깨집니다. `utf8`로 글자 수를 세어 자릅니다.
+
+```luau
+local function clip(text)
+    const max = 4
+    const count = utf8.len(text)
+    if count == nil or count <= max then
+        return text
+    end
+    return string.sub(text, 1, utf8.offset(text, max + 1) - 1)
+end
+
+print(clip("가나다라마바"))   --> 가나다라
+print(clip("asd"))            --> asd
+```
+
 ---
 
 ## 3. 그대로 넣을 때 — `q.Out`
