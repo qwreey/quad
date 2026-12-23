@@ -12,7 +12,7 @@ description: "색에 역할 이름을 붙인 토큰을 만들고, 스위치 하�
 const q = require("@game/ReplicatedStorage/Client/UI/Quad")
 ```
 
-이 장은 파일 넷을 만듭니다. `Theme.luau`, `Styles.luau`, `ThemedButton.luau`, `SettingsCard.luau`입니다. 모두 위의 줄로 시작합니다.
+이 장은 파일 다섯을 만듭니다. `Palettes.luau`, `Theme.luau`, `Styles.luau`, `ThemedButton.luau`, `SettingsCard.luau`입니다. 모두 위의 줄로 시작합니다.
 
 ---
 
@@ -28,8 +28,50 @@ const q = require("@game/ReplicatedStorage/Client/UI/Quad")
 
 ## 2. 토큰 만들기
 
+<!-- tabs: Theme.luau, Palettes.luau -->
 ```luau
 -- Theme.luau
+const Palettes = require("./Palettes")
+
+const isDark = q.Source(true)
+
+-- 지금 쓸 팔레트
+const palette: q.State<Palettes.ColorPalette> = isDark:Compute(function(dark)
+    return if dark:Get() then Palettes.DARK else Palettes.LIGHT
+end)
+
+--- 팔레트의 키 하나를 따라가는 색 토큰을 만든다. 색이 바뀔 때는 0.25초에 걸쳐 넘어간다.
+--- 팔레트에 없는 키를 넘기면 nil을 담은 토큰이 되고, 그 토큰을 프로퍼티에 꽂는 줄에서 에러가 난다.
+-- 반환 타입을 적어야 토큰을 Text 같은 엉뚱한 자리에 꽂았을 때 타입 검사가 잡는다
+local function token(key: string): q.State<Color3>
+    return palette
+        -- 키 이름만으로는 값의 타입을 알 수 없어 <<Color3>>를 직접 적는다
+        :Apply(q.Operator.Indexed<<Color3>>(key))
+        :Apply(q.Animate({
+            Time = 0.25,
+            Style = Enum.EasingStyle.Quad,
+            Direction = Enum.EasingDirection.Out,
+        }))
+end
+
+return {
+    IsDark = isDark,
+    Toggle = function()
+        isDark:Set(not isDark:Get())
+    end,
+    Tokens = {
+        Background = token("Background"),
+        Surface = token("Surface"),
+        TextPrimary = token("TextPrimary"),
+        TextMuted = token("TextMuted"),
+        Accent = token("Accent"),
+        Border = token("Border"),
+    },
+}
+```
+
+```luau
+-- Palettes.luau
 export type ColorPalette = {
     Background: Color3,
     Surface: Color3,
@@ -57,54 +99,22 @@ const DARK: ColorPalette = {
     Border = Color3.fromRGB(45, 45, 45),
 }
 
-const isDark = q.Source(true)
-
--- 지금 쓸 팔레트
-const palette: q.State<ColorPalette> = isDark:Compute(function(dark)
-    return if dark:Get() then DARK else LIGHT
-end)
-
--- 토큰 하나: 팔레트에서 키 하나를 읽고, 바뀔 때 0.25초에 걸쳐 넘어간다
-local function token(key: string): q.State<Color3>
-    return palette
-        :Apply(q.Operator.Indexed<<Color3>>(key))
-        :Apply(q.Animate({
-            Time = 0.25,
-            Style = Enum.EasingStyle.Quad,
-            Direction = Enum.EasingDirection.Out,
-        }))
-end
-
 return {
-    IsDark = isDark,
-    Toggle = function()
-        isDark:Set(not isDark:Get())
-    end,
-    Tokens = {
-        Background = token("Background"),
-        Surface = token("Surface"),
-        TextPrimary = token("TextPrimary"),
-        TextMuted = token("TextMuted"),
-        Accent = token("Accent"),
-        Border = token("Border"),
-    },
+    LIGHT = LIGHT,
+    DARK = DARK,
 }
 ```
+<!-- /tabs -->
 
-토큰은 색 프로퍼티에 꽂는 `State`입니다. `token` 함수가 세 단계로 만듭니다.
+두 테마의 색 묶음은 `Palettes.luau`에 따로 두었습니다. 토큰은 색 프로퍼티에 꽂는 `State`입니다. `token` 함수가 세 단계로 만듭니다.
 
-1. `palette`가 지금 쓸 색 묶음을 고릅니다. `isDark`가 바뀌면 `LIGHT`와 `DARK`를 오갑니다.
+1. `palette`가 지금 쓸 색 묶음을 고릅니다. `isDark`가 바뀌면 `Palettes.LIGHT`와 `Palettes.DARK`를 오갑니다.
 2. [`q.Operator.Indexed`](../reference/sugar/02-operator.md)가 그 묶음에서 키 하나를 읽습니다.
 3. [`q.Animate`](../getting-started/18-animation.md)가 값이 바뀔 때 0.25초에 걸쳐 넘어가게 합니다.
 
 2단계와 3단계는 [시작하기 14장](../getting-started/14-functions.md)의 `:Apply`로 이어 붙였습니다. 토큰마다 `:Compute`를 하나씩 쓰지 않아도 됩니다.
 
 `q.Animate`를 붙인 `State`는 프로퍼티에만 꽂습니다. `:Get`으로 색을 읽거나 다시 `:Compute`하지 않습니다. 지금 색이 필요하면 `Theme.IsDark`를 봅니다.
-
-`token`을 쓸 때 조심할 것이 둘 있습니다.
-
-- **키 이름을 틀려도 토큰을 만드는 줄에서는 에러가 나지 않습니다.** `token("Backgruond")`는 `nil`을 담은 토큰이 됩니다. 에러는 그 토큰을 프로퍼티에 꽂는 줄에서 납니다. 엔진이 색 프로퍼티에 `nil`을 받지 않기 때문입니다. 토큰을 꽂은 줄에서 에러가 나면 키 이름부터 봅니다.
-- **타입을 직접 적습니다.** `Indexed<<Color3>>`의 `Color3`와 함수의 반환 타입 `q.State<Color3>`입니다. 키 이름만으로는 값의 타입을 알 수 없습니다. 반환 타입을 적지 않으면 토큰을 `Text`처럼 엉뚱한 자리에 꽂아도 타입 검사가 잡지 못합니다.
 
 ---
 

@@ -141,7 +141,7 @@ return function(props)
 end
 ```
 
-```luau collapse={2-7,9-22}
+```luau collapse={2-7,9-19}
 -- 새 파일: ReplicatedStorage/Client/UI/CounterBoard
 const q = require("./Quad")
 const Counter = require("./Counter")
