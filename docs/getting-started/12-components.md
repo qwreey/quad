@@ -268,9 +268,47 @@ panel.Parent = screen
 
 부르는 쪽이 카운터 안에 무언가를 더 넣고 싶다면, [11장](./11-slot.md)의 슬롯을 props로 넘겨받습니다.
 
-```luau skip
--- … (Counter.luau) 돌려주는 Frame의 숫자 키 맨 끝에
-        -- …버튼 생략…
+```luau collapse={1-40}
+-- 새 파일: ReplicatedStorage/Client/UI/Counter
+const q = require("./Quad")     -- 같은 폴더의 설정 모듈
+
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
+
+return function(props)
+    const count = q.Source(props.Start or 0)
+
+    const countText = count:Compute(function(c)
+        return `{props.Label}: {c:Get()}`
+    end)
+
+    return Frame {
+        Size = UDim2.fromOffset(200, 120),
+        BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+        UICorner = 12,
+
+        TextLabel {
+            Position = UDim2.fromOffset(12, 0),
+            Size = UDim2.new(1, -24, 0, 48),
+            BackgroundTransparency = 1,
+            TextColor3 = Color3.fromRGB(255, 255, 255),
+            TextScaled = true,
+            Text = countText,
+        },
+
+        TextButton {
+            Size = UDim2.new(1, -24, 0, 40),
+            Position = UDim2.new(0, 12, 1, -52),
+            BackgroundColor3 = Color3.fromRGB(0, 162, 255),
+            TextColor3 = Color3.fromRGB(255, 255, 255),
+            Text = "+ 1",
+            UICorner = 8,
+
+            Activated = function()
+                count:Set(count:Get() + 1)
+            end,
+        },
 
         props.Children or q.None,
     }
@@ -357,53 +395,43 @@ print(#card:GetChildren())   --> 1
 
 ## 5. 버튼에 적을 것을 넘겨받기 — `q.Spread`
 
-부르는 쪽이 카운터 안의 버튼에 무언가를 더 적고 싶다면, [10장 2절](./10-modifier.md#2-프로퍼티-말고도-적기--qspread)의 Spread를 props로 넘겨받습니다.
+부르는 쪽이 컴포넌트 안의 버튼에 무언가를 더 적고 싶다면, [10장 2절](./10-modifier.md#2-프로퍼티-말고도-적기--qspread)의 Spread를 props로 넘겨받습니다.
 
-```luau skip
--- … (Counter.luau) 버튼의 중괄호 맨 앞에
+```luau
+-- 새 예시: 별도 스크립트
+const Frame = q.Elem "Frame"
+const TextButton = q.Elem "TextButton"
+
+local function Stepper(props)
+    return Frame {
         TextButton {
             props.ButtonSpread or q.None,
             Text = "+ 1",
-            -- …나머지 생략…
+            TextSize = 14,
         },
-```
+    }
+end
 
-버튼의 중괄호에 이 줄을 더합니다. 부르는 쪽이 넘긴 것이 이 자리에서 버튼에 적은 것처럼 들어갑니다.
-
-```luau collapse={1-18}
--- 파일 머리: 01장의 줄 아래에 생성자와 Counter를 둔다
-const Frame = q.Elem "Frame"
-const UIListLayout = q.Elem "UIListLayout"
-const Counter = require("@game/ReplicatedStorage/Client/UI/Counter")
-
--- … screen 줄 아래에 이어집니다
-const row = Frame {
-    AnchorPoint = Vector2.new(0.5, 0.5),
-    Position = UDim2.fromScale(0.5, 0.5),
-    Size = UDim2.fromOffset(420, 120),
-    BackgroundTransparency = 1,
-
-    UIListLayout {
-        FillDirection = Enum.FillDirection.Horizontal,
-        Padding = UDim.new(0, 12),
-    },
-
-    Counter { Label = "왼쪽", Start = 0 },
-    Counter {
-        Label = "오른쪽",
-        Start = 10,
-        ButtonSpread = q.Spread "TextButton" {
-            q.Tag("Primary"),
-            TextSize = 20,
-        },
+const plain = Stepper {}
+const big = Stepper {
+    ButtonSpread = q.Spread "TextButton" {
+        q.Tag("Primary"),
+        BorderSizePixel = 2,
+        TextSize = 20,
     },
 }
-row.Parent = screen
+
+const button = big:GetChildren()[1]
+print(game:GetService("CollectionService"):HasTag(button, "Primary"))   --> true
+print(button.BorderSizePixel)                                           --> 2
+print(button.TextSize)                                                  --> 14
 ```
 
-**실행하면** 오른쪽 카운터의 버튼에만 태그 Primary가 붙고 글자가 커집니다.
+버튼의 중괄호에 `props.ButtonSpread or q.None`을 놓습니다. 부르는 쪽이 넘긴 것이 이 자리에서 버튼에 적은 것처럼 들어갑니다.
 
-이렇게 받아 두면, 안쪽 버튼의 프로퍼티를 바꾸거나 태그와 Ref를 다는 일을 부르는 쪽이 할 수 있습니다. Counter가 버튼에 직접 적어 둔 문자 키는 Spread로 바꿀 수 없습니다.
+**실행하면** 태그 Primary가 붙고 테두리 두께가 2가 됩니다. 글자 크기는 14 그대로입니다. Stepper가 버튼에 직접 적어 둔 문자 키는 Spread로 바꿀 수 없습니다.
+
+이렇게 받아 두면, 안쪽 버튼의 프로퍼티를 바꾸거나 태그와 Ref를 다는 일을 부르는 쪽이 할 수 있습니다.
 
 ---
 
