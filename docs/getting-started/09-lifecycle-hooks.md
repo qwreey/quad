@@ -201,12 +201,50 @@ PostRef: 자식 3 개, 부모 nil
 
 ## 3. 없어질 때 — `q.Effect`의 뒤처리
 
-```luau skip
+```luau collapse={1-12,18-43}
+-- 파일 머리
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
+
+-- … screen 줄 아래에 이어집니다
+const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
+
+const card = Frame {
     q.Effect(function()
         return function()
             print("없어짐")
         end
     end),
+
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+    UICorner = 12,
+
+    TextLabel {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
+    },
+
+    TextButton {
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
+        Text = "+ 1",
+
+        Activated = function()
+            count:Set(count:Get() + 1)
+        end,
+    },
+}
+card.Parent = screen
 ```
 
 08장 2-2절처럼 뒤에 아무것도 적지 않은 이펙트라, 뒤처리는 이펙트를 놓은 인스턴스가 파괴될 때 한 번만 돕니다.

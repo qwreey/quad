@@ -86,12 +86,48 @@ print(buttonRef.Value.ClassName)  --> TextButton
 
 버튼을 누르면 버튼이 반투명해지게 해 봅니다.
 
-```luau skip
+```luau collapse={1-33}
+-- 파일 머리
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
+
+-- … screen 줄 아래에 이어집니다
+const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
+const buttonRef = q.Ref<<TextButton?>>(nil)
+
+const card = Frame {
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+    UICorner = 12,
+
+    TextLabel {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
+    },
+
+    TextButton {
+        buttonRef,
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
+        Text = "+ 1",
+
         BackgroundTransparency = 0,
         Activated = function()
             count:Set(count:Get() + 1)
             buttonRef:Unwrap().BackgroundTransparency = 0.5
         end,
+    },
+}
+card.Parent = screen
 ```
 
 클릭은 버튼이 다 만들어진 뒤에 일어나므로, 이 함수가 돌 때 `buttonRef`는 이미 차 있습니다. `:Unwrap()`은 `.Value`처럼 담긴 값을 돌려줍니다. 다만 비어 있으면 그 줄에서 에러를 내고, 돌려주는 타입에서 nil이 빠집니다. 값이 차 있다는 것을 아는 자리에서 씁니다.

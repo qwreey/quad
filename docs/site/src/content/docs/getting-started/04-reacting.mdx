@@ -69,7 +69,34 @@ card.Parent = screen
 
 문자 키에는 이벤트 하나에 함수 하나만 적을 수 있습니다. 같은 이벤트를 다른 함수도 받아야 한다면, 숫자 키 자리에 `q.OnEvent`를 놓습니다.
 
-```luau skip
+```luau collapse={1-27,38-43}
+-- 파일 머리
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
+
+-- … screen 줄 아래에 이어집니다
+const count = q.Source(0)
+
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
+
+const card = Frame {
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+    UICorner = 12,
+
+    TextLabel {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
+    },
+
     TextButton {
         Text = "+ 1",
 
@@ -80,7 +107,12 @@ card.Parent = screen
         q.OnEvent "TextButton" "Activated" (function()
             print("눌렀습니다")
         end),
+
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
     },
+}
+card.Parent = screen
 ```
 
 `q.OnEvent "TextButton" "Activated"`에 함수를 넘기면, 숫자 키 자리에 놓을 값이 됩니다. 클래스 이름과 이벤트 이름을 차례로 적습니다.

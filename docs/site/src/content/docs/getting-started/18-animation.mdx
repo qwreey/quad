@@ -23,7 +23,32 @@ return q.Tween { Value = Color3.fromRGB(255, 215, 0), Time = 0.6 }
 
 `q.Tween`은 값 하나를 감싼 `Tween<T>`를 만듭니다. 프로퍼티에 이 값이 오면, quad는 그 프로퍼티를 `Value`로 보내는 트윈을 TweenService로 만들어 재생합니다. `Time`을 비롯한 옵션은 `TweenInfo`에 그대로 들어갑니다.
 
-```luau skip
+```luau collapse={1-25,34-49}
+-- 새 파일: ReplicatedStorage/Client/UI/Counter
+const q = require("./Quad")
+
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
+
+return function(props)
+    const count = q.Source(props.Start or 0)
+
+    const countText = count:Compute(function(c)
+        return `{props.Label}: {c:Get()}`
+    end)
+
+    return Frame {
+        Size = UDim2.fromOffset(200, 120),
+        BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+        UICorner = 12,
+
+        TextLabel {
+            Position = UDim2.fromOffset(12, 0),
+            Size = UDim2.new(1, -24, 0, 48),
+            BackgroundTransparency = 1,
+            TextScaled = true,
+            Text = countText,
             TextColor3 = count:Compute(function(c)
                 const n = c:Get()
                 const isMilestone = n > 0 and n % 10 == 0
@@ -32,6 +57,22 @@ return q.Tween { Value = Color3.fromRGB(255, 215, 0), Time = 0.6 }
                     Time = if isMilestone then 0.6 else 0.2,
                 }
             end),
+        },
+
+        TextButton {
+            Size = UDim2.new(1, -24, 0, 40),
+            Position = UDim2.new(0, 12, 1, -52),
+            BackgroundColor3 = Color3.fromRGB(0, 162, 255),
+            TextColor3 = Color3.fromRGB(255, 255, 255),
+            Text = "+ 1",
+            UICorner = 8,
+
+            Activated = function()
+                count:Set(count:Get() + 1)
+            end,
+        },
+    }
+end
 ```
 
 숫자 라벨의 TextColor3에 꽂으면, 카운트가 10의 배수일 때 금색으로 0.6초, 아니면 흰색으로 0.2초에 걸쳐 넘어갑니다.
@@ -62,10 +103,62 @@ return q.Tween { Value = Color3.fromRGB(255, 215, 0), Time = 0.6 }
 
 처음 그릴 때처럼 움직이지 않고 바로 찍히면 Started와 Completed가 그 자리에서 이어 불립니다. 목표가 같아 건너뛸 때는 아무것도 불리지 않습니다.
 
-```luau skip
+```luau collapse={1-44,48-55}
+-- 새 파일: ReplicatedStorage/Client/UI/Counter
+const q = require("./Quad")
+
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
+
+return function(props)
+    const count = q.Source(props.Start or 0)
+    const flash = q.Source(false)
+
+    const countText = count:Compute(function(c)
+        return `{props.Label}: {c:Get()}`
+    end)
+
+    return Frame {
+        Size = UDim2.fromOffset(200, 120),
+        BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+        UICorner = 12,
+
+        TextLabel {
+            Position = UDim2.fromOffset(12, 0),
+            Size = UDim2.new(1, -24, 0, 48),
+            BackgroundTransparency = 1,
+            TextScaled = true,
+            Text = countText,
+            TextColor3 = count:Compute(function(c)
+                const n = c:Get()
+                const isMilestone = n > 0 and n % 10 == 0
+                return q.Tween {
+                    Value = if isMilestone then Color3.fromRGB(255, 215, 0) else Color3.fromRGB(255, 255, 255),
+                    Time = if isMilestone then 0.6 else 0.2,
+                    Started = function() flash:Set(isMilestone) end,
+                    Completed = function() flash:Set(false) end,
+                    Cancelled = function() flash:Set(false) end,
+                }
+            end),
+        },
+
+        TextButton {
+            Size = UDim2.new(1, -24, 0, 40),
+            Position = UDim2.new(0, 12, 1, -52),
+            BackgroundColor3 = Color3.fromRGB(0, 162, 255),
+            TextColor3 = Color3.fromRGB(255, 255, 255),
             Text = flash:Compute(function(f)
                 return if f:Get() then "✨" else "+ 1"
             end),
+            UICorner = 8,
+
+            Activated = function()
+                count:Set(count:Get() + 1)
+            end,
+        },
+    }
+end
 ```
 
 버튼의 Text는 flash를 따릅니다. 콜백에서 버튼을 직접 고치지 않고 flash를 거치면, 버튼 글자를 정하는 곳이 Text 한 곳으로 남습니다.

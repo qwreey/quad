@@ -145,7 +145,19 @@ card.Parent = screen
 
 옵저버와 달리 이펙트는 함수나 뒤처리 안에서 자기가 지켜보는 값을 `:Set`해도 됩니다. 넣는 즉시 다시 실행해 달라는 요청이 가지만, 지금 하던 일이 끝날 때까지 기다렸다가 다시 돕니다.
 
-```luau skip
+```luau collapse={1-12,25-50}
+-- 파일 머리
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
+
+-- … screen 줄 아래에 이어집니다
+const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
+
+const card = Frame {
     q.Effect(function()
         const n = count:Get()
         -- 조건이 없으면 끝없이 다시 돌아 Quad0263: 재실행 한도가 납니다
@@ -158,6 +170,32 @@ card.Parent = screen
             end
         end
     end, count),
+
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+    UICorner = 12,
+
+    TextLabel {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
+    },
+
+    TextButton {
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
+        Text = "+ 1",
+
+        Activated = function()
+            count:Set(count:Get() + 1)
+        end,
+    },
+}
+card.Parent = screen
 ```
 
 <img class="light-only" src="/assets/effect-feedback.svg" alt="count가 0으로 바뀌어 Effect가 fn을 실행한다. fn 안의 count:Set(1)이 곧바로 Effect에 재실행 요청을 내고, Effect는 fn이 끝날 때까지 기다린다. 이어 뒤처리가 실행되며 count:Set(2)가 또 재실행 요청을 낸다. 뒤처리가 끝나면 fn이 count 2로 한 번만 다시 실행된다" />
@@ -171,22 +209,78 @@ card.Parent = screen
 
 뒤에 아무것도 적지 않으면 함수는 처음 한 번만 돕니다. 인스턴스가 살아 있는 동안만 무언가를 붙여 두고, 파괴될 때 뒤처리에서 뗍니다.
 
-```luau skip
+```luau collapse={1-13,22-47}
+-- 파일 머리
+const RunService = game:GetService("RunService")
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
+
+-- … screen 줄 아래에 이어집니다
+const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
+
+const card = Frame {
     q.Effect(function()
         const conn = RunService.Heartbeat:Connect(function(dt)
-            …
+            -- … 매 프레임 할 일
         end)
         return function()
             conn:Disconnect()
         end
     end),
+
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+    UICorner = 12,
+
+    TextLabel {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
+    },
+
+    TextButton {
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
+        Text = "+ 1",
+
+        Activated = function()
+            count:Set(count:Get() + 1)
+        end,
+    },
+}
+card.Parent = screen
 ```
 
 ### 2-3. `Ref<T>`와 함께 — 인스턴스가 준비되면
 
 뒤에 `Ref<T>`를 적으면 인스턴스가 담길 때도 다시 돕니다. 인스턴스가 준비됐고 조건도 맞을 때만 엔진 쪽에 무언가를 걸었다가 푸는 일에 씁니다.
 
-```luau skip
+```luau collapse={1-17,30-56}
+-- 파일 머리
+const GuiService = game:GetService("GuiService")
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const TextButton = q.Elem "TextButton"
+
+-- … screen 줄 아래에 이어집니다
+const count = q.Source(0)
+const countText = count:Compute(function(c)
+    return `카운트: {c:Get()}`
+end)
+const isBig = count:Compute(function(c)
+    return c:Get() >= 10
+end)
+const buttonRef = q.Ref<<TextButton?>>(nil)
+
+const card = Frame {
     q.Effect(function()
         const inst = buttonRef.Value
         if inst and isBig:Get() then
@@ -199,6 +293,33 @@ card.Parent = screen
         end
         return nil
     end, isBig, buttonRef),
+
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(240, 160),
+    BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+    UICorner = 12,
+
+    TextLabel {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextScaled = true,
+        Text = countText,
+    },
+
+    TextButton {
+        buttonRef,
+        Position = UDim2.new(0, 20, 1, -62),
+        Size = UDim2.new(1, -40, 0, 42),
+        Text = "+ 1",
+
+        Activated = function()
+            count:Set(count:Get() + 1)
+        end,
+    },
+}
+card.Parent = screen
 ```
 
 isBig이 참인 동안 게임패드 선택을 이 버튼에 두고, 거짓이 되거나 카드가 파괴되면 뒤처리에서 풉니다. 버튼이 PlayerGui 아래에 없으면 엔진이 이 대입을 거부해 이펙트가 멈춥니다.

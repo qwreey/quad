@@ -303,8 +303,26 @@ end
 
 Counter가 돌려주는 프레임의 마지막 자리에 이 줄을 더합니다. 부르는 쪽이 넘긴 슬롯이 이 자리에 들어갑니다.
 
-```luau skip
--- … (Main.client.luau) row 안의 오른쪽 카운터를 이렇게 고칩니다
+```luau collapse={1-19}
+-- 파일 머리: 01장의 줄 아래에 생성자와 Counter를 둔다
+const Frame = q.Elem "Frame"
+const TextLabel = q.Elem "TextLabel"
+const UIListLayout = q.Elem "UIListLayout"
+const Counter = require("@game/ReplicatedStorage/Client/UI/Counter")
+
+-- … screen 줄 아래에 이어집니다
+const row = Frame {
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(420, 120),
+    BackgroundTransparency = 1,
+
+    UIListLayout {
+        FillDirection = Enum.FillDirection.Horizontal,
+        Padding = UDim.new(0, 12),
+    },
+
+    Counter { Label = "왼쪽", Start = 0 },
     Counter {
         Label = "오른쪽",
         Start = 10,
@@ -312,6 +330,8 @@ Counter가 돌려주는 프레임의 마지막 자리에 이 줄을 더합니다
             TextLabel { Text = "덤으로 붙는 자식", TextSize = 12 },
         },
     },
+}
+row.Parent = screen
 ```
 
 부르는 쪽은 넣을 것을 `q.Slot`으로 싸서 넘깁니다. props 이름은 정하기 나름이라, 자식 자리가 둘이면 LeftChildren, RightChildren처럼 둘을 받아도 됩니다.
@@ -374,8 +394,25 @@ print(#card:GetChildren())   --> 1
 
 버튼의 중괄호에 이 줄을 더합니다. 부르는 쪽이 넘긴 것이 이 자리에서 버튼에 적은 것처럼 들어갑니다.
 
-```luau skip
--- … (Main.client.luau) row 안의 오른쪽 카운터를 이렇게 고칩니다
+```luau collapse={1-18}
+-- 파일 머리: 01장의 줄 아래에 생성자와 Counter를 둔다
+const Frame = q.Elem "Frame"
+const UIListLayout = q.Elem "UIListLayout"
+const Counter = require("@game/ReplicatedStorage/Client/UI/Counter")
+
+-- … screen 줄 아래에 이어집니다
+const row = Frame {
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(420, 120),
+    BackgroundTransparency = 1,
+
+    UIListLayout {
+        FillDirection = Enum.FillDirection.Horizontal,
+        Padding = UDim.new(0, 12),
+    },
+
+    Counter { Label = "왼쪽", Start = 0 },
     Counter {
         Label = "오른쪽",
         Start = 10,
@@ -384,6 +421,8 @@ print(#card:GetChildren())   --> 1
             TextSize = 20,
         },
     },
+}
+row.Parent = screen
 ```
 
 **실행하면** 오른쪽 카운터의 버튼에만 태그 Primary가 붙고 글자가 커집니다.

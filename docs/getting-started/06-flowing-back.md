@@ -120,9 +120,14 @@ const width = q.Source(0)
 
 입력창에 친 글자를 숫자로 받아, 그 입력창에 꽂힌 소스에 다시 넣는 경우가 흔합니다.
 
-```luau skip
+```luau collapse={19-25}
+-- 파일 머리
+const TextBox = q.Elem "TextBox"
+
+-- … screen 줄 아래에 이어집니다
 const age = q.Source(20)
-…
+
+const ageBox = TextBox {
     Text = age:Compute(function(a)
         return tostring(a:Get())
     end),
@@ -134,6 +139,13 @@ const age = q.Source(20)
             age:Emit() -- 입력창을 age의 값으로 되돌린다
         end
     end),
+
+    Position = UDim2.fromOffset(20, 52),
+    Size = UDim2.fromOffset(240, 32),
+    BackgroundColor3 = Color3.fromRGB(50, 50, 58),
+    TextColor3 = Color3.fromRGB(255, 255, 255),
+}
+ageBox.Parent = screen
 ```
 
 값은 이렇게 돕니다.

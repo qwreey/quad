@@ -13,7 +13,7 @@ description: "데이터 배열에 Slot:List를 걸어 항목마다 컴포넌트�
 
 ## 1. 데이터 두기
 
-```luau skip
+```luau
 const rows = q.Source({
     { Id = "a", Label = "왼쪽", Start = 0 },
     { Id = "b", Label = "오른쪽", Start = 10 },
@@ -64,8 +64,44 @@ updateFn이 받는 `ctx`에는 이번 항목(`ctx.Item`)과, 그 Id로 지난번
 
 이미 만든 원소가 있으면 그대로 돌려줍니다. 다시 만들지 않고 그 자리에 둡니다.
 
-```luau skip
+```luau collapse={1-17,19-37}
+-- 새 파일: ReplicatedStorage/Client/UI/CounterBoard
+const q = require("./Quad")
+const Counter = require("./Counter")
+
+const Frame = q.Elem "Frame"
+const UIListLayout = q.Elem "UIListLayout"
+
+return function(props)
+    const list = q.Slot()
+
+    list:List(props.Rows, function(ctx)
+        if ctx.Item == q.KeyGone then
+            return nil
+        end
+        if ctx.Prev then
+            return ctx.Prev
+        end
         return Counter { Label = ctx.Item.Label, Start = ctx.Item.Start }
+    end, function(item)
+        return item.Id
+    end)
+
+    return Frame {
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(640, 120),
+        BackgroundTransparency = 1,
+
+        UIListLayout {
+            FillDirection = Enum.FillDirection.Horizontal,
+            Padding = UDim.new(0, 12),
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        },
+
+        list,
+    }
+end
 ```
 
 처음 보는 Id면 카운터를 새로 만듭니다.
