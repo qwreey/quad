@@ -296,4 +296,4 @@ row.Parent = screen
 ## 더 알고 싶다면
 
 - Style, Direction, DelayTime, Override 같은 옵션 전부, Tween을 받을 수 있는 프로퍼티 타입, 모션 줄이기 설정을 꽂는 `CanAnimate`, Completed에서 다음 움직임을 잇는 법 — [레퍼런스: Tween과 Animate](../reference/roblox/06-tween-animate.md)
-- 테마 색을 토큰으로 두고 바꿀 때 움직임 얹기 — [05. 디자인 토큰과 테마 전환](../how-to/05-theme-and-dynamic-styling.md)
+- 테마 색을 토큰으로 두고 바꿀 때 움직임 얹기 — [05. 다크 테마와 라이트 테마](../how-to/05-theme-and-dynamic-styling.md)

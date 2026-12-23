@@ -121,7 +121,7 @@ print(panel.BackgroundTransparency, panel.BorderSizePixel, panel.LayoutOrder)
 --> 0.2 2 3
 ```
 
-**더 알고 싶다면** — [테마와 동적 스타일링](/how-to/05-theme-and-dynamic-styling/), [여러 화면에서 쓸 버튼 만들기](/how-to/01-component-conventions/)
+**더 알고 싶다면** — [다크 테마와 라이트 테마](/how-to/05-theme-and-dynamic-styling/), [여러 화면에서 쓸 버튼 만들기](/how-to/01-component-conventions/)
 
 ---
 
@@ -390,8 +390,6 @@ const merged = q.Raw.Modifier.Overridden(theme, danger)
 print(merged:Peek("BackgroundTransparency"), merged:Peek("BorderSizePixel"))
 --> 0 1
 ```
-
-**더 알고 싶다면** — [테마와 동적 스타일링](/how-to/05-theme-and-dynamic-styling/)
 
 ---
 

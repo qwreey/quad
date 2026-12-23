@@ -222,7 +222,7 @@ const gated: q.State<number> = raw:Apply(blocker)
 print(gated:Get()) --> 0
 ```
 
-**더 알고 싶다면** — [Blocker](/reference/sugar/06-blocker/), [How-To 05 테마와 동적 스타일](/how-to/05-theme-and-dynamic-styling/)
+**더 알고 싶다면** — [Blocker](/reference/sugar/06-blocker/), [다크 테마와 라이트 테마](/how-to/05-theme-and-dynamic-styling/)
 
 ---
 

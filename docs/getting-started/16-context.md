@@ -207,4 +207,4 @@ Main.client.luau와 Counter.luau가 각자 `q.Context.Provider("Theme")`를 만�
 ## 더 알고 싶다면
 
 - `Provider<T>`에 타입 붙이기, Context를 복제하는 API가 없는 이유, `:Set`에 nil을 넣을 때의 에러 — [레퍼런스: Context / Provider](../reference/sugar/01-context.md)
-- 토큰을 아래로 내리는 두 방법 — [05. 디자인 토큰과 테마 전환](../how-to/05-theme-and-dynamic-styling.md)
+- 테마 색을 토큰으로 두고 화면 전체를 바꾸기 — [05. 다크 테마와 라이트 테마](../how-to/05-theme-and-dynamic-styling.md)

@@ -71,7 +71,7 @@
 - [`02-form-validation-pattern.md`](./how-to/02-form-validation-pattern.md) — 가입 폼 만들기: 입력값·판정·제출 결과를 한 테이블로 묶어 폼 바깥에서 만들어 넘기기, `q.Store`와 `:Compute` 판정, `q.Out`으로 잇기, 제출 결과를 `Observer`로 받기(콜백으로 받는 대안), 앞뒤 공백은 판정에서 다듬고 입력창은 `FocusLost`에서.
 - [`03-long-lists-and-windowing.md`](./how-to/03-long-lists-and-windowing.md) — 긴 목록: 기본 계약은 [시작하기 15](./getting-started/15-lists.md)로 보내고, `LayoutOrder`/`Position` 바인딩·윈도잉·`Throttle`·"안 해주는 것"만 다룬다.
 - [`04-network-and-input-bridge.md`](./how-to/04-network-and-input-bridge.md) — `RemoteEvent`·`UserInputService`를 `Source:Set`으로 격리, `Effect` cleanup과 생명주기 훅.
-- [`05-theme-and-dynamic-styling.md`](./how-to/05-theme-and-dynamic-styling.md) — 디자인 토큰, `state:Apply(q.Animate{...})`, `Modifier.Overridden`, 명시적 `q.Context`로 계층 건너 전달.
+- [`05-theme-and-dynamic-styling.md`](./how-to/05-theme-and-dynamic-styling.md) — 다크 테마와 라이트 테마: 색에 역할 이름을 붙인 토큰(`q.Operator.Indexed`로 팔레트에서 읽고 `q.Animate`로 부드럽게), 토큰을 `Modifier`와 프로퍼티에 쓰기, 스위치 하나로 화면 전체 바꾸기.
 - [`06-headless-testing.md`](./how-to/06-headless-testing.md) — 반응형 그래프(`Source`/`Compute`/`Store`/`Blocker`)는 평범한 `luau` CLI에서 실측된 require 경로로 그대로 검증됩니다. 화면 트리까지 검사하는 법(자기 프로바이더)은 확장 03으로 보낸다. 이 저장소 자체의 테스트는 `CONTRIBUTING.md`.
 - [`07-studio-ui-binding-and-claim.md`](./how-to/07-studio-ui-binding-and-claim.md) — `q.Claim(inst, q.Mapper...)` 디스크립터, claim-once·직계 자식 전부 매핑·공동 소유 컨테이너는 대상 밖.
 - [`08-migrating-from-v1.md`](./how-to/08-migrating-from-v1.md) — quad 2.x(`Init(id)`/`Class "Frame"`/`Store.GetStore`)에서의 이관: 툴체인 플래그, 개념 대응표, 제거된 기능과 경로, strict 블로커 표.

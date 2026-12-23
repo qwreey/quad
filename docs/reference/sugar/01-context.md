@@ -277,4 +277,4 @@ print(unnamed.Name, tostring(unnamed)) --> nil Provider
 | `q.isContext(x)` | `x`가 같은 quad-base 사본에서 만든 `Context`일 때 |
 | `q.isProvider(x)` | `x`가 같은 quad-base 사본에서 만든 `Provider<T>`일 때 |
 
-**더 알고 싶다면** — [브랜드 술어](../core/11-predicates.md), `Context`로 테마를 내려보내는 법은 [실전 레시피 05](../../how-to/05-theme-and-dynamic-styling.md)
+**더 알고 싶다면** — [브랜드 술어](../core/11-predicates.md), `Context`에 값을 실어 깊은 곳까지 보내는 법은 [시작하기 16장](../../getting-started/16-context.md)

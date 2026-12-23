@@ -74,7 +74,7 @@ pesde 경로만 열려 있습니다(2.x처럼 `.rbxm` 하나를 내려받는 경
 
 - **`Slot` — 형제 여럿과 자리의 소유권.** `mounts:Add`/`:Unmount`로 손수 하던 목록 관리가, 자리 부기를 스스로 들고 있는 값이 됩니다. 키가 같은 항목은 인스턴스를 재활용하고 사라진 키만 파괴하며, 이미 마운트된 것을 다시 마운트하면 조용히 두 벌이 되는 대신 즉시 에러가 납니다. → [Slot 레퍼런스](/reference/core/06-slot/), [03. `Slot:List`로 긴 목록 다루기](/how-to/03-long-lists-and-windowing/)
 - **열린 디스패치 — 특수 키를 라이브러리 밖에서 추가.** 2.x에서 새 특수 키를 하나 넣으려면 중앙의 하드코딩된 `if/elseif` 디스패처를 직접 고쳐야 했습니다. 4.x는 값의 종류마다 핸들러가 등록되고 우선순위 축이 열려 있어, 라이브러리를 고치지 않고 끼어들 수 있습니다. → [Dispatch·Handler 계약](/reference/extend/02-dispatch-handler-contract/)
-- **`Modifier` — 값이 된 스타일.** 이름 매칭 대신 **숫자 키 자리에 놓인 순서**가 곧 우선순위이고, 디스패치 이전에 정적으로 평탄화되는 불변 값이라 런타임 캐스케이드 계산이 없습니다. → [01. 여러 화면에서 쓸 버튼 만들기](/how-to/01-component-conventions/), [05. 디자인 토큰과 테마 전환](/how-to/05-theme-and-dynamic-styling/)
+- **`Modifier` — 값이 된 스타일.** 이름 매칭 대신 **숫자 키 자리에 놓인 순서**가 곧 우선순위이고, 디스패치 이전에 정적으로 평탄화되는 불변 값이라 런타임 캐스케이드 계산이 없습니다. → [01. 여러 화면에서 쓸 버튼 만들기](/how-to/01-component-conventions/), [05. 다크 테마와 라이트 테마](/how-to/05-theme-and-dynamic-styling/)
 - **`Claim` — 이미 그려진 트리를 넘겨받기.** 2.x의 `Apply(myFrame){props}`(이미 있는 인스턴스 재바인드 — `master`의 미배포 2.25 계열에만 있고 릴리즈 2.24에는 없습니다)가 제한된 형태로 돌아왔습니다. Studio에서 만든 프리팹을 통째로 quad 소유로 넘기는 용도이고, 계약 셋(한 번만 claim / 그려지는 직계 자식 전부 매핑 / `PlayerGui`류 공동 소유 컨테이너는 대상 밖)이 붙습니다. → [07. Studio에서 만든 UI에 반응성 붙이기](/how-to/07-studio-ui-binding-and-claim/)
 - **`Context` — 계층을 건너 명시적으로 넘기는 가방.** `Init(id)` 네임스페이스로 암묵적으로 공유하던 것을 명시적 전달로 바꿉니다. 다만 트리를 거슬러 올라가 조회하지는 않습니다 — 중간 계층이 손으로 넘겨야 합니다. → [Context 레퍼런스](/reference/sugar/01-context/)
 - **`Debounce` / `Throttle` — 시간 기반 전파 게이트.** 2.x 공개 표면에 대응하는 것이 없던 기능입니다. 전파를 묶는 `Blocker`·`:Gate` 위에 얹힌 슈거이고, `state:Apply(...)`로 붙입니다. → [Debounce·Throttle 레퍼런스](/reference/sugar/03-debounce-throttle/)

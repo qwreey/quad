@@ -454,4 +454,4 @@ target:Set(q.Tween({
 --> 시작 0.8
 ```
 
-**더 알고 싶다면** — [시작하기 18장](/getting-started/18-animation/), [`q.Elem`의 문자 키](/reference/roblox/02-elem/#문자-키--프로퍼티와-이벤트)(Tween을 받는 프로퍼티), [테마와 동적 스타일링](/how-to/05-theme-and-dynamic-styling/)
+**더 알고 싶다면** — [시작하기 18장](/getting-started/18-animation/), [`q.Elem`의 문자 키](/reference/roblox/02-elem/#문자-키--프로퍼티와-이벤트)(Tween을 받는 프로퍼티), [다크 테마와 라이트 테마](/how-to/05-theme-and-dynamic-styling/)

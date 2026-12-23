@@ -151,7 +151,7 @@ q.dispose(board)  -- 22 화면을 내린다
 | 원소 하나에 적을 프로퍼티 묶음. 만들어 두고 여러 곳에 놓습니다. | `q.Modifier` | [10장 1절](./10-modifier.md) |
 | 프로퍼티에 더해 이벤트, `Ref`, 자식까지 | `q.Spread` | [10장 2절](./10-modifier.md) |
 
-색이나 간격 같은 디자인 값을 한곳에 모아 두고 테마를 바꾸는 법은 [실전 레시피 05장](../how-to/05-theme-and-dynamic-styling.md)에 있습니다.
+테마 색을 한곳에 모아 두고 바꾸는 법은 [실전 레시피 05장](../how-to/05-theme-and-dynamic-styling.md)에 있습니다.
 
 ---
 

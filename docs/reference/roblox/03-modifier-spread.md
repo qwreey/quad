@@ -399,4 +399,4 @@ Themed({ Modifier = q.Modifier "TextButton" ():TextSize(18) }) -- 자기 클래�
 Themed({ Modifier = q.Modifier "TextLabel" ():TextSize(18) }) -- 타입 에러: 형제 클래스
 ```
 
-**더 알고 싶다면** — [여러 화면에서 쓸 버튼 만들기](../../how-to/01-component-conventions.md), [테마와 동적 스타일링](../../how-to/05-theme-and-dynamic-styling.md)
+**더 알고 싶다면** — [여러 화면에서 쓸 버튼 만들기](../../how-to/01-component-conventions.md), [다크 테마와 라이트 테마](../../how-to/05-theme-and-dynamic-styling.md)

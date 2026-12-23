@@ -393,4 +393,4 @@ print(floor.Anchored, floor.CanCollide) --> true true
 
 읽기 전용을 포함한 읽기 쪽 맵은 따로 내보내지 않습니다. 클래스 타입 자체를 `index<Frame, "AbsoluteSize">`처럼 읽습니다. 다만 [`q.OnChange`](/reference/roblox/05-onchange/)의 함수는 값이 인스턴스인 프로퍼티를 `T?`로 받고, 클래스 타입은 `T` 그대로일 수 있습니다.
 
-**더 알고 싶다면** — [여러 화면에서 쓸 버튼 만들기](/how-to/01-component-conventions/)(`Modifier`, `Spread`, `Ref`를 props로 넘기기), [테마와 동적 스타일링](/how-to/05-theme-and-dynamic-styling/)
+**더 알고 싶다면** — [여러 화면에서 쓸 버튼 만들기](/how-to/01-component-conventions/)(`Modifier`, `Spread`, `Ref`를 props로 넘기기), [다크 테마와 라이트 테마](/how-to/05-theme-and-dynamic-styling/)
